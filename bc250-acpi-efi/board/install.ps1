@@ -1,0 +1,235 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Puts bc250acpi.efi on the EFI partition of a BC-250 that runs Windows and adds a UEFI boot entry that starts it,
+# then Windows. Run it in an administrator PowerShell, from the folder that holds bc250acpi.efi and its .sha256:
+#   powershell -ExecutionPolicy Bypass -File install.ps1 test [-Restart]
+#       the program goes on the EFI partition as bc250acpi-test.efi with a boot entry of its own, which is used for
+#       the NEXT start only. The boot order stays as it is: switching the board off and on returns to what was there.
+#   powershell -ExecutionPolicy Bypass -File install.ps1 persist [-Force]
+#       after a start through the test entry: the program becomes bc250acpi.efi and its entry goes first in the boot
+#       order; the test entry and the test file go. It refuses when this start did not go through the test entry with
+#       the same file and without an error; -Force skips that check.
+#   powershell -ExecutionPolicy Bypass -File install.ps1 cores-on | cores-off
+#       creates or deletes \EFI\bc250\cores.on, the switch of the 8-core unlock. It counts from the next start.
+#   powershell -ExecutionPolicy Bypass -File install.ps1 status
+#       shows the boot entries, the boot order and the files on the EFI partition. It changes nothing.
+#   powershell -ExecutionPolicy Bypass -File install.ps1 remove
+#       deletes both entries, the folder \EFI\bc250 and the guard variable of the core unlock.
+# Nothing is written to the BIOS: only UEFI boot variables (through bcdedit) and files on the EFI partition. Before
+# the first change the boot configuration is exported to C:\bc250\backup.
+param([Parameter(Position=0)][string]$Action = '', [switch]$Restart, [switch]$Force)
+$ErrorActionPreference = 'Stop'
+$Label = 'BC-250 ACPI fix'; $TestLabel = 'BC-250 ACPI fix (test)'
+$Path = '\EFI\bc250\bc250acpi.efi'; $TestPath = '\EFI\bc250\bc250acpi-test.efi'
+$Guid = '{bc250acf-1f1e-4c0d-9a51-0b0c250acf01}'; $EfiGlobal = '{8BE4DF61-93CA-11D2-AA0D-00E098032B8C}'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Source = Join-Path $Here 'bc250acpi.efi'
+
+# ---- reading what bcdedit prints -------------------------------------------------------------------------------
+# bcdedit translates its labels ("identifier", "displayorder") with the language of Windows, so nothing here looks
+# at a label. A block is the lines between two empty lines; below its line of dashes every line that starts in the
+# first column opens an element (label, value) and an indented line adds a value to it. The first element of a
+# block is its identifier; in the block of {fwbootmgr} the second one is the boot order.
+function ConvertFrom-Bcd { param([string[]]$Lines)
+  $blocks = @(); $cur = $null; $inBody = $false
+  foreach ($l in ($Lines + '')) {
+    if ($l -match '^\s*$') { if ($cur -and $cur.Count) { $blocks += ,$cur }; $cur = $null; $inBody = $false; continue }
+    if ($l -match '^-{3,}\s*$') { $cur = New-Object System.Collections.ArrayList; $inBody = $true; continue }
+    if (-not $inBody) { continue }
+    if ($l -match '^\S+\s+(\S.*?)\s*$') { [void]$cur.Add((New-Object System.Collections.ArrayList (,@($Matches[1])))) }
+    elseif ($l -match '^\s+(\S.*?)\s*$' -and $cur.Count) { [void]$cur[$cur.Count - 1].Add($Matches[1]) }
+  }
+  foreach ($b in $blocks) {
+    $first = @($b | ForEach-Object { $_[0] })
+    [pscustomobject]@{ Id = $first[0]; First = $first; Elements = $b
+                       Path = @($first | Where-Object { $_ -match '^\\EFI\\' })[0] }
+  }
+}
+function Get-BcdOrder { param($Blocks)
+  $fw = @($Blocks | Where-Object { $_.Id -eq '{fwbootmgr}' })[0]
+  if (-not $fw -or $fw.Elements.Count -lt 2) { return @() }
+  $v = @($fw.Elements[1]); if (@($v | Where-Object { $_ -notmatch '^\{.+\}$' }).Count) { return @() }
+  $v
+}
+function Get-BcdNext { param($Blocks)       # the entry of the next start only (bootsequence), or nothing
+  $fw = @($Blocks | Where-Object { $_.Id -eq '{fwbootmgr}' })[0]
+  if (-not $fw) { return @() }
+  for ($i = 2; $i -lt $fw.Elements.Count; $i++) { $v = @($fw.Elements[$i]); if (-not @($v | Where-Object { $_ -notmatch '^\{.+\}$' }).Count) { return $v } }
+  @()
+}
+function Find-BcdEntry { param($Blocks, [string]$Description) @($Blocks | Where-Object { $_.First -contains $Description }) }
+
+if ($Action -eq 'selftest-parse') { return }          # test/install_test.ps1 loads the functions above and stops here
+
+# ---- the board ---------------------------------------------------------------------------------------------------
+function Invoke-Bcd { param([string[]]$a) $o = & bcdedit @a 2>&1; if ($LASTEXITCODE -ne 0) { throw "bcdedit $($a -join ' ') failed: $o" }; $o }
+function Get-Firmware { ConvertFrom-Bcd (Invoke-Bcd @('/enum', 'firmware')) }
+function Show-Firmware { param($Blocks)
+  "boot order:"; Get-BcdOrder $Blocks | ForEach-Object { $id = $_; $b = @($Blocks | Where-Object { $_.Id -eq $id })[0]
+    "  $id  " + $(if ($b) { ($b.First | Select-Object -Skip 1 | Where-Object { $_ -notmatch '^\{|^partition=' } | Select-Object -First 2) -join '  ' }) }
+  $n = @(Get-BcdNext $Blocks); "next start only: " + $(if ($n.Count) { $n -join ' ' } else { 'not set' })
+}
+
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class Bc250Fw {
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern uint GetFirmwareEnvironmentVariableW(string name, string guid, byte[] buf, uint size);
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern bool SetFirmwareEnvironmentVariableW(string name, string guid, IntPtr buf, uint size);
+  [DllImport("advapi32.dll", SetLastError=true)] static extern bool OpenProcessToken(IntPtr h, uint acc, out IntPtr tok);
+  [DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern bool LookupPrivilegeValueW(string sys, string name, out long luid);
+  [StructLayout(LayoutKind.Sequential, Pack=1)] struct TP { public uint Count; public long Luid; public uint Attr; }
+  [DllImport("advapi32.dll", SetLastError=true)] static extern bool AdjustTokenPrivileges(IntPtr tok, bool dis, ref TP tp, uint len, IntPtr prev, IntPtr ret);
+  [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+  public static int Enable() { IntPtr t; if (!OpenProcessToken(GetCurrentProcess(), 0x28, out t)) return Marshal.GetLastWin32Error();
+    TP tp = new TP(); tp.Count = 1; tp.Attr = 2; if (!LookupPrivilegeValueW(null, "SeSystemEnvironmentPrivilege", out tp.Luid)) return Marshal.GetLastWin32Error();
+    AdjustTokenPrivileges(t, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero); return Marshal.GetLastWin32Error(); }
+  public static byte[] Get(string name, string guid) { byte[] b = new byte[4096]; uint n = GetFirmwareEnvironmentVariableW(name, guid, b, (uint)b.Length);
+    if (n == 0) return null; byte[] r = new byte[n]; Array.Copy(b, r, n); return r; }
+  public static bool Delete(string name, string guid) { return SetFirmwareEnvironmentVariableW(name, guid, IntPtr.Zero, 0); }
+}
+'@
+
+function Assert-Ready { param([switch]$NeedSource)
+  $me = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+  if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'run this in an administrator PowerShell' }
+  $secure = $false; try { $secure = [bool](Confirm-SecureBootUEFI) } catch { }
+  if ($secure) { throw 'Secure Boot is on: the firmware will not start bc250acpi.efi, which is not signed. Nothing changed.' }
+  if (-not $Force -and (Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue)) {
+    $bl = $null; try { $bl = Get-BitLockerVolume -MountPoint $env:SystemDrive } catch { }
+    if ($bl -and "$($bl.ProtectionStatus)" -eq 'On') { throw "BitLocker protects $env:SystemDrive and may ask for the recovery key after a change to the boot path. Suspend it first (Suspend-BitLocker), or pass -Force. Nothing changed." }
+  }
+  $bb = Get-CimInstance Win32_BaseBoard; "board: $($bb.Manufacturer) $($bb.Product), BIOS $((Get-CimInstance Win32_BIOS).SMBIOSBIOSVersion)"
+  if ($NeedSource) {
+    if (-not (Test-Path $Source)) { throw "$Source is missing" }
+    $sumFile = "$Source.sha256"; if (-not (Test-Path $sumFile)) { throw "$sumFile is missing" }
+    $want = ((Get-Content $sumFile -TotalCount 1) -split '\s+')[0].ToLower()
+    $script:SourceHash = (Get-FileHash $Source -Algorithm SHA256).Hash.ToLower()
+    if ($script:SourceHash -ne $want) { throw "checksum mismatch: bc250acpi.efi is $($script:SourceHash), the .sha256 file says $want" }
+    "bc250acpi.efi: $($script:SourceHash), as in the .sha256 file"
+  }
+}
+function Backup-Bcd {
+  $d = 'C:\bc250\backup'; New-Item -ItemType Directory -Force $d | Out-Null
+  $f = Join-Path $d ("bcd-{0}.bcd" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  Invoke-Bcd @('/export', $f) | Out-Null
+  (Invoke-Bcd @('/enum', 'firmware')) | Set-Content ($f -replace '\.bcd$', '-firmware.txt')
+  "backup of the boot configuration: $f"
+}
+# Runs a script block with the EFI partition mounted; $args[0] is its drive, for example "S:".
+function Use-Esp { param([scriptblock]$Do)
+  $letter = @('S', 'T', 'U', 'V', 'W', 'R', 'Q') | Where-Object { -not (Test-Path "${_}:\") } | Select-Object -First 1
+  if (-not $letter) { throw 'no free drive letter for the EFI partition' }
+  $o = & mountvol "${letter}:" /s 2>&1; if ($LASTEXITCODE -ne 0) { throw "mounting the EFI partition failed: $o" }
+  try { & $Do "${letter}:" } finally { & mountvol "${letter}:" /d | Out-Null }
+}
+function Get-Hash { param([string]$f) if (Test-Path $f) { (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() } }
+# The one entry with this description, made if it is missing and put LAST in the boot order. Returns its identifier.
+function Get-OrNewEntry { param([string]$Description, [string]$EfiPath)
+  $fw = @(Get-Firmware); $found = @(Find-BcdEntry $fw $Description)
+  foreach ($extra in ($found | Select-Object -Skip 1)) { Write-Host "deleting a second entry '$Description': $($extra.Id)"; Invoke-Bcd @('/delete', $extra.Id) | Out-Null }
+  if ($found.Count) {
+    if ($found[0].Path -ne $EfiPath) { Invoke-Bcd @('/set', $found[0].Id, 'path', $EfiPath) | Out-Null }
+    Write-Host "entry '$Description' exists: $($found[0].Id)"; return $found[0].Id
+  }
+  $before = @(Get-BcdOrder $fw)
+  $out = "$(Invoke-Bcd @('/copy', '{bootmgr}', '/d', $Description))"
+  if ($out -notmatch '\{[0-9a-fA-F-]{36}\}') { throw "bcdedit /copy gave no identifier: $out" }
+  $new = $Matches[0]
+  Invoke-Bcd @('/set', $new, 'path', $EfiPath) | Out-Null
+  if ($before.Count) {                                   # some firmware puts a new entry first: old order, new entry last
+    Invoke-Bcd (@('/set', '{fwbootmgr}', 'displayorder') + $before + $new) | Out-Null
+    $now = @(Get-BcdOrder (Get-Firmware))
+    if ($now[0] -ne $before[0]) { throw "the first entry of the boot order changed from $($before[0]) to $($now[0])" }
+  }
+  Write-Host "entry '$Description' made: $new"; $new
+}
+function Remove-Entries { param([string]$Description)
+  foreach ($e in @(Find-BcdEntry (Get-Firmware) $Description)) { "deleting entry '$Description': $($e.Id)"; Invoke-Bcd @('/delete', $e.Id) | Out-Null }
+}
+function Get-Status {          # what bc250acpi.efi stored in this start, and through which entry the start went
+  [void][Bc250Fw]::Enable()
+  $v = [Bc250Fw]::Get('Bc250AcpiFix', $Guid); $cur = [Bc250Fw]::Get('BootCurrent', $EfiGlobal); $desc = $null
+  if ($cur) { $b = [Bc250Fw]::Get(('Boot{0:X4}' -f [BitConverter]::ToUInt16($cur, 0)), $EfiGlobal)
+    if ($b) { $s = [Text.Encoding]::Unicode.GetString($b, 6, $b.Length - 6); $desc = $s.Substring(0, $s.IndexOf([char]0)) } }
+  $p = [Bc250Fw]::Get('Bc250Gop', $Guid)
+  [pscustomobject]@{ Line = $(if ($v) { [Text.Encoding]::ASCII.GetString($v) }); Entry = $desc
+                     Gop = $(if ($p) { [Text.Encoding]::ASCII.GetString($p) })
+                     Guard = [bool][Bc250Fw]::Get('Bc250CoresGuard', $Guid) }
+}
+
+switch ($Action) {
+'test' {
+  Assert-Ready -NeedSource; Backup-Bcd
+  Use-Esp { param($esp)
+    New-Item -ItemType Directory -Force "$esp\EFI\bc250" | Out-Null
+    Copy-Item $Source "$esp$TestPath" -Force
+    if ((Get-Hash "$esp$TestPath") -ne $script:SourceHash) { throw 'the copy on the EFI partition differs from the source' }
+    "copied to the EFI partition as $TestPath"
+  }
+  $id = Get-OrNewEntry $TestLabel $TestPath
+  Invoke-Bcd @('/set', '{fwbootmgr}', 'bootsequence', $id) | Out-Null
+  $fw = @(Get-Firmware); if (@(Get-BcdNext $fw) -notcontains $id) { throw 'the entry is not set for the next start' }
+  Show-Firmware $fw
+  "The next start goes through the test entry, once. If it hangs: switch the board off and on."
+  "After it: verify.ps1, then 'install.ps1 persist'."
+  if ($Restart) { "restarting in 5 seconds"; & shutdown /r /t 5 }
+}
+'persist' {
+  Assert-Ready -NeedSource
+  if (-not $Force) {
+    $st = Get-Status; $onEsp = Use-Esp { param($esp) Get-Hash "$esp$TestPath" }
+    if ($st.Entry -ne $TestLabel) { throw "this start went through '$($st.Entry)', not through the test entry. Run 'test' and restart first, or pass -Force. Nothing changed." }
+    if ($onEsp -ne $script:SourceHash) { throw "the test file on the EFI partition is not this bc250acpi.efi. Run 'test' and restart first, or pass -Force. Nothing changed." }
+    if (-not $st.Line -or $st.Line -notmatch 'bc250=1 ' -or $st.Line -notmatch 'err=0x0( |$)') { throw "the status of this start is not clean: '$($st.Line)'. Nothing changed." }
+    "this start went through the test entry with this file: $($st.Line)"
+  }
+  Backup-Bcd
+  Use-Esp { param($esp)
+    New-Item -ItemType Directory -Force "$esp\EFI\bc250" | Out-Null
+    $old = Get-Hash "$esp$Path"
+    if ($old -and $old -ne $script:SourceHash) { Copy-Item "$esp$Path" "$esp\EFI\bc250\bc250acpi-previous.efi" -Force; "the version that was there is kept as \EFI\bc250\bc250acpi-previous.efi ($old)" }
+    Copy-Item $Source "$esp$Path" -Force
+    if ((Get-Hash "$esp$Path") -ne $script:SourceHash) { throw 'the copy on the EFI partition differs from the source' }
+    "copied to the EFI partition as $Path"
+  }
+  $id = Get-OrNewEntry $Label $Path
+  Invoke-Bcd @('/set', '{fwbootmgr}', 'displayorder', $id, '/addfirst') | Out-Null
+  $fw = @(Get-Firmware); if (@(Get-BcdOrder $fw)[0] -ne $id) { throw 'the entry is not first in the boot order' }
+  Remove-Entries $TestLabel
+  Use-Esp { param($esp) if (Test-Path "$esp$TestPath") { Remove-Item "$esp$TestPath" -Force } }
+  Show-Firmware (Get-Firmware)
+  "Every start now goes through '$Label'. To undo: install.ps1 remove."
+}
+'cores-on' {
+  Assert-Ready
+  Use-Esp { param($esp)
+    if (-not (Test-Path "$esp$Path") -and -not (Test-Path "$esp$TestPath")) { throw 'bc250acpi.efi is not on the EFI partition: install it first' }
+    New-Item -ItemType File -Force "$esp\EFI\bc250\cores.on" | Out-Null }
+  "cores.on is there. The next start through bc250acpi.efi (0.2.0 or later) unlocks the two cores and restarts once by itself."
+}
+'cores-off' {
+  Assert-Ready
+  Use-Esp { param($esp) if (Test-Path "$esp\EFI\bc250\cores.on") { Remove-Item "$esp\EFI\bc250\cores.on" -Force } }
+  "cores.on is gone. The unlock is no longer sent; the two cores stay on until the board has been without power."
+}
+'status' {
+  Assert-Ready
+  Show-Firmware (Get-Firmware)
+  "EFI partition, \EFI\bc250:"
+  Use-Esp { param($esp) if (Test-Path "$esp\EFI\bc250") { Get-ChildItem "$esp\EFI\bc250" | ForEach-Object { "  {0,-26} {1,7}  {2}" -f $_.Name, $_.Length, (Get-Hash $_.FullName) } } else { '  (no such folder)' } }
+  $st = Get-Status
+  "this start went through: $($st.Entry)"
+  "status of this start: " + $(if ($st.Line) { $st.Line } else { 'none: it did not go through bc250acpi.efi' })
+  "core unlock guard: " + $(if ($st.Guard) { 'SET' } else { 'not set' })
+  "picture sizes the firmware offers: " + $(if ($st.Gop) { $st.Gop } else { 'not recorded (bc250acpi.efi 0.2.1 and later)' })
+}
+'remove' {
+  Assert-Ready; Backup-Bcd
+  Remove-Entries $TestLabel; Remove-Entries $Label
+  Use-Esp { param($esp) if (Test-Path "$esp\EFI\bc250") { Remove-Item "$esp\EFI\bc250" -Recurse -Force; 'deleted \EFI\bc250 on the EFI partition' } }
+  [void][Bc250Fw]::Enable()
+  if ([Bc250Fw]::Get('Bc250CoresGuard', $Guid)) { if ([Bc250Fw]::Delete('Bc250CoresGuard', $Guid)) { 'deleted the guard variable' } else { 'the guard variable could not be deleted (it does no harm without the program)' } }
+  Show-Firmware (Get-Firmware)
+  "The next start is plain Windows: the BIOS's own processor tables, 6 cores after the board has been without power."
+}
+default { Get-Content $MyInvocation.MyCommand.Path -TotalCount 18 | Select-Object -Skip 1; exit 1 }
+}

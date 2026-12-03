@@ -1,0 +1,5 @@
+build/
+board/bc250acpi.efi
+board/bc250acpi.efi.sha256
+# a board's own ACPI tables: test input, never committed (see README)
+test/board/

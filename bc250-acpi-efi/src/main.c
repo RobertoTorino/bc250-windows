@@ -1,0 +1,378 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * bc250acpi.efi - gives the AMD BC-250 working CPU P-states and C-states for any operating system, without flashing
+ * the BIOS. It is a UEFI application that the firmware starts instead of the operating system's boot loader:
+ *
+ *   0. only when the file \EFI\bc250\cores.on exists beside it: unlocks the 8 cores (bc250_cores.h) and restarts
+ *      the board once, warm. Without that file this step does nothing at all,
+ *   1. checks that this is a BC-250 (CPU vendor AMD, family 17h, model 47h); on any other machine it changes nothing,
+ *   2. reads the P-state registers, the C-state I/O address and the BIOS's MADT, and builds two tables
+ *      (bc250_aml.h): SSDT "BC250PM " and SSDT "BC250STB",
+ *   3. installs them through the firmware's EFI_ACPI_TABLE_PROTOCOL,
+ *   4. takes the BIOS's broken idle-state table ("AMD CPU", names \_PR.C000) out of the XSDT and RSDT,
+ *   5. writes what it did to the volatile UEFI variable Bc250AcpiFix,
+ *   6. starts the next boot loader: the path in its load options, else Windows Boot Manager, else Fedora's shim.
+ *
+ * Nothing is written to the BIOS image, the CMOS or a disk. The tables live in memory for this boot only. If a step
+ * fails, the remaining steps are skipped and the next boot loader is started anyway. The core unlock keeps one small
+ * UEFI variable, Bc250CoresGuard, from the moment it restarts the board until the cores are up: while it exists the
+ * program neither sends to the SMU nor restarts, so the board cannot restart for ever. */
+#include <efi.h>
+#include <efilib.h>
+#include "bc250_aml.h"
+#include "bc250_cores.h"
+
+#define BC250ACPI_VERSION "0.2.1"
+#define CORES_MARKER L"\\EFI\\bc250\\cores.on"
+
+static EFI_GUID gAcpi20Guid = { 0x8868e871, 0xe4f1, 0x11d3, { 0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81 } };
+static EFI_GUID gAcpiTableProtocolGuid = { 0xffe06bdd, 0x6107, 0x46a6, { 0x7b, 0xb2, 0x5a, 0x9c, 0x7e, 0xc5, 0x27, 0x5c } };
+/* {bc250acf-1f1e-4c0d-9a51-0b0c250acf01}: the namespace of the status variable */
+static EFI_GUID gBc250Guid = { 0xbc250acf, 0x1f1e, 0x4c0d, { 0x9a, 0x51, 0x0b, 0x0c, 0x25, 0x0a, 0xcf, 0x01 } };
+
+typedef struct _BC_ACPI_TABLE_PROTOCOL BC_ACPI_TABLE_PROTOCOL;
+struct _BC_ACPI_TABLE_PROTOCOL {
+    EFI_STATUS (EFIAPI *InstallAcpiTable)(BC_ACPI_TABLE_PROTOCOL *This, VOID *Table, UINTN Size, UINTN *Key);
+    EFI_STATUS (EFIAPI *UninstallAcpiTable)(BC_ACPI_TABLE_PROTOCOL *This, UINTN Key);
+};
+
+#pragma pack(1)
+typedef struct { CHAR8 Sig[8]; UINT8 Sum; CHAR8 Oem[6]; UINT8 Rev; UINT32 Rsdt; UINT32 Len; UINT64 Xsdt; UINT8 XSum; UINT8 Rsv[3]; } RSDP;
+typedef struct { CHAR8 Sig[4]; UINT32 Len; UINT8 Rev; UINT8 Sum; CHAR8 Oem[6]; CHAR8 OemTable[8]; UINT32 OemRev; UINT32 Creator; UINT32 CreatorRev; } SDT;
+#pragma pack()
+
+#ifdef BC250_EMULATOR
+/* Emulator build only (test/qemu.sh): an emulated CPU has none of these registers, so the values measured on a stock
+ * board (BIOS P5.00) stand in for them, and the CPU check is skipped. */
+static UINT64 rdmsr(UINT32 msr)
+{
+    static const UINT64 def[8] = { 0x8000000048140880ULL, 0x8000000046540866ULL, 0x8000000045D4085DULL, 0x8000000044D40A62ULL,
+                                   0x8000000044940A5BULL, 0x8000000044140C60ULL, 0x8000000043140E59ULL, 0x8000000042141860ULL };
+    if (msr >= 0xC0010064 && msr <= 0xC001006B) return def[msr - 0xC0010064];
+    return msr == 0xC0010061 ? 0x70 : msr == 0xC0010073 ? 0x413 : 0;
+}
+#else
+static UINT64 rdmsr(UINT32 msr) { UINT32 lo, hi; __asm__ volatile("rdmsr" : "=a"(lo), "=d"(hi) : "c"(msr)); return ((UINT64)hi << 32) | lo; }
+#endif
+static void cpuid(UINT32 leaf, UINT32 r[4]) { __asm__ volatile("cpuid" : "=a"(r[0]), "=b"(r[1]), "=c"(r[2]), "=d"(r[3]) : "a"(leaf), "c"(0)); }
+
+static BOOLEAN is_bc250(void)
+{
+    UINT32 r[4], fam, model;
+#ifdef BC250_EMULATOR
+    return TRUE;
+#endif
+    cpuid(0, r);
+    if (r[1] != 0x68747541 || r[3] != 0x69746e65 || r[2] != 0x444d4163) return FALSE;      /* AuthenticAMD */
+    cpuid(1, r);
+    fam = ((r[0] >> 8) & 0xF) + ((r[0] >> 20) & 0xFF);
+    model = ((r[0] >> 4) & 0xF) | ((r[0] >> 12) & 0xF0);
+    return fam == 0x17 && model == 0x47;
+}
+
+static BOOLEAN sig_is(const SDT *t, const char *s) { return t->Sig[0] == s[0] && t->Sig[1] == s[1] && t->Sig[2] == s[2] && t->Sig[3] == s[3]; }
+static void fix_sum(SDT *t) { UINT8 *b = (UINT8 *)t, s = 0; UINT32 i; t->Sum = 0; for (i = 0; i < t->Len; i++) s = (UINT8)(s + b[i]); t->Sum = (UINT8)(0 - s); }
+
+/* gnu-efi 3 and 4 disagree on what CompareGuid returns for equal GUIDs, so compare the bytes ourselves. */
+static BOOLEAN guid_eq(const EFI_GUID *a, const EFI_GUID *b) { return CompareMem(a, b, sizeof(EFI_GUID)) == 0; }
+
+static RSDP *find_rsdp(void)
+{
+    UINTN i;
+    for (i = 0; i < ST->NumberOfTableEntries; i++)
+        if (guid_eq(&ST->ConfigurationTable[i].VendorGuid, &gAcpi20Guid)) return (RSDP *)ST->ConfigurationTable[i].VendorTable;
+    return NULL;
+}
+static UINTN xsdt_count(const SDT *x) { return (x->Len - sizeof(SDT)) / 8; }
+static SDT *xsdt_entry(const SDT *x, UINTN i) { UINT64 p; CopyMem(&p, (UINT8 *)x + sizeof(SDT) + i * 8, 8); return (SDT *)(UINTN)p; }
+
+/* Remove every pointer to `victim` from an XSDT (width 8) or RSDT (width 4). Returns the number removed. */
+static UINTN drop_pointer(SDT *root, UINTN width, const SDT *victim)
+{
+    UINT8 *e = (UINT8 *)root + sizeof(SDT); UINTN n = (root->Len - sizeof(SDT)) / width, i, removed = 0;
+    for (i = 0; i < n; ) {
+        UINT64 p = 0; CopyMem(&p, e + i * width, width);
+        if (p == (UINT64)(UINTN)victim) {
+            CopyMem(e + i * width, e + (i + 1) * width, (n - i - 1) * width);
+            ZeroMem(e + (n - 1) * width, width);
+            n--; removed++;
+        } else i++;
+    }
+    if (removed) { root->Len = (UINT32)(sizeof(SDT) + n * width); fix_sum(root); }
+    return removed;
+}
+
+struct result { int bc250, already, pm, stub, dropped, pstates, cpus; unsigned c2; EFI_STATUS err;
+                const char *cores; unsigned mask_before, mask_after, smu; int guard, found; };
+/* found: the guard was stored when this boot began. guard: it is stored now. found=1 with guard=0 and cores=already
+ * is the boot after the restart of an unlock: the unlock ran in this power cycle. */
+
+/* ---- the 8-core unlock (step 0) ---------------------------------------------------------------------------- */
+
+static SDT *find_table(const char *sig)
+{
+    RSDP *rsdp = find_rsdp(); SDT *xsdt; UINTN i;
+    if (!rsdp || !rsdp->Xsdt) return NULL;
+    xsdt = (SDT *)(UINTN)rsdp->Xsdt;
+    for (i = 0; i < xsdt_count(xsdt); i++) if (sig_is(xsdt_entry(xsdt, i), sig)) return xsdt_entry(xsdt, i);
+    return NULL;
+}
+
+static BOOLEAN file_exists(EFI_HANDLE device, CHAR16 *path)
+{
+    EFI_FILE_HANDLE root, f = NULL; EFI_STATUS s;
+    if (!device || !(root = LibOpenRoot(device))) return FALSE;
+    s = uefi_call_wrapper(root->Open, 5, root, &f, path, EFI_FILE_MODE_READ, 0);
+    if (!EFI_ERROR(s) && f) uefi_call_wrapper(f->Close, 1, f);
+    uefi_call_wrapper(root->Close, 1, root);
+    return !EFI_ERROR(s);
+}
+
+#define GUARD_NAME L"Bc250CoresGuard"
+#define GUARD_ATTR (EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS)
+static BOOLEAN guard_present(void)
+{
+    UINT8 v[8]; UINTN n = sizeof v;
+    EFI_STATUS s = uefi_call_wrapper(RT->GetVariable, 5, GUARD_NAME, &gBc250Guid, NULL, &n, v);
+    return !EFI_ERROR(s) || s == EFI_BUFFER_TOO_SMALL;
+}
+static EFI_STATUS guard_set(void) { UINT8 v = 1; return uefi_call_wrapper(RT->SetVariable, 5, GUARD_NAME, &gBc250Guid, GUARD_ATTR, 1, &v); }
+static void guard_clear(void) { uefi_call_wrapper(RT->SetVariable, 5, GUARD_NAME, &gBc250Guid, GUARD_ATTR, 0, NULL); }
+
+static void outb(UINT16 port, UINT8 v) { __asm__ volatile("outb %0, %1" : : "a"(v), "Nd"(port)); }
+static void cores_sleep(void *ctx, unsigned ms) { (void)ctx; uefi_call_wrapper(BS->Stall, 1, (UINTN)ms * 1000); }
+
+#ifdef BC250_EMULATOR
+/* Emulator build only: a stand-in SMU, so that test/qemu.sh can run the unlock through real restarts of the virtual
+ * machine. The mask lives in a UEFI variable and so survives the restart, as the real one survives a warm restart.
+ * With the file \EFI\bc250\emu-loses-mask it lives in memory only: a board whose restart is a full reset. */
+static unsigned emu_mask = 0x77, emu_rsp = 0x01, emu_arg; static int emu_volatile;
+static void emu_load(EFI_HANDLE device)
+{
+    UINT8 v; UINTN n = 1;
+    emu_volatile = file_exists(device, L"\\EFI\\bc250\\emu-loses-mask");
+    if (!emu_volatile && !EFI_ERROR(uefi_call_wrapper(RT->GetVariable, 5, L"Bc250EmuMask", &gBc250Guid, NULL, &n, &v))) emu_mask = v;
+}
+static unsigned smn_read(void *ctx, unsigned addr) { (void)ctx; return addr == BC250_CORES_MASK_REG ? emu_mask : addr == BC250_CORES_Q3_RSP ? emu_rsp : 0; }
+static void smn_write(void *ctx, unsigned addr, unsigned v)
+{
+    (void)ctx;
+    if (addr == BC250_CORES_Q3_RSP) emu_rsp = v;
+    else if (addr == BC250_CORES_Q3_ARG) emu_arg = v;
+    else if (addr == BC250_CORES_Q3_CMD) {
+        UINT8 m = 0xFF;
+        if (v != BC250_CORES_MSG_UNLOCK || emu_arg != BC250_CORES_MASK_REG) { emu_rsp = 0xFE; return; }
+        emu_mask = 0xFF; emu_rsp = 0x01;
+        if (!emu_volatile) uefi_call_wrapper(RT->SetVariable, 5, L"Bc250EmuMask", &gBc250Guid, GUARD_ATTR, 1, &m);
+    }
+}
+static BOOLEAN host_bridge_is_amd(void) { return TRUE; }
+#else
+/* SMN registers are reached through an index/data pair in the configuration space of the host bridge, PCI 00:00.0:
+ * the address goes to offset 0xB8, the value is read or written at 0xBC. Configuration space itself is reached
+ * through the I/O ports 0xCF8 (address) and 0xCFC (data). */
+static void outl(UINT16 port, UINT32 v) { __asm__ volatile("outl %0, %1" : : "a"(v), "Nd"(port)); }
+static UINT32 inl(UINT16 port) { UINT32 v; __asm__ volatile("inl %1, %0" : "=a"(v) : "Nd"(port)); return v; }
+static UINT32 cfg_read(UINT8 off) { outl(0xCF8, 0x80000000u | off); return inl(0xCFC); }
+static void cfg_write(UINT8 off, UINT32 v) { outl(0xCF8, 0x80000000u | off); outl(0xCFC, v); }
+static unsigned smn_read(void *ctx, unsigned addr) { (void)ctx; cfg_write(0xB8, addr); return cfg_read(0xBC); }
+static void smn_write(void *ctx, unsigned addr, unsigned v) { (void)ctx; cfg_write(0xB8, addr); cfg_write(0xBC, v); }
+static BOOLEAN host_bridge_is_amd(void) { return (cfg_read(0x00) & 0xFFFF) == 0x1022; }
+#endif
+
+/* The warm restart. Linux, with which the unlock was tested, restarts this board through the ACPI reset register
+ * (I/O port 0xCF9, value 0x06 on BIOS P5.00), so that comes first; the firmware's own warm reset is the fallback. */
+static void warm_restart(void)
+{
+    UINT8 *f = (UINT8 *)find_table("FACP"); UINT32 len = 0, flags = 0; UINT64 addr = 0;
+    if (f) { CopyMem(&len, f + 4, 4); if (len >= 129) { CopyMem(&flags, f + 112, 4); CopyMem(&addr, f + 120, 8); } }
+    if (len >= 129 && (flags & (1u << 10)) && f[116] == 1 && f[117] == 8 && addr && addr <= 0xFFFF) {
+        outb((UINT16)addr, f[128]);
+        uefi_call_wrapper(BS->Stall, 1, 2000000);
+    }
+    uefi_call_wrapper(RT->ResetSystem, 4, EfiResetWarm, EFI_SUCCESS, 0, NULL);
+}
+
+/* Returns only when no restart is needed or possible. */
+static void unlock_cores(EFI_HANDLE device, struct result *r)
+{
+    struct bc250_cores_io io = { smn_read, smn_write, cores_sleep, NULL };
+    struct bc250_cores_result c; struct bc250_pm_config cfg; SDT *madt; unsigned threads;
+
+    r->cores = "off"; r->mask_before = r->mask_after = r->smu = 0x100; r->guard = r->found = 0;
+    if (!is_bc250()) return;
+    if (!file_exists(device, CORES_MARKER)) {            /* switched off: also forget an old guard */
+        if (guard_present()) { r->found = 1; guard_clear(); Print(L"bc250acpi: cores.on is absent, the guard of an earlier unlock is removed\n"); }
+        return;
+    }
+    r->guard = r->found = guard_present();
+    madt = find_table("APIC");
+    if (!madt || !host_bridge_is_amd()) { r->cores = "noboard"; Print(L"bc250acpi: core unlock: no MADT or no AMD host bridge, nothing sent\n"); return; }
+    ZeroMem(&cfg, sizeof cfg);
+    threads = bc250_parse_madt((const unsigned char *)madt, madt->Len, &cfg);
+#ifdef BC250_EMULATOR
+    emu_load(device);
+#endif
+    bc250_cores_run(&io, threads, r->guard, &c);
+    r->cores = bc250_cores_name(c.verdict); r->mask_before = c.mask_before; r->mask_after = c.mask_after; r->smu = c.smu_status;
+    Print(L"bc250acpi: core unlock: %a (mask 0x%x, %d processors, guard %d)\n", r->cores, c.mask_before, threads, r->guard);
+    if (c.clear_guard) { guard_clear(); r->guard = 0; }
+    if (c.set_guard) {
+        if (EFI_ERROR(guard_set())) {                    /* no guard, no restart: a restart loop is worse than 6 cores */
+            r->guard = -1; Print(L"bc250acpi: the guard variable could not be stored, not restarting\n"); return;
+        }
+        r->guard = 1;
+    }
+    if (c.restart) {
+        Print(L"bc250acpi: restarting once to bring the cores up\n");
+        uefi_call_wrapper(BS->Stall, 1, 1500000);
+        warm_restart();
+        Print(L"bc250acpi: the restart did not happen, continuing\n");
+    }
+}
+
+static void apply_fix(struct result *r)
+{
+    static UINT8 buf[8192];
+    struct bc250_pm_config cfg; unsigned long long def[BC250_MAX_PSTATES];
+    BC_ACPI_TABLE_PROTOCOL *at = NULL; RSDP *rsdp; SDT *xsdt, *madt = NULL; UINTN i, key; unsigned len; EFI_STATUS s;
+
+    r->bc250 = is_bc250();
+    if (!r->bc250) { Print(L"bc250acpi: not a BC-250, nothing changed\n"); return; }
+    rsdp = find_rsdp();
+    if (!rsdp || !rsdp->Xsdt) { r->err = EFI_NOT_FOUND; Print(L"bc250acpi: no ACPI 2.0 tables\n"); return; }
+    xsdt = (SDT *)(UINTN)rsdp->Xsdt;
+    for (i = 0; i < xsdt_count(xsdt); i++) {
+        SDT *t = xsdt_entry(xsdt, i);
+        if (sig_is(t, "APIC")) madt = t;
+        if (sig_is(t, "SSDT") && !CompareMem(t->OemTable, "BC250PM ", 8)) r->already = 1;
+    }
+    if (r->already) { Print(L"bc250acpi: tables already installed, nothing changed\n"); return; }
+    if (!madt) { r->err = EFI_NOT_FOUND; Print(L"bc250acpi: no MADT\n"); return; }
+    s = uefi_call_wrapper(BS->LocateProtocol, 3, &gAcpiTableProtocolGuid, NULL, (VOID **)&at);
+    if (EFI_ERROR(s) || !at) { r->err = s; Print(L"bc250acpi: no ACPI table protocol (%r)\n", s); return; }
+
+    ZeroMem(&cfg, sizeof cfg);
+    r->cpus = (int)bc250_parse_madt((const unsigned char *)madt, madt->Len, &cfg);
+    for (i = 0; i < BC250_MAX_PSTATES; i++) def[i] = rdmsr(0xC0010064 + (UINT32)i);
+    cfg.n_pstates = bc250_decode_pstates(def, rdmsr(0xC0010061), cfg.pstate);
+    r->pstates = (int)cfg.n_pstates;
+    i = (UINTN)(rdmsr(0xC0010073) & 0xFFFF);
+    cfg.c2_port = i ? (unsigned)i + 1 : 0;
+    r->c2 = cfg.c2_port;
+    if (!cfg.n_pstates) { r->err = EFI_UNSUPPORTED; Print(L"bc250acpi: the CPU defines no P-states\n"); return; }
+
+    len = bc250_build_pm_ssdt(&cfg, buf, sizeof buf);
+    if (!len) { r->err = EFI_BUFFER_TOO_SMALL; return; }
+    s = uefi_call_wrapper(at->InstallAcpiTable, 4, at, buf, (UINTN)len, &key);
+    if (EFI_ERROR(s)) { r->err = s; Print(L"bc250acpi: installing BC250PM failed (%r)\n", s); return; }
+    r->pm = 1;
+
+    len = bc250_build_stub_ssdt(buf, sizeof buf);
+    s = len ? uefi_call_wrapper(at->InstallAcpiTable, 4, at, buf, (UINTN)len, &key) : EFI_BUFFER_TOO_SMALL;
+    if (EFI_ERROR(s)) { r->err = s; Print(L"bc250acpi: installing BC250STB failed (%r)\n", s); } else r->stub = 1;
+
+    /* The firmware may have moved the XSDT while installing: look everything up again, then drop the broken table. */
+    rsdp = find_rsdp();
+    if (!rsdp || !rsdp->Xsdt) return;
+    xsdt = (SDT *)(UINTN)rsdp->Xsdt;
+    for (i = 0; i < xsdt_count(xsdt); ) {
+        SDT *t = xsdt_entry(xsdt, i);
+        if (bc250_is_broken_cst_ssdt((const unsigned char *)t, t->Len)) {
+            r->dropped += (int)drop_pointer(xsdt, 8, t);
+            if (rsdp->Rsdt) drop_pointer((SDT *)(UINTN)rsdp->Rsdt, 4, t);
+        } else i++;
+    }
+    Print(L"bc250acpi %a: %d processors, %d P-states (%d..%d MHz), C2 port 0x%x, broken tables removed: %d\n",
+          BC250ACPI_VERSION, r->cpus, r->pstates, cfg.pstate[cfg.n_pstates - 1].mhz, cfg.pstate[0].mhz, r->c2, r->dropped);
+}
+
+static void publish(const struct result *r)
+{
+    CHAR16 wide[256]; CHAR8 text[256]; UINTN n, i;
+    n = SPrint(wide, sizeof wide, L"version=%a bc250=%d already=%d pm=%d stub=%d dropped=%d pstates=%d cpus=%d c2=0x%x err=0x%lx"
+               L" cores=%a mask=0x%x>0x%x smu=0x%x guard=%d found=%d",
+               BC250ACPI_VERSION, r->bc250, r->already, r->pm, r->stub, r->dropped, r->pstates, r->cpus, r->c2, (UINT64)r->err,
+               r->cores, r->mask_before, r->mask_after, r->smu, r->guard, r->found);
+    for (i = 0; i < n && i < sizeof text; i++) text[i] = (CHAR8)wide[i];      /* stored as plain ASCII text */
+    uefi_call_wrapper(RT->SetVariable, 5, L"Bc250AcpiFix", &gBc250Guid,
+                      EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, n, text);
+}
+
+/* The picture sizes the firmware offers, for the question whether a desktop larger than 1024x768 can be had before
+ * Windows starts (ACTIONS.md 6). Read only: QueryMode asks, nothing is set. Stored as text in the variable Bc250Gop:
+ *   cur=1024x768 modes=640x480,800x600,1024x768        or        none     (no graphics output protocol) */
+static void publish_gop(void)
+{
+    EFI_GRAPHICS_OUTPUT_PROTOCOL *gop = NULL; CHAR16 wide[512]; CHAR8 text[512]; UINTN n = 0, i; UINT32 m, max;
+    EFI_STATUS s = uefi_call_wrapper(BS->LocateProtocol, 3, &GraphicsOutputProtocol, NULL, (VOID **)&gop);
+    if (EFI_ERROR(s) || !gop || !gop->Mode) n = SPrint(wide, sizeof wide, L"none");
+    else {
+        max = gop->Mode->MaxMode;
+        if (gop->Mode->Info) n = SPrint(wide, sizeof wide, L"cur=%dx%d modes=", gop->Mode->Info->HorizontalResolution, gop->Mode->Info->VerticalResolution);
+        else n = SPrint(wide, sizeof wide, L"cur=? modes=");
+        for (m = 0; m < max && n < 480; m++) {
+            EFI_GRAPHICS_OUTPUT_MODE_INFORMATION *info = NULL; UINTN size = 0;
+            s = uefi_call_wrapper(gop->QueryMode, 4, gop, m, &size, &info);
+            if (EFI_ERROR(s) || !info) continue;
+            n += SPrint(wide + n, sizeof wide - n * sizeof(CHAR16), L"%a%dx%d", wide[n - 1] == L'=' ? "" : ",", info->HorizontalResolution, info->VerticalResolution);
+            FreePool(info);
+        }
+        if (m < max) n += SPrint(wide + n, sizeof wide - n * sizeof(CHAR16), L",more");
+    }
+    for (i = 0; i < n && i < sizeof text; i++) text[i] = (CHAR8)wide[i];
+    uefi_call_wrapper(RT->SetVariable, 5, L"Bc250Gop", &gBc250Guid,
+                      EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, n, text);
+    Print(L"bc250acpi: picture sizes of the firmware: %s\n", wide);
+}
+
+static EFI_STATUS chainload(EFI_HANDLE image)
+{
+    static CHAR16 *const defaults[] = { L"\\EFI\\Microsoft\\Boot\\bootmgfw.efi", L"\\EFI\\fedora\\shimx64.efi", L"\\EFI\\BOOT\\BOOTX64.EFI" };
+    EFI_LOADED_IMAGE *li = NULL; CHAR16 *self = NULL, option[260]; CHAR16 *cand[4]; UINTN n = 0, i; EFI_STATUS s;
+
+    s = uefi_call_wrapper(BS->HandleProtocol, 3, image, &LoadedImageProtocol, (VOID **)&li);
+    if (EFI_ERROR(s) || !li) { Print(L"bc250acpi: no loaded image protocol (%r)\n", s); return s; }
+    if (li->FilePath) self = DevicePathToStr(li->FilePath);
+
+    /* load options: a path that starts with a backslash, as "efibootmgr -u '\EFI\...'" writes it */
+    option[0] = 0;
+    if (li->LoadOptions && li->LoadOptionsSize >= 4 && ((CHAR16 *)li->LoadOptions)[0] == L'\\') {
+        UINTN c = li->LoadOptionsSize / 2; CHAR16 *o = (CHAR16 *)li->LoadOptions;
+        if (c > 259) c = 259;
+        for (i = 0; i < c && o[i] && o[i] != L' '; i++) option[i] = o[i];
+        option[i] = 0;
+        cand[n++] = option;
+    }
+    for (i = 0; i < 3; i++) cand[n++] = defaults[i];
+
+    for (i = 0; i < n; i++) {
+        EFI_DEVICE_PATH *dp; EFI_HANDLE next = NULL;
+        if (self && !StriCmp(self, cand[i])) continue;                     /* never start ourselves again */
+        dp = FileDevicePath(li->DeviceHandle, cand[i]);
+        if (!dp) continue;
+        s = uefi_call_wrapper(BS->LoadImage, 6, FALSE, image, dp, NULL, 0, &next);
+        FreePool(dp);
+        if (EFI_ERROR(s)) { if (s != EFI_NOT_FOUND) Print(L"bc250acpi: cannot load %s (%r)\n", cand[i], s); continue; }
+        Print(L"bc250acpi: starting %s\n", cand[i]);
+        s = uefi_call_wrapper(BS->StartImage, 3, next, NULL, NULL);
+        Print(L"bc250acpi: %s returned (%r)\n", cand[i], s);
+        return s;
+    }
+    Print(L"bc250acpi: no boot loader found on this partition\n");
+    uefi_call_wrapper(BS->Stall, 1, 5000000);
+    return EFI_NOT_FOUND;
+}
+
+/* No EFIAPI: the gnu-efi start code calls efi_main with the System V calling convention. */
+EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *systab)
+{
+    struct result r; EFI_LOADED_IMAGE *li = NULL;
+    InitializeLib(image, systab);
+    ZeroMem(&r, sizeof r);
+    uefi_call_wrapper(BS->HandleProtocol, 3, image, &LoadedImageProtocol, (VOID **)&li);
+    unlock_cores(li ? li->DeviceHandle : NULL, &r);
+    apply_fix(&r);
+    publish(&r);
+    publish_gop();
+    return chainload(image);
+}
