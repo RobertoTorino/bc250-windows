@@ -1,0 +1,9 @@
+Changelog: 02-12-2026 14:46:16
+
+Added. Sound Lab runs on Windows. run.ps1 starts it with the checkout's Windows venv, and Nexus Dashboard's tile
+uses it. On Windows its settings and the sounds it plays go in the suite's own folders, never in the registry.
+
+Changelog: 01-12-2026 22:27:05
+
+Added. This development app starts here as a copy of the BC250 Bazzite Suite's dev/sounds. The earlier history is in
+that suite's dev/sounds/CHANGELOG.

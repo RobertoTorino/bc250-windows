@@ -1,0 +1,56 @@
+Changelog: 04-12-2026 00:39:54
+
+Added. processes.start() takes cwd, the folder the program starts in.
+Added. LogPage takes emulator_log, the emulator's own log file where it writes one elsewhere.
+
+Changelog: 04-12-2026 00:14:37
+
+Breaking. steam is moved to Windows, as Nexus's core has it. find_steam() gives the folder Steam's registry key names. steam_running() looks for steam.exe in Windows' list of processes. signed_in() reads Steam's registry key in place of its connection log. Steam starts and closes with its own steam.exe, without -silent. game_mode() and takes_commands() are gone, and play() waits until Steam is signed in.
+Breaking. drives is moved to Windows. removable_drives() gives the drive letters Windows names removable, and drive_types() lists every letter with its kind.
+Added. builds unpacks an emulator's .zip or .7z with Windows' own tar (tar_unpack), refusing a file outside the folder, and tar_ready() says why tar cannot.
+Added. LogPage takes emulator_tail, which ends the hint that names the emulator's log.
+
+Changelog: 03-12-2026 23:56:06
+
+Breaking. The modules the game managers need are in their Windows form (owner, 3 December 2026).
+processes.py reads Windows' own list of processes in place of /proc, and ends a process with TerminateProcess.
+A test for a process now gets the program's name and the process's number.
+builds.py keeps a folder of files per build. The file "current" names the folder of the build in use, in place of a link.
+builds.program() gives the program of the build in use. An archive is unpacked into the build's folder.
+New: play.py, the play mode of the game managers, taken over from the Windows Portable Suite without its temperature watch.
+A Steam shortcut runs the manager's program with --play, and View, LB and RB held together close the game.
+New: notice.py, the banner that says "Closing the game" over the game.
+
+Changelog: 03-12-2026 14:55:20
+
+Added. platform.allow_foreground() lets the next app take the front on Windows. The portal calls it before it starts
+an app, and show_in_folder() uses it for Explorer.
+
+Changelog: 02-12-2026 13:57:57
+
+Fixed. On Windows an app's settings went to the registry. An app with .ini settings now keeps them in an .ini file in
+%APPDATA%, as Nexus's core does. On Windows core writes only into the suite's own folders. An app's log and its
+pictures from SteamGridDB go to %LOCALAPPDATA%\bc250-windows-suite\<app id> (platform.app_data()). The theme and the
+SteamGridDB key go to %APPDATA%\bc250-windows-suite. The notes on updates outside the suite go to
+%LOCALAPPDATA%\bc250-windows-suite\upstream. Linux keeps its folders.
+
+Changelog: 02-12-2026 00:51:25
+
+Added. steam.py finds Steam on Windows. windows_steam() gives Steam's folder as its registry key names it, only read,
+in the spelling the disk has. installed() looks for steam.exe there. Both are copied from Nexus's core. On the BC-250
+with Windows 11, which has no Steam, it names C:\Program Files (x86)\Steam and says Steam is not installed.
+
+Changelog: 01-12-2026 22:57:49
+
+Added. platform.py has a Windows side, copied from Nexus's core: the suite's folders under %LOCALAPPDATA% and
+%APPDATA%, opening a file with its own program, a PowerShell window for a command, Start-menu shortcuts and the
+touch keyboard. On Windows private() writes the user's folders as %USERPROFILE%, %LOCALAPPDATA% and %APPDATA%.
+Core's tests ran on a BC-250 with Windows 11: 230 passed. The tests of the Wi-Fi reader, the recording, the exit
+keys and the processes are for Linux and are left out there. One test, of Windows' list of screens, fails over SSH.
+
+Changelog: 01-12-2026 22:27:05
+
+Added. The suite's core starts here as a copy of the BC250 Bazzite Suite's core 6.14.0. The theme Portable is new
+and the default: a near-black window, cards a step lighter and one amber for the focus and the main action.
+Gunmetal, Silver and Warm stay. tests/test_parity.py went with the apps whose widgets it compared. The earlier
+history is in that suite's core/CHANGELOG.

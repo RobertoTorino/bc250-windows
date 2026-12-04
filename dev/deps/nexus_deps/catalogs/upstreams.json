@@ -1,0 +1,58 @@
+{
+  "about": "The firmware and the emulators the suite's apps work with, and where Nexus Dependencies learns of their updates (nexus_deps/upstreams.py). Hand-written: id, name, what, kind, url, targets, label, how, pages, compare, stable, nightly (the app installs nightlies), newest (its Install takes the newest one), project (an emulator's GitHub project when its builds are elsewhere), and per app its app, module and constants. Synced from the portal's apps.toml and each app's emulator.py by `dev/deps/run.sh --sync-upstreams` (tests/test_upstreams.py fails while it is stale): name and launcher, and an emulator's repo, pin and version.",
+  "github": [
+    {
+      "id": "xenia",
+      "name": "Xenia",
+      "what": "the Xbox 360 emulator Xenia Canary",
+      "compare": "published",
+      "stable": false,
+      "apps": [
+        {
+          "app": "xenia",
+          "module": "xenia_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "xenia-canary/xenia-canary",
+          "pin": "2026-12-02T19:28:35Z",
+          "version": "60622f4",
+          "name": "Win Xenia Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xenia-Manager.exe"
+        }
+      ]
+    },
+    {
+      "id": "shadps4",
+      "name": "shadPS4",
+      "what": "the PlayStation 4 emulator",
+      "compare": "published",
+      "stable": false,
+      "nightly": true,
+      "newest": true,
+      "other": {
+        "label": "Latest stable on GitHub",
+        "pick": "latest"
+      },
+      "apps": [
+        {
+          "app": "shadps4",
+          "module": "shadps4_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "shadps4-emu/shadPS4",
+          "pin": "2026-12-02",
+          "version": "2026-12-02-e771049",
+          "name": "Win shadPS4 Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-shadPS4-Manager.exe"
+        }
+      ]
+    }
+  ],
+  "sony": []
+}

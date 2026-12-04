@@ -1,0 +1,620 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A manifest with apps for the portal's tests (conftest.SAMPLE): the entries of the BC250 Bazzite Suite's manifest,
+# with this suite's tag prefix and app names. None of them is an app of this suite.
+
+[apps.check]
+name = "Win Board Test"
+summary = "Read-only diagnostics, stress test and benchmarks. Always installed."
+tag = "win-check-v5.2.0"
+sha256 = "966fb6e03369fde73f4ae32b6ce44b885c8ea36ed7c492297e0833a1f6a8d430"
+required = true
+changes_board = false
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-board-test"]
+launch = [["Open", "~/.local/bin/bc250-board-test"]]
+
+[apps.gpu]
+name = "Win GPU Manager"
+summary = "Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups."
+tag = "win-gpu-v0.9.2"
+sha256 = "77935d7af0c20ab5acd54d254ee2ddfd2ff284dd917cdc7ea46ff0b576c41aa8"
+required = false
+changes_board = true
+board_change = """
+The app edits the governor's settings file, /etc/cyan-skillfish-governor-smu/config.toml, or the tt governor's.
+Before each change from its pages it makes a dated backup of the file beside it. It starts, stops, enables and
+disables the governor's service. It sends the governor clock, voltage and range requests over D-Bus. The governor is
+what sets the GPU's clocks and voltages. The app never writes a register itself. For each attempt, the GPU sweep
+puts a test clock and voltage in the settings file and restarts the governor. It puts your own file back after each
+attempt, on a temperature abort and when it stops. A freeze can leave the test settings in the file. The sweep then
+puts your own file back first, at its next attempt. Install in the sweep makes a dated backup, writes the best step
+into the file and restarts the governor. The settings file stays across reboots and power offs. The governor reads
+it whenever it starts. What the app sets over D-Bus, test mode included, lasts until the governor restarts. Nothing
+is written to the BIOS, the firmware, the CMOS or the kernel's arguments. Restore selected on the Backups page makes
+any earlier settings file the current one again. Stop test ends a test, and Stop ends an attempt of the sweep.
+Removing the app leaves the settings file and its backups as they are.
+"""
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-governor-manager"]
+launch = [["Open", "~/.local/bin/bc250-governor-manager"]]
+
+[apps.upscaler]
+name = "Win Upscaler Manager"
+summary = "Deploy HelixSR into games. HelixSR is a drop-in upscaler for FSR 3.1 with DLSS-style networks."
+tag = "win-upscaler-v6.2.0"
+sha256 = "1308dd9a200e6931d1682596045756802807fe7eaf916bc35d673d345f336574"
+required = false
+changes_board = false
+category = "graphics"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-upscaler"]
+launch = [["Open", "~/.local/bin/bc250-upscaler"]]
+
+[apps.compute]
+name = "Win CU Unlock"
+summary = "Tell bad CUs apart from an unstable CU unlock, and apply a tested unlock."
+tag = "win-compute-v2.4.2"
+sha256 = "10e48f98f3bae38a6e80130cbeb8bb908efa573a7547cd1eeaeb6bedb4196ccb"
+required = false
+changes_board = true
+board_change = """
+For the CU unlock, the app writes the GPU's shader array and WGP mask registers with umr. It does so as root, while
+the driver runs. The registers are volatile. Any reboot puts the stock 24 CUs back, and nothing is burned into the
+chip. The unlock stays across reboots and power offs only through the root service that CU Unlock installs. That
+service is bc250-cu-unlock.service, with the masks in /etc/bc250-cu-bisect. It writes the registers again early at
+every boot. Nothing is written to the BIOS, the firmware, the CMOS or the kernel's arguments. Uninstall in CU Unlock
+disables the service and removes its files. The unlock then lasts until the next reboot, and after it the board is
+stock. CU Unlock runs every attempt of a test in one boot by default, and writes the board's own masks back between
+attempts. With Same boot off, it asks once and then restarts the board by itself after each attempt. While such a
+test runs, an autostart entry opens the window again after each login. The entry goes when the test ends, is paused
+or is removed with the app.
+"""
+category = "sustainable"
+install = ["bash packaging/bazzite/install-bisect-gui.sh"]
+uninstall = ["bash packaging/bazzite/uninstall-bisect-gui.sh", "bash packaging/bazzite/uninstall-gui.sh"]
+detect = ["~/.local/bin/bc250-bisect-gui"]
+launch = [["Open", "~/.local/bin/bc250-bisect-gui"]]
+
+[apps.cores]
+name = "Win Core Unlock"
+summary = "Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock."
+tag = "win-cores-v3.0.2"
+sha256 = "b3dff3744dfc0450f1d8844dcc42c83f9a5274d424632b1a76a4df503184e25d"
+required = false
+changes_board = true
+board_change = """
+The app sends the SoC's SMU one mailbox message over PCI configuration space with setpci. The message sets the core
+presence mask to 0xFF in the SMU's own memory. The governor's service shares the mailbox, so the app stops it around
+the message and starts it again. The mask takes effect on the next warm reboot and survives warm reboots. A full
+power off reverts it to the stock 6 cores. The 8 cores stay across power offs only through the root service that
+Core Unlock installs, bc250-cores-unlock.service. After a cold boot the service sends the message again and
+warm-reboots once. A guard keeps it from reboot loops. Nothing is written to the BIOS, the firmware, the CMOS or the
+kernel's arguments. Uninstall in Core Unlock disables the service and removes its files. The cores stay on until the
+next full power off, and after it the board is stock. Core Unlock restarts the board after the core unlock, and
+between its rounds when Same boot is off. It counts down 15 seconds first, and Pause stops it.
+"""
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-cores-bisect-gui"]
+launch = [["Open", "~/.local/bin/bc250-cores-bisect-gui"]]
+
+[apps.acpi]
+name = "Win Persistent ACPI"
+summary = "CPU C-states and frequency scaling through a persistent ACPI override (GRUB early initrd)."
+tag = "win-acpi-v0.7.2"
+sha256 = "71df3ac695af99ec9af5694375dd76a45052e9e14fc85749eafb1c401ea67abe"
+required = false
+changes_board = true
+board_change = """
+The app copies three ACPI tables to /boot/acpi_override.cpio and adds one line to /etc/default/grub. Then it
+regenerates the GRUB configuration. At every boot GRUB hands the tables to the kernel. The kernel uses them in
+memory instead of the BIOS's own. Both files stay across reboots, power offs and Bazzite updates. Nothing is written
+to the BIOS, the firmware or the CMOS. The BIOS keeps its own tables, and the override is gone the moment the two
+files are. Uninstall removes the file and the line, puts back any line that was there before, and regenerates GRUB.
+After the next restart the board runs on the BIOS's tables again.
+"""
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-persistent-acpi-gui"]
+launch = [["Open", "~/.local/bin/bc250-persistent-acpi-gui"]]
+
+[apps.overlay]
+name = "Win System Overlay"
+summary = "CPU, GPU, refresh rate, fan and temperatures in a small window that stays on top."
+tag = "win-overlay-v5.2.0"
+sha256 = "95518b4c88c02ef54d0d773b4d8a806b448ac2d56269e6a1d1995f3d57588669"
+required = false
+changes_board = false
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-system-overlay"]
+launch = [["Open", "~/.local/bin/bc250-system-overlay"]]
+
+[apps.bios]
+name = "Win BIOS Reader"
+summary = "The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only."
+tag = "win-bios-v4.15.0"
+sha256 = "231f76d772784b9fe4f57e8f189e64f2d9d798a5c6a3343ade9d1f9db276f7e8"
+required = false
+changes_board = false
+category = "system"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-bios-reader"]
+launch = [["Open", "~/.local/bin/bc250-bios-reader"]]
+
+[apps.ace]
+name = "Win ACE Queues"
+summary = "Async compute for games with a patched RADV beside the system Mesa. The driver is built on the board and tested before use."
+tag = "win-ace-v4.15.0"
+sha256 = "0c51318e45ea8a43b268543302210e83c8dd1930cdbd48a5892363efc98702d3"
+required = false
+changes_board = true
+board_change = """
+The app builds a patched RADV, Mesa's Vulkan driver, in a container. It installs the driver under
+/usr/local/lib/bc250-ace-queues, beside the system Mesa, with a wrapper in /usr/local/bin. The system Mesa is never
+changed. A game uses the driver only through the wrapper in its launch options. It does so only after the app's test
+passed on the running kernel. All apps adds two environment files under /etc and a small boot service. The service
+switches them off again when the kernel or the driver changes. The files stay across reboots, power offs and Bazzite
+updates. Nothing is written to the BIOS, the firmware, the kernel or its arguments. Remove takes away the driver,
+the wrapper and the files of All apps. Every app is then back on the system Mesa. You must remove the launch options
+you gave games by hand.
+"""
+category = "graphics"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-ace-queues"]
+launch = [["Open", "~/.local/bin/bc250-ace-queues"]]
+
+[apps.mesh]
+name = "Win Mesh Shaders"
+summary = "Mesh shaders for games with RADV and DirectMesh beside the system Mesa. The driver is built on the board and tested before use."
+tag = "win-mesh-v4.16.0"
+sha256 = "cb30d699b724082d5a6edabc15efd39b89eae5ada6fc80d2c129433383e19cb7"
+required = false
+changes_board = true
+board_change = """
+The app builds RADV, Mesa's Vulkan driver, with DirectMesh in a container. It installs the driver under
+/usr/local/lib/bc250-mesh-shaders, beside the system Mesa, with a wrapper in /usr/local/bin. The system Mesa is
+never changed. A game uses the driver only through the wrapper in its launch options. It does so only after the
+app's test passed on the running kernel. Nothing is set for every app. The files stay across reboots, power offs and
+Bazzite updates. Nothing is written to the BIOS, the firmware, the kernel or its arguments. Remove takes away the
+driver and the wrapper. Games are then back on the system Mesa. You must remove the launch options you gave them by
+hand.
+"""
+category = "graphics"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-mesh-shaders"]
+launch = [["Open", "~/.local/bin/bc250-mesh-shaders"]]
+
+[apps.vram]
+name = "Win Memory Manager"
+summary = "The VRAM split in CMOS, with the GTT, TTM limit and swap layout that go with it."
+tag = "win-vram-v6.2.0"
+sha256 = "43d58873fb728757c0ee73b402affdc974e4891324cbd281eda30d4e6c5c226f"
+required = false
+changes_board = true
+board_change = """
+The app writes the VRAM split into the board's CMOS. It writes only the firmware's own memory block of 28 bytes in
+bank 2, with its checksum, and never a byte outside it. The firmware reads the split at the next boot. The board's
+battery keeps the CMOS. So the split stays across reboots and power offs until it is written again, or until the
+CMOS is cleared. A fresh install of Bazzite does not reset it. Clearing the CMOS with the jumper or the battery
+brings the firmware's 512 MB back. The GTT limit
+is a kernel argument, set with rpm-ostree kargs in the next deployment. Nothing is written to the BIOS itself, the
+firmware or the real-time clock. The app refuses to write when the block's signature or checksum does not match. It
+also refuses when the kernel is locked down. Undo writes the previous split back. The Default profile writes 512 MB
+and removes the kernel argument. Both take effect after a restart.
+The PS5 emulator profile also writes three GPU driver options as kernel arguments, with rpm-ostree kargs. They
+change the GPU driver for every program. The other profiles remove exactly these three. They take effect after a
+restart. The swap layout is a few files of the app's own
+in /etc. They are a zram-generator drop-in, a sysctl file, a tmpfiles line for zswap and a swap unit. The zswap
+layout also makes the swap file /var/swap/swapfile. They stay across reboots and power offs. Nothing is started or
+stopped before the next boot. Bazzite's own layout removes the files, and Delete swap file removes the swap file.
+The memory guard is four systemd-oomd drop-ins of the app's own in /etc. They take effect at once, because
+systemd-oomd restarts with them. They stay across reboots and power offs. Bazzite's own guard removes them.
+Recording is a user service that writes the sessions in the app's own folder. The app turns it on and off without a
+password. A learning step that needs a restart restarts the board after a countdown of 15 seconds. Until that
+restart, an autostart entry of the app's own opens the window after the login. The app removes it after the restart.
+While a game runs and the board stalls for memory, the recording service ends the game with SIGKILL.
+"""
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-memory-manager"]
+launch = [["Open", "~/.local/bin/bc250-memory-manager"]]
+
+[apps.fan]
+name = "Win Fan Control"
+summary = "The fans, and a thermal guard that warns, cools and shuts down cleanly at a critical temperature."
+tag = "win-fan-v4.15.0"
+sha256 = "90ec534034b5a54b576a64ad2b95b7dc294edb0e70cb04a2fafb4a87280ec573"
+required = false
+changes_board = true
+board_change = """
+The thermal guard is a root system service that reads the temperatures every two seconds. It is
+bc250-fan-control-guard.service, with its files in /etc/bc250-fan-control. At the cool limit it sets every fan to
+full speed in sysfs. It also switches the GPU governor's performance mode off. At the shutdown limit, held for the
+set number of seconds, it powers the board off cleanly with systemctl poweroff. The service stays enabled across
+reboots and power offs. The fan settings are written in memory only. The guard puts the saved values back when it
+re-arms or stops. Nothing is written to the BIOS, the firmware, the CMOS or the kernel's arguments. Turn off
+disables the service and removes its files. The fans are then back on their previous setting.
+If the guard switched performance mode off, performance mode stays off until you switch it on again.
+"""
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-fan-control"]
+launch = [["Open", "~/.local/bin/bc250-fan-control"]]
+
+[apps.cec]
+name = "Win CEC Manager"
+summary = "Turn the TV on and off with the board, switch its input and use its remote, over HDMI-CEC."
+tag = "win-cec-v4.15.0"
+sha256 = "53b48866305d2acd1c879121b56156ee984cc3b3aacbe67a22ea562f32d3c575"
+required = false
+changes_board = false
+category = "management"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-hdmi-cec"]
+launch = [["Open", "~/.local/bin/bc250-hdmi-cec"]]
+
+[apps.sftp]
+name = "Win SFTP Manager"
+short = "SFTP Manager"
+summary = "Move files between computers over SFTP, and manage the SSH server of a Bazzite host."
+tag = "win-sftp-v5.2.0"
+sha256 = "8c65e4d7709c666a7e5163a298663efcad85dea5b7e373a4821afd1e581d8258"
+required = false
+changes_board = false
+category = "management"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-sftp-tools"]
+launch = [["Open", "~/.local/bin/bc250-sftp-tools"]]
+
+[apps.turing]
+name = "Win Screen Manager"
+summary = "CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5\")."
+tag = "win-turing-v2.15.0"
+sha256 = "8d87a74481b9264c1e3fb275f7c07f6c613c06fa564ab2bfb8efdd74b025b81b"
+required = false
+changes_board = false
+category = "management"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-turing-screen"]
+launch = [["Open", "~/.local/bin/bc250-turing-screen"]]
+
+[apps.webcam]
+name = "Win Webcam Manager"
+summary = "The PS5 HD Camera (CFI-ZEY1) as a webcam. It loads its firmware at every plug-in and shows its picture."
+tag = "win-webcam-v2.15.0"
+sha256 = "a30a09240fa1f0a001fc56780e71859387315447e1040545fe23f3b668a39539"
+required = false
+changes_board = false
+category = "management"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-webcam"]
+launch = [["Open", "~/.local/bin/bc250-webcam"]]
+
+[apps.controller]
+name = "Win Controller Manager"
+summary = "The DualSense and DualSense Edge on the board, with battery, firmware updates from the official server and the Edge's profiles."
+tag = "win-controller-v2.15.0"
+sha256 = "2a4fa9aac74f8549635bb36e68aed02453e46e9916100d9fabd8d130e84d50b0"
+required = false
+changes_board = false
+category = "management"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-controller"]
+launch = [["Open", "~/.local/bin/bc250-controller"]]
+
+[apps.rpcs3]
+name = "Win RPCS3 Manager"
+summary = "PS3 games with the RPCS3 emulator. It sets up a tested RPCS3 build and the firmware, finds your games and adds them to Steam."
+tag = "win-rpcs3-v9.2.0"
+sha256 = "c3e4c693836b5fc32cccbe61c96a312adeeaa834ea34c4adf403be8f956dad50"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-rpcs3-manager"]
+launch = [["Open", "~/.local/bin/bc250-rpcs3-manager"]]
+
+[apps.consoles]
+name = "Win PS Remote Play"
+short = "PS Remote Play"
+summary = "Find, wake and register PS4 and PS5 consoles on the network, and start a Remote Play session."
+tag = "win-consoles-v5.15.0"
+sha256 = "13c5cc3920ccb84a109110fa56ec865a5ab5f0e443a6041f29bfe35bdc7cc379"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-console-link"]
+launch = [["Open", "~/.local/bin/bc250-console-link"]]
+
+[apps.clb]
+name = "Win XB Remote Play"
+short = "XB Remote Play"
+summary = "Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account."
+tag = "win-clb-v4.15.0"
+sha256 = "04233efb1ccba19146f475aa169dfaa2d56802f9a89cfb09bf1a5687743c5566"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-console-linkb"]
+launch = [["Open", "~/.local/bin/bc250-console-linkb"]]
+
+[apps.shadps4]
+name = "BC-250 shadPS4 Manager"
+summary = "PS4 games with the shadPS4 emulator. It sets up a tested shadPS4 release, finds your games or unpacks them from .pkg files, and adds them to Steam."
+tag = "win-shadps4-v9.2.0"
+sha256 = "391c040e92ac3e85b3a83ae5efd943e8da54233fbae8e98bea17163fb1b030b1"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-shadps4-manager"]
+launch = [["Open", "~/.local/bin/bc250-shadps4-manager"]]
+
+[apps.datstation]
+name = "Bazzite DatStation"
+short = "DatStation"
+summary = "PlayStation quiz, console history, system versions, region codes, user guides and news, with your scores."
+tag = "win-datstation-v6.15.0"
+sha256 = "1691c121a15baa40a52da8347fbbd95b86e7cd84ed403d42a555a6242e5adbd0"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bazzite-datstation"]
+launch = [["Open", "~/.local/bin/bazzite-datstation"]]
+
+[apps.ppsspp]
+name = "Win PPSSPP Manager"
+summary = "PSP games with the PPSSPP emulator. It sets up a tested PPSSPP release, finds your games and adds them to Steam."
+tag = "win-ppsspp-v7.2.0"
+sha256 = "e075b31f247092ace61b28898bf522a5b25c95bbec76dad67a27dbbf0e54bb01"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-ppsspp-manager"]
+launch = [["Open", "~/.local/bin/bc250-ppsspp-manager"]]
+
+[apps.pcsx2]
+name = "Win PCSX2 Manager"
+summary = "PS2 games with the PCSX2 emulator. It sets up a tested PCSX2 release and your PS2 BIOS, finds your games and adds them to Steam."
+tag = "win-pcsx2-v9.2.0"
+sha256 = "9c822d844e7a444918c08a620efd4b98782c4ef0e9504f009b308b053b696c40"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-pcsx2-manager"]
+launch = [["Open", "~/.local/bin/bc250-pcsx2-manager"]]
+
+[apps.vita3k]
+name = "Win Vita3K Manager"
+summary = "PS Vita games with the Vita3K emulator. It sets up a tested Vita3K build and the firmware, installs your games through it and adds them to Steam."
+tag = "win-vita3k-v7.2.0"
+sha256 = "0fe7a90ac8b660c25a1d861080c993cbee8dafc985d637b93262a622b1d90e50"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-vita3k-manager"]
+launch = [["Open", "~/.local/bin/bc250-vita3k-manager"]]
+
+[apps.xenia]
+name = "Win Xenia Manager"
+summary = "XBOX 360 games with the Xenia emulator, which is experimental on Linux. It sets up a tested Xenia build, finds your games and adds them to Steam."
+tag = "win-xenia-v7.2.0"
+sha256 = "4cbdc44d8e2d3bd151d45e0673bcc5e8604a0a9f46ef0fe1f5ea806b6bf60343"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-xenia-manager"]
+launch = [["Open", "~/.local/bin/bc250-xenia-manager"]]
+
+[apps.ssd]
+name = "Win SSD Check"
+summary = "The health, power cycles and power-on hours of the board's SSDs."
+tag = "win-ssd-v4.2.0"
+sha256 = "ae1c1befb8315e6ec0aa4539f9e17d542fe81398add824a40f09e84641eec11d"
+required = false
+changes_board = false
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-ssd-check"]
+launch = [["Open", "~/.local/bin/bc250-ssd-check"]]
+
+[apps.btpair]
+name = "Win Bluetooth Manager"
+summary = "Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed."
+tag = "win-btpair-v2.15.0"
+sha256 = "86ffba3894813a369888a74e7f23884b90489bac0dbd7706d97194c24ba003c2"
+required = false
+changes_board = false
+category = "management"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-bluetooth-pairing"]
+launch = [["Open", "~/.local/bin/bc250-bluetooth-pairing"]]
+
+[apps.quickfix]
+name = "Win Quickfix"
+summary = "Small quickfixes for one job each. They cover Board Test's optional tools, MangoHud's config, GPU metrics, the sensors driver, the regulator's sensors, the memory map, the journal, the IOMMU and the CPU mitigations. Always installed."
+tag = "win-quickfix-v1.17.0"
+sha256 = "d61172b122cc7c38b57494c6ac1f10b196b8ec4a953e9b99eaebfd69dd1443ac"
+required = true
+changes_board = false
+category = "system"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-quickfix"]
+launch = [["Open", "~/.local/bin/bc250-quickfix"]]
+
+[[apps.quickfix.quickfixes]]
+key = "tools"
+name = "Quickfix"
+summary = "Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones."
+launch = "~/.local/bin/bc250-quickfix tools"
+
+[[apps.quickfix.quickfixes]]
+key = "mangohud"
+name = "MangoHud Config"
+summary = "Open or create MangoHud's config, edit and save it. Turn on the FPS log Board Test reads."
+launch = "~/.local/bin/bc250-quickfix mangohud"
+
+[[apps.quickfix.quickfixes]]
+key = "metrics"
+name = "Fix GPU Metrics"
+summary = "Let the GPU governor write the real GPU load into gpu_metrics, for the overlays."
+launch = "~/.local/bin/bc250-quickfix metrics"
+changes_board = true
+board_change = """
+Turn on sets fix-metrics and the load method in the [gpu-usage] table of the GPU governor's settings file,
+/etc/cyan-skillfish-governor-smu/config.toml. It first makes a dated backup of the file beside it. It restarts the
+governor when the governor runs. The governor then mounts a patched copy of gpu_metrics over the sysfs file while it
+runs. The setting stays across reboots and power offs. Nothing is written to the BIOS, the firmware or the kernel's
+arguments. Turn off sets fix-metrics back to false and restarts the governor. Any earlier settings file is in its
+backups.
+"""
+
+[[apps.quickfix.quickfixes]]
+key = "sensors"
+name = "Sensors Module"
+summary = "Load a driver for the board's SuperIO chip at every boot, for its temperatures and fans."
+launch = "~/.local/bin/bc250-quickfix sensors"
+changes_board = true
+board_change = """
+Turn on writes one line to /etc/modprobe.d/bc250-quickfix-nct6683.conf. The line is options nct6683 force=true. It
+also loads the nct6683 driver, which reads the temperatures and fan speeds of the board's SuperIO chip. The file
+stays across reboots and power offs, so the driver loads at every boot. Nothing is written to the BIOS, the firmware
+or the chip. Turn off removes the file. The driver stays loaded until the next boot.
+"""
+
+[[apps.quickfix.quickfixes]]
+key = "vrm"
+name = "VRM Sensors"
+summary = "Build and load the module that reads the voltage, current and temperature of the CPU and GPU supply."
+launch = "~/.local/bin/bc250-quickfix vrm"
+changes_board = true
+board_change = """
+Turn on copies the source of the bc250_vrm kernel module to /var/lib/bc250-quickfix/vrm, writes the service
+/etc/systemd/system/win-quickfix-vrm.service and starts it. The service builds the module for the running kernel and
+loads it, now and at every boot, so a new kernel gets its own build. The module reads the voltage, current and
+temperature of the CPU and GPU supply from the board's voltage regulator, through the SuperIO chip. When it loads it
+sets up the SuperIO chip's SMBus port, which stays so until the board powers off. For every reading it writes the
+regulator's page register, which selects the CPU or the GPU supply. It writes no voltage, current or limit. The folder
+and the service stay across reboots and power offs. Nothing is written to the BIOS or the firmware. Turn off stops the
+service, which unloads the module, and removes the service and the folder.
+"""
+
+[[apps.quickfix.quickfixes]]
+key = "mapcount"
+name = "Game Memory Map"
+summary = "Raise vm.max_map_count, the number of memory areas a game may map."
+launch = "~/.local/bin/bc250-quickfix mapcount"
+changes_board = true
+board_change = """
+Turn on writes vm.max_map_count = 2147483642 to /etc/sysctl.d/90-bc250-quickfix-max-map-count.conf and sets it now.
+The value is the number of memory areas one program may map. The file stays across reboots and power offs. Nothing
+is written to the BIOS, the firmware or the kernel's arguments. Turn off removes the file and reads the system's
+settings again. Then the value the other settings files give is back, or else the kernel's own.
+"""
+
+[[apps.quickfix.quickfixes]]
+key = "journal"
+name = "Persistent Journal"
+summary = "Keep the system journal on the disk, so the logs of a boot that crashed can be read after it."
+launch = "~/.local/bin/bc250-quickfix journal"
+changes_board = true
+board_change = """
+Turn on makes the folder /var/log/journal with systemd-tmpfiles and moves the journal there. Then journald keeps the
+system's logs on the disk instead of in memory only. It keeps them within its own size limits. The folder stays
+across reboots and power offs. Nothing is written to the BIOS or the firmware. Turn off works only on a folder this
+quickfix made. It moves the journal back to memory and removes the folder, with the logs in it.
+"""
+
+[[apps.quickfix.quickfixes]]
+key = "iommu"
+name = "IOMMU Off"
+summary = "Keep the kernel from using the board's IOMMU, which is broken on the BC-250 (amd_iommu=off)."
+launch = "~/.local/bin/bc250-quickfix iommu"
+changes_board = true
+board_change = """
+Turn on adds the kernel argument amd_iommu=off with rpm-ostree kargs, which makes a new deployment with it. It notes
+in /var/lib/bc250-quickfix/iommu.karg that the quickfix added the argument. From the next boot the kernel leaves the
+AMD IOMMU unused. The argument stays across reboots, power offs and Bazzite's updates. Nothing is written to the
+BIOS or the firmware. Turn off works only on an argument this quickfix added. It removes the argument with
+rpm-ostree kargs, and the kernel uses the IOMMU again from the next boot. Both need a restart, which the quickfix
+advises and never does.
+"""
+
+[[apps.quickfix.quickfixes]]
+key = "mitigations"
+name = "CPU Mitigations Off"
+summary = "Turn off the kernel's CPU mitigations, which cost speed in games (mitigations=off)."
+launch = "~/.local/bin/bc250-quickfix mitigations"
+changes_board = true
+board_change = """
+Turn on adds the kernel argument mitigations=off with rpm-ostree kargs, which makes a new deployment with it. It
+notes in /var/lib/bc250-quickfix/mitigations.karg that the quickfix added the argument. From the next boot the
+kernel no longer guards against the CPU's speculative execution flaws, such as Spectre and Meltdown. The argument
+stays across reboots, power offs and Bazzite's updates. Nothing is written to the BIOS or the firmware. Turn off
+works only on an argument this quickfix added. It removes the argument with rpm-ostree kargs, and the mitigations
+are back from the next boot. Both need a restart, which the quickfix advises and never does.
+"""
+
+[apps.password]
+name = "Win Password Manager"
+summary = "Makes a random password of 8 or 15 characters, with a capital letter, a small letter, a number and a special character. It keeps the password nowhere."
+tag = "win-password-v1.14.0"
+sha256 = "f3d27650171783500c04bceeae1e7e5cb987821c0313d785889fc829c95d17a8"
+required = false
+changes_board = false
+category = "management"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-password"]
+launch = [["Open", "~/.local/bin/bc250-password"]]
+
+[apps.kytyps5]
+name = "Win KytyPS5 Manager"
+summary = "PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam."
+tag = "win-kytyps5-v0.8.0"
+sha256 = "057c29b911452da1c5631c6b8a57b6641b23925615e2474874d482d0d7b2159f"
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["~/.local/bin/bc250-kytyps5"]
+launch = [["Open", "~/.local/bin/bc250-kytyps5"]]

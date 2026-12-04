@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Shared fixtures: bc250_core from the checkout, an offscreen QApplication, and a sandboxed home folder."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+SUITE = Path(__file__).resolve().parents[2]      # the suite: the repository
+# A manifest with apps for the tests of the window, the view and the updates: the shipped one has no app yet.
+SAMPLE = Path(__file__).resolve().parent / "fixtures" / "apps.toml"
+sys.path.insert(0, str(SUITE / "core"))         # the release bundles core; in the checkout it is at the root
+
+
+@pytest.fixture(scope="session")
+def qapp():
+    from PyQt6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    yield app
+
+
+@pytest.fixture(scope="session")
+def sample_icons(tmp_path_factory):
+    """The icons of SAMPLE's apps, as tools/sync_icons.py writes an app's: the 256 px icon of its category."""
+    import shutil
+    import tomllib
+    folder = tmp_path_factory.mktemp("app-icons")
+    for key, raw in tomllib.loads(SAMPLE.read_text(encoding="utf-8"))["apps"].items():
+        category = raw["category"]
+        shutil.copy(SUITE / "icons" / category / f"{category}-256.webp", folder / f"{key}.webp")
+    return folder
+
+
+@pytest.fixture(autouse=True)
+def app_icons(sample_icons, monkeypatch):
+    """The portal reads its app icons from sample_icons: images/apps has those of the suite's own apps only."""
+    import bc250_portal
+    from bc250_portal import bigpicture, main_window
+    for module in (bc250_portal, bigpicture, main_window):
+        monkeypatch.setattr(module, "APP_ICONS", sample_icons)
+
+
+@pytest.fixture(autouse=True)
+def same_folder_after():
+    """The tests' process is back in its folder after every test: the portal's restart moves to the launcher's
+    folder (os.chdir), which is in the test's temp folder here, and that folder goes when the test passed
+    (./test.sh keeps no files of a test that passed), so the next test stood in a folder that was gone."""
+    start = os.getcwd()
+    yield
+    os.chdir(start)
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    """HOME and XDG folders inside tmp_path, so detect paths like ~/.local/bin/x resolve there."""
+    home = tmp_path / "home"
+    (home / ".local" / "bin").mkdir(parents=True)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))            # the home folder on Windows
+    monkeypatch.setenv("XDG_DATA_HOME", str(home / ".local" / "share"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
+    return home
+
+
+@pytest.fixture
+def settings_dir(tmp_path, qapp):
+    """QSettings files in tmp_path."""
+    from PyQt6.QtCore import QSettings
+    for fmt in (QSettings.Format.NativeFormat, QSettings.Format.IniFormat):
+        QSettings.setPath(fmt, QSettings.Scope.UserScope, str(tmp_path / "settings"))
+    return tmp_path / "settings"
+
+
+@pytest.fixture(autouse=True)
+def desktop(tmp_path, monkeypatch):
+    """The Desktop folder inside tmp_path for every test: the portal removes app icons from the Desktop."""
+    import bc250_portal.desktop_icons as desktop_icons
+    folder = tmp_path / "Desktop"
+    folder.mkdir()
+    monkeypatch.setattr(desktop_icons, "desktop_dir", lambda: folder)
+    return folder
+
+
+@pytest.fixture(autouse=True)
+def no_touch_keyboard(monkeypatch):
+    """R3's keyboard never reaches the machine's real touch keyboard: Windows' calls fail. A test that wants the
+    keyboard gives it fakes."""
+    from bc250_core import platform
+
+    def refuse(*_args):
+        raise OSError("the tests have no touch keyboard")
+    monkeypatch.setattr(platform, "toggle_touch_keyboard", refuse)
+    monkeypatch.setattr(platform, "start_touch_keyboard", refuse)
+
+
+@pytest.fixture(autouse=True)
+def no_upower(monkeypatch):
+    """The header's batteries are never read from the machine's UPower: no device, unless a test gives its own."""
+    from bc250_portal import batteries
+    monkeypatch.setattr(batteries, "dbus_call", lambda *_args: [])
+
+
+@pytest.fixture(autouse=True)
+def no_real_pointer(monkeypatch):
+    """No test moves the machine's real pointer: Windows takes no input. A test that wants the pointer gives its own
+    send_input."""
+    from bc250_portal import pointer
+    monkeypatch.setattr(pointer, "send_input", lambda _events: False)
+
+
+class SilentPlayer:
+    """Stands in for the music's player: it records what the portal asked and plays nothing."""
+
+    def __init__(self):
+        self.path = None
+        self.playing = False
+        self.calls: list[str] = []
+
+    def set_track(self, path) -> None:
+        self.path = path
+        self.calls.append("track")
+
+    def play(self) -> None:
+        self.playing = True
+        self.calls.append("play")
+
+    def pause(self) -> None:
+        self.playing = False
+        self.calls.append("pause")
+
+    def stop(self) -> None:
+        self.playing = False
+        self.calls.append("stop")
+
+
+@pytest.fixture(autouse=True)
+def silent_music(monkeypatch):
+    """No test plays the portal's music on the machine the tests run on: a window's player is a SilentPlayer. A test
+    of the player itself makes one from the class this returns."""
+    from bc250_portal import music
+    real = music.Player
+    monkeypatch.setattr(music, "Player", SilentPlayer)
+    return real
+
+
+@pytest.fixture(autouse=True)
+def no_machine_status(tmp_path, monkeypatch):
+    """A window reads its status strip from empty folders, not from this machine's /sys and /proc: the scan of
+    every process for the GPU's clients took half the time of the window tests. test_status.py gives the reader
+    folders of its own."""
+    import time
+
+    from bc250_portal import status
+    monkeypatch.setattr(status.Status.__init__, "__defaults__",
+                        (tmp_path / "no-sys", tmp_path / "no-proc", time.monotonic))

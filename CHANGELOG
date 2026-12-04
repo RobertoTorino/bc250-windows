@@ -1,0 +1,87 @@
+Changelog: 04-12-2026 00:39:54
+
+Added. Win shadPS4 Manager is in apps/shadps4, with its installer test, its wiki chapter and its place in the lists of apps. The portal does not list it: it carries the .standalone marker.
+Fixed. tools/tests/test_wiki_apps.py counts an app the portal does not list yet (its .standalone marker), by the name in its package and the category of its icon.
+Added. cryptography is in the development environment's requirements, through apps/shadps4.
+
+Changelog: 04-12-2026 00:14:37
+
+Added. Win Xenia Manager is in apps/xenia, with its installer test, its wiki chapter and its place in the lists of apps. The portal does not list it: it carries the .standalone marker. The Development chapter's table of core's modules has the Windows form of builds, steam, processes and log_page, and the new play, notice and drives.
+
+Changelog: 03-12-2026 23:05:14
+
+Fixed. DEPENDENCIES.md called the CU unlock, the GPU's clock control and the sensors open on Windows. That was wrong:
+upstream's driver does them on the test board, as the notes record. The rows of CU Unlock, GPU Manager, Fan Control
+and Board Test now name the driver's tool.
+
+Changelog: 03-12-2026 22:57:30
+
+Fixed. DEPENDENCIES.md said the GPU driver on Windows is not Mesa, for ACE Queues and Mesh Shaders. That was wrong:
+the board's Vulkan device under upstream's driver is RADV, as notes/gpu-driver-install.md records. The rows now say so.
+
+Changelog: 03-12-2026 22:55:10
+
+Added. DEPENDENCIES.md gives a Windows answer for the rows that were open, looked up at each project's own pages
+and in this repository's notes. A row with no Windows program says why.
+
+Changelog: 03-12-2026 22:51:36
+
+Fixed. DEPENDENCIES.md names the Windows builds of vkpeak, memtest_vulkan, Prime95 and fio as their projects publish
+them, and the Windows wheels of PyQt6-Charts and aiortc. The speed test's Windows program is open again: its download
+was not found.
+
+Changelog: 03-12-2026 22:47:36
+
+Added. DEPENDENCIES.md lists what every app of the Bazzite suite uses on Bazzite, beside what takes its place on
+Windows 11. Each row says whether the program is required and where the Windows answer comes from.
+
+Changelog: 03-12-2026 15:31:19
+
+Breaking. Nexus Demo Recorder is dropped (owner, 3 December 2026). dev/demo, its installer test and its packages
+in requirements-dev.txt (obsws-python, dbus-fast) are gone, with its wiki section.
+
+Changelog: 03-12-2026 15:06:40
+
+Breaking. tools/new_app.py writes a Windows app. It writes install.ps1, run.ps1 and the installer test
+tools/installer-tests/<name>.ps1, in place of install.sh and a .sh test. The installer refuses an administrator's
+window, writes only into the suite's folders and puts nothing in the registry. The app's manifest entry starts its
+program in %LOCALAPPDATA%\bc250-windows-suite. A category's first app takes the place of its "Coming soon." lines.
+Where PowerShell is installed, the checks parse the three scripts.
+tools/build_release.py builds an app with install.ps1 as a zip with its program, as it builds the portal. It runs
+on Windows only. An app without install.ps1 still gets a tarball.
+The layout test and the installer-test check ask an app for install.ps1 and a .ps1 test. The layout test fails on an
+installer that names the registry. CI's windows job tests every app in apps/.
+
+Changelog: 03-12-2026 12:52:04
+
+Fixed. The Gaming category has a new icon in icons/gaming/, a brushed steel controller in place of the silver one.
+It comes from one 1024 px PNG, made into the four sizes. Three are WebP and the 128 px one is PNG.
+tools/sync_icons.py copied it to the portal. Its CHANGELOG says so.
+
+Changelog: 02-12-2026 14:46:16
+
+Added. CI has a Windows job. It runs the tests of core, the portal, Nexus Dashboard and Nexus Sound Lab on
+Windows, and the PowerShell installer tests. It builds the portal's zip and installs it. The new installer tests are
+tools/installer-tests/portal.ps1 and dash.ps1. release.yml builds the portal on a Windows runner and installs the zip
+before it publishes it.
+
+Changelog: 02-12-2026 14:27:18
+
+Breaking. tools/build_release.py builds a portal tag as a zip for Windows, after Windows Portable's build_release.py.
+The zip holds program/ with Windows-Suite.exe, install.ps1, LICENSE and THIRD-PARTY-NOTICES.txt. PyInstaller makes
+the program, so the build runs on Windows only. The notices name Python, the fonts, FFmpeg from Qt Multimedia and
+each package the portal carries. A portal release bundles no required app, and --bundle is gone. An app's release
+stays a tarball. publish_release.sh uploads the portal's zip, and release.yml builds without --bundle.
+
+Changelog: 01-12-2026 22:27:05
+
+Added. The framework of the BC250 Windows Suite: core, the portal, the tools, the development apps, the wiki and
+the workflows, copied from the BC250 Bazzite Suite without its apps. The suite's tags start with win- and its apps
+are named "Win <Name>". Its design is the Windows design, near-black with one amber, and its logo is Windows
+Portable's. The wiki lists the five categories with "Coming soon." and its Development chapter names no app of the
+Bazzite suite. The tools read a manifest without apps and a checkout without an apps folder. tools/check_upstream.py
+has no check yet. The local CI keeps its cache in ~/.cache/bc250-windows-ci-local. tools/sync_icons.py copies every
+category's icon for the portal, also for a category without an app. test.sh picks the venv of the system it runs
+on, and runs the portal and the apps only on Windows (NEXUS_SYSTEM=windows runs them elsewhere). The two process
+records moved from docs/ to notes/, so the wiki does not publish them. The earlier history of the copied code is in
+the BC250 Bazzite Suite's changelogs.

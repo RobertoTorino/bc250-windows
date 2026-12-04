@@ -1,0 +1,17 @@
+Changelog: 03-12-2026 15:31:19
+
+Breaking. The Nexus Demo Recorder tile is gone: the app is dropped (owner, 3 December 2026).
+
+Changelog: 02-12-2026 14:46:16
+
+Added. The dashboard runs on Windows, after Nexus's own dashboard. run.ps1 starts it with the checkout's Windows
+venv. install.ps1 adds a Start-menu entry and a Desktop shortcut, and removes them with --uninstall. On Windows a tile
+starts an app with its run.ps1, without a console window. An app without run.ps1 is off there, and so are the video
+tours, whose scripts are bash scripts. On Windows the settings and logs go in the suite's own folders, never in the
+registry.
+
+Changelog: 01-12-2026 22:27:05
+
+Added. This development app starts here as a copy of the BC250 Bazzite Suite's dev/dash. It is named Nexus Dashboard
+for Windows, with the ID nexus-dashboard-windows, so it installs beside the other suites' dashboards. The earlier
+history is in that suite's dev/dash/CHANGELOG.
