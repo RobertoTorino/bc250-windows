@@ -1,0 +1,25 @@
+Changelog: 04-12-2026 00:39:54
+
+Added. Win shadPS4 Manager is in the catalog, with cryptography and pygame-ce, and shadPS4 has its upstream card.
+
+Changelog: 04-12-2026 00:14:37
+
+Added. An app in apps/ that the portal does not list (its .standalone marker) is in the catalog all the same, and the upstream cards take its name and launcher from the catalog. Xenia has its upstream card. The catalog lists pygame-ce for Win Xenia Manager.
+
+Changelog: 03-12-2026 23:24:00
+
+Added. The suite's catalog lists what the portal and core run on Windows: Steam, Brave Browser, PowerShell, Explorer,
+the touch keyboard and Snipping Tool. The Linux programs are gone from it. A program on no PATH is found as the apps
+find it: by the App Paths entry of its file name, or in the folder Steam's registry key names. A location may use
+Windows' variables such as %SystemRoot%. The portal's launcher is its installed Windows-Suite.exe. The wiki's
+Dashboard and Architecture chapters describe the catalog's Windows entries.
+
+Changelog: 01-12-2026 22:57:49
+
+Added. The catalog lists tzdata, which the portal needs.
+
+Changelog: 01-12-2026 22:27:05
+
+Added. This development app starts here as a copy of the BC250 Bazzite Suite's dev/deps. It is named Nexus
+Dependencies for Windows. Its catalog, catalogs/bc250-windows.toml, lists the portal and core only, and
+catalogs/upstreams.json lists no upstream yet. The earlier history is in that suite's dev/deps/CHANGELOG.

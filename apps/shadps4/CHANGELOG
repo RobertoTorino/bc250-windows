@@ -1,0 +1,9 @@
+Changelog: 04-12-2026 00:39:54
+
+Added. Win shadPS4 Manager: the first version, BC-250 shadPS4 Manager moved to Windows. It installs shadPS4's newest nightly for Windows, checked against the SHA-256 GitHub publishes, a folder per build with the file current naming the one in use.
+Added. Every build shares one folder of shadPS4's own, shadPS4\user in the app's folder: shadPS4 is started in the folder above it, which it takes as its portable folder.
+Added. A game's Steam shortcut and Start game run the app's play mode (--play), which starts shadPS4 with the game, closes it on View, LB and RB held and answers shadPS4's quit question.
+Added. The controller state reads SDL's controllers, and the window says once when Microsoft's Visual C++ runtime is missing.
+Added. View logs shows shadPS4's own log of the last game, log\shad_log.txt in its folder.
+Fixed. The shadNet state reads shadPS4's newest log whatever its name: a game's log is shad_log.txt, which the search for *.log alone passed over.
+Added. Left out for now, and on the action list: recording and screenshots, the desktop notice without a controller, Unmute, the terminal package extractor's launcher and the handling of Steam's virtual controller.

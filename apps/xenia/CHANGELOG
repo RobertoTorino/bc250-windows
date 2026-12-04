@@ -1,0 +1,14 @@
+Changelog: 04-12-2026 00:14:37
+
+Added. Win Xenia Manager is BC-250 Xenia Manager from the Bazzite suite, moved to Windows. It installs the Windows build of Xenia Canary 60622f4, checked against its SHA-256, and unpacks it with Windows' own tar. Each build has a folder of its own, and a file named current names the one in use.
+Added. Xenia starts with --storage_root, so every build shares one folder for its settings, saves and installed content. It starts with --log_file, so the View logs tab shows Xenia's own log.
+Added. A game's Steam shortcut starts the app's play mode (--play), as Start game does. Holding View, LB and RB for two seconds closes the game. A game that is gone shows a message and starts nothing.
+Added. The controller state comes from SDL through core's controller reader. Steam's state comes from core's Windows form. The game folders are Games\XBOX360 in the user folder and on every removable drive.
+Added. More settings offers the Windows build's choices: Direct3D 12 and Vulkan, XAudio2 and SDL. Install says when the tar of this Windows cannot unpack a .7z. The window says when the Visual C++ runtime is missing.
+Added. The window uses the suite's amber accent in place of the Bazzite managers' blue. Recording and its keys are left out. The desktop notification without a controller is left out.
+Added. The installer removes the installed Xenia with the app. It always keeps Xenia's own folder with the saves, with --purge too.
+Fixed. The app's summary said it installs a tested build. It installs a pinned build: nothing was tried on a board under Windows yet.
+
+Changelog: 03-12-2026 23:56:31
+
+Added. Win Xenia Manager: the first version, written by tools/new_app.py from the architecture chapter.

@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The apps of this portal release: one tested combination. Each [apps.<name>] pins one release tag of that app.
+#
+# Rules (CI, tools/check_manifest.py):
+#  * a change to this file needs a portal/VERSION bump at least as large as the largest app bump it pins
+#    (an app patch release -> at least a portal patch release, an app minor -> at least a portal minor, ...);
+#  * every tag must exist when the portal is released; on main a tag may be one that is about to be released
+#    (its version equals that app's VERSION).
+#
+# Fields:
+#   name, summary   shown on the pill
+#   short           optional: the name on the tile (default: name without its "Win " prefix)
+#   tag             the pinned release: win-<name>-v<x.y.z>; asset <tag>.zip with SHA256SUMS on the suite release
+#   sha256          of <tag>.zip; filled in when the tag is released (empty: checked against SHA256SUMS only)
+#   required        installed with the portal, bundled in its release and never uninstalled on its own: check
+#                   (always the first tile) and quickfixes (owner, 15-11-2026)
+#   changes_board   true: the portal warns before installing or opening it
+#   board_change    with changes_board: what the app touches on the board, what stays after a reboot or a power
+#                   off, what it never touches and how it is undone, in a few plain sentences (no Markdown). The
+#                   tile's tooltip shows it, and the app's wiki chapter opens with the same text in a
+#                   "Changes the board" box (check_manifest.py keeps them the same)
+#   category        sustainable, graphics, system or gaming: the app's tab in the portal; the same
+#                   category as its icon in icons/categories.toml (tools/tests/test_icons.py)
+#   withdrawn       optional: "<reason>" when the pinned release was withdrawn; the portal removes the app
+#   install         PowerShell commands run in a window of their own from the extracted release folder, in order
+#   uninstall       idem, for removal
+#   detect          paths whose existence means "installed" (any of them)
+#   launch          [[label, command]] to open the app; none for apps that are not programs
+#   quickfixes         optional [[apps.<name>.quickfixes]] tables, for an app made of small quickfixes: key, name, summary,
+#                   launch (one command) and changes_board/board_change as above. The portal shows a tile per
+#                   quickfix in the app's category and none for the app; installing and updating stay the app's
+#
+# Only released apps are listed: the tools that run from the checkout (the Nexus apps in dev/) are
+# started there (owner, 27-10-2026: no Development tab).

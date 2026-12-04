@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+site_name: BC250 Windows Suite
+site_description: Tools for the AMD BC-250 running Windows
+site_url: https://robertotorino.github.io/bc250-windows/
+repo_url: https://github.com/RobertoTorino/bc250-windows
+repo_name: RobertoTorino/bc250-windows
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+plugins:
+  - search
+  - privacy                    # fonts and other external assets downloaded at build time and served from the
+                               # wiki itself, so a visit sends nothing to Google Fonts
+hooks:
+  - tools/mkdocs/hooks.py
+  - tools/mkdocs/design_panel.py      # a design panel on every page, only while `mkdocs serve` runs
+  - tools/mkdocs/disclaimer.py        # the wiki's disclaimer (config.extra.disclaimer)
+theme:
+  name: material
+  custom_dir: tools/mkdocs/overrides
+  logo: images/wiki-icon.webp
+  favicon: images/wiki-icon.png
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:                     # dark only, without a switch
+    scheme: slate
+    primary: custom
+    accent: custom
+  features:
+    - navigation.sections
+    - navigation.expand        # the apps' categories under Apps are open
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.tooltips         # a title shows as a rounded tooltip of the site's design, not the browser's
+extra_css:
+  - stylesheets/suite.css
+extra:
+  generator: false             # no "Made with Material for MkDocs" in the footer
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}   # GitHub's anchors
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Portal: portal.md
+  - Portal Tour: portal-tour.md
+  - Apps:
+      - apps/index.md
+      - App categories: apps/categories.md
+      - Sustainable:
+          - "Coming soon.": apps/sustainable.md
+      - Graphics:
+          - "Coming soon.": apps/graphics.md
+      - System:
+          - "Coming soon.": apps/system.md
+      - Management:
+          - "Coming soon.": apps/management.md
+      - Gaming:
+          - Win shadPS4 Manager: apps/shadps4.md
+          - Win Xenia Manager: apps/xenia.md
+  - Development:
+      - development/index.md
+      - Architecture and consistency: development/architecture.md
+      - Dashboard: development/dashboard.md
+      - Releases: development/releases.md
+      - All tests: development/all-tests.md
+      - GitHub settings: development/github-settings.md
+  - Security:
+      - Security policy: SECURITY.md
+      - Privacy: privacy.md
+  - History:
+      - What is BC-250: history/bc250.md
+validation:
+  links:
+    anchors: warn

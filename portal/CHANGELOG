@@ -1,0 +1,122 @@
+Changelog: 03-12-2026 15:27:32
+
+Breaking. The portal installs apps from the pinned releases only. The Bazzite code that installed an app from the
+checkout is gone, with the --source option and the "local" records. A Windows app's installer needs the built
+program, which a checkout does not have. portal/run.ps1 starts the portal from the checkout, and an app's own
+run.ps1 starts the app.
+
+Changelog: 03-12-2026 15:22:15
+
+Added. portal/run.ps1 starts the portal from the checkout, with the checkout's Windows venv. A portal started this
+way installs the apps from the pinned releases. An app from the checkout is started with its own run.ps1.
+
+Changelog: 03-12-2026 15:06:41
+
+Fixed. The download of a newer portal showed no size while it came in. The window read <tag>.tar.gz.part, and the
+download writes <tag>.zip.part.
+
+Changelog: 03-12-2026 15:06:40
+
+Breaking. The portal downloads an app's release as <tag>.zip, in place of <tag>.tar.gz.
+
+Changelog: 03-12-2026 14:55:20
+
+Fixed. The portal's KDE parts are Windows' now. R3 shows and hides Windows' touch keyboard, and starts it first when
+it does not run. An app that runs already comes to the front through Windows, and kwin.py is gone. The touchpad moves
+the pointer through Windows' SendInput only, with no uinput mouse. An app's installer runs as PowerShell commands, each
+checked for its exit status. A launch command is read in Windows' quoting, so a path keeps its backslashes. The texts
+said an installer may ask for your password, which was wrong on Windows, and they no longer do. The batteries are
+read as none where Qt has no D-Bus. The wallpaper needed no change.
+
+Changelog: 03-12-2026 12:52:04
+
+Fixed. The Gaming category's picture is its new icon.
+
+Changelog: 02-12-2026 16:39:43
+
+Fixed. The white frame of the open category's name has 4 rounded corners. It had only its top corners rounded.
+
+Changelog: 02-12-2026 13:57:57
+
+Breaking. The portal's installer is install.ps1, in place of install.sh. It installs a portal release that is a zip
+with the program Windows-Suite.exe, and refuses an administrator's window. It puts the program in
+%LOCALAPPDATA%\bc250-windows-suite\portal\app, with a Start-menu entry and a Desktop shortcut. The portal keeps what
+it remembers in %LOCALAPPDATA%\bc250-windows-suite\portal, where it was ~/.local/share/bc250-windows-suite/state.
+The portal's own update now closes the portal, because Windows does not replace a running program. A PowerShell
+window then runs the release's install.ps1 and starts the new portal. The red Restart button is gone. It offered a
+portal installed by hand while the old one ran, and install.ps1 refuses to replace a running portal.
+
+Changelog: 02-12-2026 12:33:26
+
+Breaking. A right click on a tile opens its menu. It no longer starts the update, and Y still does. The tile's menu
+has Shortcut to Desktop, which puts that one app's icon on the Desktop. Windows writes the shortcut, named after the
+app, for the program the tile starts. The "Icons on Desktop" switch leaves these shortcuts, and removing the app
+removes them. A Screenshot symbol before the changelog opens Windows' Snipping Tool. DESIGN.md lists it as camera.
+The open category's name has a white frame with rounded top corners. A thin white line runs between the symbols and
+the category names. The state under a tile's name is closer to it, so the rows move up. The count on the open
+category's name was white. It is now red, as on the other names. The wiki's chapter The portal describes these
+changes.
+
+Changelog: 02-12-2026 00:55:05
+
+Added. Sys info works on Windows. sysinfo.py asks Windows' management service once through PowerShell, without
+administrator rights, in place of reading /sys and /proc. It has the Linux sections but Sensors. A device's ID is cut down to its vendor and product numbers inside PowerShell, so no number of one device leaves
+it. There is no Sensors section. The tests use the answer recorded on the BC-250 with Windows 11. The question took
+about four seconds there, and the portal's window waits for it. The wiki's chapter The portal lists what Sys info
+shows on Windows.
+
+Changelog: 02-12-2026 00:51:25
+
+Added. The header's ten shortcuts work on Windows. Files opens Explorer on the home folder. Steam starts the
+steam.exe in the folder Steam's registry key names. GitHub opens in the default browser. Bluetooth, Network, Volume
+and Screen open pages of Windows' Settings by their ms-settings addresses. Discord, YouTube, Twitch and the weather's
+forecast still need Brave Browser, which the portal finds through the App Paths entry of brave.exe, only read. The
+tooltips no longer name a Flatpak or the desktop's settings. On the BC-250 with Windows 11 the portal's tests end
+with 256 passed and 4 failed. That board has no Steam and no Brave Browser, so only their "is not installed" messages
+were tried. No shortcut was opened at a desktop yet: Explorer, the browser, the four Settings pages, and how Brave
+Browser is found when it is installed are still to try. The wiki's chapter The portal lists the shortcuts as they
+are on Windows.
+
+Changelog: 02-12-2026 00:38:50
+
+Added. Icons on Desktop works on Windows. An app's icon is a copy of its shortcut in the suite's folder of the Start
+menu, Programs\BC250 Windows Suite. The portal asks Windows where the Desktop is, so a moved Desktop is found. Its
+own shortcut, BC250 Windows Suite.lnk, is never touched. The pill's tooltip and the first start's question say Start
+menu where they said app menu. On the BC-250 with Windows 11 a real shortcut was copied and removed in a temporary
+folder, and the copy pointed to the same program. The portal's tests end there with 254 passed and 5 failed. The wiki's
+chapter The portal says the same under Icons on Desktop.
+
+Changelog: 02-12-2026 00:29:50
+
+Fixed. Two of the portal's tests expected a checkout's path with forward slashes. They now expect it with the
+system's own separators, so they pass on Windows too. On the BC-250 with Windows 11 the portal's tests now end with
+253 passed and 6 failed. The six test parts that are still the Linux ones.
+
+Changelog: 02-12-2026 00:22:31
+
+Added. The portal's header has a new layout, as the BC250 Bazzite Suite's. The suite's icon is as high as the name
+and the line under it. The "i" is a white box as high as the Beta box. The installed count follows it in a white box
+of its own, then the red notice of updates. The status is one line under the icon, with the weather first, then the
+loads, the date and the time. The row of symbols starts at the left edge with the wiki and the website and ends with
+the changelog. The changelog's clock is always orange, so the settings key portal/changelog_seen is no longer
+written. The orange notice "outside the suite" beside the category strip is gone. A tile still says when such a
+program has a newer release. The Portal Tour's script says the same. The wiki's chapter The portal describes the new
+header. The portal's tests passed on Linux. They did not run on Windows.
+
+Changelog: 01-12-2026 22:57:49
+
+Added. The portal's code loads on Windows. A controller's touchpad moves the pointer through Windows' SendInput
+there, untried at a desktop. The clock's time zone data comes from the tzdata package. The portal's tests ran on a
+BC-250 with Windows 11: 250 passed and 10 failed in the one run that finished. The failures are the Desktop icons,
+the file manager, the system information, the installer's command and the restart, which are still the Linux ones,
+and three texts that show a path. Later runs stopped in tests/test_window.py: after a test failed, Qt ended the
+process (Qt6Core, exception 0xc0000409).
+
+Changelog: 01-12-2026 22:27:05
+
+Added. The portal starts here as a copy of the BC250 Bazzite Suite's portal 32.3.0, without apps. Its manifest may hold
+no app: the portal then shows no tile. Tags start with win- and a tile drops the "Win " prefix of an app's name. A
+checkout is known by portal/apps.toml, since a suite without apps has no apps folder. The categories' lines name no
+app. The icon is Windows Portable's and the Website symbol opens robertotorino.github.io/windows-suite. The tests
+of the window read a sample manifest, tests/fixtures/apps.toml. The earlier history is in that suite's
+portal/CHANGELOG.
