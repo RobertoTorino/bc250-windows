@@ -1,0 +1,422 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The window on this checkout, offscreen, with no GitHub and no terminal."""
+
+from __future__ import annotations
+
+import pytest
+from PyQt6.QtCore import QPoint
+from PyQt6.QtWidgets import QApplication, QWidget
+
+
+@pytest.fixture
+def window():
+    app = QApplication.instance() or QApplication([])
+    from nexus_release_tool.main_window import ReleaseWindow
+    w = ReleaseWindow(runs_source=lambda etag, head="": ([], ""), launch=lambda line: None, notify=lambda s, b: True,
+                      status_source=None)
+    w.build.checker.stop(2000)
+    yield w, app
+    w.build.stop()
+    w.close()
+
+
+def test_every_widget_keeps_qts_window_method(window):
+    """An attribute named window on a widget hides QWidget.window(), which the suite's tooltip calls on the widget
+    it is shown for: hovering the build indicator stopped the app that way."""
+    w, _app = window
+    for widget in [w, *w.findChildren(QWidget)]:
+        assert callable(widget.window), type(widget).__name__
+
+
+def test_the_tray_icon_notifies(window, monkeypatch):
+    """A notification comes from the tray icon (owner, 28-10-2026)."""
+    from nexus_release_tool import main_window
+    w, _app = window
+    shown = []
+    monkeypatch.setattr(main_window.QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: True))
+    monkeypatch.setattr(main_window.QSystemTrayIcon, "showMessage",
+                        lambda self, title, text, icon, ms: shown.append((title, text, ms)))
+    monkeypatch.setattr(main_window, "_tray", None)
+    assert main_window.desktop_notify("alpha-v0.1.0 is ready to pin", "GitHub published it.")
+    assert shown == [("alpha-v0.1.0 is ready to pin", "GitHub published it.", main_window.NOTIFY_MS)]
+    tray = main_window._tray
+    assert tray is not None and tray.toolTip() == main_window.APP_NAME
+    assert main_window.desktop_notify("GitHub build passed", "CI on main: passed")
+    assert main_window._tray is tray and len(shown) == 2                     # one icon, kept
+    monkeypatch.setattr(main_window.QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: False))
+    monkeypatch.setattr(main_window, "_tray", None)
+    assert not main_window.desktop_notify("x", "y")                          # no notification area: nothing
+    tray.hide()
+
+
+def test_tooltip_over_the_build_indicator(window):
+    from bc250_core.widgets import RoundedToolTip
+    w, app = window
+    w.show()
+    tip = RoundedToolTip(app)
+    tip.show_text(QPoint(5, 5), w.build.toolTip(), w.build)
+    assert tip.popup.isVisible() and tip.popup.parentWidget() is w
+    tip.hide()
+
+
+def test_the_header_is_a_row_of_pills(window):
+    """Refresh, GitHub's build, its API requests left and GitHub status: pills as in the apps' headers, all as wide
+    as the widest (owner, 20-10-2026). No Working tree pill: step 2 of the Nexus release says it (owner,
+    01-11-2026)."""
+    from bc250_core.widgets import MetricBox, Pill
+    w, _app = window
+    pills = [w.refresh_pill, w.build, w.build.rate, w.github_status]
+    assert all(isinstance(p, MetricBox) for p in pills) and not hasattr(w, "status")
+    assert all(isinstance(p, Pill) for p in (w.refresh_pill, w.build, w.github_status))
+    assert [p.caption.text() for p in pills] == \
+        ["Click to refresh", "GitHub build", "GitHub API left", "GitHub status"]
+    w.show()
+    assert len({p.width() for p in pills if p.isVisible()}) == 1
+    refreshed = []
+    w.reload = lambda: refreshed.append(1)
+    w.refresh_pill.click()
+    assert refreshed == [1]
+    # It says it is at it until GitHub's runs are in (owner, 05-11-2026: it seemed to do nothing)
+    caption = w.refresh_pill.caption.text()
+    assert caption == "Refreshing…" or caption.startswith("Refreshed ")
+    w.refreshed()
+    assert w.refresh_pill.caption.text().startswith("Refreshed ")
+    w.build.rate.set_value("A much longer value")                   # every pill grows with the widest
+    assert len({p.minimumWidth() for p in pills}) == 1
+    assert w.refresh_pill.minimumWidth() >= w.build.rate.sizeHint().width()
+
+
+def test_selection_is_a_teal_outline(window):
+    """A selected cell and the focused input field: a rounded outline in Nexus's teal on a transparent background,
+    not the desktop's solid highlight (rendered: the cell's middle keeps the table's own background)."""
+    from PyQt6.QtGui import QColor
+    from nexus_release_tool.style import NEXUS
+    ACCENT = NEXUS.accent
+    from PyQt6.QtWidgets import QTableWidgetItem
+    w, app = window
+    w.show()
+    w.tabs.setCurrentWidget(w.release_page.contents)
+    table = w.release_page.table
+    table.setRowCount(2)
+    notes = table.columnCount() - 1                                 # the stretched column: room right of the text
+    for row, text in enumerate(("core", "ace")):
+        table.removeCellWidget(row, notes)
+        table.setItem(row, notes, QTableWidgetItem(text))
+    table.setFocus()
+    table.setCurrentCell(1, notes)
+    app.processEvents()
+    rect = table.visualRect(table.model().index(1, notes))
+    image = table.viewport().grab().toImage()
+    blank = rect.right() - 8                                        # right of "ace": background only
+    inside = QColor(image.pixel(blank, rect.center().y()))
+    other = QColor(image.pixel(blank, table.visualRect(table.model().index(0, notes)).center().y()))   # "core"
+    edge = QColor(image.pixel(rect.center().x(), rect.top() + 1))
+    assert inside.name() == other.name()                            # no solid highlight behind the text
+    assert edge.name() == QColor(ACCENT).name()
+    assert f"gridline-color:{NEXUS.edge};" in w.styleSheet()            # the tables' lines: the theme's thin edge
+    assert f"QLineEdit:focus {{ background:transparent; border:2px solid {ACCENT}; border-radius:6px; }}" \
+        in w.styleSheet()
+
+
+def test_a_second_launch_opens_no_window(monkeypatch):
+    """A double-click on the Desktop icon starts the app twice: the second launch hands over to the first."""
+    from bc250_core import instance
+    import nexus_release_tool.__main__ as entry
+    import nexus_release_tool.main_window as main_window
+    app = QApplication.instance() or QApplication([])
+    asked = []
+    created = []
+    monkeypatch.setattr(entry, "create_app", lambda *a, **k: created.append(k) or app)
+    monkeypatch.setattr(instance, "already_running", lambda app_id: asked.append(app_id) or True)
+    monkeypatch.setattr(main_window, "ReleaseWindow", lambda *a, **k: pytest.fail("a second window was opened"))
+    monkeypatch.setattr("sys.argv", ["nexus_release_tool"])
+    assert entry.main() == 0 and asked == [entry.INFO.app_id]
+    from nexus_release_tool.style import NEXUS
+    assert created[0]["theme"] is NEXUS                        # the window gets Nexus's design from the start
+
+
+def test_the_settings_are_in_the_suite_s_folder(tmp_path):
+    """%APPDATA%\\bc250-windows-suite\\nexus-release-tool.ini, as every app of the suite."""
+    from pathlib import Path
+
+    from PyQt6.QtCore import QSettings
+
+    from nexus_release_tool import INFO
+    path = Path(QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, INFO.org,
+                          INFO.settings_name).fileName())
+    assert path.parent.name == "bc250-windows-suite" and path.name == "nexus-release-tool.ini"
+    assert str(path).startswith(str(tmp_path))
+
+
+def test_one_output_tab(window, monkeypatch):
+    """Commands, the command line with its output, is the one output tab after the steps (owner, 01-11-2026: the Logs
+    tab was mostly empty): what a step writes shows there under a line that names the step, and Commands opens when
+    the step that wrote is the tab open (not for Remove suite, whose lines come while you click). The release by
+    hand (Release apps, Pin and release Portal, Test on this board) went on 15-11-2026. A finished command reads the checkout again only when it changed something (a
+    commit, a push)."""
+    w, _app = window
+    pages = (w.release_page, w.withdraw_page, w.remove_page)
+    assert [w.tabs.tabText(i) for i in range(w.tabs.count())] == \
+        ["Nexus release", "Contents", "Retract app", "Remove suite", "Commands"]
+    assert w.tabs.widget(w.commands_tab) is w.commands and w.tabs.widget(1) is w.release_page.contents
+    assert not any(p.isAncestorOf(p.output) for p in pages)             # a step's log is no widget of its page
+    w.tabs.setCurrentWidget(w.withdraw_page)
+    w.withdraw_page.output.set_text("Withdrawn.")                       # the open step wrote: Commands opens
+    assert w.tabs.currentIndex() == w.commands_tab
+    assert w.commands.output.toPlainText().endswith("── Retract app\nWithdrawn.\n")
+    w.tabs.setCurrentWidget(w.release_page.contents)
+    w.withdraw_page.output.set_text("later")                            # another tab open: shown, no switch
+    assert w.tabs.currentWidget() is w.release_page.contents
+    assert "── Retract app\nlater\n" in w.commands.output.toPlainText()
+    w.tabs.setCurrentWidget(w.remove_page)
+    w.remove_page.output.appendPlainText("listing")                     # Remove suite never switches
+    assert w.tabs.currentWidget() is w.remove_page
+    assert "── Remove suite\nlisting\n" in w.commands.output.toPlainText()
+    assert w.withdraw_page.output.toPlainText() == "later"              # the page keeps its own log
+    w.tabs.setCurrentIndex(0)
+    assert w.commands.root == w.root
+    refreshed = []
+    monkeypatch.setattr(w, "refresh", lambda: refreshed.append(1))
+    w.commands.finished_callback = w.command_finished
+    w.seen = w.fingerprint()
+    w.commands._done(0, w.commands.process.exitStatus())
+    assert refreshed == []                                              # nothing changed: no reload
+    monkeypatch.setattr(w, "fingerprint", lambda: "HEAD moved")
+    w.commands._done(0, w.commands.process.exitStatus())
+    assert refreshed == [1]                                             # the checkout changed: read again
+
+
+def test_a_step_offers_its_commands(window):
+    from nexus_release_tool import plan as rp
+    w, _app = window
+    w.commands.offer(rp.withdraw_commands("alpha-v0.1.1", "broken"))
+    assert w.commands.offered[0].startswith("gh release edit alpha-v0.1.1") and w.commands.commands_button.isEnabled()
+
+
+SUMMARY_DOWN = {   # githubstatus.com's summary.json during the incident of 19-10-2026, shortened
+    "status": {"indicator": "minor", "description": "Partially Degraded Service"},
+    "components": [{"name": "Git Operations", "status": "operational"},
+                   {"name": "Actions", "status": "degraded_performance"},
+                   {"name": "Pages", "status": "major_outage"}],
+    "incidents": [{"name": "Degraded availability for GitHub Actions, GitHub Pages and Webhooks"}],
+}
+SUMMARY_MONITORING = {   # 11-11-2026: the indicator back to "none" while the incident is monitored, Actions' backlog
+    "status": {"indicator": "none", "description": "All Systems Operational"},   # still queued
+    "components": [{"name": "Actions", "status": "operational"}],
+    "incidents": [{"name": "Impact across multiple GitHub products including Actions, Pages, and Copilot products.",
+                   "status": "monitoring", "impact": "critical"}],
+}
+SUMMARY_UP = {"status": {"indicator": "none", "description": "All Systems Operational"},
+              "components": [{"name": "Actions", "status": "operational"}], "incidents": []}
+
+
+def test_github_status_is_read_from_the_status_page(monkeypatch):
+    import io
+    import json
+    from nexus_release_tool import plan as rp
+    down = rp.parse_github_status(SUMMARY_DOWN)
+    assert not down.up and down.description == "Partially Degraded Service"
+    assert down.affected == ("Actions: degraded performance", "Pages: major outage")
+    assert down.incidents == ("Degraded availability for GitHub Actions, GitHub Pages and Webhooks",)
+    assert rp.parse_github_status(SUMMARY_UP).up
+    monitoring = rp.parse_github_status(SUMMARY_MONITORING)                  # an open incident is a problem
+    assert not monitoring.up and monitoring.incidents[0].endswith("Copilot products. (monitoring)")
+    assert not rp.parse_github_status("not json").up                 # an odd answer is never "up"
+    asked = []
+
+    class Response(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        return Response(json.dumps(SUMMARY_UP).encode())
+
+    monkeypatch.setattr(rp.urllib.request, "urlopen", urlopen)
+    assert rp.fetch_github_status().up and asked == ["https://www.githubstatus.com/api/v2/summary.json"]
+
+
+def test_github_status_is_a_pill_that_opens_the_status_page(window, monkeypatch):
+    """Green while GitHub is up, red while githubstatus.com reports a problem, gray while not known; a click opens
+    https://www.githubstatus.com/ (owner, 19-10-2026). A pill, as the apps' status boxes (owner, 20-10-2026)."""
+    from PyQt6.QtGui import QDesktopServices
+    from bc250_core.theme import GREEN, GREY
+    from bc250_core.nexus import RED                                 # Nexus keeps its red
+    from nexus_release_tool import main_window
+    from nexus_release_tool import plan as rp
+    w, _app = window
+    status = main_window.GitHubStatusIndicator(lambda: rp.parse_github_status(SUMMARY_DOWN))
+    assert not status.isHidden() and status.caption.text() == "GitHub status" and status.state == ""
+
+    def color() -> str:
+        return next((c for c in (RED, GREEN) if c in status.styleSheet()), GREY)
+
+    assert color() == GREY and status.value.text() == "Unknown"
+    status.checked(status._fetch())
+    assert status.state == "down" and color() == RED and status.value.text() == "Problem"
+    assert "Actions: degraded performance" in status.toolTip() and "Partially Degraded Service" in status.toolTip()
+    assert status.timer.interval() == main_window.BUILD_IDLE_MS
+    status.checked(rp.parse_github_status(SUMMARY_UP))
+    assert status.state == "up" and color() == GREEN and status.value.text() == "Up"
+    status.checked(OSError("offline"))
+    assert status.state == "" and color() == GREY and "offline" in status.toolTip()
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
+    status.click()
+    assert opened == ["https://www.githubstatus.com/"]
+    status.stop()
+    assert w.github_status.isHidden() and main_window.GitHubStatusIndicator(None).isHidden()
+
+
+def _answer(at: str, msg: str, req: str, model: str = "claude-opus-5-5", **usage) -> str:
+    import json
+    return json.dumps({"type": "assistant", "timestamp": at, "requestId": req,
+                       "message": {"id": msg, "model": model, "usage": usage}})
+
+
+def test_claude_usage_counts_each_answer_once(tmp_path):
+    """Today's tokens and the last 5 hours' from Claude Code's transcripts, subagents' included; an answer of
+    several parts counts once, Claude Code's own notes (<synthetic>) and other lines not at all."""
+    import datetime
+    import os
+    from nexus_release_tool import plan as rp
+    now = datetime.datetime(2026, 10, 21, 12, 0).timestamp()
+
+    def at(hours_ago: float) -> str:
+        moment = datetime.datetime.fromtimestamp(now - hours_ago * 3600, datetime.timezone.utc)
+        return moment.isoformat().replace("+00:00", "Z")
+
+    assert rp.fetch_claude_usage(now, tmp_path) is None                       # no Claude Code here
+    session = tmp_path / "projects" / "-home-x-repo"
+    (session / "s1" / "subagents").mkdir(parents=True)
+    (session / "s1.jsonl").write_text("\n".join([
+        _answer(at(1), "m1", "r1", input_tokens=10, output_tokens=100, cache_read_input_tokens=1000),
+        _answer(at(1), "m1", "r1", input_tokens=10, output_tokens=100, cache_read_input_tokens=1000),   # part 2
+        _answer(at(8), "m2", "r2", input_tokens=1, output_tokens=2, cache_creation_input_tokens=3),     # today
+        _answer(at(1), "m3", "r3", model="<synthetic>", output_tokens=50),
+        '{"type": "user", "message": {"content": "usage"}}', "not json"]))
+    (session / "s1" / "subagents" / "a.jsonl").write_text(
+        _answer(at(2), "m4", "r4", model="claude-haiku-5-5", input_tokens=5, output_tokens=5))
+    (session / "old.jsonl").write_text(_answer(at(30), "m5", "r5", output_tokens=999))
+    for path in session.rglob("*.jsonl"):                                    # written as of *now*; old.jsonl before
+        os.utime(path, (now - 30 * 3600,) * 2 if path.name == "old.jsonl" else (now,) * 2)
+    today, recent = rp.fetch_claude_usage(now, tmp_path)
+    assert (today.messages, today.input, today.output, today.cache_write, today.cache_read) == (3, 16, 107, 3, 1000)
+    assert today.total == 1126 and today.models == (("claude-opus-5-5", 1116), ("claude-haiku-5-5", 10))
+    assert recent.messages == 2 and recent.total == 1120
+    assert [rp.short_count(n) for n in (999, 1126, 4_567_890)] == ["999", "1.1k", "4.6M"]
+
+
+def test_claude_usage_is_a_pill_that_opens_the_usage_page(window, monkeypatch):
+    """Claude tokens today (the blue edge every neutral pill has, owner 26-10-2026), hidden without Claude Code; a
+    click opens Claude's usage page."""
+    from PyQt6.QtGui import QDesktopServices
+    from bc250_core.theme import BLUE
+    from nexus_release_tool import main_window
+    from nexus_release_tool import plan as rp
+    w, _app = window
+    w.claude.checked(w.claude._fetch())
+    assert w.claude.isHidden()                                                # conftest: no Claude Code
+    today = rp.ClaudeUsage(0, 3, 16, 107, 3, 1_234_567, (("claude-opus-5-5", 1_234_693),))
+    pill = main_window.ClaudeUsageIndicator(lambda: (today, rp.ClaudeUsage(0, 1, output=5)))
+    assert not pill.isHidden() and pill.caption.text() == "Claude tokens today" and pill.value.text() == "—"
+    pill.checked(pill._fetch())
+    assert pill.value.text() == "1.2M" and BLUE in pill.styleSheet() and pill.timer.interval() == main_window.BUILD_IDLE_MS
+    assert "Today: 1,234,693 tokens in 3 answers" in pill.toolTip() and "Last 5 hours: 5 tokens" in pill.toolTip()
+    assert "claude-opus-5-5: 1,234,693" in pill.toolTip()
+    pill.checked(OSError("denied"))
+    assert BLUE in pill.styleSheet() and "denied" in pill.toolTip()
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
+    pill.click()
+    assert opened == ["https://claude.ai/settings/usage"]
+    pill.checked(None)
+    assert pill.isHidden()
+    pill.stop()
+    assert main_window.ClaudeUsageIndicator(None).isHidden()
+
+
+def test_the_window_has_nexus_design(window):
+    """A Nexus app, not a suite's (owner, 26-10-2026): create_app() puts Nexus's theme on the application (ink,
+    silver, teal: nexus/docs/stylesheets/nexus.css), the widgets draw with it, and the icon is the Nexus drawing."""
+    from PyQt6.QtGui import QPalette
+    from bc250_core import theme, widgets
+    from nexus_release_tool import LOGO_PATH
+    from nexus_release_tool.style import EDGE, INK, MAIN, NEXUS, SILVER, TEAL
+    w, app = window
+    # As create_app(theme=NEXUS) does it (__main__.py; core's test_widgets covers create_app itself): the widgets'
+    # theme (set by conftest.py for every test here) and the application's palette and style sheet. Not
+    # create_app() again on the tests' application: a second tooltip filter on it crashed Python at exit.
+    widgets.set_theme(NEXUS)
+    theme.apply_theme(app, "", NEXUS)
+    palette = app.palette()
+    assert palette.color(QPalette.ColorRole.Window).name() == INK
+    assert palette.color(QPalette.ColorRole.Base).name() == MAIN
+    assert palette.color(QPalette.ColorRole.WindowText).name() == SILVER
+    assert palette.color(QPalette.ColorRole.Highlight).name() == TEAL
+    assert palette.color(QPalette.ColorRole.HighlightedText).name() == INK
+    assert widgets.current_theme() is NEXUS and widgets.accent() == TEAL
+    assert f"stop:0 {MAIN}, stop:1 {INK}" in w.build.rate.styleSheet() and f"color:{SILVER}" in w.build.rate.styleSheet()
+    assert f"border:1px solid {EDGE}" in w.refresh_pill.styleSheet()
+    assert f"border-color:{TEAL}" in w.refresh_pill.styleSheet()
+    assert LOGO_PATH.name == "nexus-release-tool.webp" and LOGO_PATH.is_file()
+    assert "#6a1b9a" not in w.styleSheet() and "#7e97ad" not in w.styleSheet()        # no purple: Nexus's design
+    # The checkboxes: a teal box with its teal checkmark (owner, 28-10-2026).
+    from pathlib import Path
+    from nexus_release_tool.style import CHECK_IMAGE
+    assert f"border:1px solid {TEAL}" in w.styleSheet() and f"image:url({CHECK_IMAGE})" in w.styleSheet()
+    assert Path(CHECK_IMAGE).is_file() and TEAL in Path(CHECK_IMAGE).read_text(encoding="utf-8")
+    central = w.centralWidget().layout()
+    row = next(central.itemAt(i).layout() for i in range(central.count())
+               if central.itemAt(i).layout() is not None and central.itemAt(i).layout().indexOf(w.tabs) >= 0)
+    assert row.contentsMargins().top() == central.spacing() > 0                 # twice the spacing off the pills
+
+
+def test_the_icons_are_the_nexus_drawing():
+    """The app's icon and its menu icon are the Nexus drawing at 512 and 128 px, square. It has no tile on a portal:
+    it runs from the checkout."""
+    Image = pytest.importorskip("PIL.Image")
+    from nexus_release_tool import ROOT
+    assert not (ROOT.parents[1] / "portal" / "images" / "apps" / "releases.webp").exists()
+    for copy, size in ((ROOT / "images" / "nexus-release-tool.webp", 512), (ROOT / "images" / "nexus-release-tool-128.png", 128)):
+        with Image.open(copy) as got:
+            assert got.size == (size, size), copy.name
+
+
+def test_remove_suite_runs_check_release_remove_on_the_board(window, monkeypatch):
+    """Remove suite (owner, 15-11-2026): check-release.ps1 remove in a terminal, on this computer."""
+    from nexus_release_tool import plan as rp
+    w, _app = window
+    launched = []
+    w.launch = launched.append
+    page = w.remove_page
+    from nexus_release_tool import main_window
+    assert page.remove_button.isEnabled() and f"{main_window.SCRIPT} remove" in page.remove_button.toolTip()
+    page.remove_button.click()
+    assert launched == [rp.check_line(w.root, "remove")] and launched[0].endswith(" remove")
+    said = page.output.toPlainText()
+    assert f"Then it removes {main_window.PARTS}." in said
+    assert "sudo" not in said
+
+
+def test_an_old_portal_video_holds_the_release(window, monkeypatch):
+    """An orange banner with Record new video now while the wiki's Portal Tour is older than the portal, and Start
+    new release off until it is recorded (owner, 15-11-2026)."""
+    from nexus_release_tool import flow
+    w, _app = window
+    page = w.release_page
+    monkeypatch.setattr(flow, "video_reason", lambda root, python=None: flow.VIDEO_STALE)
+    page.fill()
+    assert not page.video_banner.isHidden() and page.video_note.text() == flow.VIDEO_STALE
+    assert not page.start_button.isEnabled()
+    ran = []
+    monkeypatch.setattr(w, "run_git", ran.append)
+    page.record_button.click()
+    assert ran == [flow.RECORD_VIDEO]
+    monkeypatch.setattr(flow, "video_reason", lambda root, python=None: "")
+    w.commands.last_command = flow.RECORD_VIDEO
+    page.command_ended()                        # the recording ended: the banner goes
+    assert page.video_banner.isHidden() and page.video_reason == ""

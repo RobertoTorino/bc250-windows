@@ -1,0 +1,8 @@
+Changelog: 07-12-2026 22:09:48
+
+Added. Win SFTP Manager, made from SFTP Tools 2.2.2 for Windows (the sftp-tool repository). Its SFTP Client moves files and folders between this computer and another one, with a transfer queue, a speed limit and a choice of what to do when a file exists. Its Server Manager reads, starts and stops the sshd of a Linux host over SSH, and edits its sshd_config.
+Added. The app runs on the suite's core. Its settings and profiles are in %APPDATA%\bc250-windows-suite\win-sftp and its log in %LOCALAPPDATA%\bc250-windows-suite\win-sftp. The header boxes read Local, SFTP, Host SSH and Connect, in the suite's design.
+Added. From SFTP Tools 2.2.2: the idna codec loads at the start, and a connection the server dropped is made again with the same details, back in the same remote folder.
+Fixed. A window deleted before its destroyed signal reached the logger left its error dot's handler behind. The next logged error then signaled a deleted button and could end the app. The handler now holds the dot weakly and goes with it.
+Fixed. The message after a host key is trusted shows the known_hosts path without the user name.
+Added. The installer and its test, tools/installer-tests/sftp.ps1.

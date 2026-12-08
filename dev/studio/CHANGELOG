@@ -1,0 +1,17 @@
+Changelog: 07-12-2026 14:17:28
+
+Fixed. The Linux menu-entry check at the start is removed.
+Fixed. The README names run.ps1 and install.ps1, not the Linux scripts.
+
+Changelog: 07-12-2026 12:42:12
+
+Fixed. The settings are in %APPDATA%\bc250-windows-suite, as with every app of the suite, and no longer in a folder of their own.
+Fixed. The spoken voice file is kept in %LOCALAPPDATA%\bc250-windows-suite\nexus-remix-studio, not in the Linux cache folder.
+
+Changelog: 07-12-2026 12:22:09
+
+Added. dev\studio\install.ps1 adds a Start-menu entry and a Desktop shortcut that start run.ps1 in the checkout. It takes --no-desktop-shortcut, --uninstall and --uninstall --purge, refuses an administrator's window and writes nothing in the registry. tools/installer-tests/studio.ps1 tests it.
+
+Changelog: 07-12-2026 12:01:25
+
+Added. dev/studio/run.ps1 starts Nexus Remix Studio on Windows.

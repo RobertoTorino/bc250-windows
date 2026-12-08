@@ -1,0 +1,12 @@
+Changelog: 07-12-2026 19:22:39
+
+Added. Win RPCS3 Manager, the Bazzite suite's BC-250 RPCS3 Manager for Windows. It plays PS3 games with RPCS3, installs the PS3 firmware and packages through RPCS3 without its window, finds the games and adds them to Steam, and has RPCN, the saves, each game's screen, the play time and the version manager.
+Added. Install downloads RPCS3 0.0.44-20684, the build rpcs3-v0.0.44-20684-67d37631_win64_msvc.7z from RPCS3's Windows builds, checks its SHA-256 and unpacks it with Windows' tar. A Windows whose tar cannot read 7z is told so before anything is downloaded.
+Added. Every build shares one RPCS3 folder, %LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\RPCS3, through RPCS3's own RPCS3_CONFIG_DIR. Only RPCS3 gets it: the play mode, RPCS3 settings and the runs without RPCS3's window set it for RPCS3 alone, so Steam never inherits it.
+Added. RPCS3's settings, its pads file, RPCN and the games list are read and written in the config folder inside the RPCS3 folder, where RPCS3 keeps them on Windows.
+Added. A Steam shortcut and Start game run the app's own program with --play. The play mode starts the build in use and writes the emulator log with RPCS3's own log copied in.
+Added. Alt+F8, Alt+F9 and Alt+F10 record the game that runs, and Alt+F11 takes a screenshot, while a game runs in the play mode.
+Added. The controller state and player 1's pad are read through SDL, with pygame-ce. Its SDL2 names the PlayStation, Xbox and Switch Pro controllers as RPCS3's SDL3 does.
+Added. RPCS3 without the Visual C++ runtime is said once, with where Microsoft offers it.
+Added. A custom build in the version manager is RPCS3's .7z archive, since its program needs the Qt files beside it.
+Added. The installer and its test, tools/installer-tests/rpcs3.ps1.

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Nexus Website for Windows: an article that presents the portal and every app in it, as a web page to share. It
+is written from the checkout, so it keeps up with the suite. A Nexus app (dev/), run from the checkout and never
+released (owner, 25-11-2026)."""
+
+from pathlib import Path
+
+from bc250_core import AppInfo
+from bc250_core.platform import SUITE
+from bc250_core.nexus import checkout_commit
+
+APP_NAME = "Nexus Website for Windows"
+APP_ID = "nexus-website"
+
+ROOT = Path(__file__).resolve().parent.parent
+CHECKOUT = ROOT.parents[1]                  # the repository, dev/website/ in it
+LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
+
+# Settings in %APPDATA%\bc250-windows-suite\<app id>.ini, as every app of the suite
+INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=checkout_commit(CHECKOUT)[0], logo=LOGO_PATH, settings_ini=True,
+               settings_org=SUITE)
+
+__all__ = ["APP_ID", "APP_NAME", "CHECKOUT", "INFO", "LOGO_PATH", "ROOT"]

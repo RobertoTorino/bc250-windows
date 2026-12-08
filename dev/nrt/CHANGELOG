@@ -1,0 +1,29 @@
+Changelog: 07-12-2026 14:47:09
+
+Fixed. The tests use the Windows installer and launcher in their sample manifest.
+Fixed. Comments no longer say which Bazzite or Linux code a part came from.
+
+Changelog: 07-12-2026 14:17:28
+
+Fixed. gh is found on the PATH only. Homebrew's path of Bazzite is gone.
+Fixed. The tray notification's description no longer names notify-send.
+
+Changelog: 07-12-2026 12:42:12
+
+Fixed. The settings are in %APPDATA%\bc250-windows-suite, as with every app of the suite, and no longer in a folder of their own.
+Breaking. Nexus Releases' settings are no longer taken over. The suite starts new, with no installs before it.
+Fixed. The Linux menu-entry check at the start is removed.
+Fixed. The command logs are kept in %LOCALAPPDATA%\bc250-windows-suite\nexus-release-tool\commands, not in the Linux cache folder.
+
+Changelog: 07-12-2026 12:22:09
+
+Added. dev\nrt\install.ps1 adds a Start-menu entry and a Desktop shortcut that start run.ps1 in the checkout. It takes --no-desktop-shortcut, --uninstall and --uninstall --purge, refuses an administrator's window and writes nothing in the registry. tools/installer-tests/nrt.ps1 tests it.
+
+Changelog: 07-12-2026 12:01:25
+
+Breaking. NRT runs on Windows only. Its commands run in Git Bash, a stopped command ends with its whole process tree, and the terminal is a PowerShell window. The release check is tools/check-release.ps1, and the local CI logs are in %LOCALAPPDATA%\bc250-windows-ci-local\logs.
+Fixed. Notifications come from the tray icon. Remove suite no longer mentions sudo.
+
+Changelog: 07-12-2026 03:14:18
+
+Added. NRT runs on Windows: dev/nrt/run.ps1 starts it with .venv-windows. Its commands run in Git Bash, found through git --exec-path, with python3 as NRT's own Python. Stop ends a command with everything it started, through a Windows job object. The device test, Test withdrawal and Remove suite run tools/check-release.ps1 in a PowerShell window, and the Commands line hands check-release.ps1 to one. The texts name the script of the system and leave out Board Test on Windows. The local CI's logs are named as WSL's.

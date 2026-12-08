@@ -1,0 +1,213 @@
+Changelog: 08-12-2026 02:14:10
+
+Added. Win XB Remote Play joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win XB Remote Play. The Privacy page says it talks to Microsoft's XBOX services when you sign in, refresh, wake a console or stream, and what its log masks.
+Added. tools/installer-tests/clb.ps1 tests the app's installer.
+Added. The Deps catalog lists the app with PyQt6, pygame-ce, cryptography and aiortc. DESIGN.md lists it under Gaming. ALL-TESTS.md lists its tests.
+
+Changelog: 08-12-2026 01:46:28
+
+Fixed. The wiki's Win Upscaler Manager chapter describes HelixSR 3 only, as the app now sets up the latest HelixSR only. ALL-TESTS.md lists the app's tests as they are now.
+
+Changelog: 08-12-2026 01:29:24
+
+Added. The disclaimer names NVIDIA, and NVIDIA's DLSS, AMD's FSR and FidelityFX, Microsoft's DirectX and OptiScaler, which Win Upscaler Manager works with. The README, the wiki's footer (tools/mkdocs/disclaimer.py) and the emulator chapters have the same text.
+
+Changelog: 08-12-2026 01:20:03
+
+Added. Win Upscaler Manager is the first app of the Graphics category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the graphics icon. The Graphics placeholder page is gone.
+Added. The wiki has a chapter for Win Upscaler Manager. The Privacy page names its downloads: HelixSR's releases, NVIDIA's DLSS DLL, Microsoft's shader compiler, Python's embeddable package and numpy.
+Added. tools/installer-tests/upscaler.ps1 tests the app's installer.
+Added. DESIGN.md has Win Upscaler Manager's copper, teal and cyan, from tools/make_design.py. ALL-TESTS.md lists its tests.
+
+Changelog: 08-12-2026 00:52:27
+
+Added. Win BIOS Reader is the first app of the System category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the system icon. The System placeholder page is gone.
+Added. The wiki has a chapter for Win BIOS Reader.
+Added. tools/installer-tests/bios.ps1 tests the app's installer.
+
+Changelog: 08-12-2026 00:16:57
+
+Added. Win Screen Manager joins the Management category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the management icon.
+Added. The wiki has a chapter for Win Screen Manager. The Privacy page says it sends the place you search for, and the place's coordinates, to Open-Meteo.
+Added. tools/installer-tests/turing.ps1 tests the app's installer, with the Startup shortcut it removes on --uninstall.
+Fixed. The installer tests of Win Controller Manager, Win System Overlay and Win SSD Check no longer look for the Add to Steam hint, which their installers no longer print.
+
+Changelog: 07-12-2026 23:53:36
+
+Added. Win Controller Manager joins the Management category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the management icon.
+Added. The wiki has a chapter for Win Controller Manager. The Privacy page says it asks Sony's update server for the latest firmware and downloads the firmware.
+Added. tools/installer-tests/controller.ps1 tests the app's installer.
+Added. tools/tests/test_color_words.py takes the red of Win Controller Manager's light bar as a fact. It is the color the controller shows.
+
+Changelog: 07-12-2026 23:21:22
+
+Added. Win System Overlay joins the Sustainable category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the sustainable icon.
+Added. The wiki has a chapter for Win System Overlay.
+Added. tools/installer-tests/overlay.ps1 tests the app's installer.
+
+Changelog: 07-12-2026 23:03:29
+
+Added. Win SSD Check joins the Sustainable category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the sustainable icon.
+Added. The wiki has a chapter for Win SSD Check. The Privacy page says its Update pill opens the drive maker's firmware page or a Google search for the drive's model.
+Added. tools/installer-tests/ssd.ps1 tests the app's installer.
+Fixed. The wiki's home page listed Win Board Test in the Gaming card. It is in the Sustainable card now, beside Win SSD Check.
+
+Changelog: 07-12-2026 22:44:37
+
+Added. Win DatStation joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win DatStation. The Privacy page says it loads the PlayStation Blog's feed on its PS News page.
+Added. tools/installer-tests/datstation.ps1 tests the app's installer.
+Added. DESIGN.md has a section for Win DatStation, with its PlayStation blue as a brand color, and lists it under the gaming icon.
+Fixed. tools/portal-tour.stamp is current again. The new tile picture for DatStation changed the fingerprint, and the tour does not show it, since the portal does not list the app.
+
+Changelog: 07-12-2026 22:39:31
+
+Added. Win PlayStation Quiz joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. The README and the home page name its music among the sounds made by hand. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win PlayStation Quiz.
+Added. tools/installer-tests/quiz.ps1 tests the app's installer.
+Added. DESIGN.md has a section for Win PlayStation Quiz, with the colors it adds to the game managers' design, and lists it under the gaming icon.
+Fixed. tools/portal-tour.stamp is current again. The new tile picture for the quiz changed the fingerprint, and the tour does not show it, since the portal does not list the app.
+
+Changelog: 07-12-2026 22:29:59
+
+Added. Win Password Manager joins the Management category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the management icon.
+Added. The wiki has a chapter for Win Password Manager.
+Added. tools/installer-tests/password.ps1 tests the app's installer.
+Fixed. DESIGN.md lists Win Password Manager under the management icon.
+Fixed. tools/portal-tour.stamp is current again. The new tile picture for Password changed the fingerprint, and the tour does not show it, since the portal does not list the app.
+
+Changelog: 07-12-2026 22:13:09
+
+Added. Win SFTP Manager is the first app of the Management category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the management icon. The Management chapter that said Coming soon is gone.
+Added. The wiki has a chapter for Win SFTP Manager. The Privacy page says it connects only to the host you enter and keeps no password.
+Added. tools/installer-tests/sftp.ps1 tests the app's installer.
+Added. tools/build_release.py collects paramiko whole for an app whose requirements name it, as SFTP Tools' own exe was built.
+Fixed. DESIGN.md lists the SFTP colors of the password rules, and Win SFTP Manager under the management icon.
+Fixed. tools/portal-tour.stamp is current again. The new tile picture for SFTP changed the fingerprint, and the tour does not show it, since the portal does not list the app.
+
+Changelog: 07-12-2026 21:20:11
+
+Added. Win Vita3K Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win Vita3K Manager. The Privacy page names its download from GitHub and its covers from SteamGridDB. The Dashboard and Development chapters name its pinned build.
+Added. tools/installer-tests/vita3k.ps1 tests the app's installer. Its uninstall removes a build with its portable junction and keeps the app's Vita3K folder.
+Fixed. DESIGN.md names Win Vita3K Manager among the game managers.
+Fixed. tools/portal-tour.stamp is current again. The new tile picture for Vita3K changed the fingerprint, and the tour does not show it, since the portal does not list the app.
+
+Changelog: 07-12-2026 19:34:10
+
+Added. Win RPCS3 Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win RPCS3 Manager. The Privacy page names its download from GitHub, its covers from SteamGridDB and RPCN, RPCS3's online service. The Dashboard and Development chapters name its pinned build.
+Added. tools/installer-tests/rpcs3.ps1 tests the app's installer.
+Fixed. DESIGN.md names Win RPCS3 Manager among the game managers.
+Fixed. tools/portal-tour.stamp is current again. The new tile picture for RPCS3 changed the fingerprint, and the tour does not show it, since the portal does not list the app.
+
+Changelog: 07-12-2026 18:55:08
+
+Added. Win PPSSPP Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win PPSSPP Manager. The Privacy page names its download from GitHub, its covers from SteamGridDB and its Translate button, which opens Google Translate. The Dashboard and Development chapters name its pinned release.
+Added. tools/installer-tests/ppsspp.ps1 tests the app's installer.
+Fixed. DESIGN.md names Win PPSSPP Manager among the game managers.
+
+Changelog: 07-12-2026 18:30:04
+
+Added. Win PCSX2 Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win PCSX2 Manager. The Privacy page names its download from GitHub and its covers from SteamGridDB. The Dashboard and Development chapters name its pinned nightly.
+Fixed. The Xenia and shadPS4 chapters say the other game managers have the same recording keys. They named only each other.
+Fixed. DESIGN.md names Win PCSX2 Manager among the game managers.
+Fixed. ALL-TESTS.md is written again from the tests. It still listed the Linux installer tests.
+Fixed. The bug report form lists the portal and Win Board Test first, then the apps the portal does not list. tools/tests/test_issue_templates.py failed on the order.
+
+Changelog: 07-12-2026 16:38:11
+
+Fixed. The wiki's Portal, Privacy and Security pages and the Architecture chapter describe the Windows code. They named a terminal, ~/.config, ~/.local and sudo, the Linux apps' undo commands and a shared venv.
+Fixed. The Privacy page names the shadPS4 and Xenia Managers' downloads from GitHub, shadNet and the covers from SteamGridDB. It said that installing an app downloads Python packages from PyPI, which a Windows app does not.
+Fixed. The Security page checks a download with PowerShell's Get-FileHash, and says how an administrator's rights are asked for.
+Fixed. The wiki's commands use .venv-windows/Scripts/python.exe, not python3, which on Windows is the Microsoft Store's alias.
+Fixed. tools/stage_app.py's description says PyInstaller builds the program from its tree. It spoke of a tarball and of installing from a checkout.
+
+Changelog: 07-12-2026 15:20:08
+
+Fixed. The disclaimer is the BC250 Bazzite Suite's, adapted to Windows. It no longer names the Bazzite / Universal Blue project, and it names KytyPS5-Native again. It changed in the README, the wiki and the shadPS4 and Xenia chapters.
+
+Changelog: 07-12-2026 15:09:32
+
+Breaking. tools/build_release.py builds only zips. An app without install.ps1 is refused, and the tarball, the native wheel and build_info.py are gone.
+Fixed. tools/pin_app.py and tools/suite_release.py pin the checksum of <tag>.zip. They looked for <tag>.tar.gz, which no app release has.
+Fixed. tools/publish_release.sh publishes <tag>.zip only.
+Fixed. The wiki gave the Bazzite suite's tags, such as bc250-<app>-v<x.y.z>. This suite's tags are win-<app>-v<x.y.z> and win-portal-v<x.y.z>.
+Fixed. The wiki's example app has this suite's ID, tag prefix, EXE_NAME and settings folder.
+Fixed. The wiki's part on a native Rust core is gone. It described the consoles suite.
+Fixed. Checking a release in the wiki compares the zips.
+
+Changelog: 07-12-2026 14:51:05
+
+Fixed. tools/portal_screenshot.py points LOCALAPPDATA and APPDATA into its temp folder, so the apps it marks as installed never land in the user's own folder.
+
+Changelog: 07-12-2026 14:47:09
+
+Breaking. Every CHANGELOG keeps only the entries of 07-12-2026. The suite starts new, with no release before it.
+Fixed. The Development chapter's core table has no Merged from column. It named the Bazzite suite's apps.
+Fixed. The wiki's GitHub settings suggest the topics bc250, amd, windows and pyqt6, not Bazzite's and Linux's.
+Fixed. tools/tour_frames.py, tools/portal_tour.py and tools/portal_screenshot.py set no Linux folders.
+Fixed. The tools' tests use the Windows installer and launcher in their sample manifests, not bash and ~/.local/bin.
+Fixed. Comments no longer say which Bazzite or Linux code a part came from.
+
+Changelog: 07-12-2026 14:17:28
+
+Fixed. test.sh runs every test folder with .venv-windows. Its Linux venv and its choice of system are gone.
+Fixed. tools/move_requirement.py, requirements-dev.txt and .gitignore name the Windows venv, not the Linux one.
+Fixed. tools/ci_state.py finds gh on the PATH only. Homebrew's path of Bazzite is gone.
+Fixed. CI names the font of the wiki's portal picture Noto Sans, not Bazzite's font.
+Fixed. The wiki's home page no longer links to the missing page What is Bazzite.
+Fixed. The wiki's Privacy and Security pages name winget, rustup and pip. They named Bazzite's card, rpm-ostree, Flatpak, Homebrew and mprime.
+Fixed. The wiki's page on the BC-250 says the suite is made for Windows, not for Bazzite.
+Fixed. The Development chapter's core table describes platform's Windows functions. The row of the removed sensors module is gone.
+Fixed. The Release Tool's chapter no longer names notify-send. The notifications come from the tray icon.
+Fixed. CONTRIBUTING.md no longer says tools/ci-local.sh needs podman.
+
+Changelog: 07-12-2026 13:20:06
+
+Fixed. tools/installer-tests/not-installed.ps1 expects the portal's one line too.
+
+Changelog: 07-12-2026 12:42:12
+
+Breaking. Everything of Bazzite is removed from the suite, which runs on Windows only. That includes the Bazzite card of Nexus Dependencies and the Linux starters.
+Added. Nexus Flight Recorder for Windows and Nexus Garbage Remover for Windows are rebuilt for Windows.
+Added. Every development app has a Windows install.ps1 with an installer test in tools/installer-tests. tools/installer-tests/not-installed.ps1 runs every installer with --uninstall when nothing is installed. Each must exit 0 and write nothing.
+Added. tools/app_tour.py and tools/record-app-tour.sh record an app's video tour on Windows again. The app runs in a temporary home with its settings as .ini files there, never the registry.
+Fixed. The portal's video tour records on Windows again. Qt split the screen file's path at the drive letter's colon, so tools/tour_frames.py passes it without the drive.
+Fixed. On Windows a tour's temporary home also holds %USERPROFILE%, %LOCALAPPDATA%, %APPDATA% and %TEMP%, so a tour never writes to the user's own folders.
+Fixed. tools/record-tour.sh uses .venv-windows, finds ffmpeg on the PATH and writes to the Videos folder Windows knows.
+
+Changelog: 07-12-2026 12:01:25
+
+Breaking. The suite is Windows only. The Linux starters and installers are gone: the root install.sh, portal/install.sh, tools/nrt.sh, tools/check-release.sh, tools/ci-local/Containerfile, every dev/*/run.sh and dev/*/install.sh, and the shell installer tests in tools/installer-tests/ with shims.sh.
+Breaking. Nexus Garbage Remover (dev/garbage) and Nexus Flight Recorder (dev/flight) are removed, with their installer tests, Dashboard tiles and wiki sections.
+Breaking. tools/record-app-tour.sh and tools/app_tour.py are removed. The portal's tour, tools/record-tour.sh, stays.
+Breaking. CI runs on windows-latest. The jobs are versions, plan, pytest, rules, installers, portal-zip and docs. tools/ci-local.sh runs the same jobs on this computer without a container, in %LOCALAPPDATA%\bc250-windows-ci-local.
+Fixed. tools/ci_matrix.py plans the PowerShell installer tests. tools/clean_caches.py cleans the Windows caches and crash dumps.
+Fixed. The tools tests run on Windows: clean_caches, ci_local, ci_matrix, installer_tests, layout, icons, script_help and readme_badges. test_layout.py asks every app for install.ps1 and every dev app for run.ps1. test_readme_badges.py skips a README deleted before its commit.
+Fixed. The wiki describes the Windows suite only: the Development chapter's set-up, development machine and tours, the Dashboard chapter, the release chapter, the Architecture page's installer and the portal chapter's release tests. tools/text_check/words.txt knows winget and venv-windows.
+Fixed. The release workflow's comment, tools/ci_matrix.py, tools/check_wiki.py and tools/portal_tour.py name the Windows scripts.
+
+Changelog: 07-12-2026 03:14:18
+
+Added. tools/check-release.ps1 is the device test on Windows, with the modes of check-release.sh: draft, release, local, status, restore and remove. It installs a portal release from its zip after checking SHA256SUMS, and puts your own install back after a test. tools/ci-local.sh run from Git Bash hands itself to WSL, where podman runs CI's jobs. tools/tag-release.sh finds a Python that runs, and reads the output of Windows' Python without its carriage returns. The wiki's Releases, Development and Portal chapters say how these work on Windows.
+
+Changelog: 07-12-2026 02:38:57
+
+Fixed. The tools print paths in the repository with slashes on Windows too, as git writes them: pin_app.py, move_requirement.py, check_versions.py, build_release.py, new_app.py, ci_local.py, make_portal_sounds.py and portal_screenshot.py.
+
+Changelog: 07-12-2026 02:30:49
+
+Fixed. tools/all_tests.py writes ALL-TESTS.md with LF line endings on Windows too. It wrote CRLF there.
+Fixed. The Development chapter and the Architecture page say the touchpad moves the Windows pointer, where they said a uinput mouse.
+
+Changelog: 07-12-2026 02:19:29
+
+Fixed. The tests of core, the portal and the dev apps keep %LOCALAPPDATA% and %APPDATA% in their temp folder on Windows.
+Fixed. The portal's tests wrote the music, the wallpaper and the theme to the user's own suite folders, and the next run failed on them.
+Fixed. On Windows, a QSettings without a format is an .ini file in the tests, never the registry.
+Fixed. Core's test AppInfo keeps an .ini, as every app of the suite does. It wrote keys named bc250-test-app to the registry before.
+Fixed. The portal's home fixture puts AppData inside the test's home folder, as Windows does.

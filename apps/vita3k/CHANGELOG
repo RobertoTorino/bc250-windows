@@ -1,0 +1,12 @@
+Changelog: 07-12-2026 21:13:17
+
+Added. Win Vita3K Manager, the Bazzite suite's BC-250 Vita3K Manager for Windows. It plays PS Vita games with Vita3K, installs the firmware and .pkg games through Vita3K without its window, installs .vpk and .zip games in Vita3K's window, finds the games and adds them to Steam, and has the saves, the play time and the version manager.
+Added. Install downloads Vita3K build 4527, the file vita3k-4527-ff6d378e-windows-x86_64.7z from Vita3K's builds, checks its SHA-256 and unpacks it with Windows' tar. A Windows whose tar cannot read 7z is told so before anything is downloaded.
+Added. Every build shares one Vita3K folder, %LOCALAPPDATA%\bc250-windows-suite\win-vita3k\Vita3K. Before Vita3K starts, the app puts a portable junction to that folder in the build's folder, so Vita3K keeps its settings, its log and the PS Vita storage there. Removing a build removes the junction and keeps the folder.
+Added. Vita3K without its window is waited for up to the install time limit. Since Vita3K.exe has no console, the last line of vita3k.log says why an install failed.
+Added. A Steam shortcut and Start game run the app's own program with --play. The play mode starts the build in use with --frontend sdl -r and the game's title ID, and writes the emulator log with Vita3K's own log copied in.
+Added. Alt+F8, Alt+F9 and Alt+F10 record the game that runs, and Alt+F11 takes a screenshot, while a game runs in the play mode.
+Added. The controller state is read through SDL, with pygame-ce.
+Added. Vita3K without the Visual C++ runtime is said once, with where Microsoft offers it.
+Added. A custom build in the version manager is Vita3K's .7z archive, since its program needs the Qt files beside it.
+Added. The installer and its test, tools/installer-tests/vita3k.ps1.

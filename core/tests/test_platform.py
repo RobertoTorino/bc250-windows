@@ -1,0 +1,201 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+from __future__ import annotations
+
+import base64
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path, PureWindowsPath
+
+import pytest
+
+from bc250_core import platform
+
+
+def test_expand(monkeypatch):
+    monkeypatch.setenv("BC250_X", "abc")
+    assert platform.expand("%BC250_X%/y").as_posix().endswith("abc/y")
+
+
+@pytest.fixture
+def windows(monkeypatch, tmp_path):
+    monkeypatch.setattr(platform, "WINDOWS", True)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    return tmp_path
+
+
+def test_the_suites_folders_on_windows(windows):
+    assert platform.suite_data("bc250-windows-suite") == windows / "Local" / "bc250-windows-suite"
+    assert platform.suite_config("bc250-windows-suite") == windows / "Roaming" / "bc250-windows-suite"
+    assert platform.start_menu() == windows / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+
+
+def test_an_apps_folder_is_in_the_suites(windows):
+    """Workspace rule 53: an app writes only into the suite's folders."""
+    assert platform.app_data("bc250-x") == windows / "Local" / "bc250-windows-suite" / "bc250-x"
+
+
+def test_a_long_user_name_stays_within_the_path_budget():
+    """Windows' 260 characters (long paths are off on most machines): the suite folder under a 20-character user
+    name, with a venv holding PyQt6's deepest file, stays under PATH_BUDGET."""
+    import PyQt6
+    package = Path(PyQt6.__file__).parent
+    deepest = max((p.relative_to(package.parent) for p in package.rglob("*")), key=lambda p: len(str(p)))
+    local = PureWindowsPath("C:/Users") / ("u" * 20) / "AppData" / "Local"
+    path = local / "bc250-windows-suite" / "venv" / "Lib" / "site-packages" / PureWindowsPath(deepest.as_posix())
+    assert len(str(path)) <= platform.PATH_BUDGET < 260, path
+
+
+def test_open_path_on_windows(windows, monkeypatch):
+    opened = []
+    monkeypatch.setattr(platform.os, "startfile", opened.append, raising=False)
+    assert platform.open_path(windows / "a file.txt") and opened == [str(windows / "a file.txt")]
+
+    def refuse(target):
+        raise OSError("no program for it")
+    monkeypatch.setattr(platform.os, "startfile", refuse, raising=False)
+    assert not platform.open_path("x.unknown")
+
+
+def test_show_in_folder(monkeypatch, tmp_path):
+    """A saved screenshot shows itself (owner, 06-11-2026): Explorer with the file selected, else the folder."""
+    shot = tmp_path / "it's a shot.png"
+    started, opened = [], []
+    monkeypatch.setattr(platform, "allow_foreground", lambda: True)
+    monkeypatch.setattr(platform.subprocess, "Popen", lambda command, **kw: started.append(command))
+    assert platform.show_in_folder(shot) and started == [f'explorer /select,"{shot}"']
+
+    def no_explorer(command, **kw):
+        raise OSError("no Explorer")
+    monkeypatch.setattr(platform.subprocess, "Popen", no_explorer)
+    monkeypatch.setattr(platform, "open_path", lambda target: opened.append(target) or True)
+    assert platform.show_in_folder(shot) and opened == [shot.parent]
+
+
+def test_powershell_command():
+    exit_file = PureWindowsPath("C:/Users/it's me/status")
+    script = platform.powershell_command("cmd.exe /c exit 3", keep_open="on_error", exit_file=exit_file)
+    assert script.splitlines() == [
+        "$ErrorActionPreference = 'Stop'", "$global:LASTEXITCODE = 0",
+        "try { cmd.exe /c exit 3 } catch { Write-Host $_ -ForegroundColor Red; $global:LASTEXITCODE = 1 }",
+        "$s = [int]$LASTEXITCODE",
+        r"Set-Content -LiteralPath 'C:\Users\it''s me\status' -Value $s -Encoding Ascii",
+        "if ($s -ne 0) { Write-Host; Read-Host 'Press Enter to close' | Out-Null }",
+        "exit $s"]
+    assert "Read-Host" in platform.powershell_command("x")                      # keep_open=True: always
+    plain = platform.powershell_command("x", keep_open=False)
+    assert "Read-Host" not in plain and "Set-Content" not in plain
+
+
+def test_powershell_argv_carries_the_script_encoded():
+    argv = platform.powershell_argv("Write-Output \"a; b & 'c'\"")
+    assert argv[:-1] == ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand"]
+    assert base64.b64decode(argv[-1]).decode("utf-16-le") == "Write-Output \"a; b & 'c'\""
+
+
+def test_launch_in_terminal_on_windows_opens_powershell(windows, monkeypatch):
+    started = []
+    monkeypatch.setattr(platform.subprocess, "Popen", lambda argv, **kw: started.append((argv, kw)))
+    platform.launch_in_terminal("Write-Output hi", keep_open=False, exit_file=PureWindowsPath("C:/t/status"))
+    argv, kw = started[0]
+    assert argv == platform.powershell_argv(platform.powershell_command(
+        "Write-Output hi", keep_open=False, exit_file=PureWindowsPath("C:/t/status")))
+    assert kw["creationflags"] == platform.NEW_CONSOLE | platform.NEW_PROCESS_GROUP   # a window of its own
+
+
+def test_a_shortcut_is_windows(monkeypatch, tmp_path):
+    monkeypatch.setattr(platform, "WINDOWS", False)
+    with pytest.raises(RuntimeError, match="Windows'"):
+        platform.make_shortcut(tmp_path / "x.lnk", tmp_path / "x.exe")
+
+
+@pytest.mark.parametrize("command, status", [("Write-Output hi", 0), ("cmd.exe /c exit 3", 3),
+                                             ("Get-Item -LiteralPath 'C:/no/such/file'", 1),
+                                             ("Write-Output \"it's; & fine\"", 0),
+                                             ("cmd.exe /c exit 3; Write-Output after", 3)])
+def test_powershell_reports_the_status(tmp_path, command, status):
+    """The last program's exit code, 1 for PowerShell's own error, in the exit file (a quote in its path too)."""
+    exit_file = tmp_path / "it's" / "status"
+    exit_file.parent.mkdir()
+    script = platform.powershell_command(command, keep_open=False, exit_file=exit_file)
+    result = subprocess.run(platform.powershell_argv(script), capture_output=True, text=True, timeout=60)
+    assert result.returncode == status
+    assert exit_file.read_text().strip() == str(status)
+
+
+def test_make_shortcut_writes_a_link(tmp_path):
+    link = tmp_path / "Start Menu" / "It's an app.lnk"
+    platform.make_shortcut(link, Path(sys.executable), '-c "print(1)"', description="A test")
+    assert link.is_file() and link.read_bytes()[:4] == b"L\x00\x00\x00"                # a Shell Link header
+
+
+def test_private_writes_the_users_folders_by_their_variable(monkeypatch):
+    """The privacy rule (owner, 29-10-2026: a folder on the screen showed the user's name): the user's folders as
+    %LOCALAPPDATA%, %APPDATA% and %USERPROFILE%, wherever they are in the text."""
+    monkeypatch.setenv("USERPROFILE", r"C:\Users\Someone")
+    monkeypatch.setenv("LOCALAPPDATA", r"C:\Users\Someone\AppData\Local")
+    monkeypatch.setenv("APPDATA", r"C:\Users\Someone\AppData\Roaming")
+    monkeypatch.setattr(Path, "home", lambda: Path(r"C:\Users\Someone"))
+    assert platform.private(Path(r"C:\Users\Someone\AppData\Local\bc250-windows-suite\x")) == \
+        r"%LOCALAPPDATA%\bc250-windows-suite\x"
+    assert platform.private(r"Added: c:\users\someone\Games (2 games); kept C:\Users\Someone2\x") == \
+        r"Added: %USERPROFILE%\Games (2 games); kept C:\Users\Someone2\x"      # a longer name is someone else
+    assert platform.private(r"%APPDATA% or C:\Users\Someone\AppData\Roaming\s.ini") == r"%APPDATA% or %APPDATA%\s.ini"
+    assert platform.private(r"D:\PSP") == r"D:\PSP"
+
+
+def test_a_program_started_outside_the_bundle_misses_its_dlls(monkeypatch, tmp_path):
+    """Windows itself: a child process finds a DLL by name in its parent's DLL directory, and not when it starts
+    within outside_bundle()."""
+    shutil.copy(Path(sys.base_prefix) / "DLLs" / "libffi-8.dll", tmp_path / "nexus-test-only.dll")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    monkeypatch.setenv("PATH", os.environ.get("SystemRoot", r"C:\Windows") + r"\System32")
+    child = [sys.executable, "-c", "import ctypes; k = ctypes.windll.kernel32; k.LoadLibraryW.restype = "
+             "ctypes.c_void_p; raise SystemExit(0 if k.LoadLibraryW('nexus-test-only.dll') else 1)"]
+    before = platform._get_dll_directory()
+    try:
+        platform._set_dll_directory(str(tmp_path))
+        assert subprocess.run(child).returncode == 0            # inherited, as Steam inherited the app's
+        with platform.outside_bundle():
+            assert subprocess.run(child).returncode == 1
+        assert platform._get_dll_directory() == str(tmp_path)       # put back for the app's own DLLs
+    finally:
+        platform._set_dll_directory(before or None)
+
+
+def test_the_touch_keyboard_is_windows_only_and_needs_its_host(monkeypatch, tmp_path):
+    """R3's touch keyboard (owner, 31-10-2026): on a Windows without TabTip.exe, an OSError that says why; the host
+    is started with Windows' shell."""
+    monkeypatch.setattr(platform, "WINDOWS", False)
+    for call in (platform.toggle_touch_keyboard, platform.start_touch_keyboard):
+        with pytest.raises(OSError, match="Windows'"):
+            call()
+    monkeypatch.setattr(platform, "WINDOWS", True)
+    monkeypatch.setattr(platform, "TABTIP", str(tmp_path / "TabTip.exe"))
+    with pytest.raises(OSError, match="no touch keyboard"):
+        platform.start_touch_keyboard()
+    (tmp_path / "TabTip.exe").write_bytes(b"")
+    started = []
+    monkeypatch.setattr(platform.os, "startfile", started.append, raising=False)
+    platform.start_touch_keyboard()
+    assert started == [str(tmp_path / "TabTip.exe")]
+
+
+def test_a_window_and_its_monitor_as_windows_has_them(monkeypatch):
+    """window_rect, monitor_rect and fill_monitor, as WindowManager places a window, and built_in_screens, the
+    device's own screen by its connection (owner, 07-11-2026): Windows' own answers."""
+    import ctypes
+    desktop = ctypes.windll.user32.GetDesktopWindow()
+    left, top, width, height = platform.monitor_rect(desktop)
+    assert width > 0 and height > 0
+    assert platform.window_rect(desktop)[2] > 0
+    assert all(isinstance(x, int) and isinstance(y, int) for x, y in platform.built_in_screens())
+    monkeypatch.setattr(platform, "WINDOWS", False)
+    for call in (lambda: platform.window_rect(1), lambda: platform.monitor_rect(1),
+                 lambda: platform.fill_monitor(1, (0, 0, 1280, 720)), platform.built_in_screens):
+        with pytest.raises(OSError, match="Windows'"):
+            call()
+

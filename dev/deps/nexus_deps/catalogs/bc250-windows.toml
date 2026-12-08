@@ -1,0 +1,424 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The BC250 Windows Suite's catalog for Nexus Dependencies (dev/deps): runtime dependencies only. Keep it in sync with the
+# suite's apps', core's and portal's requirements.
+# Only what the portal and its apps use: a program of Windows is listed when one of our apps runs it, never
+# for Windows' own sake (tests/test_dependencies.py checks every tool against the apps that name it).
+#
+# [app.<owner>]  name, and the launchers the app's installer writes (portal/apps.toml: detect). No launcher means
+#                the app is not installed. core has none: it is bundled with each app.
+# [[tool]]       name, description (shown when the name is clicked), executables (any one of them will do) and/or
+#                locations (%SystemRoot% and the like are filled in), probe ("app-paths": the program is found by
+#                the App Paths entry of its file name in the registry, as Windows finds a program by its name;
+#                "steam": in the folder Steam's registry key names; "path": a file that is not a program), and
+#                per app a [[tool.source]] with need ("required" or "optional"), usage and an optional manual
+#                anchor, and winget (the winget package ID): Fix installs a tool with winget when an installed
+#                app requires it; without an ID, the app's manual says how.
+# [[dependency]] a Python package: name, description, and per app a [[dependency.source]] with its specifier.
+
+[app.portal]
+name = "Portal"
+launchers = ["%LOCALAPPDATA%/bc250-windows-suite/portal/app/Windows-Suite.exe"]
+
+[app.core]
+name = "Shared core"
+launchers = []
+
+[app.xenia]
+name = "Win Xenia Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xenia-Manager.exe"]
+
+[app.pcsx2]
+name = "Win PCSX2 Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\app\\Win-PCSX2-Manager.exe"]
+
+[app.ppsspp]
+name = "Win PPSSPP Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-ppsspp\\app\\Win-PPSSPP-Manager.exe"]
+
+[app.rpcs3]
+name = "Win RPCS3 Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-rpcs3\\app\\Win-RPCS3-Manager.exe"]
+
+[app.vita3k]
+name = "Win Vita3K Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\app\\Win-Vita3K-Manager.exe"]
+
+[app.datstation]
+name = "Win DatStation"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-datstation\\app\\Win-DatStation.exe"]
+
+[app.clb]
+name = "Win XB Remote Play"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-console-linkb\\app\\Win-XB-Remote-Play.exe"]
+
+[app.ssd]
+name = "Win SSD Check"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-ssd-check\\app\\Win-SSD-Check.exe"]
+
+[app.controller]
+name = "Win Controller Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-controller\\app\\Win-Controller-Manager.exe"]
+
+[app.turing]
+name = "Win Screen Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-turing-screen\\app\\Win-Screen-Manager.exe"]
+
+[app.overlay]
+name = "Win System Overlay"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-system-overlay\\app\\Win-System-Overlay.exe"]
+
+[app.password]
+name = "Win Password Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-password\\app\\Win-Password-Manager.exe"]
+
+[app.quiz]
+name = "Win PlayStation Quiz"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-playstation-quiz\\app\\Win-PlayStation-Quiz.exe"]
+
+[app.sftp]
+name = "Win SFTP Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-sftp\\app\\Win-SFTP-Manager.exe"]
+
+[app.shadps4]
+name = "Win shadPS4 Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-shadPS4-Manager.exe"]
+
+[app.check]
+name = "Win Board Test"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-check\\app\\Win-Board-Test.exe"]
+
+[app.bios]
+name = "Win BIOS Reader"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-bios-reader\\app\\Win-BIOS-Reader.exe"]
+
+[app.upscaler]
+name = "Win Upscaler Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-upscaler\\app\\Win-Upscaler-Manager.exe"]
+
+[[tool]]
+name = "Steam"
+description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
+executables = ["steam.exe"]
+winget = "Valve.Steam"
+locations = ["%ProgramFiles(x86)%/Steam/steam.exe"]
+probe = "steam"
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Closes Steam for a change to its files, and starts it again."
+
+[[tool.source]]
+owner = "portal"
+need = "optional"
+usage = "The Steam shortcut."
+
+[[tool.source]]
+owner = "upscaler"
+need = "optional"
+usage = "Lists the Steam games and starts a game through Steam."
+
+[[tool]]
+name = "Brave Browser"
+description = "The Brave web browser. It is found by the App Paths entry of brave.exe, as Windows finds a program by its name."
+executables = ["brave.exe"]
+winget = "Brave.Brave"
+probe = "app-paths"
+
+[[tool.source]]
+owner = "portal"
+need = "optional"
+usage = "The YouTube, Discord, Twitch and weather shortcuts open in Brave Browser."
+
+[[tool]]
+name = "PowerShell"
+description = "Windows PowerShell, the command line that is part of Windows."
+executables = ["powershell.exe", "powershell"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Runs a command in a PowerShell window when an app asks for one."
+
+[[tool.source]]
+owner = "portal"
+need = "required"
+usage = "Runs the apps' installers in a PowerShell window, and reads the system information."
+
+[[tool]]
+name = "Explorer"
+description = "Windows' file manager, part of Windows."
+executables = ["explorer"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Shows a saved file selected in its folder."
+
+[[tool.source]]
+owner = "upscaler"
+need = "optional"
+usage = "Opens the payload, a game's and the work folder."
+
+[[tool]]
+name = "Touch keyboard"
+description = "Windows' touch keyboard (TabTip.exe), part of Windows."
+executables = ["TabTip.exe"]
+locations = ["%CommonProgramFiles%/microsoft shared/ink/TabTip.exe"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Starts the touch keyboard's host when it does not run, to show the keyboard."
+
+[[tool]]
+name = "Snipping Tool"
+description = "Windows' screenshot program. It is found by its App Paths entry, else in Windows' System32 folder."
+executables = ["SnippingTool.exe"]
+locations = ["%SystemRoot%/System32/SnippingTool.exe"]
+probe = "app-paths"
+
+[[tool.source]]
+owner = "portal"
+need = "optional"
+usage = "The Screenshot shortcut."
+
+[[tool]]
+name = "Visual C++ runtime"
+description = "Microsoft's C++ runtime libraries, which programs built with Visual C++ load. Checked by its library file in Windows' System32 folder."
+executables = []
+locations = ["%SystemRoot%/System32/vcruntime140_1.dll"]
+probe = "path"
+winget = "Microsoft.VCRedist.2015+.x64"
+
+[[tool.source]]
+owner = "shadps4"
+need = "required"
+usage = "shadPS4 does not start without it."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "xenia"
+need = "required"
+usage = "Xenia does not start without it."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "pcsx2"
+need = "required"
+usage = "PCSX2 does not start without it."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "rpcs3"
+need = "required"
+usage = "RPCS3 does not start without it."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "vita3k"
+need = "required"
+usage = "Vita3K does not start without it."
+anchor = "what-you-need"
+
+[[tool]]
+name = "tar"
+description = "Windows' own tar (bsdtar), part of Windows. On Windows 11 it also unpacks a .7z archive."
+executables = ["tar.exe", "tar"]
+locations = ["%SystemRoot%/System32/tar.exe"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Unpacks an emulator's download."
+
+[[tool.source]]
+owner = "xenia"
+need = "required"
+usage = "Unpacks Xenia's .7z archive."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "pcsx2"
+need = "required"
+usage = "Unpacks PCSX2's .7z archive."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "rpcs3"
+need = "required"
+usage = "Unpacks RPCS3's .7z archive."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "vita3k"
+need = "required"
+usage = "Unpacks Vita3K's .7z archive."
+anchor = "what-you-need"
+
+[[tool]]
+name = "FFmpeg"
+description = "The FFmpeg audio and video tools. The apps use the ffmpeg on the PATH."
+executables = ["ffmpeg.exe", "ffmpeg"]
+winget = "Gyan.FFmpeg"
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Records a game and takes a screenshot in the game managers."
+
+[[dependency]]
+name = "PyQt6"
+description = "The Python bindings of the Qt 6 toolkit. Every suite app draws its windows with it; the wheels include Qt itself, so nothing is layered onto the system."
+
+[[dependency.source]]
+owner = "portal"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "core"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "xenia"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "pcsx2"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "ppsspp"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "rpcs3"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "vita3k"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "shadps4"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "check"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "sftp"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "password"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "quiz"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "datstation"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "ssd"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "overlay"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "controller"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "turing"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "bios"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "upscaler"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "clb"
+specifier = ">=6.11,<7"
+
+[[dependency]]
+name = "pygame-ce"
+description = "A community-maintained game library for Python, built on SDL. The portal reads a game controller with it (the pad's buttons under SDL's common names), to move around Suite Big Picture Mode, and a game manager reads it for the controller state in its window and, in its play mode, for the buttons that close a game; none of them opens a window or plays sound with it."
+
+[[dependency.source]]
+owner = "portal"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "xenia"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "pcsx2"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "ppsspp"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "rpcs3"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "vita3k"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "shadps4"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "clb"
+specifier = ">=2.5,<3"
+
+[[dependency]]
+name = "paramiko"
+description = "An SSH and SFTP library for Python. Win SFTP Manager connects to the host, transfers files and runs the sshd commands of the Server Manager with it."
+
+[[dependency.source]]
+owner = "sftp"
+specifier = ">=5.0,<6"
+
+[[dependency]]
+name = "cryptography"
+description = "Cryptographic recipes and primitives for Python, on OpenSSL. Win shadPS4 Manager's Extract PKG decrypts packages with its AES-CBC and AES-XTS. Win XB Remote Play's stream uses it through aiortc."
+
+[[dependency.source]]
+owner = "shadps4"
+specifier = ">=42,<52"
+
+[[dependency.source]]
+owner = "clb"
+specifier = ">=44,<52"
+
+[[dependency]]
+name = "aiortc"
+description = "WebRTC for Python, on asyncio. Win XB Remote Play's streams from an XBOX or XBOX Cloud Gaming run on it: the connection, the H.264 video and Opus sound (decoded with PyAV, whose wheels include FFmpeg, which aiortc installs with it) and the data channels for the controller."
+
+[[dependency.source]]
+owner = "clb"
+specifier = ">=1.14,<2"
+
+[[dependency]]
+name = "tzdata"
+description = "The IANA time zone data as a Python package. The portal's clock reads Central European Time from it on Windows, which has no time zone data of its own for Python."
+
+[[dependency.source]]
+owner = "portal"
+specifier = ">=2025.2"

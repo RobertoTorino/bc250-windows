@@ -1,0 +1,30 @@
+Changelog: 07-12-2026 14:47:09
+
+Fixed. Comments no longer say which Bazzite or Linux code a part came from.
+
+Changelog: 07-12-2026 14:17:28
+
+Fixed. A comment no longer names core's removed sensors.py.
+
+Changelog: 07-12-2026 13:37:28
+
+Added. Log off records while nobody is logged on. It registers a task of Windows' Task Scheduler that starts the recorder when Windows starts, as the user, with the user's own rights and without a password. Turning it on or off asks Windows for an administrator, for schtasks only. install.ps1 --uninstall removes the task too, after Windows' question.
+Added. The window sees a recorder in another Windows session by its day file, and Stop stops it with the file recorder.stop. A second recorder never starts beside it.
+Breaking. The pill At sign-in is now called Log on.
+
+Changelog: 07-12-2026 12:42:12
+
+Fixed. The settings are in %APPDATA%\bc250-windows-suite, as with every app of the suite.
+Added. install.ps1 adds a Start-menu entry and a Desktop shortcut for run.ps1 in the checkout, with an installer test. --uninstall also removes the shortcut that At sign-in wrote.
+
+Changelog: 07-12-2026 12:24:02
+
+Added. Nexus Flight Recorder for Windows, rebuilt for Windows from the BC250 Bazzite Suite's dev/flight. A
+background process of the user's own writes one line per second with what Windows reports to
+%LOCALAPPDATA%\bc250-windows-suite\nexus-flight-recorder, one file per day, the newest 7 kept. It needs no
+administrator: the values come from GetSystemTimes, GlobalMemoryStatusEx, the performance counters by their English
+names, AMD's driver library where it is installed and the GPU's temperature as Task Manager reads it. A value a
+machine doesn't report stays empty. The window starts and stops the recorder, starts it at sign-in through a shortcut
+in the user's own Startup folder, opens the folder, and shows each value's lowest and highest in the minutes around a
+time you type. It lists the unexpected shutdowns and stop errors of Windows' System log and shows the minutes before
+one. dev/flight/run.ps1 starts it.

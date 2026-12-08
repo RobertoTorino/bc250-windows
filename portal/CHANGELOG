@@ -1,0 +1,28 @@
+Changelog: 07-12-2026 16:20:42
+
+Added. The header's status line reads Windows again. The CPU's load comes from GetSystemTimes. The GPU's load comes from Windows' GPU Engine counters, as Task Manager's. The GPU's temperature comes from its driver's performance data. The CPU's temperature has a reader of its own that finds none, since Windows gives a program without administrator rights no CPU sensor. A value the board does not report is left out.
+Added. The header's batteries read Windows' device properties: the battery level each present device reports, its name and Windows' category of it. Windows reports no charging state there, so the bolt does not show.
+Fixed. status.py and batteries.py no longer read /proc, sysfs or UPower, which Windows does not have.
+
+Changelog: 07-12-2026 15:09:32
+
+Fixed. The portal unpacks only zips. Its tarball unpacking is gone, since no release is a tarball.
+
+Changelog: 07-12-2026 14:51:05
+
+Fixed. The tests' sample manifest is a Windows one of made-up apps, with PowerShell installers and %LOCALAPPDATA% launchers. It was the Bazzite suite's manifest.
+Fixed. The tests named after Bazzite Test are named after Board Test.
+Fixed. Comments no longer say which Bazzite code a part came from.
+
+Changelog: 07-12-2026 14:17:28
+
+Fixed. A comment names Windows' touch keyboard for R3, not Bazzite's on-screen keyboard.
+Fixed. The tests set no Linux folders.
+
+Changelog: 07-12-2026 14:12:40
+
+Breaking. The manifest no longer reads the category development of earlier portal releases. The suite has none.
+
+Changelog: 07-12-2026 13:20:06
+
+Fixed. install.ps1 --uninstall with nothing installed says so in one line and removes nothing, as the apps' installers do.

@@ -1,0 +1,19 @@
+Changelog: 08-12-2026 00:30:03
+
+Added. The state is a gamepad symbol beside the title, green when the controller is ready or up to date and orange otherwise. Hovering it gives the state. The header shows no state as text.
+
+Changelog: 08-12-2026 00:16:57
+
+Fixed. install.ps1 no longer says to choose Add to Steam in the app's Menu. Win Controller Manager has no such menu item.
+
+Changelog: 07-12-2026 23:53:36
+
+Added. Win Controller Manager, made from BC-250 Controller Manager 3.5.0. It shows a DualSense's or DualSense Edge's battery, firmware and profiles, updates the firmware over USB and creates, edits and backs up the Edge's profiles.
+Added. The app talks to the controller through Windows' own HID driver, with hid.dll, cfgmgr32 and kernel32, and needs no administrator rights. It finds the controllers in Windows' list of HID devices, and the connection from the device each one hangs under.
+Added. The battery comes from the controller's input reports, read as hid-playstation reads them. Each controller's input reports are read in a thread of their own.
+Added. The vibration test and the light bar go to the controller as output reports. The vibration takes version 2 on the DualSense Edge and on a DualSense from firmware 2.21 on.
+Added. Turn Bluetooth off asks Windows' Bluetooth radio to end the controller's connection. A user may send that request without administrator rights, as a try on a PC with an unknown address showed.
+Added. Before an update, Windows says whether another program has the controller open. The app then asks whether to update anyway.
+Added. The firmware and the profile backups go to %LOCALAPPDATA%\bc250-windows-suite\win-controller.
+Added. The idle service that switches unused controllers off is left out, and so are its choice and the Bluetooth off in box. The player number and the player lights are left out, since Windows does not say which lights a program set. Use the cable and its notes are left out, since they answer how Linux drives a controller.
+Added. The installer and its test, tools/installer-tests/controller.ps1.

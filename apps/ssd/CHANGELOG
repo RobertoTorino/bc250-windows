@@ -1,0 +1,16 @@
+Changelog: 08-12-2026 00:31:08
+
+Added. The state is a drive symbol beside the title, green when the drive reports no problems and orange otherwise. Hovering it gives the state. The header shows no state as text.
+
+Changelog: 08-12-2026 00:16:57
+
+Fixed. install.ps1 no longer says to choose Add to Steam in the app's Menu. Win SSD Check has no such menu item.
+
+Changelog: 07-12-2026 23:01:37
+
+Added. Win SSD Check, made from BC-250 SSD Check 5.5.0. It shows the health, power cycles and power-on hours of the NVMe drives, their specs, their PCIe link and the speed measured in this board.
+Added. The values come from Windows without administrator rights: the drive's NVMe health log, its descriptor, Identify Controller and the PCIe link of its controller and port. SSD Check reads NVMe drives only, because Windows gives a SATA drive's values to an administrator only.
+Added. Windows has no firmware catalog. The Update pill names the drive's maker and opens the maker's firmware page, for Samsung and SK hynix. For another maker it opens a web search for the drive's firmware.
+Added. The speed test writes and reads its file past Windows' file cache. The file goes in the app's folder in %LOCALAPPDATA%\bc250-windows-suite when that is on the drive, else on the drive's first writable mount path.
+Added. Free space counts each mounted volume once. Drive shows the disk's number, as Disk Management gives it.
+Added. The installer and its test, tools/installer-tests/ssd.ps1.

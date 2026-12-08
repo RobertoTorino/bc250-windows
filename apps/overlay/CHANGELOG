@@ -1,0 +1,12 @@
+Changelog: 08-12-2026 00:16:57
+
+Fixed. install.ps1 no longer says to choose Add to Steam in the app's Menu. Win System Overlay has no such menu item.
+
+Changelog: 07-12-2026 23:20:46
+
+Added. Win System Overlay, made from BC-250 System Overlay 6.5.0. A small frameless window that stays on top and shows the live system values, once a second.
+Added. The values come from Windows without administrator rights, through core's new sensors module. The rows are CPU, GPU, chip power, VRAM, RAM, screen, CPU, GPU and NVMe temperature, network and disk.
+Added. Chip power and the CPU temperature come from AMD's graphics driver. Without it these rows show a dash, and hovering one says why. The GPU temperature then comes from Windows, as Task Manager reads it.
+Added. Windows has no source of the board's voltages, rails, fans or voltage regulators for a user without administrator rights. Those rows and the governor's row are left out.
+Added. The GPU load is Windows' average since the reading before, so the overlay no longer samples it five times a second.
+Added. The installer and its test, tools/installer-tests/overlay.ps1.

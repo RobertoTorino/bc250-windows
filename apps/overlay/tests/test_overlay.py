@@ -1,0 +1,144 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The overlay window on fake readers: the rows, the formatting, temperature colors and the menu settings."""
+
+from __future__ import annotations
+
+from conftest import FakeAmd, FakeCounters
+from PyQt6.QtCore import Qt
+
+from bc250_core.sensors import CpuLoad, Reading, Sensors
+from bc250_core.theme import ORANGE, RED
+from system_overlay import APP_ID, INFO, LOGO_PATH, ROOT, __version__, overlay
+
+
+def test_version_is_the_single_source():
+    assert (ROOT / "VERSION").read_text(encoding="utf-8").strip() == __version__ == INFO.version
+
+
+def test_icons_are_beside_the_package():
+    assert LOGO_PATH.is_file() and LOGO_PATH.name == f"{APP_ID}.webp"
+    assert (ROOT / "images" / f"{APP_ID}-128.png").is_file()
+
+
+def test_format_reading():
+    rows = overlay.format_reading(Reading(
+        cpu_load=12, cpu_mhz=3000, cpu_temp=72, gpu_load=46, gpu_temp=91, chip_watts=95,
+        vram=(900_000_000, 6_000_000_000), ram=(4_700_000_000, 9_400_000_000), nvme_temp=40,
+        net=(2_100_000.0, 80_000.0), disk=(150_000_000.0, 0.0)), (3840, 2160, 60.0, 1.5))
+    assert rows == {
+        "cpu": ("12 % · 3000 MHz", ""),
+        "gpu": ("46 %", ""),
+        "chip": ("95 W", ""),                                       # AMD's driver's value is the whole chip's
+        "vram": ("0.9 / 6.0 GB", ""),
+        "ram": ("4.7 / 9.4 GB", ""),
+        "refresh": ("3840 × 2160 · 150 % · 60 Hz", ""),             # the Screen row
+        "cpu_temp": ("72 °C", ""),
+        "gpu_temp": ("91 °C", RED),
+        "nvme_temp": ("40 °C", ""),
+        "net": ("↓ 2.1 MB/s · ↑ 80.0 KB/s", ""),
+        "disk": ("R 150.0 MB/s · W 0 B/s", ""),
+    }
+    assert [key for key, _ in overlay.ROWS] == list(rows)          # every row has a value, in order
+
+
+def test_format_missing_values():
+    rows = overlay.format_reading(Reading(cpu_mhz=2800), None)
+    assert rows["cpu"] == ("2800 MHz", "")
+    assert all(text == overlay.DASH for key, (text, _) in rows.items() if key != "cpu")
+
+
+def test_vram_without_its_size():
+    assert overlay._gb((900_000_000, None)) == "0.9 GB"
+
+
+def test_screen_without_a_refresh_rate():
+    assert overlay._screen((1280, 720, 0.0, 1.0)) == "1280 × 720 · 100 %"
+
+
+def test_warm_is_orange_and_hot_too():
+    """The suite has no red (owner, 05-12-2026): hot takes RED, which is the orange."""
+    assert overlay._temp(80.0) == ("80 °C", ORANGE)
+    assert overlay._temp(79.4)[1] == "" and overlay._temp(90.0)[1] == RED == ORANGE
+
+
+def test_window_shows_the_machine(qapp, machine):
+    w = overlay.OverlayWindow(machine)
+    texts = {k: label.text() for k, label in w.values.items()}
+    assert texts["cpu"] == "25 % · 3000 MHz"                           # the load since the readers opened
+    assert texts["net"] == overlay.DASH and texts["gpu"] == overlay.DASH  # Windows' rates need a second reading
+    assert texts["chip"] == "95 W" and texts["vram"] == "0.9 / 6.0 GB" and texts["ram"] == "4.7 / 9.4 GB"
+    assert texts["cpu_temp"] == "72 °C" and texts["gpu_temp"] == "91 °C" and texts["nvme_temp"] == "40 °C"
+    w.refresh()
+    assert w.values["gpu"].text() == "46 %"
+    assert w.values["net"].text() == "↓ 2.1 MB/s · ↑ 80.0 KB/s"
+    assert all(w.values[key].toolTip() == "" for key in ("gpu", "chip", "cpu_temp", "gpu_temp", "nvme_temp"))
+    w.close()
+
+
+def test_without_amds_driver_the_rows_say_why(qapp):
+    sensors = Sensors(FakeCounters(), FakeAmd((None, None, None)), CpuLoad(lambda: None), ram=lambda: None,
+                      kmt=lambda: 55, vram=lambda: None, nvme=lambda: [])
+    w = overlay.OverlayWindow(sensors)
+    assert w.values["gpu_temp"].text() == "55 °C"                  # Task Manager's temperature instead
+    for key in overlay.AMD_ROWS:
+        assert w.values[key].text() == overlay.DASH and "atiadlxx.dll" in w.values[key].toolTip()
+    assert w.values["vram"].text() == "0.9 GB" and "does not say" in w.values["vram"].toolTip()
+    assert w.values["nvme_temp"].toolTip() == "No NVMe drive reports one."
+    assert "GPU Engine" in w.values["gpu"].toolTip()               # no engine counters on the first read
+    w.close()
+
+
+def test_window_flags(qapp, machine):
+    w = overlay.OverlayWindow(machine)
+    flags = w.windowFlags()
+    assert flags & Qt.WindowType.FramelessWindowHint and flags & Qt.WindowType.WindowStaysOnTopHint
+    assert w.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+    w.set_on_top(False)
+    assert not w.windowFlags() & Qt.WindowType.WindowStaysOnTopHint
+    w.close()
+
+
+def test_rows_can_be_hidden(qapp, machine):
+    w = overlay.OverlayWindow(machine)
+    w.show()
+    height = w.height()
+    rows = next(a.menu() for a in w.build_menu().actions() if a.text() == "Rows")
+    next(a for a in rows.actions() if a.text() == "Disk").toggle()
+    assert w.values["disk"].isHidden() and w.captions["disk"].isHidden()
+    assert w.height() < height                                     # the window shrinks with it
+    w.close()
+    again = overlay.OverlayWindow(machine)
+    assert again.hidden_rows() == {"disk"} and again.values["disk"].isHidden()
+    again.set_row_visible("disk", True)
+    assert again.hidden_rows() == set()
+    again.close()
+
+
+def test_the_last_row_stays(qapp, machine):
+    w = overlay.OverlayWindow(machine)
+    for key, _ in overlay.ROWS:
+        w.set_row_visible(key, False)
+    assert len(w.hidden_rows()) == len(overlay.ROWS) - 1
+    w.close()
+
+
+def test_menu_choices_are_remembered(qapp, machine):
+    w = overlay.OverlayWindow(machine)
+    menu = w.build_menu()
+    background = next(a.menu() for a in menu.actions() if a.text() == "Background")
+    next(a for a in background.actions() if a.text() == "Very see-through").trigger()
+    next(a for a in menu.actions() if a.text() == "Always on top").toggle()
+    w.close()
+    again = overlay.OverlayWindow(machine)
+    assert again.settings.get("background") == 35 and again.settings.get("on_top") is False
+    assert not again.windowFlags() & Qt.WindowType.WindowStaysOnTopHint
+    again.close()
+
+
+def test_position_is_remembered(qapp, machine):
+    w = overlay.OverlayWindow(machine)
+    w.move(123, 45)
+    w.close()
+    again = overlay.OverlayWindow(machine)
+    assert (again.x(), again.y()) == (123, 45)
+    again.close()

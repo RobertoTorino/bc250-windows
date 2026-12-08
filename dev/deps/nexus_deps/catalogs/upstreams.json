@@ -1,0 +1,156 @@
+{
+  "about": "The firmware and the emulators the suite's apps work with, and where Nexus Dependencies learns of their updates (nexus_deps/upstreams.py). Hand-written: id, name, what, kind, url, targets, label, how, pages, compare, stable, nightly (the app installs nightlies), newest (its Install takes the newest one), project (an emulator's GitHub project when its builds are elsewhere), and per app its app, module and constants. Synced from the portal's apps.toml and each app's emulator.py by `dev/deps/run.sh --sync-upstreams` (tests/test_upstreams.py fails while it is stale): name and launcher, and an emulator's repo, pin and version.",
+  "github": [
+    {
+      "id": "xenia",
+      "name": "Xenia",
+      "what": "the Xbox 360 emulator Xenia Canary",
+      "compare": "published",
+      "stable": false,
+      "apps": [
+        {
+          "app": "xenia",
+          "module": "xenia_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "xenia-canary/xenia-canary",
+          "pin": "2026-12-02T19:28:35Z",
+          "version": "60622f4",
+          "name": "Win Xenia Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xenia-Manager.exe"
+        }
+      ]
+    },
+    {
+      "id": "pcsx2",
+      "name": "PCSX2",
+      "what": "the PlayStation 2 emulator",
+      "compare": "version",
+      "stable": false,
+      "nightly": true,
+      "other": {
+        "label": "Latest stable on GitHub",
+        "pick": "latest"
+      },
+      "apps": [
+        {
+          "app": "pcsx2",
+          "module": "pcsx2_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "VERSION",
+            "version": "VERSION"
+          },
+          "repo": "PCSX2/pcsx2",
+          "pin": "2.9.217",
+          "version": "2.9.217",
+          "name": "Win PCSX2 Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\app\\Win-PCSX2-Manager.exe"
+        }
+      ]
+    },
+    {
+      "id": "ppsspp",
+      "name": "PPSSPP",
+      "what": "the PSP emulator",
+      "compare": "version",
+      "stable": true,
+      "apps": [
+        {
+          "app": "ppsspp",
+          "module": "ppsspp_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "VERSION",
+            "version": "VERSION"
+          },
+          "repo": "hrydgard/ppsspp",
+          "pin": "1.20.4",
+          "version": "1.20.4",
+          "name": "Win PPSSPP Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-ppsspp\\app\\Win-PPSSPP-Manager.exe"
+        }
+      ]
+    },
+    {
+      "id": "rpcs3",
+      "name": "RPCS3",
+      "what": "the PlayStation 3 emulator",
+      "compare": "version",
+      "stable": true,
+      "apps": [
+        {
+          "app": "rpcs3",
+          "module": "rpcs3_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "LANDMARK",
+            "version": "VERSION"
+          },
+          "repo": "RPCS3/rpcs3",
+          "pin": "0.0.44",
+          "version": "0.0.44-20684",
+          "name": "Win RPCS3 Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-rpcs3\\app\\Win-RPCS3-Manager.exe"
+        }
+      ]
+    },
+    {
+      "id": "shadps4",
+      "name": "shadPS4",
+      "what": "the PlayStation 4 emulator",
+      "compare": "published",
+      "stable": false,
+      "nightly": true,
+      "newest": true,
+      "other": {
+        "label": "Latest stable on GitHub",
+        "pick": "latest"
+      },
+      "apps": [
+        {
+          "app": "shadps4",
+          "module": "shadps4_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "shadps4-emu/shadPS4",
+          "pin": "2026-12-02",
+          "version": "2026-12-02-e771049",
+          "name": "Win shadPS4 Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-shadPS4-Manager.exe"
+        }
+      ]
+    },
+    {
+      "id": "vita3k",
+      "name": "Vita3K",
+      "what": "the PlayStation Vita emulator",
+      "compare": "build",
+      "stable": false,
+      "apps": [
+        {
+          "app": "vita3k",
+          "module": "vita3k_manager/emulator.py",
+          "constants": {
+            "repo": "BUILDS",
+            "pin": "BUILD",
+            "version": "VERSION"
+          },
+          "repo": "Vita3K/Vita3K-builds",
+          "pin": "4527",
+          "version": "4527",
+          "name": "Win Vita3K Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\app\\Win-Vita3K-Manager.exe"
+        }
+      ],
+      "project": "Vita3K/Vita3K"
+    }
+  ],
+  "sony": []
+}

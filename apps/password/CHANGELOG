@@ -1,0 +1,15 @@
+Changelog: 08-12-2026 00:52:27
+
+Fixed. fixed_family() comes from core's widgets now, unchanged. The password's font stays the same.
+
+Changelog: 08-12-2026 00:32:44
+
+Added. The state is a clipboard symbol beside the title, green while the password is on the clipboard and orange otherwise. Hovering it gives the state. The header shows no state as text.
+
+Changelog: 07-12-2026 22:27:42
+
+Added. Win Password Manager, made from BC-250 Password Manager 2.5.0. It makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere. Copy puts it on the clipboard for 60 seconds.
+Added. Copy marks the password with Windows' clipboard formats for a secret: ExcludeClipboardContentFromMonitorProcessing, and CanIncludeInClipboardHistory and CanUploadToCloudClipboard with a DWORD of zero. The clipboard history and the cloud clipboard then leave it out. Plasma's mark is gone.
+Added. The password shows in the system's fixed-width font. Windows has no font named monospace, so the app takes the first fixed-width family when the system's fixed font resolves to a proportional one.
+Added. The app runs on the suite's core. Its settings file is %APPDATA%\bc250-windows-suite\win-password.ini, and it never holds a password.
+Added. The installer and its test, tools/installer-tests/password.ps1.

@@ -1,0 +1,57 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<span class="page-icon">:material-view-grid-outline:</span>
+
+# The apps
+
+The portal installs, opens, updates and removes the suite's apps. They are listed by category, as the portal's tabs
+list them. What the icons stand for is in [App categories](categories.md).
+
+**Sustainable**: the board itself: test it, tune it, unlock it, cool it, and keep it running well.
+
+| App | What it does |
+|---|---|
+| ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Read-only diagnostics of the board. Always installed. |
+| ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | The health, power cycles and power-on hours of the NVMe drives. |
+| ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk. |
+
+**Graphics**: graphics features for games.
+
+| App | What it does |
+|---|---|
+| ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games. |
+
+**System**: handy tools around the board.
+
+| App | What it does |
+|---|---|
+| ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only. |
+
+**Management**: managing what goes with the board.
+
+| App | What it does |
+|---|---|
+| ![](../assets/apps/password.webp){ .app-icon } [Win Password Manager](password.md) | Makes a random password of 8 or 15 characters, with a capital letter, a small letter, a number and a special character. It keeps the password nowhere. |
+| ![](../assets/apps/sftp.webp){ .app-icon } [Win SFTP Manager](sftp.md) | Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host. |
+| ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup. |
+| ![](../assets/apps/turing.webp){ .app-icon } [Win Screen Manager](turing.md) | CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"), with the time, the date and the weather, in your own theme and colors. |
+
+**Gaming**: apps for playing.
+
+| App | What it does |
+|---|---|
+| ![](../assets/apps/xenia.webp){ .app-icon } [Win Xenia Manager](xenia.md) | Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam. |
+| ![](../assets/apps/shadps4.webp){ .app-icon } [Win shadPS4 Manager](shadps4.md) | Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam. |
+| ![](../assets/apps/pcsx2.webp){ .app-icon } [Win PCSX2 Manager](pcsx2.md) | Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam. |
+| ![](../assets/apps/ppsspp.webp){ .app-icon } [Win PPSSPP Manager](ppsspp.md) | Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam. |
+| ![](../assets/apps/rpcs3.webp){ .app-icon } [Win RPCS3 Manager](rpcs3.md) | Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, finds your games and adds them to Steam. |
+| ![](../assets/apps/vita3k.webp){ .app-icon } [Win Vita3K Manager](vita3k.md) | Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam. |
+| ![](../assets/apps/quiz.webp){ .app-icon } [Win PlayStation Quiz](quiz.md) | Play a PlayStation quiz against the clock, and keep your scores and trophies. |
+| ![](../assets/apps/datstation.webp){ .app-icon } [Win DatStation](datstation.md) | PlayStation console history, system versions, region codes, user guides and news. |
+| ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. |
+
+The tools for working on the suite run from a checkout of the repository and are not portal tiles. The portal's
+Development tab opens [Nexus Dashboard for Windows](../development/dashboard.md). The dashboard opens them all.
+
+An app that **changes the board** changes how the BC-250 runs. Such an app is software-only and can be undone. The
+portal asks before it installs or opens one. Read an app's chapter before you use it.

@@ -1,0 +1,23 @@
+Changelog: 08-12-2026 01:53:14
+
+Added. The long texts on the Overview, Setup, Games and Deploy pages are behind info symbols (owner, 08-12-2026). Each one opens the text on a click, with a link to the wiki.
+Added. The Deploy page's modes read "Replace the selected DLL" and "HelixSR Scaler next to the game's .exe". What each mode does is behind the info symbol beside it.
+Fixed. The Setup page and the payload messages name HLX DLSS's network in place of the network files. OPTISCALER_URL is gone, as nothing uses it.
+
+Changelog: 08-12-2026 01:46:28
+
+Added. The app sets up the latest HelixSR only, HelixSR 3 (owner, 08-12-2026). The Setup page has no version choice, and the 1.8.1 fallback is gone. Download and build refuses a release of another major version.
+Added. The helixsr.ini page, the stand-alone folder for OptiScaler and the OptiScaler install next to a game's .exe are gone. HLX FSR 4 reads no helixsr.ini, and HelixSR Scaler serves the games without FSR 3.1.
+Added. Import takes a HelixSR 3 release only. The Overview shows one pill, for HLX FSR 4. The Deploy page's table has no Network files and helixsr.ini columns.
+Fixed. The Games page says "Another HelixSR build installed. HelixSR x.y.z is available." in two sentences.
+
+Changelog: 08-12-2026 01:18:38
+
+Added. Win Upscaler Manager, made from BC-250 Upscaler Manager 7.5.0. It puts HelixSR into games, keeps track of where it put it and takes it out again.
+Added. Download and build runs HelixSR's own builder as the release's helixsr-setup.ps1 runs it, with Python's embeddable package, numpy and Microsoft's shader compiler from the URLs and SHA-256 sums the script pins. It runs neither Wine nor the script's game installer.
+Added. The setup's Python, numpy and shader compiler, the payload and the downloads stay in the suite's folder under %LOCALAPPDATA%. The list of deployed games and the settings are under %APPDATA%. Nothing goes in the registry.
+Added. Steam's libraries come from the folder Steam's registry key names and its libraryfolders.vdf. A game counts as running while a program from its folder runs.
+Added. OptiScaler and HelixSR Scaler need no Steam launch options. Windows loads the DLLs in a game's folder by itself, so the app changes no Steam settings.
+Added. The Setup page names no build time. The build's time on Windows is not measured yet, and the page shows the time since the build started.
+Added. The hints and placeholders show Windows paths, such as <game>\HelixSR.
+Added. The installer and its test, tools/installer-tests/upscaler.ps1.

@@ -1,0 +1,172 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+![Win SFTP Manager](../assets/sftp/win-sftp.webp){ .app-logo }
+
+# Win SFTP Manager
+
+Win SFTP Manager moves files between this computer and another one over SSH. It also manages the SSH server
+(`sshd`) of a Linux host. It has two tabs:
+
+- **SFTP Client:** your folders on the left, the server's on the right. You upload and download files and whole
+  folders. It has a transfer queue, a speed limit and a choice of what to do when a file already exists.
+- **Server Manager:** you connect to a Linux host and see whether `sshd` runs. You start or stop it, and edit
+  `/etc/ssh/sshd_config`.
+
+The app is a client. Install it on the computer you connect **from**. The host you connect **to** only needs a
+reachable `sshd`. It does not need the app.
+
+The app does not change how the board runs. The Server Manager changes the SSH server of the host you connect to.
+It asks before it saves.
+
+## What it needs
+
+- On the host you connect to: `sshd` running, and the firewall open for it. [Set up the host](#set-up-the-host)
+  has the commands.
+- On the host, an SSH server that signs with SHA-2. That is OpenSSH 7.2 from 2016 or newer, as on every current
+  system. The app refuses an older server that only offers SHA-1 (`ssh-rsa`). It also refuses an RSA key that can
+  only sign with SHA-1.
+
+## Using it
+
+1. Fill in the host, the port (22), your username and either a password or the path of a private key. A key is
+   the better choice. With a key, the password field holds the key's passphrase.
+2. Press **Connect** in the window's header. The first time, the app shows the server's fingerprint and asks
+   whether you trust it. Yes adds it to `%USERPROFILE%\.ssh\known_hosts`. No makes no connection.
+3. Double-click folders to open them, or type a path. Select files or folders and press **Upload →** or
+   **← Download**, or use the right-click menu. Ctrl-click and Shift-click select more than one. The right-click
+   menu also deletes, after a question.
+4. To upload, you can also drag files and folders onto the server's list. Drag them from the list on the left or
+   from File Explorer. They go to the server folder that is open. The app copies them and never moves them.
+5. The lists under the folders show the queued, failed and successful transfers. When you close the app while
+   transfers wait or run, it asks first, because closing cancels them.
+
+The window's header shows three states:
+
+- **Local**, your own system
+- **SFTP**, the SFTP connection
+- **Host SSH**, the state of `sshd` on the host that the Server Manager connects to
+
+Beside them, **Connect** connects the SFTP Client, and disconnects it again. The password rules stand at the right
+of the password field. As you type, they show what is still missing. After the app logs an error, an orange dot
+appears at the right of the title. Click it to open the log.
+
+**Profiles.** *Save profile* keeps the host, port, username and key path under a name. The app never saves
+passwords or key passphrases. The SFTP Client and the Server Manager each have their own list.
+
+**Passwords.** A good password has at least 8 characters, one capital, one number and one special character. When
+a password without a key misses one of them, the app advises a better one. It connects all the same. An empty
+password is fine with a key.
+
+**A dropped connection.** The server can drop the connection, for example when it sleeps or restarts. The SFTP
+Client then connects again with the same details and opens the same remote folder. Queued transfers wait for the
+new connection. The transfer that was cut off is listed under Failed transfers as **Connection lost**.
+
+### Server Manager
+
+When you connect, the app asks `sshd` whether it is running or stopped. The button next to it starts or stops it.
+*Load sshd_config* reads `/etc/ssh/sshd_config` into the editor. *Save sshd_config* does four things:
+
+1. It checks the text with `sshd -t`.
+2. It keeps the old file as `sshd_config.bak`.
+3. It installs the new file.
+4. It offers to restart `sshd`.
+
+These steps need `sudo` without a password on the host (`sudo -n`). When the host asks for one, the app shows
+the error and changes nothing.
+
+## Set up the host
+
+Do this once on a Fedora-based host, in a terminal:
+
+```sh
+rpm -q openssh-server                       # if it is missing: sudo rpm-ostree install openssh-server, then reboot
+sudo systemctl enable --now sshd
+systemctl is-active sshd                    # prints "active"
+sudo firewall-cmd --list-services           # ssh must be in the list
+sudo firewall-cmd --permanent --add-service=ssh && sudo firewall-cmd --reload   # only when it is not
+hostname -I                                 # the address to connect to
+```
+
+Use the address of the Ethernet or Wi-Fi connection that is in use, and your account name (`whoami`). Keep both
+computers on a network you trust. Do not forward port 22 from your router to the internet.
+
+A recent Fedora-based system can have password logins turned off. To turn them on, create a file for it and
+restart `sshd`:
+
+```sh
+echo "PasswordAuthentication yes" | sudo tee /etc/ssh/sshd_config.d/10-enable-passwords.conf
+sudo systemctl restart sshd
+```
+
+### Logging in with a key
+
+Windows has an OpenSSH client with `ssh-keygen`. It lacks `ssh-copy-id`, so copy the key in PowerShell:
+
+```powershell
+ssh-keygen -t ed25519
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh yourusername@HOST_ADDRESS "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+```
+
+Then give the key's path in the app (`~/.ssh/id_ed25519`). Or leave the field empty to use your SSH agent and the
+default keys.
+
+## Settings
+
+*Edit, Settings…* has these settings. The app saves them when you press Save.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Default local folder | home folder | The folder the left list starts in. |
+| Connection timeout | 10 s | How long to wait for a connection (1 to 300). |
+| TCP keep-alive | 15 s | How often to send a keep-alive on an idle connection (1 to 300). |
+| Reconnect attempts, delay | 2, 5 s | Retries after a failed connection (0 to 10), and the pause between them (1 to 60). A host key you have not trusted is never retried. |
+| Show hidden files | off | Lists names that start with a dot. |
+| If file exists | Ask | Ask, overwrite or skip when the target exists. With more than one file, *Ask* offers to do the same for the others. |
+| Speed limit | unlimited | Limit in KB/s per transfer. |
+| File size format | Auto, 1 decimal, separator | Auto (1024-based), binary (KiB, MiB) or decimal (KB, MB). You also choose 0 to 3 decimals, and whether thousands get a separator. |
+| Date format, time format | YYYY-MM-DD, HH:MM:SS | How the app shows modification times. |
+| Beep when transfer completes | on | Windows' default sound. |
+| Filter invalid Windows filename characters | on | A download replaces `< > : " \| ? *` in names with the replacement character (`_`). |
+| Enable SFTP compression | on | zlib compression on the connection. |
+| Auto-clear successful transfers | on | Removes finished transfers from the list. |
+| Preserve file modification times | on | Downloaded files get the remote modification time. |
+| Log level, max log file size | INFO, 10 MB | What the app logs, and the size at which the log rotates. The app keeps three old logs. |
+
+A local folder that cannot be read, such as an unplugged drive, keeps the folder that was shown. At the start, a
+default folder that is gone opens the home folder.
+
+## Files
+
+| What | Where |
+|---|---|
+| The app | `%LOCALAPPDATA%\bc250-windows-suite\win-sftp\app` |
+| Settings | `%APPDATA%\bc250-windows-suite\win-sftp\settings.json`. Delete it to go back to the defaults. |
+| Profiles | `%APPDATA%\bc250-windows-suite\win-sftp\profiles.json` (SFTP Client) and `server-profiles.json` (Server Manager) |
+| The log | `%LOCALAPPDATA%\bc250-windows-suite\win-sftp\win-sftp.log`. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`. |
+| Trusted hosts | `%USERPROFILE%\.ssh\known_hosts`, never removed by the app |
+
+Nothing goes in the registry.
+
+## Install and remove
+
+The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File apps\sftp\run.ps1
+```
+
+A release of the app is a folder with its program and `install.ps1`. Run the installer as your own user, not as
+administrator.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1                          # install or update
+powershell -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut    # Start-menu entry only
+powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # remove the app; keeps its settings, profiles and log
+powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings, profiles and log
+```
+
+The trusted hosts in `%USERPROFILE%\.ssh\known_hosts` always stay.
+
+## License
+
+GPL-3.0-or-later. The app uses [paramiko](https://www.paramiko.org/) (LGPL-2.1) for SSH and SFTP.

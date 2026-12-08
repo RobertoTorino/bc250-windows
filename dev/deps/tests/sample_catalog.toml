@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A catalog for the tests of what Nexus Dependencies does with one, in the shape of the suite's own catalog
+# (nexus_deps/catalogs/bc250-windows.toml): installed apps with their launchers, a tool of every probe, a tool that
+# needs root, and packages the apps ask for at different versions. Its tools, usages and specifiers are examples
+# for the tests, not what the suite's apps use: the suite's catalog says that.
+#
+# [app.<owner>]  name, and the launchers the app's installer writes (portal/apps.toml: detect). No launcher means
+#                the app is not installed. core has none: it is bundled with each app.
+# [[tool]]       name, description (shown when the name is clicked), executables (any one of them will do) and/or
+#                locations (%SystemRoot% and the like are filled in), probe ("app-paths": the program is found by
+#                the App Paths entry of its file name in the registry, as Windows finds a program by its name;
+#                "steam": in the folder Steam's registry key names; "path": a file that is not a program), root
+#                (true: it does its work only as an administrator), and per app a [[tool.source]] with need
+#                ("required" or "optional"), usage and an optional manual anchor. Fix installs none of them on
+#                Windows: the app's manual says how.
+# [[dependency]] a Python package: name, description, and per app a [[dependency.source]] with its specifier.
+
+[app.portal]
+name = "Portal"
+launchers = ["%LOCALAPPDATA%/bc250-windows-suite/portal/app/Windows-Suite.exe"]
+
+[app.core]
+name = "Shared core"
+launchers = []
+
+[app.xenia]
+name = "Win Xenia Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xenia-Manager.exe"]
+
+[app.shadps4]
+name = "Win shadPS4 Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-shadPS4-Manager.exe"]
+
+[[tool]]
+name = "Steam"
+description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
+executables = ["steam.exe"]
+locations = ["%ProgramFiles(x86)%/Steam/steam.exe"]
+probe = "steam"
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Closes Steam for a change to its files, and starts it again."
+
+[[tool.source]]
+owner = "portal"
+need = "optional"
+usage = "The Steam shortcut."
+
+[[tool]]
+name = "Brave Browser"
+description = "The Brave web browser. It is found by the App Paths entry of brave.exe, as Windows finds a program by its name."
+executables = ["brave.exe"]
+probe = "app-paths"
+
+[[tool.source]]
+owner = "portal"
+need = "optional"
+usage = "The YouTube, Discord, Twitch and weather shortcuts open in Brave Browser."
+
+[[tool]]
+name = "PowerShell"
+description = "Windows PowerShell, the command line that is part of Windows."
+executables = ["powershell.exe", "powershell"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Runs a command in a PowerShell window when an app asks for one."
+
+[[tool.source]]
+owner = "portal"
+need = "required"
+usage = "Runs the apps' installers in a PowerShell window, and reads the system information."
+
+[[tool]]
+name = "Xenia"
+description = "The Xbox 360 emulator. Its download is unpacked into the manager's folder, on no PATH; either build will do."
+executables = ["xenia_canary.exe", "xenia.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/win-xenia/xenia/xenia_canary.exe"]
+
+[[tool.source]]
+owner = "xenia"
+need = "required"
+usage = "Runs the games."
+anchor = "what-you-need"
+
+[[tool]]
+name = "Visual C++ Redistributable"
+description = "Microsoft's C++ runtime libraries, which programs built with Visual C++ load. Checked by its library file."
+executables = []
+locations = ["%SystemRoot%/System32/vcruntime140.dll"]
+probe = "path"
+winget = "Microsoft.VCRedist.2015+.x64"
+
+[[tool.source]]
+owner = "xenia"
+need = "required"
+usage = "The emulator does not start without it."
+anchor = "what-you-need"
+
+[[tool.source]]
+owner = "shadps4"
+need = "optional"
+usage = "The package tools load it."
+
+[[tool]]
+name = "pnputil"
+description = "Windows' tool for the driver store: it adds and removes driver packages."
+executables = ["pnputil.exe"]
+root = true
+
+[[tool.source]]
+owner = "shadps4"
+need = "optional"
+usage = "Adds the controller's driver package."
+
+[[dependency]]
+name = "PyQt6"
+description = "The Python bindings of the Qt 6 toolkit. Every suite app draws its windows with it; the wheels include Qt itself, so nothing is layered onto the system."
+
+[[dependency.source]]
+owner = "portal"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "core"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "xenia"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "shadps4"
+specifier = ">=6.5,<7"
+
+[[dependency]]
+name = "pygame-ce"
+description = "A community-maintained game library for Python, built on SDL. The portal and the game managers read a game controller with it."
+
+[[dependency.source]]
+owner = "portal"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "xenia"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "shadps4"
+specifier = ">=2.5,<3"
+
+[[dependency]]
+name = "cryptography"
+description = "Cryptographic recipes and primitives for Python, on OpenSSL. Win shadPS4 Manager's Extract PKG decrypts packages with its AES-CBC and AES-XTS."
+
+[[dependency.source]]
+owner = "shadps4"
+specifier = ">=42,<52"
+
+[[dependency]]
+name = "tzdata"
+description = "The IANA time zone data as a Python package. The portal's clock reads Central European Time from it on Windows, which has no time zone data of its own for Python."
+
+[[dependency.source]]
+owner = "portal"
+specifier = ">=2025.2"

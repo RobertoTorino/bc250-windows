@@ -1,0 +1,102 @@
+Changelog: 08-12-2026 01:20:03
+
+Added. The catalog lists Win Upscaler Manager, with its PyQt6, and as a user of Steam and Explorer.
+
+Changelog: 08-12-2026 00:52:27
+
+Added. The catalog lists Win BIOS Reader, with its PyQt6.
+
+Changelog: 08-12-2026 00:16:57
+
+Added. The catalog lists Win Screen Manager, with its PyQt6.
+
+Changelog: 07-12-2026 23:53:36
+
+Added. The catalog lists Win Controller Manager, with its PyQt6.
+
+Changelog: 07-12-2026 23:21:22
+
+Added. The catalog lists Win System Overlay, with its PyQt6.
+
+Changelog: 07-12-2026 23:03:29
+
+Added. The catalog lists Win SSD Check, with its PyQt6.
+
+Changelog: 07-12-2026 22:44:37
+
+Added. The catalog lists Win DatStation, with its PyQt6.
+
+Changelog: 07-12-2026 22:39:31
+
+Added. The catalog lists Win PlayStation Quiz, with its PyQt6.
+
+Changelog: 07-12-2026 22:29:59
+
+Added. The catalog lists Win Password Manager, with its PyQt6.
+
+Changelog: 07-12-2026 22:13:09
+
+Added. The catalog lists Win SFTP Manager, with its PyQt6 and paramiko.
+
+Changelog: 07-12-2026 21:20:11
+
+Added. The Emulator downloads card checks Vita3K's pinned file too: its release in Vita3K's builds, tagged with the build's number, must still have the .7z with the pinned SHA-256. upstreams.json has a Vita3K card, which compares the pinned build with GitHub's newest build.
+Added. The catalog lists Win Vita3K Manager, with its PyQt6 and pygame-ce, and its need of the Visual C++ runtime and of tar.
+
+Changelog: 07-12-2026 19:34:10
+
+Added. The Emulator downloads card checks RPCS3's pinned file too: its release in RPCS3's Windows builds must still have the .7z with the pinned SHA-256. upstreams.json has an RPCS3 card, which compares the pinned version number with GitHub's newest stable release.
+Added. The catalog lists Win RPCS3 Manager, with its PyQt6 and pygame-ce, and its need of the Visual C++ runtime and of tar.
+Added. A pin is read also when it is a slice of a constant, as RPCS3's file name takes the first eight characters of its commit.
+Fixed. --sync-upstreams writes upstreams.json with LF line endings on Windows too. It wrote CRLF.
+
+Changelog: 07-12-2026 18:55:08
+
+Added. The Emulator downloads card checks PPSSPP's pinned file too: its release must still have the Windows x64 zip with the pinned SHA-256. upstreams.json has a PPSSPP card, which compares the pinned release with GitHub's newest stable one.
+Added. The catalog lists Win PPSSPP Manager, with its PyQt6 and pygame-ce.
+
+Changelog: 07-12-2026 18:30:04
+
+Added. The Emulator downloads card checks PCSX2's pinned file too: its release must still have the .7z with the pinned SHA-256. upstreams.json has a PCSX2 card, which compares the pinned nightly with GitHub's newest.
+Added. The catalog lists Win PCSX2 Manager, with the Visual C++ runtime and Windows' tar it needs, and its PyQt6 and pygame-ce.
+Fixed. A pin card for three or more apps names them as "A, B and C". It joined every name with "and".
+
+Changelog: 07-12-2026 16:38:11
+
+Added. The Python package cards read the versions an installed app carries. Each app's program carries its packages, and THIRD-PARTY-NOTICES.txt beside it names each one with its version. Before, an installed app had no environment, so no version was read and no vulnerability looked up.
+Fixed. Fix runs no pip for a package an app's program carries, since no pip reaches it. The card's advice says that a release of the app brings the version it needs.
+Added. The catalog lists the Visual C++ runtime and Windows' tar, which shadPS4 and Xenia need, and FFmpeg, which records a game.
+
+Changelog: 07-12-2026 14:47:09
+
+Fixed. Comments no longer say which Bazzite or Linux code a part came from.
+
+Changelog: 07-12-2026 14:17:28
+
+Fixed. gh is found on the PATH only. Homebrew's path of Bazzite is gone.
+Fixed. The README lists the Windows cards and names run.ps1, install.ps1 and --hourly. It named Bazzite's cards and the Linux scripts.
+
+Changelog: 07-12-2026 12:42:12
+
+Fixed. The settings are in %APPDATA%\bc250-windows-suite, as with every app of the suite, and no longer in a folder of their own.
+Fixed. What was seen of the upstreams is kept in %LOCALAPPDATA%\bc250-windows-suite\nexus-deps, not in the Linux state folder.
+Added. install.ps1 puts the hourly check's shortcut in the Startup folder and starts the check. --uninstall stops it and removes the shortcut.
+
+Changelog: 07-12-2026 12:24:58
+
+Breaking. The Bazzite card and bazzite.py are removed. The suite runs on Windows only.
+Added. A winget card lists what winget can upgrade, read in English whatever the language of Windows. Update runs winget upgrade --all, and Windows asks for an administrator for each package installed for all users.
+Added. Fix installs a missing tool an installed app needs with winget, when the catalog names its winget package. A tool's card names the winget command. Steam and Brave Browser have theirs.
+Added. The hourly check: run.ps1 --hourly starts it without a window, through core's hourly.py. It names the machine's updates, the emulators' and pins' news, and the packages and tools to fix. A click opens the window, offering Fix when Fix can help.
+
+Changelog: 07-12-2026 12:22:09
+
+Added. dev\deps\install.ps1 adds a Start-menu entry and a Desktop shortcut that start run.ps1 in the checkout. It takes --no-desktop-shortcut, --uninstall and --uninstall --purge, refuses an administrator's window and writes nothing in the registry. tools/installer-tests/deps.ps1 tests it.
+
+Changelog: 07-12-2026 12:01:25
+
+Breaking. Nexus Dependencies checks Windows only. The sources of the development machine are Rust and .venv-windows. The Linux sources, the hourly reminder with --remind, the Homebrew and rpm-ostree fixes and xdm_update.sh are gone. A missing tool is named for you to install by hand.
+Fixed. A path in the home folder shows as %USERPROFILE% and the other folders of Windows, so no user name is on screen. It showed the full path.
+Fixed. Move cap runs tools/move_requirement.py with the app's own Python. python3 is the Microsoft Store's stand-in on Windows.
+Fixed. A tool that needs an administrator says Needs an administrator. Windows asks before it runs. The Rust card's text names no app of another suite.
+Fixed. The tests run on Windows, with a Windows sample catalog and Windows paths.

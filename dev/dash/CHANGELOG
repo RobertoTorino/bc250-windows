@@ -1,0 +1,28 @@
+Changelog: 07-12-2026 14:17:28
+
+Fixed. The Linux menu-entry check at the start is removed.
+Fixed. gh is found on the PATH only. Homebrew's path of Bazzite is gone.
+Fixed. The README names run.ps1 and install.ps1, not the Linux scripts.
+
+Changelog: 07-12-2026 12:42:12
+
+Added. Nexus Flight Recorder for Windows and Nexus Garbage Remover for Windows have their tiles.
+
+Changelog: 07-12-2026 12:27:17
+
+Added. The Portal video tour and Apps video tour tiles are back, rebuilt for Windows. Their dialogs run tools/record-tour.sh and tools/record-app-tour.sh in Git Bash, which they find through git, never the bash on the PATH.
+Added. A recording runs without a console window, in a process group and a job object of its own. Stop ends it with everything it started.
+Added. The videos go to the Videos folder Windows knows, also when it was moved. Apps video tour also lists an app under apps/ that portal/apps.toml does not list yet.
+
+Changelog: 07-12-2026 12:22:09
+
+Added. install.ps1 --uninstall says the app is not installed and removes nothing when nothing of it is there.
+
+Changelog: 07-12-2026 12:01:25
+
+Breaking. The Dashboard runs on Windows only. Every app starts with its run.ps1 through PowerShell, and the logs go in the suite's folder. The tiles of Nexus Flight Recorder, Nexus Garbage Remover and the two video tours are gone.
+Fixed. The tests run on Windows, with a gh.cmd in place of a shell script.
+
+Changelog: 07-12-2026 03:14:18
+
+Fixed. On Windows the Nexus Release Tool tile is on, now that dev/nrt has a run.ps1. The test of the tiles off on Windows names Nexus Installer Tests instead.

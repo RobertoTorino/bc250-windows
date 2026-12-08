@@ -1,0 +1,22 @@
+Changelog: 07-12-2026 14:47:09
+
+Fixed. Comments no longer say which Bazzite or Linux code a part came from.
+
+Changelog: 07-12-2026 12:42:12
+
+Fixed. The settings are in %APPDATA%\bc250-windows-suite, as with every app of the suite, and no longer in a folder of their own.
+Added. install.ps1 adds a Start-menu entry and a Desktop shortcut for run.ps1 in the checkout, with an installer test. It puts the hourly check's shortcut in the Startup folder and starts the check. --uninstall stops it and removes the shortcut.
+
+Changelog: 07-12-2026 12:24:58
+
+Added. The hourly check: run.ps1 --hourly starts it without a window, through core's hourly.py. From 1 GB of garbage on, it names the total and the three largest places, and a click opens the window.
+
+Changelog: 07-12-2026 12:17:39
+
+Added. Nexus Garbage Remover for Windows, rebuilt for Windows from the BC250 Bazzite Suite's dev/garbage. It lists
+the crash dumps in %LOCALAPPDATA%\CrashDumps, Windows' error reports, Steam's crash dumps, the files in %TEMP% that
+did not change for a day, pip's download cache and the Recycle Bin, each with its size. Delete opens core's keep page
+with every place marked Delete. Only the places still marked go, and their folders stay. The Recycle Bin is measured
+and emptied through the Shell. Every place is the user's own, so nothing needs an administrator. The hourly
+notification is left out for now. garbage.reminder() gives a background check the total and its line.
+dev/garbage/run.ps1 starts the app. The earlier history is in that suite's dev/garbage/CHANGELOG.

@@ -1,0 +1,8 @@
+Changelog: 07-12-2026 22:39:31
+
+Added. Win PlayStation Quiz, made from BC-250 PlayStation Quiz 1.5.0. You play rounds of PlayStation questions against the clock, in a category you choose, and the app keeps your scores and the trophies of perfect rounds.
+Added. The app runs on the suite's core. Its settings file is %APPDATA%\bc250-windows-suite\win-playstation-quiz.ini and its scores are in %LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\scores.json.
+Added. The window takes the game managers' black design with the suite's amber from core's gaming, in the place of Bazzite's gaming blue. Text on the amber is dark.
+Added. Add to Steam (Big Picture) adds the installed program, Win-PlayStation-Quiz.exe, as a non-Steam game. A shortcut is the app's by its program's file name, in any case. Without the installed program it says to run install.ps1 first. Windows has no Game Mode, so the refusal from Game Mode is gone.
+Added. The Menu's project page opens the bc250-windows repository with Windows' default program.
+Added. The installer and its test, tools/installer-tests/quiz.ps1. After an install it says where Add to Steam is.

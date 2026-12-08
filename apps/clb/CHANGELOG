@@ -1,0 +1,8 @@
+Changelog: 08-12-2026 02:14:10
+
+Added. Win XB Remote Play, made from BC-250 XB Remote Play 5.6.0. It signs in with a Microsoft account, lists the account's XBOX consoles and the games of XBOX Cloud Gaming, wakes a console and streams it or a cloud game.
+Added. The kept sign-in is %LOCALAPPDATA%\bc250-windows-suite\win-console-linkb\account.json, in the user's own folder, which does not roam. The settings file is %APPDATA%\bc250-windows-suite\win-console-linkb.ini. Nothing goes in the registry.
+Added. The app takes the game managers' black design with the suite's amber, from core's gaming.py, in the place of Bazzite's gaming blue.
+Added. The account's state is a globe beside the title, green when signed in and orange otherwise. What the app does and the link to the wiki are behind the info symbol, in place of a line of text.
+Added. The calls to Microsoft name Chrome on Windows as their browser, as the Bazzite app names Chrome on Linux.
+Added. The installer and its test, tools/installer-tests/clb.ps1. --purge forgets the account.

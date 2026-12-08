@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The wiki's Portal Tour keeps up with the portal (owner, 14-11-2026): tools/portal_tour.py --wiki writes a
+fingerprint of what the video shows, and this fails when the portal changed since."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TOOLS))
+
+import portal_tour  # noqa: E402
+
+
+def test_the_wikis_portal_tour_was_recorded_from_this_portal():
+    assert not portal_tour.stale(), (
+        "The portal changed since the wiki's Portal Tour was recorded. Record it again with "
+        "tools/record-tour.sh --wiki, or, when the change does not show in the video, run "
+        "python3 tools/portal_tour.py --stamp. When the change is one the wiki describes, its Portal page "
+        "(docs/portal.md) changes with it.")
+
+
+def test_the_fingerprint_follows_the_portal_but_not_its_version(tmp_path, monkeypatch):
+    package = tmp_path / "portal" / "package"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text('__version__ = "1.0.0"\nNAME = "Portal"\n', encoding="utf-8")
+    monkeypatch.setattr(portal_tour, "SUITE", tmp_path)
+    monkeypatch.setattr(portal_tour, "SHOWN", (package,))
+    monkeypatch.setattr(portal_tour, "STAMP", tmp_path / "portal-tour.stamp")
+    monkeypatch.setattr(portal_tour, "__file__", str(package / "__init__.py"))
+    assert portal_tour.stale()                              # no stamp yet
+    portal_tour.write_stamp()
+    assert not portal_tour.stale()
+    (package / "__init__.py").write_text('__version__ = "1.1.0"\nNAME = "Portal"\n', encoding="utf-8")
+    assert not portal_tour.stale()                          # a release: only the version
+    (package / "__init__.py").write_text('__version__ = "1.1.0"\nNAME = "The Portal"\n', encoding="utf-8")
+    assert portal_tour.stale()
+
+
+def test_the_fingerprint_follows_the_tiles_but_not_the_pins(tmp_path, monkeypatch):
+    """New tiles need a new video (owner, 15-11-2026); a release, which only moves tags and checksums, does not."""
+    manifest = tmp_path / "apps.toml"
+    app = '[apps.a]\nname = "A"\ntag = "x-a-v1.0.0"\nsha256 = ""\ncategory = "system"\n'
+    manifest.write_text(app, encoding="utf-8")
+    monkeypatch.setattr(portal_tour, "MANIFEST", manifest)
+    monkeypatch.setattr(portal_tour, "STAMP", tmp_path / "portal-tour.stamp")
+    portal_tour.write_stamp()
+    manifest.write_text(app.replace("v1.0.0", "v1.1.0").replace('""', '"' + "ab" * 32 + '"'), encoding="utf-8")
+    assert not portal_tour.stale()                          # a release
+    manifest.write_text(app + '\n[[apps.a.quickfixes]]\nkey = "one"\nname = "One"\n', encoding="utf-8")
+    assert portal_tour.stale()                              # a tile more
+    portal_tour.write_stamp()
+    manifest.write_text(app.replace('name = "A"', 'name = "B"') + '\n[[apps.a.quickfixes]]\nkey = "one"\nname = "One"\n',
+                        encoding="utf-8")
+    assert portal_tour.stale()                              # a tile's name
+
+
+def test_the_fingerprint_follows_cores_colors(tmp_path, monkeypatch):
+    """The portal draws core's colors (owner, 06-12-2026: red became orange in core's theme.py, and the video that
+    said "a red dot" stayed current)."""
+    assert portal_tour.SUITE / "core" / "bc250_core" / "theme.py" in portal_tour.SHOWN
+    theme, script = tmp_path / "core" / "theme.py", tmp_path / "tour.py"
+    theme.parent.mkdir()
+    theme.write_text('RED = "#c62828"\n', encoding="utf-8")
+    script.write_text("", encoding="utf-8")
+    monkeypatch.setattr(portal_tour, "SUITE", tmp_path)
+    monkeypatch.setattr(portal_tour, "SHOWN", (theme,))
+    monkeypatch.setattr(portal_tour, "MANIFEST", tmp_path / "apps.toml")
+    monkeypatch.setattr(portal_tour, "STAMP", tmp_path / "portal-tour.stamp")
+    monkeypatch.setattr(portal_tour, "__file__", str(script))
+    portal_tour.write_stamp()
+    assert not portal_tour.stale()
+    theme.write_text('RED = "#ef6c00"\n', encoding="utf-8")
+    assert portal_tour.stale()

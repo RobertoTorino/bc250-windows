@@ -1,0 +1,11 @@
+Changelog: 07-12-2026 18:49:26
+
+Added. Win PPSSPP Manager, the Bazzite suite's BC-250 PPSSPP Manager for Windows. It plays PSP games with PPSSPP, finds the games and adds them to Steam, and has the renamer, the saves, each game's screen, the play time and the version manager.
+Added. Install downloads PPSSPP 1.20.4, the release PPSSPP-v1.20.4-Windows-x64.zip, checks its SHA-256 and unpacks it with Python's zipfile. A name in the zip that would land outside the build's folder stops the unpack.
+Added. Every build shares one memory stick, %LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\PPSSPP, through PPSSPP's own installed.txt beside its program. Without it, PPSSPP keeps its memory stick beside its program, in the build's folder.
+Added. A Steam shortcut and Start game run the app's own program with --play. The play mode starts the build in use, closes the game on View, LB and RB held, and writes the emulator log with PPSSPP's own log copied in.
+Added. The play mode asks PPSSPP for its log with --log and removes the last game's log first, since PPSSPP adds to the file.
+Added. Alt+F8, Alt+F9 and Alt+F10 record the game that runs, and Alt+F11 takes a screenshot, while a game runs in the play mode.
+Added. The controller state is read through SDL, with pygame-ce.
+Added. A custom build in the version manager is PPSSPP's .zip archive, since its program needs the assets folder beside it.
+Added. The installer and its test, tools/installer-tests/ppsspp.ps1.

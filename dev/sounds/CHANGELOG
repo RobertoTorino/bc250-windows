@@ -1,0 +1,13 @@
+Changelog: 07-12-2026 14:17:28
+
+Fixed. The sounds it plays are kept in %LOCALAPPDATA%\bc250-windows-suite\nexus-sound-lab\play only. The Linux cache folder is gone.
+Fixed. The Linux menu-entry check at the start is removed.
+Fixed. The README names run.ps1 and install.ps1, not the Linux scripts.
+
+Changelog: 07-12-2026 12:22:09
+
+Added. dev\sounds\install.ps1 adds a Start-menu entry and a Desktop shortcut that start run.ps1 in the checkout. It takes --no-desktop-shortcut, --uninstall and --uninstall --purge, refuses an administrator's window and writes nothing in the registry. tools/installer-tests/sounds.ps1 tests it. --uninstall --purge also removes the sounds the app played.
+
+Changelog: 07-12-2026 12:01:25
+
+Fixed. run.ps1's header shows as its help.

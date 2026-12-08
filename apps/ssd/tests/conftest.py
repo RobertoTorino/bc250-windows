@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Shared fixtures: an offscreen QApplication with Windows' fonts, bc250_core from the checkout, and settings and the
+suite's folders in a temp folder (so no test touches the user's settings or the Windows registry)."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+if sys.platform == "win32" and os.environ.get("SystemRoot"):
+    # The offscreen platform has no fonts of its own on Windows: it takes Windows' (and Windows' message font, qapp),
+    # so the tests measure a window as Windows draws it.
+    os.environ.setdefault("QT_QPA_FONTDIR", str(Path(os.environ["SystemRoot"]) / "Fonts"))
+APP_ROOT = Path(__file__).resolve().parents[1]
+CORE = Path(__file__).resolve().parents[3] / "core"
+for folder in (CORE, APP_ROOT):                 # bc250_core from the checkout, as the installer bundles it
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+
+
+@pytest.fixture(scope="session")
+def qapp():
+    from PyQt6.QtGui import QFont
+    from PyQt6.QtWidgets import QApplication
+    from bc250_core.theme import windows_font
+    app = QApplication.instance() or QApplication(["win-ssd-check-test"])
+    if (font := windows_font()) is not None:            # Windows' own font, which the offscreen platform lacks
+        qfont = QFont(font[0])
+        qfont.setPointSizeF(font[1])
+        app.setFont(qfont)
+    yield app
+
+
+@pytest.fixture(autouse=True)
+def settings_dir(tmp_path, monkeypatch):
+    """The app keeps an .ini, so this keeps the tests out of the user's settings (and the Windows registry)."""
+    from PyQt6.QtCore import QSettings
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "settings"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "config"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "data"))
+    return tmp_path / "settings"
+
+
+@pytest.fixture(autouse=True)
+def shown(monkeypatch):
+    """A saved screenshot opens Explorer on it (owner, 06-11-2026), and Update opens a web page: never from a test.
+    The files Explorer would show."""
+    from ssd_check import main_window
+    files = []
+    monkeypatch.setattr(main_window, "show_in_folder", files.append)
+    monkeypatch.setattr(main_window, "open_path", lambda target: pytest.fail(f"a test opened {target}"))
+    return files

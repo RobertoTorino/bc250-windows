@@ -1,0 +1,262 @@
+{
+  "about": "The firmware and the emulators the suite's apps work with, and where Nexus Dependencies learns of their updates (nexus_deps/upstreams.py). Hand-written: id, name, what, kind, url, targets, label, how, pages, compare, stable, nightly (the app installs nightlies), newest (its Install takes the newest one), project (an emulator's GitHub project when its builds are elsewhere), and per app its app, module and constants. Synced from the portal's apps.toml and each app's emulator.py by `dev/deps/run.sh --sync-upstreams` (tests/test_upstreams.py fails while it is stale): name and launcher, and an emulator's repo, pin and version.",
+  "github": [
+    {
+      "id": "kytyps5",
+      "name": "KytyPS5",
+      "what": "the PlayStation 5 emulator KytyPS5-Native",
+      "compare": "published",
+      "stable": false,
+      "apps": [
+        {
+          "app": "kytyps5",
+          "module": "kytyps5_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "superkeka/KytyPS5-Native",
+          "pin": "2026-11-28",
+          "version": "2026-11-28-b4520f4",
+          "name": "BC-250 KytyPS5 Manager",
+          "launcher": "~/.local/bin/bc250-kytyps5"
+        }
+      ]
+    },
+    {
+      "id": "pcsx2",
+      "name": "PCSX2",
+      "what": "the PlayStation 2 emulator",
+      "compare": "version",
+      "stable": false,
+      "apps": [
+        {
+          "app": "pcsx2",
+          "module": "pcsx2_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "VERSION",
+            "version": "VERSION"
+          },
+          "repo": "PCSX2/pcsx2",
+          "pin": "2.9.201",
+          "version": "2.9.201",
+          "name": "BC-250 PCSX2 Manager",
+          "launcher": "~/.local/bin/bc250-pcsx2-manager"
+        }
+      ],
+      "nightly": true
+    },
+    {
+      "id": "ppsspp",
+      "name": "PPSSPP",
+      "what": "the PSP emulator",
+      "compare": "version",
+      "stable": true,
+      "apps": [
+        {
+          "app": "ppsspp",
+          "module": "ppsspp_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "VERSION",
+            "version": "VERSION"
+          },
+          "repo": "hrydgard/ppsspp",
+          "pin": "1.20.4",
+          "version": "1.20.4",
+          "name": "BC-250 PPSSPP Manager",
+          "launcher": "~/.local/bin/bc250-ppsspp-manager"
+        }
+      ]
+    },
+    {
+      "id": "rpcs3",
+      "name": "RPCS3",
+      "what": "the PlayStation 3 emulator",
+      "compare": "version",
+      "stable": true,
+      "apps": [
+        {
+          "app": "rpcs3",
+          "module": "rpcs3_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "LANDMARK",
+            "version": "VERSION"
+          },
+          "repo": "RPCS3/rpcs3",
+          "pin": "0.0.43",
+          "version": "0.0.43-20664",
+          "name": "BC-250 RPCS3 Manager",
+          "launcher": "~/.local/bin/bc250-rpcs3-manager"
+        }
+      ]
+    },
+    {
+      "id": "shadps4",
+      "name": "shadPS4",
+      "what": "the PlayStation 4 emulator",
+      "compare": "published",
+      "stable": false,
+      "apps": [
+        {
+          "app": "shadps4",
+          "module": "shadps4_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "shadps4-emu/shadPS4",
+          "pin": "2026-11-28",
+          "version": "2026-11-28-86aad15",
+          "name": "BC-250 shadPS4 Manager",
+          "launcher": "~/.local/bin/bc250-shadps4-manager"
+        }
+      ],
+      "nightly": true,
+      "newest": true
+    },
+    {
+      "id": "vita3k",
+      "name": "Vita3K",
+      "what": "the PlayStation Vita emulator",
+      "compare": "build",
+      "stable": false,
+      "apps": [
+        {
+          "app": "vita3k",
+          "module": "vita3k_manager/emulator.py",
+          "constants": {
+            "repo": "BUILDS",
+            "pin": "BUILD",
+            "version": "VERSION"
+          },
+          "repo": "Vita3K/Vita3K-builds",
+          "pin": "4464",
+          "version": "4464",
+          "name": "BC-250 Vita3K Manager",
+          "launcher": "~/.local/bin/bc250-vita3k-manager"
+        }
+      ],
+      "project": "Vita3K/Vita3K"
+    },
+    {
+      "id": "xenia",
+      "name": "Xenia",
+      "what": "the Xbox 360 emulator Xenia Canary",
+      "compare": "published",
+      "stable": false,
+      "apps": [
+        {
+          "app": "xenia",
+          "module": "xenia_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "xenia-canary/xenia-canary",
+          "pin": "2026-11-28T15:55:34Z",
+          "version": "078898c",
+          "name": "BC-250 Xenia Manager",
+          "launcher": "~/.local/bin/bc250-xenia-manager"
+        }
+      ]
+    }
+  ],
+  "sony": [
+    {
+      "id": "dualsense",
+      "name": "DualSense firmware",
+      "what": "the firmware of the DualSense and DualSense Edge controllers",
+      "kind": "controllers",
+      "url": "https://fwupdater.dl.playstation.net/fwupdater/info.json",
+      "targets": {
+        "0x0004": "DualSense",
+        "0x000B": "DualSense",
+        "0x000E": "DualSense",
+        "0x0044": "DualSense Edge"
+      },
+      "apps": [
+        {
+          "app": "controller",
+          "name": "BC-250 Controller Manager",
+          "launcher": "~/.local/bin/bc250-controller"
+        }
+      ],
+      "how": "Connect the controller with a USB cable and open {apps}: it reads the controller's firmware, compares it with Sony's and updates it (the Edge's profiles are backed up first). Bluetooth is not enough for an update.",
+      "pages": [
+        {
+          "text": "Sony's steps to update a DualSense on a PC or PS5",
+          "url": "https://www.playstation.com/en-us/support/hardware/accessories/?category=dualsense-wireless-controller&subCategory=update"
+        },
+        {
+          "text": "Sony's steps to update a DualSense Edge on a PC",
+          "url": "https://www.playstation.com/en-us/support/hardware/set-up-edge-pc/#firmware"
+        }
+      ]
+    },
+    {
+      "id": "ps4",
+      "name": "PS4 system software",
+      "what": "the PlayStation 4's system software, from Sony's update list",
+      "kind": "ps4-updatelist",
+      "url": "http://fus01.ps4.update.playstation.net/update/ps4/list/us/ps4-updatelist.xml",
+      "apps": [
+        {
+          "app": "consoles",
+          "name": "BC-250 PS Remote Play",
+          "launcher": "~/.local/bin/bc250-console-link"
+        }
+      ],
+      "how": "Update on the console: Settings, System Software Update. Remote Play with {apps} may need the console's newest system software.",
+      "pages": [
+        {
+          "text": "Sony's PS4 system software page",
+          "url": "https://www.playstation.com/en-us/support/hardware/ps4/system-software-info/"
+        }
+      ]
+    },
+    {
+      "id": "ps5",
+      "name": "PS5 system software",
+      "what": "the PlayStation 5's system software, from Sony's system software page",
+      "kind": "page",
+      "url": "https://www.playstation.com/en-us/support/hardware/ps5/system-software-info/",
+      "label": "PS5",
+      "apps": [
+        {
+          "app": "consoles",
+          "name": "BC-250 PS Remote Play",
+          "launcher": "~/.local/bin/bc250-console-link"
+        }
+      ],
+      "how": "Update on the console: Settings, System, System Software, System Software Update and Settings. Remote Play with {apps} may need the newest one.",
+      "pages": [
+        {
+          "text": "Sony's PS5 system software page",
+          "url": "https://www.playstation.com/en-us/support/hardware/ps5/system-software-info/"
+        }
+      ]
+    },
+    {
+      "id": "psportal",
+      "name": "PlayStation Portal",
+      "what": "the PlayStation Portal remote player's system software, from Sony's system software page",
+      "kind": "page",
+      "url": "https://www.playstation.com/en-us/support/hardware/psportal/system-software-info/",
+      "label": "PlayStation Portal",
+      "apps": [],
+      "how": "The Portal updates itself when it is online: Settings, System Software, System Software Update.",
+      "pages": [
+        {
+          "text": "Sony's PlayStation Portal system software page",
+          "url": "https://www.playstation.com/en-sg/support/hardware/psportal/system-software-info/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+Changelog: 08-12-2026 00:32:44
+
+Added. The Steam state is core's Steam symbol beside the title, green when the app is in Steam and orange otherwise. Hovering it gives the state. The header shows no state as text.
+
+Changelog: 07-12-2026 22:44:37
+
+Added. Win DatStation, made from Bazzite DatStation 7.5.0. A front page of tiles opens the PlayStation history, the system version history, the region codes explained, Sony's user guides and the PlayStation news.
+Added. The app runs on the suite's core. Its settings file is %APPDATA%\bc250-windows-suite\win-datstation.ini. PS News names the app as win-datstation/<version>.
+Added. The window keeps DatStation's PlayStation blue on the suite's theme, as a color of the ported Android app.
+Added. Add to Steam (Big Picture) adds the installed program, Win-DatStation.exe, as a non-Steam game. A shortcut is the app's by its program's file name, in any case. Without the installed program it says to run install.ps1 first. Windows has no Game Mode, so the refusal from Game Mode is gone.
+Added. Links open with Windows' default program, and the Menu's project page opens the bc250-windows repository.
+Added. The installer and its test, tools/installer-tests/datstation.ps1. After an install it says where Add to Steam is.

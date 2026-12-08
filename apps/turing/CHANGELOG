@@ -1,0 +1,12 @@
+Changelog: 08-12-2026 00:27:16
+
+Added. The screen's state is a monitor symbol beside the title, green while the screen is connected and orange otherwise. Hovering it gives the state and how much the last update sent. The header shows no state as text.
+
+Changelog: 08-12-2026 00:16:57
+
+Added. Win Screen Manager is ported from the BC250 Bazzite Suite's BC-250 Screen Manager. It finds the screen in Windows' list of USB devices and talks to its COM port through Windows' own serial functions. It needs no administrator rights.
+Added. The values come from core's sensors.py. Windows has no source of the fans, voltages, rails or voltage regulators for a user without administrator rights, so the Fan, VRM temp, CPU power, GPU power and 12 V input tiles are left out. The default tiles are CPU, GPU, VRAM, RAM, Network and Disk.
+Added. The Network tile measures all network adapters, or the one chosen on the Values tab, by the name Windows gives it.
+Added. Start with Windows, minimized puts a shortcut in the user's Startup folder. install.ps1 --uninstall removes it.
+Added. A temperature turns its tile orange from 80 °C, as in Win System Overlay. The suite's design has no red.
+Added. The time zone's name is the one Windows gives, such as W. Europe Standard Time.

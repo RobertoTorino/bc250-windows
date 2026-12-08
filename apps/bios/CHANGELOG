@@ -1,0 +1,9 @@
+Changelog: 08-12-2026 00:50:06
+
+Added. Win BIOS Reader, made from BC-250 BIOS Reader 5.5.0. It shows the BIOS settings like the BIOS setup screen, hidden menus included, from the running board or a BIOS file. It only reads.
+Added. The BIOS's vendor, version and date come from Windows' record of the BIOS, without administrator rights.
+Added. Read values reads the values of the settings through one Windows administrator prompt, after a question. The app starts itself again as administrator, reads only the UEFI variables of the setup screens and writes nothing. It never reads a variable that may hold personal data, the same approach as Windows Portable's BIOS Reader.
+Added. Until the values are read, options show [?] and their help shows the default. The About page names the variables the BIOS does not let Windows read.
+Added. The app has no Read BIOS chip. flashrom builds its internal programmer for Linux and the BSDs only. A dump comes from an external programmer or from another system, and Open dump shows it.
+Added. The setup screen uses Windows' fixed-width font. Windows has no DejaVu Sans Mono.
+Added. The installer and its test, tools/installer-tests/bios.ps1.

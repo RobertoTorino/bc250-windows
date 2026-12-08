@@ -1,0 +1,70 @@
+Changelog: 08-12-2026 00:52:27
+
+Added. widgets.fixed_family() gives the fixed-width font Windows draws, the first installed one when the system's fixed font is proportional. Win Password Manager had it. Win BIOS Reader's setup screen uses it too.
+
+Changelog: 08-12-2026 00:32:44
+
+Added. symbols.py has a clipboard drawing for a state symbol. Win Password Manager shows its password's state with it. Win DatStation's Steam state uses the Steam drawing.
+
+Changelog: 08-12-2026 00:31:08
+
+Added. symbols.py has a drive drawing, a flat box with its light, for a state symbol. Win SSD Check shows its drive's state with it. Win Controller Manager's state uses the gamepad drawing.
+
+Changelog: 08-12-2026 00:27:16
+
+Added. symbols.py has a monitor drawing, a screen on a stand, for a state symbol. Win Screen Manager shows its screen's state with it.
+
+Changelog: 08-12-2026 00:16:57
+
+Added. sensors.py measures one network adapter when Sensors.interface names it, and lists the adapters with Sensors.interfaces(). An adapter Windows does not list gives no network value. Win Screen Manager's Network tile uses it.
+
+Changelog: 07-12-2026 23:21:22
+
+Added. sensors.py reads the machine's live values without administrator rights: the CPU's load and clock, the GPU's load, memory and temperature, the RAM, the network, the disks, the NVMe drives' temperature, and the chip's power and the CPU's temperature from AMD's graphics driver. Its counters, ADL and D3DKMT readers are Nexus Flight Recorder's. Win System Overlay reads it.
+
+Changelog: 07-12-2026 16:20:42
+
+Fixed. The tests' fake /proc and /sys tree (tests/board.py) and its board fixture are gone. No test used them since sensors.py was removed.
+
+Changelog: 07-12-2026 14:47:09
+
+Fixed. Comments no longer say which Bazzite or Linux code a part came from.
+
+Changelog: 07-12-2026 14:17:28
+
+Breaking. platform has only its Windows side. data_home(), config_home(), bin_home(), xdg_open(), notify(), find_terminal() and terminal_command() are gone, and launch_in_terminal() always runs PowerShell.
+Breaking. sensors.py and sound.py are removed. They read Linux's /proc, /sys and WirePlumber, and no app used them.
+Fixed. exit_keys, theme, upstream, covers and applog keep their files in %APPDATA% and %LOCALAPPDATA% only. Their Linux folders are gone.
+Fixed. create_app() makes the settings an .ini whenever the app asks for one. The Windows check is gone.
+Fixed. The settings module's description names the .ini in %APPDATA%, not the Linux apps' files.
+
+Changelog: 07-12-2026 13:20:06
+
+Fixed. The recording keys are Alt+F8, Alt+F9, Alt+F10 and Alt+F11, so F8 to F11 alone stay the game's own keys.
+Added. GameLog takes own_logs, the files an emulator may write its log to. The emulator log copies the one the run writes.
+Added. The emulator log's start says whether Steam started the game, with the controller variables it passed on.
+
+Changelog: 07-12-2026 12:45:07
+
+Added. recording.py records a game's picture and sound to a video with the ffmpeg on the PATH, and saves screenshots. The picture is the emulator's window, found by its process on any monitor and read with gdigrab, which uses no memory of the graphics card. The sound is WASAPI's loopback of the default output, handed to ffmpeg through a named pipe. An ffmpeg that is missing or has no gdigrab is said.
+Added. recorder.py holds the recording keys F8 to F11 with RegisterHotKey while a game runs in the play mode, and says what happened in a notice over the game and in the app's log.
+Added. gamelog.py writes a game manager's emulator log in the play mode, after the Bazzite suite's gamelog.sh. It holds what the game ran with, the emulator's own log with the time and a level, how it ended and what Windows' event logs say about that time.
+Added. play.run() takes gamelog and recorder, the emulator log of the run and its recording keys.
+Added. theme.windows_font() gives Windows' message font, which the apps' tests take on the offscreen platform.
+Fixed. The game managers' tabs have 4 pixels of padding at the sides, not 6. On a Windows screen at 100 % the Memory cards tab came out 2 pixels wider than the others. Where the tabs were even, they draw the same pixels.
+
+Changelog: 07-12-2026 12:24:58
+
+Added. hourly.py runs an app's check once an hour in the background. A shortcut in the Startup folder, as Windows names it, starts it at sign-in. A message from the notification area says what needs the user, and a click opens the app. One check runs per app and user.
+
+Changelog: 07-12-2026 12:01:25
+
+Breaking. recording.py, wifi.py and gamelog.sh are removed, with their tests. They only worked on Linux.
+Fixed. instance.py sends the plain show message, without a Wayland token, and takes the user from USERNAME. Its tests run on Windows, with the client in a second thread.
+
+Changelog: 07-12-2026 02:30:49
+
+Fixed. exit_keys.py loads on Windows. It imported fcntl, which Windows does not have, so every app that installs it stopped at its start.
+Fixed. The touchpad's mouse in exit_keys.py sends its moves and clicks through Windows' SendInput, as the portal's pointer.py does. It used Linux's /dev/uinput before.
+Fixed. portal_touch_speed() reads the portal's Touchpad setting from %APPDATA%\bc250-windows-suite on Windows, where the portal keeps it. It read ~/.config before.
+Fixed. test_exit_keys.py runs on Windows. It skipped every test there. Four new tests cover the mouse and the setting's folder.

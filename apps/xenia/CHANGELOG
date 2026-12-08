@@ -1,0 +1,27 @@
+Changelog: 07-12-2026 14:47:09
+
+Fixed. A test names a file other.iso, not linux.iso.
+Fixed. Comments no longer say which Bazzite or Linux code a part came from.
+
+Changelog: 07-12-2026 14:17:28
+
+Fixed. The tests set no Linux folders.
+
+Changelog: 07-12-2026 13:20:06
+
+Fixed. The recording keys are Alt+F8, Alt+F9, Alt+F10 and Alt+F11, so F8 to F11 alone stay the game's own keys.
+Added. The emulator log says whether Steam started the game, with what it passed on about controllers.
+
+Changelog: 07-12-2026 12:45:07
+
+Added. F8 records the game that runs to a video with its sound, at 30 frames a second, and F9 at 60. F10 stops and saves the video, and F11 saves a screenshot (owner, 02-12-2026, as the Bazzite suite's managers). The play mode holds the keys while a game runs, through core's recorder, and record.py names the files after the game's title.
+Added. The window names the keys under Installed version, in the lines Recording and Screenshot, as the Bazzite suite's managers do.
+Added. View logs shows the emulator log, emulator.log beside the app's log, which the play mode writes through core's gamelog. It holds what each game ran with and how it ended, with Xenia's own log copied in with the time and a level (Xenia writes it to xenia.log through --log_file).
+Fixed. A long game folder, or one on each of several drives, no longer makes the window wider than 900 pixels. It is cut at the column's edge, and its tooltip names every folder. It made the blueprint test fail with the long paths of Windows' temp folder.
+Fixed. The tests measure the window with Windows' own fonts. The offscreen platform has none of its own on Windows, so the tabs came out 3 pixels taller than the pills in test_before_installing.
+Fixed. The table's File column shows the user's folders as %USERPROFILE% and the like, so no user name shows.
+Fixed. The wiki said the log writes the user folder as ~. It writes %USERPROFILE%, %APPDATA% and %LOCALAPPDATA%.
+
+Changelog: 07-12-2026 02:38:57
+
+Fixed. The tests of the game folders and the Log tab hold on Windows and Linux. They expect what platform.private() shows.

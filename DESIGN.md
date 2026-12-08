@@ -1,0 +1,833 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+# Design
+
+This page lists every color of the suite, where it is defined and what it is for. A text color shows a sample
+sentence in that color. Any other color shows a block. These are the surfaces, fills, borders and lines. The samples
+are SVG files in `design/colors/`. A text sample sits on a dark or a light backdrop, whichever its color reads on. A
+color with an opacity shows over a checkerboard. This page writes it as `#rrggbbaa`, and the Qt code as `#aarrggbb`.
+`tools/make_design.py` writes this page. Change the listing there and run it.
+
+The page has three parts:
+
+- The rules say what makes each design recognizable.
+- The color families say why each tint of a hue is there.
+- The listings after them say where each color is used.
+- The portal's colors, sizes and fonts come last but one, before the icons.
+
+## The rules
+
+A design is recognizable by a few colors used the same way everywhere. A palette that holds every color does not
+make it recognizable. The suite and the development apps each have their own design. Neither is carried over to the
+other.
+
+### BC250 Windows Suite
+
+- **The identity** is the Windows design: a black window `#000000`, cards a step lighter and one amber,
+  `#f5a524`. The wiki has the same colors. The font is Inter, with heavy titles. Every app has the icon of its
+  category.
+- **One theme for every app** comes from `core/bc250_core/theme.py`. The user chooses Portable, Gunmetal, Silver or
+  Warm. Portable is the default. The theme gives the surfaces, text and accent below. In Portable, a border that
+  shows under the mouse, with the focus or on what is chosen is the amber. In Gunmetal, Silver and Warm that border
+  is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is the same color. An app adds no
+  surface or text color of its own.
+- **One state family** is the same in every theme. A state is an edge or a dot on the theme's surface. The family
+  has these colors:
+  - green `#2e7d32` for ok
+  - orange `#ef6c00` for warn
+  - orange `#ef6c00` for bad too, since there is no red (owner, 05-12-2026)
+  - blue `#1565c0` for info
+  - yellow `#fdd835` for running
+  - gray `#3a3f4b` for neutral
+
+  A header box or pill in the neutral state shows the blue as its edge (owner, 26-10-2026). It never shows the
+  theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in a
+  row. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and framed
+  in the theme's outline. A toggled-on state is the orange, `#f57c00` under the pointer.
+- **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
+  into the family it belongs to, or it needs a reason here.
+
+### The development apps
+
+- **Nexus's design** is near-black ink `#010101`, silver text `#c0c0c0` and one teal `#17b6a7`. The teal is the
+  icon's, and it colors every link, title and icon. Nothing else is used. A Nexus app takes Nexus's design (owner,
+  26-10-2026). The font is Inter, with heavy titles.
+- **The apps in `dev/`** have this design in their windows, and the Nexus icon. Nexus Release Tool is one of them.
+  Their design comes from core's `nexus.py`, a theme for core's widgets. An app sets it with
+  `create_app(theme=NEXUS)`. The theme has ink surfaces, silver text and the teal accent.
+- **Their states**, such as the working tree and a build, use the apps' state family, since a build passes or fails
+  there too. A failure stays red, `#c62828`, Nexus's own `RED` in `nexus.py`. Their info and refresh symbols stay
+  filled in the teal.
+
+## Color families
+
+This part lists every tint of each hue in the BC250 Windows Suite, and why it is there. The **Kind** column says what a tint is:
+
+- *the family* is the suite's state color
+- *text tint* is its lighter tint for text on a dark surface
+- *brand or icon* is a color that belongs to something else, such as a ported tool or an icon
+- *hardware* is a color the device shows
+- *deviation* is a second color for a job the family already has a color for
+
+There is no deviation.
+
+### Amber
+
+| Color | Hex | Kind | Where and why |
+| --- | --- | --- | --- |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | the family | The suite's accent: selection, focus and the main action. It is the wiki's link color too. |
+| ![#cd8b22](design/colors/block-cd8b22.svg) | `#cd8b22` | the family | The darker amber, in the wiki. |
+
+### Red
+
+| Color | Hex | Kind | Where and why |
+| --- | --- | --- | --- |
+| ![#c62828](design/colors/block-c62828.svg) | `#c62828` | the family | Nexus's failure color, `RED` in `nexus.py`, in the development apps only. The apps and the portal have no red. |
+
+### Orange and yellow
+
+| Color | Hex | Kind | Where and why |
+| --- | --- | --- | --- |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | the family | Warn and bad: failed, an error or a problem. A toggle button while its state is on uses it too. |
+| ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | the family | A toggle button that is on, and a button that deletes, under the pointer or pressed. |
+| ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | the family | Running. |
+
+### Green
+
+| Color | Hex | Kind | Where and why |
+| --- | --- | --- | --- |
+| ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | the family | Ok: passed and valid. |
+
+### Blue
+
+| Color | Hex | Kind | Where and why |
+| --- | --- | --- | --- |
+| ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | the family | Info. A header box or pill in the neutral state has it as its edge. |
+| ![#1d4f91](design/colors/block-1d4f91.svg) | `#1d4f91` | brand or icon | Steam artwork drawn from an icon: the accent when the icon gives no bright color. |
+| ![#0072ce](design/colors/block-0072ce.svg) | `#0072ce` | brand or icon | PlayStation blue, in Win DatStation, from the DatStation Android app's theme. It is `#1a85e0` under the pointer and `#00589f` pressed. Its links are `#4da3ef`. |
+
+### Purple
+
+| Color | Hex | Kind | Where and why |
+| --- | --- | --- | --- |
+| ![#6a1b9a](design/colors/block-6a1b9a.svg) | `#6a1b9a` | the family | A color core offers for the edge of a box. |
+
+### Palettes of their own
+
+| Color | Hex | Kind | Where and why |
+| --- | --- | --- | --- |
+| ![#8a5a2e](design/colors/block-8a5a2e.svg) | `#8a5a2e` | brand or icon | Win Upscaler Manager's copper boxes. Its teal `#0e6f75` boxes and cyan `#26a9b0` outlines go with them. These are the colors of the graphics icon. |
+
+## The apps
+
+The theme, the state colors and the style sheets are in `core/bc250_core/theme.py`. Core is bundled per app, and
+every app takes them from there. The user picks one theme, and it holds for every app. The themes are Portable, Gunmetal, Silver and Warm.
+
+### Portable (dark, the default)
+
+Text colors:
+
+- `#c0c0c0` Text on every surface, silver as in CU Unlock, in the apps and the portal.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#606060` Muted text: hints, placeholders and disabled buttons. It mixes the text and window colors.
+
+  ![Sample text in #606060](design/colors/text-606060.svg)
+
+- `#141414` Text on the accent (selected rows and items).
+
+  ![Sample text in #141414](design/colors/text-141414.svg)
+
+- `#f5a524` Links.
+
+  ![Sample text in #f5a524](design/colors/text-f5a524.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
+| ![#1d1e22](design/colors/block-1d1e22.svg) | `#1d1e22` | Text fields, lists, tables, tooltips, progress bars and scroll bars. It is also the bottom of the portal's pills' sheen. |
+| ![#292b31](design/colors/block-292b31.svg) | `#292b31` | Every other row of a list or table. It is also the top of the portal's pills' sheen. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
+| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The apps' pills and buttons, bottom of their sheen. |
+| ![#222222](design/colors/block-222222.svg) | `#222222` | Palette light, the apps' button face 30 % lighter. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | The apps' menus, a right-click menu too. |
+| ![#333333](design/colors/block-333333.svg) | `#333333` | A menu's edge and a round symbol's ring. |
+| ![#35383f](design/colors/block-35383f.svg) | `#35383f` | Borders and shadows. |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | Amber, the accent: selection, progress. The theme has no outline of its own. So the amber is also the border under the mouse, with the focus and of the chosen tab or item. |
+
+### Gunmetal (dark)
+
+Text colors:
+
+- `#c0c0c0` Text on every surface, silver as in CU Unlock, in the apps and the portal.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#606060` Muted text: hints, placeholders and disabled buttons.
+
+  ![Sample text in #606060](design/colors/text-606060.svg)
+
+- `#ffffff` Text on the accent (selected rows and items).
+
+  ![Sample text in #ffffff](design/colors/text-ffffff.svg)
+
+- `#7e97ad` Links.
+
+  ![Sample text in #7e97ad](design/colors/text-7e97ad.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
+| ![#22262a](design/colors/block-22262a.svg) | `#22262a` | Text fields, lists, tables, tooltips, progress bars and scroll bars. |
+| ![#292d32](design/colors/block-292d32.svg) | `#292d32` | Every other row of a list or table. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
+| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The apps' pills and buttons, bottom of their sheen. |
+| ![#4a5058](design/colors/block-4a5058.svg) | `#4a5058` | The portal's pills and buttons, top of their sheen. |
+| ![#3b4048](design/colors/block-3b4048.svg) | `#3b4048` | The portal's pills and buttons, bottom of their sheen. |
+| ![#222222](design/colors/block-222222.svg) | `#222222` | Palette light, the apps' button face 30 % lighter. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | The apps' menus, a right-click menu too. |
+| ![#333333](design/colors/block-333333.svg) | `#333333` | A menu's edge and a round symbol's ring. |
+| ![#14171a](design/colors/block-14171a.svg) | `#14171a` | Borders and shadows. |
+| ![#7e97ad](design/colors/block-7e97ad.svg) | `#7e97ad` | Accent: selection, progress. |
+| ![#c0c4c9](design/colors/block-c0c4c9.svg) | `#c0c4c9` | Silver outline: the border under the mouse, with the focus and of the chosen tab or item (owner, 05-11-2026). |
+
+### Silver (light)
+
+Text colors:
+
+- `#1e2226` Text on every surface.
+
+  ![Sample text in #1e2226](design/colors/text-1e2226.svg)
+
+- `#7a7d81` Muted text: versions, hints, placeholders and disabled buttons.
+
+  ![Sample text in #7a7d81](design/colors/text-7a7d81.svg)
+
+- `#ffffff` Text on the accent.
+
+  ![Sample text in #ffffff](design/colors/text-ffffff.svg)
+
+- `#5f7f9c` Links.
+
+  ![Sample text in #5f7f9c](design/colors/text-5f7f9c.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#d5d8dc](design/colors/block-d5d8dc.svg) | `#d5d8dc` | Window and dialog background, and the selected tab. |
+| ![#eceef0](design/colors/block-eceef0.svg) | `#eceef0` | Text fields, lists, tables, tooltips, progress bars and scroll bars. |
+| ![#e2e5e8](design/colors/block-e2e5e8.svg) | `#e2e5e8` | Every other row of a list or table. |
+| ![#eef0f2](design/colors/block-eef0f2.svg) | `#eef0f2` | Button face, top of its sheen. Scroll bar handles use it too. |
+| ![#c4c8cd](design/colors/block-c4c8cd.svg) | `#c4c8cd` | Button face, bottom of its sheen. |
+| ![#ffffff](design/colors/block-ffffff.svg) | `#ffffff` | Palette light, the button face 30 % lighter. |
+| ![#8d9298](design/colors/block-8d9298.svg) | `#8d9298` | Borders and shadows. |
+| ![#5f7f9c](design/colors/block-5f7f9c.svg) | `#5f7f9c` | Accent: selection, progress. |
+| ![#7d8389](design/colors/block-7d8389.svg) | `#7d8389` | Silver outline, darker on the light theme. It colors the border under the mouse, the border with the focus and the border of the chosen tab or item. |
+
+### Warm (dark)
+
+Text colors:
+
+- `#c0c0c0` Text on every surface, silver as in CU Unlock, in the apps and the portal.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#606060` Muted text: hints, placeholders and disabled buttons.
+
+  ![Sample text in #606060](design/colors/text-606060.svg)
+
+- `#1b1a18` Text on the accent.
+
+  ![Sample text in #1b1a18](design/colors/text-1b1a18.svg)
+
+- `#b59a6e` Links.
+
+  ![Sample text in #b59a6e](design/colors/text-b59a6e.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
+| ![#292826](design/colors/block-292826.svg) | `#292826` | Text fields, lists, tables, tooltips, progress bars and scroll bars. |
+| ![#302e2b](design/colors/block-302e2b.svg) | `#302e2b` | Every other row of a list or table. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
+| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The apps' pills and buttons, bottom of their sheen. |
+| ![#57534d](design/colors/block-57534d.svg) | `#57534d` | The portal's pills and buttons, top of their sheen. |
+| ![#45423d](design/colors/block-45423d.svg) | `#45423d` | The portal's pills and buttons, bottom of their sheen. |
+| ![#222222](design/colors/block-222222.svg) | `#222222` | Palette light, the apps' button face 30 % lighter. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | The apps' menus, a right-click menu too. |
+| ![#333333](design/colors/block-333333.svg) | `#333333` | A menu's edge and a round symbol's ring. |
+| ![#181716](design/colors/block-181716.svg) | `#181716` | Borders and shadows. |
+| ![#b59a6e](design/colors/block-b59a6e.svg) | `#b59a6e` | Accent: selection, progress. |
+| ![#c0c4c9](design/colors/block-c0c4c9.svg) | `#c0c4c9` | Silver outline: the border under the mouse, with the focus and of the chosen tab or item (owner, 05-11-2026). |
+
+### State colors
+
+A state shows as a colored edge or dot on the theme's surfaces. It looks the same in every theme.
+
+Text colors:
+
+- `#2e7d32` Green: Passed, a valid entry.
+
+  ![Sample text in #2e7d32](design/colors/text-2e7d32.svg)
+
+- `#ef6c00` Orange: Failed, errors and problems in every app and the portal. There is no red (owner, 05-12-2026).
+
+  ![Sample text in #ef6c00](design/colors/text-ef6c00.svg)
+
+- `#ffffff` Bright text, the palette's BrightText. It is the text on the state colors.
+
+  ![Sample text in #ffffff](design/colors/text-ffffff.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | Green, ok. It colors a state's edge or dot. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange, warn. The portal's stage pill has it too. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange, bad too: `RED` in `theme.py` is this orange. |
+| ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | Blue, info. |
+| ![#3a3f4b](design/colors/block-3a3f4b.svg) | `#3a3f4b` | Gray, neutral. |
+| ![#6a1b9a](design/colors/block-6a1b9a.svg) | `#6a1b9a` | Purple, a color core offers for the edge of a box. |
+| ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | Yellow, running: never confused with a failed (orange) state. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Active: a toggle button of core while its state is on. |
+| ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | Active on hover, and a button that deletes under the pointer or pressed. |
+| ![#1d4f91](design/colors/block-1d4f91.svg) | `#1d4f91` | Steam artwork: the accent when an icon gives no bright color. |
+
+## The wiki
+
+`docs/stylesheets/suite.css`, Material's slate scheme with the suite's amber.
+
+### Wiki
+
+Text colors:
+
+- `#ffffff` Text in the header, hero, cards and footer. It also colors table headings and the buttons on the dark and raised sections.
+
+  ![Sample text in #ffffff](design/colors/text-ffffff.svg)
+
+- `#f5f4f0` Text on the main color.
+
+  ![Sample text in #f5f4f0](design/colors/text-f5f4f0.svg)
+
+- `#a5a5ab` Suite mist: card text and footer links. It is also the dimmed text on the main color, for the search field's hint.
+
+  ![Sample text in #a5a5ab](design/colors/text-a5a5ab.svg)
+
+- `#f5a524` Suite soft, the amber: links, page icons, the icons on the home page's cards, footer column headings and a plain button on the page.
+
+  ![Sample text in #f5a524](design/colors/text-f5a524.svg)
+
+- `#141414` Text on the amber: the stage pill, the Download button and what is under the pointer.
+
+  ![Sample text in #141414](design/colors/text-141414.svg)
+
+- `#1d1e22` Suite deep: a button's text on hover in the dark and raised sections.
+
+  ![Sample text in #1d1e22](design/colors/text-1d1e22.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#292b31](design/colors/block-292b31.svg) | `#292b31` | Suite primary, the raised surface: Material's primary color, table headings and the Get started section. |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | Suite secondary, the amber: the accent, the stage pill and the Download button. The accent shows as hover rings on linked images. It is also the lighter main color. |
+| ![#cd8b22](design/colors/block-cd8b22.svg) | `#cd8b22` | The darker amber, as the darker main color. |
+| ![#f5a5241a](design/colors/block-f5a5241a.svg) | `#f5a5241a` | The amber at 10 %, behind what is under the pointer. |
+| ![#f5a52440](design/colors/block-f5a52440.svg) | `#f5a52440` | The amber glow under the pictures at the top of the home page (25 %). |
+| ![#1d1e22](design/colors/block-1d1e22.svg) | `#1d1e22` | Suite deep: header and tabs, the hero's top. |
+| ![#121214](design/colors/block-121214.svg) | `#121214` | Suite ink: the page background, the dark section and the home page's footer. |
+| ![#00000073](design/colors/block-00000073.svg) | `#00000073` | The shadow under the board and the controller at the top of the home page (45 %). |
+| ![#ffffff](design/colors/block-ffffff.svg) | `#ffffff` | Button background on hover in the dark and raised sections. |
+| ![#ffffff1f](design/colors/block-ffffff1f.svg) | `#ffffff1f` | Behind a link in the header under the pointer (12 %). |
+| ![#00000040](design/colors/block-00000040.svg) | `#00000040` | The shadow under a button under the pointer (25 %). |
+| ![#00000059](design/colors/block-00000059.svg) | `#00000059` | The strip with the notice at the bottom of the home page's footer (35 %). |
+
+## The development apps
+
+Nexus's design, in the windows of the apps in `dev/`.
+
+### Nexus Release Tool
+
+The release tool's window takes Nexus's colors as a theme for core's widgets. It sets them with `create_app(theme=NEXUS)`. Its style is in `dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family.
+
+Text colors:
+
+- `#c0c0c0` Silver: the text, the title, the boxes' values and captions, the buttons, the tabs and the fields.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#010101` Ink: text on the teal accent (a selected row).
+
+  ![Sample text in #010101](design/colors/text-010101.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#010101](design/colors/block-010101.svg) | `#010101` | Ink: the window, the header, the dialogs and every other row of a table. It is also the bottom of a button's or a box's sheen. |
+| ![#0f0f0f](design/colors/block-0f0f0f.svg) | `#0f0f0f` | Main color: the fields, lists and tables. It is also the top of a button's or a box's sheen. |
+| ![#17b6a7](design/colors/block-17b6a7.svg) | `#17b6a7` | Teal, the accent. It colors the selection and the outline of a selected cell or a focused field. A button or pill under the pointer takes it too. So do the main actions, such as **Commit**, **Start new release** and **Retract**, and the progress bar. |
+| ![#80808066](design/colors/block-80808066.svg) | `#80808066` | Dimmed silver at 40 %. It colors the borders of the fields, boxes, tabs and buttons, and a box's neutral edge. |
+
+## The apps' own colors
+
+These colors come on top of the theme. They are in the code that uses them.
+
+### Game managers
+
+Win shadPS4 Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager and Win Xenia Manager take their look from `core/bc250_core/gaming.py`. It is a black design of their own, whatever the theme, in five colors: black, the amber, green, orange and silver.
+
+Text colors:
+
+- `#c0c0c0` Silver, every text in the game managers. It is also the info symbol's sign and text.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#141414` Text on the amber: the main button, the table header and the chosen tab.
+
+  ![Sample text in #141414](design/colors/text-141414.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | The amber: the main button, a tab's left edge, the chosen tab, the table header and the selection. |
+| ![#ffb640](design/colors/block-ffb640.svg) | `#ffb640` | The amber under the pointer. |
+| ![#c4841d](design/colors/block-c4841d.svg) | `#c4841d` | The amber while pressed. |
+| ![#f5a5241a](design/colors/block-f5a5241a.svg) | `#f5a5241a` | The amber at 10 %: a button under the pointer and every other table row. |
+| ![#f5a52459](design/colors/block-f5a52459.svg) | `#f5a52459` | The amber at 35 %: the outline of the buttons, fields and tables. |
+| ![#f5a5244d](design/colors/block-f5a5244d.svg) | `#f5a5244d` | The amber at 30 %: a table's chosen row. |
+| ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | Green: a state symbol's sign while all is well. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange: a state symbol's sign when not all is well, and error text. It takes the place of red. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | The game managers' window, whatever the theme, and the round symbols' circle. |
+| ![#050505](design/colors/block-050505.svg) | `#050505` | The game managers' fields and tables. |
+| ![#0c0c0c](design/colors/block-0c0c0c.svg) | `#0c0c0c` | The game managers' every other table row. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The top of a pill's sheen in the game managers. |
+| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The bottom of a pill's sheen in the game managers. |
+| ![#30281b](design/colors/block-30281b.svg) | `#30281b` | The top of a pill's sheen under the pointer, 10 % amber. |
+| ![#221a0d](design/colors/block-221a0d.svg) | `#221a0d` | The bottom of a pill's sheen under the pointer, 10 % amber. |
+| ![#333333](design/colors/block-333333.svg) | `#333333` | The game managers' lines and the round symbols' ring. |
+| ![#80808080](design/colors/block-80808080.svg) | `#80808080` | A disabled button: gray at 50 %. |
+
+### Win DatStation
+
+The suite's theme, with the PlayStation blue of the DatStation Android app as its accent. These colors come on top of the theme.
+
+Text colors:
+
+- `#4da3ef` Links on a dark window.
+
+  ![Sample text in #4da3ef](design/colors/text-4da3ef.svg)
+
+- `#0072ce` Links on a light window.
+
+  ![Sample text in #0072ce](design/colors/text-0072ce.svg)
+
+- `#e8505b` Circle: the History symbol. The symbols take the PlayStation face buttons' colors.
+
+  ![Sample text in #e8505b](design/colors/text-e8505b.svg)
+
+- `#6f9fe8` Cross: the System Version History symbol.
+
+  ![Sample text in #6f9fe8](design/colors/text-6f9fe8.svg)
+
+- `#e48fc0` Square: the Region Codes symbol.
+
+  ![Sample text in #e48fc0](design/colors/text-e48fc0.svg)
+
+- `#ffd166` The PS News symbol.
+
+  ![Sample text in #ffd166](design/colors/text-ffd166.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#0072ce](design/colors/block-0072ce.svg) | `#0072ce` | PlayStation blue: the primary button, a pressed tile's edge, the selection and the table header, with white text. |
+| ![#1a85e0](design/colors/block-1a85e0.svg) | `#1a85e0` | The blue under the pointer. |
+| ![#00589f](design/colors/block-00589f.svg) | `#00589f` | The blue while pressed. |
+
+### Win PlayStation Quiz
+
+The game managers' design from `core/bc250_core/gaming.py`, with the amber on a tile's left edge, the primary button, the time bar and the selection. These colors come on top of it.
+
+Text colors:
+
+- `#3dbf9c` Triangle: the Quick Quiz symbol. The four symbols take the PlayStation face buttons' colors.
+
+  ![Sample text in #3dbf9c](design/colors/text-3dbf9c.svg)
+
+- `#e8505b` Circle: the Scores & Trophies symbol.
+
+  ![Sample text in #e8505b](design/colors/text-e8505b.svg)
+
+- `#6f9fe8` Cross: the Music symbol.
+
+  ![Sample text in #6f9fe8](design/colors/text-6f9fe8.svg)
+
+- `#e48fc0` Square: the Menu symbol.
+
+  ![Sample text in #e48fc0](design/colors/text-e48fc0.svg)
+
+- `#ffd700` Gold: a perfect round, gold stars.
+
+  ![Sample text in #ffd700](design/colors/text-ffd700.svg)
+
+- `#c0c0c0` Silver stars.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#cd7f32` Bronze stars.
+
+  ![Sample text in #cd7f32](design/colors/text-cd7f32.svg)
+
+- `#2e7d32` Right answers: the count and the feedback.
+
+  ![Sample text in #2e7d32](design/colors/text-2e7d32.svg)
+
+- `#ef6c00` Wrong answers: the count. It also shows that little time is left.
+
+  ![Sample text in #ef6c00](design/colors/text-ef6c00.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The beta banner over the headline, and a wrong answer's button. |
+| ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | A right answer's button. |
+
+### Win Upscaler Manager
+
+The suite's theme, with copper, teal and cyan boxes and outlines of its own. These colors come on top of the theme.
+
+Text colors:
+
+- `#3fc8cf` Links on a dark window.
+
+  ![Sample text in #3fc8cf](design/colors/text-3fc8cf.svg)
+
+- `#0e6f75` Links on a light window.
+
+  ![Sample text in #0e6f75](design/colors/text-0e6f75.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#8a5a2e](design/colors/block-8a5a2e.svg) | `#8a5a2e` | Copper: boxes, white text on them. |
+| ![#0e6f75](design/colors/block-0e6f75.svg) | `#0e6f75` | Teal: boxes, white text on them. |
+| ![#26a9b0](design/colors/block-26a9b0.svg) | `#26a9b0` | Cyan, the graphics icon's: button outlines. |
+
+### The portal and the development apps
+
+Text colors:
+
+- `#c0c0c0` Portal: the hint over the Portal Tour's video, on black.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#1b1b1b` Nexus Release Tool: a note on a state color.
+
+  ![Sample text in #1b1b1b](design/colors/text-1b1b1b.svg)
+
+- `#2e7d32` Installer Tests: passed.
+
+  ![Sample text in #2e7d32](design/colors/text-2e7d32.svg)
+
+- `#ffb74d` SFTP: the password warning, and the password rules not met.
+
+  ![Sample text in #ffb74d](design/colors/text-ffb74d.svg)
+
+- `#81c784` SFTP: the password rules met.
+
+  ![Sample text in #81c784](design/colors/text-81c784.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#04060c](design/colors/block-04060c.svg) | `#04060c` | Portal: the intro's backdrop, `PORTAL_COLORS.intro_backdrop`. |
+| ![#1b1b1b](design/colors/block-1b1b1b.svg) | `#1b1b1b` | Portal: the outline of the update badge on a tile, `PORTAL_COLORS.mark_edge`. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Portal: behind the hint over the Portal Tour's video, `PORTAL_COLORS.tour_backdrop`. |
+| ![#80808028](design/colors/block-80808028.svg) | `#80808028` | Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`. |
+
+## The portal's colors, sizes and fonts
+
+The portal's default design is `portal/bc250_portal/design.py`, beside its colors in `PORTAL_THEMES`. A size is in pixels on a window 1000 pixels high or higher. A lower window draws the view smaller. `Size(full, least)` is a size at full scale and the least it shrinks to. A share is a part of the screen.
+
+### The portal's own colors
+
+Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, a `PortalColors` in `core/bc250_core/theme.py`, the same in each of its themes. The rest come from the theme.
+
+| Name | Color | What it is |
+|---|---|---|
+| `box` | `white` | the box of the "i" and of the installed count beside the title |
+| `box_text` | `#1b1b1b` | the letter and the figure in such a box |
+| `line` | `white` | the line between the row of symbols and the category strip |
+| `on_orange` | `white` | text on the suite's orange: the stage, the banners, the intro's banner |
+| `tab_text` | `white` | the open category's name |
+| `tab_frame` | `white` | the open category's frame |
+| `tab_hover` | `rgba(128,128,128,40)` | a category's name under the mouse |
+| `tab_hover_frame` | `#a0a0a0` | the open category's frame and name under the mouse |
+| `mark_edge` | `#1b1b1b` | the outline of the dot and the circle on a tile, and of a symbol's badge |
+| `mark_text` | `white` | the sign in a tile's circle and the figure on a symbol's badge |
+| `bolt_edge` | `black` | the outline of a charging battery's bolt |
+| `intro_backdrop` | `#04060c` | behind the intro |
+| `intro_text` | `#ffffff` | the suite's name on the intro, and the light of its glow |
+| `tour_backdrop` | `black` | around the Portal Tour's video and under its keys' line |
+| `tour_text` | `#c0c0c0` | the Portal Tour's keys' line |
+
+### The scale
+
+| Name | Value | What it is |
+|---|---|---|
+| `FULL_HEIGHT` | `1000` | a window this high or higher is drawn at full size, a lower one smaller |
+| `SMALLEST` | `0.68` | 1280 x 720, the screen of a handheld, is about this |
+| `SYMBOL_SMALLEST` | `0.5` | the row's symbols on a narrow screen: never smaller than this part of their size |
+
+### The window
+
+| Name | Value | What it is |
+|---|---|---|
+| `MARGIN` | `48` | left and right |
+| `MARGIN_TOP, MARGIN_BOTTOM` | `28, 20` | over the header and under the keys' line |
+| `ROW_GAP` | `16` | between the header, the status, the symbols, the strip, the tiles and the keys' line |
+| `HEADER_GAP` | `12` | between the title and ☰, and between the parts of the title row |
+
+### The header: the title, the line under it and the boxes beside it
+
+| Name | Value | What it is |
+|---|---|---|
+| `TITLE_FONT` | `Size(44)` | the suite's name |
+| `HINT_FONT` | `Size(18, 13)` | the line under the title: what the open category is for |
+| `BOX_FONT` | `Size(14, 11)` | the orange stage box and the white installed box beside the title |
+| `BOX_RADIUS` | `6` | the boxes' corners |
+| `BOX_PAD` | `(2, 8)` | top and bottom, left and right |
+| `INFO_SIZE, INFO_SIDE` | `22, 24` | the "i" beside the title before its first set_side; then as high as the stage's box |
+| `INFO_RADIUS` | `0.26` | of the "i"'s side: its corners |
+| `INFO_FONT` | `0.72` | of the "i"'s side: its letter |
+| `BANNER_FONT` | `Size(16, 12)` | the orange line of a portal from a checkout, over the header |
+| `BANNER_PAD` | `(6, 10)` | not scaled |
+
+### The status over the symbols
+
+| Name | Value | What it is |
+|---|---|---|
+| `STATUS_FONT` | `Size(22, 14)` | the weather, the loads and the clock |
+| `STATUS_GAP` | `8` | between the weather's symbol, its text and the rest of the line |
+| `PLACE_W` | `220` | the weather's place name in the status: at most this wide, else it ends in … |
+
+### The row of symbols
+
+| Name | Value | What it is |
+|---|---|---|
+| `SYMBOL_PX` | `78` | a header symbol (owner, 05-11-2026): a square this large, its glyph GLYPH_PX |
+| `SYMBOL_GAP` | `6` | between the row's symbols (owner, 25-11-2026: a compacter row, for Discord) |
+| `GLYPH_PX` | `56` | the glyph inside a symbol |
+| `SYMBOL_RADIUS` | `16` | the frame with the focus or under the mouse |
+| `BADGE_FONT` | `Size(15, 11)` | the figure on a symbol's corner |
+| `BADGE_PAD` | `(2, 10)` | around the figure: in height and in width |
+
+### A device's battery in the header (owner, 22-11-2026): upright, its level under it
+
+| Name | Value | What it is |
+|---|---|---|
+| `BATTERY_W, BATTERY_H` | `58, 84` | the battery with its level under it |
+| `BATTERY_FONT` | `Size(17, 10)` | the level, as 82% |
+
+### The updates' notice beside the installed count, and the orange banner beside the category strip
+
+| Name | Value | What it is |
+|---|---|---|
+| `NOTICE_FONT` | `Size(18, 13)` | the notice of updates, as 1 update |
+| `NOTICE_RADIUS` | `8` | the notice's and the banner's frame |
+| `NOTICE_PAD` | `(4, 10)` | around the notice: top and bottom, left and right |
+| `UPDATE_FONT` | `Size(18, 13)` | the banner of a newer portal |
+| `UPDATE_PAD` | `(4, 14)` | around the banner: top and bottom, left and right |
+
+### The category strip
+
+| Name | Value | What it is |
+|---|---|---|
+| `TAB_FONT` | `Size(24, 15)` | a category's name |
+| `TAB_PAD` | `(10, 26)` | around a category's name: top and bottom, left and right |
+| `TAB_RADIUS` | `10` | the corners of the open category's frame |
+| `TAB_EDGE` | `Size(2, 1)` | the white frame of the open category |
+| `TAB_GAP` | `6` | between the tabs, not scaled |
+
+### The tiles
+
+| Name | Value | What it is |
+|---|---|---|
+| `TILE_W, TILE_H` | `244, 294` | the state under the name about half as far from it as before (owner, 02-12-2026) |
+| `ICON_PX` | `184` | the icon on a tile |
+| `GAP` | `20` | between the tiles |
+| `TILE_RADIUS` | `22` | the frame with the focus or under the mouse |
+| `ICON_TOP` | `18` | the icon's distance from the tile's top |
+| `UPDATE_DOT` | `28` | the orange dot of an update on the icon |
+| `REINSTALL_BADGE` | `36` | the circle of a reinstall on the icon |
+| `NAME_FONT` | `Size(22, 15)` | the app's name on its tile |
+| `NAME_GAP, NAME_H` | `12, 56` | the name under the icon: its distance from it and its room (two lines) |
+| `STATE_FONT` | `Size(15, 12)` | the state under the name, as Update |
+| `STATE_BOTTOM, STATE_H` | `38, 24` | the state's line: its distance from the tile's bottom and its height |
+
+### The Settings page
+
+| Name | Value | What it is |
+|---|---|---|
+| `PILL_W` | `300` | a pill on the Settings page: a rounded rectangle (owner, 01-11-2026) as wide as an emulator manager's pill (owner, 04-12-2026) |
+| `PILL_MIN_H` | `64` | the least height of a pill |
+| `PILL_RADIUS` | `16` | a pill's corners |
+| `PILL_ALPHA` | `150` | a pill that is not active (no focus, no mouse) shows the wallpaper through it |
+| `PILL_PAD` | `6` | around a pill's value and caption |
+| `PILL_VALUE_FONT` | `Size(22, 14)` | a pill's value |
+| `PILL_CAPTION_FONT` | `Size(13, 11)` | a pill's caption under its value |
+| `SETTING_H` | `84` | a pill on the Settings page: its value and its caption, this high (owner, 04-12-2026) |
+| `SETTING_COLUMNS` | `5` | the Settings page's pills in rows of this many (owner, 04-12-2026) |
+| `SETTING_GAPS` | `(24, 14)` | between the pills: across and down |
+| `SETTINGS_GAP` | `16` | between the Settings heading and the pills |
+
+### The line at the bottom that says what the keys do
+
+| Name | Value | What it is |
+|---|---|---|
+| `KEYS_FONT` | `Size(24, 16)` | what the keys and the buttons do |
+
+### The intro: its parts as a share of the screen
+
+| Name | Value | What it is |
+|---|---|---|
+| `LOGO_SHARE` | `0.26` | the intro's icon: this part of the screen's shorter side |
+| `INTRO_NAME` | `(0.055, 18)` | the suite's name: this part of the screen's height, at least this many px |
+| `INTRO_BANNER_FONT` | `(0.03, 14)` | the update banner on the intro |
+
+### The Sys info window and the Portal Tour
+
+| Name | Value | What it is |
+|---|---|---|
+| `VALUE_PX` | `300` | a value in the Sys info window wraps beyond this width |
+| `SECTION_GAP` | `8` | over a Sys info section's heading, but the first |
+| `TOUR_HINT_FONT, TOUR_HINT_PAD` | `16, 8` | the keys' line under the Portal Tour |
+
+## Icons
+
+Every icon of the suite and where it is used. `tools/design_icons.py` reads most of this from the repository, so it stays current.
+
+### The suite's icon
+
+| Icon | File | Used for |
+| --- | --- | --- |
+| <img src="portal/images/bc250-windows-suite.webp" width="48" alt=""> | `portal/images/bc250-windows-suite.webp` | The portal's header (a click opens the wiki), its window icon and its tray icon. |
+| <img src="portal/images/bc250-windows-suite-1024.webp" width="48" alt=""> | `portal/images/bc250-windows-suite-1024.webp` | The portal's intro. |
+| <img src="portal/images/bc250-windows-suite-128.png" width="48" alt=""> | `portal/images/bc250-windows-suite-128.png` | The portal's menu entry and Desktop icon. |
+| <img src="portal/images/apps/portal.webp" width="48" alt=""> | `portal/images/apps/portal.webp` | The portal's own tile. |
+| <img src="docs/images/wiki-icon.webp" width="48" alt=""> | `docs/images/wiki-icon.webp` | The wiki's header logo, its home page's footer and its favicon (with the .png). |
+| <img src="dev/nrt/images/nexus-release-tool.webp" width="48" alt=""> | `dev/nrt/images/nexus-release-tool.webp` | Every development app's icon in dev/<name>/images/: the Nexus drawing, as Nexus's apps have it. |
+
+### The category icons
+
+Every app has the icon of its category. `icons/categories.toml` assigns them, and `tools/sync_icons.py` copies each category's icon from `icons/<category>/` to the app's `images/`, the portal's `images/apps/` and `images/categories/`, and the wiki. The wiki's App categories page shows each app with its icon.
+
+| Icon | Category | Apps |
+| --- | --- | --- |
+| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | clb (`clb`)<br>datstation (`datstation`)<br>pcsx2 (`pcsx2`)<br>ppsspp (`ppsspp`)<br>quiz (`quiz`)<br>rpcs3 (`rpcs3`)<br>shadps4 (`shadps4`)<br>vita3k (`vita3k`)<br>xenia (`xenia`) |
+| <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | upscaler (`upscaler`) |
+| <img src="icons/management/management-128.png" width="64" alt=""> | Management | controller (`controller`)<br>password (`password`)<br>sftp (`sftp`)<br>turing (`turing`) |
+| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | Win Board Test (`check`)<br>overlay (`overlay`)<br>ssd (`ssd`) |
+| <img src="icons/system/system-128.png" width="64" alt=""> | System | bios (`bios`) |
+
+### The portal's symbols
+
+Drawn with QPainter in the portal's `glyphs.py`, in the theme's text color. Each function draws one.
+
+| Name | What it shows |
+| --- | --- |
+| `install` | An arrow down into a tray. |
+| `reinstall` | A circular arrow. |
+| `uninstall` | A waste bin. |
+| `refresh` | Two arrows that chase each other around a circle. |
+| `chip` | A processor: a square with pins on every side. |
+| `install_apps` | Three apps of a grid of four, an arrow down in the place of the fourth. |
+| `install_updates` | A circular arrow around an arrow down. |
+| `menu` | ☰: three bars. |
+| `minimize` | A bar: the portal hides in the system tray. As bold as the close symbol beside it. |
+| `close` | A cross: the portal's exit. |
+| `book` | An open book: the wiki. |
+| `play` | A play triangle in a circle: the Portal Tour. |
+| `globe` | A globe: the website. |
+| `changelog` | A clock: the changelog. |
+| `steam` | Steam: a disc with a piston's rod cut out of it, a large ring at its head and a small one at its foot. |
+| `discord` | Discord: a round, wide face on two short legs, its two eyes cut out of it. |
+| `folder` | A folder: the file manager. |
+| `youtube` | A screen with a play triangle. |
+| `twitch` | Twitch: a speech bubble with its lower right corner cut off, a tail at the bottom left and two eyes inside. |
+| `github` | GitHub: a disc with a cat cut out of it, its head with two ears, its body and its tail. |
+| `bluetooth` | The Bluetooth rune. |
+| `network` | Three arcs over a dot: the network. |
+| `volume` | A loudspeaker with two waves of sound: the volume. |
+| `screen` | A screen on its foot: the display. |
+| `camera` | A camera: the screenshot app. |
+
+### The desktop style's icons
+
+Icons the apps take from the desktop's style or icon theme, so they look different on every desktop. The name is Qt's standard pixmap or the icon theme's name.
+
+| Name | Used by |
+| --- | --- |
+| `SP_BrowserReload` | Nexus Dependencies for Windows |
+| `SP_MessageBoxInformation` | Win Board Test, Nexus Dependencies for Windows |
+| `SP_MessageBoxWarning` | Win Board Test |
+| `view-refresh` | Nexus Dependencies for Windows |
+
+### Material Design icons in the wiki
+
+Drawn by MkDocs Material in the wiki's colors.
+
+| Icon | Name | Pages |
+| --- | --- | --- |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/chip.svg" width="24" alt=""> | `material-chip` | What is the BC-250? |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/code-braces.svg" width="24" alt=""> | `material-code-braces` | Development |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/cog-outline.svg" width="24" alt=""> | `material-cog-outline` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/download.svg" width="24" alt=""> | `material-download` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/expansion-card.svg" width="24" alt=""> | `material-expansion-card` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/eye-off-outline.svg" width="24" alt=""> | `material-eye-off-outline` | Privacy |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/gamepad-variant.svg" width="24" alt=""> | `material-gamepad-variant` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/github.svg" width="24" alt=""> | `material-github` | GitHub settings |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/leaf.svg" width="24" alt=""> | `material-leaf` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/play-circle-outline.svg" width="24" alt=""> | `material-play-circle-outline` | Portal Tour |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shape-outline.svg" width="24" alt=""> | `material-shape-outline` | App categories |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shield-lock-outline.svg" width="24" alt=""> | `material-shield-lock-outline` | Security |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/sitemap-outline.svg" width="24" alt=""> | `material-sitemap-outline` | Architecture and consistency |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tag-outline.svg" width="24" alt=""> | `material-tag-outline` | Releases |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tray-arrow-down.svg" width="24" alt=""> | `material-tray-arrow-down` | Install |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tune-variant.svg" width="24" alt=""> | `material-tune-variant` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/view-dashboard-outline.svg" width="24" alt=""> | `material-view-dashboard-outline` | Dashboard |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/view-grid-outline.svg" width="24" alt=""> | `material-view-grid-outline` | The apps |
+
+### Characters as icons
+
+Characters of the font that the apps use as icons in labels and buttons.
+
+| App | Characters |
+| --- | --- |
+| Portal | ● ☰ |
+| Every app on core | ✓ ● ↻ |
+| Nexus Dependencies for Windows | ✓ ✗ |
+| Nexus Improvements for Windows | ● |
+| Nexus Installer Tests | ✓ ✗ |
+| Nexus Release Tool | ✓ ▶ ● ↓ ↑ |
+| apps/bios | ▶ ↓ ↑ ← › |
+| apps/controller | ✓ ✕ › △ ○ □ |
+| apps/datstation | ← ○ □ ◇ ◆ |
+| apps/overlay | ↓ ↑ |
+| apps/quiz | ← △ ○ □ ★ |
+| apps/sftp | ✓ ✗ ⚠ ↓ ↑ ← |
+| apps/turing | ↓ ↑ |

@@ -1,0 +1,13 @@
+Changelog: 07-12-2026 18:29:26
+
+Added. Win PCSX2 Manager, the Bazzite suite's BC-250 PCSX2 Manager for Windows. It plays PS2 games with PCSX2, takes the PS2 BIOS, finds the games and adds them to Steam, and has the memory cards, each game's screen, the play time and the version manager.
+Added. Install downloads PCSX2 2.9.217, the nightly pcsx2-v2.9.217-windows-x64-Qt.7z, checks its SHA-256 and unpacks it with Windows' tar. Windows 10's tar cannot unpack a .7z, and Install then says so.
+Added. Every build shares one data folder, %LOCALAPPDATA%\bc250-windows-suite\win-pcsx2\PCSX2, through PCSX2's own -datapath option. Without it, PCSX2 keeps its data in the Documents folder.
+Added. The window says once when Microsoft's Visual C++ runtime is missing, with the address of Microsoft's installer.
+Added. PCSX2's catalog of games is read from the resources folder of the build in use. Nothing is copied out of the build.
+Added. A Steam shortcut and Start game run the app's own program with --play. The play mode starts the build in use, closes the game on View, LB and RB held, and writes the emulator log with PCSX2's own log copied in.
+Added. Alt+F8, Alt+F9 and Alt+F10 record the game that runs, and Alt+F11 takes a screenshot, while a game runs in the play mode.
+Added. The controller state is read through SDL, with pygame-ce.
+Added. PCSX2's default settings for Windows turn its XInput and DirectInput sources off, as PCSX2's own Windows defaults do. PCSX2 reads the controllers through SDL.
+Added. A custom build in the version manager is PCSX2's .7z archive, since its program needs the files beside it.
+Added. The installer and its test, tools/installer-tests/pcsx2.ps1.
