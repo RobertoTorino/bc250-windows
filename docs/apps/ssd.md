@@ -27,7 +27,9 @@ drive on USB is not listed.
 
 ## Install
 
-The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+Install it from the portal, on the **Sustainable** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File apps\ssd\run.ps1

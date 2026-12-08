@@ -255,6 +255,7 @@ A PS3 game has no cover in the shape Steam's library uses. So the app draws one,
 on a dark background. You can enter a SteamGridDB API key under **Steam artwork…**. One key serves the whole suite.
 With the key, the app takes a cover from SteamGridDB for each game instead. The background and the logo on the game's
 page stay the game's own. The app looks up a game by its title as the list shows it.
+[Covers from SteamGridDB](covers.md) has the key, how the app looks up a game and how to use a picture of your own.
 
 #### A game in Steam more than once
 
@@ -504,6 +505,9 @@ by RPCS3's process, on any monitor. ffmpeg's `gdigrab` copies its picture with t
 it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of the
 default sound output. What ffmpeg says goes to `recording.log` beside the app's log.
 
+[Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
+manager.
+
 ### A game renamed, moved or gone
 
 A game keeps its mark when you rename or move it after it was put in Steam. The app knows each game in Steam by its
@@ -545,7 +549,9 @@ Nothing goes in the registry. The app only reads Steam's folder and sign-in stat
 
 ## Install and remove
 
-The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+Install it from the portal, on the **Gaming** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File apps\rpcs3\run.ps1
@@ -571,7 +577,7 @@ The BC250 Windows Suite is an independent community project, not affiliated with
 Microsoft, NVIDIA, Valve, or the makers of the emulators and the other programs the apps work with. BC-250 is AMD's
 product name. FSR and FidelityFX are AMD's too. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote
 Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are Microsoft's; NVIDIA and DLSS are
-NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5-Native, RPCS3,
+NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5, RPCS3,
 PPSSPP, PCSX2, Vita3K, Xenia) and of HelixSR, OptiScaler and DirectMesh belong to their owners. The suite uses them only
 to say what its apps work with.
 

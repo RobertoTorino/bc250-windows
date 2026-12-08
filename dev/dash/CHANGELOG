@@ -1,3 +1,7 @@
+Changelog: 08-12-2026 23:02:44
+
+Fixed. The test of Close issues uses "Fan curve" as its example issue, in place of the weekly Upstream review.
+
 Changelog: 07-12-2026 14:17:28
 
 Fixed. The Linux menu-entry check at the start is removed.

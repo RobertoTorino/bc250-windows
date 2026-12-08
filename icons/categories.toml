@@ -114,3 +114,13 @@ tile = "portal/images/apps/acpi.webp"
 category = "gaming"
 icons = ["apps/consoles/images/win-console-link"]
 tile = "portal/images/apps/consoles.webp"
+
+[kytyps5]
+category = "gaming"
+icons = ["apps/kytyps5/images/win-kytyps5"]
+tile = "portal/images/apps/kytyps5.webp"
+
+[webcam]
+category = "management"
+icons = ["apps/webcam/images/win-webcam"]
+tile = "portal/images/apps/webcam.webp"

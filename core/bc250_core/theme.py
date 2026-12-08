@@ -128,6 +128,9 @@ THEME = THEMES[theme_name()]
 # Result colors and a purple. A state shows as a colored edge or dot on the theme's surfaces.
 GREEN, ORANGE, BLUE, GREY = "#2e7d32", "#ef6c00", "#1565c0", "#3a3f4b"
 RED = ORANGE                    # no red: our orange takes its place, in the apps and the portal (owner, 05-12-2026)
+# The exception to "no red" (owner, 06-12-2026): the second step of a state that has two, past the orange one, so the
+# steps differ. A temperature from 90 °C in System Overlay, a battery at 10 % or less in the Controller Manager.
+ALARM_RED = "#c62828"
 PURPLE = "#6a1b9a"
 ACCENT = THEME.accent
 

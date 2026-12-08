@@ -1,0 +1,387 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+![Win KytyPS5 Manager](../assets/kytyps5/win-kytyps5.webp){ .app-logo }
+
+# Win KytyPS5 Manager
+
+Win KytyPS5 Manager lets you play **PS5 games** on the **AMD BC-250** under Windows. It uses
+[KytyPS5](https://github.com/KytyPS5/KytyPS5), a PS5 emulator. The app installs a pinned build. It finds your games
+and adds them to Steam. They then start from Steam like any other game.
+
+KytyPS5 is early work. Not every game starts. Whether a game runs, and how well, is up to KytyPS5.
+
+## What you need
+
+- **Your games**, from your own console. A game is a folder with its `eboot.bin` and its `sce_sys` folder. The app
+  never downloads games.
+- **Steam**, started at least once, to start the games from Steam.
+- **What KytyPS5 asks**. Its README names Windows 10 version 1803 or later and a graphics driver with Vulkan 1.3.
+- No firmware. The app installs none.
+- **ffmpeg**, to [record a game](#record-a-game) or [take a screenshot](#take-a-screenshot). Install it with
+  `winget install --id Gyan.FFmpeg`. The app uses the `ffmpeg` it finds on the PATH.
+
+## Using it
+
+The header has four pills:
+
+- **KytyPS5 version**, which opens the list of builds
+- **KytyPS5 Install**
+- **KytyPS5 Uninstall**
+- **Refresh**, which reads everything again
+
+At the right end of the title row are round symbols. Each one shows a state. A symbol is green when all is
+well, and orange when not. Hold the pointer over a symbol to read its state in full.
+
+- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
+- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
+- **Steam**, Steam's logo, is green while Steam runs and is signed in, and orange when it is not
+- **Info**, an *i*, shows the app's version and the links to KytyPS5's release notes and to this wiki on a click
+
+The window is black with silver text, whatever theme you choose in the portal.
+
+A game started from Steam reads the controller that is connected when it starts. So switch your controller on
+first. A game in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
+
+Under the header is a second row of two pills.
+Each pill shows what it is for on top and what it does under it:
+
+- **Games Uninstall**
+- **Available in Steam**, which counts your games in Steam
+
+Below the pills are two columns. The first column has two short lines, **KytyPS5:** and **Game folder:**. Their
+tooltips say more. The second column shows the **Installed version:** of KytyPS5. Under it, **Recording** and
+**Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot).
+A long game folder never makes the window wider. It is cut at the column's edge, and its tooltip names every folder.
+
+Then comes a row of six tabs:
+
+- **Your games**
+- **Start game**
+- **Start in Steam**
+- **Memory cards**
+- **View logs**
+- **Clear logs**
+
+**Start game**, **Start in Steam**, **Memory cards** and **Clear logs** are buttons.
+
+The two state lines say this:
+
+- **KytyPS5** says **Not installed. Install it with the Install button.** or **Installed. Uninstall with the
+  Uninstall button.** The tooltip says which build is installed, or what Install takes. It also says when a newer
+  build is out.
+- **Game folder** shows where the app looks for games. These are `Games\PS5` in your user folder and a
+  removable drive's `Games\PS5`. [Where your games go](#where-your-games-go) says more. You never choose or
+  browse to a folder. The **i** beside the folders says what goes there. A game may sit up to five folders deep.
+
+The pills do this:
+
+- **Install** downloads KytyPS5, about 26 MB. Before it installs KytyPS5, it checks the file against the checksum
+  the app holds for its build. When another build is in use, the tooltip and the log say so. **Install** then puts
+  the app's own build back in use.
+- **Uninstall** removes KytyPS5 again. Its saves stay.
+
+### Versions
+
+The version box in the header is a pill. It shows the date of the build in use, and its tooltip has the whole name.
+A click opens the list of the KytyPS5 builds you installed. A check mark
+shows the one in use. Pick another build to put it in use. The games in Steam start whichever build is in use.
+Every build shares one folder for the saves. **Manage versions…** under the list opens the version manager. It has
+two parts:
+
+- **Installed** lists every build in the app's folder. The one in use has a check mark. The one this version of the
+  app installs is marked **Tested**. **Use** puts the chosen build in use. **Delete** removes it, but not the
+  one in use. **Add** (**Custom build**) takes a KytyPS5 archive of your own, a `.zip` as KytyPS5's releases come.
+  The app does not check it.
+- **Download** lists the newest KytyPS5 releases on GitHub. **Refresh** asks GitHub which builds there are.
+  **Download** fetches the chosen build and checks it against the SHA-256 that GitHub publishes for it. The build
+  then sits beside the others. **Use** puts it in use.
+
+To go back to the app's own build, pick it in the version pill's list. You can also press **KytyPS5 Install**. When
+the build is still there, Install puts it back in use without a download.
+
+Each build has a folder of its own. A small file named `current` beside the folders names the build in use.
+
+### Where your games go
+
+The app has a folder of its own, `Games\PS5` in your user folder. It makes the folder when it opens. You never
+choose or browse to a folder. Put your games there, each in a folder of its own, and they show in the table.
+
+On a USB drive or an SD card, make a folder `Games\PS5`. The app looks there too while the drive is in. It
+takes every drive that Windows names removable.
+
+### Your games
+
+The table lists every game found. A game is a folder with an `eboot.bin`. The app reads the game's title, its ID and
+its version from `sce_sys\param.json` in that folder. A game without that file is listed under its folder's name.
+
+The **Title ID** column shows the game's ID, such as PPSA21567. The **Folder** column shows the name of the game's
+folder. Its tooltip has the whole path.
+
+The **Screen setting** column sets how each game fills the screen:
+
+- **Full screen** fills the screen. This is the choice until you make another.
+- **Window 1280x720** shows the game in a window of that size.
+
+The app keeps the choice in its own settings. It puts the choice on the line that starts the game. **Start game**
+uses it at once. For a game in Steam, the line under the tabs says to click **Update Steam**. That gives the game
+in Steam the same setting.
+
+**Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a
+row each with its size:
+
+- the game's folder
+- its Steam shortcut, when the game is in Steam
+
+Every row is checked. Uncheck what you want to keep, then press **Delete marked**. **Cancel** deletes nothing.
+The saves stay.
+
+The app will not delete some games. One is a game at the top of a drive. Another is a game that sits loose in
+`Games\PS5` itself. A third is a game in a folder that holds another game. For such a game, the line under the tabs
+says so. Delete it by hand.
+
+[**Start game**](#start-game) starts the chosen game directly. [**Start in Steam**](#start-in-steam) starts it through
+Steam.
+
+**Exit KytyPS5**, the first button under the games, closes KytyPS5 from the app. The button is on only while
+KytyPS5 runs. A click ends KytyPS5 at once, with no question. A game that is running ends without saving.
+
+The app does not open KytyPS5's own window, `kyty_launcher.exe`. That window starts a game from the build's own
+folder, so its saves would go there.
+
+#### Steam
+
+Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games. It
+takes out the games you unchecked and the games it no longer finds. Steam keeps these files in memory. So Steam
+closes for the change and starts again.
+
+The pictures on the tiles are the game's own icon and background. Its icon (`sce_sys\icon0.png`) is the logo on the
+banner. For a game without them, the app draws the title on a dark background.
+
+The info symbol under the list says in short what the boxes, the two start tabs and **Screen setting** do.
+**Steam** in its text is a link. It opens Steam's library, and Steam starts when it does not run.
+
+In Steam each game's name starts with its system, for example **[PS5] ASTRO BOT**. So it stands apart in Steam's
+menus from the same title on Steam or on another system.
+
+The games are in the library under **Non-Steam**. They start the game alone in KytyPS5, as its **Screen setting**
+says.
+
+##### Covers
+
+You can enter a SteamGridDB API key under **Steam artwork…**. One key serves the whole suite. With the key, the app
+takes the cover from SteamGridDB. The wide picture, the banner and the logo stay the game's own pictures.
+[Covers from SteamGridDB](covers.md) has the key, how the app looks up a game and how to use a picture of your own.
+
+#### A game in Steam more than once
+
+The app checks whether a game has more than one shortcut in Steam. When one has, the line under the tabs names the
+game and says how often it is there. The tooltip of its **In Steam** box says the same. **Update Steam** is then on
+for it. It leaves one shortcut of each game, with the latest play time, and takes the others out. Its question says
+how many double shortcuts go.
+
+#### Start game
+
+The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
+directly in KytyPS5, without Steam. It starts in the [play mode](#the-play-mode), as its shortcut in Steam starts
+it. The game need not be in Steam.
+
+The line under the tabs says **Starting…** until KytyPS5 runs. When KytyPS5 does not run within 30 seconds, the line
+says so. KytyPS5's log under **View logs** then says why. While KytyPS5 already runs, the app starts no second game.
+
+#### Start in Steam
+
+The tab beside Start game, **Start in Steam**, is a button. Choose a game in the table and click it. The game starts
+through Steam, as its shortcut in Steam starts it.
+
+When Steam does not run, the app starts Steam first and waits until it is signed in. That takes a while. Then the
+app starts the game. The line under the tabs says **Starting…** until KytyPS5 runs. It says so when Steam did not
+start the game. While KytyPS5 already runs, the app starts no second game. The tab you were on stays open.
+
+The app does not start a game that is not in Steam yet. The line under the tabs then says to check it and press
+**Update Steam** first.
+
+#### Record a game
+
+**Alt+F8** records the game that runs to a video, with its sound, at 30 frames a second. **Alt+F9** records at 60 frames a
+second, which takes about twice the processor time. **Alt+F10** stops the recording and saves the video. The keys work
+while a game runs in the [play mode](#the-play-mode), also while the app's window is closed. The other game
+managers have the same keys. F8 to F11 without Alt stay the game's own keys.
+
+- The video goes to your **Videos** folder, where Windows keeps it.
+- Its name is the game's title with the date and the time, such as `ASTRO BOT 07-12-2026 21.14.05.mkv`.
+- The sound is what your default sound output plays. Other programs' sound is in the video too.
+- The recording stops by itself when the game ends, and the video is saved.
+
+A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
+lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
+
+#### Take a screenshot
+
+**Alt+F11** saves a picture of the game that runs in your **Pictures** folder, named as a video is. It works with or
+without a recording.
+
+### Memory cards
+
+The **Memory cards** tab is a button. It opens the folder with KytyPS5's saves in Explorer. The folder is
+`_SaveData` in KytyPS5's own folder. It holds a folder for each game, named after the game's ID. Before the first
+save, the line under the tabs says that there are no saves yet.
+
+### View logs
+
+This tab shows everything the app said and did, with the time. The log holds these things:
+
+- KytyPS5 installed or removed
+- the games deleted
+- every change to Steam
+- every error
+
+The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\win-kytyps5.log`. The file turns over at 1 MB.
+The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
+tab. It also removes the three older files. The log holds what the app did. It holds neither your SteamGridDB key
+nor anything personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
+
+Two buttons sit above the log. **Win KytyPS5 Manager** shows the app's own log. **KytyPS5** shows what KytyPS5 wrote
+while the last games ran. The [play mode](#the-play-mode) writes it to
+`%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\emulator.log`. It copies in KytyPS5's own log of each run, line by
+line. Every line starts with its time and a level: INFO, WARNING or ERROR. This file also turns over at 1 MB, and
+the app keeps the three older files. With **KytyPS5** chosen, **Clear logs** empties that log and removes its three
+older files.
+
+Each game's part opens with these lines, written before the game starts:
+
+- how the play mode started KytyPS5
+- the KytyPS5 build
+- the computer's name, its board and its BIOS
+- the processor, its threads and the version of Windows
+- the game and where it is
+- each controller, or a warning that none is connected
+- whether Steam started the game, with what it passed on about controllers
+- each monitor with its graphics card and its mode, such as 1920x1080 at 60 Hz
+- the memory and page file left
+
+It ends with these lines:
+
+- the exit code, as an error for a crash
+- how long the game ran
+- the memory and page file left
+- from Windows' event logs, a display driver that stopped and recovered, memory that ran low, or a crash of
+  KytyPS5 while the game ran
+
+## The play mode
+
+A game's shortcut in Steam does not start KytyPS5 itself. It starts the app's own program with `--play`, which
+starts KytyPS5 with the game. **Start game** does the same. The play mode shows no window of the app.
+
+- The shortcuts keep working when another KytyPS5 build is put in use. The play mode starts whichever build is in
+  use.
+- Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.
+  KytyPS5 then has ten seconds to close before the app ends it.
+- The play mode starts KytyPS5 in the folder with its saves, and gives it the file for its log.
+- The play mode copies KytyPS5's log into the emulator log under [View logs](#view-logs).
+- While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
+  [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
+
+## New KytyPS5 builds
+
+KytyPS5 names each release after its date and its change, such as `KytyPS5-2026-12-04-d3e3251`. Each version of the
+app holds one build, the one **Install** puts in.
+
+When the window opens, the app asks GitHub for the newest release. When that release came out after the app's
+build, the KytyPS5 line's tooltip and the log say so. They link to what is new. The app does not install it by
+itself, but the [version manager](#versions) can.
+
+## How it works
+
+### KytyPS5's own folder
+
+KytyPS5 keeps its saves and its caches in the folder it is started from. Started beside its program, each build
+would have its own. So the play mode starts every build in one folder,
+`%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\KytyPS5`. KytyPS5 still finds its own files beside its program.
+
+### The line that starts a game
+
+The play mode starts `kyty_emulator.exe` with these options:
+
+- `--game` and the game's folder
+- `--fullscreen`, or `--screen-width 1280 --screen-height 720`, as the game's **Screen setting** says
+- `--printf-direction File --printf-output-file` and the file for KytyPS5's log
+
+### Recording
+
+The play mode holds Alt+F8 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
+program holds stays with that program. The app's log then says which key does nothing. The app finds KytyPS5's
+window by KytyPS5's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264`
+encodes it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of
+the default sound output. What ffmpeg says goes to `recording.log` beside the app's log.
+
+[Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
+manager.
+
+### A game renamed, moved or gone
+
+A game you rename or move after it is in Steam keeps its mark. The app knows each game in Steam by its ID. A game
+without an ID it knows by the size of its `eboot.bin`. So on **Refresh** the app finds the game again under its new
+name, checked. The line under the tabs says so. **Update Steam** then takes the old shortcut out and puts the game
+in under its new name.
+
+A shortcut to a game that is no longer there does not start KytyPS5. The game may be deleted, or on a drive that is
+not in. A window then says which folder is missing and what to do. It closes by itself, so Steam sees the game end.
+
+## What goes where
+
+| What | Where |
+|---|---|
+| The app | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\app` |
+| KytyPS5, a folder for each build | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\emulator` |
+| KytyPS5's saves and caches | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\KytyPS5` |
+| Your games | `Games\PS5` in your user folder, and `Games\PS5` on a removable drive |
+| The app's settings | `%APPDATA%\bc250-windows-suite\win-kytyps5.ini` |
+| The app's log | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\win-kytyps5.log` |
+| The emulator log | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\emulator.log` |
+| KytyPS5's own log of its last run | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\kyty.log` |
+| What ffmpeg said in the last recording | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\recording.log` |
+| Recordings and screenshots | Your **Videos** and **Pictures** folders |
+| The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
+| The pictures found on SteamGridDB | `%LOCALAPPDATA%\bc250-windows-suite\win-kytyps5\covers` |
+| The SteamGridDB key | `%APPDATA%\bc250-windows-suite\steamgriddb-key` |
+
+Nothing goes in the registry. The app only reads Steam's folder and sign-in state there.
+
+## Install and remove
+
+Install it from the portal, on the **Gaming** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File apps\kytyps5\run.ps1
+```
+
+A release of the app is a folder with its program and `install.ps1`. Run the installer as your own user, not as
+administrator.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1                          # install or update
+powershell -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut    # Start-menu entry only
+powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # remove the app and the KytyPS5 it installed
+powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings, covers and log
+```
+
+Removing the app also removes the KytyPS5 it installed. KytyPS5's own folder always stays, with your saves. Your
+games stay too. The games in Steam then no longer start. So take them out first. Uncheck them and press
+**Update Steam**.
+
+## Disclaimer
+
+The BC250 Windows Suite is an independent community project, not affiliated with or endorsed by AMD, ASRock, Sony,
+Microsoft, NVIDIA, Valve, or the makers of the emulators and the other programs the apps work with. BC-250 is AMD's
+product name. FSR and FidelityFX are AMD's too. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote
+Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are Microsoft's; NVIDIA and DLSS are
+NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5, RPCS3,
+PPSSPP, PCSX2, Vita3K, Xenia) and of HelixSR, OptiScaler and DirectMesh belong to their owners. The suite uses them only
+to say what its apps work with.
+
+## License
+
+GPL-3.0-or-later. KytyPS5 is a separate program under its own license (GPL-2.0). The app downloads it from
+KytyPS5's own releases.

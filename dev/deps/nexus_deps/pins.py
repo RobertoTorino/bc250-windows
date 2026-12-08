@@ -10,13 +10,17 @@ Each pin is read from the app's own file in the checkout, without importing the 
   release must still have the file, published with the pinned SHA-256 (or without one, which older uploads lack: the
   app checks the download itself). And shadPS4's newest nightly, which its Install takes: it must have the Windows SDL zip with a SHA-256, or
   Install fails.
+* the webcam's firmware (PINNED in apps/webcam/webcam/firmware.py): the file must still be the pinned one at its
+  commit (SHA-256), and the same on the repository's default branch.
 
-A card under Emulators. The card is "by hand": a new pin comes with a release of the app, after a try on a board, and
+A card each: the emulators' files under Emulators, the webcam's firmware under Pinned releases. Each card is "by hand": a new pin comes with a release of the app, after a try on a board, and
 nothing is installed or changed from here. The card's row says what moved, its "i" what to do and where the pin is
 written. An app that is not in the checkout has no card."""
 
 from __future__ import annotations
 
+import ast
+import hashlib
 import re
 import urllib.error
 from collections.abc import Callable
@@ -34,9 +38,11 @@ FILES = {"xenia": ("REPO", "BUILD"), "pcsx2": ("REPO", "TAG"), "ppsspp": ("REPO"
          "rpcs3": ("BUILDS", "TAG"), "vita3k": ("BUILDS", "VERSION")}
 # A manager whose emulator.py pins one file: its repository's and tag's names (RPCS3's Windows builds and Vita3K's
 # builds are in a repository of their own, BUILDS; a Vita3K build's tag is its number, VERSION)
+FIRMWARE_RAW = re.compile(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([0-9a-f]{40})/(.+)")
 MOVED = "{name} moved. The i beside the name says what to do."
 
 Fetch = upstreams.Fetch                  # a GitHub API URL -> its decoded JSON
+Get = upstreams.Get                      # any other URL -> its body
 
 
 def _gone(error: OSError) -> bool:
@@ -133,6 +139,90 @@ def check_files(checkout: Path = CHECKOUT, fetch: Fetch = upstreams._fetch) -> R
 
 # --- The cards ----------------------------------------------------------------------------------------------------
 
+@dataclass
+class Firmware:
+    """The firmware file the webcam app downloads, pinned at a commit of a GitHub repository (firmware.PINNED)."""
+    model: str
+    repo: str
+    commit: str
+    path: str
+    sha256: str
+
+
+def load_firmware(path: Path) -> list[Firmware]:
+    """firmware.py's PINNED, read without importing the app: Pinned(url=..., sha256=...), for the camera MODEL
+    names."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    found, model = [], ""
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)):
+            continue
+        name, value = node.targets[0].id, node.value
+        if name == "MODEL" and isinstance(value, ast.Constant):
+            model = str(value.value)
+        if name == "PINNED" and isinstance(value, ast.Call):
+            values = {k.arg: ast.literal_eval(k.value) for k in value.keywords if k.arg in ("url", "sha256")}
+            where = FIRMWARE_RAW.fullmatch(str(values.get("url", "")))
+            if where and "sha256" in values:
+                found.append(Firmware("", where.group(1), where.group(2), where.group(3), str(values["sha256"])))
+    if not found or not model:
+        raise ValueError(f"{path.name} pins no firmware")
+    for firmware in found:
+        firmware.model = model
+    return found
+
+
+def check_webcam(pins: list[Firmware], get: Get = upstreams._get) -> Report:
+    """Each pinned firmware file: still there at the pinned commit with its SHA-256, and the same on the repository's
+    default branch (a changed or removed file there means a new version of the app could follow it)."""
+    report = Report(", ".join(f"{p.model} {p.commit[:7]}" for p in pins), newest="Default branch")
+    moved = []
+    for pin in pins:
+        raw = f"https://raw.githubusercontent.com/{pin.repo}/{{ref}}/{pin.path}"
+        try:
+            pinned = hashlib.sha256(get(raw.format(ref=pin.commit))).hexdigest()
+        except OSError as error:
+            if not _gone(error):
+                raise
+            report.moved(f"{pin.model} at {pin.commit[:7]}", "there", "gone",
+                         f"{pin.model}'s {pin.path} is gone from {pin.repo} at {pin.commit[:7]}: the app cannot "
+                         f"download it anymore.")
+            continue
+        if pinned != pin.sha256:
+            report.moved(f"{pin.model} at {pin.commit[:7]}", "the pinned file", "another file",
+                         f"{pin.model}'s {pin.path} at {pin.commit[:7]} is not the pinned file (SHA-256 "
+                         f"{pinned[:12]}…): every download of it fails the check.")
+        else:
+            report.fine.append(f"{pin.model}'s file at {pin.commit[:7]} is the pinned one")
+        try:
+            head = hashlib.sha256(get(raw.format(ref="HEAD"))).hexdigest()
+        except OSError as error:
+            if not _gone(error):
+                raise
+            moved.append(pin.model)
+            report.moved(f"{pin.model} on the default branch", "there", "gone",
+                         f"{pin.model}'s {pin.path} is gone from {pin.repo}'s default branch (the app still "
+                         f"downloads it at {pin.commit[:7]}): see what replaced it.",
+                         (f"{pin.repo} on GitHub", f"https://github.com/{pin.repo}"))
+            continue
+        if head != pin.sha256:
+            moved.append(pin.model)
+            report.moved(f"{pin.model} on the default branch", "the pinned file", "changed",
+                         f"{pin.model}'s {pin.path} changed on {pin.repo}'s default branch: a new version of the app "
+                         f"could pin it (PINNED in apps/webcam/webcam/firmware.py), after it is tried with the "
+                         f"camera.",
+                         (f"{pin.model}'s changes", f"https://github.com/{pin.repo}/commits/HEAD/{pin.path}"))
+        else:
+            report.fine.append(f"{pin.model}'s file is the same on the default branch")
+    report.latest = f"changed for {', '.join(moved)}" if moved else "the same files"
+    return report
+
+
+
+def _file(*parts: str) -> Callable[[Path], Path | None]:
+    return lambda checkout: checkout.joinpath(*parts) if checkout.joinpath(*parts).is_file() else None
+
+
 @dataclass(frozen=True)
 class Pin:
     """One card: where its pin is, which apps it is for, and how to read and ask it."""
@@ -157,6 +247,9 @@ PINS = (
         ("xenia", "pcsx2", "ppsspp", "rpcs3", "vita3k", "shadps4"), _first_emulator,
         lambda _path, checkout: check_files(checkout), ("", ""), group="emulators",
         where="each manager's emulator.py", holders=()),
+    Pin("webcam", "Webcam firmware", "the firmware file the app downloads for the PS5 HD Camera", ("webcam",),
+        _file("apps", "webcam", "webcam", "firmware.py"), lambda path, _checkout: check_webcam(load_firmware(path)),
+        ("", "")),
 )
 
 

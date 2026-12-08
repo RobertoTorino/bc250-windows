@@ -207,7 +207,8 @@ Below the header, the rest of the window uses core's widgets:
 
 - `MetricBox` shows figures.
 - `StatusPill` and `StatusText` show states: `ok`, `warn`, `bad`, `info` and `neutral`, in the theme's colors.
-  There is no red. A failure is orange, `#ef6c00`, and `RED` in `theme.py` is that orange.
+  There is no red. A failure is orange, `#ef6c00`, and `RED` in `theme.py` is that orange. `ALARM_RED` is the one
+  exception. It is the second step of a state that has two, such as a temperature from 90 °C in System Overlay.
 - `hint_label()` gives a short line under a control.
 - `InfoButton` holds an explanation that would take up too much room. It is a round "i" in a thin ring, 28 px, at
   the end of the control's row. `RefreshButton` and `ShareButton` have the same look, which is CU Unlock's.

@@ -59,6 +59,7 @@ def test_surface_style():
     plain = theme.surface_style()
     assert f"border-left:4px solid {theme.THEME.edge};" in plain and theme.THEME.text in plain
     assert "border-left:4px solid #ef6c00;" in theme.surface_style(theme.RED, "QLabel", 6)    # red is our orange
+    assert theme.ALARM_RED == "#c62828" != theme.RED    # but for a second step past the orange (owner, 06-12-2026)
     assert theme.surface_style(selector="QLabel", radius=6).startswith("QLabel {")
 
 

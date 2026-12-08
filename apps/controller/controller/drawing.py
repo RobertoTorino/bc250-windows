@@ -266,7 +266,7 @@ class ControllerView(QWidget):
 
     def _colours(self, lit: bool) -> tuple[QColor, QColor]:
         if lit:
-            return QColor(style.BLUE_LIGHT), QColor(style.BLUE)
+            return QColor(style.AMBER), QColor(THEME.button)
         return QColor(THEME.button_low), QColor(THEME.edge)
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
@@ -293,7 +293,7 @@ class ControllerView(QWidget):
                                                                                   7, 7))
         if self.edge:
             self._draw_paddles(p)
-        p.setBrush(QColor(style.BLUE_LIGHT) if "body" in self.lit_parts else QColor(THEME.button))
+        p.setBrush(QColor(style.AMBER) if "body" in self.lit_parts else QColor(THEME.button))
         p.setPen(QPen(QColor(THEME.edge), 2))
         p.drawPath(body_path())
         if self.shake_side:
@@ -347,13 +347,13 @@ class ControllerView(QWidget):
                 clip.addRoundedRect(rect, 10, 10)
                 p.setClipPath(clip)
                 # From the top edge: the lower part is behind the bumper.
-                p.fillRect(QRectF(rect.left(), rect.top(), rect.width(), 14 * pulled + 1), QColor(style.BLUE_LIGHT))
+                p.fillRect(QRectF(rect.left(), rect.top(), rect.width(), 14 * pulled + 1), QColor(style.AMBER))
                 p.restore()
 
     def _draw_lightbar(self, p: QPainter) -> None:
         """Two strips along the touchpad, in the light bar's color (dark while it is not known)."""
         if "lightbar" in self.lit_parts:
-            colour = QColor(style.BLUE_LIGHT)
+            colour = QColor(style.AMBER)
         elif self.light is not None:
             colour = QColor(self.light)
         else:
@@ -378,7 +378,7 @@ class ControllerView(QWidget):
             clip.addRoundedRect(rect, 10, 10)
             p.setClipPath(clip)
             p.fillRect(QRectF(rect.left(), rect.top(), rect.width() * self.data_progress, rect.height()),
-                       QColor(style.BLUE_LIGHT))
+                       QColor(style.AMBER))
             p.restore()
             p.setPen(QColor(THEME.text))
             p.drawText(rect, Qt.AlignmentFlag.AlignCenter, f"{self.data_progress:.0%}")
@@ -388,8 +388,8 @@ class ControllerView(QWidget):
         cx, cy = DPAD_X, 106.0
         for button, (dx, dy) in (("up", (0, -1)), ("down", (0, 1)), ("left", (-1, 0)), ("right", (1, 0))):
             lit = self.is_lit(button)
-            p.setBrush(QColor(style.BLUE_LIGHT) if lit else QColor("white"))
-            p.setPen(QPen(QColor(style.BLUE) if lit else QColor("black"), 1.6))
+            p.setBrush(QColor(style.AMBER) if lit else QColor("white"))
+            p.setPen(QPen(QColor(THEME.button) if lit else QColor("black"), 1.6))
             p.drawRoundedRect(QRectF(cx + dx * 20 - 8.5, cy + dy * 20 - 8.5, 17, 17), 4, 4)
 
     def _draw_face(self, p: QPainter) -> None:
@@ -432,7 +432,7 @@ class ControllerView(QWidget):
 
     def _draw_shake(self, p: QPainter) -> None:
         """Motion lines beside the grip whose motor runs."""
-        p.setPen(QPen(QColor(style.BLUE_LIGHT), 2, cap=Qt.PenCapStyle.RoundCap))
+        p.setPen(QPen(QColor(style.AMBER), 2, cap=Qt.PenCapStyle.RoundCap))
         left = self.shake_side == "left"
         edge = x(14) if left else x(386)
         sign = -1 if left else 1
@@ -448,7 +448,7 @@ class ControllerView(QWidget):
         p.drawLine(QPointF(200, -CABLE_SPACE), QPointF(200, plug_top))
         if data:
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(style.BLUE_LIGHT))
+            p.setBrush(QColor(style.AMBER))
             span = plug_top + CABLE_SPACE
             for dot in range(6):
                 y = -CABLE_SPACE + ((dot / 6 + self.data_phase) % 1.0) * span
@@ -456,5 +456,5 @@ class ControllerView(QWidget):
         p.setPen(QPen(QColor(THEME.edge), 1.6))
         p.setBrush(QColor(THEME.button))
         p.drawRoundedRect(QRectF(186, plug_top, 28, 20), 4, 4)        # the plug's grip
-        p.setBrush(QColor(style.BLUE_LIGHT))
+        p.setBrush(QColor(style.AMBER))
         p.drawRoundedRect(QRectF(192, plug_top + 20, 16, 7), 2, 2)    # the metal end, in the blue

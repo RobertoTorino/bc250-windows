@@ -222,7 +222,9 @@ the registered console.
 
 ## Install
 
-The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+Install it from the portal, on the **Gaming** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File apps\consoles\run.ps1
@@ -381,7 +383,7 @@ The BC250 Windows Suite is an independent community project, not affiliated with
 Microsoft, NVIDIA, Valve, or the makers of the emulators and the other programs the apps work with. BC-250 is AMD's
 product name. FSR and FidelityFX are AMD's too. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote
 Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are Microsoft's; NVIDIA and DLSS are
-NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5-Native, RPCS3,
+NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5, RPCS3,
 PPSSPP, PCSX2, Vita3K, Xenia) and of HelixSR, OptiScaler and DirectMesh belong to their owners. The suite uses them only
 to say what its apps work with.
 

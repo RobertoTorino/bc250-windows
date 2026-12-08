@@ -62,6 +62,7 @@ class Source:
     held: tuple[Update, ...] = ()       # newer than the requirements allow (the venv): shown, not updated
     error: str = ""                     # why it could not be checked (offline, ...)
     step: Step | None = None            # what installs the updates; None when there are none
+    move: Step | None = None            # an emulator's Move pin (upstreams.py): the card's own button, never Fix's
     note: str = ""                      # what needs care, on the card (a new major version, a restart, ...)
     about: str = ""                     # what Update does and how to handle it: rich text behind the card's "i"
     group: str = "system"               # "system": this machine's; "apps": what the suites' apps use and

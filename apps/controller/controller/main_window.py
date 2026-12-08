@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import dataclasses
 import html
+import math
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QColor, QFont
-from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QColorDialog, QDialog, QFileDialog, QGridLayout,
+from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QColorDialog, QComboBox, QDialog, QFileDialog, QGridLayout,
                              QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QSizePolicy,
                              QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
@@ -28,7 +29,7 @@ from bc250_core.theme import GREEN, GREY, ORANGE, STATE_COLORS
 from bc250_core.updates import UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, RoundSymbol, hint_label, same_width
 
-from . import (APP_NAME, INFO, __version__, bluetooth, controller, feedback, firmware, hid, inputs, profiles,
+from . import (APP_NAME, INFO, __version__, bluetooth, controller, feedback, firmware, hid, idle, inputs, profiles,
                updater)
 from .battery import BatteryIcon
 from .controller import Controller, FirmwareInfo
@@ -101,9 +102,12 @@ class MainWindow(QWidget):
                  open_rumble: Callable[..., feedback.Rumble] = feedback.Rumble,
                  set_lightbar: Callable[..., None] = feedback.set_lightbar,
                  in_use: Callable[[str], bool] = hid.in_use,
-                 monotonic: Callable[[], float] = time.monotonic):
+                 monotonic: Callable[[], float] = time.monotonic, idle_state: Path | None = None,
+                 idle_running: Callable[[], bool] = idle.running):
         super().__init__()
-        self.monotonic = monotonic          # the report rate's clock
+        self.monotonic = monotonic          # the report rate's clock, and the idle watch's, for its countdown
+        self.idle_state = idle_state or idle.state_path()
+        self.idle_running = idle_running
         self.rate_mark: tuple[int, float] | None = None     # the reader's count and when, for the report rate
         self.setWindowTitle(APP_NAME)
         self.settings = ControlSettings(INFO, self)
@@ -140,10 +144,10 @@ class MainWindow(QWidget):
 
         layout = QVBoxLayout(self)
         header = AppHeader(APP_NAME, __version__)
-        # The state is a symbol beside the title, never text (owner, 08-12-2026): green when ready or up to date,
-        # orange otherwise; hovering it gives the state
+        # The state is a symbol at the right end of the title row, with the other symbols, never text (owner,
+        # 08-12-2026): green when ready or up to date, orange otherwise; hovering it gives the state
         self.badge = StateSymbol("Controller", gamepad, GREEN, ORANGE)
-        header.add_state(self.badge)
+        header.add_action(self.badge)
         self.controller_box = Box("Controller")
         self.connection_box = Box("Connection")
         # The firmware in two (owner, 23-10-2026): what the controller runs, and Sony's latest, a pill that turns
@@ -151,9 +155,11 @@ class MainWindow(QWidget):
         self.installed_box = Box("Installed firmware")
         self.latest_pill = SoftPill("—", "Latest firmware")
         self.latest_pill.clicked.connect(self.firmware_clicked)
-        # Live, after the firmware (owner, 23-10-2026): input reports a second.
+        # Live, after the firmware (owner, 23-10-2026): input reports a second, and the idle switch-off's countdown.
         self.rate_pill = Box("Reports")
-        boxes = [self.controller_box, self.connection_box, self.installed_box, self.latest_pill, self.rate_pill]
+        self.off_pill = Box("Bluetooth off in")
+        boxes = [self.controller_box, self.connection_box, self.installed_box, self.latest_pill, self.rate_pill,
+                 self.off_pill]
         for box in boxes:
             header.add_second(box)
         # Every box as wide as "Bluetooth" needs, so that none changes width when the connection does.
@@ -368,15 +374,31 @@ class MainWindow(QWidget):
                                    "button to switch it on again. On the USB cable it stays on, because the cable "
                                    "powers it.")
         self.off_button.clicked.connect(self.turn_off)
-        # The two buttons equally wide, spread down the column (owner, 23-10-2026).
-        controls = (self.vibrate_button, self.off_button)
+        self.idle_combo = QComboBox()
+        for minutes in idle.CHOICES:
+            self.idle_combo.addItem(f"after {minutes} min" if minutes else "Never", minutes)
+        self.idle_combo.setCurrentIndex(max(0, self.idle_combo.findData(self.settings.get("idle_minutes"))))
+        self.idle_combo.setToolTip("Switches a controller on Bluetooth off when no button, stick or trigger was used "
+                                   "this long, as a PS5 does. It stays on while it is on the USB cable, and while "
+                                   "Steam runs a game. A small program that install.ps1 starts at sign-in does it, "
+                                   "also with the window closed.")
+        self.idle_combo.currentIndexChanged.connect(
+            lambda _index: self.settings.set("idle_minutes", self.idle_combo.currentData()))
+        # The two buttons and the choice equally wide, spread down the column (owner, 23-10-2026).
+        controls = (self.vibrate_button, self.off_button, self.idle_combo)
         width = max(widget.sizeHint().width() for widget in controls) + 16
         for widget in controls:
             widget.setFixedWidth(width)
+        idle_box = QVBoxLayout()
+        idle_box.setSpacing(4)
+        idle_box.addWidget(QLabel("Switch Bluetooth off when unused:"))
+        idle_box.addWidget(self.idle_combo, 0, Qt.AlignmentFlag.AlignLeft)
         side.addStretch(1)
         side.addWidget(self.vibrate_button, 0, Qt.AlignmentFlag.AlignLeft)
         side.addStretch(1)
         side.addWidget(self.off_button, 0, Qt.AlignmentFlag.AlignLeft)
+        side.addStretch(1)
+        side.addLayout(idle_box)
         side.addStretch(1)
         layout.addLayout(side, 0, 1, 2, 1)
         layout.setColumnStretch(0, 3)
@@ -587,7 +609,8 @@ class MainWindow(QWidget):
             self._show_profiles(self.current())
 
     def _show_pills(self, found: Controller | None) -> None:
-        """The header's live pill: how many input reports a second come in."""
+        """The header's live pills: how many input reports a second come in, and how long until the idle watch
+        switches a controller on Bluetooth off."""
         now = self.monotonic()
         reader = self._live_reader()
         if reader is not None:
@@ -601,6 +624,23 @@ class MainWindow(QWidget):
         else:
             self.rate_mark = None
             self.rate_pill.set_value("—", "Input reports a second, while the drawing reads the controller.")
+        self.off_pill.set_value(*self._off_in(found, now))
+
+    def _off_in(self, found: Controller | None, now: float) -> tuple[str, str]:
+        if found is None:
+            return "—", "How long until an unused controller on Bluetooth is switched off."
+        if found.bus != "bluetooth":
+            return "Cable", "On the USB cable it stays on, because the cable powers it."
+        minutes = self.settings.get("idle_minutes")
+        if not minutes:
+            return "Never", "Switch Bluetooth off when unused is set to Never."
+        last = idle.read_state(self.idle_state).get(idle.key(found.node)) if self.idle_running() else None
+        if last is None:
+            return "—", ("The program that switches unused controllers off is not running. The installer, "
+                         "install.ps1, starts it at sign-in.")
+        left = last + minutes * 60 - now
+        text = f"{math.ceil(left / 60)} min" if left >= 60 else f"{max(0, round(left))} s"
+        return text, f"Switched off after {minutes} minutes unused. Any button, stick or trigger starts it over."
 
     def turn_off(self) -> None:
         """A controller over Bluetooth switches itself off when the connection ends, as Steam's Turn off does."""

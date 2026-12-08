@@ -1,0 +1,8 @@
+Changelog: 08-12-2026 21:35:40
+
+Added. Win KytyPS5 Manager: the first version. It plays PS5 games with KytyPS5, the project KytyPS5-Native comes from, which has a Windows build. KytyPS5-Native itself is Linux only, so BC-250 KytyPS5 Manager could not be copied as it is.
+Added. Install puts in KytyPS5 2026-12-04-d3e3251, checked against the SHA-256 the app holds. The version manager downloads other releases, checked against GitHub's SHA-256, and takes a zip of your own. Not tried on a board yet.
+Added. The app finds the games in Games\PS5 and adds them to Steam with the game's own pictures. Start game, Start in Steam, Games Uninstall, Exit KytyPS5, the recording keys and the emulator log work as in the other managers.
+Added. A game's Screen setting is Full screen or Window 1280x720. It is kept in the app's settings and goes on the line that starts the game.
+Added. The play mode starts every build in one folder, so the builds share the saves. Memory cards opens the save folder.
+Added. The board check and the GPU helper of BC-250 KytyPS5 Manager are not in this app. They read Linux's amdgpu driver and install a systemd service. The app also does not open KytyPS5's own window, which keeps a game's saves in the build's folder.

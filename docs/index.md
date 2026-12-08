@@ -87,6 +87,10 @@ Apps for playing games.
 [Win XB Remote Play](apps/clb.md): Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.
 
 [Win PS Remote Play](apps/consoles.md): Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.
+
+[Win KytyPS5 Manager](apps/kytyps5.md): Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
+
+[Win Webcam Manager](apps/webcam.md): The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.
 </div>
 </div>
 

@@ -16,7 +16,8 @@ from controller import firmware, main_window, updater
 from test_firmware import image
 
 NOW = 1_800_000_000.0
-MONOTONIC = [5000.0]                                    # the report rate's clock, as a test moves it
+MONOTONIC = [5000.0]                                    # the report rate's and the idle watch's clock
+WATCH = [False]                                         # whether the idle watch runs
 
 
 class FakeReader:
@@ -101,7 +102,8 @@ def make(qapp, tmp_path, monkeypatch):
                                         clock=lambda: NOW, open_reader=open_reader, address=lambda node: address,
                                         disconnect=disconnect or (lambda address: ""), open_rumble=open_rumble,
                                         set_lightbar=set_lightbar, in_use=lambda path: in_use,
-                                        monotonic=lambda: MONOTONIC[0])
+                                        monotonic=lambda: MONOTONIC[0], idle_state=tmp_path / "idle.json",
+                                        idle_running=lambda: WATCH[0])
         window.device, window.updates, window.urls = device, updates, urls
         window.opened_readers, window.rumbles, window.lights = readers, rumbles, lights
         window.warnings, window.questions = warnings, questions
@@ -796,3 +798,46 @@ def test_the_report_rate_in_the_header(make, tmp_path):
     MONOTONIC[0] += 1.0
     window.show_state()
     assert window.rate_pill.value.text() == "250 Hz"
+
+
+def test_the_idle_choice_is_saved_for_the_watch(make, tmp_path):
+    main_window.ControlSettings(main_window.INFO).set("intro_seen", True)
+    window = make()
+    combo = window.idle_combo
+    assert [combo.itemText(i) for i in range(combo.count())] == ["Never", "after 10 min", "after 30 min",
+                                                                  "after 60 min"]
+    assert combo.currentData() == 10                                    # the PS5's shortest, by default
+    combo.setCurrentIndex(combo.findData(30))
+    assert main_window.ControlSettings(main_window.INFO).get("idle_minutes") == 30
+    from controller import idle
+    assert idle.minutes_setting()() == 30                               # what the watch reads
+
+
+def test_the_off_pill_counts_down_while_the_watch_runs(make, tmp_path):
+    from controller import idle
+    main_window.ControlSettings(main_window.INFO).set("intro_seen", True)
+    node = plug(tmp_path / "sys", bus="bluetooth")
+    MONOTONIC[0] = 5000.0
+    WATCH[0] = False
+    state = tmp_path / "idle.json"
+    state.write_text(json.dumps({"last_used": {idle.key(node): MONOTONIC[0] - 180}}))
+    window = make()
+    window.show_state()
+    assert window.off_pill.value.text() == "—" and "not running" in window.off_pill.toolTip()   # a file left behind
+    WATCH[0] = True
+    window.show_state()
+    assert window.off_pill.value.text() == "7 min"                  # 10 minutes, 3 used up
+    state.write_text(json.dumps({"last_used": {idle.key(node): MONOTONIC[0] - 570}}))
+    window.show_state()
+    assert window.off_pill.value.text() == "30 s"
+    window.idle_combo.setCurrentIndex(window.idle_combo.findData(0))
+    window.show_state()
+    assert window.off_pill.value.text() == "Never"
+    WATCH[0] = False
+
+
+def test_on_the_cable_the_off_pill_says_cable(make, tmp_path):
+    main_window.ControlSettings(main_window.INFO).set("intro_seen", True)
+    plug(tmp_path / "sys")
+    window = make()
+    assert window.off_pill.value.text() == "Cable"

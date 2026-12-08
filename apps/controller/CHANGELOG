@@ -1,3 +1,24 @@
+Changelog: 08-12-2026 23:02:44
+
+Fixed. The battery is red at 10 % or less, core's ALARM_RED. It was the same orange as at 20 % or less.
+
+Changelog: 08-12-2026 19:22:52
+
+Fixed. The state's gamepad symbol stands at the right end of the title row, with the info symbol. It stood beside the title, on the left.
+
+Changelog: 08-12-2026 19:20:56
+
+Fixed. The app's own color is the suite's amber, as HD Controller in Windows Portable has it. The drawing's lit parts, the section bars and the chosen profile were blue, carried over from BC-250 Controller Manager.
+
+Changelog: 08-12-2026 18:53:38
+
+Added. Switch Bluetooth off when unused, as BC-250 Controller Manager has it. A controller on Bluetooth is switched off after 10, 30 or 60 minutes without a button, stick or trigger. Never leaves it on.
+Added. The idle watch, started with --idle-watch, does it without a window. It reads each Bluetooth controller's input reports beside Steam and games, and ends the connection as Turn Bluetooth off does.
+Added. While Steam runs a game, every controller stays on. The watch reads the game from Steam's registry key, RunningAppID, and only reads it.
+Added. install.ps1 puts a shortcut for the idle watch in the Startup folder and starts the watch at once. An update stops the old watch first. --uninstall stops it and removes the shortcut.
+Added. The header has a Bluetooth off in box with the time left. It shows Cable on the USB cable, Never when the setting is Never, and a dash when the watch is not running.
+Added. A message in the notification area says which controller was switched off, and why when it failed. The app's log keeps the same lines.
+
 Changelog: 08-12-2026 00:30:03
 
 Added. The state is a gamepad symbol beside the title, green when the controller is ready or up to date and orange otherwise. Hovering it gives the state. The header shows no state as text.

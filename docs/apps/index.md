@@ -36,6 +36,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/sftp.webp){ .app-icon } [Win SFTP Manager](sftp.md) | Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host. |
 | ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup. |
 | ![](../assets/apps/turing.webp){ .app-icon } [Win Screen Manager](turing.md) | CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"), with the time, the date and the weather, in your own theme and colors. |
+| ![](../assets/apps/webcam.webp){ .app-icon } [Win Webcam Manager](webcam.md) | The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture. |
 
 **Gaming**: apps for playing.
 
@@ -51,6 +52,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/datstation.webp){ .app-icon } [Win DatStation](datstation.md) | PlayStation console history, system versions, region codes, user guides and news. |
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. |
 | ![](../assets/apps/consoles.webp){ .app-icon } [Win PS Remote Play](consoles.md) | Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers. |
+| ![](../assets/apps/kytyps5.webp){ .app-icon } [Win KytyPS5 Manager](kytyps5.md) | Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam. |
 
 The tools for working on the suite run from a checkout of the repository and are not portal tiles. The portal's
 Development tab opens [Nexus Dashboard for Windows](../development/dashboard.md). The dashboard opens them all.

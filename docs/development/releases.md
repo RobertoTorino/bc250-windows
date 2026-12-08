@@ -279,6 +279,10 @@ command can change the checkout, such as a commit, a push or a tag. After it, th
 how it ended (its exit code). So you can read again afterward what a step said. You can also send the file along
 when a step went wrong.
 
+An error in the tool itself does not close it, also not in the middle of a release. A box names the error, and the
+window stays open. The details go to the tool's own log,
+`%LOCALAPPDATA%\bc250-windows-suite\nexus-release-tool\nexus-release-tool.log`.
+
 **GitHub build** in the header shows whether GitHub built your last push. It shows every workflow run on its commit,
 such as CI, Release and Wiki, tags included. It reads the newest 30 runs of the repository. A release of many apps
 starts many runs. So when all 30 belong to your commit, it reads the rest of that commit's runs too. That way the CI

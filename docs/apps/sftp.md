@@ -10,13 +10,13 @@ Win SFTP Manager moves files between this computer and another one over SSH. It 
 - **SFTP Client:** your folders on the left, the server's on the right. You upload and download files and whole
   folders. It has a transfer queue, a speed limit and a choice of what to do when a file already exists.
 - **Server Manager:** you connect to a Linux host and see whether `sshd` runs. You start or stop it, and edit
-  `/etc/ssh/sshd_config`.
+  `/etc/ssh/sshd_config`. You can also start or stop `sshd` on this computer, to make it the host.
 
 The app is a client. Install it on the computer you connect **from**. The host you connect **to** only needs a
 reachable `sshd`. It does not need the app.
 
 The app does not change how the board runs. The Server Manager changes the SSH server of the host you connect to.
-It asks before it saves.
+It asks before it saves. It starts or stops the SSH server of this computer only when you press its button.
 
 ## What it needs
 
@@ -73,6 +73,17 @@ When you connect, the app asks `sshd` whether it is running or stopped. The butt
 
 These steps need `sudo` without a password on the host (`sudo -n`). When the host asks for one, the app shows
 the error and changes nothing.
+
+**This computer as host.** Under the status, the Server Manager shows the state of `sshd` on the computer the app
+runs on. That is Windows' own OpenSSH Server. **Start sshd here** or **Stop sshd here** stands next to it. Use it to
+make this computer the host that another computer connects to.
+
+- **Start** starts the service `sshd` and sets it to start with Windows. It turns on the firewall rule
+  `OpenSSH-Server-In-TCP`. When the rule is missing, Start adds it for private networks, on port 22.
+- **Stop** stops `sshd` and sets it back to a start by hand. It leaves the firewall as it is.
+
+Windows asks for an administrator both times. Reading the state needs none. When OpenSSH Server is not installed, the
+app says so. Add it under Optional features in Windows' Settings.
 
 ## Set up the host
 
@@ -149,7 +160,9 @@ Nothing goes in the registry.
 
 ## Install and remove
 
-The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+Install it from the portal, on the **Management** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File apps\sftp\run.ps1

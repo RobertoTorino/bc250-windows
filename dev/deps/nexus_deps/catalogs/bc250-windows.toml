@@ -103,6 +103,14 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-persistent-acpi\\app\\Win
 name = "Win PS Remote Play"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-console-link\\app\\Win-PS-Remote-Play.exe"]
 
+[app.kytyps5]
+name = "Win KytyPS5 Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-kytyps5\\app\\Win-KytyPS5-Manager.exe"]
+
+[app.webcam]
+name = "Win Webcam Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-Webcam-Manager.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -394,6 +402,14 @@ specifier = ">=6.11,<7"
 owner = "consoles"
 specifier = ">=6.11,<7"
 
+[[dependency.source]]
+owner = "kytyps5"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "webcam"
+specifier = ">=6.11,<7"
+
 [[dependency]]
 name = "pygame-ce"
 description = "A community-maintained game library for Python, built on SDL. The portal reads a game controller with it (the pad's buttons under SDL's common names), to move around Suite Big Picture Mode, and a game manager reads it for the controller state in its window and, in its play mode, for the buttons that close a game; none of them opens a window or plays sound with it."
@@ -428,6 +444,10 @@ specifier = ">=2.5,<3"
 
 [[dependency.source]]
 owner = "clb"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "kytyps5"
 specifier = ">=2.5,<3"
 
 [[dependency]]

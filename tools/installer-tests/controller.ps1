@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Exercise apps/controller/install.ps1: install from a release folder, an update without the Desktop shortcut, the
 # refusals (administrator, --purge alone, an unknown option, the checkout without a built program), uninstall
-# (settings kept) and --purge. The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the
-# Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
+# (settings kept) and --purge. The user's folders are a temp folder's: LOCALAPPDATA, APPDATA, the Desktop
+# (BC250_DESKTOP_DIR) and the Startup folder (BC250_STARTUP_DIR, so no idle watch is started or stopped); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
 # program running from the folder, which is refused with nothing changed, and an install by hand from a download
 # (the download removed on a yes).
 #
@@ -22,6 +22,7 @@ function Check($label, [scriptblock]$test) {
 $env:LOCALAPPDATA = Join-Path $T 'local'
 $env:APPDATA = Join-Path $T 'roaming'
 $env:BC250_DESKTOP_DIR = Join-Path $T 'desktop'
+$env:BC250_STARTUP_DIR = Join-Path $T 'startup'
 $env:BC250_ELEVATED = '0'
 $AppId = 'win-controller'
 $Exe = 'Win-Controller-Manager.exe'
@@ -31,6 +32,7 @@ $Ini = Join-Path $env:APPDATA "bc250-windows-suite\$AppId.ini"
 $MenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\BC250 Windows Suite'
 $Menu = Join-Path $MenuDir 'Win Controller Manager.lnk'
 $Desk = Join-Path $env:BC250_DESKTOP_DIR 'Win Controller Manager.lnk'
+$Idle = Join-Path $env:BC250_STARTUP_DIR 'Win Controller Manager idle watch.lnk'
 
 # The release folder: the built one, or a stand-in with the same layout (a program\ with the exe and _internal\).
 if ($Release) {
@@ -51,6 +53,7 @@ function Run($log, [string[]]$options, $installer = $Installer) {
 }
 function Log($log) { Get-Content -Raw -LiteralPath (Join-Path $T $log) }
 function Target($link) { (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath }
+function Arguments($link) { (New-Object -ComObject WScript.Shell).CreateShortcut($link).Arguments }
 
 Write-Host '== 1. install from the release folder'
 $rc = Run 'log1' @()
@@ -59,6 +62,8 @@ Check 'program copied with its _internal folder' { (Test-Path (Join-Path $A $Exe
 Check 'LICENSE copied, install.ps1 not' { (Test-Path (Join-Path $A 'LICENSE')) -and -not (Test-Path (Join-Path $A 'install.ps1')) }
 Check 'Start-menu entry starts the installed exe' { (Test-Path $Menu) -and ((Target $Menu) -eq (Join-Path $A $Exe)) }
 Check 'Desktop shortcut' { (Test-Path $Desk) -and ((Target $Desk) -eq (Join-Path $A $Exe)) }
+Check 'the Start-menu entry opens the window: no option' { (Arguments $Menu) -eq '' }
+Check 'Startup shortcut starts the idle watch of the installed exe' { (Test-Path $Idle) -and ((Target $Idle) -eq (Join-Path $A $Exe)) -and ((Arguments $Idle) -eq '--idle-watch') }
 
 Write-Host '== 2. update without the Desktop shortcut'
 Set-Content -LiteralPath (Join-Path $A 'stale.txt') -Value 'from an older release' -Encoding ascii
@@ -66,6 +71,7 @@ $rc = Run 'log2' @('--no-desktop-shortcut')
 Check 'exit 0' { $rc -eq 0 }
 Check 'the old program replaced, nothing left over' { -not (Test-Path (Join-Path $A 'stale.txt')) -and -not (Test-Path "$A.new") }
 Check 'Desktop shortcut removed, Start-menu entry kept' { -not (Test-Path $Desk) -and (Test-Path $Menu) }
+Check 'Startup shortcut kept' { Test-Path $Idle }
 
 Write-Host '== 2b. a program running from the folder is not replaced'
 Copy-Item -LiteralPath (Join-Path $env:WINDIR 'System32\PING.EXE') -Destination (Join-Path $A 'running.exe')
@@ -96,10 +102,12 @@ Check 'the installed app untouched' { Test-Path (Join-Path $A $Exe) }
 Write-Host '== 4. uninstall keeps the settings'
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Ini) | Out-Null
 Set-Content -LiteralPath $Ini -Value 'x' -Encoding ascii
+Set-Content -LiteralPath (Join-Path $AppHome 'idle.json') -Value '{}' -Encoding ascii
 $rc = Run 'log4' @('--uninstall')
 Check 'exit 0' { $rc -eq 0 }
 Check 'app gone' { -not (Test-Path $A) }
 Check 'Start-menu entry and its folder gone' { -not (Test-Path $Menu) -and -not (Test-Path $MenuDir) }
+Check 'Startup shortcut and the idle watch''s own file gone' { -not (Test-Path $Idle) -and -not (Test-Path (Join-Path $AppHome 'idle.json')) }
 Check 'settings kept' { Test-Path $Ini }
 
 Write-Host '== 5. reinstall, then uninstall --purge'

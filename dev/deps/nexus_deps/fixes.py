@@ -33,7 +33,8 @@ MOVE_REQUIREMENT = Path("tools") / "move_requirement.py"   # in the checkout: ra
 
 @dataclass(frozen=True)
 class Step:
-    kind: str                            # "pip", "winget", "rustup" or "cap" (a package card's Move cap)
+    kind: str                            # "pip", "winget", "rustup", "pin" (an emulator card's Move pin) or
+    #                                      "cap" (a package card's Move cap)
     title: str                           # what it does, for the confirmation and the log
     command: tuple[str, ...]
     packages: tuple[str, ...] = ()       # the last words of command: a checkbox each in the question

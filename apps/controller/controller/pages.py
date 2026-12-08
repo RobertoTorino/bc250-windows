@@ -205,7 +205,7 @@ class Section(QFrame):
         outer.setSpacing(0)
         self.bar = QLabel(title)
         self.bar.setObjectName("sectionBar")
-        self.bar.setStyleSheet(f"#sectionBar {{ background:{style.BLUE}; color:white; font-weight:700; "
+        self.bar.setStyleSheet(f"#sectionBar {{ background:{style.AMBER}; color:{style.ON_AMBER}; font-weight:700; "
                                "padding:5px 10px; border-top-left-radius:7px; border-top-right-radius:7px; }")
         outer.addWidget(self.bar)
         self.body = QVBoxLayout()
@@ -244,7 +244,7 @@ def info_html(live: list[tuple[str, str]], product: int) -> str:
         return "<table cellspacing='0' cellpadding='3'>" + "".join(
             f"<tr><td style='color:{muted()}; padding-right:14px' valign='top'>{name}</td><td>{value}</td></tr>"
             for name, value in rows) + "</table>"
-    head = lambda text: f"<h3 style='color:{style.BLUE_LIGHT}'>{text}</h3>"  # noqa: E731
+    head = lambda text: f"<h3 style='color:{style.AMBER}'>{text}</h3>"  # noqa: E731
     sources: list[tuple[str, str]] = []
     rows = []
     for fact in specs.facts(product):
@@ -260,7 +260,7 @@ def info_html(live: list[tuple[str, str]], product: int) -> str:
     text += head("Not in the drawing") + f"<p style='color:{muted()}'>The controller does not report these.</p>"
     text += table(parts)
     if sources:
-        text += head("Sources") + "".join(f"<p>{index}. <a href='{url}' style='color:{style.BLUE_LIGHT}'>"
+        text += head("Sources") + "".join(f"<p>{index}. <a href='{url}' style='color:{style.AMBER}'>"
                                           f"{html.escape(name)}</a></p>"
                                           for index, (name, url) in enumerate(sources, 1))
     return text
@@ -286,7 +286,7 @@ class ProfileCard(QFrame):
         self.slot = QLabel()
         self.slot.setStyleSheet("font-size:12px; font-weight:600;")
         self.active = QLabel("Active")
-        self.active.setStyleSheet(f"font-size:12px; font-weight:700; color:{style.BLUE_LIGHT};")
+        self.active.setStyleSheet(f"font-size:12px; font-weight:700; color:{style.AMBER};")
         self.active.setToolTip("The profile the controller uses now.")
         self.active.setVisible(False)
         self.name = QLabel()
@@ -323,7 +323,7 @@ class ProfileCard(QFrame):
         if chosen == getattr(self, "chosen", None):
             return
         self.chosen = chosen
-        self.setStyleSheet(style.soften(surface_style(style.BLUE_LIGHT if chosen else None))
+        self.setStyleSheet(style.soften(surface_style(style.AMBER if chosen else None))
                            + "QLabel { background:transparent; border:none; }")
 
     def set_active(self, active: bool) -> None:

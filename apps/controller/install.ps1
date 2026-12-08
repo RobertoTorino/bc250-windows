@@ -13,9 +13,12 @@
 #    DualSense Edge's profiles. Removing the app keeps them. --purge removes them too.
 #  * %APPDATA%\bc250-windows-suite\win-controller.ini: the settings and the latest firmware versions the app was told.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
+#  * Win Controller Manager idle watch.lnk in your Startup folder: it starts the idle watch (--idle-watch) at sign-in,
+#    which switches a controller on Bluetooth off after the minutes chosen in the window unused (Never in the window
+#    leaves it idle). The installer also starts it at once. --uninstall stops it and removes the shortcut.
 # Nothing goes in the registry.
-# BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
-# tests (tools/installer-tests/controller.ps1).
+# BC250_DESKTOP_DIR, BC250_STARTUP_DIR and BC250_ELEVATED stand in for the Desktop and Startup folders and the
+# administrator check in the installer tests (tools/installer-tests/controller.ps1).
 $ErrorActionPreference = 'Stop'
 
 $AppId = 'win-controller'
@@ -30,6 +33,9 @@ $MenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$SuiteN
 $MenuEntry = Join-Path $MenuDir "$AppName.lnk"
 if ($env:BC250_DESKTOP_DIR) { $DesktopDir = $env:BC250_DESKTOP_DIR } else { $DesktopDir = [Environment]::GetFolderPath('Desktop') }
 $DesktopIcon = Join-Path $DesktopDir "$AppName.lnk"
+if ($env:BC250_STARTUP_DIR) { $StartupDir = $env:BC250_STARTUP_DIR } else { $StartupDir = [Environment]::GetFolderPath('Startup') }
+$IdleLink = Join-Path $StartupDir "$AppName idle watch.lnk"
+$IdleState = Join-Path $AppHome 'idle.json'                 # the idle watch's own: when each controller was last used
 $Src = $PSScriptRoot
 
 function Info($text) { Write-Host '==> ' -ForegroundColor Magenta -NoNewline; Write-Host $text }
@@ -44,6 +50,18 @@ function Elevated {
 
 function Remove-IfThere($path) {
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+}
+
+# The idle watch of the installed app that runs now: the program in $AppDir, started with --idle-watch.
+function Stop-Idle {
+    if ($env:BC250_STARTUP_DIR) { return }                    # a test: no watch of the user's is touched
+    $found = @(Get-CimInstance Win32_Process -Filter "Name='$Exe'" |
+        Where-Object { $_.CommandLine -like '*--idle-watch*' -and $_.ExecutablePath -and
+            $_.ExecutablePath.StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) })
+    foreach ($process in $found) {
+        Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+        Wait-Process -Id $process.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+    }
 }
 
 function Remove-IfEmpty($folder) {
@@ -119,10 +137,11 @@ function Remove-Download {
     }
 }
 
-function New-Shortcut($link, $target) {
+function New-Shortcut($link, $target, $arguments = '') {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $link) | Out-Null
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
     $shortcut.TargetPath = $target
+    $shortcut.Arguments = $arguments
     $shortcut.WorkingDirectory = Split-Path -Parent $target
     $shortcut.IconLocation = "$target,0"
     $shortcut.Description = $AppName
@@ -146,12 +165,16 @@ if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
 if (Elevated) { Die "Run this as your own user, not as administrator: the app and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
-    $left = @($AppDir, $MenuEntry, $DesktopIcon)
+    $left = @($AppDir, $MenuEntry, $DesktopIcon, $IdleLink)
     if ($Purge) { $left += @($Settings, $AppHome) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
         Info "$AppName is not installed: nothing to remove."
         exit 0
     }
+    Info 'Stopping the idle watch and removing its Startup shortcut'
+    Stop-Idle
+    Remove-IfThere $IdleLink
+    Remove-IfThere $IdleState
     Info 'Removing the Start-menu entry, the Desktop shortcut and the app'
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
@@ -187,6 +210,7 @@ Copy-Item -Path (Join-Path $Program '*') -Destination $New -Recurse -Force
 foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'MANUAL.md') {
     if (Test-Path -LiteralPath (Join-Path $Src $file)) { Copy-Item -LiteralPath (Join-Path $Src $file) -Destination $New }
 }
+Stop-Idle                                                     # the watch of the release before this one
 Install-Folder $New $AppDir $AppName
 
 # --- Shortcuts ---------------------------------------------------------------------------------
@@ -198,6 +222,11 @@ if ($DesktopShortcut) {
     New-Shortcut $DesktopIcon $Target
 } else {
     Remove-IfThere $DesktopIcon
+}
+Info 'Adding the idle watch to the Startup folder'
+New-Shortcut $IdleLink $Target '--idle-watch'
+if (-not $env:BC250_STARTUP_DIR) {
+    Start-Process -FilePath $Target -ArgumentList '--idle-watch' -WorkingDirectory $AppDir    # now, not only from the next sign-in
 }
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
 Remove-Download

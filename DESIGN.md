@@ -36,6 +36,9 @@ other.
   - green `#2e7d32` for ok
   - orange `#ef6c00` for warn
   - orange `#ef6c00` for bad too, since there is no red (owner, 05-12-2026)
+  - red `#c62828`, `ALARM_RED` in `theme.py`, as the one exception (owner, 06-12-2026): the second step of a state
+    that has two. These are a temperature from 90 °C in System Overlay and a battery at 10 % or less in Win
+    Controller Manager.
   - blue `#1565c0` for info
   - yellow `#fdd835` for running
   - gray `#3a3f4b` for neutral
@@ -82,7 +85,7 @@ There is no deviation.
 
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
-| ![#c62828](design/colors/block-c62828.svg) | `#c62828` | the family | Nexus's failure color, `RED` in `nexus.py`, in the development apps only. The apps and the portal have no red. |
+| ![#c62828](design/colors/block-c62828.svg) | `#c62828` | the family | Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System Overlay and a battery at 10 % or less in Win Controller Manager. |
 
 ### Orange and yellow
 
@@ -738,11 +741,11 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 
 | Icon | Category | Apps |
 | --- | --- | --- |
-| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | clb (`clb`)<br>consoles (`consoles`)<br>datstation (`datstation`)<br>pcsx2 (`pcsx2`)<br>ppsspp (`ppsspp`)<br>quiz (`quiz`)<br>rpcs3 (`rpcs3`)<br>shadps4 (`shadps4`)<br>vita3k (`vita3k`)<br>xenia (`xenia`) |
-| <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | upscaler (`upscaler`) |
-| <img src="icons/management/management-128.png" width="64" alt=""> | Management | controller (`controller`)<br>password (`password`)<br>sftp (`sftp`)<br>turing (`turing`) |
-| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | Win Board Test (`check`)<br>acpi (`acpi`)<br>overlay (`overlay`)<br>ssd (`ssd`) |
-| <img src="icons/system/system-128.png" width="64" alt=""> | System | bios (`bios`) |
+| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | Win DatStation (`datstation`)<br>Win KytyPS5 Manager (`kytyps5`)<br>Win PCSX2 Manager (`pcsx2`)<br>Win PPSSPP Manager (`ppsspp`)<br>Win PS Remote Play (`consoles`)<br>Win PlayStation Quiz (`quiz`)<br>Win RPCS3 Manager (`rpcs3`)<br>Win Vita3K Manager (`vita3k`)<br>Win XB Remote Play (`clb`)<br>Win Xenia Manager (`xenia`)<br>Win shadPS4 Manager (`shadps4`) |
+| <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | Win Upscaler Manager (`upscaler`) |
+| <img src="icons/management/management-128.png" width="64" alt=""> | Management | Win Controller Manager (`controller`)<br>Win Password Manager (`password`)<br>Win SFTP Manager (`sftp`)<br>Win Screen Manager (`turing`)<br>Win Webcam Manager (`webcam`) |
+| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | Win Board Test (`check`)<br>Win Persistent ACPI (`acpi`)<br>Win SSD Check (`ssd`)<br>Win System Overlay (`overlay`) |
+| <img src="icons/system/system-128.png" width="64" alt=""> | System | Win BIOS Reader (`bios`) |
 
 ### The portal's symbols
 
@@ -801,8 +804,10 @@ Drawn by MkDocs Material in the wiki's colors.
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/eye-off-outline.svg" width="24" alt=""> | `material-eye-off-outline` | Privacy |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/gamepad-variant.svg" width="24" alt=""> | `material-gamepad-variant` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/github.svg" width="24" alt=""> | `material-github` | GitHub settings |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/image-multiple-outline.svg" width="24" alt=""> | `material-image-multiple-outline` | Covers from SteamGridDB |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/leaf.svg" width="24" alt=""> | `material-leaf` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/play-circle-outline.svg" width="24" alt=""> | `material-play-circle-outline` | Portal Tour |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/record-rec.svg" width="24" alt=""> | `material-record-rec` | Recording and screenshots |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shape-outline.svg" width="24" alt=""> | `material-shape-outline` | App categories |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shield-lock-outline.svg" width="24" alt=""> | `material-shield-lock-outline` | Security |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/sitemap-outline.svg" width="24" alt=""> | `material-sitemap-outline` | Architecture and consistency |
@@ -824,10 +829,12 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Improvements for Windows | ● |
 | Nexus Installer Tests | ✓ ✗ |
 | Nexus Release Tool | ✓ ▶ ● ↓ ↑ |
-| apps/bios | ▶ ↓ ↑ ← › |
-| apps/controller | ✓ ✕ › △ ○ □ |
-| apps/datstation | ← ○ □ ◇ ◆ |
-| apps/overlay | ↓ ↑ |
-| apps/quiz | ← △ ○ □ ★ |
-| apps/sftp | ✓ ✗ ⚠ ↓ ↑ ← |
-| apps/turing | ↓ ↑ |
+| Win BIOS Reader | ▶ ↓ ↑ ← › |
+| Win Controller Manager | ✓ ✕ › △ ○ □ |
+| Win DatStation | ← ○ □ ◇ ◆ |
+| Win PS Remote Play | ✓ ✗ |
+| Win PlayStation Quiz | ← △ ○ □ ★ |
+| Win SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |
+| Win Screen Manager | ↓ ↑ |
+| Win System Overlay | ↓ ↑ |
+| Win Webcam Manager | ● |

@@ -41,6 +41,7 @@ from pathlib import Path
 from bc250_core.platform import app_data
 
 from . import CATALOGS, CHECKOUT
+from .fixes import Step
 from .system import Source, Update
 
 CATALOG = CATALOGS / "upstreams.json"
@@ -49,6 +50,8 @@ USER_AGENT = "nexus-deps"
 Get = Callable[[str], bytes]             # a URL -> its body
 Fetch = Callable[[str], object]          # a GitHub API URL -> its decoded JSON
 SYNCED = ("repo", "pin", "version", "name", "launcher")
+MOVE_PIN = Path("tools") / "move_pin.py"     # in the checkout: puts an emulator manager's pin on the newest build
+MOVABLE = ("rpcs3", "vita3k", "xenia", "pcsx2", "ppsspp", "shadps4", "kytyps5")     # the ids it knows (its PINS)
 
 
 class UpstreamError(Exception):
@@ -241,8 +244,20 @@ def newer(compare: str, latest: dict, pin: str) -> bool:
     return bool(numbers(tag)) and numbers(tag) > numbers(pin)
 
 
-def check_github(entry: dict, fetch: Fetch = _fetch) -> Source:
-    """An emulator's card: the build its app was tested with, and GitHub's latest release."""
+def move_step(entry: dict, checkout: Path = CHECKOUT) -> Step | None:
+    """Move pin for an emulator's card (owner, 03-12-2026): the checkout's tools/move_pin.py for that emulator,
+    which writes the newest build into the app's emulator.py. None when the checkout has no such tool for it."""
+    tool = checkout / MOVE_PIN
+    if entry["id"] not in MOVABLE or not tool.is_file():
+        return None
+    app = entry["apps"][0]
+    return Step("pin", f"{app['name']}'s pin to the newest {entry['name']} build, in this checkout",
+                (sys.executable, str(tool), entry["id"]))
+
+
+def check_github(entry: dict, fetch: Fetch = _fetch, checkout: Path = CHECKOUT) -> Source:
+    """An emulator's card: the build its app was tested with, and GitHub's latest release. With a newer one, Move
+    pin (move_step)."""
     name, key, app = entry["name"], f"upstream-{entry['id']}", entry["apps"][0]
     kind = ("Latest nightly on GitHub" if entry.get("nightly") else "Latest stable on GitHub" if entry["stable"]
             else "Latest build on GitHub (no stable releases)")
@@ -258,13 +273,15 @@ def check_github(entry: dict, fetch: Fetch = _fetch) -> Source:
         return Source(key, name, error=f"GitHub could not be asked: {exc}", group="emulators",
                       about=_github_about(entry, {}), links=_github_links(entry, {}))
     tag = str(latest["tag_name"])
-    updates, note = (), ""
+    updates, note, move = (), "", None
     if newer(entry["compare"], latest, app["pin"]):
         updates = (Update(f"{name} on GitHub", app["version"], tag),)
+        move = move_step(entry, checkout)
         note = (f"A newer nightly is out. Install in {app['name']} puts it in." if entry.get("newest") else
                 f"A newer build is out. It comes with a release of {app['name']}, after a test on a board.")
     return Source(key, name, updates, note=note, group="emulators", about=_github_about(entry, latest),
-                  links=_github_links(entry, latest), detail=f"Tested build in {app['name']}: {app['version']}. {kind}: {tag}.")
+                  links=_github_links(entry, latest), move=move,
+                  detail=f"Tested build in {app['name']}: {app['version']}. {kind}: {tag}.")
 
 
 def _github_links(entry: dict, latest: dict) -> tuple[tuple[str, str], ...]:
@@ -284,7 +301,9 @@ def _github_about(entry: dict, latest: dict) -> str:
     return (f"<p>{escape(entry['what'][0].upper() + entry['what'][1:])}.</p>"
             f"<p>{escape(app['name'])} installs the build it was tested with on a board: {escape(app['version'])}. "
             f"A newer build comes with a release of the app, after a test on a board. Nothing is installed from "
-            f"here.</p><p><a href=\"{escape(page)}\">The release on GitHub</a></p>")
+            f"here.</p><p><b>Move pin</b> shows when a newer build is out. It runs tools/move_pin.py, which writes "
+            f"the newest build into the app's emulator.py in this checkout and adds the CHANGELOG entry.</p>"
+            f"<p><a href=\"{escape(page)}\">The release on GitHub</a></p>")
 
 
 def parse_controllers(text: bytes, targets: dict[str, str]) -> dict[str, str]:

@@ -1,3 +1,21 @@
+Changelog: 08-12-2026 23:02:44
+
+Fixed. The Management tab's tip names what the tab holds: the Turing Smart Screen, the PS5 HD Camera, the DualSense's firmware, file transfer and passwords.
+
+Changelog: 08-12-2026 22:10:26
+
+Added. The portal lists Win Webcam Manager on the Management tab.
+
+Changelog: 08-12-2026 21:35:40
+
+Added. The portal lists Win KytyPS5 Manager on the Gaming tab.
+
+Changelog: 08-12-2026 19:39:48
+
+Added. The portal lists every app of the suite. The 19 apps that were installed on their own each have an entry in apps.toml, with the tag of version 0.1.0, and their .standalone markers are gone.
+Added. Win Persistent ACPI is marked as an app that changes the board. Its entry has the text of the box in its wiki chapter.
+Added. Each app's wiki chapter says to install it from the portal and names its tab.
+
 Changelog: 07-12-2026 16:20:42
 
 Added. The header's status line reads Windows again. The CPU's load comes from GetSystemTimes. The GPU's load comes from Windows' GPU Engine counters, as Task Manager's. The GPU's temperature comes from its driver's performance data. The CPU's temperature has a reader of its own that finds none, since Windows gives a program without administrator rights no CPU sensor. A value the board does not report is left out.

@@ -31,12 +31,14 @@ Manager reads it.
 Windows has no source of the board's voltages, rails, fans or voltage regulators for a user without administrator
 rights. So the overlay has no rows for them.
 
-A row shows "—" when Windows does not offer its value. Temperatures turn orange from 80 °C. The values update every
+A row shows "—" when Windows does not offer its value. Temperatures turn orange from 80 °C and red from 90 °C. The values update every
 second.
 
 ## Install
 
-The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+Install it from the portal, on the **Sustainable** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File apps\overlay\run.ps1

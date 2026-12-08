@@ -14,7 +14,9 @@ program that has it open. So Steam and games see the controller as usual while t
 
 ## Install
 
-The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+Install it from the portal, on the **Management** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File apps\controller\run.ps1
@@ -34,6 +36,8 @@ It installs:
 
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\app`: the program, `Win-Controller-Manager.exe`.
 - A Start-menu entry named Win Controller Manager, in the BC250 Windows Suite folder, and a Desktop shortcut.
+- A shortcut named Win Controller Manager idle watch, in your Startup folder. It starts the idle watch at sign-in,
+  as [the controller box](#the-controller-box) describes. The installer also starts the watch at once.
 
 Install it again to update.
 
@@ -48,14 +52,15 @@ The header shows the controller the window is looking at:
 | **Installed firmware** | The firmware the controller runs, as the update server numbers it, for example `0x0217`. The box is green when that is the latest official firmware. The box is orange when a newer one is out. Its tooltip has the build date. |
 | **Latest firmware** | The latest official version for this controller. The box is orange when you can update the controller to it, on the USB cable. A click then starts the update. Otherwise, a click asks the update server again. Its tooltip says when the app last asked the server, and why an update cannot start. |
 | **Reports** | How many input reports a second the controller sends now, for example `250 Hz`. Steady and high is a good connection. A low or jumpy number over Bluetooth points to interference or distance. |
+| **Bluetooth off in** | For a controller on Bluetooth, the time left before it switches off unused. **Switch Bluetooth off when unused** sets that time. Any button, stick or trigger starts it over. The box shows **Cable** on the USB cable, **Never** when that setting is on **Never**, and "—" when the idle watch is not running. |
 
 At the right end of the header, the battery stands as a phone shows it, with the percentage inside it. Five modules
-fill from the bottom up for the level. They are green, and orange at 20 % or less. While the controller charges, the
+fill from the bottom up for the level. They are green, orange at 20 % or less, and red at 10 % or less. While the controller charges, the
 modules above its level fill one after another, upward, in green. The controller reports its level in steps of 10 %.
 
 The battery comes from the controller's input reports.
 
-The gamepad symbol beside the title shows the state. It is green while the controller is ready or up to date,
+The gamepad symbol at the right end of the title row shows the state. It is green while the controller is ready or up to date,
 and orange otherwise, such as when an update is available. Hover it to see the state.
 
 With more than one controller connected, a tab for each appears under the header. Examples are **Edge · USB ·
@@ -81,7 +86,8 @@ Below the header, the window shows one of three pages:
 
 The drawing is the app's own, not the official artwork. Its face buttons have the colors of the first PlayStation
 pads. The color buttons for the light bar are under it. To its right are the light bar's color now, **Test
-vibration** and **Turn Bluetooth off**. The drawing follows your controller live:
+vibration**, **Turn Bluetooth off** and **Switch Bluetooth off when unused**. The drawing follows your controller
+live:
 
 - a button lights while you press it, also the Edge's Fn and back buttons
 - the sticks move
@@ -119,6 +125,20 @@ the firmware goes in.
 - **Turn Bluetooth off** switches a controller on Bluetooth off by ending its connection. The app asks Windows'
   Bluetooth radio to end it. The PS button switches the controller on again. On the USB cable it stays on, because
   the cable powers it.
+- **Switch Bluetooth off when unused** switches a controller on Bluetooth off the same way, as a PS5 does. It does
+  so after 10, 30 or 60 minutes without a button pressed, a stick moved or a trigger pulled. **Never** leaves it on.
+  10 minutes is the default. A small program without a window does it, the idle watch. The installer starts it at
+  each sign-in, so it also works while the window is closed. It ignores the motion sensors, so a controller lying
+  on a table counts as unused. It leaves controllers on the USB cable alone. While Steam runs a game, every
+  controller stays on, whether you use it or not. A game does not always pick a controller up again that went away
+  and came back. So the wait starts over when the game ends. A game started without Steam keeps a controller on
+  only while you use it.
+
+    With more than one controller connected, each has its own wait. One in use stays on while an unused one goes
+    off. A message in the notification area says which one. An example is **DualSense Edge switched off: Not used
+    for 10 minutes. Press the PS button to switch it on again.** If switching it off fails, the message says so
+    and why. Hold the PS button for 10 seconds then. The app's log keeps the same lines, and says when the watch
+    saw a game start and end.
 - **Player indicator** is the short row of small white lights just under the touchpad. The drawing shows these
   lights off. Windows does not say which ones a program lit.
 - **Test vibration** runs the left motor, then the right one, almost a second each. The drawing shakes on that
@@ -236,11 +256,15 @@ The plain DualSense has no profiles.
 ```powershell
 & "$env:LOCALAPPDATA\bc250-windows-suite\win-controller\app\Win-Controller-Manager.exe"              # the window
 & "$env:LOCALAPPDATA\bc250-windows-suite\win-controller\app\Win-Controller-Manager.exe" --info       # each controller, without a window
+& "$env:LOCALAPPDATA\bc250-windows-suite\win-controller\app\Win-Controller-Manager.exe" --idle-watch # the idle watch, without a window
 & "$env:LOCALAPPDATA\bc250-windows-suite\win-controller\app\Win-Controller-Manager.exe" --version    # the app's and core's version
 ```
 
 `--info` prints each controller's connection, battery, firmware and profiles, without the network. The window opens
 once. A second launch brings the open window to the front.
+
+`--idle-watch` is what the shortcut in the Startup folder runs. It runs once for each user. A second start leaves at
+once. From a checkout, start it with `apps\controller\run.ps1 --idle-watch`.
 
 ## Files
 
@@ -248,6 +272,9 @@ once. A second launch brings the open window to the front.
   server gave.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\firmware`: the firmware the app downloaded.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\profiles`: the backups of the Edge's profiles.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-controller\win-controller.log`: what the idle watch did.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-controller\idle.json`: when each controller on Bluetooth was last used,
+  for the countdown in the header. It names a controller by a hash, not by its Bluetooth address.
 
 ## Privacy
 
@@ -265,6 +292,8 @@ address and serial number never leave the computer and are never shown.
   controller anew.
 - **Turn Bluetooth off does not work:** the window says what Windows answered. Hold the PS button for 10 seconds to
   switch the controller off.
+- **Bluetooth off in shows "—" on Bluetooth:** the idle watch is not running. Run `install.ps1` again, or sign out
+  and in.
 
 ## Development
 
@@ -276,7 +305,8 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
 
 `hid.py` talks to Windows' HID driver through hid.dll, cfgmgr32 and kernel32. It lists the HID devices, and reads
 and writes feature, input and output reports. `bluetooth.py` reads the controller's Bluetooth address and ends its
-connection. The tests give the app a fake list of devices and a fake controller with the reports of a DualSense
+connection. `idle.py` is the idle watch. It reads each Bluetooth controller's input reports in a thread of its own,
+and reads the game Steam runs from Steam's registry key, `RunningAppID`. The tests give the app a fake list of devices and a fake controller with the reports of a DualSense
 Edge, so they run on any computer. The window is tested offscreen.
 
 ```powershell

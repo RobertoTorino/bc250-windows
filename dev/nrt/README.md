@@ -17,9 +17,9 @@ From the repository's root, with the checkout's venv ([Set up and test](https://
 
 | | Command |
 |---|---|
-| Open it | `tools/nrt.sh` |
-| The overview in the terminal | `tools/nrt.sh --list` |
-| Menu entry and Desktop icon | `dev/nrt/install.sh` |
+| Open it | `dev\nrt\run.ps1` |
+| The overview in the terminal | `dev\nrt\run.ps1 --list` |
+| Start-menu entry and Desktop shortcut | `dev\nrt\install.ps1` |
 
 The installer takes `--no-desktop-shortcut`, `--uninstall` and `--uninstall --purge` (the settings too). Nothing is
 copied. The entry starts the app of the checkout you installed it from. The tool is never released and has no

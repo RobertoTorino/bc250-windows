@@ -37,6 +37,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/sftp.webp" width="20" height="20" alt=""/> **[Win SFTP Manager](apps/sftp)**: Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host.
 - <img src="portal/images/apps/controller.webp" width="20" height="20" alt=""/> **[Win Controller Manager](apps/controller)**: The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup.
 - <img src="portal/images/apps/turing.webp" width="20" height="20" alt=""/> **[Win Screen Manager](apps/turing)**: CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"), with the time, the date and the weather, in your own theme and colors.
+- <img src="portal/images/apps/webcam.webp" width="20" height="20" alt=""/> **[Win Webcam Manager](apps/webcam)**: The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.
 
 **Gaming**: apps for playing.
 
@@ -50,6 +51,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/datstation.webp" width="20" height="20" alt=""/> **[Win DatStation](apps/datstation)**: PlayStation console history, system versions, region codes, user guides and news.
 - <img src="portal/images/apps/clb.webp" width="20" height="20" alt=""/> **[Win XB Remote Play](apps/clb)**: Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.
 - <img src="portal/images/apps/consoles.webp" width="20" height="20" alt=""/> **[Win PS Remote Play](apps/consoles)**: Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.
+- <img src="portal/images/apps/kytyps5.webp" width="20" height="20" alt=""/> **[Win KytyPS5 Manager](apps/kytyps5)**: Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
 
 ## Before Windows starts
 
@@ -93,6 +95,6 @@ The BC250 Windows Suite is an independent community project, not affiliated with
 Microsoft, NVIDIA, Valve, or the makers of the emulators and the other programs the apps work with. BC-250 is AMD's
 product name. FSR and FidelityFX are AMD's too. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote
 Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are Microsoft's; NVIDIA and DLSS are
-NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5-Native, RPCS3,
+NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5, RPCS3,
 PPSSPP, PCSX2, Vita3K, Xenia) and of HelixSR, OptiScaler and DirectMesh belong to their owners. The suite uses them only
 to say what its apps work with.

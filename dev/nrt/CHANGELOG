@@ -1,3 +1,12 @@
+Changelog: 08-12-2026 21:07:52
+
+Fixed. The README named tools/nrt.sh and dev/nrt/install.sh, which this suite does not have. It now names dev\nrt\run.ps1 and dev\nrt\install.ps1.
+
+Changelog: 08-12-2026 20:36:13
+
+Fixed. An error that no code caught no longer ends the tool, also not in the middle of a release. The tool shows it in a box, writes it to its log and keeps its window open, as Nexus Release Tool in the Bazzite Console Suite does. tests/test_main.py checks it.
+Fixed. The tests use this suite's tag prefix, win-. They used bc250-, the Bazzite suite's, so the tests that read this checkout's portal/apps.toml stopped with an error.
+
 Changelog: 07-12-2026 14:47:09
 
 Fixed. The tests use the Windows installer and launcher in their sample manifest.

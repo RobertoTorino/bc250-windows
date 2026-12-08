@@ -150,6 +150,29 @@
         }
       ],
       "project": "Vita3K/Vita3K"
+    },
+    {
+      "id": "kytyps5",
+      "name": "KytyPS5",
+      "what": "the PlayStation 5 emulator",
+      "compare": "published",
+      "stable": false,
+      "apps": [
+        {
+          "app": "kytyps5",
+          "module": "kytyps5_manager/emulator.py",
+          "constants": {
+            "repo": "REPO",
+            "pin": "PUBLISHED",
+            "version": "VERSION"
+          },
+          "repo": "KytyPS5/KytyPS5",
+          "pin": "2026-12-04T01:23:55Z",
+          "version": "2026-12-04-d3e3251",
+          "name": "Win KytyPS5 Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-kytyps5\\app\\Win-KytyPS5-Manager.exe"
+        }
+      ]
     }
   ],
   "sony": []

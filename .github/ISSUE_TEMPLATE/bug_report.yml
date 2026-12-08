@@ -29,6 +29,8 @@ body:
         - clb
         - acpi
         - consoles
+        - kytyps5
+        - webcam
     validations:
       required: true
   - type: textarea

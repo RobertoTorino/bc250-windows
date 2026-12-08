@@ -64,6 +64,8 @@ nav:
   - Apps:
       - apps/index.md
       - App categories: apps/categories.md
+      - Covers from SteamGridDB: apps/covers.md
+      - Recording and screenshots: apps/recording.md
       - Sustainable:
           - Win Board Test: apps/check.md
           - Win Persistent ACPI: apps/acpi.md
@@ -78,8 +80,10 @@ nav:
           - Win Password Manager: apps/password.md
           - Win Screen Manager: apps/turing.md
           - Win SFTP Manager: apps/sftp.md
+          - Win Webcam Manager: apps/webcam.md
       - Gaming:
           - Win DatStation: apps/datstation.md
+          - Win KytyPS5 Manager: apps/kytyps5.md
           - Win PCSX2 Manager: apps/pcsx2.md
           - Win PlayStation Quiz: apps/quiz.md
           - Win PPSSPP Manager: apps/ppsspp.md

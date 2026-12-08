@@ -109,6 +109,38 @@ def _github(entry_id):
     return next(item for item in catalog()["github"] if item["id"] == entry_id)
 
 
+def test_a_newer_build_offers_move_pin_and_fix_never_moves_it(tmp_path):
+    """Move pin (owner, 03-12-2026): the checkout's tools/move_pin.py for that emulator, on a card of its own."""
+    import sys
+
+    from nexus_deps import CHECKOUT, system
+    xenia = _github("xenia")
+    pin = xenia["apps"][0]["pin"]
+    later = lambda url: {"tag_name": "b85977e", "published_at": "2099-01-01T00:00:00Z"}      # noqa: E731
+    source = upstreams.check_github(xenia, fetch=later)
+    assert source.move.kind == "pin" and "in this checkout" in source.move.title
+    assert source.move.command == (sys.executable, str(CHECKOUT / "tools" / "move_pin.py"), "xenia")
+    assert source.step is None and system.steps((source,)) == ()                 # Fix and the reminder leave it
+    assert "Move pin" in source.about
+    assert upstreams.check_github(xenia, fetch=later, checkout=tmp_path).move is None        # no such tool there
+    same = upstreams.check_github(xenia, fetch=lambda url: {"tag_name": "x", "published_at": pin})
+    assert same.updates == () and same.move is None                               # nothing newer: nothing to move
+
+
+def test_move_pin_is_offered_for_every_emulator_the_tool_knows():
+    """The ids Move pin is offered for are the ones tools/move_pin.py takes, and every emulator's card has one."""
+    import sys
+
+    from nexus_deps import CHECKOUT
+    sys.path.insert(0, str(CHECKOUT / "tools"))
+    try:
+        import move_pin
+    finally:
+        sys.path.pop(0)
+    assert set(upstreams.MOVABLE) == set(move_pin.PINS)
+    assert {item["id"] for item in upstreams.load()["github"]} == set(upstreams.MOVABLE)     # the suite's own catalog
+
+
 def test_an_emulator_card_compares_the_pin_with_github():
     vita = _github("vita3k")
     pin = vita["apps"][0]["pin"]

@@ -450,6 +450,12 @@ that build and the latest release on GitHub.
 Nothing is installed from here. The card shows a newer build until the manager's release has it. Each card's i
 links to the release on GitHub.
 
+A card with a newer build has a **Move pin** button. It runs `tools/move_pin.py` for that emulator, after the same
+question as **Fix**. The tool writes the newest build into the app's `emulator.py` in this checkout. It also adds the
+entry to the app's CHANGELOG. **Fix** and the hourly reminder never move a pin. Afterward, run the app's tests and try
+the build on a board. [Upstream releases an app pins or follows](index.md#upstream-releases-an-app-pins-or-follows)
+describes the tool.
+
 GitHub answers 60 requests an hour without a sign-in. Signed in with `gh auth login`, it answers 5,000. Nexus
 Dependencies sends the token of that sign-in to GitHub's API only and stores none of it.
 
@@ -464,6 +470,7 @@ checkout and asked at its upstream. The code is `dev/deps/nexus_deps/pins.py`.
 | Card | Asked | What moved means |
 |---|---|---|
 | Emulator downloads | Xenia's, PCSX2's, PPSSPP's, RPCS3's and Vita3K's pinned releases and shadPS4's newest nightly on GitHub | A pinned file is gone or has another SHA-256, or the nightly lacks the Windows SDL zip with a SHA-256 |
+| Webcam firmware | The firmware file Win Webcam Manager downloads, at its pinned commit and on the repository's default branch | The file is gone or has another SHA-256 at the pinned commit, or it changed on the default branch |
 
 A card that moved shows **By hand**, with a row per thing that moved, as pinned → new. Its i says what to do for
 each and where the pin is written. Nothing is installed or changed from here. A new pin comes with a release of the

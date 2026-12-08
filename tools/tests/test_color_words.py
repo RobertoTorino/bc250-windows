@@ -27,7 +27,9 @@ FACTS = {                                           # a file with a red that is 
     "core/bc250_core/platform.py": "PowerShell's own red for an error in a terminal window",
     "docs/SECURITY.md": "Nexus Dependencies' red, RED in core's nexus.py",
     "apps/controller/controller/main_window.py": "the red the controller's light bar shows, #ff2020",
-    "docs/apps/controller.md": "the red the controller's light bar shows",
+    "docs/apps/controller.md": "the red the controller's light bar shows, and the battery's ALARM_RED at 10 % or less",
+    "docs/apps/overlay.md": "a temperature's ALARM_RED from 90 °C",
+    "apps/consoles/consoles_link/controller_test.py": "the light bar's red",
 }
 
 

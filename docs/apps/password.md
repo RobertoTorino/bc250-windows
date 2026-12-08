@@ -14,7 +14,9 @@ make a new one or close the app. Then it is gone for good. The app uses no netwo
 
 ## Install
 
-The portal does not list this app. Start it from a checkout of the repository, in PowerShell:
+Install it from the portal, on the **Management** tab. The portal also updates and removes it.
+
+To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File apps\password\run.ps1

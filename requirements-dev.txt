@@ -9,6 +9,7 @@
 -r apps/bios/requirements-dev.txt
 -r apps/check/requirements-dev.txt
 -r apps/consoles/requirements-dev.txt
+-r apps/kytyps5/requirements-dev.txt
 -r apps/pcsx2/requirements-dev.txt
 -r apps/ppsspp/requirements-dev.txt
 -r apps/rpcs3/requirements-dev.txt
@@ -24,6 +25,7 @@
 -r apps/upscaler/requirements-dev.txt
 -r apps/vita3k/requirements-dev.txt
 -r apps/shadps4/requirements-dev.txt
+-r apps/webcam/requirements-dev.txt
 -r apps/xenia/requirements-dev.txt
 -r dev/dash/requirements-dev.txt
 -r dev/deps/requirements-dev.txt

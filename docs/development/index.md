@@ -27,7 +27,8 @@ apps/<name>/                  one folder per app, each with its own VERSION, CHA
 core/bc250_core/              the shared Python package the apps bundle at release time (see bc250_core below)
 tools/                        release and CI (build_release, stage_app, check_versions, check_manifest, pin_app,
                               tag-release.sh, ci_state, ci_matrix, check-release.ps1, ci-local.sh), all_tests, new_app,
-                              sync_icons (the category icons), move_requirement, the screenshot and tour scripts,
+                              sync_icons (the category icons), move_pin, move_requirement, the screenshot and tour
+                              scripts,
                               mkdocs/ (the wiki's hooks and design panel), tests/ and installer-tests/
 dev/<name>/                   the development apps, run from the checkout and never released: dev/dash/ is Nexus
                               Dashboard (the door to the others), dev/nrt/ Nexus Release Tool,
@@ -230,6 +231,7 @@ Each one serves one tool or one kind of work. Without it, that tool does not run
 |---|---|---|
 | WSL with Ubuntu, Vale and podman | the text check, `tools/text_check.py`, for style and readability | `wsl --install`, then Vale and podman inside Ubuntu |
 | WSL with Ubuntu, gcc, GNU binutils, make and gnu-efi | the build of `bc250acpi.efi`, which Win Persistent ACPI carries | gcc, binutils and make inside Ubuntu. gnu-efi needs no root, as the header of `bc250-acpi-efi/Makefile` shows. |
+| WSL with Ubuntu, ACPICA, QEMU and OVMF | the tests of `bc250acpi.efi`, `make test` and `test/qemu.sh` in `bc250-acpi-efi` | `sudo apt-get install acpica-tools qemu-system-x86 ovmf` inside Ubuntu |
 | Node.js | the design panel's test, `tools/tests/test_design_panel.py` | `winget install --id OpenJS.NodeJS.LTS` |
 | GitHub CLI (`gh`) | runs and releases from a terminal, and Nexus Release Tool's sign-in | `winget install --id GitHub.cli` |
 | ffmpeg | the video tours, `tools/record-tour.sh` and `tools/record-app-tour.sh` | `winget install --id Gyan.FFmpeg` |
@@ -455,6 +457,26 @@ there. Win Vita3K Manager pins one Vita3K build in the same way. Its `BUILDS` na
 Vita3K's builds, and `VERSION` the build's number, which is its release there. Win shadPS4 Manager installs
 shadPS4's newest nightly. Nexus Dependencies checks that the nightly has the Windows SDL zip with a SHA-256, or
 **Install** fails.
+
+Win Webcam Manager pins one firmware file. `PINNED` in its `firmware.py` names the file at one commit of its
+repository, with its size and SHA-256. Nexus Dependencies checks that the file at that commit still has that
+SHA-256. It also says when the file changed on the repository's default branch.
+
+`tools/move_pin.py` moves an emulator manager's pin to the upstream's newest build:
+
+```bash
+.venv-windows/Scripts/python.exe tools/move_pin.py --dry-run rpcs3 xenia    # say what would change, write nothing
+.venv-windows/Scripts/python.exe tools/move_pin.py vita3k                   # one or more of: rpcs3, vita3k, xenia,
+                                                                            # pcsx2, ppsspp, shadps4, kytyps5
+```
+
+It asks GitHub for the newest build and writes its version, SHA-256, size and day into the app's `emulator.py`.
+It refuses a build that GitHub publishes without a SHA-256.
+It adds the entry to the app's CHANGELOG and brings `upstreams.json` of Nexus Dependencies in line.
+It ends with the lines that still name the old build, such as a comment or a wiki page. Correct those by hand.
+Vita3K's `SEMVER` stays as it is, because only `Vita3K --version` gives it.
+The tool changes the working tree only. Run the app's tests, then try the build on a board before the release.
+In Nexus Dependencies, **Move pin** on an emulator's card runs it for that emulator.
 
 The portal, core and every app cap each Python package they require below a version, such as
 `cryptography>=42,<52`. The requirements are in `portal/requirements.txt`, `core/pyproject.toml` and each

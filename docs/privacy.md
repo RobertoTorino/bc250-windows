@@ -22,10 +22,12 @@ open does.
 
 - The [portal](portal.md) downloads the apps you install from the suite's releases. At start, it asks whether a
   newer portal release is out.
-- The shadPS4, PCSX2, PPSSPP, RPCS3, Vita3K and Xenia Managers ask for the emulator's newest release when their window
-  opens. They download the release you install.
+- The shadPS4, KytyPS5, PCSX2, PPSSPP, RPCS3, Vita3K and Xenia Managers ask for the emulator's newest release when
+  their window opens. They download the release you install.
 - [Win Upscaler Manager](apps/upscaler.md#privacy) asks for HelixSR's newest releases when its window opens. You can
   turn this off. Its *Download and build* downloads the HelixSR release you pick.
+- [Win Webcam Manager](apps/webcam.md#privacy) downloads the PS5 HD Camera's firmware from a project on GitHub. It
+  does this only with **Download**, after it asked you.
 
 **Sony** (`fwupdater.dl.playstation.net`): [Win Controller Manager](apps/controller.md#the-firmware-update) asks Sony's
 update server for the controllers' latest firmware when its window opens. It asks at most once a day, and you can
@@ -71,8 +73,9 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
 - The emulator managers take the games' pictures for Steam from SteamGridDB (`www.steamgriddb.com`). They do this
   only with an API key you enter. **Covers** in [Win shadPS4 Manager](apps/shadps4.md#covers),
   [Win PCSX2 Manager](apps/pcsx2.md#covers), [Win PPSSPP Manager](apps/ppsspp.md#covers),
-  [Win RPCS3 Manager](apps/rpcs3.md#covers), [Win Vita3K Manager](apps/vita3k.md#covers) and
-  [Win Xenia Manager](apps/xenia.md#covers) has the details.
+  [Win RPCS3 Manager](apps/rpcs3.md#covers), [Win Vita3K Manager](apps/vita3k.md#covers),
+  [Win Xenia Manager](apps/xenia.md#covers) and [Win KytyPS5 Manager](apps/kytyps5.md#covers) has the details. [Covers from SteamGridDB](apps/covers.md) has the
+  rest.
 - **Translate** in [Win PPSSPP Manager](apps/ppsspp.md#renaming-the-files) opens your default browser at Google
   Translate (`translate.google.com`). The game's title goes there.
 - The [portal](portal.md) shows the weather in its status only for a place you choose on its Settings page. The

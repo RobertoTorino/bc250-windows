@@ -1,0 +1,11 @@
+Changelog: 08-12-2026 22:10:26
+
+Added. Win Webcam Manager: the first version. It makes the PS5 HD Camera (CFI-ZEY1) a webcam on Windows.
+Added. Allow access gives the camera's bootloader Microsoft's WinUSB driver, once for each USB port, through Windows' administrator prompt.
+Added. The app downloads the camera's firmware 21.01-03.20.00.04 from prosperodev/hdcamera and checks its SHA-256, or takes a file of your own.
+Added. Load firmware sends the firmware. The window also sends it by itself, once for each time the camera is plugged in, while it is open.
+Added. USB bandwidth chooses Reduced or Full. Reduced is the default, as in BC-250 Webcam Manager.
+Added. The app sets the camera's exposure to automatic and keeps the webcam open while it runs, so the picture stays bright in other apps.
+Added. The preview shows every mode the camera reports, the whole frame or either half of a side-by-side mode. Full screen has screenshots, recordings, zoom and black and white.
+Added. The Windows parts come from Windows Portable's USB HD Cam, and the window follows BC-250 Webcam Manager's. Not tried with a camera yet.
+Added. Left out, against BC-250 Webcam Manager: the Picture settings box, the load service that runs without the window, and the PS4 Camera's firmware.

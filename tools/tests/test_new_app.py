@@ -206,6 +206,7 @@ def checkout(tmp_path) -> Path:
     suite = root
     write(suite / "TAG_PREFIX", "win-\n")
     write(root / "core" / "bc250_core" / "__init__.py", "")
+    write(root / "core" / "pyproject.toml", '[project]\ndependencies = ["PyQt6>=6.11,<8"]\n')   # not the real one
     write(suite / "portal" / "apps.toml", MANIFEST)
     write(suite / "portal" / "bc250_portal" / "__init__.py", 'APP_NAME = "BC250 Windows Suite"\nAPP_ID = "bc250-windows-suite"\n')
     write(suite / "portal" / "LICENSE", "GPL-3.0-or-later\n")
@@ -234,6 +235,7 @@ def test_defaults():
     assert (suite.name, suite.app_id, suite.prefix, suite.core) == ("BC250 Windows Suite", "bc250-windows-suite",
                                                                    "win", "bc250_core")
     assert suite.wiki == "https://robertotorino.github.io/bc250-windows/"
+    assert "PyQt6" + suite.pyqt in (ROOT / "core" / "pyproject.toml").read_text()      # core's, never a copy
     assert suite.categories == ("sustainable", "graphics", "system", "management", "gaming")      # no Development tab
     assert suite.tag_prefix == "win-"
 
@@ -329,7 +331,7 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
             '[app.fan2]\nname = "Win Fan Two"\n'
             'launchers = ["%LOCALAPPDATA%\\\\bc250-windows-suite\\\\win-fan2\\\\app\\\\Win-Fan-Two.exe"]\n\n[[tool]]') in catalog
     assert ('owner = "alpha"\nspecifier = ">=6.11,<7"\n\n[[dependency.source]]\nowner = "fan2"\n'
-            'specifier = ">=6.11,<7"\n\n[[dependency]]\nname = "pillow"') in catalog
+            'specifier = ">=6.11,<8"\n\n[[dependency]]\nname = "pillow"') in catalog          # core's, read
     assert tomllib.loads(catalog)["app"]["fan2"]["name"] == "Win Fan Two"
     assert tomllib.loads(manifest)["apps"]["fan2"]["category"] == "system"
     # CI needs no edit (stage 2, 04-11-2026): its matrix, installer tests and shellcheck come from the folders.

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3027 test functions (3027 cases counting the parametrized ones) in 35 test folders, and 34 installer tests.
+3218 test functions (3218 cases counting the parametrized ones) in 37 test folders, and 36 installer tests.
 
 ## Summary
 
@@ -15,37 +15,39 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/check](#appscheck) | 1 | 3 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
 | [apps/consoles](#appsconsoles) | 24 | 229 |  |
-| [apps/controller](#appscontroller) | 12 | 144 |  |
+| [apps/controller](#appscontroller) | 13 | 161 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
+| [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
 | [apps/overlay](#appsoverlay) | 1 | 14 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
-| [apps/sftp](#appssftp) | 10 | 85 |  |
+| [apps/sftp](#appssftp) | 11 | 91 |  |
 | [apps/shadps4](#appsshadps4) | 16 | 161 |  |
 | [apps/ssd](#appsssd) | 4 | 38 |  |
 | [apps/turing](#appsturing) | 7 | 75 |  |
 | [apps/upscaler](#appsupscaler) | 10 | 72 |  |
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
+| [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
 | [core](#core) | 36 | 314 |  |
 | [dev/dash](#devdash) | 6 | 55 |  |
-| [dev/deps](#devdeps) | 6 | 106 |  |
+| [dev/deps](#devdeps) | 6 | 111 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 24 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 4 | 135 |  |
+| [dev/nrt](#devnrt) | 5 | 137 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 46 | 275 |  |
-| **All** | | **3027** | **0 s** |
+| [tools](#tools) | 47 | 288 |  |
+| **All** | | **3218** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -68,6 +70,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `garbage.ps1` | Exercise dev\garbage\install.ps1, Nexus Garbage Remover for Windows. |
 | `improvements.ps1` | Exercise dev\improvements\install.ps1, Nexus Improvements for Windows. |
 | `itests.ps1` | Exercise dev\itests\install.ps1, Nexus Installer Tests. |
+| `kytyps5.ps1` | Exercise apps/kytyps5/install.ps1. |
 | `not-installed.ps1` | Every installer with --uninstall and with --uninstall --purge, on a computer where nothing of the suite is installed. |
 | `nrt.ps1` | Exercise dev\nrt\install.ps1, Nexus Release Tool. |
 | `overlay.ps1` | Exercise apps/overlay/install.ps1. |
@@ -87,6 +90,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `turing.ps1` | Exercise apps/turing/install.ps1. |
 | `upscaler.ps1` | Exercise apps/upscaler/install.ps1. |
 | `vita3k.ps1` | Exercise apps/vita3k/install.ps1. |
+| `webcam.ps1` | Exercise apps/webcam/install.ps1. |
 | `website.ps1` | Exercise dev\website\install.ps1, Nexus Website for Windows. |
 | `xenia.ps1` | Exercise apps/xenia/install.ps1. |
 
@@ -545,7 +549,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/controller
 
-144 tests in 12 files.
+161 tests in 13 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -602,6 +606,20 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_firmware.py` | `test_download_refuses_another_version` |  |  | Download refuses another version. |
 | `test_firmware.py` | `test_download_says_when_it_fails` |  |  | Download says when it fails. |
 | `test_firmware.py` | `test_folder_is_in_the_apps_data` |  |  | Folder is in the apps data. |
+| `test_idle.py` | `test_what_counts_as_use` |  |  | What counts as use. |
+| `test_idle.py` | `test_a_controller_on_bluetooth_is_switched_off_after_the_minutes_unused` |  |  | A controller on bluetooth is switched off after the minutes unused. |
+| `test_idle.py` | `test_on_the_cable_it_is_left_alone` |  |  | On the cable it is left alone. |
+| `test_idle.py` | `test_off_reads_nothing_and_closes_what_it_read` |  |  | Off reads nothing and closes what it read. |
+| `test_idle.py` | `test_a_failed_switch_off_is_logged_and_tried_again_after_another_wait` |  |  | A failed switch off is logged and tried again after another wait. |
+| `test_idle.py` | `test_without_its_address_nothing_is_asked_of_bluetooth` |  |  | Without its address nothing is asked of bluetooth. |
+| `test_idle.py` | `test_a_controller_that_leaves_is_let_go` |  |  | A controller that leaves is let go. |
+| `test_idle.py` | `test_reports_tell_use_from_rest` |  |  | Reports tell use from rest. |
+| `test_idle.py` | `test_several_controllers_each_have_their_own_wait` |  |  | Several controllers each have their own wait. |
+| `test_idle.py` | `test_the_last_used_times_go_to_the_state_file_for_the_window` |  |  | The last used times go to the state file for the window. |
+| `test_idle.py` | `test_while_steam_runs_a_game_the_controllers_stay_on` |  |  | A game Steam runs keeps every controller on, used or not; the wait starts over when it ends. |
+| `test_idle.py` | `test_a_game_is_known_by_the_number_steam_names` |  |  | A game is known by the number steam names. |
+| `test_idle.py` | `test_read_state_without_the_watch` |  |  | Read state without the watch. |
+| `test_idle.py` | `test_the_watch_runs_once_and_the_window_sees_it` |  |  | The watch runs once and the window sees it. |
 | `test_inputs.py` | `test_the_owners_edge_at_rest` |  |  | The owners edge at rest. |
 | `test_inputs.py` | `test_every_button_and_the_hat` |  |  | Every button and the hat. |
 | `test_inputs.py` | `test_sticks_and_triggers` |  |  | Sticks and triggers. |
@@ -662,6 +680,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_write_the_controller_refuses_says_so_with_the_backup` |  |  | A write the controller refuses says so with the backup. |
 | `test_main_window.py` | `test_the_active_profile_is_marked_and_follows_fn` |  |  | The active profile is marked and follows fn. |
 | `test_main_window.py` | `test_the_report_rate_in_the_header` |  |  | The report rate in the header. |
+| `test_main_window.py` | `test_the_idle_choice_is_saved_for_the_watch` |  |  | The idle choice is saved for the watch. |
+| `test_main_window.py` | `test_the_off_pill_counts_down_while_the_watch_runs` |  |  | The off pill counts down while the watch runs. |
+| `test_main_window.py` | `test_on_the_cable_the_off_pill_says_cable` |  |  | On the cable the off pill says cable. |
 | `test_profiles.py` | `test_the_owners_default_profile` |  |  | The owners default profile. |
 | `test_profiles.py` | `test_an_empty_slot` |  |  | An empty slot. |
 | `test_profiles.py` | `test_a_profile_with_curves_triggers_and_remapped_buttons` |  |  | A profile with curves triggers and remapped buttons. |
@@ -726,6 +747,80 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_versions.py` | `test_the_three_shapes_and_bad_files` |  |  | The three shapes and bad files. |
 | `test_versions.py` | `test_the_html_of_an_entry` |  |  | The html of an entry. |
 
+## apps/kytyps5
+
+67 tests in 6 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
+| `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
+| `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
+| `test_emulator.py` | `test_a_different_file_is_refused` |  |  | A different file is refused. |
+| `test_emulator.py` | `test_a_zip_without_the_emulator_or_with_a_file_outside_it_is_refused` |  |  | A zip without the emulator or with a file outside it is refused. |
+| `test_emulator.py` | `test_a_failed_install_keeps_the_installed_one` |  |  | A failed install keeps the installed one. |
+| `test_emulator.py` | `test_the_pinned_build_back_in_use_without_a_download` |  |  | The pinned build back in use without a download. |
+| `test_emulator.py` | `test_kytys_command_names_the_build_in_use_and_its_log` |  |  | KytyPS5 keeps its saves in the folder it is started from: the play mode starts every build in one folder, the app's own, and has it write its log beside the app's. |
+| `test_emulator.py` | `test_download_errors_say_what_happened` |  |  | Download errors say what happened. |
+| `test_emulator.py` | `test_a_newer_kytyps5` |  |  | A newer kytyps5. |
+| `test_emulator.py` | `test_kytyps5_running_and_its_end` |  |  | Kytyps5 running and its end. |
+| `test_emulator.py` | `test_the_builds_on_github` |  |  | The version manager's list: the Windows zip of each release, with GitHub's SHA-256. |
+| `test_games.py` | `test_a_game_is_read_from_its_param_json` |  |  | A game is read from its param json. |
+| `test_games.py` | `test_the_title_in_the_default_language_else_any` |  |  | The title in the default language else any. |
+| `test_games.py` | `test_without_or_with_a_broken_param_json_the_folder_names_the_game` |  |  | Without or with a broken param json the folder names the game. |
+| `test_games.py` | `test_depth_doubles_and_what_is_skipped` |  |  | Depth doubles and what is skipped. |
+| `test_games.py` | `test_a_games_pictures` |  |  | A games pictures. |
+| `test_library.py` | `test_the_own_folder_is_made_and_a_drives_is_added` |  |  | The own folder is made and a drives is added. |
+| `test_library.py` | `test_what_games_uninstall_offers` |  |  | What games uninstall offers. |
+| `test_library.py` | `test_a_game_folder_itself_is_never_offered` |  |  | A game folder itself is never offered. |
+| `test_main_window.py` | `test_before_installing` |  |  | Before installing. |
+| `test_main_window.py` | `test_installed_with_games` |  |  | Installed with games. |
+| `test_main_window.py` | `test_an_older_build_is_offered_the_pinned_one` |  |  | An older build is offered the pinned one. |
+| `test_main_window.py` | `test_the_apps_own_game_folders` |  |  | The games are put in Games/PS5 in the home folder, made when the app opens, and in Games/PS5 on a removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosing); no folder is chosen or remembered any more. |
+| `test_main_window.py` | `test_install_runs_off_the_window` |  |  | Install runs off the window. |
+| `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
+| `test_main_window.py` | `test_a_failed_install_says_so` |  |  | A failed install says so. |
+| `test_main_window.py` | `test_remove` |  |  | Remove. |
+| `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes and Start game do, and Steam in it is a link the app opens itself. |
+| `test_main_window.py` | `test_steam_added_and_taken_out` |  |  | Steam added and taken out. |
+| `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
+| `test_main_window.py` | `test_games_in_steam_need_kyty` |  |  | Games in steam need kyty. |
+| `test_main_window.py` | `test_no_steam` |  |  | No steam. |
+| `test_main_window.py` | `test_the_look_in_the_suites_accent` |  |  | BC-250 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, a third of the width each, the tabs. |
+| `test_main_window.py` | `test_a_newer_build_is_mentioned` |  |  | A newer build is mentioned. |
+| `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
+| `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
+| `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, BC-250 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more (no Play time: KytyPS5 counts none); the six tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
+| `test_main_window.py` | `test_covers_with_the_suites_key` |  |  | Steam artwork… keeps the suite's key; Update Steam then looks up the game by its title and puts SteamGridDB's cover in place of the drawn portrait, and a game in Steam not looked up yet makes the button do something again. |
+| `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  |  | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode with what the game's shortcut in Steam gives it, not through Steam, and waits until KytyPS5 runs; a game need not be in Steam. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game until 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_the_controller_state_beside_the_title` |  |  | Controller connected or No controller (owner, 18-11-2026: as the other managers show it), from SDL's list of controllers, looked at again every few seconds; a reader that cannot read them is said too. |
+| `test_main_window.py` | `test_the_controller_reader_asks_sdl` |  |  | The controller reader asks sdl. |
+| `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
+| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in BC-250 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in BC-250 shadPS4 Manager: "multiple entries for the same game in Steam ... |
+| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 06-12-2026: green while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
+| `test_main_window.py` | `test_exit_kyty_is_on_while_kyty_runs_and_ends_it_at_once` |  |  | Exit KytyPS5 (owner, 22-11-2026): the first button beside KytyPS5 settings, on only while KytyPS5 runs; a click ends it with no question and the line under the tabs says so. |
+| `test_main_window.py` | `test_kyty_processes_are_found_and_ended_with_what_they_started` |  |  | The matcher finds KytyPS5's process; end() ends what it started first, then KytyPS5. |
+| `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what KytyPS5 printed (emulator.log beside it, which the play mode writes with KytyPS5's own log copied in: core's gamelog). |
+| `test_main_window.py` | `test_each_games_screen_setting` |  |  | The Screen setting column: full screen until another is chosen, kept in the app's settings per game, on Start game's line at once and on a game in Steam's with Update Steam, which lights up for it. |
+| `test_main_window.py` | `test_memory_cards_opens_the_save_folder` |  |  | Memory cards, a tab that is a button: the folder with KytyPS5's saves in Explorer, once there is one. |
+| `test_play_mode.py` | `test_play_starts_kytyps5_with_the_game` |  |  | Play starts kytyps5 with the game. |
+| `test_play_mode.py` | `test_a_game_that_is_gone_starts_nothing` |  |  | A game that is gone starts nothing. |
+| `test_play_mode.py` | `test_kytyps5_that_cannot_start_is_an_error` |  |  | Kytyps5 that cannot start is an error. |
+| `test_play_mode.py` | `test_the_game_in_the_arguments` |  |  | The game in the arguments. |
+| `test_play_mode.py` | `test_the_emulator_log_and_the_recording_keys_go_with_the_game` |  |  | While the game runs, KytyPS5's own log (kyty.log, --printf-output-file) is copied into the emulator log beside the app's log (core's gamelog, View logs shows it), and Alt+F8 to Alt+F11 record the game, named after its title (core's recorder; record.py). |
+| `test_shortcuts.py` | `test_the_screen_settings_options` |  |  | The screen settings options. |
+| `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
+| `test_shortcuts.py` | `test_a_game_at_the_top_of_a_drive_keeps_its_closing_quote` |  |  | A backslash before the closing quote would take the quote with it, so the folder gets a dot. |
+| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_runs_the_play_mode_through_powershell` |  |  | A shortcut from the checkout runs the play mode through powershell. |
+| `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
+| `test_shortcuts.py` | `test_add_then_take_out` |  |  | Add then take out. |
+| `test_shortcuts.py` | `test_a_line_that_is_not_the_screen_settings` |  |  | A game in Steam whose Screen setting changed: Update Steam has its line to bring up to date. |
+| `test_shortcuts.py` | `test_the_artwork_from_the_games_own_pictures` |  |  | The artwork from the games own pictures. |
+| `test_shortcuts.py` | `test_a_cover_from_steamgriddb_in_place_of_the_drawn_portrait` |  |  | A cover from steamgriddb in place of the drawn portrait. |
+
 ## apps/overlay
 
 14 tests in 1 files.
@@ -738,7 +833,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_overlay.py` | `test_format_missing_values` |  |  | Format missing values. |
 | `test_overlay.py` | `test_vram_without_its_size` |  |  | Vram without its size. |
 | `test_overlay.py` | `test_screen_without_a_refresh_rate` |  |  | Screen without a refresh rate. |
-| `test_overlay.py` | `test_warm_is_orange_and_hot_too` |  |  | The suite has no red (owner, 05-12-2026): hot takes RED, which is the orange. |
+| `test_overlay.py` | `test_warm_is_orange_and_hot_is_red` |  |  | Two steps that differ (owner, 06-12-2026): orange from 80 °C, core's ALARM_RED from 90 °C. |
 | `test_overlay.py` | `test_window_shows_the_machine` |  |  | Window shows the machine. |
 | `test_overlay.py` | `test_without_amds_driver_the_rows_say_why` |  |  | Without amds driver the rows say why. |
 | `test_overlay.py` | `test_window_flags` |  |  | Window flags. |
@@ -1200,7 +1295,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/sftp
 
-85 tests in 10 files.
+91 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1240,6 +1335,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_format_size.py` | `test_format_size_zero` |  |  | Test zero size. |
 | `test_format_size.py` | `test_format_size_negative` |  |  | Test negative size (should be treated as 0). |
 | `test_format_size.py` | `test_format_size_large_numbers` |  |  | Test very large file sizes. |
+| `test_local_host.py` | `test_status_reads_the_service_and_the_firewall_rule` |  |  | Status reads the service and the firewall rule. |
+| `test_local_host.py` | `test_status_without_openssh_server` |  |  | Status without openssh server. |
+| `test_local_host.py` | `test_the_state_is_asked_of_the_service_by_its_name` |  |  | The state is asked of the service by its name. |
+| `test_local_host.py` | `test_start_and_stop_run_as_an_administrator` |  |  | Start and stop run as an administrator. |
+| `test_local_host.py` | `test_set_reads_the_state_again_or_says_why_it_failed` |  |  | Set reads the state again or says why it failed. |
+| `test_local_host.py` | `test_the_tab_shows_the_local_state_and_its_button` |  |  | The tab shows the local state and its button. |
 | `test_main_window.py` | `test_window_has_the_suite_header_and_shows_the_states` |  |  | Window has the suite header and shows the states. |
 | `test_main_window.py` | `test_changed_settings_reach_the_queue_and_the_lists` |  |  | Changed settings reach the queue and the lists. |
 | `test_main_window.py` | `test_server_status_updates_pill_and_toggle_button` |  |  | Server status updates pill and toggle button. |
@@ -1762,6 +1863,94 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_userdata.py` | `test_the_last_line_of_vita3ks_log` |  |  | What a run without Vita3K's window ended with: Vita3K.exe has no console, so its log tells. |
 | `test_userdata.py` | `test_a_games_own_file_vita3k_could_not_read_is_left_alone` |  |  | Vita3K deletes a file of its own it cannot read; the app changes nothing in it and says so. |
 
+## apps/webcam
+
+81 tests in 9 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_camera.py` | `test_ids_are_read_from_the_instance` |  |  | Ids are read from the instance. |
+| `test_camera.py` | `test_speed_text` |  |  | Speed text. |
+| `test_camera.py` | `test_a_boot_loader_without_a_driver` |  |  | A boot loader without a driver. |
+| `test_camera.py` | `test_a_boot_loader_with_winusb` |  |  | A boot loader with winusb. |
+| `test_camera.py` | `test_the_ready_camera_with_its_webcam_name` |  |  | The ready camera with its webcam name. |
+| `test_camera.py` | `test_a_ready_camera_comes_first` |  |  | A ready camera comes first. |
+| `test_camera.py` | `test_a_ps4_camera_behind_sonys_adapter` |  |  | A ps4 camera behind sonys adapter. |
+| `test_camera.py` | `test_a_slow_port` |  |  | A slow port. |
+| `test_camera.py` | `test_other_devices_are_left_out` |  |  | Other devices are left out. |
+| `test_driver.py` | `test_only_the_boot_loader_is_bound` |  |  | Only the boot loader is bound. |
+| `test_driver.py` | `test_the_elevated_copy_refuses_another_device` |  |  | The elevated copy refuses another device. |
+| `test_driver.py` | `test_the_elevated_copy_reports_a_failure` |  |  | The elevated copy reports a failure. |
+| `test_driver.py` | `test_the_elevated_command_from_the_checkout` |  |  | The elevated command from the checkout. |
+| `test_driver.py` | `test_the_elevated_command_of_the_installed_program` |  |  | The elevated command of the installed program. |
+| `test_driver.py` | `test_what_each_outcome_says` |  |  | What each outcome says. |
+| `test_firmware.py` | `test_the_pinned_file_is_a_known_one` |  |  | The pinned file is a known one. |
+| `test_firmware.py` | `test_download_stores_the_checked_file` |  |  | Download stores the checked file. |
+| `test_firmware.py` | `test_download_refuses_another_file` |  |  | Download refuses another file. |
+| `test_firmware.py` | `test_download_says_why_it_failed` |  |  | Download says why it failed. |
+| `test_firmware.py` | `test_an_own_file_is_taken` |  |  | An own file is taken. |
+| `test_firmware.py` | `test_what_cannot_be_the_firmware_is_refused` |  |  | What cannot be the firmware is refused. |
+| `test_firmware.py` | `test_a_ps4_cameras_firmware_is_refused` |  |  | A ps4 cameras firmware is refused. |
+| `test_firmware.py` | `test_a_missing_file_says_so` |  |  | A missing file says so. |
+| `test_firmware.py` | `test_the_folder_is_the_suites` |  |  | The folder is the suites. |
+| `test_loader.py` | `test_chunks_carry_their_offset` |  |  | Chunks carry their offset. |
+| `test_loader.py` | `test_upload_sends_every_chunk_then_the_start` |  |  | Upload sends every chunk then the start. |
+| `test_loader.py` | `test_a_start_left_unanswered_is_fine` |  |  | A start left unanswered is fine. |
+| `test_loader.py` | `test_a_short_transfer_stops_the_upload` |  |  | A short transfer stops the upload. |
+| `test_loader.py` | `test_an_empty_file_is_refused` |  |  | An empty file is refused. |
+| `test_loader.py` | `test_bandwidth_patch` |  |  | Bandwidth patch. |
+| `test_loader.py` | `test_bursts_default_to_full` |  |  | Bursts default to full. |
+| `test_loader.py` | `test_load_waits_for_the_webcam` |  |  | Load waits for the webcam. |
+| `test_loader.py` | `test_load_takes_a_camera_that_came_back_on_the_other_hub` |  |  | A USB 3 socket is a port on a USB 2 hub and one on a USB 3 hub: a camera not ready before counts. |
+| `test_loader.py` | `test_load_says_when_the_camera_does_not_come_back` |  |  | Load says when the camera does not come back. |
+| `test_loader.py` | `test_load_says_when_the_camera_cannot_be_opened` |  |  | Load says when the camera cannot be opened. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_window_opens_with_the_suites_header` |  |  | Window opens with the suites header. |
+| `test_main_window.py` | `test_no_camera` |  |  | No camera. |
+| `test_main_window.py` | `test_allow_access_is_offered_only_while_the_boot_loader_has_no_driver` |  |  | Allow access is offered only while the boot loader has no driver. |
+| `test_main_window.py` | `test_allow_access_declined` |  |  | Allow access declined. |
+| `test_main_window.py` | `test_a_slow_port_is_flagged` |  |  | A slow port is flagged. |
+| `test_main_window.py` | `test_a_ps4_camera_is_found_but_not_loaded` |  |  | A ps4 camera is found but not loaded. |
+| `test_main_window.py` | `test_load_firmware_by_hand` |  |  | Load firmware by hand. |
+| `test_main_window.py` | `test_the_bandwidth_setting_goes_with_the_load` |  |  | The bandwidth setting goes with the load. |
+| `test_main_window.py` | `test_a_failed_load_by_hand_is_shown` |  |  | A failed load by hand is shown. |
+| `test_main_window.py` | `test_loads_by_itself_once_per_plug_in` |  |  | Loads by itself once per plug in. |
+| `test_main_window.py` | `test_not_by_itself_when_switched_off` |  |  | Not by itself when switched off. |
+| `test_main_window.py` | `test_not_by_itself_without_firmware` |  |  | Not by itself without firmware. |
+| `test_main_window.py` | `test_the_exposure_is_kept_while_a_webcam_is_there` |  |  | The exposure is kept while a webcam is there. |
+| `test_main_window.py` | `test_an_exposure_that_could_not_be_set_is_shown_and_tried_again_on_refresh` |  |  | An exposure that could not be set is shown and tried again on refresh. |
+| `test_main_window.py` | `test_download` |  |  | Download. |
+| `test_main_window.py` | `test_download_failure_is_shown` |  |  | Download failure is shown. |
+| `test_main_window.py` | `test_use_a_file` |  |  | Use a file. |
+| `test_main_window.py` | `test_ready_camera_and_its_preview` |  |  | Ready camera and its preview. |
+| `test_main_window.py` | `test_views_of_a_stereo_frame` |  |  | Views of a stereo frame. |
+| `test_main_window.py` | `test_unplugging_stops_the_preview` |  |  | Unplugging stops the preview. |
+| `test_main_window.py` | `test_a_preview_that_does_not_start_or_fails_is_shown` |  |  | A preview that does not start or fails is shown. |
+| `test_main_window.py` | `test_full_screen_shows_the_picture_and_starts_the_preview` |  |  | Full screen shows the picture and starts the preview. |
+| `test_main_window.py` | `test_full_screen_zoom_pan_and_gray` |  |  | Full screen zoom pan and gray. |
+| `test_main_window.py` | `test_full_screen_screenshot_and_recording` |  |  | Full screen screenshot and recording. |
+| `test_main_window.py` | `test_full_screen_mode_steps` |  |  | Full screen mode steps. |
+| `test_main_window.py` | `test_closing_the_window_ends_a_recording` |  |  | Closing the window ends a recording. |
+| `test_modes.py` | `test_one_camera_or_both` |  |  | One camera or both. |
+| `test_modes.py` | `test_order_and_default` |  |  | Order and default. |
+| `test_modes.py` | `test_chosen_falls_back_to_the_default` |  |  | Chosen falls back to the default. |
+| `test_modes.py` | `test_crop` |  |  | Crop. |
+| `test_picture.py` | `test_auto_exposure_is_set_and_read_back` |  |  | Auto exposure is set and read back. |
+| `test_picture.py` | `test_a_camera_that_is_waking_is_asked_again` |  |  | It may answer with its old mode while it wakes (the owner's Ally X, 01-11-2026). |
+| `test_picture.py` | `test_a_camera_that_keeps_its_exposure_is_let_go` |  |  | A camera that keeps its exposure is let go. |
+| `test_picture.py` | `test_the_request_is_the_size_the_driver_expects` |  |  | KSPROPERTY_CAMERACONTROL_S is 40 bytes on 64-bit Windows: 36 gave ERROR_INSUFFICIENT_BUFFER. |
+| `test_preview.py` | `test_the_zoom_steps_and_stops_at_its_ends` |  |  | The zoom steps and stops at its ends. |
+| `test_preview.py` | `test_the_zoomed_part_moves_within_the_picture` |  |  | The zoomed part moves within the picture. |
+| `test_preview.py` | `test_the_area_that_shows` |  |  | The area that shows. |
+| `test_preview.py` | `test_shown_cuts_and_grays` |  |  | Shown cuts and grays. |
+| `test_preview.py` | `test_a_drag_is_a_part_of_the_picture_drawn` |  |  | A drag is a part of the picture drawn. |
+| `test_record.py` | `test_a_new_file_is_named_after_the_app_and_the_time` |  |  | A new file is named after the app and the time. |
+| `test_record.py` | `test_the_folders_are_the_users_pictures_and_videos` |  |  | The folders are the users pictures and videos. |
+| `test_record.py` | `test_a_screenshot_is_a_png_in_a_new_folder` |  |  | A screenshot is a png in a new folder. |
+| `test_record.py` | `test_a_screenshot_that_cannot_be_written_says_so` |  |  | A screenshot that cannot be written says so. |
+| `test_record.py` | `test_a_recording_is_written_and_reads_back` |  |  | A recording is written and reads back. |
+
 ## apps/xenia
 
 85 tests in 8 files.
@@ -2239,7 +2428,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-106 tests in 6 files.
+111 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2297,6 +2486,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pins.py` | `test_a_nightly_install_cannot_take` |  |  | A nightly install cannot take. |
 | `test_pins.py` | `test_a_card_in_step_and_one_that_moved` |  |  | A card in step and one that moved. |
 | `test_pins.py` | `test_a_card_that_could_not_be_asked_and_an_app_the_checkout_lacks` |  |  | A card that could not be asked and an app the checkout lacks. |
+| `test_pins.py` | `test_the_webcam_apps_pin_is_read_from_its_file` |  |  | The webcam apps pin is read from its file. |
+| `test_pins.py` | `test_webcam_firmware` |  |  | The file at the pinned commit, and the same file on the default branch: changed or gone there is a row. |
 | `test_pins.py` | `test_the_cards_name_the_suites_apps` |  |  | The cards name the suites apps. |
 | `test_pins.py` | `test_the_reminder_names_what_moved_once` |  |  | The reminder names what moved once. |
 | `test_system.py` | `test_every_source_with_its_updates_and_its_step` |  |  | Every source with its updates and its step. |
@@ -2316,6 +2507,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_upstreams.py` | `test_a_constant_made_of_a_slice_is_read` |  |  | RPCS3's ASSET names its commit by the first eight characters (COMMIT[:8]); a slice not by numbers is left out. |
 | `test_upstreams.py` | `test_the_synced_catalog_is_written_with_lf` |  |  | On Windows too: every text file is LF (the suite's text rule). |
 | `test_upstreams.py` | `test_newer_by_version_build_and_date` |  |  | Newer by version build and date. |
+| `test_upstreams.py` | `test_a_newer_build_offers_move_pin_and_fix_never_moves_it` |  |  | Move pin (owner, 03-12-2026): the checkout's tools/move_pin.py for that emulator, on a card of its own. |
+| `test_upstreams.py` | `test_move_pin_is_offered_for_every_emulator_the_tool_knows` |  |  | The ids Move pin is offered for are the ones tools/move_pin.py takes, and every emulator's card has one. |
 | `test_upstreams.py` | `test_an_emulator_card_compares_the_pin_with_github` |  |  | An emulator card compares the pin with github. |
 | `test_upstreams.py` | `test_the_reminder_names_a_newer_build_once` |  |  | The reminder names a newer build once. |
 | `test_upstreams.py` | `test_a_renamed_app_makes_the_catalog_stale` |  |  | A renamed app makes the catalog stale. |
@@ -2343,6 +2536,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_a_cards_update_asks_for_its_own_step_alone` |  |  | A cards update asks for its own step alone. |
 | `test_window.py` | `test_fix_offered_for_the_machines_updates_alone` |  |  | --fix with only the machine's updates to install: the question comes once both checks are done. |
 | `test_window.py` | `test_the_firmware_has_a_section_of_its_own` |  |  | The firmware has a section of its own. |
+| `test_window.py` | `test_an_emulator_cards_move_pin_asks_for_its_own_step_alone` |  |  | An emulator cards move pin asks for its own step alone. |
 | `test_window.py` | `test_the_emulators_have_a_section_of_their_own` |  |  | The emulators have a section of their own. |
 | `test_window.py` | `test_a_cards_links_are_on_the_card_and_open_in_the_browser` |  |  | Owner, 28-11-2026: every link clickable, Sony's pages and GitHub on the card itself. |
 | `test_window.py` | `test_the_question_has_a_checkbox_per_package` |  |  | Only what stays checked is updated (owner, 19-11-2026: "no checkmark, no update/install"). |
@@ -2474,7 +2668,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-135 tests in 4 files.
+137 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2522,7 +2716,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_ci_state_reads_the_ci_runs_of_the_commit` |  |  | Ci state reads the ci runs of the commit. |
 | `test_flow.py` | `test_the_release_run_lasts_until_other_work_is_committed` |  |  | The release run lasts until other work is committed. |
 | `test_flow.py` | `test_a_release_with_a_draft_to_test_lasts_with_other_work_on_top` |  |  | Other work pushed before a portal draft's device test (owner, 04-11-2026): the release lasts until the draft is published or Not OK, so Start never replaces it. |
-| `test_flow.py` | `test_a_portal_version_raised_after_a_published_release_is_the_next_release` |  |  | The portal's version raised in a commit after its release was published (owner, 07-11-2026: NRT showed the release on GitHub done and offered the device test of bc250-portal-v10.1.0, a draft no run had built): the run's own portal is out, so that release is over and Start new release is next; the draft is read at the run's commit. |
+| `test_flow.py` | `test_a_portal_version_raised_after_a_published_release_is_the_next_release` |  |  | The portal's version raised in a commit after its release was published (owner, 07-11-2026: NRT showed the release on GitHub done and offered the device test of win-portal-v10.1.0, a draft no run had built): the run's own portal is out, so that release is over and Start new release is next; the draft is read at the run's commit. |
 | `test_flow.py` | `test_a_push_git_has_not_fetched_lights_the_pull` |  |  | The release's Pin ... |
 | `test_flow.py` | `test_the_device_test_and_publish` |  |  | The device test and publish. |
 | `test_flow.py` | `test_the_portal_choice_holds_only_the_drafts` |  |  | A tag published since the choice was filled leaves it (owner, 05-11-2026: the choice stayed on portal-v15.2.0, so Publish published it again): only the draft is left. |
@@ -2548,6 +2742,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_start_follows_by_itself_when_this_window_saw_ci_pass` |  |  | Owner, 20-11-2026: "If CI passes in NRT we autostart". |
 | `test_flow.py` | `test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_commit_waited` |  |  | Start does not follow by itself when the settings say so or another commit waited. |
 | `test_flow.py` | `test_the_last_step_waits_until_github_runs_nothing_more` |  |  | Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press. |
+| `test_main.py` | `test_an_uncaught_error_is_shown_without_the_user_name` |  |  | An uncaught error is shown without the user name. |
+| `test_main.py` | `test_an_error_while_the_box_shows_opens_no_second_box` |  |  | An error while the box shows opens no second box. |
 | `test_main_window.py` | `test_every_widget_keeps_qts_window_method` |  |  | An attribute named window on a widget hides QWidget.window(), which the suite's tooltip calls on the widget it is shown for: hovering the build indicator stopped the app that way. |
 | `test_main_window.py` | `test_the_tray_icon_notifies` |  |  | A notification comes from the tray icon (owner, 28-10-2026). |
 | `test_main_window.py` | `test_tooltip_over_the_build_indicator` |  |  | Tooltip over the build indicator. |
@@ -3082,7 +3278,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-275 tests in 46 files.
+288 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3238,6 +3434,19 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_mkdocs_hooks.py` | `test_the_next_controller_at_each_portal_release` |  |  | The next controller at each portal release. |
 | `test_mkdocs_hooks.py` | `test_the_home_page_gets_the_controller_of_this_release` |  |  | The home page gets the controller of this release. |
 | `test_mkdocs_hooks.py` | `test_every_controller_picture_fits_beside_the_board` |  |  | Listed once each, every picture in the folder listed, WebP with transparency at the size of the first. |
+| `test_move_pin.py` | `test_xenia_takes_the_tag_its_commit_and_the_time` |  |  | Xenia takes the tag its commit and the time. |
+| `test_move_pin.py` | `test_a_build_that_cannot_be_checked_is_refused` |  |  | A build that cannot be checked is refused. |
+| `test_move_pin.py` | `test_kytyps5_takes_the_date_and_commit_of_the_latest_release` |  |  | Kytyps5 takes the date and commit of the latest release. |
+| `test_move_pin.py` | `test_a_kytyps5_release_that_cannot_be_checked_is_refused` |  |  | A kytyps5 release that cannot be checked is refused. |
+| `test_move_pin.py` | `test_rpcs3_reads_the_build_from_the_latest_binaries_release` |  |  | Rpcs3 reads the build from the latest binaries release. |
+| `test_move_pin.py` | `test_vita3k_reads_the_commit_from_the_notes_and_leaves_semver` |  |  | Vita3k reads the commit from the notes and leaves semver. |
+| `test_move_pin.py` | `test_pcsx2_takes_the_highest_version_nightlies_included` |  |  | Pcsx2 takes the highest version nightlies included. |
+| `test_move_pin.py` | `test_ppsspp_and_shadps4` |  |  | Ppsspp and shadps4. |
+| `test_move_pin.py` | `test_rewrite_keeps_the_comments_in_their_column` |  |  | Rewrite keeps the comments in their column. |
+| `test_move_pin.py` | `test_every_apps_constants_can_be_rewritten` |  |  | Each emulator.py still has the constants its newest build sets, as plain values, and rewriting them with the values they have changes nothing. |
+| `test_move_pin.py` | `test_the_file_names_asked_for_are_the_ones_each_app_downloads` |  |  | The names this tool asks GitHub for follow each emulator.py's own ASSET, which the app downloads. |
+| `test_move_pin.py` | `test_move_writes_the_pin_and_the_changelog_and_names_what_is_left` |  |  | Move writes the pin and the changelog and names what is left. |
+| `test_move_pin.py` | `test_main_needs_known_names` |  |  | Main needs known names. |
 | `test_move_requirement.py` | `test_the_new_cap_is_just_above_the_release` |  |  | The new cap is just above the release. |
 | `test_move_requirement.py` | `test_a_less_or_equal_cap_is_refused` |  |  | A less or equal cap is refused. |
 | `test_move_requirement.py` | `test_a_copy_is_the_requirement_written_out_whole` |  |  | A copy is the requirement written out whole. |

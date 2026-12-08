@@ -422,6 +422,9 @@ class SystemCard(QFrame):
         self.update_button = QPushButton("Update")
         self.update_button.setAccessibleName(f"Update {source.name}")
         title_row.addWidget(self.update_button)
+        self.move_button = QPushButton("Move pin")
+        self.move_button.setAccessibleName(f"Move the pin of {source.name}")
+        title_row.addWidget(self.move_button)
         layout.addLayout(title_row)
         self.text = QLabel()
         self.text.setWordWrap(True)
@@ -449,6 +452,11 @@ class SystemCard(QFrame):
         if step is not None:
             self.update_button.setToolTip(f"Runs, after asking: {' '.join(step.command)}")
             self.update_button.clicked.connect(lambda _checked=False: update(step))
+        move = source.move if not source.error else None
+        self.move_button.setVisible(move is not None)
+        if move is not None:
+            self.move_button.setToolTip(f"Runs, after asking: python tools/move_pin.py {move.command[-1]}")
+            self.move_button.clicked.connect(lambda _checked=False: update(move))
         if not source.checked:
             self.status.set_status("On the device", "neutral", "A program cannot check this. The i says where to look.")
         elif source.error:
@@ -456,7 +464,8 @@ class SystemCard(QFrame):
             self.text.setText(escape(f"Could not be checked: {source.error}"))
         elif source.manual:
             self.status.set_status("By hand", "warn", "Nexus Dependencies does not install this. "
-                                   "The i beside the name says how.")
+                                   "The i beside the name says how."
+                                   + (" Move pin puts the newest build in this checkout." if move else ""))
             rows = "".join(f"<li>{escape(update_row(item))}</li>" for item in source.updates)
             self.text.setText(f"<ul style='margin:0;'>{rows}</ul>" + (escape(source.detail) if source.detail else ""))
         elif source.updates:
@@ -1000,7 +1009,7 @@ class DependencyWindow(QMainWindow):
         return dialog.chosen() if dialog.exec() == QDialog.DialogCode.Accepted else None
 
     def update_source(self, step: Step) -> None:
-        """A system card's Update, or a card's Move cap: that step alone, asked and run as Fix does."""
+        """A system card's Update, or a card's Move pin or Move cap: that step alone, asked and run as Fix does."""
         self.fix(Plan((step,)))
 
     def fix(self, plan: Plan | None = None) -> None:

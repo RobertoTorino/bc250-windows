@@ -33,7 +33,7 @@ name.
 | ![](../assets/categories/sustainable.webp){ .app-icon } | **Sustainable** | The board itself: test it, tune it, unlock it, cool it, and keep it running well for a long time. |
 | ![](../assets/categories/graphics.webp){ .app-icon } | **Graphics** | Graphics features for games on the board's GPU. |
 | ![](../assets/categories/system.webp){ .app-icon } | **System** | Handy tools around the board. |
-| ![](../assets/categories/management.webp){ .app-icon } | **Management** | Manage what goes with the board. |
+| ![](../assets/categories/management.webp){ .app-icon } | **Management** | Manage what goes with the board. They include the Turing Smart Screen, the PS5 HD Camera as a webcam and the DualSense's firmware. Others cover file transfer and passwords. |
 | ![](../assets/categories/gaming.webp){ .app-icon } | **Gaming** | Apps for playing games. |
 
 ## Apps by category
@@ -52,6 +52,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/datstation.webp){ .app-icon } [Win DatStation](datstation.md) | Gaming |
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Gaming |
 | ![](../assets/apps/consoles.webp){ .app-icon } [Win PS Remote Play](consoles.md) | Gaming |
+| ![](../assets/apps/kytyps5.webp){ .app-icon } [Win KytyPS5 Manager](kytyps5.md) | Gaming |
 | ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Sustainable |
 | ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | Sustainable |
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | Sustainable |
@@ -62,3 +63,4 @@ Every app with its icon and its category.
 | ![](../assets/apps/sftp.webp){ .app-icon } [Win SFTP Manager](sftp.md) | Management |
 | ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | Management |
 | ![](../assets/apps/turing.webp){ .app-icon } [Win Screen Manager](turing.md) | Management |
+| ![](../assets/apps/webcam.webp){ .app-icon } [Win Webcam Manager](webcam.md) | Management |

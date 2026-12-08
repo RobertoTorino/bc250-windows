@@ -247,6 +247,9 @@ other.
   - green `#2e7d32` for ok
   - orange `#ef6c00` for warn
   - orange `#ef6c00` for bad too, since there is no red (owner, 05-12-2026)
+  - red `#c62828`, `ALARM_RED` in `theme.py`, as the one exception (owner, 06-12-2026): the second step of a state
+    that has two. These are a temperature from 90 °C in System Overlay and a battery at 10 % or less in Win
+    Controller Manager.
   - blue `#1565c0` for info
   - yellow `#fdd835` for running
   - gray `#3a3f4b` for neutral
@@ -280,8 +283,9 @@ FAMILIES = [
         ("#cd8b22", "family", "The darker amber, in the wiki."),
     ]),
     ("Red", [
-        ("#c62828", "family", "Nexus's failure color, `RED` in `nexus.py`, in the development apps only. The apps and "
-                              "the portal have no red."),
+        ("#c62828", "family", "Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and "
+                              "the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System "
+                              "Overlay and a battery at 10 % or less in Win Controller Manager."),
     ]),
     ("Orange and yellow", [
         ("#ef6c00", "family", "Warn and bad: failed, an error or a problem. A toggle button while its state is on "

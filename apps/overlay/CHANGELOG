@@ -1,3 +1,7 @@
+Changelog: 08-12-2026 23:02:44
+
+Fixed. A temperature from 90 °C is red, core's ALARM_RED. It was the same orange as from 80 °C, so the two steps did not differ.
+
 Changelog: 08-12-2026 00:16:57
 
 Fixed. install.ps1 no longer says to choose Add to Steam in the app's Menu. Win System Overlay has no such menu item.

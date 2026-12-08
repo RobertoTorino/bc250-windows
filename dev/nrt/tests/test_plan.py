@@ -84,17 +84,17 @@ def unit(root: Path, key: str) -> rp.Unit:
 def test_a_suites_tags_carry_its_prefix(repo):
     """The suite's TAG_PREFIX starts its tags: the apps' and the portal's, never core's; a tag without it is not the
     suite's."""
-    write(repo / "TAG_PREFIX", "bc250-\n")
-    sh(repo, "tag", "bc250-beta-v0.1.0")
-    assert rp.tag_prefix(repo) == "bc250-"
+    write(repo / "TAG_PREFIX", "win-\n")
+    sh(repo, "tag", "win-beta-v0.1.0")
+    assert rp.tag_prefix(repo) == "win-"
     units = {u.key: u for u in rp.load_units(repo)}
-    assert units["beta"].last_tag == "bc250-beta-v0.1.0" and units["alpha"].last_tag is None     # alpha-v0.1.0: no
-    assert units["portal"].tag == "bc250-portal-v0.1.0" and units["core"].prefix == ""
+    assert units["beta"].last_tag == "win-beta-v0.1.0" and units["alpha"].last_tag is None     # alpha-v0.1.0: no
+    assert units["portal"].tag == "win-portal-v0.1.0" and units["core"].prefix == ""
     beta = units["beta"]
     rp.set_version(repo, beta, "0.2.0")
     rp.pin(repo, beta, "AB" * 32)
-    assert 'tag = "bc250-beta-v0.2.0"\nsha256 = "' + "ab" * 32 + '"' in (repo / "portal/apps.toml").read_text()
-    assert rp.changed_pins(repo, "HEAD") == ["bc250-beta-v0.2.0"]
+    assert 'tag = "win-beta-v0.2.0"\nsha256 = "' + "ab" * 32 + '"' in (repo / "portal/apps.toml").read_text()
+    assert rp.changed_pins(repo, "HEAD") == ["win-beta-v0.2.0"]
 
 
 def test_units(repo):

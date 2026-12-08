@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QGridLayout, QLabel, QMenu, QWidget
 
 from bc250_core.sensors import Reading, Sensors
 from bc250_core.settings import SettingsStore, restore_geometry, save_geometry
-from bc250_core.theme import ACCENT, ORANGE, RED, header_font
+from bc250_core.theme import ACCENT, ALARM_RED, ORANGE, header_font
 
 from . import APP_NAME, INFO
 
@@ -19,7 +19,7 @@ INTERVAL_MS = 1000                       # Windows' counters give the average si
 RADIUS = 10
 DASH = "—"
 DOT = " · "
-WARM, HOT = 80, 90                       # °C: a temperature turns orange (the suite has no red: RED is orange)
+WARM, HOT = 80, 90                       # °C: a temperature turns orange, then red
 BACKGROUNDS = {"Solid": 95, "Light see-through": 75, "See-through": 55, "Very see-through": 35}   # % opacity
 # The rows Windows gives a user without administrator rights (core's sensors.py). Windows has no source of the
 # board's voltages, rails, fans or voltage regulators for such a user, so they have no row.
@@ -38,7 +38,7 @@ class OverlaySettings(SettingsStore):
 def _temp(value: float | None) -> tuple[str, str]:
     if value is None:
         return DASH, ""
-    colour = RED if value >= HOT else ORANGE if value >= WARM else ""
+    colour = ALARM_RED if value >= HOT else ORANGE if value >= WARM else ""
     return f"{value:.0f} °C", colour
 
 

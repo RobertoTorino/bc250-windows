@@ -1,3 +1,71 @@
+Changelog: 08-12-2026 23:02:44
+
+Fixed. tools/new_app.py takes PyQt6's specifier from core/pyproject.toml, for the new app's requirements and its line in the Deps catalog. It was written in the tool.
+Fixed. The wiki's System Overlay and Controller Manager chapters name the red step. The Architecture page and DESIGN.md name ALARM_RED, and the color test's FACTS list the files that have it.
+Fixed. The color test's FACTS name the light bar's red in Win PS Remote Play's controller test. The light bar shows that red, so the text stays.
+Fixed. The Categories page says what the Management tab holds, as the tab's tip does.
+
+Changelog: 08-12-2026 22:10:26
+
+Added. Win Webcam Manager is in the suite, on the Management tab. It has its wiki chapter, its installer test, its icons and its line in the README, the home page, the apps tables and the bug report's list.
+Added. The Privacy page names Win Webcam Manager's firmware download.
+
+Changelog: 08-12-2026 21:35:40
+
+Added. Win KytyPS5 Manager is in the suite, on the Gaming tab. It has its wiki chapter, its installer test, its icons and its line in the README, the home page, the apps tables and the bug report's list.
+Added. tools/move_pin.py also moves Win KytyPS5 Manager's pin to KytyPS5's latest release.
+Added. The Privacy page, Covers from SteamGridDB and Recording and screenshots name Win KytyPS5 Manager.
+Fixed. The disclaimer names KytyPS5. It named KytyPS5-Native, which no app of this suite works with.
+Fixed. COMPARISON.md lists KytyPS5 Manager as ported, and ACTIONS.md row 53 is now the try on the board.
+
+Changelog: 08-12-2026 21:11:20
+
+Added. tools/move_pin.py puts an emulator manager's pin on its upstream's newest build, as the BC-250 Bazzite Suite's tool does. It asks GitHub for the Windows build of RPCS3, Vita3K, Xenia, PCSX2, PPSSPP or shadPS4 and writes what GitHub publishes into the app's emulator.py. It adds the app's CHANGELOG entry and names the lines that still give the old build. tools/tests/test_move_pin.py checks it, and the Development chapter of the wiki describes it.
+
+Changelog: 08-12-2026 20:07:08
+
+Added. The wiki has the chapter Recording and screenshots, as BC-250 Bazzite Suite's wiki has it, written from the Windows code. It has the keys, what the video and the picture hold, how the recording works and where the files go. The six game managers' chapters link to it.
+
+Changelog: 08-12-2026 19:54:33
+
+Added. The wiki has the chapter Covers from SteamGridDB, as BC-250 Bazzite Suite's wiki has it, written from the Windows code. It has the key, how a game is looked up and how to use a picture of your own. The six game managers' chapters and the Privacy page link to it.
+
+Changelog: 08-12-2026 18:42:52
+
+Fixed. ACTIONS.md row 52 says what the second try at MSYS2's key ring found: gpg-agent hangs from its start on this PC.
+
+Changelog: 08-12-2026 18:13:45
+
+Added. The Development chapter lists ACPICA, QEMU and OVMF in WSL, which the tests of bc250acpi.efi need.
+
+Changelog: 08-12-2026 17:45:31
+
+Fixed. COMPARISON.md matches the apps by their job and not by their name. Windows Portable Test stands beside Board Test, Support Checker and check_upstream.py beside Nexus Dependencies, and check_prose.py beside Nexus Text Check. The table of what only Windows Portable has keeps 6 rows.
+
+Changelog: 08-12-2026 17:39:37
+
+Added. COMPARISON.md gets a Console column with what bazzite-console has for each row, a table with what only bazzite-console has, and a table for what can be ported and is not yet. Fixed. Webcam Manager can be ported, and COMPARISON.md and ACTIONS.md row 55 say so. The notes on Bluetooth Manager, CEC Manager, Core Unlock, Fan Control, LED Manager and the quickfixes now start from what Windows offers. CPU Mitigations Off moved to the table with alternatives.
+
+Changelog: 08-12-2026 17:27:52
+
+Added. COMPARISON.md gets a Portable column with what windows-portable has for each row, and a fifth table with what only windows-portable has. ACTIONS.md row 55 names Windows Portable's USB HD Cam as the app to copy for Webcam Manager, and row 51 names its CEC probe.
+
+Changelog: 08-12-2026 17:22:36
+
+Added. The rows of COMPARISON.md are numbered per table, from T1-1, T2-1, T3-1 and T4-1.
+
+Changelog: 08-12-2026 17:10:10
+
+Added. COMPARISON.md also lists the parts inside the apps, the 10 quickfixes, the portal's parts, the tours, the Dashboard's tiles, core and the tools. Board Test, Controller Manager and SFTP Manager moved to the table with notes, since parts of them are not on Windows.
+
+Changelog: 08-12-2026 17:02:38
+
+Added. COMPARISON.md is split into four tables: Yes, Yes with notes, No but there are alternatives, and No.
+
+Changelog: 08-12-2026 16:57:29
+
+Added. COMPARISON.md lists every app and Nexus tool of bc250-bazzite with its counterpart here, whether it is ported, and why not.
+
 Changelog: 08-12-2026 16:32:27
 
 Added. ACTIONS.md gets row 55, Webcam Manager for Windows.

@@ -7,7 +7,7 @@ from conftest import FakeAmd, FakeCounters
 from PyQt6.QtCore import Qt
 
 from bc250_core.sensors import CpuLoad, Reading, Sensors
-from bc250_core.theme import ORANGE, RED
+from bc250_core.theme import ALARM_RED, ORANGE
 from system_overlay import APP_ID, INFO, LOGO_PATH, ROOT, __version__, overlay
 
 
@@ -33,7 +33,7 @@ def test_format_reading():
         "ram": ("4.7 / 9.4 GB", ""),
         "refresh": ("3840 × 2160 · 150 % · 60 Hz", ""),             # the Screen row
         "cpu_temp": ("72 °C", ""),
-        "gpu_temp": ("91 °C", RED),
+        "gpu_temp": ("91 °C", ALARM_RED),
         "nvme_temp": ("40 °C", ""),
         "net": ("↓ 2.1 MB/s · ↑ 80.0 KB/s", ""),
         "disk": ("R 150.0 MB/s · W 0 B/s", ""),
@@ -55,10 +55,10 @@ def test_screen_without_a_refresh_rate():
     assert overlay._screen((1280, 720, 0.0, 1.0)) == "1280 × 720 · 100 %"
 
 
-def test_warm_is_orange_and_hot_too():
-    """The suite has no red (owner, 05-12-2026): hot takes RED, which is the orange."""
+def test_warm_is_orange_and_hot_is_red():
+    """Two steps that differ (owner, 06-12-2026): orange from 80 °C, core's ALARM_RED from 90 °C."""
     assert overlay._temp(80.0) == ("80 °C", ORANGE)
-    assert overlay._temp(79.4)[1] == "" and overlay._temp(90.0)[1] == RED == ORANGE
+    assert overlay._temp(79.4)[1] == "" and overlay._temp(90.0)[1] == ALARM_RED != ORANGE
 
 
 def test_window_shows_the_machine(qapp, machine):

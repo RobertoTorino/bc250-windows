@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The other releases the apps pin (pins.py): read from the apps' own files and asked at their upstream, here with
-GitHub's answers made up. In this suite that is the file each emulator manager downloads."""
+GitHub's answers made up. In this suite that is the file each emulator manager downloads, and the webcam's firmware."""
 
 from __future__ import annotations
 
+import hashlib
 import urllib.error
 
 import pytest
@@ -103,8 +104,39 @@ def test_a_card_that_could_not_be_asked_and_an_app_the_checkout_lacks(tmp_path):
     assert pins.read(checkout=tmp_path) == ()
 
 
+def test_the_webcam_apps_pin_is_read_from_its_file():
+    [firmware] = pins.load_firmware(CHECKOUT / "apps" / "webcam" / "webcam" / "firmware.py")
+    assert firmware.model == "cfi-zey1" and firmware.repo == "prosperodev/hdcamera"
+    assert len(firmware.commit) == 40 and len(firmware.sha256) == 64 and firmware.path.endswith(".bin")
+
+
+def test_webcam_firmware():
+    """The file at the pinned commit, and the same file on the default branch: changed or gone there is a row."""
+    firmware = [pins.Firmware("cam", "someone/fw", "a" * 40, "fw/cam.bin", hashlib.sha256(b"fw").hexdigest())]
+
+    def raw(head: bytes | None, pinned: bytes = b"fw"):
+        def get(url: str) -> bytes:
+            if url == f"https://raw.githubusercontent.com/someone/fw/{'a' * 40}/fw/cam.bin":
+                return pinned
+            if url == "https://raw.githubusercontent.com/someone/fw/HEAD/fw/cam.bin":
+                if head is None:
+                    raise gone(url)
+                return head
+            raise AssertionError(url)
+        return get
+    same = pins.check_webcam(firmware, raw(b"fw"))
+    assert same.drift == [] and same.latest == "the same files"
+    changed = pins.check_webcam(firmware, raw(b"new"))
+    assert changed.drift[0].startswith("cam's fw/cam.bin changed on someone/fw's default branch: a new version of")
+    assert changed.latest == "changed for cam" and changed.rows[0].latest == "changed"
+    [line] = pins.check_webcam(firmware, raw(None)).drift
+    assert "is gone from someone/fw's default branch" in line
+    replaced = pins.check_webcam(firmware, raw(b"fw", pinned=b"other")).drift
+    assert "is not the pinned file" in replaced[0]
+
+
 def test_the_cards_name_the_suites_apps():
-    assert [item.id for item in pins.PINS] == ["files"]
+    assert [item.id for item in pins.PINS] == ["files", "webcam"]
     assert all(item.path(CHECKOUT) is not None for item in pins.PINS)
     for item in pins.PINS:                      # every app a card names is in the suite
         for app in item.apps:

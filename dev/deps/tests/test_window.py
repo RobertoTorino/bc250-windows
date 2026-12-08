@@ -410,6 +410,30 @@ def test_the_firmware_has_a_section_of_its_own(qapp):
         window.close()
 
 
+def test_an_emulator_cards_move_pin_asks_for_its_own_step_alone(qapp):
+    from nexus_deps.system import Source, Update
+    move = Step("pin", "Win Xenia Manager's pin to the newest Xenia build",
+                (sys.executable, r"tools\move_pin.py", "xenia"))
+    newer = Source("upstream-xenia", "Xenia", (Update("Xenia on GitHub", "078898c", "60622f4"),), group="emulators",
+                   move=move)
+    same = Source("upstream-vita3k", "Vita3K", group="emulators")
+    asked: list[str] = []
+    window = _window(CheckResult([], [], frozenset()), system=(newer, same),
+                     ask=lambda plan: asked.append(confirm_text(plan)))
+    try:
+        card = window.system_cards["upstream-xenia"]
+        assert card.status.text() == "By hand" and card.update_button.isHidden() and not card.move_button.isHidden()
+        assert card.move_button.text() == "Move pin"
+        assert card.move_button.toolTip() == "Runs, after asking: python tools/move_pin.py xenia"
+        assert "Move pin puts the newest build in this checkout." in card.status.toolTip()
+        assert window.system_cards["upstream-vita3k"].move_button.isHidden()
+        assert not window.fix_button.isEnabled()                    # Fix never moves a pin
+        card.move_button.click()
+        assert len(asked) == 1 and r"tools\move_pin.py xenia" in asked[0]
+    finally:
+        window.close()
+
+
 def test_the_emulators_have_a_section_of_their_own(qapp):
     from nexus_deps.system import Source, Update
     xenia = Source("upstream-xenia", "Xenia", (Update("Xenia on GitHub", "54386cb", "b85977e"),), group="emulators",

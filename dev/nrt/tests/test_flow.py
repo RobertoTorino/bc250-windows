@@ -13,7 +13,7 @@ import pytest
 from nexus_release_tool import flow
 from nexus_release_tool import plan as rp
 
-APPS_TOML = ('[apps.test]\nname = "T"\nsummary = "s"\ntag = "bc250-test-v0.1.0"\nsha256 = "' + "ab" * 32 + '"\n'
+APPS_TOML = ('[apps.test]\nname = "T"\nsummary = "s"\ntag = "win-test-v0.1.0"\nsha256 = "' + "ab" * 32 + '"\n'
              'required = true\ncategory = "sustainable"\ninstall = ["i"]\nuninstall = ["u"]\ndetect = ["d"]\n')
 
 
@@ -28,11 +28,11 @@ def sh(root: Path, *args: str) -> str:
 
 @pytest.fixture
 def suite(tmp_path) -> Path:
-    """A suite with its own tag prefix (bc250-), its release on GitHub (release.yml), released once, then a change
+    """A suite with its own tag prefix (win-), its release on GitHub (release.yml), released once, then a change
     in its test app."""
     root = tmp_path / "suite"
     write(root / ".gitignore", "__pycache__/\n")
-    write(root / "TAG_PREFIX", "bc250-\n")
+    write(root / "TAG_PREFIX", "win-\n")
     write(root / "core/VERSION", "0.1.0\n")
     write(root / "core/CHANGELOG", "Changelog: 01-01-2026 00:00:00\n\nVersion 0.1.0.\n")
     write(root / "core/bc250_core/__init__.py", '__version__ = "0.1.0"\n')
@@ -46,7 +46,7 @@ def suite(tmp_path) -> Path:
     sh(root, "init", "-q", "-b", "main")
     sh(root, "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
     sh(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "start")
-    for tag in ("bc250-test-v0.1.0", "bc250-portal-v1.0.0"):
+    for tag in ("win-test-v0.1.0", "win-portal-v1.0.0"):
         sh(root, "tag", tag)
     write(root / "apps/test/app.py", "print('hello')\n")
     write(root / "apps/test/CHANGELOG", "Changelog: 02-01-2026 00:00:00\n\nAdded. A greeting.\n\n"
@@ -68,18 +68,18 @@ def test_the_release_holds_the_changed_app_and_its_portal(suite):
     assert set(found) == {"test", "portal"}                         # core did not change
     assert found["test"].choices[0] == "0.2.0"                      # Added. -> minor
     assert found["portal"].version == flow.AUTO
-    assert found["test"].label == "test" and found["test"].unit.last_tag == "bc250-test-v0.1.0"   # the suite's prefix
+    assert found["test"].label == "test" and found["test"].unit.last_tag == "win-test-v0.1.0"   # the suite's prefix
 
 
 def test_nothing_changed_nothing_to_release(suite):
-    sh(suite, "tag", "-f", "bc250-test-v0.1.0")                        # the change is in the tag now
+    sh(suite, "tag", "-f", "win-test-v0.1.0")                        # the change is in the tag now
     assert flow.picks(suite) == []
 
 
 def test_a_portal_bump_with_nothing_else_is_nothing_to_release(suite):
     """Only the version and its Release entry moved since the tags (owner, 15-11-2026: Bump wrote portal 21.0.2 while
     21.0.1 waited for its device test, and Start released it, a second portal of the same apps)."""
-    sh(suite, "tag", "-f", "bc250-test-v0.1.0")
+    sh(suite, "tag", "-f", "win-test-v0.1.0")
     write(suite / "portal/VERSION", "1.0.1\n")
     write(suite / "portal/CHANGELOG", "Changelog: 03-01-2026 00:00:00\n\nRelease 1.0.1.\n\n"
                                         "Changelog: 01-01-2026 00:00:00\n\nRelease 1.0.0.\n")
@@ -93,7 +93,7 @@ def test_a_portal_bump_with_nothing_else_is_nothing_to_release(suite):
 
 
 def test_a_version_copy_that_moved_with_something_else_still_counts(suite):
-    sh(suite, "tag", "-f", "bc250-test-v0.1.0")
+    sh(suite, "tag", "-f", "win-test-v0.1.0")
     write(suite / "apps/test/VERSION", "0.1.1\n")
     write(suite / "apps/test/app.py", "__version__ = \"0.1.1\"\nprint('hello')\n")
     unit = next(u for u in rp.load_units(suite) if u.key == "test")
@@ -105,8 +105,8 @@ def test_a_version_copy_that_moved_with_something_else_still_counts(suite):
 
 def test_a_withdrawal_entry_is_no_release_of_the_app(suite):
     """Retract writes a Withdrawn: entry in the app's CHANGELOG: the app ships nothing new, its portal does."""
-    sh(suite, "tag", "-f", "bc250-test-v0.1.0")
-    write(suite / "apps/test/CHANGELOG", "Changelog: 05-01-2026 00:00:00\n\nWithdrawn: bc250-test-v0.1.0. Broken.\n\n"
+    sh(suite, "tag", "-f", "win-test-v0.1.0")
+    write(suite / "apps/test/CHANGELOG", "Changelog: 05-01-2026 00:00:00\n\nWithdrawn: win-test-v0.1.0. Broken.\n\n"
                                             + (suite / "apps/test/CHANGELOG").read_text())
     unit = next(u for u in rp.load_units(suite) if u.key == "test")
     assert not unit.needs_release
@@ -114,12 +114,12 @@ def test_a_withdrawal_entry_is_no_release_of_the_app(suite):
 
 def test_start_writes_the_release_as_steps_one_and_two_would(suite):
     log, tags = flow.write(suite, flow.picks(suite), base="HEAD")
-    assert tags == ["bc250-test-v0.2.0", "bc250-portal-v1.1.0"]
+    assert tags == ["win-test-v0.2.0", "win-portal-v1.1.0"]
     assert (suite / "apps/test/VERSION").read_text() == "0.2.0\n"
     manifest = (suite / "portal/apps.toml").read_text()
-    assert 'tag = "bc250-test-v0.2.0"\nsha256 = ""\n' in manifest          # the sha256 is the workflow's
+    assert 'tag = "win-test-v0.2.0"\nsha256 = ""\n' in manifest          # the sha256 is the workflow's
     assert (suite / "portal/VERSION").read_text() == "1.1.0\n"       # an app minor: a portal minor
-    assert "Release 1.1.0. Pins bc250-test-v0.2.0." in (suite / "portal/CHANGELOG").read_text()
+    assert "Release 1.1.0. Pins win-test-v0.2.0." in (suite / "portal/CHANGELOG").read_text()
     assert "Release 0.2.0." in (suite / "apps/test/CHANGELOG").read_text()
     assert len(log) == 2
 
@@ -130,7 +130,7 @@ def test_a_typed_version_overrides_the_suggestion(suite):
         pick.version = {"test": "1.0.0", "portal": "2.0.0"}[pick.unit.key]
         pick.notes = "notes" if pick.unit.key == "test" else ""
     _log, tags = flow.write(suite, chosen, base="HEAD")
-    assert tags == ["bc250-test-v1.0.0", "bc250-portal-v2.0.0"]
+    assert tags == ["win-test-v1.0.0", "win-portal-v2.0.0"]
     assert "Release 1.0.0. notes" in (suite / "apps/test/CHANGELOG").read_text()
 
 
@@ -142,7 +142,7 @@ def test_a_portal_typed_too_low_gets_what_ci_asks(suite):
         if pick.unit.key == "portal":
             pick.version = "1.0.1"
     log, tags = flow.write(suite, chosen, base="HEAD")
-    assert "bc250-portal-v2.0.0" in tags and any("less than CI asks" in line for line in log)
+    assert "win-portal-v2.0.0" in tags and any("less than CI asks" in line for line in log)
 
 
 def test_wrong_versions_are_refused_before_anything_is_written(suite):
@@ -163,8 +163,8 @@ def test_start_needs_a_clean_tree_at_the_last_push(suite):
 
 
 def test_the_one_command_commits_pushes_and_starts_the_workflow():
-    command = flow.start_command(flow.commit_message(["bc250-test-v0.2.0", "bc250-portal-v1.1.0"]))
-    assert command.startswith("git commit -a -q -m 'Release bc250-test-v0.2.0, bc250-portal-v1.1.0' && ")
+    command = flow.start_command(flow.commit_message(["win-test-v0.2.0", "win-portal-v1.1.0"]))
+    assert command.startswith("git commit -a -q -m 'Release win-test-v0.2.0, win-portal-v1.1.0' && ")
     assert "git push origin HEAD:main && gh workflow run release.yml --ref main" in command
     assert '-f commit="$(git rev-parse HEAD)"' in command
 
@@ -175,27 +175,27 @@ def test_the_run_is_followed_stopped_and_resumed():
     run = rp.BuildRun("Release", "main", "in_progress", "", "https://github.com/o/r/actions/runs/42", "abc", "t",
                       file="release.yml")
     assert flow.release_run([other, run]) is run and flow.release_run([other, run], "def") is None
-    tagged = rp.BuildRun("Release", "bc250-portal-v1.1.0", "completed", "success",
-                         "https://github.com/o/r/actions/runs/43", "pin", "Pin bc250-test-v0.2.0", file="release.yml")
+    tagged = rp.BuildRun("Release", "win-portal-v1.1.0", "completed", "success",
+                         "https://github.com/o/r/actions/runs/43", "pin", "Pin win-test-v0.2.0", file="release.yml")
     assert flow.release_run([tagged, other, run]) is run           # Publish's tag started it: not the release
     assert flow.stop_command(run) == "gh run cancel 42"
     assert flow.resume_command(run) == "gh run rerun 42 --failed"
 
 
 def test_the_device_test_and_publish_work_on_the_portals_draft(suite):
-    assert flow.waiting_portals(suite) == ["bc250-portal-v1.0.0"]
-    assert flow.publish_command("bc250-portal-v1.1.0") == ("gh release edit bc250-portal-v1.1.0 --draft=false --latest"
-                                                        " && git fetch origin main tag bc250-portal-v1.1.0")   # seen at once
-    line = flow.device_test_line(suite, "bc250-portal-v1.1.0")
-    assert line == rp.check_line(suite, "draft", "bc250-portal-v1.1.0")
-    assert str(suite / rp.CHECK_SCRIPT) in line and line.endswith(" draft bc250-portal-v1.1.0")
+    assert flow.waiting_portals(suite) == ["win-portal-v1.0.0"]
+    assert flow.publish_command("win-portal-v1.1.0") == ("gh release edit win-portal-v1.1.0 --draft=false --latest"
+                                                        " && git fetch origin main tag win-portal-v1.1.0")   # seen at once
+    line = flow.device_test_line(suite, "win-portal-v1.1.0")
+    assert line == rp.check_line(suite, "draft", "win-portal-v1.1.0")
+    assert str(suite / rp.CHECK_SCRIPT) in line and line.endswith(" draft win-portal-v1.1.0")
 
 
 def test_a_release_commit_whose_push_stopped_is_pushed_and_started(suite):
     assert flow.unpushed_release(suite, base="HEAD") == ""
     sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m",
-       "Release bc250-test-v0.2.0, bc250-portal-v1.1.0")
-    assert flow.unpushed_release(suite, base="HEAD~1") == "Release bc250-test-v0.2.0, bc250-portal-v1.1.0"
+       "Release win-test-v0.2.0, win-portal-v1.1.0")
+    assert flow.unpushed_release(suite, base="HEAD~1") == "Release win-test-v0.2.0, win-portal-v1.1.0"
     sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "other")
     assert flow.unpushed_release(suite, base="HEAD~2") == ""             # not right on top of the last push
     assert flow.push_and_start_command().startswith("git push origin HEAD:main && gh workflow run release.yml")
@@ -223,7 +223,7 @@ def test_the_window_opens_on_the_nexus_release(release_window):
     assert w.tabs.widget(0) is page and w.tabs.tabText(0) == "Nexus release"
     assert [pick.label for pick, _combo, _notes in page.rows] == ["test", "portal"]
     assert page.rows[0][1].currentText() == "0.2.0" and page.rows[1][1].currentText() == flow.AUTO
-    assert page.start_button.isEnabled() and page.portal_choice.currentText() == "bc250-portal-v1.0.0"
+    assert page.start_button.isEnabled() and page.portal_choice.currentText() == "win-portal-v1.0.0"
     assert not page.stop_button.isEnabled() and not page.resume_button.isEnabled()
 
 
@@ -241,7 +241,7 @@ def test_start_writes_the_release_and_runs_the_one_command(release_window, monke
     monkeypatch.setattr(w, "run_git", ran.append)
     page.rows[0][2].setText("A greeting")
     page.start()
-    assert ran == [flow.start_command("Release bc250-test-v0.2.0, bc250-portal-v1.1.0")]
+    assert ran == [flow.start_command("Release win-test-v0.2.0, win-portal-v1.1.0")]
     assert "Release 0.2.0. A greeting" in (w.root / "apps/test/CHANGELOG").read_text()
     assert "test: 0.2.0" in page.output.toPlainText()
 
@@ -264,20 +264,20 @@ def test_start_fetches_the_tags_and_main_first_and_goes_on(release_window, monke
     sh(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
     sh(w.root, "remote", "add", "origin", str(origin))
     sh(w.root, "push", "-q", "origin", "main")
-    sh(w.root, "push", "-q", "origin", "HEAD:refs/tags/bc250-portal-v1.1.0")    # published on GitHub, not fetched
+    sh(w.root, "push", "-q", "origin", "HEAD:refs/tags/win-portal-v1.1.0")    # published on GitHub, not fetched
     other = tmp_path / "other"                                       # the release's Pin ... commit, on GitHub only
     sh(tmp_path, "clone", "-q", "-b", "main", str(origin), str(other))
     write(other / "portal/apps.toml", (other / "portal/apps.toml").read_text() + "\n")
-    sh(other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "Pin bc250-test-v0.1.0")
+    sh(other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "Pin win-test-v0.1.0")
     sh(other, "push", "-q", "origin", "HEAD:main")
     w.base_ref = "origin/main"
     ran, asked = [], []
     monkeypatch.setattr(w, "confirm_git", lambda *a: asked.append(a[1]) or True)
     monkeypatch.setattr(w, "run_git", ran.append)
     page.start()
-    assert sh(w.root, "tag", "--list", "bc250-portal-v1.1.0").strip() == "bc250-portal-v1.1.0"
-    assert "Pin bc250-test-v0.1.0" in sh(w.root, "log", "--format=%s")       # brought in, under the release
-    assert len(ran) == 1 and "bc250-portal-v1.2.0" in ran[0] and "portal: 1.0.0 -> auto" in asked[0]
+    assert sh(w.root, "tag", "--list", "win-portal-v1.1.0").strip() == "win-portal-v1.1.0"
+    assert "Pin win-test-v0.1.0" in sh(w.root, "log", "--format=%s")       # brought in, under the release
+    assert len(ran) == 1 and "win-portal-v1.2.0" in ran[0] and "portal: 1.0.0 -> auto" in asked[0]
     assert flow.fetch_tags(w.root) == []                            # nothing new the second time
 
 
@@ -290,14 +290,14 @@ def test_fetch_tags_names_a_tag_here_that_git_will_not_move(suite, tmp_path, mon
     sh(suite, "remote", "add", "origin", str(origin))
     sh(suite, "push", "-q", "origin", "main", "--tags")
     assert flow.fetch_tags(suite) == []
-    sh(suite, "push", "-q", "-f", "origin", "HEAD:refs/tags/bc250-test-v0.1.0")   # GitHub's tag moved on; this one stays
+    sh(suite, "push", "-q", "-f", "origin", "HEAD:refs/tags/win-test-v0.1.0")   # GitHub's tag moved on; this one stays
     failed = flow.fetch_tags(suite)
-    assert isinstance(failed, flow.FetchFailed) and failed.clobbered == ("bc250-test-v0.1.0",)
+    assert isinstance(failed, flow.FetchFailed) and failed.clobbered == ("win-test-v0.1.0",)
     text = failed.explain()
-    assert "would clobber existing tag" in text and "The tag bc250-test-v0.1.0 here points to another commit" in text
-    assert "git tag -d bc250-test-v0.1.0\ngit fetch --tags" in text and text.endswith(flow.WAITS)
-    sh(suite, "tag", "-d", "bc250-test-v0.1.0")
-    assert flow.fetch_tags(suite) == ["bc250-test-v0.1.0"]                # dropped here, GitHub's comes in
+    assert "would clobber existing tag" in text and "The tag win-test-v0.1.0 here points to another commit" in text
+    assert "git tag -d win-test-v0.1.0\ngit fetch --tags" in text and text.endswith(flow.WAITS)
+    sh(suite, "tag", "-d", "win-test-v0.1.0")
+    assert flow.fetch_tags(suite) == ["win-test-v0.1.0"]                # dropped here, GitHub's comes in
     assert flow.FetchFailed("fatal: unable to access").explain().startswith(
         "git fetch --tags failed:\n\nfatal: unable to access\n\nThe release reads")        # offline: no tag to drop
     two = flow.FetchFailed("", ("a-v1.0.0", "b-v2.0.0")).explain()
@@ -311,13 +311,13 @@ def test_start_shows_why_the_fetch_failed(release_window, monkeypatch, tmp_path)
     sh(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
     sh(w.root, "remote", "add", "origin", str(origin))
     sh(w.root, "push", "-q", "origin", "main", "--tags")
-    sh(w.root, "push", "-q", "-f", "origin", "HEAD:refs/tags/bc250-test-v0.1.0")
+    sh(w.root, "push", "-q", "-f", "origin", "HEAD:refs/tags/win-test-v0.1.0")
     from PyQt6.QtWidgets import QMessageBox
     shown, ran = [], []
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: shown.append(a[2]))
     monkeypatch.setattr(w, "run_git", ran.append)
     w.release_page.start()
-    assert ran == [] and len(shown) == 1 and "git tag -d bc250-test-v0.1.0" in shown[0]
+    assert ran == [] and len(shown) == 1 and "git tag -d win-test-v0.1.0" in shown[0]
 
 
 def test_catch_up_brings_in_mains_commits_under_this_checkouts(suite, tmp_path, monkeypatch):
@@ -331,7 +331,7 @@ def test_catch_up_brings_in_mains_commits_under_this_checkouts(suite, tmp_path, 
     other = tmp_path / "other"
     sh(tmp_path, "clone", "-q", "-b", "main", str(origin), str(other))
     write(other / "portal/apps.toml", (other / "portal/apps.toml").read_text() + "\n")
-    sh(other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "Pin bc250-test-v0.1.0")
+    sh(other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "Pin win-test-v0.1.0")
     sh(other, "push", "-q", "origin", "HEAD:main")
     write(suite / "apps/test/app.py", "print('hello again')\n")   # this checkout's own commit, not pushed
     sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "mine")
@@ -340,7 +340,7 @@ def test_catch_up_brings_in_mains_commits_under_this_checkouts(suite, tmp_path, 
     assert flow.catch_up(suite) is None                             # changes not committed: nothing is done
     sh(suite, "checkout", "-q", "--", ".")
     assert flow.catch_up(suite) == 1
-    assert sh(suite, "log", "--format=%s", "-2").split("\n")[:2] == ["mine", "Pin bc250-test-v0.1.0"]
+    assert sh(suite, "log", "--format=%s", "-2").split("\n")[:2] == ["mine", "Pin win-test-v0.1.0"]
 
 
 def test_a_version_only_offered_follows_the_next_offer(release_window):
@@ -408,7 +408,7 @@ def test_the_step_to_do_follows_the_release():
     assert flow.current_step(flow.Facts(run=running)) == "run"
     failed = flow.step_states(flow.Facts(run=_run(conclusion="failure")))
     assert failed["run"] == "failed" and failed["start"] == "done" and failed["test"] == "later"
-    states = flow.step_states(flow.Facts(run=_run(), drafts=["bc250-portal-v2.0.0"]))
+    states = flow.step_states(flow.Facts(run=_run(), drafts=["win-portal-v2.0.0"]))
     assert states["test"] == states["publish"] == "now" and states["run"] == "done"
     assert flow.current_step(flow.Facts(run=_run(), behind=1)) == "finish"
     assert flow.current_step(flow.Facts(run=_run())) == ""                               # out and pulled
@@ -490,40 +490,40 @@ def test_the_release_run_lasts_until_other_work_is_committed(suite):
     head = sh(suite, "rev-parse", "HEAD").strip()
     run = _run(head)
     assert flow.cycle_run(suite, [run]) is run
-    sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "Pin bc250-test-v0.2.0")
+    sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "Pin win-test-v0.2.0")
     assert flow.cycle_run(suite, [run]) is run                    # the pin commit pulled: still this release
     sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "Other work")
     assert flow.cycle_run(suite, [run]) is None
     assert flow.cycle_run(suite, []) is None
-    assert flow.published(suite, [_run(ref="bc250-portal-v9.9.9")], "bc250-portal-v9.9.9")
-    assert not flow.published(suite, [], "bc250-portal-v9.9.9")
+    assert flow.published(suite, [_run(ref="win-portal-v9.9.9")], "win-portal-v9.9.9")
+    assert not flow.published(suite, [], "win-portal-v9.9.9")
 
 
 def test_a_release_with_a_draft_to_test_lasts_with_other_work_on_top(suite):
     """Other work pushed before a portal draft's device test (owner, 04-11-2026): the release lasts until the draft is published or Not OK, so Start never replaces it."""
-    write(suite / "portal/VERSION", "1.1.0\n")                  # what the release wrote: bc250-portal-v1.1.0, a draft
-    sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "Release bc250-portal-v1.1.0")
+    write(suite / "portal/VERSION", "1.1.0\n")                  # what the release wrote: win-portal-v1.1.0, a draft
+    sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "Release win-portal-v1.1.0")
     head = sh(suite, "rev-parse", "HEAD").strip()
     run = _run(head)
     sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "Other work")
     assert flow.cycle_run(suite, [run]) is run
-    assert flow.cycle_run(suite, [run], ["bc250-portal-v1.1.0"]) is None      # Not OK: a new release may replace it
+    assert flow.cycle_run(suite, [run], ["win-portal-v1.1.0"]) is None      # Not OK: a new release may replace it
     assert flow.cycle_run(suite, [_run(head, conclusion="failure")]) is not None   # a failed run lasted already
-    sh(suite, "tag", "bc250-portal-v1.1.0")                             # published: its tag fetched
+    sh(suite, "tag", "win-portal-v1.1.0")                             # published: its tag fetched
     assert flow.cycle_run(suite, [run]) is None
 
 
 def test_a_portal_version_raised_after_a_published_release_is_the_next_release(suite):
     """The portal's version raised in a commit after its release was published (owner, 07-11-2026: NRT showed the
-    release on GitHub done and offered the device test of bc250-portal-v10.1.0, a draft no run had built): the run's
+    release on GitHub done and offered the device test of win-portal-v10.1.0, a draft no run had built): the run's
     own portal is out, so that release is over and Start new release is next; the draft is read at the run's commit."""
     head = sh(suite, "rev-parse", "HEAD").strip()
     run = _run(head)
-    assert flow.published(suite, [], "bc250-portal-v1.0.0")              # the run's portal, published (the fixture's tag)
+    assert flow.published(suite, [], "win-portal-v1.0.0")              # the run's portal, published (the fixture's tag)
     write(suite / "portal/VERSION", "1.1.0\n")
     sh(suite, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "Other work")
-    assert flow.waiting_portals(suite) == ["bc250-portal-v1.1.0"]          # the checkout's: the next release
-    assert flow.waiting_portals(suite, head) == ["bc250-portal-v1.0.0"]    # the run's own
+    assert flow.waiting_portals(suite) == ["win-portal-v1.1.0"]          # the checkout's: the next release
+    assert flow.waiting_portals(suite, head) == ["win-portal-v1.0.0"]    # the run's own
     assert flow.cycle_run(suite, [run]) is None
 
 
@@ -548,22 +548,22 @@ def test_the_device_test_and_publish(release_window, monkeypatch):
     w = release_window
     page = w.release_page
     w.build.runs = [_run(sh(w.root, "rev-parse", "HEAD").strip())]   # the release run passed on HEAD: its draft
-    monkeypatch.setattr(flow, "published", lambda *a: False)          # bc250-portal-v1.0.0 a draft still
+    monkeypatch.setattr(flow, "published", lambda *a: False)          # win-portal-v1.0.0 a draft still
     page.show_state()
     page.device_test()
-    assert w.launched and w.launched[-1].endswith("draft bc250-portal-v1.0.0")
+    assert w.launched and w.launched[-1].endswith("draft win-portal-v1.0.0")
     ran = []
     monkeypatch.setattr(w, "confirm_git", lambda *a: True)
     monkeypatch.setattr(w, "run_git", ran.append)
     page.publish()
-    assert ran == [flow.publish_command("bc250-portal-v1.0.0")]
+    assert ran == [flow.publish_command("win-portal-v1.0.0")]
     page.show_state()
     assert flow.step_states(page.facts)["test"] == "now"
     page.reject()
     assert "stays a draft" in page.output.toPlainText()
     # Not OK shows on the step (owner, 30-10-2026: it seemed to do nothing): red, with what comes next
-    assert flow.step_states(page.facts)["test"] == "failed" and page.facts.rejected == ["bc250-portal-v1.0.0"]
-    assert page.details["test"].text().startswith("Not OK: bc250-portal-v1.0.0 stays a draft")
+    assert flow.step_states(page.facts)["test"] == "failed" and page.facts.rejected == ["win-portal-v1.0.0"]
+    assert page.details["test"].text().startswith("Not OK: win-portal-v1.0.0 stays a draft")
     assert page.marks["test"].text() == "!" and page.test_button.isEnabled() and page.publish_button.isEnabled()
 
 
@@ -572,30 +572,30 @@ def test_the_portal_choice_holds_only_the_drafts(release_window, monkeypatch):
     portal-v15.2.0, so Publish published it again): only the draft is left."""
     w = release_window
     page = w.release_page
-    monkeypatch.setattr(flow, "waiting_portals", lambda root, at="": ["bc250-portal-v1.0.0"])
+    monkeypatch.setattr(flow, "waiting_portals", lambda root, at="": ["win-portal-v1.0.0"])
     monkeypatch.setattr(flow, "published", lambda root, runs, tag: False)
     w.build.runs = [_run(sh(w.root, "rev-parse", "HEAD").strip())]
     page.portal_choice.clear()
-    page.portal_choice.addItems(["portal-v2.0.0", "bc250-portal-v1.0.0"])
+    page.portal_choice.addItems(["portal-v2.0.0", "win-portal-v1.0.0"])
     page.show_state()
-    assert page.facts.drafts == ["bc250-portal-v1.0.0"]
-    assert [page.portal_choice.itemText(i) for i in range(page.portal_choice.count())] == ["bc250-portal-v1.0.0"]
-    assert page.details["test"].text() == ("bc250-portal-v1.0.0 is a draft: Device test, then Publish when it works "
+    assert page.facts.drafts == ["win-portal-v1.0.0"]
+    assert [page.portal_choice.itemText(i) for i in range(page.portal_choice.count())] == ["win-portal-v1.0.0"]
+    assert page.details["test"].text() == ("win-portal-v1.0.0 is a draft: Device test, then Publish when it works "
                                            "or Not OK.")
     ran = []
     monkeypatch.setattr(w, "confirm_git", lambda *a: True)
     monkeypatch.setattr(w, "run_git", ran.append)
     page.publish()
-    assert ran == [flow.publish_command("bc250-portal-v1.0.0")]
+    assert ran == [flow.publish_command("win-portal-v1.0.0")]
 
 
 def test_not_ok_is_the_runs_and_a_fix_goes_on_from_commit():
     run = _run()
-    facts = flow.Facts(run=run, drafts=["bc250-portal-v6.0.0"], rejected=["bc250-portal-v6.0.0"])
+    facts = flow.Facts(run=run, drafts=["win-portal-v6.0.0"], rejected=["win-portal-v6.0.0"])
     states = flow.step_states(facts)
     assert flow.current_step(facts) == "test" and states["test"] == "failed" and states["publish"] == "later"
-    assert flow.step_states(flow.Facts(run=run, drafts=["bc250-portal-v6.0.0"]))["test"] == "now"   # a run made anew
-    assert flow.current_step(flow.Facts(run=run, drafts=["bc250-portal-v6.0.0"], rejected=["bc250-portal-v6.0.0"],
+    assert flow.step_states(flow.Facts(run=run, drafts=["win-portal-v6.0.0"]))["test"] == "now"   # a run made anew
+    assert flow.current_step(flow.Facts(run=run, drafts=["win-portal-v6.0.0"], rejected=["win-portal-v6.0.0"],
                                         dirty=True)) == "commit"
 
 
@@ -605,7 +605,7 @@ def test_commit_offers_the_portal_bump_when_apps_toml_changed(release_window, mo
     yes; on a no nothing is committed and the output says why."""
     w = release_window
     page = w.release_page
-    extra = APPS_TOML.replace("apps.test", "apps.extra").replace('"T"', '"E"').replace("bc250-test-v0.1.0", "bc250-extra-v0.1.0") \
+    extra = APPS_TOML.replace("apps.test", "apps.extra").replace('"T"', '"E"').replace("win-test-v0.1.0", "win-extra-v0.1.0") \
         .replace("required = true", "required = false")
     (w.root / "portal/apps.toml").write_text(APPS_TOML + "\n" + extra, encoding="utf-8")
     w.reload()
@@ -805,7 +805,7 @@ def test_githubs_time_of_a_release_is_its_ci_before_start_and_from_its_commit_to
     def read(url):
         asked.append(url)
         if "workflows/release.yml" in url:
-            return [_timed("zzz", "release.yml", at[new] + 500, at[new] + 600, ref="bc250-portal-v1.1.0"),
+            return [_timed("zzz", "release.yml", at[new] + 500, at[new] + 600, ref="win-portal-v1.1.0"),
                     _timed("yyy", "release.yml", at[new] + 300, at[new] + 400, conclusion="failure"),
                     _timed(new, "release.yml", at[new] + 4, at[new] + 200),
                     _timed(old, "release.yml", at[old] + 4, at[old] + 90)]
@@ -1006,7 +1006,7 @@ def test_start_follows_by_itself_when_this_window_saw_ci_pass(release_window, mo
     page.show_state()
     page.show_state()                                           # a second look starts no second release
     QApplication.processEvents()
-    assert started == [flow.start_command("Release bc250-test-v0.2.0, bc250-portal-v1.1.0")]
+    assert started == [flow.start_command("Release win-test-v0.2.0, win-portal-v1.1.0")]
     assert "starts by itself" in page.output.toPlainText()
 
 
