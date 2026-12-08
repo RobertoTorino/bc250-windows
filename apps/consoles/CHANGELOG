@@ -1,3 +1,11 @@
+Changelog: 08-12-2026 16:09:04
+
+Added. The app is BC-250 PS Remote Play, ported to Windows. The settings are an .ini file, and the consoles, the history and the streams' statistics are in the app's folder under %LOCALAPPDATA%.
+Added. The native core decodes with Direct3D 11 (D3D11VA, else DXVA2) in place of VA-API, built with Rust's GNU toolchain and MSYS2's MINGW64 GCC. FFmpeg is linked statically.
+Added. The controllers are read with SDL3.dll, which binaries.toml pins and a release carries. The genuine check reads through Windows' HID class driver.
+Added. Add to Steam makes a Steam entry that runs the installed program with --stream. The stream's statistics take Windows' own figures for the processor and the app's threads.
+Added. The window has the game managers' black design with the amber. The header holds only the name, with the state and the settings as symbols at its right end.
+
 Changelog: 08-12-2026 06:26:16
 
 Added. Win PS Remote Play: the first version, written by tools/new_app.py from the architecture chapter.

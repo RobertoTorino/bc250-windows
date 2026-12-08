@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-2794 test functions (2794 cases counting the parametrized ones) in 34 test folders, and 33 installer tests.
+3027 test functions (3027 cases counting the parametrized ones) in 35 test folders, and 34 installer tests.
 
 ## Summary
 
@@ -14,6 +14,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/bios](#appsbios) | 6 | 60 |  |
 | [apps/check](#appscheck) | 1 | 3 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
+| [apps/consoles](#appsconsoles) | 24 | 229 |  |
 | [apps/controller](#appscontroller) | 12 | 144 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/overlay](#appsoverlay) | 1 | 14 |  |
@@ -43,8 +44,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 46 | 271 |  |
-| **All** | | **2794** | **0 s** |
+| [tools](#tools) | 46 | 275 |  |
+| **All** | | **3027** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -58,6 +59,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `bios.ps1` | Exercise apps/bios/install.ps1. |
 | `check.ps1` | Exercise apps/check/install.ps1. |
 | `clb.ps1` | Exercise apps/clb/install.ps1. |
+| `consoles.ps1` | Exercise apps/consoles/install.ps1. |
 | `controller.ps1` | Exercise apps/controller/install.ps1. |
 | `dash.ps1` | Exercise dev\dash\install.ps1, Nexus Dashboard for Windows. |
 | `datstation.ps1` | Exercise apps/datstation/install.ps1. |
@@ -304,6 +306,242 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_xbox.py` | `test_wake_sends_the_power_command` |  |  | Wake sends the power command. |
 | `test_xbox.py` | `test_cloud_titles_and_their_names_in_batches` |  |  | Cloud titles and their names in batches. |
 | `test_xbox.py` | `test_catalogue_products_as_a_list_too` |  |  | Catalogue products as a list too. |
+
+## apps/consoles
+
+229 tests in 24 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_consoles.py` | `test_store_round_trip_and_mode` |  |  | Store round trip and mode. |
+| `test_consoles.py` | `test_put_replaces_the_same_console` |  |  | Put replaces the same console. |
+| `test_consoles.py` | `test_remove` |  |  | Remove. |
+| `test_consoles.py` | `test_a_broken_file_or_entry_is_skipped` |  |  | A broken file or entry is skipped. |
+| `test_consoles.py` | `test_key_falls_back_to_the_mac` |  |  | Key falls back to the mac. |
+| `test_consoles.py` | `test_account_id_forms` |  |  | Account id forms. |
+| `test_consoles.py` | `test_bad_account_ids` |  |  | Bad account ids. |
+| `test_consoles.py` | `test_account_id_round_trip` |  |  | Account id round trip. |
+| `test_consoles.py` | `test_pins` |  |  | Pins. |
+| `test_controller_test.py` | `test_the_controller_test` |  |  | The controller test. |
+| `test_controller_test.py` | `test_without_a_controller` |  |  | Without a controller. |
+| `test_controller_test.py` | `test_a_controller_that_is_not_sony` |  |  | A controller that is not sony. |
+| `test_direct.py` | `test_find_console` |  |  | Find console. |
+| `test_direct.py` | `test_a_console_that_is_on` |  |  | A console that is on. |
+| `test_direct.py` | `test_a_console_in_rest_mode_is_woken` |  |  | A console in rest mode is woken. |
+| `test_direct.py` | `test_a_console_that_stays_in_rest_mode` |  |  | A console that stays in rest mode. |
+| `test_direct.py` | `test_a_console_at_another_address_is_found_by_its_host_id` |  |  | A console at another address is found by its host id. |
+| `test_direct.py` | `test_a_console_that_does_not_answer` |  |  | A console that does not answer. |
+| `test_direct.py` | `test_the_direct_stream` |  |  | The direct stream. |
+| `test_direct.py` | `test_the_direct_stream_without_the_console` |  |  | The direct stream without the console. |
+| `test_direct.py` | `test_run_with_an_unknown_console` |  |  | Run with an unknown console. |
+| `test_direct.py` | `test_closing_waits_for_the_stream_to_close` |  |  | Closing waits for the stream to close. |
+| `test_discovery.py` | `test_srch_packets_are_the_references` |  |  | Srch packets are the references. |
+| `test_discovery.py` | `test_wakeup_packet_carries_the_key_as_a_number` |  |  | Wakeup packet carries the key as a number. |
+| `test_discovery.py` | `test_wakeup_needs_a_usable_key` |  |  | Wakeup needs a usable key. |
+| `test_discovery.py` | `test_parse_standby_ps5` |  |  | Parse standby ps5. |
+| `test_discovery.py` | `test_parse_ready_ps4` |  |  | Parse ready ps4. |
+| `test_discovery.py` | `test_target_from_system_version` |  |  | Target from system version. |
+| `test_discovery.py` | `test_search_finds_a_ps5_through_its_own_port` |  |  | Search finds a ps5 through its own port. |
+| `test_discovery.py` | `test_search_finds_a_ps4_in_rest_mode` |  |  | Search finds a ps4 in rest mode. |
+| `test_discovery.py` | `test_search_with_nobody_there_returns_nothing` |  |  | Search with nobody there returns nothing. |
+| `test_discovery.py` | `test_wake_sends_the_packet_to_the_console` |  |  | Wake sends the packet to the console. |
+| `test_discovery.py` | `test_software_version_of_a_ps4` |  |  | Software version of a ps4. |
+| `test_ffmpeg_pin.py` | `test_build_rs_names_the_pinned_ffmpeg` |  |  | Build rs names the pinned ffmpeg. |
+| `test_ffmpeg_pin.py` | `test_the_pins` |  |  | The pins. |
+| `test_gamepad.py` | `test_idle` |  |  | Idle. |
+| `test_gamepad.py` | `test_buttons_as_the_reference_maps_them` |  |  | Buttons as the reference maps them. |
+| `test_gamepad.py` | `test_axes` |  |  | Axes. |
+| `test_gamepad.py` | `test_several_controllers_combine` |  |  | Several controllers combine. |
+| `test_gamepad.py` | `test_touchpad_scaled_to_the_console` |  |  | Touchpad scaled to the console. |
+| `test_gamepad.py` | `test_touch_ids_as_the_reference_gives_them` |  |  | Touch ids as the reference gives them. |
+| `test_gamepad.py` | `test_reader_sends_each_change_once` |  |  | Reader sends each change once. |
+| `test_gamepad.py` | `test_a_controller_that_comes_later_and_one_that_goes_while_held` |  |  | A controller that comes later and one that goes while held. |
+| `test_gamepad.py` | `test_without_sdl_the_log_says_so` |  |  | Without sdl the log says so. |
+| `test_gamepad.py` | `test_motion_as_the_reference_feeds_it` |  |  | Motion as the reference feeds it. |
+| `test_gamepad.py` | `test_motion_of_the_first_controller_that_moves` |  |  | Motion of the first controller that moves. |
+| `test_gamepad.py` | `test_reader_passes_the_motion_on` |  |  | Reader passes the motion on. |
+| `test_gamepad.py` | `test_without_the_core_no_motion` |  |  | Without the core no motion. |
+| `test_gamepad.py` | `test_motion_reset_makes_the_current_position_the_rest` |  |  | Motion reset makes the current position the rest. |
+| `test_gamepad.py` | `test_reader_drives_the_controllers` |  |  | Reader drives the controllers. |
+| `test_gamepad.py` | `test_reader_resets_the_motion` |  |  | Reader resets the motion. |
+| `test_gamepad.py` | `test_steams_virtual_controller_only_when_alone` |  |  | Steams virtual controller only when alone. |
+| `test_gamepad.py` | `test_steams_ignore_list_is_undone` |  |  | Steams ignore list is undone. |
+| `test_gamepad.py` | `test_a_missing_library_is_a_gamepad_error` |  |  | A missing library is a gamepad error. |
+| `test_gamepad.py` | `test_real_sdl_opens_and_closes` |  |  | Real sdl opens and closes. |
+| `test_gamepad.py` | `test_player_experiment_keeps_the_second_controller_apart` |  |  | Player experiment keeps the second controller apart. |
+| `test_genuine.py` | `test_the_owners_dualshock4_over_bluetooth` |  |  | The owners dualshock4 over bluetooth. |
+| `test_genuine.py` | `test_the_build_date_is_read_in_english` |  |  | The month names come from a fixed English table, not from the window's locale (24-11-2026). |
+| `test_genuine.py` | `test_over_usb_the_calibration_comes_in_the_other_order` |  |  | Over usb the calibration comes in the other order. |
+| `test_genuine.py` | `test_what_a_copy_gets_wrong` |  |  | What a copy gets wrong. |
+| `test_genuine.py` | `test_a_dualsense` |  |  | A dualsense. |
+| `test_genuine.py` | `test_other_controllers_are_not_checked` |  |  | Other controllers are not checked. |
+| `test_genuine.py` | `test_the_controller_is_found_by_the_path_sdl_gives` |  |  | The path in either case, the bus as Windows names it, and a refused report as None. |
+| `test_history.py` | `test_store_adds_up_per_console_and_game` |  |  | Store adds up per console and game. |
+| `test_history.py` | `test_store_skips_a_broken_entry` |  |  | Store skips a broken entry. |
+| `test_history.py` | `test_duration` |  |  | Duration. |
+| `test_history.py` | `test_tracker_credits_the_time_between_answers` |  |  | Tracker credits the time between answers. |
+| `test_history.py` | `test_tracker_runs_beside_the_stream` |  |  | Tracker runs beside the stream. |
+| `test_history.py` | `test_watch_stream_keeps_the_history` |  |  | Watch stream keeps the history. |
+| `test_history.py` | `test_dialog_lists_newest_first_and_clears` |  |  | Dialog lists newest first and clears. |
+| `test_main_window.py` | `test_opens_empty` |  |  | Opens empty. |
+| `test_main_window.py` | `test_search_lists_both_consoles` |  |  | Search lists both consoles. |
+| `test_main_window.py` | `test_an_unexpected_error_in_a_job_is_shown` |  |  | An unexpected error in a job is shown. |
+| `test_main_window.py` | `test_search_at_an_address_is_remembered` |  |  | Search at an address is remembered. |
+| `test_main_window.py` | `test_register_needs_a_selection_and_valid_input` |  |  | Register needs a selection and valid input. |
+| `test_main_window.py` | `test_register_stores_the_console` |  |  | Register stores the console. |
+| `test_main_window.py` | `test_registered_consoles_are_loaded` |  |  | Registered consoles are loaded. |
+| `test_main_window.py` | `test_a_console_with_a_new_address_is_updated` |  |  | A console with a new address is updated. |
+| `test_main_window.py` | `test_personal_details_are_masked_until_shown` |  |  | Personal details are masked until shown. |
+| `test_main_window.py` | `test_wake_test_and_rest` |  |  | Wake test and rest. |
+| `test_main_window.py` | `test_stream_window` |  |  | Stream window. |
+| `test_main_window.py` | `test_closing_the_main_window_stops_the_stream` |  |  | Closing the main window stops the stream. |
+| `test_main_window.py` | `test_passcode_and_remove` |  |  | Passcode and remove. |
+| `test_main_window.py` | `test_stream_settings_are_kept_with_the_console` |  |  | Stream settings are kept with the console. |
+| `test_main_window.py` | `test_buttons_are_off_while_a_job_runs` |  |  | Buttons are off while a job runs. |
+| `test_main_window.py` | `test_jobs_against_the_fake_console` |  |  | jobs.py end to end: registration and a test session against the fake console on localhost. |
+| `test_main_window.py` | `test_find_account_id_fills_the_field` |  |  | Find account id fills the field. |
+| `test_main_window.py` | `test_account_dialog` |  |  | Account dialog. |
+| `test_main_window.py` | `test_account_dialog_takes_the_redirect_from_the_clipboard` |  |  | Account dialog takes the redirect from the clipboard. |
+| `test_main_window.py` | `test_steam_ps_button_setting` |  |  | Steam ps button setting. |
+| `test_main_window.py` | `test_steam_setting_hidden_without_steam` |  |  | Steam setting hidden without steam. |
+| `test_main_window.py` | `test_controller_test_opens_from_the_window` |  |  | Controller test opens from the window. |
+| `test_main_window.py` | `test_history_opens_from_the_window` |  |  | History opens from the window. |
+| `test_main_window.py` | `test_add_to_steam` |  |  | Add to steam. |
+| `test_main_window.py` | `test_remove_offers_to_remove_the_steam_entry` |  |  | Remove offers to remove the steam entry. |
+| `test_main_window.py` | `test_console_box_shows_model_software_and_what_runs` |  |  | Console box shows model software and what runs. |
+| `test_main_window.py` | `test_settings_box_opens_the_app_settings` |  |  | Settings box opens the app settings. |
+| `test_main_window.py` | `test_address_field_searches_on_enter` |  |  | Address field searches on enter. |
+| `test_main_window.py` | `test_the_window_looks_like_the_other_gaming_apps` |  |  | As the game managers here: their black design with the amber, numbered steps with their buttons the same size, no words in the header beside the name (owner, 08-12-2026: the state and the settings are symbols at its right end), both lists as tables, Stream the filled main button; a double click on a registered console streams it. |
+| `test_native.py` | `test_gkcrypt` |  |  | Gkcrypt. |
+| `test_native.py` | `test_ecdh` |  |  | Ecdh. |
+| `test_native.py` | `test_ecdh_both_sides_agree_and_bad_keys` |  |  | Ecdh both sides agree and bad keys. |
+| `test_native.py` | `test_packet_mac_and_verify` |  |  | Packet mac and verify. |
+| `test_native.py` | `test_av_parse` |  |  | Av parse. |
+| `test_native.py` | `test_av_parse_refuses_short_and_unknown` |  |  | Av parse refuses short and unknown. |
+| `test_native.py` | `test_congestion_and_key_state` |  |  | Congestion and key state. |
+| `test_native.py` | `test_handshake_messages` |  |  | Handshake messages. |
+| `test_native.py` | `test_data_and_ack` |  |  | Data and ack. |
+| `test_native.py` | `test_v7_header` |  |  | V7 header. |
+| `test_native.py` | `test_fec` |  |  | Fec. |
+| `test_native.py` | `test_audio_decoder` |  |  | Audio decoder. |
+| `test_native.py` | `test_decoder` |  |  | Decoder. |
+| `test_native.py` | `test_orientation_tracker_matches_reference` |  |  | The tracker as the module gives it, against the reference's orientation.c (orientation_vectors.json). |
+| `test_privacy.py` | `test_account_id_keeps_its_last_4` |  |  | Account id keeps its last 4. |
+| `test_privacy.py` | `test_address_keeps_its_last_part` |  |  | Address keeps its last part. |
+| `test_privacy.py` | `test_masker_hides_what_it_knows` |  |  | Masker hides what it knows. |
+| `test_privacy.py` | `test_masker_hides_by_shape` |  |  | Masker hides by shape. |
+| `test_privacy.py` | `test_name_mask_hides_the_length` |  |  | Name mask hides the length. |
+| `test_psn.py` | `test_login_url_is_the_references` |  |  | Login url is the references. |
+| `test_psn.py` | `test_code_from_the_pasted_address` |  |  | Code from the pasted address. |
+| `test_psn.py` | `test_account_id_from_psn` |  |  | Account id from psn. |
+| `test_psn.py` | `test_used_or_old_code` |  |  | Used or old code. |
+| `test_psn.py` | `test_answer_without_account_id` |  |  | Answer without account id. |
+| `test_psn.py` | `test_psn_unreachable` |  |  | Psn unreachable. |
+| `test_psn.py` | `test_job` |  |  | Job. |
+| `test_regist.py` | `test_register_with_the_console` |  |  | Register with the console. |
+| `test_regist.py` | `test_wrong_pin_is_reported` |  |  | Wrong pin is reported. |
+| `test_regist.py` | `test_wrong_account_is_reported` |  |  | Wrong account is reported. |
+| `test_regist.py` | `test_no_console_at_the_address` |  |  | No console at the address. |
+| `test_regist.py` | `test_payload_layout` |  |  | Payload layout. |
+| `test_regist.py` | `test_request_header_is_the_references` |  |  | Request header is the references. |
+| `test_regist.py` | `test_answer_without_keys_is_refused` |  |  | Answer without keys is refused. |
+| `test_regist.py` | `test_account_id_must_have_8_bytes` |  |  | Account id must have 8 bytes. |
+| `test_rpcrypt.py` | `test_session_crypto_matches_reference` |  |  | Session crypto matches reference. |
+| `test_rpcrypt.py` | `test_regist_crypto_matches_reference` |  |  | Regist crypto matches reference. |
+| `test_rpcrypt.py` | `test_the_vectors_cover_every_known_target` |  |  | The vectors cover every known target. |
+| `test_rpcrypt.py` | `test_decrypt_undoes_encrypt_for_any_length` |  |  | Decrypt undoes encrypt for any length. |
+| `test_rpcrypt.py` | `test_each_counter_gives_its_own_keystream` |  |  | Each counter gives its own keystream. |
+| `test_rpcrypt.py` | `test_hmac_key_per_target` |  |  | Hmac key per target. |
+| `test_rpcrypt.py` | `test_table_sizes` |  |  | Table sizes. |
+| `test_rpcrypt.py` | `test_regist_key_offset_is_checked` |  |  | Regist key offset is checked. |
+| `test_rpcrypt.py` | `test_bright_ambassador_uses_the_whole_nonce_range` |  |  | Bright ambassador uses the whole nonce range. |
+| `test_senkusha.py` | `test_messages_match_reference` |  |  | Messages match reference. |
+| `test_senkusha.py` | `test_console_answers_decode` |  |  | Console answers decode. |
+| `test_senkusha.py` | `test_rtt_for_the_launch_spec` |  |  | Rtt for the launch spec. |
+| `test_senkusha.py` | `test_full_run` |  |  | Full run. |
+| `test_senkusha.py` | `test_mtu_search_finds_the_limits` |  |  | Mtu search finds the limits. |
+| `test_senkusha.py` | `test_no_pongs` |  |  | No pongs. |
+| `test_senkusha.py` | `test_no_client_mtu_answer` |  |  | No client mtu answer. |
+| `test_senkusha.py` | `test_nothing_on_the_port` |  |  | Nothing on the port. |
+| `test_session.py` | `test_session_starts_and_answers_heartbeats` |  |  | Session starts and answers heartbeats. |
+| `test_session.py` | `test_version_mismatch_is_retried_with_the_consoles_version` |  |  | Version mismatch is retried with the consoles version. |
+| `test_session.py` | `test_login_passcode_is_sent_when_asked` |  |  | Login passcode is sent when asked. |
+| `test_session.py` | `test_login_passcode_missing` |  |  | Login passcode missing. |
+| `test_session.py` | `test_wrong_login_passcode` |  |  | Wrong login passcode. |
+| `test_session.py` | `test_unusual_session_id_gets_a_made_up_one` |  |  | Unusual session id gets a made up one. |
+| `test_session.py` | `test_invalid_session_id_from_a_ps4` |  |  | Recorded from the owner's PS4 Pro: the length byte, then the text InvalidSessionId. |
+| `test_session.py` | `test_goto_bed_reaches_the_console` |  |  | Goto bed reaches the console. |
+| `test_session.py` | `test_no_console` |  |  | No console. |
+| `test_session.py` | `test_frame_layout` |  |  | Frame layout. |
+| `test_sound.py` | `test_reads_in_order_and_whole_samples` |  |  | Reads in order and whole samples. |
+| `test_sound.py` | `test_empty_gives_silence_of_at_most_10_ms` |  |  | Empty gives silence of at most 10 ms. |
+| `test_sound.py` | `test_piling_up_drops_the_oldest` |  |  | Piling up drops the oldest. |
+| `test_sound.py` | `test_device_reads_the_buffer` |  |  | Device reads the buffer. |
+| `test_sound.py` | `test_player_without_an_audio_output` |  |  | Player without an audio output. |
+| `test_sound.py` | `test_audio_delay_holds_the_sound_back` |  |  | Audio delay holds the sound back. |
+| `test_sound.py` | `test_player_takes_the_settings` |  |  | Player takes the settings. |
+| `test_steam_settings.py` | `test_find_steam` |  |  | Find steam. |
+| `test_steam_settings.py` | `test_read` |  |  | Read. |
+| `test_steam_settings.py` | `test_write_keeps_the_rest_of_the_file` |  |  | Write keeps the rest of the file. |
+| `test_steam_settings.py` | `test_change_while_steam_runs` |  |  | Change while steam runs. |
+| `test_steam_settings.py` | `test_steam_that_does_not_close_changes_nothing` |  |  | Steam that does not close changes nothing. |
+| `test_steam_settings.py` | `test_change_without_steam_running` |  |  | Change without steam running. |
+| `test_steam_settings.py` | `test_job_says_what_happened` |  |  | Job says what happened. |
+| `test_steam_shortcuts.py` | `test_the_entry_runs_the_programs_direct_start` |  |  | The entry runs the programs direct start. |
+| `test_steam_shortcuts.py` | `test_the_job_writes_the_entry_with_its_art_and_takes_it_out` |  |  | The job writes the entry with its art and takes it out. |
+| `test_steam_shortcuts.py` | `test_steam_that_does_not_close_changes_nothing` |  |  | Steam that does not close changes nothing. |
+| `test_stream.py` | `test_messages_match_reference` |  |  | Messages match reference. |
+| `test_stream.py` | `test_console_messages_decode` |  |  | Console messages decode. |
+| `test_stream.py` | `test_bad_protobuf_is_refused` |  |  | Bad protobuf is refused. |
+| `test_stream.py` | `test_launch_spec_and_big_match_reference` |  |  | Launch spec and big match reference. |
+| `test_stream.py` | `test_missing_native_core_says_what_to_do` |  |  | Missing native core says what to do. |
+| `test_stream.py` | `test_a_core_without_decoder_is_noted` |  |  | A core without decoder is noted. |
+| `test_stream.py` | `test_stream_connects_runs_and_closes` |  |  | Stream connects runs and closes. |
+| `test_stream.py` | `test_controller_buttons_reach_the_console` |  |  | Controller buttons reach the console. |
+| `test_stream.py` | `test_shoulders_right_stick_and_touchpad_reach_the_console` |  |  | Shoulders right stick and touchpad reach the console. |
+| `test_stream.py` | `test_player_experiment_options` |  |  | Player experiment options. |
+| `test_stream.py` | `test_player_experiment_marked_sends_the_second_controller_apart` |  |  | Player experiment marked sends the second controller apart. |
+| `test_stream.py` | `test_player_experiment_packed_sends_two_states_in_one_packet` |  |  | Player experiment packed sends two states in one packet. |
+| `test_stream.py` | `test_low_latency_opens_the_decoder_in_low_delay_mode` |  |  | Low latency opens the decoder in low delay mode. |
+| `test_stream.py` | `test_rumble_and_pad_info_go_to_the_controllers` |  |  | Rumble and pad info go to the controllers. |
+| `test_stream.py` | `test_motion_reaches_the_console` |  |  | Motion reaches the console. |
+| `test_stream.py` | `test_lost_units_come_from_fec` |  |  | Lost units come from fec. |
+| `test_stream.py` | `test_lost_frames_are_reported_to_the_console_and_a_key_frame_asked_for` |  |  | Lost frames are reported to the console and a key frame asked for. |
+| `test_stream.py` | `test_late_and_lost_video_packets_are_counted_apart` |  |  | Late and lost video packets are counted apart. |
+| `test_stream.py` | `test_simulated_loss_drops_video_packets_on_purpose` |  |  | Simulated loss drops video packets on purpose. |
+| `test_stream.py` | `test_streaminfo_before_bang_is_kept` |  |  | Streaminfo before bang is kept. |
+| `test_stream.py` | `test_wrong_signature_is_only_noted` |  |  | Wrong signature is only noted. |
+| `test_stream.py` | `test_big_split_over_packets` |  |  | Big split over packets. |
+| `test_stream.py` | `test_console_refuses_the_version` |  |  | Console refuses the version. |
+| `test_stream.py` | `test_console_ends_the_stream` |  |  | Console ends the stream. |
+| `test_stream.py` | `test_no_answer_on_the_stream_port` |  |  | No answer on the stream port. |
+| `test_stream.py` | `test_stream_job_runs_session_and_stream` |  |  | jobs.test_stream end to end: the control connection (fake_console.py) and the stream (fake_stream.py). |
+| `test_stream_options.py` | `test_defaults_are_the_presets` |  |  | Defaults are the presets. |
+| `test_stream_options.py` | `test_chosen_values_and_the_ps4_limit` |  |  | Chosen values and the ps4 limit. |
+| `test_stream_options.py` | `test_json_keeps_what_is_valid` |  |  | Json keeps what is valid. |
+| `test_stream_options.py` | `test_kept_with_the_console` |  |  | Kept with the console. |
+| `test_stream_options.py` | `test_the_stream_asks_for_the_settings` |  |  | The stream asks for the settings. |
+| `test_stream_options.py` | `test_dialog_shows_and_returns_the_settings` |  |  | Dialog shows and returns the settings. |
+| `test_stream_stats.py` | `test_new_files_by_time_and_only_the_newest_kept` |  |  | New files by time and only the newest kept. |
+| `test_stream_stats.py` | `test_folder_is_the_apps_own` |  |  | Folder is the apps own. |
+| `test_stream_stats.py` | `test_windows_figures_name_the_processor_load_and_the_apps_threads` |  |  | GetSystemTimes and the Toolhelp snapshot: the line has the load of all cores and the app's busy thread. |
+| `test_stream_stats.py` | `test_processor_figures` |  |  | Processor figures. |
+| `test_stream_stats.py` | `test_disk_figures_and_line` |  |  | Disk figures and line. |
+| `test_stream_stats.py` | `test_processor_line` |  |  | Processor line. |
+| `test_stream_stats.py` | `test_the_line_per_second` |  |  | The line per second. |
+| `test_stream_stats.py` | `test_recorder_writes_a_header_and_a_line_per_second` |  |  | Recorder writes a header and a line per second. |
+| `test_stream_view.py` | `test_colours_planes_and_orientation` |  |  | Colours planes and orientation. |
+| `test_stream_view.py` | `test_full_range_bt601` |  |  | Full range bt601. |
+| `test_stream_view.py` | `test_wide_picture_is_letterboxed` |  |  | Wide picture is letterboxed. |
+| `test_stream_view.py` | `test_letterbox_arithmetic` |  |  | Letterbox arithmetic. |
+| `test_stream_view.py` | `test_window_takes_pictures_and_ends_the_stream_on_close` |  |  | Window takes pictures and ends the stream on close. |
+| `test_stream_view.py` | `test_pointer_hides_over_a_still_picture_and_comes_back_when_moved` |  |  | Pointer hides over a still picture and comes back when moved. |
+| `test_video.py` | `test_planes_of_both_formats` |  |  | Planes of both formats. |
+| `test_video.py` | `test_wrong_sizes_and_formats_are_refused` |  |  | Wrong sizes and formats are refused. |
+| `test_video.py` | `test_matrix_follows_the_stream_or_the_size` |  |  | Matrix follows the stream or the size. |
+| `test_video.py` | `test_limited_range_black_white_and_grey` |  |  | Limited range black white and grey. |
+| `test_video.py` | `test_primaries_of_bt709` |  |  | Primaries of bt709. |
+| `test_video.py` | `test_slot_keeps_only_the_newest` |  |  | Slot keeps only the newest. |
 
 ## apps/controller
 
@@ -2844,7 +3082,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-271 tests in 46 files.
+275 tests in 46 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2875,6 +3113,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_build_release.py` | `test_a_windows_app_is_built_on_windows_only` |  |  | A windows app is built on windows only. |
 | `test_build_release.py` | `test_a_windows_app_needs_its_programs_name` |  |  | A windows app needs its programs name. |
 | `test_build_release.py` | `test_a_package_that_loads_parts_of_itself_by_name_is_collected_whole` |  |  | paramiko goes in whole when the app's requirements name it (Win SFTP Manager), as SFTP Tools' own exe was built; an app without it gets tzdata only. |
+| `test_build_release.py` | `test_an_apps_pinned_binaries_are_checked_and_taken_from_their_zip` |  |  | binaries.toml (Win PS Remote Play's SDL3.dll): the download is checked against its pin and kept, the file and its license come out of the zip, and an entry names all five fields. |
+| `test_build_release.py` | `test_binaries_from_a_checkout_go_where_the_app_looks` |  |  | --binaries <app> fetches to %LOCALAPPDATA%\bc250-windows-suite\build\<app id>; an app without a binaries.toml gets nothing. |
+| `test_build_release.py` | `test_the_native_core_goes_in_as_a_hidden_import_at_the_apps_version` |  |  | An app with native/Cargo.toml (Win PS Remote Play): the module's name comes from its [lib] section, it is a hidden import, the pinned binaries go beside the modules, and the installed module must match the app. |
+| `test_build_release.py` | `test_a_native_apps_zip_names_its_ffmpeg_and_its_binaries` |  |  | The zip of an app with a native core and a binaries.toml: the notices name the FFmpeg linked into the core and each pinned binary, and PyInstaller gets the module and the file. |
 | `test_check_manifest.py` | `test_bump_level` |  |  | Bump level. |
 | `test_check_manifest.py` | `test_unchanged_needs_nothing` |  |  | Unchanged needs nothing. |
 | `test_check_manifest.py` | `test_portal_bump_at_least_app_bump` |  |  | Portal bump at least app bump. |

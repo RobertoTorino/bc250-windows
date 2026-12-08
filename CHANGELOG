@@ -1,3 +1,41 @@
+Changelog: 08-12-2026 16:32:27
+
+Added. ACTIONS.md gets row 55, Webcam Manager for Windows.
+
+Changelog: 08-12-2026 16:30:50
+
+Added. ACTIONS.md row 13, Memory Manager for Windows, says what of BC-250 Memory Manager cannot be copied and which ways are open.
+
+Changelog: 08-12-2026 16:28:47
+
+Added. ACTIONS.md gets row 54, Mesh Shaders for Windows.
+
+Changelog: 08-12-2026 16:26:54
+
+Added. ACTIONS.md gets row 53, KytyPS5 Manager for Windows. KytyPS5-Native is Linux only, and the row names the parent project's Windows build to try first.
+
+Changelog: 08-12-2026 16:16:49
+
+Added. ACTIONS.md row 10, GPU Manager for Windows, says what of BC-250 GPU Manager cannot be copied and what Windows has in its place.
+
+Changelog: 08-12-2026 16:16:14
+
+Added. ACTIONS.md row 8, Fan Control for Windows, says what of BC-250 Fan Control cannot be copied and what Windows has in its place.
+
+Changelog: 08-12-2026 16:15:28
+
+Added. ACTIONS.md row 12, Core Unlock for Windows, says what of BC-250 Core Unlock cannot be copied and what Windows has in its place.
+
+Changelog: 08-12-2026 16:09:04
+
+Added. Win PS Remote Play joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
+Added. The wiki has a chapter for Win PS Remote Play. The Privacy page says it talks to your consoles on your own network, and to PSN once for the account ID.
+Added. tools/build_release.py builds an app with a native core: the installed module goes in as a hidden import at the app's version, and the notices name the FFmpeg linked into it. It takes an app's pinned binaries from binaries.toml, each checked against its SHA-256. With --binaries <app> it fetches them for a checkout.
+Added. tools/build_native.sh builds an app's native core on Windows, with its FFmpeg, and installs the wheel.
+Added. ci.yml has a native job for Win PS Remote Play's native core. release.yml builds the native core before an app's zip.
+Added. tools/installer-tests/consoles.ps1 tests the app's installer. DESIGN.md lists the app under Gaming. ALL-TESTS.md lists its tests.
+Added. The Development chapter names the native job, and lists rustup and MSYS2 for the native core. ACTIONS.md gets row 52, the native core's first build and the app on the board.
+
 Changelog: 08-12-2026 07:09:44
 
 Added. ACTIONS.md row 11, CU Unlock for Windows, says what of BC-250 CU Unlock cannot be copied and what can.

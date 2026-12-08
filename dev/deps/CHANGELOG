@@ -1,3 +1,8 @@
+Changelog: 08-12-2026 16:09:04
+
+Added. The catalog lists Win PS Remote Play, with its PyQt6 and cryptography.
+Fixed. The test of the catalog's packages expects aiortc, which the catalog lists for Win XB Remote Play.
+
 Changelog: 08-12-2026 05:59:14
 
 Added. The catalog lists Win Persistent ACPI, with its PyQt6, and as a user of PowerShell. It names two more programs of Windows that the app's script runs: bcdedit and mountvol.

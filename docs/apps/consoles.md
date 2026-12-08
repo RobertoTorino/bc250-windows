@@ -134,7 +134,7 @@ it. A double click on it starts **Stream**. The log at the bottom reports a wron
     frame was lost. So the picture freezes for a moment instead of smearing. The message counts those too.
 
     The frames are decoded but not shown. The graphics driver decodes them when it offers video decoding through
-    Direct3D 11. Otherwise the processor does. The log names which one, and how long a frame takes.
+    Direct3D 11. Otherwise, the processor does. The log names which one, and how long a frame takes.
 - **Stream:** the same start, then the console's picture in a window of its own, until you close it.
 
     **F11** or a double click switches to full screen, **Escape** back. The mouse pointer hides over the picture
@@ -364,7 +364,7 @@ PATH="$PWD/.venv-windows/Scripts:$PATH" bash tools/build_native.sh consoles --se
 ```
 
 `--setup` installs what the build needs. In MSYS2 those are the MINGW64 compiler, make, pkg-config and nasm. For
-Rust it is the `stable-x86_64-pc-windows-gnu` toolchain. FFmpeg is then built once from its pinned sources, into
+Rust, it is the `stable-x86_64-pc-windows-gnu` toolchain. FFmpeg is then built once from its pinned sources, into
 `%LOCALAPPDATA%\bc250-windows-suite\build\`. The module is built with maturin, and its wheel is installed in the
 venv. Run the script again after a change to `native/`, without `--setup`.
 

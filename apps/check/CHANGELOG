@@ -1,3 +1,7 @@
+Changelog: 08-12-2026 16:10:35
+
+Fixed. .gitignore opens with its license line.
+
 Changelog: 08-12-2026 06:16:06
 
 Fixed. The header holds no words beside the name. The state is a board symbol at the right end of the title's line, green when all is well and orange otherwise. A click opens the state.
