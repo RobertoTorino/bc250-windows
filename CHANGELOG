@@ -1,3 +1,27 @@
+Changelog: 08-12-2026 07:09:44
+
+Added. ACTIONS.md row 11, CU Unlock for Windows, says what of BC-250 CU Unlock cannot be copied and what can.
+
+Changelog: 08-12-2026 06:17:48
+
+Fixed. tools/new_app.py writes a window whose header holds no words beside the name. The state is a symbol at the right end, core's check mark until the app has its own drawing. The architecture chapter describes the header that way.
+
+Changelog: 08-12-2026 06:16:06
+
+Fixed. Win Board Test's chapter describes the state's symbol in place of the state's words.
+
+Changelog: 08-12-2026 06:11:37
+
+Added. The Development chapter names core's StateInfo and all of its drawings. ACTIONS.md gets row 49, Win Persistent ACPI on the board.
+
+Changelog: 08-12-2026 05:59:14
+
+Added. Win Persistent ACPI joins the Sustainable category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the sustainable icon.
+Added. The wiki has a chapter for Win Persistent ACPI, with its Changes the board box.
+Added. tools/installer-tests/acpi.ps1 tests the app's installer.
+Added. tools/tests/test_spdx.py leaves a .sha256 file out. The install script of bc250acpi.efi reads the checksum from its first line.
+Added. The Development chapter lists what the build of bc250acpi.efi needs in WSL. DESIGN.md lists the app under the sustainable icon. ALL-TESTS.md lists its tests.
+
 Changelog: 08-12-2026 02:14:10
 
 Added. Win XB Remote Play joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.

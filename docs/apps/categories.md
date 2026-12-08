@@ -51,9 +51,11 @@ Every app with its icon and its category.
 | ![](../assets/apps/quiz.webp){ .app-icon } [Win PlayStation Quiz](quiz.md) | Gaming |
 | ![](../assets/apps/datstation.webp){ .app-icon } [Win DatStation](datstation.md) | Gaming |
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Gaming |
+| ![](../assets/apps/consoles.webp){ .app-icon } [Win PS Remote Play](consoles.md) | Gaming |
 | ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Sustainable |
 | ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | Sustainable |
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | Sustainable |
+| ![](../assets/apps/acpi.webp){ .app-icon } [Win Persistent ACPI](acpi.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | System |
 | ![](../assets/apps/password.webp){ .app-icon } [Win Password Manager](password.md) | Management |

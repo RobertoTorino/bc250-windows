@@ -1,3 +1,19 @@
+Changelog: 08-12-2026 06:17:48
+
+Added. symbols.check is a new drawing, a check mark, for a state without a sign of its own.
+
+Changelog: 08-12-2026 06:16:06
+
+Added. symbols.board is a new drawing, a board with a check mark, for Win Board Test's state.
+
+Changelog: 08-12-2026 06:14:38
+
+Fixed. CardWindow puts a state symbol at the right end of the title row, with the refresh and info symbols.
+
+Changelog: 08-12-2026 06:11:37
+
+Added. symbols.StateInfo is a state symbol that opens the state's words on a click, so a header holds no words beside the name. symbols.chip is its first drawing, a chip. CardWindow takes such a symbol as its state. Without one it keeps its StatusText.
+
 Changelog: 08-12-2026 00:52:27
 
 Added. widgets.fixed_family() gives the fixed-width font Windows draws, the first installed one when the system's fixed font is proportional. Win Password Manager had it. Win BIOS Reader's setup screen uses it too.

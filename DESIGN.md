@@ -738,10 +738,10 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 
 | Icon | Category | Apps |
 | --- | --- | --- |
-| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | clb (`clb`)<br>datstation (`datstation`)<br>pcsx2 (`pcsx2`)<br>ppsspp (`ppsspp`)<br>quiz (`quiz`)<br>rpcs3 (`rpcs3`)<br>shadps4 (`shadps4`)<br>vita3k (`vita3k`)<br>xenia (`xenia`) |
+| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | clb (`clb`)<br>consoles (`consoles`)<br>datstation (`datstation`)<br>pcsx2 (`pcsx2`)<br>ppsspp (`ppsspp`)<br>quiz (`quiz`)<br>rpcs3 (`rpcs3`)<br>shadps4 (`shadps4`)<br>vita3k (`vita3k`)<br>xenia (`xenia`) |
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | upscaler (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | controller (`controller`)<br>password (`password`)<br>sftp (`sftp`)<br>turing (`turing`) |
-| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | Win Board Test (`check`)<br>overlay (`overlay`)<br>ssd (`ssd`) |
+| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | Win Board Test (`check`)<br>acpi (`acpi`)<br>overlay (`overlay`)<br>ssd (`ssd`) |
 | <img src="icons/system/system-128.png" width="64" alt=""> | System | bios (`bios`) |
 
 ### The portal's symbols

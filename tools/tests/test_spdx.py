@@ -38,6 +38,7 @@ LEFT_OUT = {
     "*.lock": "Cargo writes it",
     "*.patch": "a patch must start with its own header",
     "*.asc": "another project's signing keys",
+    "*.sha256": "a checksum file, whose first line the installer of bc250acpi.efi reads",
     "*/tests/fixtures/*": "recorded data, kept as it was read",
     "tools/text_check/styles/*": "Vale's style packages, another project's files",
     "*/mymc/*": "the ported mymc++ code, with its authors' own header",

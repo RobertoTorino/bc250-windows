@@ -71,9 +71,11 @@ runner, in Git's bash. Only the wiki is built on Ubuntu. These are the jobs:
 - `rules`: line endings, exec bits, the four files of every folder and workflows only at the root
 - `installers`: the PowerShell installer tests, `tools/installer-tests/*.ps1`
 - `portal-zip`: the portal's zip, built as `release.yml` builds it and installed by `portal.ps1`
+- `native`: the native core of Win PS Remote Play, built with its FFmpeg and tested with cargo and from Python
 - `docs`: the wiki build
 
-`portal-zip` runs when a push changes core, the portal or `tools/`.
+`portal-zip` runs when a push changes core, the portal or `tools/`. `native` runs when a push changes
+`apps/consoles`.
 
 A release waits for CI. A commit that CI did not pass gets no release.
 
@@ -227,11 +229,13 @@ Each one serves one tool or one kind of work. Without it, that tool does not run
 | Tool | What uses it | How to get it |
 |---|---|---|
 | WSL with Ubuntu, Vale and podman | the text check, `tools/text_check.py`, for style and readability | `wsl --install`, then Vale and podman inside Ubuntu |
+| WSL with Ubuntu, gcc, GNU binutils, make and gnu-efi | the build of `bc250acpi.efi`, which Win Persistent ACPI carries | gcc, binutils and make inside Ubuntu. gnu-efi needs no root, as the header of `bc250-acpi-efi/Makefile` shows. |
 | Node.js | the design panel's test, `tools/tests/test_design_panel.py` | `winget install --id OpenJS.NodeJS.LTS` |
 | GitHub CLI (`gh`) | runs and releases from a terminal, and Nexus Release Tool's sign-in | `winget install --id GitHub.cli` |
 | ffmpeg | the video tours, `tools/record-tour.sh` and `tools/record-app-tour.sh` | `winget install --id Gyan.FFmpeg` |
 | uv | Nexus TTS's speech engine, the voice of the Portal Tour | `winget install --id astral-sh.uv`, then **Set up the speech engine** in [Nexus TTS](dashboard.md#nexus-tts) |
-| Rust, from rustup | the Rust card of Nexus Dependencies | rustup from [rustup.rs](https://rustup.rs) |
+| Rust, from rustup | the Rust card of Nexus Dependencies, and the native core of Win PS Remote Play | `winget install --id Rustlang.Rustup` |
+| MSYS2 in `C:\msys64` | the native core of Win PS Remote Play, whose FFmpeg and C code its MINGW64 compiler builds | `winget install --id MSYS2.MSYS2`, then `bash tools/build_native.sh consoles --setup` in Git Bash |
 
 ### Staying up to date
 
@@ -517,7 +521,7 @@ as its `AppInfo`.
 | `hourly` | `run()` runs an app's check once an hour in the background, started by a shortcut in the Startup folder (`startup_folder()`, `shortcut()`). A message from the notification area says what needs you, and a click opens the app. `Note` is what a check found |
 | `upstream` | `publish()` / `read_all()`, the updates outside the suite an app can install now, for the portal's tiles. It uses the standard library only. HelixSR carries a copy |
 | `gaming` | The game managers' look. It holds the suite's amber, the style sheet with `apply()`, `action_pill()`, `primary_button()`, `link()`, `caption_link()` and the choice box's arrow, `arrow-down.svg`. Its `THEME` is a black design with silver text. The managers pass it to `create_app()`. `BAD` is orange, in place of red. `state_symbol()` and `about_symbol()` make the round symbols |
-| `symbols` | The drawn signs of the title row's round symbols. Its `RoundSymbol` is core's with a drawing in place of a letter. `ring()` comes from `theme`. It gives the ring `#333333` in a dark theme. A light theme keeps its edge. `StateSymbol` has the `set_status()` of `StatusText`. Its sign's color shows the state. `InfoSymbol` is core's `InfoButton` with its text framed in silver. The drawings are `install`, `gamepad`, `globe` and `steam` |
+| `symbols` | The drawn signs of the title row's round symbols. Its `RoundSymbol` is core's with a drawing in place of a letter. `ring()` comes from `theme`. It gives the ring `#333333` in a dark theme. A light theme keeps its edge. `StateSymbol` has the `set_status()` of `StatusText`. Its sign's color shows the state. `StateInfo` is such a symbol that opens the state's words on a click, so a header holds no words beside the name. `InfoSymbol` is core's `InfoButton` with its text framed in silver. The drawings are `install`, `gamepad`, `monitor`, `drive`, `clipboard`, `chip`, `board`, `check`, `globe` and `steam` |
 | `nexus` | The development apps' design, with the theme `NEXUS`. It keeps its own red, `RED`, and filled info and refresh symbols. It also holds their header, `header()`, which shows the checkout's last commit and its time in place of a version |
 
 Core is **bundled per app**. `tools/stage_app.py` copies `bc250_core/` next to the package of every app that

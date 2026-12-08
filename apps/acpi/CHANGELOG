@@ -1,0 +1,11 @@
+Changelog: 08-12-2026 06:14:38
+
+Fixed. The state's chip symbol stands at the right end of the title's line, with the other symbols.
+
+Changelog: 08-12-2026 06:11:37
+
+Fixed. The header holds no words beside the name. The state is a chip symbol, green when Windows loaded the fix's tables and orange otherwise. A click opens the state.
+
+Changelog: 08-12-2026 05:59:14
+
+Added. Win Persistent ACPI: the first version, the Windows form of BC-250 Persistent ACPI. It carries bc250acpi.efi 0.2.1 and its install script, a copy of bc250-acpi-efi/board/install.ps1. The window has four actions. Test uses the fix for the next start only. Keep makes it the first boot entry, and is off until a start went through the test entry. Remove deletes the entries and the folder on the EFI partition. Status reads the boot entries and this start's status. Every action runs through Windows' administrator prompt, once. Without a prompt the window shows whether Windows loaded the fix's tables at this start.

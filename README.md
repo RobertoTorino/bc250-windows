@@ -21,6 +21,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/check.webp" width="20" height="20" alt=""/> **[Win Board Test](apps/check)**: Read-only diagnostics of the board. Always installed.
 - <img src="portal/images/apps/ssd.webp" width="20" height="20" alt=""/> **[Win SSD Check](apps/ssd)**: The health, power cycles and power-on hours of the NVMe drives.
 - <img src="portal/images/apps/overlay.webp" width="20" height="20" alt=""/> **[Win System Overlay](apps/overlay)**: A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk.
+- <img src="portal/images/apps/acpi.webp" width="20" height="20" alt=""/> **[Win Persistent ACPI](apps/acpi)**: Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts.
 
 **Graphics**: graphics features for games.
 
@@ -48,6 +49,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/quiz.webp" width="20" height="20" alt=""/> **[Win PlayStation Quiz](apps/quiz)**: Play a PlayStation quiz against the clock, and keep your scores and trophies.
 - <img src="portal/images/apps/datstation.webp" width="20" height="20" alt=""/> **[Win DatStation](apps/datstation)**: PlayStation console history, system versions, region codes, user guides and news.
 - <img src="portal/images/apps/clb.webp" width="20" height="20" alt=""/> **[Win XB Remote Play](apps/clb)**: Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.
+- <img src="portal/images/apps/consoles.webp" width="20" height="20" alt=""/> **[Win PS Remote Play](apps/consoles)**: Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.
 
 ## Before Windows starts
 

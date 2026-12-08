@@ -189,14 +189,15 @@ if __name__ == "__main__":
 '''
 
 WINDOW_PY = '''# SPDX-License-Identifier: GPL-3.0-or-later
-"""The window, a card (core's card.py): the name with the version, the state and the info symbol beside it, the
-refresh symbol at the right end, the boxes and pills on the row under the title (five on a row at
-most) and the page below it."""
+"""The window, a card (core's card.py): the name, the symbols at the right end (the state, refresh and info), the
+boxes and pills on the row under the title (five on a row at most) and the page below it. The header holds no words
+beside the name: a click on the state's symbol opens them."""
 
 from __future__ import annotations
 
 from @CORE@.card import CardWindow
-from @CORE@.theme import GREY
+from @CORE@.symbols import StateInfo, check
+from @CORE@.theme import GREEN, GREY, ORANGE
 from @CORE@.widgets import MetricBox, hint_label
 
 from . import APP_NAME, __version__
@@ -204,7 +205,9 @@ from . import APP_NAME, __version__
 
 class MainWindow(CardWindow):
     def __init__(self) -> None:
-        super().__init__(APP_NAME, __version__, "@SUMMARY_QUOTED@")
+        # check: core's check mark, until the app has a drawing of its own in core's symbols.py
+        super().__init__(APP_NAME, __version__, "@SUMMARY_QUOTED@",
+                         state=StateInfo("State", check, GREEN, ORANGE))
         self.status_box = MetricBox("Status")
         self.set_rows([self.status_box])        # a second list is a second row
         self.page.addWidget(hint_label("@SUMMARY_QUOTED@"))
@@ -273,6 +276,9 @@ def test_window_opens_with_the_suites_header(qapp):
     window.show()
     assert window.windowTitle() == APP_NAME
     assert window.state.text() == "Ready" and window.state.kind == "ok"
+    # No words beside the name: the state is a symbol at the right end, None the stretch.
+    row = [window.header.title_row.itemAt(i).widget() for i in range(window.header.title_row.count())]
+    assert row == [window.header.title, None, window.state, window.refresh_button, window.info]
     assert window.status_box.caption.text() == "Status"
     window.refresh_button.click()               # the refresh symbol in the title row
     assert window.width() == window.card_width(window.status_box.minimumWidth())
@@ -676,7 +682,8 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-The header shows the app's state beside its name and a status box under it; **Refresh** reads again.
+The symbol at the right end of the title's line shows the app's state. It is green when all is well, and orange
+otherwise. Click it to read the state. The refresh symbol beside it reads again. A status box stands under the title.
 '''
 
 README_MD = '''<!-- SPDX-License-Identifier: GPL-3.0-or-later -->

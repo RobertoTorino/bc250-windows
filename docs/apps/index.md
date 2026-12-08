@@ -14,6 +14,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Read-only diagnostics of the board. Always installed. |
 | ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | The health, power cycles and power-on hours of the NVMe drives. |
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk. |
+| ![](../assets/apps/acpi.webp){ .app-icon } [Win Persistent ACPI](acpi.md) | Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts. |
 
 **Graphics**: graphics features for games.
 
@@ -49,6 +50,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/quiz.webp){ .app-icon } [Win PlayStation Quiz](quiz.md) | Play a PlayStation quiz against the clock, and keep your scores and trophies. |
 | ![](../assets/apps/datstation.webp){ .app-icon } [Win DatStation](datstation.md) | PlayStation console history, system versions, region codes, user guides and news. |
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. |
+| ![](../assets/apps/consoles.webp){ .app-icon } [Win PS Remote Play](consoles.md) | Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers. |
 
 The tools for working on the suite run from a checkout of the repository and are not portal tiles. The portal's
 Development tab opens [Nexus Dashboard for Windows](../development/dashboard.md). The dashboard opens them all.

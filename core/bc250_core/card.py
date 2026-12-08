@@ -27,12 +27,16 @@ class CardWindow(QMainWindow):
     ROW_MAX = 5                         # boxes and pills on one row under the title
     HEIGHT = 420                        # to start with; a card resizes to what it holds
 
-    def __init__(self, name: str, version: str = "", info: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, name: str, version: str = "", info: str = "", parent: QWidget | None = None,
+                 state: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(name)
         self.header = AppHeader(name, version, info)
-        self.state = StatusText()
-        self.header.add_state(self.state)
+        self.state = state or StatusText()          # *state*: a symbol with the same set_status(), for no words
+        if state is None:
+            self.header.add_state(self.state)
+        else:
+            self.header.add_action(self.state)      # a symbol stands with the other symbols, at the right end
         self.info = self.header.info                # the version and what the app does, at the right end
         self.refresh_button = RefreshButton()
         self.refresh_button.clicked.connect(lambda: self.refresh())

@@ -95,6 +95,14 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-bios-reader\\app\\Win-BIO
 name = "Win Upscaler Manager"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-upscaler\\app\\Win-Upscaler-Manager.exe"]
 
+[app.acpi]
+name = "Win Persistent ACPI"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-persistent-acpi\\app\\Win-Persistent-ACPI.exe"]
+
+[app.consoles]
+name = "Win PS Remote Play"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-console-link\\app\\Win-PS-Remote-Play.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -144,6 +152,33 @@ usage = "Runs a command in a PowerShell window when an app asks for one."
 owner = "portal"
 need = "required"
 usage = "Runs the apps' installers in a PowerShell window, and reads the system information."
+
+[[tool.source]]
+owner = "acpi"
+need = "required"
+usage = "Runs the script that tests, keeps and removes the ACPI fix."
+
+[[tool]]
+name = "bcdedit"
+description = "Windows' editor of the boot configuration, part of Windows. It also writes the firmware's boot entries."
+executables = ["bcdedit.exe", "bcdedit"]
+locations = ["%SystemRoot%/System32/bcdedit.exe"]
+
+[[tool.source]]
+owner = "acpi"
+need = "required"
+usage = "Makes, orders and deletes the boot entries of the ACPI fix, and saves the boot configuration first."
+
+[[tool]]
+name = "mountvol"
+description = "Windows' tool that gives a partition a drive letter, part of Windows."
+executables = ["mountvol.exe", "mountvol"]
+locations = ["%SystemRoot%/System32/mountvol.exe"]
+
+[[tool.source]]
+owner = "acpi"
+need = "required"
+usage = "Gives the EFI partition a drive letter while the fix's files are copied or deleted."
 
 [[tool]]
 name = "Explorer"
@@ -351,6 +386,14 @@ specifier = ">=6.11,<7"
 owner = "clb"
 specifier = ">=6.11,<7"
 
+[[dependency.source]]
+owner = "acpi"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "consoles"
+specifier = ">=6.11,<7"
+
 [[dependency]]
 name = "pygame-ce"
 description = "A community-maintained game library for Python, built on SDL. The portal reads a game controller with it (the pad's buttons under SDL's common names), to move around Suite Big Picture Mode, and a game manager reads it for the controller state in its window and, in its play mode, for the buttons that close a game; none of them opens a window or plays sound with it."
@@ -397,7 +440,7 @@ specifier = ">=5.0,<6"
 
 [[dependency]]
 name = "cryptography"
-description = "Cryptographic recipes and primitives for Python, on OpenSSL. Win shadPS4 Manager's Extract PKG decrypts packages with its AES-CBC and AES-XTS. Win XB Remote Play's stream uses it through aiortc."
+description = "Cryptographic recipes and primitives for Python, on OpenSSL. Win shadPS4 Manager's Extract PKG decrypts packages with its AES-CBC and AES-XTS. Win XB Remote Play's stream uses it through aiortc. Win PS Remote Play registers with a console and starts its sessions with it."
 
 [[dependency.source]]
 owner = "shadps4"
@@ -406,6 +449,10 @@ specifier = ">=42,<52"
 [[dependency.source]]
 owner = "clb"
 specifier = ">=44,<52"
+
+[[dependency.source]]
+owner = "consoles"
+specifier = ">=42,<52"
 
 [[dependency]]
 name = "aiortc"

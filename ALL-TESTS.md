@@ -4,12 +4,13 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-2756 test functions (2756 cases counting the parametrized ones) in 33 test folders, and 32 installer tests.
+2794 test functions (2794 cases counting the parametrized ones) in 34 test folders, and 33 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
+| [apps/acpi](#appsacpi) | 2 | 36 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
 | [apps/check](#appscheck) | 1 | 3 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
@@ -28,7 +29,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/upscaler](#appsupscaler) | 10 | 72 |  |
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 36 | 312 |  |
+| [core](#core) | 36 | 314 |  |
 | [dev/dash](#devdash) | 6 | 55 |  |
 | [dev/deps](#devdeps) | 6 | 106 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -43,7 +44,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
 | [tools](#tools) | 46 | 271 |  |
-| **All** | | **2756** | **0 s** |
+| **All** | | **2794** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -53,6 +54,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 | Script | What it checks |
 |---|---|
+| `acpi.ps1` | Exercise apps/acpi/install.ps1. |
 | `bios.ps1` | Exercise apps/bios/install.ps1. |
 | `check.ps1` | Exercise apps/check/install.ps1. |
 | `clb.ps1` | Exercise apps/clb/install.ps1. |
@@ -85,6 +87,49 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `vita3k.ps1` | Exercise apps/vita3k/install.ps1. |
 | `website.ps1` | Exercise dev\website\install.ps1, Nexus Website for Windows. |
 | `xenia.ps1` | Exercise apps/xenia/install.ps1. |
+
+## apps/acpi
+
+36 tests in 2 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_engine.py` | `test_the_script_is_a_copy_of_the_pre_boot_programs` |  |  | board/install.ps1 is bc250-acpi-efi's, byte for byte: one script, tested once. |
+| `test_engine.py` | `test_the_program_is_the_one_its_checksum_names` |  |  | The program is the one its checksum names. |
+| `test_engine.py` | `test_the_script_knows_every_action_the_app_runs` |  |  | The script knows every action the app runs. |
+| `test_engine.py` | `test_the_elevated_copy_runs_the_script_and_writes_its_output` |  |  | The elevated copy runs the script and writes its output. |
+| `test_engine.py` | `test_the_elevated_copy_takes_only_its_own_actions_and_file` |  |  | The elevated copy takes only its own actions and file. |
+| `test_engine.py` | `test_the_elevated_command_from_a_checkout` |  |  | The elevated command from a checkout. |
+| `test_engine.py` | `test_the_elevated_command_of_the_installed_program` |  |  | The elevated command of the installed program. |
+| `test_engine.py` | `test_read_output_takes_utf8_and_the_consoles_code_page` |  |  | Read output takes utf8 and the consoles code page. |
+| `test_engine.py` | `test_the_runner_gives_the_output_when_the_action_ended` |  |  | The runner gives the output when the action ended. |
+| `test_engine.py` | `test_the_runner_says_when_the_prompt_was_declined` |  |  | The runner says when the prompt was declined. |
+| `test_engine.py` | `test_the_runner_says_when_windows_did_not_start_the_action` |  |  | The runner says when windows did not start the action. |
+| `test_engine.py` | `test_the_runner_takes_only_the_scripts_actions` |  |  | The runner takes only the scripts actions. |
+| `test_engine.py` | `test_status_of_a_board_that_keeps_the_fix` |  |  | Status of a board that keeps the fix. |
+| `test_engine.py` | `test_status_after_a_start_through_the_test_entry` |  |  | Status after a start through the test entry. |
+| `test_engine.py` | `test_status_of_a_board_without_the_fix` |  |  | Status of a board without the fix. |
+| `test_engine.py` | `test_the_entry_for_the_next_start_only` |  |  | The entry for the next start only. |
+| `test_engine.py` | `test_text_that_is_no_status` |  |  | Text that is no status. |
+| `test_engine.py` | `test_the_test_entry_is_not_taken_for_the_kept_one` |  |  | Its name starts with the kept entry's: first in the order, it does not count as kept. |
+| `test_engine.py` | `test_the_fixs_tables_among_the_ones_windows_loaded` |  |  | The fixs tables among the ones windows loaded. |
+| `test_engine.py` | `test_the_boards_gpu_among_windows_devices` |  |  | The boards gpu among windows devices. |
+| `test_engine.py` | `test_the_registry_reads_work_on_this_machine` |  |  | Read only, whatever the machine is: lists of names, no error. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_window_opens_with_the_suites_header` |  |  | Window opens with the suites header. |
+| `test_main_window.py` | `test_the_fix_shows_as_active_when_windows_loaded_its_tables` |  |  | The fix shows as active when windows loaded its tables. |
+| `test_main_window.py` | `test_the_header_holds_no_words_beside_the_name` |  |  | The state is a symbol (owner, 08-12-2026): its color shows it, and a click opens the words. |
+| `test_main_window.py` | `test_before_a_status_keep_is_off_and_the_rest_is_on` |  |  | Before a status keep is off and the rest is on. |
+| `test_main_window.py` | `test_status_runs_without_a_question_and_fills_the_boxes` |  |  | Status runs without a question and fills the boxes. |
+| `test_main_window.py` | `test_keep_is_on_after_a_start_through_the_test_entry` |  |  | Keep is on after a start through the test entry. |
+| `test_main_window.py` | `test_remove_is_off_on_a_board_without_the_fix` |  |  | Remove is off on a board without the fix. |
+| `test_main_window.py` | `test_test_asks_first_and_a_no_runs_nothing` |  |  | Test asks first and a no runs nothing. |
+| `test_main_window.py` | `test_a_machine_that_is_no_bc250_is_warned_first` |  |  | A machine that is no bc250 is warned first. |
+| `test_main_window.py` | `test_a_failed_action_says_so_and_shows_the_output` |  |  | A failed action says so and shows the output. |
+| `test_main_window.py` | `test_a_status_that_could_not_be_read_keeps_the_old_one` |  |  | A status that could not be read keeps the old one. |
+| `test_main_window.py` | `test_a_declined_prompt_changes_nothing` |  |  | A declined prompt changes nothing. |
+| `test_main_window.py` | `test_every_question_ends_with_the_administrator_line` |  |  | A dialog asks one question: the question first, one fact per line, the prompt last. |
 
 ## apps/bios
 
@@ -1573,7 +1618,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-312 tests in 36 files.
+314 tests in 36 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1616,6 +1661,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_builds.py` | `test_tar_is_asked_whether_it_reads_7z` |  |  | Tar is asked whether it reads 7z. |
 | `test_card.py` | `test_card_has_the_symbols_in_the_title_row_and_no_pill_there` |  |  | Card has the symbols in the title row and no pill there. |
 | `test_card.py` | `test_card_rows_hold_five_even_places_and_give_the_width` |  |  | Card rows hold five even places and give the width. |
+| `test_card.py` | `test_card_takes_a_symbol_for_its_state` |  |  | A card whose state is a symbol has no words beside its name (owner, 08-12-2026). |
 | `test_covers.py` | `test_the_key_and_the_pictures_on_windows` |  |  | The key and the pictures on windows. |
 | `test_covers.py` | `test_the_key_for_the_whole_suite` |  |  | The key for the whole suite. |
 | `test_covers.py` | `test_the_key_dialog` |  |  | The key dialog. |
@@ -1823,6 +1869,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_symbols.py` | `test_a_state_symbol_is_green_when_well_and_orange_otherwise` |  |  | A state symbol is green when well and orange otherwise. |
 | `test_symbols.py` | `test_a_state_symbol_names_what_the_state_leaves_out` |  |  | A state symbol names what the state leaves out. |
 | `test_symbols.py` | `test_each_drawing_lies_inside_the_ring` |  |  | The sign is in the middle square, half the symbol, and the circle around it stays black. |
+| `test_symbols.py` | `test_a_state_info_opens_its_state_on_a_click` |  |  | The header holds no words (owner, 08-12-2026): the state is the sign's color, and a click opens its text. |
 | `test_symbols.py` | `test_the_info_symbol_is_cu_unlocks` |  |  | An italic i in silver in the ring, 28 px, its text in a silver frame, no style sheet of its own. |
 | `test_symbols.py` | `test_cores_symbols_are_cu_unlocks` |  |  | Every app's symbols take CU Unlock's look (owner, 05-12-2026): core's info, refresh and share symbols are round symbols of 28 px, drawn without a style sheet. |
 | `test_symbols.py` | `test_cores_symbols_draw_a_ring_on_the_window` |  |  | The circle is the window's color and its edge the ring, as CU Unlock's. |

@@ -27,6 +27,8 @@ body:
         - bios
         - upscaler
         - clb
+        - acpi
+        - consoles
     validations:
       required: true
   - type: textarea

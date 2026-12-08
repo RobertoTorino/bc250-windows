@@ -21,6 +21,10 @@ def test_window_opens_with_the_suites_header(qapp):
     window.show()
     assert window.windowTitle() == APP_NAME
     assert window.state.text() == "Ready" and window.state.kind == "ok"
+    # No words beside the name (owner, 08-12-2026): the state is a symbol at the right end, None the stretch.
+    row = [window.header.title_row.itemAt(i).widget() for i in range(window.header.title_row.count())]
+    assert row == [window.header.title, None, window.state, window.refresh_button, window.info]
+    assert window.state.toolTip() == "Board test: Ready"
     assert window.status_box.caption.text() == "Status"
     window.refresh_button.click()               # the refresh symbol in the title row
     assert window.width() == window.card_width(window.status_box.minimumWidth())

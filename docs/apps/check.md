@@ -37,4 +37,6 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-The header shows the app's state beside its name and a status box under it; **Refresh** reads again.
+The board symbol at the right end of the title's line shows the app's state. It is green when all is well, and
+orange otherwise. Click it to read the state. The refresh symbol beside it reads again. A status box stands under the
+title.

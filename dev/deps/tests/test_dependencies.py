@@ -72,7 +72,8 @@ def test_catalog_lists_python_and_external_dependencies():
     dependencies = load_catalog(CATALOG)
     tools = load_tools(CATALOG)
 
-    assert {dependency.name for dependency in dependencies} == {"PyQt6", "cryptography", "paramiko", "pygame-ce", "tzdata"}
+    assert {dependency.name for dependency in dependencies} == {"PyQt6", "aiortc", "cryptography", "paramiko",
+                                                               "pygame-ce", "tzdata"}
     pyqt = next(dependency for dependency in dependencies if dependency.name == "PyQt6")
     assert {source.owner for source in pyqt.sources} >= {"portal", "core"}     # and every app in apps/
     assert "package" not in {source.owner for source in pyqt.sources}   # Nexus Dependencies runs in the checkout's venv
@@ -400,8 +401,9 @@ def test_the_suites_catalog_lists_windows_programs():
     """The suite's own catalog names what the portal and core run on Windows."""
     tools = {tool.name: tool for tool in load_tools(CATALOG)}
     assert set(tools) == {"Steam", "Brave Browser", "PowerShell", "Explorer", "Touch keyboard", "Snipping Tool",
-                          "Visual C++ runtime", "tar", "FFmpeg"}
+                          "Visual C++ runtime", "tar", "FFmpeg", "bcdedit", "mountvol"}
     assert tool_need(tools["Visual C++ runtime"], {"shadps4"}) == "required"
+    assert tool_need(tools["bcdedit"], {"acpi"}) == tool_need(tools["mountvol"], {"acpi"}) == "required"
     assert tool_need(tools["tar"], {"xenia"}) == "required" and tool_need(tools["FFmpeg"], {"xenia"}) == ""
     assert tools["Steam"].probe == "steam" and tools["Brave Browser"].probe == "app-paths"
     assert tool_need(tools["PowerShell"], {"portal"}) == "required"

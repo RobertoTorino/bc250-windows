@@ -63,6 +63,9 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
 - [Win XB Remote Play](apps/clb.md#privacy) talks to Microsoft's XBOX services when you sign in, refresh, wake a
   console or stream. The sign-in happens in your browser. Its log masks the account's tokens, your gamertag, the
   consoles' IDs and network addresses.
+- [Win PS Remote Play](apps/consoles.md#privacy) talks to your PS4 or PS5 on your own network when you search,
+  register, wake or stream. **Find my account ID** sends the sign-in's one-time code to PlayStation (PSN) once. The
+  sign-in happens in your browser. Its window and log mask the account ID, the online ID and the consoles' addresses.
 - **Update** in [Win SSD Check](apps/ssd.md#firmware-updates) opens your default browser at the drive maker's firmware page. For
   another maker it opens a Google search (`www.google.com`). The drive's model goes there.
 - The emulator managers take the games' pictures for Steam from SteamGridDB (`www.steamgriddb.com`). They do this

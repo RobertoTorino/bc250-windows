@@ -59,7 +59,7 @@ def test_a_state_symbol_names_what_the_state_leaves_out(gaming_theme):
 
 @pytest.mark.parametrize("drawing", [symbols.install, symbols.gamepad, symbols.globe, symbols.steam,
                                      symbols.monitor, symbols.drive,
-                                     symbols.clipboard])
+                                     symbols.clipboard, symbols.chip, symbols.board, symbols.check, symbols.gear, symbols.console])
 def test_each_drawing_lies_inside_the_ring(gaming_theme, drawing):
     """The sign is in the middle square, half the symbol, and the circle around it stays black."""
     symbol = gaming.state_symbol("X", drawing)
@@ -69,6 +69,22 @@ def test_each_drawing_lies_inside_the_ring(gaming_theme, drawing):
     assert lit and min(xs) >= 6 and max(xs) <= 21 and min(ys) >= 6 and max(ys) <= 21
     image = symbol.grab().toImage()
     assert image.pixelColor(4, 14).name() == "#000000"      # inside the ring, beside the sign
+
+
+def test_a_state_info_opens_its_state_on_a_click(gaming_theme):
+    """The header holds no words (owner, 08-12-2026): the state is the sign's color, and a click opens its text."""
+    symbol = symbols.StateInfo("ACPI fix", symbols.chip, gaming.GREEN, gaming.BAD)
+    assert symbol.width() == symbol.height() == 28 and symbol.text() == "Unknown"
+    symbol.set_status("Active", "ok", "Windows loaded the fix's tables.\nTwo tables.")
+    assert symbol.colour() == gaming.GREEN and symbol.kind == "ok" and symbol.text() == "Active"
+    assert symbol.toolTip() == "ACPI fix: Active" and _lit(symbol, gaming.GREEN)
+    symbol.click()
+    assert symbol.popup.findChild(QLabel).text() == ("<b>ACPI fix: Active</b><br><br>"
+                                                     "Windows loaded the fix's tables.<br>Two tables.")
+    symbol.popup.close()
+    symbol.set_status("Not active", "neutral")
+    assert symbol.colour() == gaming.BAD and symbol.text_ == "<b>ACPI fix: Not active</b>"
+    assert _lit(symbol, gaming.BAD) and not _lit(symbol, gaming.GREEN)
 
 
 def test_the_info_symbol_is_cu_unlocks(gaming_theme):

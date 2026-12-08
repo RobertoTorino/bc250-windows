@@ -16,6 +16,16 @@ An app is built the same way: <tag>.zip with program/ (its EXE_NAME.exe), instal
 THIRD-PARTY-NOTICES.txt and MANUAL.md, its wiki chapter. An app without install.ps1 is refused. Every tag gets
 SHA256SUMS, notes.md and title.txt (the release's title). The tag's version must equal the app's VERSION.
 
+An app with a native core (native/Cargo.toml, Win PS Remote Play's Rust module) is built with it. The module is
+built and installed in this Python first (tools/build_native.sh), goes in as a hidden import at the app's version,
+and FFmpeg's notice names the FFmpeg linked into it. An app's binaries.toml pins the third-party programs it carries
+(Win PS Remote Play's SDL3.dll): each download is checked against its SHA-256, the file goes beside the program's
+modules and its license into the notices. From a checkout,
+
+    python tools/build_release.py --binaries <app>
+
+fetches them to %LOCALAPPDATA%\\bc250-windows-suite\\build\\<app id>\\, where the app finds them.
+
 The zip's entries are sorted, each with the commit time (or SOURCE_DATE_EPOCH), so a tag builds the same zip again."""
 
 from __future__ import annotations
@@ -31,6 +41,8 @@ import sys
 import sysconfig
 import tempfile
 import time
+import tomllib
+import urllib.request
 import zipfile
 from importlib import metadata
 from pathlib import Path
@@ -148,7 +160,7 @@ def required(requirements: Path) -> set[str]:
 
 
 def pyinstaller_args(stage: Path, launcher: Path, package: str, exe_name: str, icon: Path, work: Path, dist: Path,
-                     sep: str = os.pathsep) -> list[str]:
+                     sep: str = os.pathsep, native: str = "", binaries: list[Path] | None = None) -> list[str]:
     """PyInstaller collects modules only: the files the portal reads from beside its package are named here. Those
     are apps.toml, CHANGELOG (the changelog symbol) and images/ from portal/, a PowerShell engine the package starts
     (Board Test's board-test.ps1, every .ps1 but install.ps1 and run.ps1), the files inside the package (its
@@ -175,6 +187,9 @@ def pyinstaller_args(stage: Path, launcher: Path, package: str, exe_name: str, i
         "--add-data", f"{stage / 'bc250_core' / 'fonts'}{sep}bc250_core/fonts",
         "--add-data", f"{stage / 'bc250_core' / 'arrow-down.svg'}{sep}bc250_core",
         *(part for pair in beside + data for part in pair),
+        # The native core, imported only when a stream starts, and the pinned binaries beside the modules
+        *(["--hidden-import", native] if native else []),
+        *(part for path in binaries or [] for part in ("--add-binary", f"{path}{sep}.")),
     ]
 
 
@@ -237,15 +252,88 @@ def python_license() -> Path:
     raise SystemExit("Python's LICENSE.txt was not found: the program carries Python, so its notice must go with it")
 
 
-def notices(stage: Path, exe_name: str, program: Path, what: str = "portal") -> str:
+BINARIES = "binaries.toml"
+
+
+def binaries_of(src: Path) -> list[dict]:
+    """The app's pinned binaries (binaries.toml), each with name, url, sha256, file and license; none without one."""
+    path = src / BINARIES
+    if not path.is_file():
+        return []
+    entries = tomllib.loads(path.read_text(encoding="utf-8")).get("binary", [])
+    for entry in entries:
+        missing = {"name", "url", "sha256", "file", "license"} - set(entry)
+        if missing:
+            raise SystemExit(f"{path}: an entry without {', '.join(sorted(missing))}")
+    return entries
+
+
+def binaries_folder(app_id: str) -> Path:
+    """Where --binaries fetches an app's binaries to, for a checkout: the app looks there when it is not frozen."""
+    local = os.environ.get("LOCALAPPDATA") or str(Path.home())
+    return Path(local) / "bc250-windows-suite" / "build" / app_id
+
+
+def _download(url: str, dest: Path) -> None:
+    with urllib.request.urlopen(url, timeout=60) as response, open(dest, "wb") as out:
+        shutil.copyfileobj(response, out)
+
+
+def fetch_binaries(src: Path, dest: Path, download=_download) -> list[tuple[str, Path, Path]]:
+    """The app's binaries in *dest*, each download checked against its pin (one there already is used again when it
+    matches): (name, the file, its license) per entry."""
+    found = []
+    for entry in binaries_of(src):
+        archive = dest / "downloads" / entry["url"].rsplit("/", 1)[1]
+        want = entry["sha256"].lower()
+        if not archive.is_file() or sha256_of(archive) != want:
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            download(entry["url"], archive)
+        got = sha256_of(archive)
+        if got != want:
+            archive.unlink()
+            raise SystemExit(f"{entry['url']} does not match its pin in {BINARIES} (got {got[:16]}...)")
+        file, license_file = dest / entry["file"], dest / f"{Path(entry['file']).stem}-{entry['license']}"
+        with zipfile.ZipFile(archive) as zf:
+            file.write_bytes(zf.read(entry["file"]))
+            license_file.write_bytes(zf.read(entry["license"]))
+        found.append((entry["name"], file, license_file))
+    return found
+
+
+def native_module(src: Path) -> str:
+    """The module of the app's native core (native/Cargo.toml's [lib] name), "" for an app without one."""
+    cargo = src / "native" / "Cargo.toml"
+    if not cargo.is_file():
+        return ""
+    return str(tomllib.loads(cargo.read_text(encoding="utf-8")).get("lib", {}).get("name", ""))
+
+
+def check_native(module: str, version: str):
+    """The installed native module, at the app's *version* and with its decoders (FFmpeg linked in)."""
+    try:
+        native = importlib.import_module(module)
+    except ImportError:
+        raise SystemExit(f"the app's native core {module} is not installed in this Python: build it first "
+                         "(tools/build_native.sh)") from None
+    if getattr(native, "__version__", "") != version:
+        raise SystemExit(f"{module} is {getattr(native, '__version__', '?')}, the app {version}: build it again")
+    if not getattr(native, "DECODER", False):
+        raise SystemExit(f"{module} is built without its decoders: build it with the decoder feature")
+    return native
+
+
+def notices(stage: Path, exe_name: str, program: Path, what: str = "portal",
+            extra: list[tuple[str, Path]] | None = None) -> str:
     """THIRD-PARTY-NOTICES.txt: Python, the fonts core registers, FFmpeg when *program* carries its libraries (Qt
-    Multimedia's: the portal's sounds and music), then each package requirements.txt pulls in, with its license
-    files."""
+    Multimedia's: the portal's sounds and music), *extra* (an app's pinned binaries, the FFmpeg in its native core),
+    then each package requirements.txt pulls in, with its license files."""
     others = [(f"Python {sys.version.split()[0]}", python_license())]
     others += [(f"Font: {font.name.split('-')[0]}", font)
                for font in sorted((stage / "bc250_core" / "fonts").glob("*LICENSE*"))]
     if sorted(program.rglob(FFMPEG_LIBRARY)):
         others.append(("FFmpeg (LGPL-2.1-or-later)", FFMPEG_LICENSE))
+    others += list(extra or [])
     rule = "=" * 78
     parts = [f"{exe_name} carries the third-party software below. Each part keeps its own license; their texts "
              f"follow.\nThe {what}'s own license is in LICENSE.\n"]
@@ -301,15 +389,27 @@ def build_zip(app: str, tag: str, out: Path, epoch: int) -> Path:
         raise SystemExit(f"{src.relative_to(SUITE).as_posix()}/ has no install.ps1")
     package = portal_package() if portal else app_package(src)
     exe_name = exe_name_of(package)
+    native = native_module(src)
+    others: list[tuple[str, Path]] = []                 # notices beyond the usual ones
+    if native:
+        linked = getattr(check_native(native, (src / "VERSION").read_text(encoding="utf-8").strip()),
+                         "FFMPEG_VERSION", "")
+        name = " ".join(part for part in ("FFmpeg", linked) if part)
+        # The license beside the core's FFmpeg build (native/ffmpeg/), not the one about Qt Multimedia's libraries
+        others.append((f"{name} (LGPL-2.1-or-later), linked into {native}",
+                       src / "native" / "ffmpeg" / "COPYING.LGPLv2.1"))
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
+        fetched = fetch_binaries(src, work / "binaries")
+        others += [(name, license_file) for name, _file, license_file in fetched]
         stage = stage_app.stage(app, work / "stage", SUITE)
         launcher = work / f"{exe_name}.py"
         launcher.write_text(launcher_source(package.name), encoding="utf-8")
         app_id = re.search(r'^APP_ID = "(.*)"$', (package / "__init__.py").read_text(encoding="utf-8"), re.M)
         icon = stage / "images" / f"{app_id[1] if app_id else SUITE.name}.webp"
         run_pyinstaller(pyinstaller_args(stage, launcher, package.name, exe_name, icon, work / "build",
-                                         work / "dist"))
+                                         work / "dist", native=native,
+                                         binaries=[file for _name, file, _license in fetched]))
         program = work / "dist" / exe_name
         if not (program / f"{exe_name}.exe").is_file():
             raise SystemExit(f"PyInstaller made no {exe_name}.exe")
@@ -319,8 +419,8 @@ def build_zip(app: str, tag: str, out: Path, epoch: int) -> Path:
         for extra in ("install.ps1", "LICENSE", "MANUAL.md"):
             if (stage / extra).is_file():
                 shutil.copyfile(stage / extra, release / extra)
-        (release / NOTICES).write_text(notices(stage, exe_name, release / "program", "portal" if portal else "app"),
-                                       encoding="utf-8", newline="\n")
+        (release / NOTICES).write_text(notices(stage, exe_name, release / "program", "portal" if portal else "app",
+                                               others), encoding="utf-8", newline="\n")
         out.mkdir(parents=True, exist_ok=True)
         archive = out / f"{tag}.zip"
         write_zip(release, tag, archive, epoch)
@@ -400,6 +500,14 @@ def build(tag: str, out: Path) -> Path:
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[0] == "--binaries":
+        src = stage_app.source_dir(argv[1], SUITE)
+        app_id = re.search(r'^APP_ID = "(.*)"$', (app_package(src) / "__init__.py").read_text(encoding="utf-8"), re.M)
+        if app_id is None:
+            raise SystemExit(f"{src.relative_to(SUITE).as_posix()} has no APP_ID: the name of its binaries' folder")
+        for name, file, _license in fetch_binaries(src, binaries_folder(app_id[1])):
+            print(f"{name}: {file}")
+        return 0
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("tag")
     parser.add_argument("out", type=Path)

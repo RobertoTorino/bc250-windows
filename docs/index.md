@@ -33,6 +33,8 @@ The board itself: test it, tune it, unlock it, cool it, and keep it running well
 [Win SSD Check](apps/ssd.md): The health, power cycles and power-on hours of the NVMe drives.
 
 [Win System Overlay](apps/overlay.md): A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk.
+
+[Win Persistent ACPI](apps/acpi.md): Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts.
 </div>
 <div class="home-card" markdown>
 #### :material-expansion-card: Graphics
@@ -84,6 +86,7 @@ Apps for playing games.
 
 [Win XB Remote Play](apps/clb.md): Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.
 
+[Win PS Remote Play](apps/consoles.md): Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.
 </div>
 </div>
 

@@ -104,3 +104,13 @@ tile = "portal/images/apps/upscaler.webp"
 category = "system"
 icons = ["apps/bios/images/win-bios-reader"]
 tile = "portal/images/apps/bios.webp"
+
+[acpi]
+category = "sustainable"
+icons = ["apps/acpi/images/win-persistent-acpi"]
+tile = "portal/images/apps/acpi.webp"
+
+[consoles]
+category = "gaming"
+icons = ["apps/consoles/images/win-console-link"]
+tile = "portal/images/apps/consoles.webp"

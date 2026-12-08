@@ -1,3 +1,7 @@
+Changelog: 08-12-2026 05:59:14
+
+Added. The catalog lists Win Persistent ACPI, with its PyQt6, and as a user of PowerShell. It names two more programs of Windows that the app's script runs: bcdedit and mountvol.
+
 Changelog: 08-12-2026 01:20:03
 
 Added. The catalog lists Win Upscaler Manager, with its PyQt6, and as a user of Steam and Explorer.

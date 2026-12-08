@@ -3,7 +3,8 @@ import pytest
 from PyQt6.QtWidgets import QComboBox
 
 from bc250_core.card import CardWindow
-from bc250_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton
+from bc250_core.symbols import StateInfo, chip
+from bc250_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton, StatusText
 
 
 class Card(CardWindow):
@@ -42,3 +43,12 @@ def test_card_rows_hold_five_even_places_and_give_the_width(qapp, tmp_path):
         Card(tmp_path).set_rows([MetricBox(str(i)) for i in range(6)])
     with pytest.raises(NotImplementedError):
         CardWindow("Bare").refresh()
+
+
+def test_card_takes_a_symbol_for_its_state(qapp):
+    """A card whose state is a symbol has no words beside its name (owner, 08-12-2026)."""
+    symbol = StateInfo("Fix", chip, "#2e7d32", "#ef6c00")
+    card = CardWindow("Example", "1.2.3", state=symbol)
+    row = [card.header.title_row.itemAt(i).widget() for i in range(card.header.title_row.count())]
+    assert row == [card.header.title, None, symbol, card.refresh_button, card.info] and card.state is symbol
+    assert not card.findChildren(StatusText)

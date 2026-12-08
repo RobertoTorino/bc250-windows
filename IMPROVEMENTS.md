@@ -20,3 +20,5 @@
 | 15 | Win BIOS Reader | The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only. | | |
 | 16 | Win Upscaler Manager | Deploy HelixSR into games. HelixSR is an FSR 3.1 drop-in upscaler with DLSS-style networks. | | |
 | 17 | Win XB Remote Play | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. | | |
+| 18 | Win Persistent ACPI | Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts. | | |
+| 19 | Win PS Remote Play | Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers. | | |

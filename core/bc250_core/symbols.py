@@ -6,7 +6,7 @@ share symbols too (owner, 05-12-2026). This module adds the drawn signs. The emu
 color while all is well and another otherwise (gaming.py: the amber and the orange). An info symbol opens its text
 on a click, as core's InfoButton does. Each sign is drawn to the same square in the ring's center, so a letter and a
 drawing are one size and centered alike. The drawings are the portal's glyphs (install, globe, Steam) on the same
-64 x 64 grid, and a gamepad, a monitor, a drive and a clipboard of their
+64 x 64 grid, and a gamepad, a monitor, a drive, a clipboard, a chip, a board, a check mark, a gear and a console of their
 kind."""
 
 from __future__ import annotations
@@ -64,6 +64,42 @@ def clipboard(painter: QPainter, colour: QColor) -> None:
     painter.drawRoundedRect(QRectF(24, 6, 16, 10), 3, 3)
     _line(painter, (22, 30), (42, 30))
     _line(painter, (22, 42), (36, 42))
+
+
+def chip(painter: QPainter, colour: QColor) -> None:
+    """A chip: a square with two pins on each side (Win Persistent ACPI's CPU)."""
+    painter.drawRoundedRect(QRectF(18, 18, 28, 28), 4, 4)
+    for at in (26, 38):
+        _line(painter, (at, 8), (at, 18))
+        _line(painter, (at, 46), (at, 56))
+        _line(painter, (8, at), (18, at))
+        _line(painter, (46, at), (56, at))
+
+
+def gear(painter: QPainter, colour: QColor) -> None:
+    """A gear: a ring with eight teeth around it: settings."""
+    painter.drawEllipse(QPointF(32, 32), 12, 12)
+    for dx, dy in ((1, 0), (0.7071, 0.7071), (0, 1), (-0.7071, 0.7071), (-1, 0), (-0.7071, -0.7071), (0, -1),
+                   (0.7071, -0.7071)):
+        _line(painter, (32 + 18 * dx, 32 + 18 * dy), (32 + 24 * dx, 32 + 24 * dy))
+
+
+def console(painter: QPainter, colour: QColor) -> None:
+    """A game console lying flat, with its light: a PlayStation on the network (Win PS Remote Play's state)."""
+    painter.drawRoundedRect(QRectF(6, 22, 52, 20), 5, 5)
+    _line(painter, (6, 32), (40, 32))
+    painter.drawPoint(QPointF(49, 32))
+
+
+def check(painter: QPainter, colour: QColor) -> None:
+    """A check mark: a state without a sign of its own (a new app's, until it has its drawing)."""
+    _line(painter, (12, 34), (26, 48), (52, 18))
+
+
+def board(painter: QPainter, colour: QColor) -> None:
+    """A board with a check mark on it: a tested board (Win Board Test's state)."""
+    painter.drawRoundedRect(QRectF(8, 12, 48, 40), 5, 5)
+    _line(painter, (21, 33), (29, 41), (44, 24))
 
 
 def globe(painter: QPainter, colour: QColor) -> None:
@@ -153,6 +189,35 @@ class StateSymbol(RoundSymbol):
 
     def colour(self) -> str:
         return self.good if self.kind == "ok" else self.bad
+
+
+class StateInfo(InfoButton):
+    """A state as a symbol that opens its text on a click (owner, 08-12-2026: the header holds no text beside the
+    name, a state's words go behind a symbol). The sign and its two colors are StateSymbol's, and so are
+    set_status(), text() and kind. The hover text gives the state. A click opens it with the *tooltip* of
+    set_status() under it, as an InfoButton opens its text."""
+
+    def __init__(self, name: str, drawing: Drawing, good: str, bad: str, parent: QWidget | None = None):
+        super().__init__("", "", parent)
+        self.name, self.drawing, self.good, self.bad = name, drawing, good, bad
+        self.kind, self.state = "", ""
+        self.set_status("Unknown", "neutral")
+
+    def set_status(self, text: str, kind: str, tooltip: str = "") -> None:
+        self.kind, self.state = kind, text
+        first = text if self.name.lower() in text.lower() else f"{self.name}: {text}"
+        self.setToolTip(first)
+        self.set_text(f"<b>{first}</b>" + (f"<br><br>{tooltip.replace(chr(10), '<br>')}" if tooltip else ""))
+        self.update()
+
+    def text(self) -> str:  # noqa: D102 (StatusText's)
+        return self.state
+
+    def colour(self) -> str:
+        return self.good if self.kind == "ok" else self.bad
+
+    def draw_sign(self, painter: QPainter, centre: QPointF, side: float, colour: QColor) -> None:
+        RoundSymbol.draw_drawing(self, painter, centre, side, colour)
 
 
 class InfoSymbol(InfoButton):

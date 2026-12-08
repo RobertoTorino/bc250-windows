@@ -268,3 +268,103 @@ def test_a_package_that_loads_parts_of_itself_by_name_is_collected_whole(tmp_pat
                                             "Paramiko>=5.0,<6\n", encoding="utf-8")
     assert whole() == ["tzdata", "paramiko"]
     assert br.required(stage / "requirements.txt") == {"pyqt6", "paramiko"}
+
+
+def test_an_apps_pinned_binaries_are_checked_and_taken_from_their_zip(tmp_path):
+    """binaries.toml (Win PS Remote Play's SDL3.dll): the download is checked against its pin and kept, the file and
+    its license come out of the zip, and an entry names all five fields."""
+    app = tmp_path / "app"
+    app.mkdir()
+    payload = tmp_path / "SDL3-win32-x64.zip"
+    with zipfile.ZipFile(payload, "w") as zf:
+        zf.writestr("SDL3.dll", b"MZ the library")
+        zf.writestr("LICENSE.txt", "zlib license")
+    digest = hashlib.sha256(payload.read_bytes()).hexdigest()
+    (app / "binaries.toml").write_text(
+        '[[binary]]\nname = "SDL 3 (Zlib)"\nurl = "https://example.com/x/SDL3-win32-x64.zip"\n'
+        f'sha256 = "{digest}"\nfile = "SDL3.dll"\nlicense = "LICENSE.txt"\n', encoding="utf-8")
+    downloads = []
+
+    def download(url, dest):
+        downloads.append(url)
+        dest.write_bytes(payload.read_bytes())
+    [(name, file, license_file)] = br.fetch_binaries(app, tmp_path / "out", download)
+    assert name == "SDL 3 (Zlib)" and file.read_bytes() == b"MZ the library"
+    assert license_file.name == "SDL3-LICENSE.txt" and license_file.read_text() == "zlib license"
+    br.fetch_binaries(app, tmp_path / "out", download)
+    assert downloads == ["https://example.com/x/SDL3-win32-x64.zip"]          # the kept download used again
+    (app / "binaries.toml").write_text((app / "binaries.toml").read_text().replace(digest, "0" * 64))
+    with pytest.raises(SystemExit, match="does not match its pin"):
+        br.fetch_binaries(app, tmp_path / "other", download)
+    (app / "binaries.toml").write_text('[[binary]]\nname = "x"\n')
+    with pytest.raises(SystemExit, match="without file, license, sha256, url"):
+        br.binaries_of(app)
+    assert br.binaries_of(tmp_path) == []                                    # an app without any
+
+
+def test_binaries_from_a_checkout_go_where_the_app_looks(windows_app, tmp_path, monkeypatch, capsys):
+    """--binaries <app> fetches to %LOCALAPPDATA%\\bc250-windows-suite\\build\\<app id>; an app without a
+    binaries.toml gets nothing."""
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    assert br.binaries_folder("win-plain") == tmp_path / "bc250-windows-suite" / "build" / "win-plain"
+    seen = []
+    monkeypatch.setattr(br, "fetch_binaries", lambda src, dest: seen.append((src, dest)) or [("SDL", dest / "S.dll",
+                                                                                              dest / "L.txt")])
+    assert br.main(["--binaries", "plain"]) == 0
+    assert seen == [(windows_app, tmp_path / "bc250-windows-suite" / "build" / "win-plain")]
+    assert capsys.readouterr().out.strip() == f"SDL: {seen[0][1] / 'S.dll'}"
+
+
+def test_the_native_core_goes_in_as_a_hidden_import_at_the_apps_version(tmp_path, monkeypatch):
+    """An app with native/Cargo.toml (Win PS Remote Play): the module's name comes from its [lib] section, it is a
+    hidden import, the pinned binaries go beside the modules, and the installed module must match the app."""
+    write(tmp_path / "app" / "native" / "Cargo.toml", '[package]\nname = "x-core"\n\n[lib]\nname = "x_core"\n')
+    assert br.native_module(tmp_path / "app") == "x_core"
+    assert br.native_module(tmp_path) == ""
+    args = br.pyinstaller_args(tmp_path, tmp_path / "l.py", "plain", "Win-Plain", tmp_path / "i.webp",
+                               tmp_path / "w", tmp_path / "d", sep=";", native="x_core",
+                               binaries=[tmp_path / "SDL3.dll"])
+    assert args[args.index("--hidden-import") + 1] == "x_core"
+    assert args[args.index("--add-binary") + 1] == f"{tmp_path / 'SDL3.dll'};."
+    plain = br.pyinstaller_args(tmp_path, tmp_path / "l.py", "plain", "Win-Plain", tmp_path / "i.webp",
+                                tmp_path / "w", tmp_path / "d", sep=";")
+    assert "--hidden-import" not in plain and "--add-binary" not in plain      # an app without either: as before
+    fake = type(sys)("fake_native_core")
+    fake.__version__, fake.DECODER = "0.1.0", True
+    monkeypatch.setitem(sys.modules, "fake_native_core", fake)
+    assert br.check_native("fake_native_core", "0.1.0") is fake
+    with pytest.raises(SystemExit, match="is 0.1.0, the app 0.2.0"):
+        br.check_native("fake_native_core", "0.2.0")
+    fake.DECODER = False
+    with pytest.raises(SystemExit, match="without its decoders"):
+        br.check_native("fake_native_core", "0.1.0")
+    with pytest.raises(SystemExit, match="not installed in this Python"):
+        br.check_native("no_such_native_core", "0.1.0")
+
+
+def test_a_native_apps_zip_names_its_ffmpeg_and_its_binaries(windows_app, windows, tmp_path, monkeypatch):
+    """The zip of an app with a native core and a binaries.toml: the notices name the FFmpeg linked into the core and
+    each pinned binary, and PyInstaller gets the module and the file."""
+    write(windows_app / "VERSION", "0.3.0\n")
+    write(windows_app / "native" / "Cargo.toml", '[lib]\nname = "plain_core"\n')
+    write(windows_app / "native" / "ffmpeg" / "COPYING.LGPLv2.1", "LGPL text\n")
+    fake = type(sys)("plain_core")
+    fake.__version__, fake.DECODER, fake.FFMPEG_VERSION = "0.3.0", True, "7.1.2"
+    monkeypatch.setitem(sys.modules, "plain_core", fake)
+
+    def fetch(src, dest):
+        write(dest / "SDL3.dll", "MZ")
+        write(dest / "SDL3-LICENSE.txt", "zlib license\n")
+        return [("SDL 3 (Zlib)", dest / "SDL3.dll", dest / "SDL3-LICENSE.txt")]
+    monkeypatch.setattr(br, "fetch_binaries", fetch)
+    try:
+        archive = br.build(DAT_TAG, tmp_path / "out")
+    finally:
+        br.shutil.rmtree(windows_app / "native")
+    with zipfile.ZipFile(archive) as zf:
+        notices = zf.read(f"{DAT_TAG}/THIRD-PARTY-NOTICES.txt").decode()
+    assert "FFmpeg 7.1.2 (LGPL-2.1-or-later), linked into plain_core" in notices and "LGPL text" in notices
+    assert "SDL 3 (Zlib)" in notices and "zlib license" in notices
+    args = windows[0]
+    assert args[args.index("--hidden-import") + 1] == "plain_core"
+    assert Path(args[args.index("--add-binary") + 1].split(br.os.pathsep)[0]).name == "SDL3.dll"

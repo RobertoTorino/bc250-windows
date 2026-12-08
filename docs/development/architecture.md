@@ -126,8 +126,9 @@ Some apps open what they are given on the command line, such as a file, or a hos
 
 ## The window
 
-Every window starts with the same header. It starts at the left edge and has no icon. The first row has the name,
-then the app's states. Its right end holds the actions and the info symbol. The title shows no version. A click on
+Every window starts with the same header. It starts at the left edge and has no icon. The first row has the name
+and no other words. Its right end holds the symbols: the app's state, the actions and the info symbol. A click on
+the state's symbol shows the state in words. The title shows no version. A click on
 the info symbol shows the version and what the app does. The second row has the status boxes and the action pills.
 
 A row holds five boxes and pills at most.
@@ -135,7 +136,7 @@ The rest goes on a row under it, which `header.add_row()` gives.
 No action pill stands alone in the first row.
 
 ```
-Win Example   ● Ready                                (↻) (i)
+Win Example                                      (✓) (↻) (i)
 ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
 │  6.0 GiB │ │   on     │ │  1.0.0.0 │ │    —     │
 └──────────┘ └──────────┘ └──────────┘ └──────────┘
@@ -144,12 +145,13 @@ Win Example   ● Ready                                (↻) (i)
 Apps on core build it with `AppHeader`:
 
 ```python
-from bc250_core.widgets import AppHeader, MetricBox, StatusText
+from bc250_core.symbols import StateInfo, check
+from bc250_core.widgets import AppHeader, MetricBox
 
 header = AppHeader(APP_NAME, __version__, ABOUT)   # the info symbol: the version, then ABOUT
-header.add_action(self.refresh_button)     # at the right end, before the info symbol
-self.badge = StatusText()
-header.add_state(self.badge)               # beside the title
+self.badge = StateInfo("State", check, GREEN, ORANGE)
+header.add_action(self.badge)              # the state's symbol, at the right end
+header.add_action(self.refresh_button)     # after it, before the info symbol
 for box in (self.vram_box, self.gtt_box):
     header.add_second(box)                 # the second row, left to right
 header.add_second(self.apply_pill)         # the action pills after the boxes
@@ -162,14 +164,15 @@ layout.addLayout(header)
 A card is a small window with a few boxes and pills. `CardWindow` in core's `card.py` is its template:
 
 ```
-Win Example   ● Ready                                (↻) (i)
+Win Example                                      (✓) (↻) (i)
 ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐
 │  box   │ │  box   │ │  pill  │ │  pill  │ │  pill  │
 └────────┘ └────────┘ └────────┘ └────────┘ └────────┘
 the page: what the card holds
 ```
 
-- **The title row** holds the name and the state. The refresh symbol and the info symbol sit at its right end.
+- **The title row** holds the name. The state's symbol, the refresh symbol and the info symbol sit at its right
+  end. A card gets its state's symbol as `state=StateInfo(...)`, from core's `symbols.py`.
 - **The info symbol** shows the version and what the app does. In other windows it holds a text the window has no
   room for.
 - **The rows** hold five boxes and pills at most. They are all as wide as the widest.

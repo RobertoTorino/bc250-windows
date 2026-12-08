@@ -152,6 +152,24 @@ jobs:
         with:
           python-version: "3.12"
 
+      # An app with a native core (Win PS Remote Play's): FFmpeg kept in the cache until its build.sh changes, then
+      # the module built and installed for build_release.py (tools/build_native.sh)
+      - name: The app's folder
+        id: app
+        run: |
+          app=${TAG#win-}; echo "name=${app%-v*}" >> "$GITHUB_OUTPUT"
+      - name: FFmpeg cache
+        if: hashFiles(format('apps/{0}/native/Cargo.toml', steps.app.outputs.name)) != ''
+        uses: actions/cache@v6
+        with:
+          path: ~\AppData\Local\bc250-windows-suite\build
+          key: ffmpeg-windows-${{ hashFiles(format('apps/{0}/native/ffmpeg/build.sh', steps.app.outputs.name)) }}
+      - name: Native core
+        if: hashFiles(format('apps/{0}/native/Cargo.toml', steps.app.outputs.name)) != ''
+        run: |
+          python -m pip install -q "maturin>=1.5,<2"
+          bash tools/build_native.sh "${{ steps.app.outputs.name }}" --setup
+
       - name: Build
         run: |
           app=${TAG#win-}; app=${app%-v*}                # win-<app>-v<x.y.z>: the app's folder
