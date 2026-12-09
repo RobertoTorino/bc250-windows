@@ -518,15 +518,16 @@ Still to do:
 ## 12. The install script for Windows (`board/install.ps1`)
 
 2 December 2026. The steps of sections 10 and 11 as one script, the counterpart of `board/install.sh`.
-**Not run on a board yet**: the board was switched off when it was written.
+It was written while the board was switched off. The owner ran it on the board later, before the board's new
+Windows install of 9 December 2026. The board then ran with 8 cores, 16 threads and 38 CUs unlocked.
 
 | Command | What it does |
 |---|---|
 | `install.ps1 test [-Restart]` | Checks `bc250acpi.efi` against its `.sha256`, copies it to the EFI partition as `\EFI\bc250\bc250acpi-test.efi`, makes the entry "BC-250 ACPI fix (test)" at the end of the boot order and sets it for the next start only |
-| `install.ps1 persist [-Force]` | Copies the program to `\EFI\bc250\bc250acpi.efi`, keeps a different version that was there as `bc250acpi-previous.efi`, puts the entry "BC-250 ACPI fix" first in the boot order, and removes the test entry and the test file |
+| `install.ps1 persist [-Force]` | Copies the program to `\EFI\bc250\bc250acpi.efi`, keeps a different version that was there as `bc250acpi-previous.efi`, puts the entry "BC-250 ACPI fix" first in the boot order, and removes the test entry and the test file. It turns on Windows' boot option `highestmode` when it is off, and records that in `\EFI\bc250\highestmode.set` |
 | `install.ps1 cores-on`, `cores-off` | Creates or deletes `\EFI\bc250\cores.on` |
-| `install.ps1 status` | Shows the entries, the boot order, the files on the EFI partition with their checksums, the status line and the guard. Changes nothing |
-| `install.ps1 remove` | Deletes both entries, the folder `\EFI\bc250` and the guard variable |
+| `install.ps1 status` | Shows the entries, the boot order, the files on the EFI partition with their checksums, the status line, the guard and `highestmode`. Changes nothing |
+| `install.ps1 remove` | Deletes both entries, the folder `\EFI\bc250` and the guard variable. It turns `highestmode` off when `highestmode.set` says `persist` turned it on |
 
 How it differs from `install.sh`, and why:
 
@@ -543,6 +544,11 @@ How it differs from `install.sh`, and why:
 - **It stops before changing anything** when Secure Boot is on (the program is not signed, the firmware would not
   start it), and when BitLocker protects the system drive (a changed boot path can ask for the recovery key;
   `-Force` goes on).
+- **`highestmode` with the fix.** The owner turned it on by hand on 9 December 2026 (`bcdedit /set
+  "{globalsettings}" highestmode on`). Before it, the desktop had one size and one refresh rate. After it, the
+  driver offered 14 modes up to 3840x2160 (Board Test's test 72). The script reads the option through WMI's BCD
+  classes, as the boolean 0x16000054 of `{globalsettings}`, because `bcdedit` translates its values. `remove`
+  leaves alone a `highestmode` that was on before `persist`.
 - **A backup first.** Every command that changes something exports the boot configuration to `C:\bc250\backup`
   (`bcdedit /export`) and saves the list of firmware entries beside it.
 
@@ -554,9 +560,9 @@ Tested so far:
 | `test\install_test.ps1`, 13 checks | Reading `bcdedit`'s output: English, translated labels, a boot order of one entry, no boot order, an entry for the next start, the entry and the test entry told apart | 13 of 13 pass |
 | The parser on the board's own listing of 1 December | 5 blocks, the boot order of 4 entries, the entry "BC-250 ACPI fix" with its path | as recorded in section 10 |
 
-Not tested: every part that touches a board (mounting the EFI partition, `bcdedit` making and ordering entries,
-reading and deleting firmware variables, the Secure Boot and BitLocker checks). First run on the board: `status`,
-which changes nothing; then `test` with version 0.2.1, a cold start for the `found` field, and `persist`.
+| The owner's install on the board, before 9 December 2026 | The script installs the program, and the board starts through it | 8 cores, 16 threads and 38 CUs unlocked |
+
+Not run on a board yet: the `highestmode` step of `persist`, `remove` and `status`, added on 9 December 2026.
 
 ## 13. The picture sizes of the firmware (version 0.2.1, read only)
 
@@ -572,5 +578,5 @@ sets nothing.
 - Tested in QEMU (`test/qemu.sh`, case `gop`): without a graphics card `none`; with one a list of 30 sizes in which
   the size in use is one of those offered. **Not run on the board yet.**
 
-What the answer decides (`ACTIONS.md` 6): if the list has larger sizes, the program can switch to one before
+What the answer decides (`ACTIONS.md` 6d): if the list has larger sizes, the program can switch to one before
 Windows starts, or Windows' own boot option `highestmode` can. If 1024x768 is the largest, neither can help.

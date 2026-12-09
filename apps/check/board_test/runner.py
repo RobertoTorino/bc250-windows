@@ -64,14 +64,35 @@ def powershell() -> str:
 class RunRequest:
     scope: str                      # "all", a category key or "test-NN"; used for the report's name
     test_ids: list[str] | None      # None = every test the engine knows
+    stress: int = 0                 # test 41: seconds of load, 0 = skipped
+    interval: int = 2               # test 41: seconds between samples
+    bench: int = 0                  # test 42: seconds per CPU phase, 0 = skipped
+    save_baseline: bool = False     # test 42: this run is the 100 mark
+    disk: bool = False              # test 43: read speed
+    disk_write: int = 0             # test 43: GiB to write, 0 = none
+    speedtest: bool = False         # test 44
+    copy_desktop: bool = False      # the engine's copy of the report and its files on the Desktop
 
 
 def engine_argv(script: str, report: Path, stop: Path, req: RunRequest) -> list[str]:
     """The engine's command line for *req*, writing to *report* and stopping once *stop* exists."""
     argv = [powershell(), "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-            "-WindowStyle", "Hidden", "-File", script, "-LogFile", str(report), "-StopFile", str(stop)]
+            "-WindowStyle", "Hidden", "-File", script, "-LogFile", str(report), "-StopFile", str(stop),
+            "-Gui"]
+    if not req.copy_desktop:
+        argv.append("-NoDesktop")
     if req.test_ids:
         argv += ["-Only", ",".join(req.test_ids)]
+    if req.stress:
+        argv += ["-Stress", str(req.stress), "-Interval", str(req.interval)]
+    if req.bench:
+        argv += ["-Bench", str(req.bench)] + (["-SaveBaseline"] if req.save_baseline else [])
+    if req.disk:
+        argv.append("-DiskBench")
+    if req.disk_write:
+        argv += ["-DiskWrite", str(req.disk_write)]
+    if req.speedtest:
+        argv.append("-SpeedTest")
     return argv
 
 
@@ -90,6 +111,7 @@ class TestRunner(QObject):
         super().__init__(parent)
         self.script = os.path.realpath(script) if script else ""    # the file that is checked is the file that runs
         self.elevate = elevate
+        self._own_launch = launch is None
         self._launch = launch or (ElevatedProcess if elevate else PlainProcess)
         self._reports = reports
         self._proc = None
@@ -99,6 +121,7 @@ class TestRunner(QObject):
         self._offset = 0
         self._current: str | None = None
         self._status: dict[str, str] = {}
+        self._skipped: set[str] = set()
         self._saw_test = False
         self._cancelled = False
         self._pending_hint: tuple[str, str, list[str]] | None = None   # test id, severity, lines
@@ -115,12 +138,19 @@ class TestRunner(QObject):
     def busy(self) -> bool:
         return self._starting or self._proc is not None
 
+    def set_elevate(self, on: bool) -> None:
+        """Settings' administrator's rights: the next run starts elevated, or as the user."""
+        self.elevate = on
+        if self._own_launch:
+            self._launch = ElevatedProcess if on else PlainProcess
+
     # --------------------------------------------------------------- control
     def start(self, req: RunRequest) -> None:
         if self.busy:
             raise RuntimeError("A run is already in progress")
         self.request = req
         self._buf, self._current, self._status = "", None, {}
+        self._skipped = set()
         self._decoder.reset()
         self._offset = 0
         self._saw_test = self._cancelled = False
@@ -231,6 +261,8 @@ class TestRunner(QObject):
         level = ""
         if m := _TAG.match(body):
             level = _TAG_LEVEL[m.group(1)]
+            if level == INFO and body[m.end():].startswith("Skipped.") and self._current:
+                self._skipped.add(self._current)       # an opt-in test without its option: not run
         if level in ("hint", "note") and self._current:
             self._add_hint_line(level, body[m.end():])
         else:
@@ -260,6 +292,8 @@ class TestRunner(QObject):
     def _close_current(self) -> None:
         self._flush_hint()
         if self._current is not None:
+            if self._current in self._skipped and self._status[self._current] == INFO:
+                self._status[self._current] = IDLE
             self.test_finished.emit(self._current, self._status[self._current])
             self._current = None
 

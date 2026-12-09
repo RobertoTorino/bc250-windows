@@ -229,7 +229,7 @@ Each one serves one tool or one kind of work. Without it, that tool does not run
 
 | Tool | What uses it | How to get it |
 |---|---|---|
-| WSL with Ubuntu, Vale and podman | the text check, `tools/text_check.py`, for style and readability | `wsl --install`, then Vale and podman inside Ubuntu |
+| WSL with Ubuntu, Vale and podman | the text check, `tools/text_check.py`, for style and readability | `wsl --install`, then `sudo apt-get install podman` inside Ubuntu. Vale comes from its GitHub release, into `/usr/local/bin`. |
 | WSL with Ubuntu, gcc, GNU binutils, make and gnu-efi | the build of `bc250acpi.efi`, which Win Persistent ACPI carries | gcc, binutils and make inside Ubuntu. gnu-efi needs no root, as the header of `bc250-acpi-efi/Makefile` shows. |
 | WSL with Ubuntu, ACPICA, QEMU and OVMF | the tests of `bc250acpi.efi`, `make test` and `test/qemu.sh` in `bc250-acpi-efi` | `sudo apt-get install acpica-tools qemu-system-x86 ovmf` inside Ubuntu |
 | Node.js | the design panel's test, `tools/tests/test_design_panel.py` | `winget install --id OpenJS.NodeJS.LTS` |

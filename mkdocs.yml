@@ -75,6 +75,7 @@ nav:
           - Win Upscaler Manager: apps/upscaler.md
       - System:
           - Win BIOS Reader: apps/bios.md
+          - Win Quickfix: apps/quickfix.md
       - Management:
           - Win Controller Manager: apps/controller.md
           - Win Password Manager: apps/password.md
@@ -100,6 +101,7 @@ nav:
       - Releases: development/releases.md
       - All tests: development/all-tests.md
       - GitHub settings: development/github-settings.md
+      - Board Test script: development/board-test.md
   - Security:
       - Security policy: SECURITY.md
       - Privacy: privacy.md

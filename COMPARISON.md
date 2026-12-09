@@ -3,7 +3,7 @@
 # Comparison tables for Windows
 
 Everything bc250-bazzite holds with its counterpart in bazzite-console, bc250-windows and windows-portable.
-Of the 33 apps, 22 are ported to Windows. 9 have an alternative and 2 have none.
+Of the 33 apps, 23 are ported to Windows. 9 have an alternative and 1 has none.
 
 ## Yes
 
@@ -70,10 +70,10 @@ Ported, with something left to do or to know.
 
 | # | App | Bazzite | Console | Windows | Portable | Description | Notes |
 |---|---|---|---|---|---|---|---|
-| T2-1 | `check` | BC-250 Board Test | PS5 Board Test | Win Board Test | Windows Portable Test | Diagnostics, stress test and benchmarks | Windows has 15 tests, Bazzite 55. 10 are Bazzite's, 5 exist on Windows only (row 9) |
-| T2-2 | `check` | System score, history, graphs, stress test, benchmarks, a game's FPS | The same parts | - | - | The parts of Board Test's window | Not in Win Board Test. Its window runs the tests and shows their result |
-| T2-3 | `consoles` | BC-250 PS Remote Play | Remote Play | Win PS Remote Play | Remote Play | PS4 and PS5 Remote Play | The native core is not built yet (row 52) |
-| T2-4 | `tools` | 50 installer tests | 45 installer tests | 36 installer tests | 20 installer tests | One test for each installer | Windows has none for the 11 apps it lacks, and no `release`, `release-check` and `shims` |
+| T2-1 | `check` | BC-250 Board Test | PS5 Board Test | Win Board Test | Windows Portable Test | Diagnostics, stress test and benchmarks | Windows has 57 tests, Bazzite 55. 51 are Bazzite's, 6 exist on Windows only, from number 70. The window has Bazzite's parts: the scores, the findings, History, graphs, Game details with PresentMon, the live status, Settings, Help and the engine's check. Its first row counts Passed and Not run in place of Bazzite's Tests and Finished. The System score leaves out the VRAM split (owner, 9 December 2026). Left out, with no Windows source on the board: the memory clock, the regulator's rails and the fan header notes, the GPU power cap and the voltage each core requests. Left out by the owner: more CU sources and the known-bad Windows builds. Not finished: framebuffer pin failures, ACTIONS row 61. It waits for row 13 to show whether software can set the VRAM split. If not, the test is dropped (owner, 9 December 2026). Not ported: 27 (Handheld Daemon), to be analyzed again (ACTIONS row 56) |
+| T2-2 | `consoles` | BC-250 PS Remote Play | Remote Play | Win PS Remote Play | Remote Play | PS4 and PS5 Remote Play | The native core is not built yet (row 52) |
+| T2-3 | `tools` | 50 installer tests | 45 installer tests | 36 installer tests | 20 installer tests | One test for each installer | Windows has none for the 11 apps it lacks, and no `release`, `release-check` and `shims` |
+| T2-4 | `quickfix` | BC-250 Quickfix | PS5 Quickfix | Win Quickfix | - | Small windows for one job each | The owner approved its window on 9 December 2026. Its quickfixes are Quickfix, which installs Board Test's optional tools, and Performance Log Users, for PresentMon. Quickfix installs `memtest_vulkan`, `vkpeak`, PresentMon and Ookla's `speedtest`. `vkcube` comes with the Vulkan SDK, so the window links to it. Bazzite's other quickfixes are for Linux, but for one (T3-10) |
 
 ## No, but there are alternatives
 
@@ -99,8 +99,6 @@ Cannot be ported, and dropped.
 | # | App | Bazzite | Console | Windows | Portable | Description | Notes |
 |---|---|---|---|---|---|---|---|
 | T4-1 | `led` | BC-250 LED Manager | - | - | - | Sets the Ethernet port's LEDs | Writes the network chip's LED registers through the Linux kernel. No Windows interface for them is known |
-| T4-2 | `quickfix` | BC-250 Quickfix | PS5 Quickfix | - | - | The window that lists the quickfixes | The window itself is plain. Its quickfixes are for Linux, but for one (T3-10) |
-| T4-3 | `quickfix` | Quickfix | Quickfix | - | - | Installs Board Test's optional tools | The tools are Linux tools of Bazzite's Board Test |
 | T4-4 | `quickfix` | MangoHud Config | MangoHud Config | - | - | Edits MangoHud's config and its FPS log | MangoHud is a Linux program |
 | T4-5 | `quickfix` | Fix GPU Metrics | - | - | - | The real GPU load in `gpu_metrics` | A setting of the Linux GPU governor |
 | T4-6 | `quickfix` | Sensors Module | - | - | - | Loads the SuperIO chip's driver at boot | A Linux kernel module |

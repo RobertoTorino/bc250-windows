@@ -1,0 +1,105 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+![Win Quickfix](../assets/quickfix/win-quickfix.webp){ .app-logo }
+
+# Win Quickfix
+
+Win Quickfix gives you quickfixes, small windows for one job each. They come with the suite. The portal installs them
+together with itself and Board Test, and keeps them. In the portal's **System** tab, each quickfix is a tile of its
+own. The app's Start-menu entry, **Win Quickfix**, lists them all in one window.
+
+| Quickfix | What it does | Changes the board |
+|--------|--------------|-------------------|
+| [Quickfix](#quickfix) | Shows which optional tools Board Test's tests use, which are there, and installs them. | No |
+| [Performance Log Users](#performance-log-users) | Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate. | Yes |
+
+## Install
+
+Install it from the portal, on the **System** tab. The portal also updates and removes it.
+
+To install it on its own, download `win-quickfix-v<x.y.z>.zip` and `SHA256SUMS` from its release. Then run this in
+PowerShell, in that folder:
+
+```powershell
+(Get-FileHash win-quickfix-v<x.y.z>.zip).Hash -eq (-split (Get-Content SHA256SUMS))[0]   # True: the download is intact
+Expand-Archive win-quickfix-v<x.y.z>.zip . -Force
+powershell -ExecutionPolicy Bypass -File win-quickfix-v<x.y.z>\install.ps1
+```
+
+Run it as your own user, not as administrator. Afterward the installer asks whether to remove the download.
+
+| Option | What it does |
+|---|---|
+| `--no-desktop-shortcut` | Adds the Start-menu entry only |
+| `--uninstall` | Removes the app and keeps the settings and the log |
+| `--uninstall --purge` | Also removes the settings and the log |
+
+## Files
+
+| Where | What |
+|---|---|
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\app\` | The program, `Win-Quickfix.exe` |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The log |
+| `%APPDATA%\bc250-windows-suite\win-quickfix.ini` | The settings |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Performance Log Users added, for its Turn off |
+
+## The window
+
+Every quickfix's window has the suite's header with the quickfix's name. The symbol at the right end of the title's
+line shows its state. The symbol shows green when all is well, and orange otherwise. Click it to read the state. The
+refresh symbol beside it reads again. The small round **i** says what the quickfix contains and does.
+
+
+## Quickfix
+
+**Quickfix** shows you which optional tools Win Board Test's tests use, and installs the missing ones. Board Test runs
+without them. A test whose tool is missing says so.
+
+The window lists the tools with the tests that use them. A filled dot marks each tool that is there. The **Tools
+found** box counts them. The window looks where the tests look:
+
+- on the `PATH`
+- anywhere under `%LOCALAPPDATA%\bc250-windows-suite\tools`
+- for `vulkaninfo.exe`, also in the GPU driver's tools folder
+
+Each group's heading is a pill. Click it (**Install**) to run `install-tools.ps1` for that group in a terminal. The
+script comes with Win Quickfix. It puts each tool in a folder of its own there, and skips what is there already. It
+needs no administrator. When everything in the group is there, the pill reads **Installed** and is off. **Install
+all** installs every group.
+
+| Group | Tools | Where they come from |
+|---|---|---|
+| Binaries | `memtest_vulkan.exe`, `vkpeak.exe`, `PresentMon.exe` | Their latest GitHub release, checked against the SHA-256 GitHub lists |
+| Speed test | `speedtest.exe` of Ookla | Ookla's CLI. Running it accepts Ookla's license and privacy terms |
+| Vulkan SDK | `vkcube.exe` | LunarG's Vulkan SDK. Its pill opens LunarG's download page |
+| With the driver | `vulkaninfo.exe` | The GPU driver's package |
+
+The Vulkan SDK has an installer and a license of its own, so Win Quickfix does not install it.
+[Win Board Test](check.md#tests-that-load-the-board) lists the tests that use each tool.
+
+## Performance Log Users
+
+!!! warning "Changes the board"
+    Turn on adds your Windows account to the local group Performance Log Users, after an administrator's approval.
+    Members may start event traces, which PresentMon needs to record a game's frame rate. The membership counts from
+    your next sign-in. It stays across restarts and power offs. Nothing else changes, and nothing is written to the BIOS
+    or the firmware. Turn off removes your account from the group again. It works only on a membership this quickfix
+    added.
+
+**Performance Log Users** lets PresentMon record a game's frame rate without an administrator. PresentMon records a
+game's frames with an event trace. Windows lets only administrators and members of this group start one. Without
+either, PresentMon stops with "access denied". Then Board Test's [Game details](check.md#game-details) records a
+game without its frame rate.
+
+The boxes show three things:
+
+- **Group** shows whether your account is in the group.
+- **This sign-in** shows whether the group counts now. Windows reads your groups when you sign in.
+- **Added by** shows whether this quickfix added you.
+
+**Turn on** is offered only when you are not in the group. It asks first. Windows then asks for an administrator's
+approval once. Sign out and in again afterward. **Turn off** is offered only when this quickfix added you.
+
+The quickfix finds the group by its fixed ID, `S-1-5-32-559`, so it works in every language of Windows. It adds your
+account by its ID too, also when another account approves the prompt. It keeps the file `perflog-added.txt` in
+`%LOCALAPPDATA%\bc250-windows-suite\win-quickfix`, with the ID it added.

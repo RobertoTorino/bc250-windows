@@ -12,6 +12,7 @@
 -r apps/kytyps5/requirements-dev.txt
 -r apps/pcsx2/requirements-dev.txt
 -r apps/ppsspp/requirements-dev.txt
+-r apps/quickfix/requirements-dev.txt
 -r apps/rpcs3/requirements-dev.txt
 -r apps/sftp/requirements-dev.txt
 -r apps/password/requirements-dev.txt

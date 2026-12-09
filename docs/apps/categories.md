@@ -59,6 +59,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/acpi.webp){ .app-icon } [Win Persistent ACPI](acpi.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | System |
+| ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | System |
 | ![](../assets/apps/password.webp){ .app-icon } [Win Password Manager](password.md) | Management |
 | ![](../assets/apps/sftp.webp){ .app-icon } [Win SFTP Manager](sftp.md) | Management |
 | ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | Management |

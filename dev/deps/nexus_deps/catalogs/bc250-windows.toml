@@ -111,6 +111,10 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-kytyps5\\app\\Win-KytyPS5
 name = "Win Webcam Manager"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-Webcam-Manager.exe"]
 
+[app.quickfix]
+name = "Win Quickfix"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -408,6 +412,10 @@ specifier = ">=6.11,<7"
 
 [[dependency.source]]
 owner = "webcam"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "quickfix"
 specifier = ">=6.11,<7"
 
 [[dependency]]

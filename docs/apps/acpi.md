@@ -7,10 +7,12 @@
 !!! warning "Changes the board"
     The app copies bc250acpi.efi to the folder \EFI\bc250 on the EFI partition. It adds a boot entry for it to the
     firmware's boot entries. Test uses that entry for the next start only. Keep puts the entry first in the boot
-    order, so every start goes through it. The file, the entry and the boot order stay across restarts and power
-    offs. The program builds the CPU's ACPI tables in memory at every start. Nothing is written to the BIOS or the
-    CMOS. Before a change the app saves the boot configuration to C:\bc250\backup. Remove deletes the entries and
-    the folder. After the next restart the board runs on the BIOS's own tables again.
+    order, so every start goes through it. Keep also turns on Windows' boot option highestmode when it is off. With
+    it the boot programs use the largest picture mode the firmware offers. The file, the entry, the boot order and
+    the boot option stay across restarts and power offs. The program builds the CPU's ACPI tables in memory at every
+    start. Nothing is written to the BIOS or the CMOS. Before a change the app saves the boot configuration to
+    C:\bc250\backup. Remove deletes the entries and the folder. It turns highestmode off again when Keep turned it
+    on. After the next restart the board runs on the BIOS's own tables again.
 
 Win Persistent ACPI gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. The
 frequency scales from 800 MHz to 3.2 GHz in 8 steps. The fix is **persistent**, so it stays across restarts. You
@@ -75,7 +77,9 @@ Open **Win Persistent ACPI** and go through these steps.
 3. **Status.** Open the app again. The chip symbol in the title's line is green. Click **Status** to read how this
    start went.
 4. **Keep.** The app copies the program to its final place and puts its boot entry first in the boot order. It
-   removes the test entry and the test file. Every start now goes through the fix.
+   removes the test entry and the test file. Every start now goes through the fix. When Windows' boot option
+   `highestmode` is off, Keep turns it on. From the next start the desktop can use the larger picture sizes of
+   the screen.
 
 Every action shows Windows' administrator prompt once. Opening the window shows none.
 
@@ -114,6 +118,9 @@ board uses the BIOS's own tables again.
 
 That folder also holds `cores.on`, the switch of the core unlock. **Remove** deletes it with the rest.
 
+When **Keep** turned on the boot option `highestmode`, **Remove** turns it off again. The file `highestmode.set`
+in that folder records it. A `highestmode` that was on before **Keep** stays on.
+
 The saved boot configurations in `C:\bc250\backup` stay.
 
 ## What goes where
@@ -123,7 +130,9 @@ The saved boot configurations in `C:\bc250\backup` stay.
 | `\EFI\bc250\bc250acpi.efi` on the EFI partition | the program, after **Keep** |
 | `\EFI\bc250\bc250acpi-test.efi` on the EFI partition | the program, between **Test** and **Keep** |
 | `\EFI\bc250\bc250acpi-previous.efi` on the EFI partition | another version of the program that **Keep** replaced |
+| `\EFI\bc250\highestmode.set` on the EFI partition | the record that **Keep** turned on `highestmode` |
 | The firmware's boot entries | "BC-250 ACPI fix" and "BC-250 ACPI fix (test)" |
+| Windows' boot configuration | the boot option `highestmode`, after **Keep** |
 | `C:\bc250\backup` | the boot configuration, saved before every change |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-persistent-acpi` | the output of a running action, removed when it ends |
 

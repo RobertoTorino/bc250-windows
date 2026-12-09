@@ -1,0 +1,17 @@
+Changelog: 09-12-2026 18:14:39
+
+Added. A quickfix, Performance Log Users, adds you to Windows' group of that name, so PresentMon can record a game's frame rate without an administrator. It asks for an administrator's approval once. Turn off removes only a membership it added.
+
+Changelog: 09-12-2026 17:29:48
+
+Added. install-tools.ps1 also installs Intel's PresentMon from its latest GitHub release, for the frame rate on Board Test's Game details page.
+
+Changelog: 09-12-2026 16:00:51
+
+Added. The Quickfix window shows which of Board Test's optional tools are there, and installs the missing ones into the suite's tools folder.
+Added. install-tools.ps1 takes memtest_vulkan and vkpeak from their latest GitHub release and Ookla's speedtest from Ookla. It checks each download's SHA-256 and refuses one without it.
+Added. The wiki has a chapter for Win Quickfix, and the Development chapter a page for Board Test's script with its tools.
+
+Changelog: 09-12-2026 15:50:17
+
+Added. Win Quickfix: the first version, written by tools/new_app.py from the architecture chapter.

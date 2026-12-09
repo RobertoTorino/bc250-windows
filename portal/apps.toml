@@ -274,7 +274,7 @@ tag = "win-acpi-v0.1.0"
 sha256 = ""
 required = false
 changes_board = true
-board_change = "The app copies bc250acpi.efi to the folder \\EFI\\bc250 on the EFI partition. It adds a boot entry for it to the firmware's boot entries. Test uses that entry for the next start only. Keep puts the entry first in the boot order, so every start goes through it. The file, the entry and the boot order stay across restarts and power offs. The program builds the CPU's ACPI tables in memory at every start. Nothing is written to the BIOS or the CMOS. Before a change the app saves the boot configuration to C:\\bc250\\backup. Remove deletes the entries and the folder. After the next restart the board runs on the BIOS's own tables again."
+board_change = "The app copies bc250acpi.efi to the folder \\EFI\\bc250 on the EFI partition. It adds a boot entry for it to the firmware's boot entries. Test uses that entry for the next start only. Keep puts the entry first in the boot order, so every start goes through it. Keep also turns on Windows' boot option highestmode when it is off. With it the boot programs use the largest picture mode the firmware offers. The file, the entry, the boot order and the boot option stay across restarts and power offs. The program builds the CPU's ACPI tables in memory at every start. Nothing is written to the BIOS or the CMOS. Before a change the app saves the boot configuration to C:\\bc250\\backup. Remove deletes the entries and the folder. It turns highestmode off again when Keep turned it on. After the next restart the board runs on the BIOS's own tables again."
 category = "sustainable"
 install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut"]
 uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
@@ -319,3 +319,36 @@ install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no
 uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
 detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-Webcam-Manager.exe"]
 launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-Webcam-Manager.exe"]]
+
+[apps.quickfix]
+name = "Win Quickfix"
+summary = "Small quickfixes for one job each. They cover Board Test's optional tools and PresentMon's access. Always installed."
+tag = "win-quickfix-v0.1.0"
+sha256 = ""
+required = true
+changes_board = false
+category = "system"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe"]
+launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe"]]
+
+[[apps.quickfix.quickfixes]]
+key = "tools"
+name = "Quickfix"
+summary = "Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones."
+launch = "%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe tools"
+
+[[apps.quickfix.quickfixes]]
+key = "perflog"
+name = "Performance Log Users"
+summary = "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate."
+launch = "%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe perflog"
+changes_board = true
+board_change = """
+Turn on adds your Windows account to the local group Performance Log Users, after an administrator's approval.
+Members may start event traces, which PresentMon needs to record a game's frame rate. The membership counts from
+your next sign-in. It stays across restarts and power offs. Nothing else changes, and nothing is written to the BIOS
+or the firmware. Turn off removes your account from the group again. It works only on a membership this quickfix
+added.
+"""

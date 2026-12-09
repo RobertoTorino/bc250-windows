@@ -6,20 +6,22 @@
 #       the NEXT start only. The boot order stays as it is: switching the board off and on returns to what was there.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 persist [-Force]
 #       after a start through the test entry: the program becomes bc250acpi.efi and its entry goes first in the boot
-#       order; the test entry and the test file go. It refuses when this start did not go through the test entry with
-#       the same file and without an error; -Force skips that check.
+#       order; the test entry and the test file go. It turns on Windows' boot option highestmode when it is off. It
+#       refuses when this start did not go through the test entry with the same file and without an error; -Force
+#       skips that check.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 cores-on | cores-off
 #       creates or deletes \EFI\bc250\cores.on, the switch of the 8-core unlock. It counts from the next start.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 status
 #       shows the boot entries, the boot order and the files on the EFI partition. It changes nothing.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 remove
-#       deletes both entries, the folder \EFI\bc250 and the guard variable of the core unlock.
-# Nothing is written to the BIOS: only UEFI boot variables (through bcdedit) and files on the EFI partition. Before
-# the first change the boot configuration is exported to C:\bc250\backup.
+#       deletes both entries, the folder \EFI\bc250 and the guard variable of the core unlock. It turns highestmode
+#       off again when persist turned it on.
+# Nothing is written to the BIOS: only UEFI boot variables and Windows' boot configuration (through bcdedit), and
+# files on the EFI partition. Before the first change the boot configuration is exported to C:\bc250\backup.
 param([Parameter(Position=0)][string]$Action = '', [switch]$Restart, [switch]$Force)
 $ErrorActionPreference = 'Stop'
 $Label = 'BC-250 ACPI fix'; $TestLabel = 'BC-250 ACPI fix (test)'
-$Path = '\EFI\bc250\bc250acpi.efi'; $TestPath = '\EFI\bc250\bc250acpi-test.efi'
+$Path = '\EFI\bc250\bc250acpi.efi'; $TestPath = '\EFI\bc250\bc250acpi-test.efi'; $HighestMark = '\EFI\bc250\highestmode.set'
 $Guid = '{bc250acf-1f1e-4c0d-9a51-0b0c250acf01}'; $EfiGlobal = '{8BE4DF61-93CA-11D2-AA0D-00E098032B8C}'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Source = Join-Path $Here 'bc250acpi.efi'
@@ -142,6 +144,16 @@ function Get-OrNewEntry { param([string]$Description, [string]$EfiPath)
   }
   Write-Host "entry '$Description' made: $new"; $new
 }
+# Windows' boot option highestmode lets the boot programs use the largest picture mode the firmware offers. Without it
+# the desktop keeps the one size the firmware started. It is read through WMI's BCD classes, as the boolean 0x16000054
+# of {globalsettings}, because bcdedit translates its values. A missing element (0xD0000225, not found) is the
+# default, off. persist leaves highestmode.set in \EFI\bc250 when it turns the option on, so remove turns off only that.
+function Get-HighestMode {
+  $st = (Invoke-CimMethod -Namespace root\WMI -ClassName BcdStore -MethodName OpenStore -Arguments @{ File = '' }).Store
+  $o = (Invoke-CimMethod -InputObject $st -MethodName OpenObject -Arguments @{ Id = '{7ea2e1ac-2e61-4728-aaa3-896d9d0a9f0e}' }).Object
+  try { [bool](Invoke-CimMethod -InputObject $o -MethodName GetElement -Arguments @{ Type = [uint32]0x16000054 }).Element.Boolean }
+  catch { if ("$($_.FullyQualifiedErrorId)" -match '0xd0000225') { $false } else { throw } }
+}
 function Remove-Entries { param([string]$Description)
   foreach ($e in @(Find-BcdEntry (Get-Firmware) $Description)) { "deleting entry '$Description': $($e.Id)"; Invoke-Bcd @('/delete', $e.Id) | Out-Null }
 }
@@ -196,6 +208,11 @@ switch ($Action) {
   $fw = @(Get-Firmware); if (@(Get-BcdOrder $fw)[0] -ne $id) { throw 'the entry is not first in the boot order' }
   Remove-Entries $TestLabel
   Use-Esp { param($esp) if (Test-Path "$esp$TestPath") { Remove-Item "$esp$TestPath" -Force } }
+  if (Get-HighestMode) { 'the boot option highestmode is on already' }
+  else { Invoke-Bcd @('/set', '{globalsettings}', 'highestmode', 'on') | Out-Null
+    if (-not (Get-HighestMode)) { throw 'the boot option highestmode did not turn on' }
+    Use-Esp { param($esp) New-Item -ItemType File -Force "$esp$HighestMark" | Out-Null }
+    'turned on the boot option highestmode: from the next start the boot programs use the largest picture mode of the firmware' }
   Show-Firmware (Get-Firmware)
   "Every start now goes through '$Label'. To undo: install.ps1 remove."
 }
@@ -221,15 +238,18 @@ switch ($Action) {
   "status of this start: " + $(if ($st.Line) { $st.Line } else { 'none: it did not go through bc250acpi.efi' })
   "core unlock guard: " + $(if ($st.Guard) { 'SET' } else { 'not set' })
   "picture sizes the firmware offers: " + $(if ($st.Gop) { $st.Gop } else { 'not recorded (bc250acpi.efi 0.2.1 and later)' })
+  "boot option highestmode: " + $(if (Get-HighestMode) { 'on' } else { 'off' })
 }
 'remove' {
   Assert-Ready; Backup-Bcd
   Remove-Entries $TestLabel; Remove-Entries $Label
+  if (Use-Esp { param($esp) Test-Path "$esp$HighestMark" }) {
+    Invoke-Bcd @('/deletevalue', '{globalsettings}', 'highestmode') | Out-Null; 'turned off the boot option highestmode, which persist had turned on' }
   Use-Esp { param($esp) if (Test-Path "$esp\EFI\bc250") { Remove-Item "$esp\EFI\bc250" -Recurse -Force; 'deleted \EFI\bc250 on the EFI partition' } }
   [void][Bc250Fw]::Enable()
   if ([Bc250Fw]::Get('Bc250CoresGuard', $Guid)) { if ([Bc250Fw]::Delete('Bc250CoresGuard', $Guid)) { 'deleted the guard variable' } else { 'the guard variable could not be deleted (it does no harm without the program)' } }
   Show-Firmware (Get-Firmware)
   "The next start is plain Windows: the BIOS's own processor tables, 6 cores after the board has been without power."
 }
-default { Get-Content $MyInvocation.MyCommand.Path -TotalCount 18 | Select-Object -Skip 1; exit 1 }
+default { Get-Content $MyInvocation.MyCommand.Path -TotalCount 20 | Select-Object -Skip 1; exit 1 }
 }

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The quickfixes: one small window each, for one job. The portal shows each as a tile of its own in System, from
+the [[apps.quickfix.quickfixes]] tables of its apps.toml, which name the same keys, names and summaries
+(tests/test_catalog.py keeps the two the same)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Quickfix:
+    key: str                    # "tools": Win-Quickfix.exe tools opens it
+    name: str                   # "Quickfix"
+    summary: str                # one line, on its tile and in the list
+    changes_board: bool = False
+
+
+QUICKFIXES: tuple[Quickfix, ...] = (
+    Quickfix("tools", "Quickfix",
+             "Shows the optional tools Board Test's tests use and which of them are there. "
+             "It installs the missing ones."),
+    Quickfix("perflog", "Performance Log Users",
+             "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
+             changes_board=True),
+)
+
+BY_KEY = {quickfix.key: quickfix for quickfix in QUICKFIXES}

@@ -27,6 +27,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | App | What it does |
 |---|---|
 | ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only. |
+| ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones. |
 
 **Management**: managing what goes with the board.
 

@@ -62,14 +62,17 @@ powershell -ExecutionPolicy Bypass -File install.ps1 persist         # once it w
 powershell -ExecutionPolicy Bypass -File install.ps1 remove          # take everything out again
 ```
 
-`test` puts the program on the EFI partition under a name of its own, with a boot entry of its own, and leaves
-the boot order alone: if the board does not come up, switch it off and on. `persist` refuses unless the present
-start went through the test entry with the same file and without an error. `install.ps1 status` shows the entries
-and the files; `cores-on` and `cores-off` switch the 8-core unlock below.
+`test` puts the program on the EFI partition under a name of its own, with a boot entry of its own. It leaves the
+boot order alone. If the board does not come up, switch it off and on. The command `persist` refuses unless the
+present start went through the test entry with the same file and without an error. It also turns on Windows' boot
+option `highestmode`, so the desktop can use the screen's larger picture sizes. The command `remove` turns it off
+again when `persist` turned it on. The command `status` shows the entries and the files. The commands `cores-on`
+and `cores-off` switch the 8-core unlock below.
 
-**`install.ps1` has not run on a board yet.** Its reading of `bcdedit`'s output is tested
-(`test\install_test.ps1`, on any Windows). The same steps were done by hand on Windows 11; they are in
-[docs/process.md](docs/process.md), sections 10 and 12.
+`install.ps1` installed the program on a BC-250 with Windows 11. That board then ran with 8 cores, 16 threads and
+38 CUs unlocked. Its `highestmode` step is newer and has not run on a board yet. Its reading of `bcdedit`'s output
+is tested by `test\install_test.ps1`, on any Windows. The steps by hand are in [docs/process.md](docs/process.md),
+sections 10 and 12.
 
 ## The 8-core unlock
 

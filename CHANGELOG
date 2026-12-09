@@ -1,3 +1,19 @@
+Changelog: 09-12-2026 19:49:50
+
+Added. The text check knows the word highestmode.
+
+Changelog: 09-12-2026 17:48:17
+
+Added. tools/stage_app.py records the SHA-256 of an app's engine scripts in _build_info.py, for apps that check their engine before a run.
+
+Changelog: 09-12-2026 13:31:07
+
+Fixed. IMPROVEMENTS.md lists every app of the suite. Win Board Test, Win KytyPS5 Manager and Win Webcam Manager were missing.
+Fixed. IMPROVEMENTS.md lists the development apps and Nexus Dashboard's tools, as bc250-bazzite's table does.
+Fixed. IMPROVEMENTS.md has a row for Nexus Dashboard's Test local apps and one for the portal, BC250 Windows Suite.
+Fixed. The Development chapter says how to install podman and Vale inside Ubuntu for the text check.
+Fixed. COMPARISON.md's T2-1 counts the 37 tests of Win Board Test: 32 of Bazzite's and 5 for Windows only.
+
 Changelog: 08-12-2026 23:02:44
 
 Fixed. tools/new_app.py takes PyQt6's specifier from core/pyproject.toml, for the new app's requirements and its line in the Deps catalog. It was written in the tool.

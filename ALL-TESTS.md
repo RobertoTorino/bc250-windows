@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3218 test functions (3218 cases counting the parametrized ones) in 37 test folders, and 36 installer tests.
+3462 test functions (3462 cases counting the parametrized ones) in 38 test folders, and 37 installer tests.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 |---|---|---|---|
 | [apps/acpi](#appsacpi) | 2 | 36 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
-| [apps/check](#appscheck) | 1 | 3 |  |
+| [apps/check](#appscheck) | 22 | 225 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
 | [apps/consoles](#appsconsoles) | 24 | 229 |  |
 | [apps/controller](#appscontroller) | 13 | 161 |  |
@@ -22,6 +22,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
+| [apps/quickfix](#appsquickfix) | 5 | 20 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
 | [apps/sftp](#appssftp) | 11 | 91 |  |
@@ -46,8 +47,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 47 | 288 |  |
-| **All** | | **3218** | **0 s** |
+| [tools](#tools) | 47 | 290 |  |
+| **All** | | **3462** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -78,6 +79,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `pcsx2.ps1` | Exercise apps/pcsx2/install.ps1. |
 | `portal.ps1` | Exercise portal/install.ps1 on Windows. |
 | `ppsspp.ps1` | Exercise apps/ppsspp/install.ps1. |
+| `quickfix.ps1` | Exercise apps/quickfix/install.ps1. |
 | `quiz.ps1` | Exercise apps/quiz/install.ps1. |
 | `rpcs3.ps1` | Exercise apps/rpcs3/install.ps1. |
 | `sftp.ps1` | Exercise apps/sftp/install.ps1. |
@@ -206,13 +208,235 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/check
 
-3 tests in 1 files.
+225 tests in 22 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_bench.py` | `test_the_baseline_has_its_fixed_place` |  |  | The baseline has its fixed place. |
+| `test_bench.py` | `test_bench_line_with_and_without_the_time` |  |  | Bench line with and without the time. |
+| `test_bench.py` | `test_the_last_bench_line_of_a_report` |  |  | The last bench line of a report. |
+| `test_bench.py` | `test_scores_against_the_baseline` |  |  | Scores against the baseline. |
+| `test_bench.py` | `test_without_a_baseline_the_stored_scores_count` |  |  | Without a baseline the stored scores count. |
+| `test_bench.py` | `test_baseline_files` |  |  | Baseline files. |
+| `test_bench.py` | `test_describe_baseline` |  |  | Describe baseline. |
+| `test_bench.py` | `test_history_from_the_report_folder_first` |  |  | History from the report folder first. |
+| `test_bench.py` | `test_history_dialog` |  |  | History dialog. |
+| `test_catalog.py` | `test_catalog_has_the_engines_tests` |  |  | Catalog has the engines tests. |
+| `test_catalog.py` | `test_each_test_is_in_one_category` |  |  | Each test is in one category. |
+| `test_catalog.py` | `test_the_wiki_lists_each_category_with_its_tests` |  |  | The wiki lists each category with its tests. |
+| `test_cleanup.py` | `test_only_files_with_a_runs_time_have_a_stamp` |  |  | Only files with a runs time have a stamp. |
+| `test_cleanup.py` | `test_old_files_or_all_of_them_are_collected` |  |  | Old files or all of them are collected. |
+| `test_cleanup.py` | `test_a_row_for_each_day_and_folder` |  |  | A row for each day and folder. |
+| `test_cleanup.py` | `test_the_choice_counts_what_goes` |  |  | The choice counts what goes. |
+| `test_cleanup.py` | `test_what_is_kept_stays` |  |  | All, then one row turned to Keep on the keep page: the rest goes, the baseline and the history stay. |
+| `test_cleanup.py` | `test_canceling_removes_nothing` |  |  | Canceling removes nothing. |
+| `test_cleanup.py` | `test_all_without_files_still_empties_the_history` |  |  | All without files still empties the history. |
+| `test_cleanup.py` | `test_the_desktop_folder_is_windows_own` |  |  | The desktop folder is windows own. |
+| `test_engine.py` | `test_engine_is_ascii` |  |  | Engine is ascii. |
+| `test_engine.py` | `test_frametimes_of_a_presentmon_capture` |  |  | Test 48 on a capture of 990 frames at 16.7 ms and 10 at 50 ms; the -stats file is not a capture. |
+| `test_findings.py` | `test_each_tests_lines_and_hints` |  |  | Each tests lines and hints. |
+| `test_findings.py` | `test_entries_from_the_newest_results` |  |  | Entries from the newest results. |
+| `test_findings.py` | `test_warnings_lists_the_tests_with_a_warning` |  |  | Warnings lists the tests with a warning. |
+| `test_findings.py` | `test_errors_shows_only_the_error_lines` |  |  | Errors shows only the error lines. |
+| `test_findings.py` | `test_hints_lists_every_test_with_a_hint` |  |  | Hints lists every test with a hint. |
+| `test_findings.py` | `test_a_report_that_is_gone` |  |  | A report that is gone. |
+| `test_findings.py` | `test_nothing_to_show` |  |  | Nothing to show. |
+| `test_findings.py` | `test_the_report_is_shown_without_the_user_name` |  |  | The report is shown without the user name. |
+| `test_findings.py` | `test_the_dialog_opens_a_test_and_its_report` |  |  | The dialog opens a test and its report. |
+| `test_findings.py` | `test_the_dialogs_link_to_the_report_round_trips` |  |  | The link in the HTML, as QTextBrowser gives it back, names the same file. |
+| `test_gamecfg.py` | `test_keys` |  |  | Keys. |
+| `test_gamecfg.py` | `test_unknown_game_has_the_defaults` |  |  | Unknown game has the defaults. |
+| `test_gamecfg.py` | `test_save_and_load_with_the_interval_held_in_its_limits` |  |  | Save and load with the interval held in its limits. |
+| `test_gamecfg.py` | `test_wrong_values_fall_back_to_the_defaults` |  |  | Wrong values fall back to the defaults. |
+| `test_gamecfg.py` | `test_remember_lists_the_game_and_keeps_its_settings` |  |  | Remember lists the game and keeps its settings. |
+| `test_gamecfg.py` | `test_runtime_adds_up` |  |  | Runtime adds up. |
+| `test_gamecfg.py` | `test_session_files_newest_first` |  |  | Session files newest first. |
+| `test_gamecheck.py` | `test_frame_times_from_either_column` |  |  | Frame times from either column. |
+| `test_gamecheck.py` | `test_read_frame_times_joins_the_logs` |  |  | Read frame times joins the logs. |
+| `test_gamecheck.py` | `test_frametime_stats` |  |  | Frametime stats. |
+| `test_gamecheck.py` | `test_summary_round_trip` |  |  | Summary round trip. |
+| `test_gamecheck.py` | `test_no_samples` |  |  | No samples. |
+| `test_gamecheck.py` | `test_frametime_verdicts` |  |  | Frametime verdicts. |
+| `test_gamecheck.py` | `test_no_fps_says_why` |  |  | No fps says why. |
+| `test_gamecheck.py` | `test_limit` |  |  | Limit. |
+| `test_gamecheck.py` | `test_memory` |  |  | Memory. |
+| `test_gamecheck.py` | `test_heat_and_clocks_and_fan` |  |  | Heat and clocks and fan. |
+| `test_gamecheck.py` | `test_event_logs` |  |  | Event logs. |
+| `test_gamecheck.py` | `test_short_session` |  |  | Short session. |
+| `test_gamemon.py` | `test_driver_tool_reads_as_test_41` |  |  | Driver tool reads as test 41. |
+| `test_gamemon.py` | `test_driver_tool_missing_or_failing` |  |  | Driver tool missing or failing. |
+| `test_gamemon.py` | `test_gpu_share_per_process` |  |  | Gpu share per process. |
+| `test_gamemon.py` | `test_sample` |  |  | Sample. |
+| `test_gamemon.py` | `test_gpu_load_falls_back_to_the_driver` |  |  | Gpu load falls back to the driver. |
+| `test_gamemon.py` | `test_game_tree_follows_a_launcher_that_ended` |  |  | Game tree follows a launcher that ended. |
+| `test_gamemon.py` | `test_game_tree_keeps_the_last_list_when_windows_gives_none` |  |  | Game tree keeps the last list when windows gives none. |
+| `test_gamemon.py` | `test_find_presentmon` |  |  | Find presentmon. |
+| `test_gamemon.py` | `test_presentmon_argv_uses_the_documented_options` |  |  | Presentmon argv uses the documented options. |
+| `test_gamemon.py` | `test_frame_log_fps_and_frame_times` |  |  | Frame log fps and frame times. |
+| `test_gamemon.py` | `test_frame_log_without_presentmon` |  |  | Frame log without presentmon. |
+| `test_gamemon.py` | `test_frame_log_says_why_presentmon_recorded_nothing` |  |  | Frame log says why presentmon recorded nothing. |
+| `test_gamemon.py` | `test_frame_log_note_for_few_frames` |  |  | Frame log note for few frames. |
+| `test_gamemon.py` | `test_identify` |  |  | Identify. |
+| `test_gamemon.py` | `test_parse_args` |  |  | Parse args. |
+| `test_gamemon.py` | `test_game_command` |  |  | Game command. |
+| `test_gamemon.py` | `test_launch_line_in_a_release` |  |  | Launch line in a release. |
+| `test_gamemon.py` | `test_launch_line_in_a_checkout_runs_the_monitor` |  |  | Launch line in a checkout runs the monitor. |
+| `test_gamemon.py` | `test_record_a_session` |  |  | Record a session. |
+| `test_gamemon.py` | `test_main_starts_the_game_and_counts_its_time_with_recording_off` |  |  | Main starts the game and counts its time with recording off. |
+| `test_gamemon.py` | `test_main_without_a_game_or_with_a_missing_one` |  |  | Main without a game or with a missing one. |
+| `test_gamemon.py` | `test_presentmon_said_reads_its_utf16_error_line` |  |  | Presentmon said reads its utf16 error line. |
+| `test_graph.py` | `test_kind_of_each_file` |  |  | Kind of each file. |
+| `test_graph.py` | `test_newest_first_and_the_report_folders_copy_wins` |  |  | Newest first and the report folders copy wins. |
+| `test_graph.py` | `test_stress_panels` |  |  | Stress panels. |
+| `test_graph.py` | `test_benchmark_history_against_the_baseline` |  |  | Benchmark history against the baseline. |
+| `test_graph.py` | `test_benchmark_history_without_a_baseline` |  |  | Benchmark history without a baseline. |
+| `test_graph.py` | `test_disk_write_with_the_cache_running_out` |  |  | Disk write with the cache running out. |
+| `test_graph.py` | `test_speed_test_history_with_its_byte_order_mark` |  |  | Speed test history with its byte order mark. |
+| `test_graph.py` | `test_any_csv_and_an_unreadable_one` |  |  | Any csv and an unreadable one. |
+| `test_graph.py` | `test_line_chart_zoom_and_hover` |  |  | Line chart zoom and hover. |
+| `test_graph.py` | `test_bar_chart_hit` |  |  | Bar chart hit. |
+| `test_graph.py` | `test_nice_range` |  |  | Nice range. |
+| `test_graph.py` | `test_graph_pills` |  |  | Graph pills. |
+| `test_graph.py` | `test_open_csv_without_a_program` |  |  | Open csv without a program. |
+| `test_history.py` | `test_the_board_and_windows_from_the_identity_tests` |  |  | The board and windows from the identity tests. |
+| `test_history.py` | `test_the_driver_of_the_first_adapter_without_a_bc250_gpu` |  |  | The driver of the first adapter without a bc250 gpu. |
+| `test_history.py` | `test_mitigations_off_when_windows_reports_none` |  |  | Mitigations off when windows reports none. |
+| `test_history.py` | `test_the_measurements_of_tests_41_to_44` |  |  | The measurements of tests 41 to 44. |
+| `test_history.py` | `test_the_cus_of_each_shader_array_as_administrator` |  |  | The cus of each shader array as administrator. |
+| `test_history.py` | `test_an_unknown_cu_count_in_the_configuration` |  |  | An unknown cu count in the configuration. |
+| `test_history.py` | `test_the_database_is_in_the_apps_data_folder` |  |  | The database is in the apps data folder. |
+| `test_history.py` | `test_a_window_run_with_its_results_and_numbers` |  |  | A window run with its results and numbers. |
+| `test_history.py` | `test_paths_are_stored_without_the_user_name` |  |  | Paths are stored without the user name. |
+| `test_history.py` | `test_the_newest_result_of_each_test` |  |  | The newest result of each test. |
+| `test_history.py` | `test_a_run_without_results_is_not_listed` |  |  | A run without results is not listed. |
+| `test_history.py` | `test_a_deleted_run_takes_its_results_and_numbers` |  |  | A deleted run takes its results and numbers. |
+| `test_history.py` | `test_system_details_are_left_out_and_scrubbed` |  |  | System details are left out and scrubbed. |
+| `test_history.py` | `test_runs_whose_report_was_removed` |  |  | Runs whose report was removed. |
+| `test_history.py` | `test_clear_empties_the_history` |  |  | Clear empties the history. |
+| `test_history.py` | `test_stored_reports_are_imported_once` |  |  | Stored reports are imported once. |
+| `test_history.py` | `test_the_report_of_a_window_run_is_not_imported_again` |  |  | The report of a window run is not imported again. |
+| `test_history.py` | `test_a_missing_reports_folder_imports_nothing` |  |  | A missing reports folder imports nothing. |
+| `test_history.py` | `test_a_damaged_database_is_moved_aside` |  |  | A damaged database is moved aside. |
+| `test_history.py` | `test_a_database_with_a_trigger_is_moved_aside` |  |  | A database with a trigger is moved aside. |
+| `test_history.py` | `test_a_history_that_cannot_be_opened_is_none` |  |  | A history that cannot be opened is none. |
+| `test_ingame.py` | `test_helpers` |  |  | Helpers. |
+| `test_ingame.py` | `test_empty_page` |  |  | Empty page. |
+| `test_ingame.py` | `test_a_game_with_sessions` |  |  | A game with sessions. |
+| `test_ingame.py` | `test_settings_are_saved` |  |  | Settings are saved. |
+| `test_ingame.py` | `test_page_lists_the_games_that_will_not_start` |  |  | Page lists the games that will not start. |
+| `test_integrity.py` | `test_a_release_runs_its_own_engine` |  |  | A release runs its own engine. |
+| `test_integrity.py` | `test_a_release_refuses_a_changed_engine` |  |  | A release refuses a changed engine. |
+| `test_integrity.py` | `test_a_release_without_a_checksum_is_blocked` |  |  | A release without a checksum is blocked. |
+| `test_integrity.py` | `test_a_missing_or_odd_engine_is_refused` |  |  | A missing or odd engine is refused. |
+| `test_integrity.py` | `test_the_checkout_runs_with_a_banner` |  |  | The checkout runs with a banner. |
+| `test_integrity.py` | `test_the_recorded_checksum_is_the_engines_own` |  |  | The recorded checksum is the engines own. |
+| `test_integrity.py` | `test_the_checkout_has_no_recorded_checksum` |  |  | tools/stage_app.py writes _build_info.py into the release tree only, never into the checkout. |
+| `test_integrity.py` | `test_no_user_folder_in_the_problems` |  |  | No user folder in the problems. |
+| `test_integrity.py` | `test_the_banner_shows_the_verdict` |  |  | The banner shows the verdict. |
+| `test_livestatus.py` | `test_a_sample_reads_task_managers_values` |  |  | A sample reads task managers values. |
+| `test_livestatus.py` | `test_no_counters_give_dashes` |  |  | No counters give dashes. |
+| `test_livestatus.py` | `test_the_line_shows_the_values` |  |  | The line shows the values. |
+| `test_livestatus.py` | `test_the_refresh_rate_is_the_windows_screens` |  |  | The refresh rate is the windows screens. |
+| `test_livestatus.py` | `test_it_pauses_while_the_window_is_minimized` |  |  | It pauses while the window is minimized. |
+| `test_livestatus.py` | `test_off_windows_it_stays_off` |  |  | Off windows it stays off. |
+| `test_livestatus.py` | `test_a_slow_sample_slows_the_timer` |  |  | A slow sample slows the timer. |
+| `test_livestatus.py` | `test_the_real_counters_need_no_administrator` |  |  | On Windows the sampler reads Windows' own counters, without administrator rights. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_the_engine_is_beside_the_package` |  |  | The engine is beside the package. |
 | `test_main_window.py` | `test_window_opens_with_the_suites_header` |  |  | Window opens with the suites header. |
+| `test_main_window.py` | `test_boxes_count_the_newest_stored_results` |  |  | Boxes count the newest stored results. |
+| `test_main_window.py` | `test_a_skipped_test_is_not_run` |  |  | A skipped test is not run. |
+| `test_main_window.py` | `test_run_all_leaves_out_the_tests_that_load_the_board` |  |  | Run all leaves out the tests that load the board. |
+| `test_main_window.py` | `test_a_category_runs_its_plain_tests` |  |  | A category runs its plain tests. |
+| `test_main_window.py` | `test_opt_in_tests_carry_their_options` |  |  | Opt in tests carry their options. |
+| `test_main_window.py` | `test_the_engine_words_its_lines_for_the_window` |  |  | The engine words its lines for the window. |
+| `test_main_window.py` | `test_a_declined_question_runs_nothing` |  |  | A declined question runs nothing. |
+| `test_main_window.py` | `test_each_question_asks_first_and_names_the_prompt_last` |  |  | Each question asks first and names the prompt last. |
+| `test_main_window.py` | `test_the_options_are_kept_but_the_baseline_is_not` |  |  | The options are kept but the baseline is not. |
+| `test_main_window.py` | `test_a_run_shows_its_lines_and_results` |  |  | A run shows its lines and results. |
+| `test_privacy.py` | `test_names_are_masked_as_whole_words` |  |  | Names are masked as whole words. |
+| `test_privacy.py` | `test_folders_are_written_for_anyone` |  |  | Folders are written for anyone. |
+| `test_privacy.py` | `test_machine_values_and_patterns` |  |  | Machine values and patterns. |
+| `test_privacy.py` | `test_addresses_but_not_times_or_versions` |  |  | Addresses but not times or versions. |
+| `test_privacy.py` | `test_the_speed_test_is_masked` |  |  | The speed test is masked. |
+| `test_privacy.py` | `test_the_boards_name_is_no_computer_name_to_mask` |  |  | This board is called BC-250, and every report says BC-250 board detected. |
+| `test_privacy.py` | `test_machine_secrets_read_every_source` |  |  | Machine secrets read every source. |
+| `test_privacy.py` | `test_a_report_is_masked_in_place` |  |  | A report is masked in place. |
+| `test_privacy.py` | `test_this_machines_redactor_builds` |  |  | The readers answer on any Windows, under a user's rights. |
+| `test_privacy.py` | `test_smbios_is_parsed` |  |  | Smbios is parsed. |
+| `test_privacy.py` | `test_a_drive_descriptor_and_the_cores_are_parsed` |  |  | A drive descriptor and the cores are parsed. |
+| `test_readme.py` | `test_manual_is_the_chapter` |  |  | Manual is the chapter. |
+| `test_readme.py` | `test_manual_markdown_for_qt` |  |  | Manual markdown for qt. |
+| `test_readme.py` | `test_other_chapters_open_online` |  |  | Other chapters open online. |
+| `test_readme.py` | `test_manual_view_shows_the_chapter` |  |  | Manual view shows the chapter. |
+| `test_readme.py` | `test_help_is_a_readable_page` |  |  | The chapter in a column, its sections on the left, a search field, Back and Wiki. |
+| `test_readme.py` | `test_a_local_page_opens_and_back_returns` |  |  | A local page opens and back returns. |
+| `test_readme.py` | `test_an_unreadable_page_names_no_folder` |  |  | An unreadable page names no folder. |
+| `test_readme.py` | `test_the_contents_skip_code_blocks` |  |  | The contents skip code blocks. |
+| `test_runhistory.py` | `test_what_ran` |  |  | What ran. |
+| `test_runhistory.py` | `test_the_runs_newest_first` |  |  | The runs newest first. |
+| `test_runhistory.py` | `test_the_dates_pick_the_runs` |  |  | The dates pick the runs. |
+| `test_runhistory.py` | `test_one_run_with_its_results_and_numbers` |  |  | One run with its results and numbers. |
+| `test_runhistory.py` | `test_two_runs_compared` |  |  | Two runs compared. |
+| `test_runhistory.py` | `test_render_compare_reads_from_older_to_newer` |  |  | Render compare reads from older to newer. |
+| `test_runhistory.py` | `test_render_run_shows_the_report_without_the_user_name` |  |  | Render run shows the report without the user name. |
+| `test_runhistory.py` | `test_the_report_of_the_selected_run` |  |  | The report of the selected run. |
+| `test_runhistory.py` | `test_a_test_link_opens_its_page` |  |  | A test link opens its page. |
+| `test_runhistory.py` | `test_a_new_run_shows_after_reload` |  |  | A new run shows after reload. |
+| `test_runhistory.py` | `test_without_a_history` |  |  | Without a history. |
+| `test_runhistory.py` | `test_an_empty_history` |  |  | An empty history. |
+| `test_runner.py` | `test_a_run_gives_each_test_its_result_and_hints` |  |  | A run gives each test its result and hints. |
+| `test_runner.py` | `test_the_engine_gets_the_runs_options` |  |  | The engine gets the runs options. |
+| `test_runner.py` | `test_stop_ends_the_run_and_the_running_test_is_not_run` |  |  | Stop ends the run and the running test is not run. |
+| `test_runner.py` | `test_a_declined_prompt_runs_nothing` |  |  | A declined prompt runs nothing. |
+| `test_runner.py` | `test_a_failed_start_says_why` |  |  | A failed start says why. |
+| `test_runner.py` | `test_a_second_run_waits_for_the_first` |  |  | A second run waits for the first. |
+| `test_scores.py` | `test_stats_count_each_result` |  |  | Stats count each result. |
+| `test_scores.py` | `test_health_score_counts_passed_and_info_fully_warnings_half_failures_zero` |  |  | Health score counts passed and info fully warnings half failures zero. |
+| `test_scores.py` | `test_score_color_steps` |  |  | Score color steps. |
+| `test_scores.py` | `test_card_tiles_are_the_windows_boxes` |  |  | Card tiles are the windows boxes. |
+| `test_scores.py` | `test_card_tiles_before_any_run` |  |  | Card tiles before any run. |
+| `test_scores.py` | `test_results_card_draws_offscreen` |  |  | Results card draws offscreen. |
+| `test_settings.py` | `test_settings_share_the_test_options_ini` |  |  | Settings share the test options ini. |
+| `test_settings.py` | `test_the_panel_opens_over_the_window` |  |  | The panel opens over the window. |
+| `test_settings.py` | `test_a_check_box_is_its_setting` |  |  | A check box is its setting. |
+| `test_settings.py` | `test_without_admin_the_setting_is_off_for_the_session` |  |  | Without admin the setting is off for the session. |
+| `test_settings.py` | `test_the_pages_ask_the_window` |  |  | The pages ask the window. |
+| `test_settings.py` | `test_the_overview_from_what_windows_gives` |  |  | The overview from what windows gives. |
+| `test_settings.py` | `test_the_overview_reads_the_test_history` |  |  | The overview reads the test history. |
+| `test_settings.py` | `test_the_bios_is_rated_as_test_00_does` |  |  | The bios is rated as test 00 does. |
+| `test_settings.py` | `test_the_overview_reads_this_board` |  |  | On any Windows, under a user's rights: the BIOS, the cores and the drive Windows runs from. |
+| `test_settings.py` | `test_the_results_card_saves_copies_and_shows` |  |  | The results card saves copies and shows. |
+| `test_settings.py` | `test_a_long_run_in_the_background_gets_the_notice` |  |  | A long run in the background gets the notice. |
+| `test_steamlines.py` | `test_launch_options_reads_apps_only_and_unescapes` |  |  | Launch options reads apps only and unescapes. |
+| `test_steamlines.py` | `test_lines_without_gamemon_are_left_alone` |  |  | Lines without gamemon are left alone. |
+| `test_steamlines.py` | `test_release_line` |  |  | Release line. |
+| `test_steamlines.py` | `test_checkout_line_and_each_missing_part` |  |  | Checkout line and each missing part. |
+| `test_steamlines.py` | `test_fixed_line_keeps_what_surrounds_the_gamemon_part` |  |  | Fixed line keeps what surrounds the gamemon part. |
+| `test_steamlines.py` | `test_stale_lines_over_every_user_with_names_from_any_library` |  |  | Stale lines over every user with names from any library. |
+| `test_steamlines.py` | `test_installed_games_and_the_game_of_a_program` |  |  | Installed games and the game of a program. |
+| `test_steamlines.py` | `test_no_steam_or_no_name` |  |  | No steam or no name. |
+| `test_steamlines.py` | `test_from_checkout` |  |  | From checkout. |
+| `test_steamlines.py` | `test_scan_reads_only` |  |  | Scan reads only. |
+| `test_sysscore.py` | `test_sections_of_a_report` |  |  | Sections of a report. |
+| `test_sysscore.py` | `test_read_sections_puts_the_newest_first` |  |  | Read sections puts the newest first. |
+| `test_sysscore.py` | `test_read_sections_skips_a_report_it_cannot_read` |  |  | Read sections skips a report it cannot read. |
+| `test_sysscore.py` | `test_cu_count_from_test_21_and_the_benchmark` |  |  | Cu count from test 21 and the benchmark. |
+| `test_sysscore.py` | `test_cpu_topology_from_test_25_and_the_benchmark` |  |  | Cpu topology from test 25 and the benchmark. |
+| `test_sysscore.py` | `test_bios_version_and_disk_read` |  |  | Bios version and disk read. |
+| `test_sysscore.py` | `test_acpi_fix_from_test_70_and_test_26` |  |  | Acpi fix from test 70 and test 26. |
+| `test_sysscore.py` | `test_mitigations_off_by_tests_24_rule` |  |  | Mitigations off by tests 24 rule. |
+| `test_sysscore.py` | `test_iommu_and_page_file` |  |  | Iommu and page file. |
+| `test_sysscore.py` | `test_balanced_cus` |  |  | Balanced cus. |
+| `test_sysscore.py` | `test_a_stock_board_set_up_as_recommended_scores_100` |  |  | A stock board set up as recommended scores 100. |
+| `test_sysscore.py` | `test_the_board_from_its_reports` |  |  | The stock report alone: no disk speed, no ACPI fix and the mitigations on. |
+| `test_sysscore.py` | `test_upgrades_count_in_the_extended_score_only` |  |  | Upgrades count in the extended score only. |
+| `test_sysscore.py` | `test_the_report_lines_stand_in_where_windows_has_no_answer` |  |  | The report lines stand in where windows has no answer. |
+| `test_sysscore.py` | `test_nothing_measured` |  |  | Nothing measured. |
+| `test_sysscore.py` | `test_a_drive_that_is_not_nvme_is_no_system_disk` |  |  | A drive that is not nvme is no system disk. |
+| `test_sysscore.py` | `test_link_speed_reads_windows` |  |  | Link speed reads windows. |
+| `test_sysscore.py` | `test_dialog_builds` |  |  | Dialog builds. |
 
 ## apps/clb
 
@@ -1132,6 +1356,33 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_userdata.py` | `test_the_byte_order_mark_ppsspp_writes_is_kept` |  |  | PPSSPP writes the file with a UTF-8 byte order mark: the first section is still found behind it, and the mark stays. |
 | `test_userdata.py` | `test_ini_lines` |  |  | Ini lines. |
 | `test_userdata.py` | `test_a_games_screen_setting` |  |  | The Screen setting (owner, 29-11-2026) in the game's own settings: read as PPSSPP reads it, ppsspp.ini's while the game's file does not name it, [Graphics] while there is no layout section; written with every other line of an existing file kept, nothing brought along then. |
+
+## apps/quickfix
+
+20 tests in 5 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_catalog.py` | `test_the_portal_lists_every_quickfix` |  |  | The portal lists every quickfix. |
+| `test_catalog.py` | `test_the_groups_are_the_installers` |  |  | The groups are the installers. |
+| `test_catalog.py` | `test_the_installer_checks_the_downloads_and_stays_in_its_folder` |  |  | GitHub's SHA-256 is compared before a download is unpacked or copied, a download without one is refused, and the tools go where the engine's Find-Tool looks. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_window_lists_every_quickfix_and_opens_it` |  |  | Window lists every quickfix and opens it. |
+| `test_perflog.py` | `test_the_command_names_the_group_and_the_user_by_sid` |  |  | The command names the group and the user by sid. |
+| `test_perflog.py` | `test_not_a_member_offers_turn_on_only` |  |  | Not a member offers turn on only. |
+| `test_perflog.py` | `test_turn_on_adds_the_user_and_asks_for_a_new_sign_in` |  |  | Turn on adds the user and asks for a new sign in. |
+| `test_perflog.py` | `test_turn_off_removes_only_what_this_quickfix_added` |  |  | Turn off removes only what this quickfix added. |
+| `test_perflog.py` | `test_a_declined_question_or_prompt_changes_nothing` |  |  | A declined question or prompt changes nothing. |
+| `test_perflog.py` | `test_the_real_reading_needs_no_administrator` |  |  | The real reading needs no administrator. |
+| `test_state.py` | `test_tools_folder_is_the_suites` |  |  | Tools folder is the suites. |
+| `test_state.py` | `test_a_tool_on_path_comes_first` |  |  | A tool on path comes first. |
+| `test_state.py` | `test_a_tool_in_a_subfolder_of_the_tools_folder` |  |  | A tool in a subfolder of the tools folder. |
+| `test_state.py` | `test_vulkaninfo_also_in_the_drivers_folder` |  |  | Vulkaninfo also in the drivers folder. |
+| `test_state.py` | `test_the_script_beside_the_package_and_in_a_given_folder` |  |  | The script beside the package and in a given folder. |
+| `test_windows.py` | `test_nothing_found_and_every_group_installs` |  |  | Nothing found and every group installs. |
+| `test_windows.py` | `test_a_complete_group_is_installed` |  |  | A complete group is installed. |
+| `test_windows.py` | `test_the_vulkan_sdk_opens_its_page` |  |  | The vulkan sdk opens its page. |
 
 ## apps/quiz
 
@@ -3278,7 +3529,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-288 tests in 47 files.
+290 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3505,6 +3756,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_stage.py` | `test_readme_and_wiki_follow_the_portal_stage` |  |  | Readme and wiki follow the portal stage. |
 | `test_stage_app.py` | `test_stage_keeps_sources_and_drops_build_output` |  |  | Stage keeps sources and drops build output. |
 | `test_stage_app.py` | `test_uses_core_stays_out_of_the_skipped_folders` |  |  | cargo's target is not walked: its folders come and go during a build, and one that was gone failed the walk. |
+| `test_stage_app.py` | `test_an_app_that_checks_its_engine_gets_its_checksum` |  |  | Win Board Test runs its engine as administrator: the release records the engine's SHA-256 as staged, and the app refuses an engine without it (apps/check/board_test/integrity.py). |
+| `test_stage_app.py` | `test_an_app_that_does_not_check_gets_no_checksum` |  |  | An app that does not check gets no checksum. |
 | `test_suite_release.py` | `test_a_tag_pushed_by_hand_is_that_release_published_at_once` |  |  | A tag pushed by hand is that release published at once. |
 | `test_suite_release.py` | `test_a_nexus_release_brings_the_unreleased_pins_and_a_draft_portal` |  |  | A nexus release brings the unreleased pins and a draft portal. |
 | `test_suite_release.py` | `test_a_withdrawn_app_is_not_built` |  |  | A withdrawn app is not built. |

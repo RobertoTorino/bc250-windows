@@ -124,3 +124,8 @@ tile = "portal/images/apps/kytyps5.webp"
 category = "management"
 icons = ["apps/webcam/images/win-webcam"]
 tile = "portal/images/apps/webcam.webp"
+
+[quickfix]
+category = "system"
+icons = ["apps/quickfix/images/win-quickfix"]
+tile = "portal/images/apps/quickfix.webp"

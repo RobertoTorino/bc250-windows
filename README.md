@@ -30,6 +30,7 @@ This list follows the portal's categories.
 **System**: handy tools around the board.
 
 - <img src="portal/images/apps/bios.webp" width="20" height="20" alt=""/> **[Win BIOS Reader](apps/bios)**: The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only.
+- <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[Win Quickfix](apps/quickfix)**: Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.
 
 **Management**: managing what goes with the board.
 

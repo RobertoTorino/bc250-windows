@@ -127,7 +127,7 @@ Some apps open what they are given on the command line, such as a file, or a hos
 ## The window
 
 Every window starts with the same header. It starts at the left edge and has no icon. The first row has the name
-and no other words. Its right end holds the symbols: the app's state, the actions and the info symbol. A click on
+and no other words. Its right end holds three kinds of symbol. They are the app's state, the actions and the info symbol. A click on
 the state's symbol shows the state in words. The title shows no version. A click on
 the info symbol shows the version and what the app does. The second row has the status boxes and the action pills.
 
@@ -359,7 +359,9 @@ Nothing in it imports an app. Each app passes its constants in as `AppInfo`. The
 
 Core is **bundled per app**. So each release runs on the core it was tested with. `tools/stage_app.py` copies
 `bc250_core/` next to the package of every app that imports it. PyInstaller then builds the app's program from that
-folder, so the program carries that core. There is no shared venv. Each program carries its own Python packages,
+folder, so the program carries that core. For a package that imports `_build_info`, it also writes that module with
+the SHA-256 of each engine script, such as `board-test.ps1`. Win Board Test checks its engine against it before every
+run. There is no shared venv. Each program carries its own Python packages,
 such as pygame-ce, the controller reader.
 
 Before you write a helper in an app, look in core. If two apps need the same code, move it into core and give it a

@@ -22,3 +22,24 @@
 | 17 | Win XB Remote Play | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. | | |
 | 18 | Win Persistent ACPI | Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts. | | |
 | 19 | Win PS Remote Play | Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers. | | |
+| 20 | Win Board Test | Read-only diagnostics of the board. Always installed. | | |
+| 21 | Win KytyPS5 Manager | Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam. | | |
+| 22 | Win Webcam Manager | The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture. | | |
+| 23 | Nexus Dashboard for Windows | One door to the tools for working on the suite. Its tiles start the development apps of the checkout. | | |
+| 24 | Nexus Dashboard for Windows: Portal video tour | Records the portal's video tour from the checkout. It runs about four minutes, with a voice and music, at 1080p or 4K. | | |
+| 25 | Nexus Dashboard for Windows: Apps video tour | Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K. | | |
+| 26 | Nexus Dashboard for Windows: Convert icons | Makes a category's icons from new images, and their copies in the suite's apps. | | |
+| 27 | Nexus Dashboard for Windows: Close issues | Shows the open issues on GitHub and closes the ones you check. | | |
+| 28 | Nexus Dependencies for Windows | Shows the Python packages and external tools of the suite's apps installed on this machine, which apps use them, and what is missing or needs an update. | | |
+| 29 | Nexus Flight Recorder for Windows | Writes down what this machine does, one line per second, so the minutes before a fault are there afterward. | | |
+| 30 | Nexus Garbage Remover for Windows | Finds the garbage on this machine and deletes the places you check. | | |
+| 31 | Nexus Improvements for Windows | Fills in this table. Choose an app, type its improvements and status, and save them into its row. | | |
+| 32 | Nexus Installer Tests | Runs the suite's installer tests one at a time, with their live output and each one's result. | | |
+| 33 | Nexus Release Tool | The suite's release front end. It writes the versions, CHANGELOG entries, pins and portal bump of a release. | | |
+| 34 | Nexus Sound Lab | Makes and tries short sound effects for the suite's windows. | | |
+| 35 | Nexus Remix Studio | Mixes a voice with a synthesized background and saves the result as a sound file. | | |
+| 36 | Nexus TTS | Speaks an English text in a natural voice and saves the speech as a sound file. | | |
+| 37 | Nexus Text Check for Windows | Shows what the suite's text check finds, with the files worst first and their problems per check. | | |
+| 38 | Nexus Website for Windows | Writes an article that presents the portal and every app in it. | | |
+| 39 | Nexus Dashboard for Windows: Test local apps | Starts the portal and the apps from the checkout, so you can try them before their release. | | |
+| 40 | BC250 Windows Suite | The suite's portal. In one window, it installs, opens, updates and removes the suite's apps. | | |

@@ -39,10 +39,12 @@ _QUESTIONS = {
                 "This copies bc250acpi.efi to the EFI partition.\n"
                 "It puts its boot entry first in the boot order.\n"
                 "It removes the test entry and the test file.\n"
+                "It turns on Windows' boot option highestmode when it is off.\n"
                 "Remove undoes it.\n\n" + ADMIN),
     "remove": ("Remove the ACPI fix?\n\n"
                "This deletes both boot entries and the folder \\EFI\\bc250 on the EFI partition.\n"
                "That folder also holds the switch of the core unlock.\n"
+               "It turns highestmode off again when Keep turned it on.\n"
                "After the next restart the board uses the BIOS's own tables again.\n\n" + ADMIN),
 }
 _DONE = {

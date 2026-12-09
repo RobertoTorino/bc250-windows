@@ -1,3 +1,90 @@
+Changelog: 09-12-2026 19:49:50
+
+Added. Test 75 lists what AMD's installers put on the board: the programs, the AMD drivers the devices use and, as administrator, the driver packages in Windows' store.
+Added. Test 72 points to the boot option highestmode when the driver offers one desktop size.
+
+Changelog: 09-12-2026 19:29:38
+
+Added. Test 30 reads the greeting of each port the OpenSSH server listens on, as ssh localhost meets it first.
+Added. Test 72 lists the display modes the driver offers and tests each without applying it, so it says whether the desktop size can be changed.
+Added. Test 72 reads the boot option highestmode as administrator, and gives the command that turns it on.
+Fixed. Tests 41 and 46 recorded an old CPU temperature while the driver was busy. They now leave out a temperature the driver marks as old.
+
+Changelog: 09-12-2026 18:14:39
+
+Added. When PresentMon recorded no frames, Game details names Win Quickfix's Performance Log Users, and quotes PresentMon's error line.
+
+Changelog: 09-12-2026 17:48:17
+
+Added. The Warnings, Errors and Hints boxes open the lines and hints behind their count.
+Added. A second row of boxes shows the health score, the CPU and GPU scores of the benchmark and the Base and Extended System scores, with their breakdown.
+Added. A History page lists every run by date, shows one run's results and compares two runs side by side.
+Added. A Game details page hands out a Steam launch line that records each session of a game, with its frame rate when PresentMon is installed.
+Added. The pages of tests 41 to 44 have a Graphs pill for their CSV files.
+Added. The status bar shows the CPU and GPU load, the network traffic and the refresh rate.
+Added. Help shows the app's wiki chapter in the window.
+Added. Settings has Privacy, General, System overview, Logs & history and Print results pages.
+Added. The window checks the test engine against the release's checksum before every run, and runs nothing when it changed.
+Added. A long run that finishes while the window is in the background gives a notice.
+Added. Test 41 has a sample interval on its page.
+Added. The saved reports can mask personal data.
+Fixed. Test 41 takes a sample on each tick of its interval. Before, the time to read a sample came on top, so 2 seconds were about 3.
+
+Changelog: 09-12-2026 17:04:07
+
+Added. Test 41 records the GPU voltage, the CPU's clock and the threads waiting for a processor, and takes -Interval for the time between samples.
+Added. As administrator test 41 also records the CPU temperature, and stops the load when the CPU reaches 95 C.
+Added. Test 08 warns when the clock is more than 1 second off from the server Windows takes its time from.
+Added. Test 41 writes each sample to the disk before the next, so a lockup keeps it, and says so when the driver gives no GPU readings.
+Added. After the run test 41 looks for recovered GPU hangs and for a CPU slowed down by the firmware.
+Added. -Stress and -Bench work without a value, for 120 and 20 seconds.
+Added. A wrong option stops the engine before the first test, with exit code 1.
+Added. The engine copies the report and the files of the run to bc250-board-test on the Desktop. -NoDesktop leaves that out, and the window gives it.
+Added. -Gui words the lines on how to run tests 41 to 44 for the window, and the window gives it.
+Added. Test 24 lists the state of each CPU vulnerability as Windows runs it, and warns about the mitigations still on. It reads them as Microsoft's SpeculationControl module does.
+Added. Test 38 says whether Win System Overlay is installed and runs, and which of Board Test's helper tools are there.
+Added. Tests 00, 03, 08 to 11, 17, 19 to 22, 25, 26, 28, 34 to 40, 42, 43 and 45 to 50 make the checks of the Bazzite suite's Board Test that have a Windows source.
+Added. Test 10 reads the NVMe health log and the drive's own temperature limits without an administrator's rights.
+Fixed. Test 43 reads from the partition that holds the temporary folder, as the Bazzite suite's does, not from the start of the drive.
+Fixed. Test 20 found vulkaninfo only on the PATH, not beside the GPU driver.
+Fixed. Test 53, the Wi-Fi adapter, is removed. The owner dropped Wi-Fi from the suite.
+Fixed. Tests 51 and 52, the HDMI-CEC adapter and libCEC Tray, are removed. Turning the TV on with the board is CEC Manager's work, an app of its own.
+Fixed. Test 26 names the CPU on a line of its own, "CPU model:", as the Bazzite suite's does.
+
+Changelog: 09-12-2026 16:21:57
+
+Added. The window runs the tests: Overview runs all of them, each category its own, and each test's button that test alone.
+Added. The boxes count each test's newest result in the stored reports: passed, warnings, errors, hints and not run. Stop ends a run, Reports shows the earlier ones.
+Added. Tests 41 to 44 have their options on their page, ask first and run only from their own button. Test 41 also runs with Run all when that is checked.
+Added. --no-admin runs the engine without Windows' prompt, for development.
+Fixed. A test that was skipped counts as not run, not as passed.
+Fixed. The reports dialog read its list from a module that was missing.
+
+Changelog: 09-12-2026 16:12:06
+
+Fixed. Tests 40 and 41 warn when the GPU clock or the governor's ceiling is above the driver's maximum, which the driver reports. The 1850 MHz limit came from the Bazzite suite and was never checked on Windows.
+
+Changelog: 09-12-2026 15:14:37
+
+Added. Tests 18, 19, 21, 22, 37, 40 and 46 read the GPU driver's tool bc250kmd_cli.exe: its DPM state, the clock, the applied CUs, the fan and temperatures, the VRAM and the CPU voltage. The engine reads the board's monitor through one module, Read-Monitor and Read-State (ACTIONS row 8a).
+Added. Tests 23, 31, 32, 45, 48 and 51 with a Windows counterpart of the Linux source: DeviceGuard's DMA protection for the IOMMU, the system file health, a pending servicing restart, the installed programs and Store apps, PresentMon captures and a USB CEC adapter.
+Added. Tests 47, 49, 50 and 60. Test 47 reads vulkaninfo, also from the driver's tools folder. Test 49 measures the memory bandwidth with the engine's own copy. Test 50 reads the GPU's D3D11 decoder profiles and Media Foundation's hardware encoders. Test 60 shows vkcube for 5 s.
+Added. Tests 41 to 44 run only with their options: -Stress, -Bench with -SaveBaseline, -DiskBench with -DiskWrite, and -SpeedTest. The CPU load and the CPU benchmark are the engine's own code in place of stress-ng, the owner's choice on 09-12-2026. Outside tools are found on PATH or under %LOCALAPPDATA%\bc250-windows-suite\tools.
+Added. Test 52 checks libCEC Tray, the TV control of Pulse-Eight's libCEC for Windows: installed, running, started at logon, and whether Kodi runs.
+Added. The catalog has the 59 tests. tests/test_engine.py checks the frametime math on a PresentMon capture.
+Added. The wiki chapter lists the tests that load the board, their options, files and tools. The Privacy page names the speed test.
+Fixed. Test 47 showed the VRAM carveout rounded down, 7 GiB for the 7.7 GiB Windows reports. It now shows one decimal.
+
+Changelog: 09-12-2026 14:18:10
+
+Added. 22 tests of BC-250 Board Test, with their numbers: 01, 02, 04 to 08, 10 to 16, 24, 28 to 30, 33, 38, 39 and 53. Each reads what Windows has for it. A service that failed gives a WARNING. Tests 15 and 16 leave out Windows Firewall 2042 and DCOM 10001, 10010 and 10016. Test 24 gives an ERROR while the CPU mitigations are on. The verdicts were the owner's choice on 09-12-2026.
+Added. tests/test_catalog.py compares the window's catalog with the engine's -List, as the catalog said.
+Added. The wiki chapter has The tests and Privacy. The Privacy page names the four tests that go over the network.
+Fixed. The first run on a BC-250 board found this: test 71 failed a healthy driver when it ran without an administrator's rights. Windows lists the driver's confirm tasks, which run as Local System, only to an administrator. The test now says it cannot list them.
+Fixed. Test 74 warned about a PS/2 keyboard and mouse that the firmware declares and that are not connected (problem code 24). It now reports them as INFO.
+Fixed. Test 10 wrote the degree sign as Â° in Windows PowerShell 5.1, which reads the engine as ANSI. The engine is ASCII only now, and tests/test_engine.py keeps it so.
+Fixed. Test 71 showed Secure Boot as unknown also as administrator. The board's firmware has no SecureBoot variable (0xC0000100), and the test now says so. Without an administrator's rights it says that it needs them.
+
 Changelog: 08-12-2026 16:10:35
 
 Fixed. .gitignore opens with its license line.

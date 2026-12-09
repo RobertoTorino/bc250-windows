@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -57,3 +58,30 @@ def test_uses_core_stays_out_of_the_skipped_folders(tmp_path, monkeypatch):
     assert "target" not in entered and "tests" not in entered
     (app / "example_pkg" / "__main__.py").write_text("from bc250_core import AppInfo\n")
     assert stage_app.uses_core(app)
+
+
+def test_an_app_that_checks_its_engine_gets_its_checksum(tmp_path):
+    """Win Board Test runs its engine as administrator: the release records the engine's SHA-256 as staged, and the
+    app refuses an engine without it (apps/check/board_test/integrity.py)."""
+    suite = _suite(tmp_path)
+    app = suite / "apps" / "example"
+    for name in ("install.ps1", "run.ps1", "engine.ps1"):
+        (app / name).write_bytes(f"# {name}\n".encode())
+    (app / "example_pkg" / "integrity.py").write_text("try:\n    from ._build_info import ENGINE_SHA256\n"
+                                                      "except ImportError:\n    ENGINE_SHA256 = {}\n")
+    dest = stage_app.stage("example", tmp_path / "stage", suite)
+    info = dest / "example_pkg" / stage_app.BUILD_INFO
+    text = info.read_bytes().decode()
+    assert text.startswith("# SPDX-License-Identifier: GPL-3.0-or-later\n") and "\r" not in text
+    found: dict = {}
+    exec(text, found)
+    assert found["ENGINE_SHA256"] == {"engine.ps1": hashlib.sha256(b"# engine.ps1\n").hexdigest()}
+    assert not (app / "example_pkg" / stage_app.BUILD_INFO).exists()          # the checkout stays as it is
+
+
+def test_an_app_that_does_not_check_gets_no_checksum(tmp_path):
+    suite = _suite(tmp_path)
+    (suite / "apps" / "example" / "engine.ps1").write_text("")
+    dest = stage_app.stage("example", tmp_path / "stage", suite)
+    assert not (dest / "example_pkg" / stage_app.BUILD_INFO).exists()
+    assert [path.name for path in stage_app.engines(dest)] == ["engine.ps1"]

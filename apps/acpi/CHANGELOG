@@ -1,3 +1,7 @@
+Changelog: 09-12-2026 19:49:50
+
+Added. Keep turns on Windows' boot option highestmode when it is off, so the desktop can use the screen's larger picture sizes. Remove turns it off again only when Keep turned it on, and Status shows it.
+
 Changelog: 08-12-2026 06:14:38
 
 Fixed. The state's chip symbol stands at the right end of the title's line, with the other symbols.

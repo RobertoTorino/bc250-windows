@@ -59,6 +59,9 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
 - [Win RPCS3 Manager](apps/rpcs3.md#rpcn) lets RPCS3 sign in to RPCN, RPCS3's online service, with the account you
   set. The server is `np.rpcs3.net` unless you set another. With an account set up, the app asks that server
   whether it answers. **Create account** sends your email address to the server once. The app does not keep it.
+- [Win Board Test](apps/check.md#privacy) pings and resolves `google.com` in its network tests. It also asks
+  `www.example.com` for a page header, the server Windows takes its time from, and Windows Update which
+  updates are available. Its speed test runs only when you ask for it, against Ookla's servers.
 - [Win SFTP Manager](apps/sftp.md) connects only to the host you enter. Its profiles keep the host, port, username
   and key path, never a password.
 - [Win DatStation](apps/datstation.md#privacy) loads the PlayStation Blog's feed on its PS News page.

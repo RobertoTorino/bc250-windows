@@ -166,7 +166,7 @@ def pyinstaller_args(stage: Path, launcher: Path, package: str, exe_name: str, i
     (Board Test's board-test.ps1, every .ps1 but install.ps1 and run.ps1), the files inside the package (its
     sounds), the fonts core registers and the choice box's arrow of core's gaming.py. zoneinfo finds tzdata's files by name, so tzdata is collected whole,
     and so is each package of WHOLE the requirements name."""
-    engines = sorted(path.name for path in stage.glob("*.ps1") if path.name not in ("install.ps1", "run.ps1"))
+    engines = [path.name for path in stage_app.engines(stage)]
     beside = [("--add-data", f"{stage / name}{sep}.")
               for name in ("apps.toml", "CHANGELOG", *engines) if (stage / name).is_file()]
     data = [("--add-data", f"{path}{sep}{path.parent.relative_to(stage).as_posix()}")

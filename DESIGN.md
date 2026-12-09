@@ -745,7 +745,7 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | Win Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | Win Controller Manager (`controller`)<br>Win Password Manager (`password`)<br>Win SFTP Manager (`sftp`)<br>Win Screen Manager (`turing`)<br>Win Webcam Manager (`webcam`) |
 | <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | Win Board Test (`check`)<br>Win Persistent ACPI (`acpi`)<br>Win SSD Check (`ssd`)<br>Win System Overlay (`overlay`) |
-| <img src="icons/system/system-128.png" width="64" alt=""> | System | Win BIOS Reader (`bios`) |
+| <img src="icons/system/system-128.png" width="64" alt=""> | System | Win BIOS Reader (`bios`)<br>Win Quickfix (`quickfix`) |
 
 ### The portal's symbols
 
@@ -797,6 +797,7 @@ Drawn by MkDocs Material in the wiki's colors.
 | Icon | Name | Pages |
 | --- | --- | --- |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/chip.svg" width="24" alt=""> | `material-chip` | What is the BC-250? |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/clipboard-check-outline.svg" width="24" alt=""> | `material-clipboard-check-outline` | Board Test: the script |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/code-braces.svg" width="24" alt=""> | `material-code-braces` | Development |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/cog-outline.svg" width="24" alt=""> | `material-cog-outline` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/download.svg" width="24" alt=""> | `material-download` | Tools for every part of the board. { .home-hero__lead } |
@@ -830,10 +831,12 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Installer Tests | ✓ ✗ |
 | Nexus Release Tool | ✓ ▶ ● ↓ ↑ |
 | Win BIOS Reader | ▶ ↓ ↑ ← › |
+| Win Board Test | ✔ ✖ ⚠ ↓ ↑ |
 | Win Controller Manager | ✓ ✕ › △ ○ □ |
 | Win DatStation | ← ○ □ ◇ ◆ |
 | Win PS Remote Play | ✓ ✗ |
 | Win PlayStation Quiz | ← △ ○ □ ★ |
+| Win Quickfix | ● ○ |
 | Win SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |
 | Win Screen Manager | ↓ ↑ |
 | Win System Overlay | ↓ ↑ |

@@ -91,6 +91,8 @@ Apps for playing games.
 [Win KytyPS5 Manager](apps/kytyps5.md): Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
 
 [Win Webcam Manager](apps/webcam.md): The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.
+
+[Win Quickfix](apps/quickfix.md): Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.
 </div>
 </div>
 
