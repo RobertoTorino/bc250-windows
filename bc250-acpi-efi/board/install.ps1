@@ -11,17 +11,23 @@
 #       skips that check.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 cores-on | cores-off
 #       creates or deletes \EFI\bc250\cores.on, the switch of the 8-core unlock. It counts from the next start.
+#   powershell -ExecutionPolicy Bypass -File install.ps1 vram <MB> [-Restart]
+#       writes \EFI\bc250\vram.mb, the VRAM split for the next start: 512 to 10240 MB in 16 MB steps. That start
+#       deletes the file, writes the split into the CMOS and restarts once. The outcome is in \EFI\bc250\vram.txt.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 status
 #       shows the boot entries, the boot order and the files on the EFI partition. It changes nothing.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 remove
-#       deletes both entries, the folder \EFI\bc250 and the guard variable of the core unlock. It turns highestmode
+#       deletes both entries, its own files in \EFI\bc250 and the guard variable of the core unlock. The folder goes
+#       only when nothing else is in it: the GPU driver's installer keeps files there too. It turns highestmode
 #       off again when persist turned it on.
-# Nothing is written to the BIOS: only UEFI boot variables and Windows' boot configuration (through bcdedit), and
-# files on the EFI partition. Before the first change the boot configuration is exported to C:\bc250\backup.
-param([Parameter(Position=0)][string]$Action = '', [switch]$Restart, [switch]$Force)
+# Nothing is written to the BIOS flash: only UEFI boot variables and Windows' boot configuration (through bcdedit), and
+# files on the EFI partition. The CMOS is written only by bc250acpi.efi, after vram. Before the first change the boot configuration is exported to C:\bc250\backup.
+param([Parameter(Position=0)][string]$Action = '', [Parameter(Position=1)][string]$Value = '', [switch]$Restart, [switch]$Force)
 $ErrorActionPreference = 'Stop'
 $Label = 'BC-250 ACPI fix'; $TestLabel = 'BC-250 ACPI fix (test)'
 $Path = '\EFI\bc250\bc250acpi.efi'; $TestPath = '\EFI\bc250\bc250acpi-test.efi'; $HighestMark = '\EFI\bc250\highestmode.set'
+# The files of this program and its script in \EFI\bc250. remove deletes these and nothing else.
+$Own = @('bc250acpi.efi', 'bc250acpi-test.efi', 'bc250acpi-previous.efi', 'cores.on', 'highestmode.set', 'vram.mb', 'vram.txt')
 $Guid = '{bc250acf-1f1e-4c0d-9a51-0b0c250acf01}'; $EfiGlobal = '{8BE4DF61-93CA-11D2-AA0D-00E098032B8C}'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Source = Join-Path $Here 'bc250acpi.efi'
@@ -228,6 +234,18 @@ switch ($Action) {
   Use-Esp { param($esp) if (Test-Path "$esp\EFI\bc250\cores.on") { Remove-Item "$esp\EFI\bc250\cores.on" -Force } }
   "cores.on is gone. The unlock is no longer sent; the two cores stay on until the board has been without power."
 }
+'vram' {
+  Assert-Ready
+  $mb = 0
+  if (-not [int]::TryParse($Value, [ref]$mb) -or $mb % 16 -or $mb -lt 512 -or $mb -gt 10240) { throw "give the split in MB: 512 to 10240, in 16 MB steps. Nothing changed." }
+  Use-Esp { param($esp)
+    $knows = @("$esp$Path", "$esp$TestPath" | Where-Object { (Test-Path $_) -and [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes($_)).Contains('vram.mb') })
+    if (-not $knows.Count) { throw 'no bc250acpi.efi on the EFI partition sets the VRAM split: install a version that does first. Nothing changed.' }
+    [IO.File]::WriteAllText("$esp\EFI\bc250\vram.mb", "$mb") }
+  "vram.mb asks for $mb MB. The next start through bc250acpi.efi writes it into the CMOS and restarts once by itself."
+  "After it: install.ps1 status shows the split and the outcome."
+  if ($Restart) { "restarting in 5 seconds"; & shutdown /r /t 5 }
+}
 'status' {
   Assert-Ready
   Show-Firmware (Get-Firmware)
@@ -239,13 +257,22 @@ switch ($Action) {
   "core unlock guard: " + $(if ($st.Guard) { 'SET' } else { 'not set' })
   "picture sizes the firmware offers: " + $(if ($st.Gop) { $st.Gop } else { 'not recorded (bc250acpi.efi 0.2.1 and later)' })
   "boot option highestmode: " + $(if (Get-HighestMode) { 'on' } else { 'off' })
+  "VRAM split in the CMOS at this start: " + $(if ($st.Line -match ' uma=(\d+)' -and $Matches[1] -ne '0') { "$($Matches[1]) MB" } else { 'unknown, this start went through an older bc250acpi.efi or none' })
+  Use-Esp { param($esp)
+    if (Test-Path "$esp\EFI\bc250\vram.mb") { "VRAM split asked for the next start: $((Get-Content "$esp\EFI\bc250\vram.mb" -Raw).Trim()) MB" }
+    if (Test-Path "$esp\EFI\bc250\vram.txt") { "last VRAM split request: $((Get-Content "$esp\EFI\bc250\vram.txt" -Raw).Trim())" } }
 }
 'remove' {
   Assert-Ready; Backup-Bcd
   Remove-Entries $TestLabel; Remove-Entries $Label
   if (Use-Esp { param($esp) Test-Path "$esp$HighestMark" }) {
     Invoke-Bcd @('/deletevalue', '{globalsettings}', 'highestmode') | Out-Null; 'turned off the boot option highestmode, which persist had turned on' }
-  Use-Esp { param($esp) if (Test-Path "$esp\EFI\bc250") { Remove-Item "$esp\EFI\bc250" -Recurse -Force; 'deleted \EFI\bc250 on the EFI partition' } }
+  Use-Esp { param($esp) $dir = "$esp\EFI\bc250"
+    if (Test-Path $dir) {
+      foreach ($f in $Own) { if (Test-Path "$dir\$f") { Remove-Item "$dir\$f" -Force; "deleted \EFI\bc250\$f" } }
+      $rest = @(Get-ChildItem $dir -Force)
+      if ($rest.Count) { "\EFI\bc250 stays, with files of other programs: " + (($rest | ForEach-Object { $_.Name }) -join ', ') }
+      else { Remove-Item $dir -Force; 'deleted the empty folder \EFI\bc250' } } }
   [void][Bc250Fw]::Enable()
   if ([Bc250Fw]::Get('Bc250CoresGuard', $Guid)) { if ([Bc250Fw]::Delete('Bc250CoresGuard', $Guid)) { 'deleted the guard variable' } else { 'the guard variable could not be deleted (it does no harm without the program)' } }
   Show-Firmware (Get-Firmware)

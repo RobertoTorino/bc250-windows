@@ -10,7 +10,8 @@
 #       board restarts by itself.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 install -Package <folder> [-DryRun]
 #       upstream's installer from the unpacked release (<folder> holds the folder "files"), without the control
-#       application, the wallpaper, the start picture, the language-model extras. It refuses while an install is
+#       application, the wallpaper, the start picture, the language-model extras and the pre-boot stage
+#       bc250-stage.efi on the EFI partition. It refuses while an install is
 #       present: run "remove" first. The installer restarts the board and goes on by itself at the next logon.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 finish
 #       after upstream's installer said "verified": the fan back on the board's own curve, the list of programs that
@@ -65,7 +66,7 @@ switch ($Action) {
   Assert-Admin
   $cmd = Join-Path $Package 'files\install.cmd'; if (-not $Package -or -not (Test-Path $cmd)) { throw "-Package must name the unpacked release: '$cmd' is missing" }
   if ((Test-Path $Root) -and -not $DryRun) { throw "$Root exists. A clean install starts with 'install.ps1 remove' and the restart after it." }
-  $sw = '-Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels' + $(if ($DryRun) { ' -DryRun' } else { '' })
+  $sw = '-Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels -SkipEfiStage' + $(if ($DryRun) { ' -DryRun' } else { '' })
   "running upstream's installer: install.cmd $sw"
   "It restarts the board and goes on by itself at the next logon at the board. When it says 'verified': install.ps1 finish"
   & cmd /c "`"$cmd`" $sw"; "installer ended with code $LASTEXITCODE"

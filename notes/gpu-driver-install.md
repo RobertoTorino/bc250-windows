@@ -263,7 +263,7 @@ with fixed switches and then makes our settings. **Written, not run on a board y
 |---|---|
 | `status` | The display adapter, whether the control application is there, the scheduled tasks, the driver's own account (`stages`, `health read`, fan, compute units). Changes nothing |
 | `remove` | Upstream's `uninstall.cmd -KeepTestSigning`, then the restart |
-| `install -Package <folder>` | Upstream's `install.cmd -Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels`. Refuses while an install is present. `-DryRun` runs upstream's checks only |
+| `install -Package <folder>` | Upstream's `install.cmd -Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels -SkipEfiStage`. Refuses while an install is present. `-DryRun` runs upstream's checks only |
 | `finish` | The fan back on the board's own curve (`fan auto store`), the list of programs that used the GPU switched off for the person who runs it and deleted, then `status` |
 
 The other switches of the install line are the ones of 1 December; `-NoControlApp` is new and not tried.

@@ -148,7 +148,7 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 Mesh Shaders | `curl` | yes | Not chosen. Upstream's driver brings its own RADV for Vulkan. A patched build of it is not looked at | yes | Notes |
 | BC-250 Mesh Shaders | `podman` | yes | Not chosen. Upstream's driver brings its own RADV for Vulkan. A patched build of it is not looked at | yes | Notes |
 | BC-250 Mesh Shaders | `restorecon` | no | None. Windows has no SELinux | no | Not needed |
-| BC-250 Memory Manager | `pkexec` | yes | Not chosen. No ordinary program may reach the CMOS ports | yes | `ACTIONS.md` 13 |
+| BC-250 Memory Manager | `pkexec` | yes | Not chosen. No ordinary program may reach the CMOS ports. `bc250acpi.efi` writes the split before Windows starts | yes | `ACTIONS.md` 13 |
 | BC-250 Memory Manager | `btrfs` | no | None. Windows manages its own page file | no | Not needed |
 | BC-250 Memory Manager | `fallocate` | no | None. Windows manages its own page file | no | Not needed |
 | BC-250 Memory Manager | `mkswap` | no | None. Windows manages its own page file | no | Not needed |

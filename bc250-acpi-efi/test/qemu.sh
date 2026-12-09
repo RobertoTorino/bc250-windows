@@ -8,6 +8,9 @@
 #   cases unlock-*: the core unlock (file EFI\bc250\cores.on) against the emulator build's stand-in SMU, through real
 #               restarts of the virtual machine: it works, the cores never come up, the restart loses the mask, and
 #               switching it off and on again. In every case the machine must restart at most once and then boot.
+#   cases vram-*: the VRAM split (file EFI\bc250\vram.mb) against the emulator build's stand-in CMOS, through real
+#               restarts: it is set, asked again, asked wrongly, does not stick, and comes with the core unlock. The
+#               request file must be gone after every case on a BC-250, so that it can never restart twice.
 # usage: test/qemu.sh     QEMU=<prefix that holds usr/bin, usr/lib and usr/share of QEMU and OVMF> (default: /)
 #                         GNUEFI=<prefix> is passed on to make
 set -eu
@@ -20,21 +23,30 @@ make -s emu ${GNUEFI:+GNUEFI=$GNUEFI} >/dev/null
 # run name application [twice]
 #   SMP=<n>         processors of the virtual machine (default 12)
 #   FILES="a b"     empty files to create in EFI\bc250 on the virtual EFI partition (the unlock's switches)
+#   REQUEST=<text>  the text of EFI\bc250\vram.mb, the VRAM split to set
 #   VARS=<case>     start with the UEFI variables that an earlier case left (default: fresh ones)
 #   RESTARTS=1      let the machine restart (default: a restart ends the run)
 #   VGA=1           give the virtual machine a graphics card (default: none). No option ROM: OVMF has its own driver
+#   IMG=1           a FAT image as the EFI partition, copied back to the folder after the run (needs mtools). QEMU's
+#                   folder as a disk (fat:rw) gives a file made after a delete the size of the deleted file
 run() {
   local d=build/qemu/$1 f; rm -rf "$d"; mkdir -p "$d/esp/EFI/BOOT" "$d/esp/EFI/fedora" "$d/esp/EFI/bc250"
   cp "$2" "$d/esp/EFI/BOOT/BOOTX64.EFI"
   if [ "${3:-}" = twice ]; then cp "$2" "$d/esp/EFI/Microsoft.efi"; mkdir -p "$d/esp/EFI/Microsoft/Boot"; cp "$2" "$d/esp/EFI/Microsoft/Boot/bootmgfw.efi"; fi
   cp build/dump.efi "$d/esp/EFI/fedora/shimx64.efi"
   for f in ${FILES:-}; do : >"$d/esp/EFI/bc250/$f"; done
+  [ -n "${REQUEST:-}" ] && printf '%s' "$REQUEST" >"$d/esp/EFI/bc250/vram.mb"
   if [ -n "${VARS:-}" ]; then cp "build/qemu/$VARS/vars.fd" "$d/vars.fd"; else cp "$Q/usr/share/OVMF/OVMF_VARS_4M.fd" "$d/vars.fd"; fi
   local noreboot=-no-reboot; [ -n "${RESTARTS:-}" ] && noreboot=
+  local disk=fat:rw:"$d/esp"
+  if [ -n "${IMG:-}" ]; then
+    rm -f "$d/esp.img"; mformat -i "$d/esp.img" -C -F -T 131072 :: && mcopy -s -i "$d/esp.img" "$d/esp/EFI" ::/ && disk="$d/esp.img"
+  fi
   timeout 90 "$Q/usr/bin/qemu-system-x86_64" -machine q35 -accel tcg -smp "${SMP:-12}" -m 512 -display none -vga none ${VGA:+-device VGA,romfile=} -serial stdio -monitor none $noreboot -net none \
     -L "$Q/usr/share/qemu" -L "$Q/usr/share/seabios" \
     -drive if=pflash,format=raw,readonly=on,file="$Q/usr/share/OVMF/OVMF_CODE_4M.fd" -drive if=pflash,format=raw,file="$d/vars.fd" \
-    -acpitable file="$T/SSDT1" -drive format=raw,file=fat:rw:"$d/esp" >"$d/out.txt" 2>&1 || true
+    -acpitable file="$T/SSDT1" -drive format=raw,file="$disk" >"$d/out.txt" 2>&1 || true
+  if [ -n "${IMG:-}" ]; then rm -rf "$d/esp/EFI/bc250"; mcopy -s -n -i "$d/esp.img" ::/EFI/bc250 "$d/esp/EFI/"; fi
   sed 's/\x1b\[[0-9;?=]*[a-zA-Z]//g' "$d/out.txt" | tr -d '\r' | grep -a -E "^(bc250acpi|DUMP)" >"$d/log.txt" || true
 }
 check() { grep -a -q -- "$2" "build/qemu/$1/log.txt" && echo "  ok   $1: $2" || { echo "  FAIL $1: $2"; cat "build/qemu/$1/log.txt"; exit 1; }; }
@@ -126,4 +138,57 @@ absent unlock-not-bc250 "core unlock"
 absent unlock-not-bc250 "restarting once"
 check unlock-not-bc250 "variable version=.* bc250=0 .* cores=off"
 check unlock-not-bc250 "DUMP: started"
+# the VRAM split. Without vram.mb the split is only read: the owner's board starts with 6144 MB
+for c in emu twice unlock-works; do absent $c "VRAM split"; done
+check emu "variable version=.* vram=off uma=6144"
+gone() { [ ! -e "build/qemu/$1/esp/EFI/bc250/vram.mb" ] && echo "  ok   $1: vram.mb is gone" || { echo "  FAIL $1: vram.mb is still there"; exit 1; }; }
+result() { grep -a -q -- "$2" "build/qemu/$1/esp/EFI/bc250/vram.txt" && echo "  ok   $1: vram.txt has $2" || { echo "  FAIL $1: vram.txt lacks $2"; cat "build/qemu/$1/esp/EFI/bc250/vram.txt" 2>&1; exit 1; }; }
+
+# set: written, one restart, the next start reads the new split. The block is cmos.py's for 512 MB, byte for byte
+IMG=1 REQUEST=512 RESTARTS=1 run vram-set build/main-emu.efi
+check vram-set "VRAM split: set (512 MB asked, 6144 MB > 512 MB)"
+count vram-set "restarting once to start with the new split" 1
+check vram-set "variable version=.* vram=off uma=512"
+check vram-set "DUMP: started"
+gone vram-set
+result vram-set "vram=set request=512 before=6144 after=512 sig=0x4C424124 block=2441424c1004d60618341b134e001a0008080220f726d20018010018"
+result vram-set "now=41504342fa03d60618341b134e001a0008080220f726d20018010002"
+
+# asked again for the split it has: nothing written, no restart
+VARS=vram-set IMG=1 REQUEST=512 RESTARTS=1 run vram-again build/main-emu.efi
+check vram-again "VRAM split: already (512 MB asked, 512 MB > 512 MB)"
+absent vram-again "restarting once"
+check vram-again "variable version=.* vram=already uma=512"
+gone vram-again
+
+# asked wrongly: nothing written, no restart, the request is gone all the same
+for q in 500 abc 16384 "512MB"; do
+  IMG=1 REQUEST=$q RESTARTS=1 run vram-bad build/main-emu.efi
+  check vram-bad "VRAM split: badrequest"
+  absent vram-bad "restarting once"
+  check vram-bad "variable version=.* vram=badrequest uma=6144"
+  gone vram-bad
+done
+
+# the new block does not stick: the old one goes back, no restart
+FILES=emu-cmos-stuck IMG=1 REQUEST=512 RESTARTS=1 run vram-stuck build/main-emu.efi
+check vram-stuck "VRAM split: notset (512 MB asked, 6144 MB > 6144 MB)"
+absent vram-stuck "restarting once"
+check vram-stuck "variable version=.* vram=notset uma=6144"
+gone vram-stuck
+
+# with the core unlock: the split restarts first, the unlock second, then it boots with both
+SMP=17 FILES=cores.on IMG=1 REQUEST=1024 RESTARTS=1 run vram-cores build/main-emu.efi
+check vram-cores "VRAM split: set (1024 MB asked, 6144 MB > 1024 MB)"
+check vram-cores "core unlock: applied"
+count vram-cores "restarting once" 2
+check vram-cores "variable version=.* cpus=16 .* cores=already .* vram=off uma=1024"
+gone vram-cores
+
+# the real build on a machine that is no BC-250: no port is touched, the request stays, nothing restarts
+IMG=1 REQUEST=512 RESTARTS=1 run vram-not-bc250 build/bc250acpi.efi
+absent vram-not-bc250 "VRAM split"
+absent vram-not-bc250 "restarting once"
+check vram-not-bc250 "variable version=.* bc250=0 .* vram=off uma=0"
+[ -e build/qemu/vram-not-bc250/esp/EFI/bc250/vram.mb ] && echo "  ok   vram-not-bc250: vram.mb untouched" || { echo "  FAIL vram-not-bc250: vram.mb was deleted"; exit 1; }
 echo "ALL OK"

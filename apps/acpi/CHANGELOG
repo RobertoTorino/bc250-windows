@@ -1,3 +1,11 @@
+Changelog: 09-12-2026 23:36:16
+
+Fixed. Remove deletes only the fix's own files in \EFI\bc250 on the EFI partition. The GPU driver's installer keeps files in the same folder, and Remove deleted them with the folder. The folder now goes only when it is empty. Status also lists the picture sizes the firmware offers, as the wiki now says.
+
+Changelog: 09-12-2026 22:52:21
+
+Added. The install.ps1 the app carries has the command vram, which asks bc250acpi.efi for a VRAM split at the next start. Its status shows the split in the CMOS. The window does not offer it yet.
+
 Changelog: 09-12-2026 19:49:50
 
 Added. Keep turns on Windows' boot option highestmode when it is off, so the desktop can use the screen's larger picture sizes. Remove turns it off again only when Keep turned it on, and Status shows it.

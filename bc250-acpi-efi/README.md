@@ -16,12 +16,13 @@ and with the 8-core unlock, and under Windows 11 (build 26320) with both.
 | Idle states | none | C1 and C2 |
 | ACPI errors in the Linux kernel log | 24 | 0 |
 
-Nothing is written to the BIOS flash chip's code or to the CMOS. The tables exist for one boot. On a machine that
+Nothing is written to the BIOS flash chip's code. The CMOS is written only when a VRAM split is asked for. The
+tables exist for one boot. On a machine that
 is not a BC-250 the program changes nothing and starts the boot loader.
 
 ## Build and test
 
-Needs gcc, GNU binutils and gnu-efi. The tests need ACPICA (`iasl`, `acpiexec`), and QEMU with OVMF.
+Needs gcc, GNU binutils and gnu-efi. The tests need ACPICA (`iasl`, `acpiexec`), QEMU with OVMF, and mtools.
 
 ```bash
 make            # build/bc250acpi.efi
@@ -80,6 +81,23 @@ Version 0.2.0 can also unlock the two cores that the BIOS leaves off, before the
 unless the file `\EFI\bc250\cores.on` exists beside the program. Unlock only a board whose cores passed the core
 test of the bc250-bazzite suite. [docs/process.md](docs/process.md), section 11, has how it works, the guard
 against restart loops, what is tested, and the first run on a board under Windows 11.
+
+## The VRAM split
+
+The program can also set the VRAM split, the part of the memory the GPU gets. It writes the split into the board's
+CMOS before the operating system starts, the way the suite's Linux app BC-250 Memory Manager does. In an
+administrator PowerShell in the folder `board/`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1 vram 4096 -Restart   # ask for 4096 MB at the next start
+powershell -ExecutionPolicy Bypass -File install.ps1 status               # after it: the split and the outcome
+```
+
+The split is 512 to 10240 MB, in 16 MB steps. The command writes the file `\EFI\bc250\vram.mb`. At the next start
+the program deletes that file first, so a request is used once. It then checks the memory block in the CMOS and
+changes only the split. It writes the outcome to `\EFI\bc250\vram.txt` and restarts once. A block it cannot trust
+is not written. When the new block does not read back, the program writes the old one again.
+[docs/process.md](docs/process.md), section 14, has the details and the tests.
 
 ## More
 

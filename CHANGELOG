@@ -1,3 +1,21 @@
+Changelog: 09-12-2026 23:37:35
+
+Added. gpu-driver/install.ps1 passes -SkipEfiStage to upstream's installer, so the driver install leaves out upstream's pre-boot stage bc250-stage.efi. The suite has its own bc250acpi.efi for the steps before Windows starts.
+
+Changelog: 09-12-2026 23:36:16
+
+Fixed. install.ps1 remove of bc250acpi.efi deletes only the script's own files in \EFI\bc250. The GPU driver's installer keeps bc250-stage.efi and bc250-stage.json in the same folder, and remove deleted them with the folder. The folder now goes only when it is empty.
+Fixed. install.ps1 status says the VRAM split is unknown when the start went through an older bc250acpi.efi, instead of a line that read like an error.
+Fixed. bc250-acpi-efi/.gitignore no longer leaves out board/bc250acpi.efi and its .sha256, so the build that goes on a board can be tracked.
+Added. bc250acpi.efi 0.2.1, an entry missing until now. The status line has the field found, which says whether the guard of the core unlock was stored when the start began. The program reads the picture sizes the firmware offers and stores them in the variable Bc250Gop, without setting one. install.ps1 status and Board Test show them. docs/process.md sections 11 and 13 have the details.
+
+Changelog: 09-12-2026 22:50:00
+
+Added. bc250acpi.efi can set the VRAM split before Windows starts. It writes the split into the CMOS as BC-250 Memory Manager does under Linux.
+Added. install.ps1 vram asks for a split at the next start. install.ps1 status shows the split in the CMOS and the outcome of the last request.
+Added. test/cmos_test.c checks the decision against the owner's recorded CMOS bank. test/qemu.sh runs the split through real restarts on a FAT image.
+Added. The Development chapter lists mtools, which the tests of bc250acpi.efi need.
+
 Changelog: 09-12-2026 19:49:50
 
 Added. The text check knows the word highestmode.

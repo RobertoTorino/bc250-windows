@@ -11,8 +11,9 @@
     it the boot programs use the largest picture mode the firmware offers. The file, the entry, the boot order and
     the boot option stay across restarts and power offs. The program builds the CPU's ACPI tables in memory at every
     start. Nothing is written to the BIOS or the CMOS. Before a change the app saves the boot configuration to
-    C:\bc250\backup. Remove deletes the entries and the folder. It turns highestmode off again when Keep turned it
-    on. After the next restart the board runs on the BIOS's own tables again.
+    C:\bc250\backup. Remove deletes the entries and the app's own files in that folder. Files of other programs
+    there stay. It turns highestmode off again when Keep turned it on. After the next restart the board runs on the
+    BIOS's own tables again.
 
 Win Persistent ACPI gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. The
 frequency scales from 800 MHz to 3.2 GHz in 8 steps. The fix is **persistent**, so it stays across restarts. You
@@ -106,17 +107,18 @@ app does.
 |---|---|
 | Test | uses the fix for the next start only |
 | Keep | keeps the fix for every start |
-| Remove | deletes the boot entries and the folder on the EFI partition |
-| Status | reads the boot entries, the files on the EFI partition and this start's status. It changes nothing. |
+| Remove | deletes the boot entries and the fix's files on the EFI partition |
+| Status | reads the boot entries, the files on the EFI partition and this start's status. It also lists the picture sizes the firmware offers. It changes nothing. |
 
 The box under the pills shows what the last action printed.
 
 ## Remove
 
-**Remove** deletes both boot entries and the folder `\EFI\bc250` on the EFI partition. After the next restart the
-board uses the BIOS's own tables again.
+**Remove** deletes both boot entries and the fix's own files in the folder `\EFI\bc250` on the EFI partition.
+After the next restart the board uses the BIOS's own tables again.
 
-That folder also holds `cores.on`, the switch of the core unlock. **Remove** deletes it with the rest.
+Those files include `cores.on`, the switch of the core unlock. The GPU driver's installer keeps files in the same
+folder. **Remove** leaves those alone, and deletes the folder only when it is empty.
 
 When **Keep** turned on the boot option `highestmode`, **Remove** turns it off again. The file `highestmode.set`
 in that folder records it. A `highestmode` that was on before **Keep** stays on.

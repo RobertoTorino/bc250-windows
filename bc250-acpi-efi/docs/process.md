@@ -527,7 +527,7 @@ Windows install of 9 December 2026. The board then ran with 8 cores, 16 threads 
 | `install.ps1 persist [-Force]` | Copies the program to `\EFI\bc250\bc250acpi.efi`, keeps a different version that was there as `bc250acpi-previous.efi`, puts the entry "BC-250 ACPI fix" first in the boot order, and removes the test entry and the test file. It turns on Windows' boot option `highestmode` when it is off, and records that in `\EFI\bc250\highestmode.set` |
 | `install.ps1 cores-on`, `cores-off` | Creates or deletes `\EFI\bc250\cores.on` |
 | `install.ps1 status` | Shows the entries, the boot order, the files on the EFI partition with their checksums, the status line, the guard and `highestmode`. Changes nothing |
-| `install.ps1 remove` | Deletes both entries, the folder `\EFI\bc250` and the guard variable. It turns `highestmode` off when `highestmode.set` says `persist` turned it on |
+| `install.ps1 remove` | Deletes both entries, the script's own files in `\EFI\bc250` and the guard variable. The folder goes only when it is empty. It turns `highestmode` off when `highestmode.set` says `persist` turned it on |
 
 How it differs from `install.sh`, and why:
 
@@ -580,3 +580,63 @@ sets nothing.
 
 What the answer decides (`ACTIONS.md` 6d): if the list has larger sizes, the program can switch to one before
 Windows starts, or Windows' own boot option `highestmode` can. If 1024x768 is the largest, neither can help.
+
+## 14. The VRAM split in the program
+
+9 December 2026. Written and tested on the build machine and in QEMU. **Not run on the board yet.**
+
+### Why before Windows starts
+
+The firmware reads the VRAM split from a memory block in the CMOS at every start. BC-250 Memory Manager in the
+bc250-bazzite suite writes that block from Linux through `/dev/port`. Windows lets no ordinary program reach the
+CMOS ports. The program runs before Windows, where it reaches I/O ports as it does for the core unlock.
+
+### The block
+
+The logic is the one of `vram_manager/cmos.py` in bc250-bazzite, ported to C in `src/bc250_cmos.h`:
+
+- CMOS bank 2, index port `0x72`, data port `0x73`, offsets `0x90` to `0xAB`, 28 bytes.
+- `0x90` signature, `0x94` checksum of the bytes `0x96` to `0xAB`, `0xAA` UMA_SIZE in MB.
+- The block is trusted only with a known signature, a matching checksum and every value in range.
+- The program writes the whole block from `0x90` up, with the Linux tool's signature, the new split and a new checksum.
+- Nothing outside `0x90` to `0xAB` is ever written.
+
+One step is new. When the new block does not read back, the program writes the old block again. Nobody sits at a
+terminal before Windows starts to repair it.
+
+### The request
+
+`install.ps1 vram <MB>` writes the number into `\EFI\bc250\vram.mb`. At a start the program:
+
+1. checks the board, and reads the split in the CMOS for the status line,
+2. reads `vram.mb` and deletes it. When deleting fails, it touches nothing,
+3. checks the number and the block, and writes the block when both are good,
+4. writes the outcome to `\EFI\bc250\vram.txt`,
+5. restarts once, warm, when the block was written. The restart is the one of the core unlock.
+
+The program deletes the request before it writes the block. So it cannot restart twice for one request. The split comes before
+the core unlock. With both, a start takes two restarts.
+
+The outcome in `vram.txt` is one line, for example:
+
+```
+version=... vram=set request=512 before=6144 after=512 sig=0x4C424124 block=2441424c... now=41504342...
+```
+
+`vram` is `set`, `already`, `badrequest`, `untrusted`, `notset` or `broken`. With `notset` the old block went back.
+With `broken` the old block did not read back either. `block` is the block before, `now` the block after. The status line has two more fields, `vram` and
+`uma`, the split in the CMOS at this start.
+
+### Tests
+
+- `test/cmos_test.c` runs the decision against the bank of the owner's board, recorded under Bazzite. The 512 MB
+  block it writes is byte for byte the one `cmos.py` writes.
+- `test/qemu.sh`, cases `vram-*`, runs the program through real restarts of a virtual machine, with a stand-in
+  for the CMOS. The cases are set, asked again, asked wrongly, a block that does not stick, together with the core
+  unlock, and a machine that is no BC-250.
+- These cases use a FAT image as the EFI partition. QEMU's folder disk (`fat:rw`) gives a file made after a
+  delete the size of the deleted file.
+
+### On the board
+
+To do: `install.ps1 vram 512`, restart, then `install.ps1 status` and Board Test (`ACTIONS.md` 61).

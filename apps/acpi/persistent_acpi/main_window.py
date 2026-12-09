@@ -42,8 +42,9 @@ _QUESTIONS = {
                 "It turns on Windows' boot option highestmode when it is off.\n"
                 "Remove undoes it.\n\n" + ADMIN),
     "remove": ("Remove the ACPI fix?\n\n"
-               "This deletes both boot entries and the folder \\EFI\\bc250 on the EFI partition.\n"
-               "That folder also holds the switch of the core unlock.\n"
+               "This deletes both boot entries and the fix's files in \\EFI\\bc250 on the EFI partition.\n"
+               "Those files include the switch of the core unlock.\n"
+               "Files of other programs in that folder stay.\n"
                "It turns highestmode off again when Keep turned it on.\n"
                "After the next restart the board uses the BIOS's own tables again.\n\n" + ADMIN),
 }
@@ -144,7 +145,7 @@ class MainWindow(CardWindow):
                                  "This start did not go through the test entry. Test and restart first.")
         can_remove = status is None or status.installed
         self.remove_pill.setEnabled(not busy and can_remove)
-        self.remove_pill.set_value("Remove", "Delete the boot entries and the folder on the EFI partition."
+        self.remove_pill.set_value("Remove", "Delete the boot entries and the fix's files."
                                    if can_remove else "The fix is not on the board.")
 
     def _set_busy(self, action: str) -> None:

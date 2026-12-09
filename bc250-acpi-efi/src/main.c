@@ -2,7 +2,10 @@
  * bc250acpi.efi - gives the AMD BC-250 working CPU P-states and C-states for any operating system, without flashing
  * the BIOS. It is a UEFI application that the firmware starts instead of the operating system's boot loader:
  *
- *   0. only when the file \EFI\bc250\cores.on exists beside it: unlocks the 8 cores (bc250_cores.h) and restarts
+ *  0a. only when the file \EFI\bc250\vram.mb exists beside it: deletes it, writes the VRAM split it names into the
+ *      CMOS (bc250_cmos.h), leaves the outcome in \EFI\bc250\vram.txt and restarts the board once, warm. Without
+ *      that file this step only reads the split,
+ *  0b. only when the file \EFI\bc250\cores.on exists beside it: unlocks the 8 cores (bc250_cores.h) and restarts
  *      the board once, warm. Without that file this step does nothing at all,
  *   1. checks that this is a BC-250 (CPU vendor AMD, family 17h, model 47h); on any other machine it changes nothing,
  *   2. reads the P-state registers, the C-state I/O address and the BIOS's MADT, and builds two tables
@@ -12,17 +15,22 @@
  *   5. writes what it did to the volatile UEFI variable Bc250AcpiFix,
  *   6. starts the next boot loader: the path in its load options, else Windows Boot Manager, else Fedora's shim.
  *
- * Nothing is written to the BIOS image, the CMOS or a disk. The tables live in memory for this boot only. If a step
+ * Nothing is written to the BIOS image or a disk, and the CMOS only on request. The tables live in memory for this
+ * boot only. If a step
  * fails, the remaining steps are skipped and the next boot loader is started anyway. The core unlock keeps one small
  * UEFI variable, Bc250CoresGuard, from the moment it restarts the board until the cores are up: while it exists the
- * program neither sends to the SMU nor restarts, so the board cannot restart for ever. */
+ * program neither sends to the SMU nor restarts, so the board cannot restart for ever. The VRAM split needs no guard:
+ * its request file is deleted before the CMOS is touched, and nothing is written or restarted when that fails. */
 #include <efi.h>
 #include <efilib.h>
 #include "bc250_aml.h"
 #include "bc250_cores.h"
+#include "bc250_cmos.h"
 
 #define BC250ACPI_VERSION "0.2.1"
 #define CORES_MARKER L"\\EFI\\bc250\\cores.on"
+#define VRAM_REQUEST L"\\EFI\\bc250\\vram.mb"
+#define VRAM_RESULT L"\\EFI\\bc250\\vram.txt"
 
 static EFI_GUID gAcpi20Guid = { 0x8868e871, 0xe4f1, 0x11d3, { 0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81 } };
 static EFI_GUID gAcpiTableProtocolGuid = { 0xffe06bdd, 0x6107, 0x46a6, { 0x7b, 0xb2, 0x5a, 0x9c, 0x7e, 0xc5, 0x27, 0x5c } };
@@ -102,7 +110,8 @@ static UINTN drop_pointer(SDT *root, UINTN width, const SDT *victim)
 }
 
 struct result { int bc250, already, pm, stub, dropped, pstates, cpus; unsigned c2; EFI_STATUS err;
-                const char *cores; unsigned mask_before, mask_after, smu; int guard, found; };
+                const char *cores; unsigned mask_before, mask_after, smu; int guard, found;
+                const char *vram; unsigned uma; };
 /* found: the guard was stored when this boot began. guard: it is stored now. found=1 with guard=0 and cores=already
  * is the boot after the restart of an unlock: the unlock ran in this power cycle. */
 
@@ -230,6 +239,115 @@ static void unlock_cores(EFI_HANDLE device, struct result *r)
     }
 }
 
+/* ---- the VRAM split (step 0a) ------------------------------------------------------------------------------ */
+
+#ifdef BC250_EMULATOR
+/* Emulator build only: a stand-in for CMOS bank 2, so that test/qemu.sh can set the split through real restarts of the
+ * virtual machine. The memory block lives in a UEFI variable, from the owner's board (BIOS P5.00, 6144 MB) at first.
+ * With the file \EFI\bc250\emu-cmos-stuck the high byte of UMA_SIZE ignores writes: a write that does not stick. */
+static UINT8 emu_cmos[BC250_CMOS_BLOCK_SIZE] = { 0x24,0x41,0x42,0x4C,0x10,0x04,0xD6,0x06,0x18,0x34,0x1B,0x13,0x4E,0x00,
+                                                 0x1A,0x00,0x08,0x08,0x02,0x20,0xF7,0x26,0xD2,0x00,0x18,0x01,0x00,0x18 };
+static int emu_cmos_stuck;
+static void emu_cmos_load(EFI_HANDLE device)
+{
+    UINTN n = sizeof emu_cmos;
+    emu_cmos_stuck = file_exists(device, L"\\EFI\\bc250\\emu-cmos-stuck");
+    uefi_call_wrapper(RT->GetVariable, 5, L"Bc250EmuCmos", &gBc250Guid, NULL, &n, emu_cmos);
+}
+static unsigned cmos_read(void *ctx, unsigned off)
+{
+    (void)ctx;
+    return off >= BC250_CMOS_BLOCK_START && off < BC250_CMOS_BLOCK_START + BC250_CMOS_BLOCK_SIZE ? emu_cmos[off - BC250_CMOS_BLOCK_START] : 0xFF;
+}
+static void cmos_write(void *ctx, unsigned off, unsigned v)
+{
+    (void)ctx;
+    if (off < BC250_CMOS_BLOCK_START || off >= BC250_CMOS_BLOCK_START + BC250_CMOS_BLOCK_SIZE) return;
+    if (emu_cmos_stuck && off == BC250_CMOS_BLOCK_START + BC250_CMOS_UMA_OFFSET + 1) return;
+    emu_cmos[off - BC250_CMOS_BLOCK_START] = (UINT8)v;
+    uefi_call_wrapper(RT->SetVariable, 5, L"Bc250EmuCmos", &gBc250Guid, GUARD_ATTR, sizeof emu_cmos, emu_cmos);
+}
+#else
+/* CMOS bank 2: the offset goes to I/O port 0x72, the byte is read or written at 0x73. */
+static UINT8 inb(UINT16 port) { UINT8 v; __asm__ volatile("inb %1, %0" : "=a"(v) : "Nd"(port)); return v; }
+static unsigned cmos_read(void *ctx, unsigned off) { (void)ctx; outb(0x72, (UINT8)off); return inb(0x73); }
+static void cmos_write(void *ctx, unsigned off, unsigned v) { (void)ctx; outb(0x72, (UINT8)off); outb(0x73, (UINT8)v); }
+#endif
+
+/* Reads the request file and deletes it. Returns FALSE when the file is there but could not be read and deleted:
+ * then the CMOS must not be touched, because the next boot would find the same request again. */
+static BOOLEAN take_request(EFI_HANDLE device, char *text, UINTN *len)
+{
+    EFI_FILE_HANDLE root, f = NULL; EFI_STATUS s, d;
+    *len = 0;
+    if (!device || !(root = LibOpenRoot(device))) return FALSE;
+    s = uefi_call_wrapper(root->Open, 5, root, &f, VRAM_REQUEST, EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE, 0);
+    if (!EFI_ERROR(s) && f) {
+        *len = 15;
+        s = uefi_call_wrapper(f->Read, 3, f, len, text);
+        if (EFI_ERROR(s)) *len = 0;
+        d = uefi_call_wrapper(f->Delete, 1, f);      /* closes the handle as well. A failed delete is only a warning */
+        if (d != EFI_SUCCESS) s = EFI_ACCESS_DENIED;
+    }
+    uefi_call_wrapper(root->Close, 1, root);
+    return !EFI_ERROR(s);
+}
+
+/* Replaces the result file with one line of text. A failure here only loses the report: the CMOS is written already. */
+static void write_result(EFI_HANDLE device, const CHAR16 *wide, UINTN n)
+{
+    EFI_FILE_HANDLE root, f = NULL; CHAR8 text[400]; UINTN i;
+    if (!device || !(root = LibOpenRoot(device))) return;
+    if (!EFI_ERROR(uefi_call_wrapper(root->Open, 5, root, &f, VRAM_RESULT, EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE, 0)) && f)
+        uefi_call_wrapper(f->Delete, 1, f);
+    f = NULL;
+    if (!EFI_ERROR(uefi_call_wrapper(root->Open, 5, root, &f, VRAM_RESULT, EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE, 0)) && f) {
+        for (i = 0; i < n && i < sizeof text; i++) text[i] = (CHAR8)wide[i];
+        uefi_call_wrapper(f->Write, 3, f, &i, text);
+        uefi_call_wrapper(f->Close, 1, f);
+    }
+    uefi_call_wrapper(root->Close, 1, root);
+}
+
+static UINTN hex_block(CHAR16 *out, const unsigned char *b)
+{
+    static const CHAR16 digits[] = L"0123456789abcdef"; UINTN i;
+    for (i = 0; i < BC250_CMOS_BLOCK_SIZE; i++) { out[2 * i] = digits[b[i] >> 4]; out[2 * i + 1] = digits[b[i] & 15]; }
+    out[2 * i] = 0;
+    return 2 * i;
+}
+
+/* Returns only when no restart is needed or possible. */
+static void set_vram(EFI_HANDLE device, struct result *r)
+{
+    struct bc250_cmos_io io = { cmos_read, cmos_write, NULL };
+    struct bc250_cmos_result c; unsigned char block[BC250_CMOS_BLOCK_SIZE]; char text[16]; UINTN len;
+    CHAR16 wide[400], before[60], after[60]; UINTN n;
+
+    r->vram = "off"; r->uma = 0;
+    if (!is_bc250()) return;
+#ifdef BC250_EMULATOR
+    emu_cmos_load(device);
+#endif
+    bc250_cmos_read_block(&io, block);
+    r->uma = bc250_cmos_u16(block, BC250_CMOS_UMA_OFFSET);       /* read only: the split this boot started with */
+    if (!file_exists(device, VRAM_REQUEST)) return;
+    if (!take_request(device, text, &len)) { r->vram = "nodelete"; Print(L"bc250acpi: vram.mb could not be read and deleted, CMOS untouched\n"); return; }
+    bc250_cmos_run(&io, bc250_cmos_parse_request(text, (unsigned)len), &c);
+    r->vram = bc250_cmos_name(c.verdict); r->uma = c.uma_after;
+    hex_block(before, c.before); hex_block(after, c.after);
+    n = SPrint(wide, sizeof wide, L"version=%a vram=%a request=%d before=%d after=%d sig=0x%x block=%s now=%s\r\n",
+               BC250ACPI_VERSION, r->vram, c.request, c.uma_before, c.uma_after, c.sig_before, before, after);
+    write_result(device, wide, n);
+    Print(L"bc250acpi: VRAM split: %a (%d MB asked, %d MB > %d MB)\n", r->vram, c.request, c.uma_before, c.uma_after);
+    if (c.restart) {
+        Print(L"bc250acpi: restarting once to start with the new split\n");
+        uefi_call_wrapper(BS->Stall, 1, 1500000);
+        warm_restart();
+        Print(L"bc250acpi: the restart did not happen, continuing\n");
+    }
+}
+
 static void apply_fix(struct result *r)
 {
     static UINT8 buf[8192];
@@ -290,9 +408,9 @@ static void publish(const struct result *r)
 {
     CHAR16 wide[256]; CHAR8 text[256]; UINTN n, i;
     n = SPrint(wide, sizeof wide, L"version=%a bc250=%d already=%d pm=%d stub=%d dropped=%d pstates=%d cpus=%d c2=0x%x err=0x%lx"
-               L" cores=%a mask=0x%x>0x%x smu=0x%x guard=%d found=%d",
+               L" cores=%a mask=0x%x>0x%x smu=0x%x guard=%d found=%d vram=%a uma=%d",
                BC250ACPI_VERSION, r->bc250, r->already, r->pm, r->stub, r->dropped, r->pstates, r->cpus, r->c2, (UINT64)r->err,
-               r->cores, r->mask_before, r->mask_after, r->smu, r->guard, r->found);
+               r->cores, r->mask_before, r->mask_after, r->smu, r->guard, r->found, r->vram, r->uma);
     for (i = 0; i < n && i < sizeof text; i++) text[i] = (CHAR8)wide[i];      /* stored as plain ASCII text */
     uefi_call_wrapper(RT->SetVariable, 5, L"Bc250AcpiFix", &gBc250Guid,
                       EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, n, text);
@@ -370,6 +488,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *systab)
     InitializeLib(image, systab);
     ZeroMem(&r, sizeof r);
     uefi_call_wrapper(BS->HandleProtocol, 3, image, &LoadedImageProtocol, (VOID **)&li);
+    set_vram(li ? li->DeviceHandle : NULL, &r);
     unlock_cores(li ? li->DeviceHandle : NULL, &r);
     apply_fix(&r);
     publish(&r);

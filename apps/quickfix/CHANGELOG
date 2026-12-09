@@ -1,3 +1,7 @@
+Changelog: 09-12-2026 22:52:15
+
+Fixed. The .gitignore file opens with its SPDX-License-Identifier line, as tools/tests/test_spdx.py asks.
+
 Changelog: 09-12-2026 18:14:39
 
 Added. A quickfix, Performance Log Users, adds you to Windows' group of that name, so PresentMon can record a game's frame rate without an administrator. It asks for an administrator's approval once. Turn off removes only a membership it added.

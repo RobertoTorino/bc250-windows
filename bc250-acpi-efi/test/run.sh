@@ -5,6 +5,7 @@
 #   sudo cp /sys/firmware/acpi/tables/{DSDT,SSDT1,SSDT2,APIC} <dir>/
 # and put them in test/board/ (ignored by git) or name the folder in BOARD_TABLES.
 #   0. cores_test: the core unlock decision (src/bc250_cores.h) against a simulated SMU
+#      cmos_test:  the VRAM split decision (src/bc250_cmos.h) against a simulated CMOS bank
 #   1. host_test: decoder, domains, table recognition
 #   2. iasl -d:   the tables decompile without an error
 #   3. acpiexec:  loaded with the board's DSDT they resolve every name, and _PSS/_PCT/_PSD/_CST/_CSD evaluate
@@ -13,10 +14,12 @@ set -eu
 cd "$(dirname "$0")/.."
 ACPICA=${ACPICA:-/usr/bin}
 IASL=$(command -v iasl || echo "$ACPICA/iasl"); EXEC=$(command -v acpiexec || echo "$ACPICA/acpiexec")
-# 0. the core unlock decision against a simulated SMU: needs no board tables and no ACPICA
+# 0. the core unlock and VRAM split decisions against simulated hardware: need no board tables and no ACPICA
 mkdir -p build/test
 gcc -Wall -Wextra -Werror -O1 -o build/test/cores_test test/cores_test.c
 build/test/cores_test | sed 's/^/  /'; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+gcc -Wall -Wextra -Werror -O1 -o build/test/cmos_test test/cmos_test.c
+build/test/cmos_test | sed 's/^/  /'; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 T=${BOARD_TABLES:-test/board}
 for f in DSDT SSDT1 SSDT2 APIC; do
   [ -f "$T/$f" ] || { echo "no board tables: $T/$f is missing. See the top of test/run.sh for how to get them."; exit 2; }
