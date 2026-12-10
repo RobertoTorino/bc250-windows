@@ -264,7 +264,7 @@ with fixed switches and then makes our settings. **Written, not run on a board y
 | `status` | The display adapter, whether the control application is there, the scheduled tasks, the driver's own account (`stages`, `health read`, fan, compute units). Upstream's parts against `gpu-driver/reviewed.txt`: the installer's parameters, the files in its folder and its scheduled tasks, each new one by name. As an administrator also upstream's pre-boot stage on the EFI partition. Changes nothing |
 | `review` | Writes what is there now into `reviewed.txt`. Run it after an install through this script, and read the difference in git before keeping it. The list holds the 46 parameters of upstream's installer of release 0.7.216.113-tester.39. Its files and tasks follow at the first install through the script |
 | `remove` | Upstream's `uninstall.cmd -KeepTestSigning`. It names an error of the uninstaller. Restart the board after it |
-| `install -Package <folder>` | Upstream's `install.cmd -Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels -SkipEfiStage`, without `-SkipEfiStage` for a release whose installer lacks it, such as tester.38. Refuses while an install is present. `-DryRun` runs upstream's checks only. `-Repair` passes upstream's `-Repair`, for when upstream's record in `C:\ProgramData\amdgpu-wddm` still names the removed version |
+| `install -Package <folder>` | Upstream's `install.cmd -Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels -SkipEfiStage -NoEfiStage`. The script leaves out a switch the release's installer lacks. tester.38 has neither, and tester.39 has no `-NoEfiStage`. Refuses while an install is present. `-DryRun` runs upstream's checks only. `-Repair` passes upstream's `-Repair`, for when upstream's record in `C:\ProgramData\amdgpu-wddm` still names the removed version |
 | `finish` | The fan back on the board's own curve (`fan auto store`), the list of programs that used the GPU switched off for the person who runs it and deleted. Then `bc250-stage.efi` and `bc250-stage.json` go from `\EFI\bc250` on the EFI partition, with the installer's copy `efi\bc250-stage.efi` in `C:\Program Files\amdgpu-wddm`. Then `status` runs |
 
 The other switches of the install line are the ones of 1 December; `-NoControlApp` is new and not tried.
@@ -325,3 +325,62 @@ after the restart then logged "EFI stage: staged on gpt-nvme". It wrote `bc250-s
 `\EFI\bc250`, and made no boot entry for it. It also copied `bc250-stage.efi` to
 `C:\Program Files\amdgpu-wddm\efi`. This is a fault of upstream's installer. So `finish` deletes the two
 files from the EFI partition, and the copy in `C:\Program Files\amdgpu-wddm\efi`.
+
+From tester.39v3 on, upstream's installer sets up its pre-boot stage and Custom Kernel Signers by default.
+It keeps `-NoEfiStage` across its restarts, unlike `-SkipEfiStage` (`common.ps1`, `InstallSwitches`). So `install`
+passes `-NoEfiStage` as well, and `finish` still deletes any stage files that remain.
+
+## The second `remove` through the script, 10 December 2026
+
+The uninstaller of tester.39 stopped with `state archive failed (exit 1306)`. It had already stopped the GPU device.
+1306 is Windows' `ERROR_REVISION_MISMATCH`.
+
+`C:\ProgramData\amdgpu-wddm\installer\state.json` still held `driver_state_removal` from the removal of the night
+before. Its transaction was `ef8087261a8245e2a3755c7e12f8323e`, in the phase `archived`. The installation after that
+removal kept the record. No script of tester.39 or tester.39v3 clears it.
+
+So the second removal reused the old transaction. The state worker writes `archive-<transaction>.bin` in
+`C:\Windows\System32\drivers\DriverData\amdgpu-wddm\StateV2`. That folder already held
+`archive-ef8087261a8245e2a3755c7e12f8323e.bin` from 00:17:42 that night. The worker returns 1306 when such a file
+holds other bytes. That check is `Matches` in `driver/state/windows_handoff.c`, at tag `v0.7.216.113-tester.39`.
+
+This is a fault of upstream's installer. It shows on the second removal after an installation that followed a
+removal.
+
+The failed archive left the settings store frozen for that transaction. The key
+`HKLM\SYSTEM\CurrentControlSet\Services\bc250kmd\SharedState\StateV2` held `Frozen` 1, and `FrozenBy` named
+`ef8087261a8245e2a3755c7e12f8323e`. The worker keeps a freeze after a failure, for an exact retry.
+
+A retry fails the same way. The archive holds a token of the current boot, so it never matches the file of the night
+before. Installing tester.39v3 over it fails as well. Its `prepare` freezes the store for a new transaction, and the
+worker refuses a store that another transaction froze. Its `abandon` step releases only the freeze of a stopped
+install.
+
+Moving that archive out of `StateV2` let the next `remove` pass the archive step. The folder lets only SYSTEM write,
+and the worker checks that access. So a scheduled task ran the move once as SYSTEM. The owner deleted the task after.
+
+That `remove` then stopped at the EFI stage step with "Cannot find path
+'C:\Program Files\amdgpu-wddm\installer\EfiStage.cs'". The uninstaller had removed `C:\Program Files\amdgpu-wddm` a few
+steps before. `efi-stage.ps1` loads `EfiStage.cs` from its own folder. This is a second fault of upstream's
+uninstaller. These steps after it did not run:
+
+- the certificate
+- test signing
+- the installer state in `C:\ProgramData\amdgpu-wddm`
+- the per-user data
+- the check of what stays behind
+
+After that removal and a restart, nothing was left of the driver's service, its package in the driver store or its
+files. Windows ran the GPU on Microsoft Basic Display Adapter. Four values stayed in the adapter's key
+`HKLM\SYSTEM\CurrentControlSet\Control\Video\{88DA0146-F3C1-11F1-BFF6-806E6F6E6963}\0000`:
+
+- `AmdgpuStateCatalog`
+- `AmdgpuDriverPackage`
+- `VulkanDriverName` and `VulkanDriverNameWow`
+- `AmdgpuAdl`, in its subkeys `CopyToVmWhenNewer` and `CopyToVmWhenNewerWow64`
+
+Each names the removed package folder in the driver store. Windows' basic driver used the same key and reads none
+of them. Installing tester.39v3 wrote them again.
+
+The owner reported both faults to upstream on Discord, 10 December 2026. The developer answered that a release after
+tester.39v3 brings the suggested fixes.

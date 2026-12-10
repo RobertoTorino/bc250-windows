@@ -24,9 +24,9 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 finish
 #       after upstream's installer said "verified": the fan back on the board's own curve, the list of programs that
 #       used the GPU switched off for the person who runs this, upstream's pre-boot stage deleted from the EFI
-#       partition, and the checks of "status". Upstream's installer drops -SkipEfiStage across its restarts, so the
-#       stage comes back with every install. Only bc250-stage.efi and bc250-stage.json are deleted there, and the
-#       installer's copy efi\bc250-stage.efi in upstream's folder.
+#       partition, and the checks of "status". Upstream's installer drops -SkipEfiStage across its restarts, so before
+#       tester.39v3 the stage comes back with every install. Only bc250-stage.efi and bc250-stage.json are deleted
+#       there, and the installer's copy efi\bc250-stage.efi in upstream's folder.
 param([Parameter(Position=0)][string]$Action = '', [string]$Package = '', [switch]$DryRun, [switch]$Repair)
 $ErrorActionPreference = 'Stop'
 $Root = Join-Path $env:ProgramFiles 'amdgpu-wddm'
@@ -126,17 +126,21 @@ switch ($Action) {
   $un = Join-Path $Root 'uninstall.cmd'; if (-not (Test-Path $un)) { throw "$un is missing: nothing of upstream's is installed here" }
   "running upstream's uninstaller. Test signing stays on."
   & cmd /c "`"$un`" -KeepTestSigning"; $code = $LASTEXITCODE; "uninstaller ended with code $code"
-  if ($code -ne 0) { "Upstream's uninstaller reported an error. Its pre-boot stage may still be on the EFI partition: status as an administrator lists it." }
-  "Restart the board now. Then: install.ps1 install -Package <folder>"
+  if ($code -ne 0) {
+    "Upstream's uninstaller reported an error, so the removal is not finished. Read its error above before you restart."
+    "Its pre-boot stage may still be on the EFI partition: status as an administrator lists it."
+  } else { "Restart the board now. Then: install.ps1 install -Package <folder>" }
 }
 'install' {
   Assert-Admin
   $cmd = Join-Path $Package 'files\install.cmd'; if (-not $Package -or -not (Test-Path $cmd)) { throw "-Package must name the unpacked release: '$cmd' is missing" }
   if ((Test-Path $Root) -and -not $DryRun) { throw "$Root exists. A clean install starts with 'install.ps1 remove' and the restart after it." }
   # -SkipEfiStage only where the release's installer knows it: tester.38 has no pre-boot stage and refuses the switch.
+  # -NoEfiStage likewise: from tester.39v3 on, the installer sets up its pre-boot stage and Custom Kernel Signers by
+  # default. It keeps -NoEfiStage across its restarts and drops -SkipEfiStage (common.ps1, InstallSwitches).
   $e = $null; $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Package 'files\installer\install.ps1'), [ref]$null, [ref]$e)
   $known = @(if ($ast.ParamBlock) { $ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath } })
-  $sw = '-Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels' + $(if ($known -contains 'SkipEfiStage') { ' -SkipEfiStage' } else { '' }) + $(if ($Repair) { ' -Repair' } else { '' }) + $(if ($DryRun) { ' -DryRun' } else { '' })
+  $sw = '-Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels' + $(if ($known -contains 'SkipEfiStage') { ' -SkipEfiStage' } else { '' }) + $(if ($known -contains 'NoEfiStage') { ' -NoEfiStage' } else { '' }) + $(if ($Repair) { ' -Repair' } else { '' }) + $(if ($DryRun) { ' -DryRun' } else { '' })
   "running upstream's installer: install.cmd $sw"
   "It restarts the board and goes on by itself at the next logon at the board. When it says 'verified': install.ps1 finish"
   & cmd /c "`"$cmd`" $sw"; "installer ended with code $LASTEXITCODE"

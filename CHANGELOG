@@ -1,3 +1,19 @@
+Changelog: 10-12-2026 18:09:37
+
+Fixed. gpu-driver/freeze-watch.ps1 checks each second whether the board's SSH port 22 answers, in place of a ping. The board's firewall answers no ping, so the ping log said NO ANSWER even while the board ran. The file is now freeze-watch-<time>-port.log. The Board Test page says so.
+
+Changelog: 10-12-2026 16:57:36
+
+Fixed. gpu-driver/install.ps1 remove no longer says to restart the board when upstream's uninstaller ends with an error. It says the removal is not finished and to read the error first.
+
+Changelog: 10-12-2026 16:41:24
+
+Fixed. gpu-driver/install.ps1 install also passes -NoEfiStage when the release's installer has it. From tester.39v3 on, upstream's installer sets up its pre-boot stage and Custom Kernel Signers by default. It keeps -NoEfiStage across its restarts but drops -SkipEfiStage.
+
+Changelog: 10-12-2026 16:35:21
+
+Fixed. The disclaimer ends with "All other product and company names belong to their owners." It changed in tools/mkdocs/disclaimer.py, the README and every chapter that writes it out.
+
 Changelog: 10-12-2026 14:51:19
 
 Fixed. The disclaimer names Nagi and amdgpu-wddm, the GPU driver Win Board Test and Win Quickfix work with, among the names that belong to their owners. It changed in tools/mkdocs/disclaimer.py, the README and every chapter that writes it out. bc250-acpi-efi's README and docs/process.md no longer say that a hang plus a power cycle boots the normal way. They say it should, because that was never tried on the board.

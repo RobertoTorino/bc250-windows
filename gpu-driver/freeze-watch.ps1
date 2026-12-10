@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Watches the board from another PC during a test that may freeze it, and writes what it sees to two files:
-#   freeze-watch-<time>-ping.log       one line a second: this PC's time and whether the board answered a ping
+#   freeze-watch-<time>-port.log       one line a second: this PC's time and whether the board's SSH port 22 answered
 #   freeze-watch-<time>-driver.log     the GPU driver's readings, once a second over SSH: the board's time, then
 #                                      bc250kmd_cli telemetry (clock, load, temperature, power, fan, VRAM)
 # Every line is on the disk as soon as it is written, so a freeze loses nothing on this side. When the SSH session
@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$pingLog = Join-Path $Folder "freeze-watch-$stamp-ping.log"
+$portLog = Join-Path $Folder "freeze-watch-$stamp-port.log"
 $driverLog = Join-Path $Folder "freeze-watch-$stamp-driver.log"
 
 function Write-Line([string]$Path, [string]$Text) {    # one line, on the disk at once
@@ -39,18 +39,21 @@ while ($true) {
 '@
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($remote))
 
-# The ping, in its own job, so a hanging SSH session doesn't stop it.
-$ping = Start-Job -ArgumentList $Board, $pingLog -ScriptBlock {
+# The port check, in its own job, so a hanging SSH session doesn't stop it. A TCP connection to port 22, not a ping:
+# the board's firewall has every inbound ping rule off, and the SSH server's port is open already.
+$port = Start-Job -ArgumentList $Board, $portLog -ScriptBlock {
     param($Board, $Path)
     while ($true) {
-        $answer = ping.exe -n 1 -w 900 $Board | Select-String 'TTL='
+        $client = New-Object Net.Sockets.TcpClient
+        try { $answer = $client.ConnectAsync($Board, 22).Wait(900) -and $client.Connected } catch { $answer = $false }
+        finally { $client.Close() }
         $text = if ($answer) { 'answer' } else { 'NO ANSWER' }
         [IO.File]::AppendAllText($Path, "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff') $text`n")
         Start-Sleep -Milliseconds 1000
     }
 }
 
-Write-Host "Writing to $pingLog"
+Write-Host "Writing to $portLog"
 Write-Host "and $driverLog"
 Write-Host 'Ctrl+C stops.'
 try {
@@ -66,6 +69,6 @@ try {
         Start-Sleep -Seconds 5
     }
 } finally {
-    Stop-Job $ping
-    Remove-Job $ping
+    Stop-Job $port
+    Remove-Job $port
 }
