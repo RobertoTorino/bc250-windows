@@ -1,3 +1,51 @@
+Changelog: 10-12-2026 14:51:19
+
+Fixed. The disclaimer names Nagi and amdgpu-wddm, the GPU driver Win Board Test and Win Quickfix work with, among the names that belong to their owners. It changed in tools/mkdocs/disclaimer.py, the README and every chapter that writes it out. bc250-acpi-efi's README and docs/process.md no longer say that a hang plus a power cycle boots the normal way. They say it should, because that was never tried on the board.
+
+Changelog: 10-12-2026 13:57:32
+
+Added. gpu-driver/freeze-watch.ps1 watches the board from another PC during a test that may freeze it. It writes a ping and the GPU driver's readings once a second to two files, and connects again after the board comes back. The Development chapter's Board Test page describes it.
+
+Changelog: 10-12-2026 01:07:52
+
+Added. gpu-driver/install.ps1 finish also deletes efi\bc250-stage.efi in C:\Program Files\amdgpu-wddm, the copy upstream's installer leaves there. The efi folder goes when it is empty.
+
+Changelog: 10-12-2026 00:56:01
+
+Added. gpu-driver/install.ps1 finish deletes bc250-stage.efi and bc250-stage.json from \EFI\bc250 on the EFI partition. Upstream's installer drops -SkipEfiStage across its restarts, so the stage comes back with each install. notes/gpu-driver-install.md records this.
+Fixed. gpu-driver/install.ps1 status shows the list of programs that used the GPU as %LOCALAPPDATA%\amdgpu-wddm\recent-launches.txt. It printed the path with the user name.
+
+Changelog: 10-12-2026 00:41:37
+
+Added. gpu-driver/install.ps1 install has -Repair, which passes upstream's -Repair. After a failed uninstall upstream's record still names the removed version, and its installer refuses without it.
+
+Changelog: 10-12-2026 00:25:58
+
+Fixed. gpu-driver/install.ps1 install passes -SkipEfiStage only when the release's installer has that parameter. The installer of tester.38 has no pre-boot stage and would refuse the switch.
+
+Changelog: 10-12-2026 00:22:11
+
+Fixed. gpu-driver/install.ps1 review refuses while upstream is not installed, so an empty install can no longer wipe reviewed.txt. That happened once, and the 46 parameters are back.
+Fixed. gpu-driver/install.ps1 remove no longer says the board restarts by itself. Upstream's uninstaller does not restart it. remove names an error of the uninstaller and says to restart.
+Added. notes/gpu-driver-install.md records the first remove: upstream's uninstaller failed at its last step and left its pre-boot stage on the EFI partition.
+
+Changelog: 10-12-2026 00:15:11
+
+Fixed. notes/cu-unlock.md recorded a run of upstream's CuMode on the test board on 1 December 2026, with 38 units. The owner never ran it, so the record is gone. The note keeps the board's tested masks and what the suite's logic needs. ACTIONS.md rows 3 and 11 and the power table of notes/gpu-driver-install.md no longer name 38 units.
+
+Changelog: 10-12-2026 00:05:58
+
+Fixed. bc250-acpi-efi's README and docs/process.md said the test board ran with 38 CUs unlocked under Windows before its new install. The owner says the CU unlock never ran there. They now say 8 cores and 16 threads. ACTIONS.md row 58 says the same.
+
+Changelog: 09-12-2026 23:52:07
+
+Added. gpu-driver/install.ps1 status compares upstream's parts with gpu-driver/reviewed.txt and names each new one: the installer's parameters, the files in its folder and its scheduled tasks. As an administrator it also looks for upstream's pre-boot stage on the EFI partition. install.ps1 review writes the list. It holds the 46 parameters of upstream's installer for now.
+Fixed. gpu-driver/install.ps1 no longer shows the user's name. It says "the user who runs this" instead.
+
+Changelog: 09-12-2026 23:47:59
+
+Added. bc250-acpi-efi's install.ps1 writes every action's output and errors to a log in C:\bc250\logs, readable after the restart. The log leaves out the transcript's header with the user and the machine, and replaces the user's name.
+
 Changelog: 09-12-2026 23:37:35
 
 Added. gpu-driver/install.ps1 passes -SkipEfiStage to upstream's installer, so the driver install leaves out upstream's pre-boot stage bc250-stage.efi. The suite has its own bc250acpi.efi for the steps before Windows starts.

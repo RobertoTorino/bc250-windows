@@ -12,8 +12,8 @@ One portal. Every part of your AMD BC-250.
 
 ## Claim
 
-Test it, tune it, unlock it and play on it. The BC250 Windows Suite brings {apps} apps running in Bazzite on
-the AMD BC-250. One portal installs them opens them and keeps them up to date.
+Test it, tune it, unlock it and play on it. The BC250 Windows Suite brings {apps} apps for Windows on the
+AMD BC-250. One portal installs them, opens them and keeps them up to date.
 
 ## Specs
 
@@ -80,6 +80,29 @@ asks before it installs or opens them. Every change is software-only, and you ca
 
 | App | Line |
 |---|---|
+| check | Read-only checks of the whole board, always installed. |
+| acpi | Frequency steps and idle states for the CPU. |
+| ssd | The health and the hours of your NVMe drives. |
+| overlay | Live CPU, GPU, memory and temperatures, always on top. |
+| upscaler | HelixSR upscaling in your games. |
+| bios | Every BIOS setting, hidden menus included, read-only. |
+| quickfix | Small fixes for one job each, always installed. |
+| controller | Battery and firmware updates for the DualSense and DualSense Edge. |
+| turing | Live system values on a small USB screen, in your own theme. |
+| webcam | The PS5 HD Camera as a webcam. |
+| sftp | Files between the board and another computer over SFTP. |
+| password | A strong random password, kept nowhere. |
+| consoles | Your PS4 or PS5, streamed to the board. |
+| clb | Your XBOX or XBOX Cloud Gaming, streamed to the board. |
+| shadps4 | PS4 games with shadPS4, from your .pkg files to Steam. |
+| kytyps5 | PS5 games with KytyPS5, added to Steam. |
+| rpcs3 | PS3 games with RPCS3 and your own firmware, added to Steam. |
+| pcsx2 | PS2 games with PCSX2 and your own BIOS, added to Steam. |
+| ppsspp | PSP games with PPSSPP, added to Steam. |
+| vita3k | PS Vita games with Vita3K, added to Steam. |
+| xenia | XBOX 360 games with Xenia Canary, added to Steam. |
+| quiz | A PlayStation quiz against the clock, with scores and trophies. |
+| datstation | PlayStation history, system versions, region codes and news. |
 
 ## Video
 

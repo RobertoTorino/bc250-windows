@@ -135,3 +135,26 @@ These figures are not comparable with the Bazzite suite's, which come from `stre
 * memtest_vulkan is limited to 3/4 of the VRAM and at most half of the available RAM.
 * A memory guard stops the run when the free RAM drops below 5%, at least 512 MiB. A thermal guard stops it at 95 C.
 * The tools run with the engine's rights. The window starts the engine as administrator.
+
+## Watching the board from another PC
+
+A test that may freeze the board needs a record that survives the freeze. `gpu-driver/freeze-watch.ps1` runs on
+another PC and watches the board over the network. Copy it there and run it in Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File freeze-watch.ps1 -Board <address> -User <account>
+```
+
+It writes two files in the current folder, or in the folder `-Folder` names:
+
+| File | What it holds |
+|---|---|
+| `freeze-watch-<time>-ping.log` | Each second, whether the board answered a ping |
+| `freeze-watch-<time>-driver.log` | Each second, the board's time and the GPU driver's readings from `bc250kmd_cli telemetry` |
+
+The driver's readings are the GPU clock, load, temperature and power, the fan and the VRAM in use. Each line is on
+the disk at once. A frozen board ends the SSH session within about 6 seconds. The script then writes that down and
+connects again every 5 seconds, so the start after the freeze is recorded too. Ctrl+C stops it.
+
+The board needs its SSH server and the GPU driver. The readings need no administrator rights. With a password, the
+script asks for it at each connection. With an SSH key, it runs unattended.

@@ -32,8 +32,8 @@ LINES = "| fan | Stay cool under load. |\n| quickfix | Always installed. |\n"
 
 
 def suite_with_apps(tmp_path, monkeypatch):
-    """A checkout whose portal has apps, and the copy with a line for each: the suite's own has none yet. The rest
-    is the checkout's own (the portal's package and pictures, core's fonts, the README)."""
+    """A checkout whose portal has apps, and the copy with a line for each in place of the suite's own lines. The
+    rest is the checkout's own (the portal's package and pictures, core's fonts, the README)."""
     root = tmp_path / "suite"
     (root / "portal").mkdir(parents=True)
     (root / "portal" / "apps.toml").write_text(APPS, encoding="utf-8")
@@ -43,9 +43,9 @@ def suite_with_apps(tmp_path, monkeypatch):
         if path.is_dir():
             (root / "portal" / path.name).symlink_to(path)
     copy = tmp_path / "copy-with-apps.md"
-    copy.write_text(article.COPY.read_text(encoding="utf-8").replace("| App | Line |\n|---|---|\n",
-                                                                     "| App | Line |\n|---|---|\n" + LINES),
-                    encoding="utf-8")
+    table = "| App | Line |\n|---|---|\n"
+    copy.write_text(re.sub(r"^\| App \| Line \|\n\|---\|---\|\n(\|.*\n)*", lambda _: table + LINES,
+                           article.COPY.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
     monkeypatch.setattr(article, "COPY", copy)
     return root, copy
 

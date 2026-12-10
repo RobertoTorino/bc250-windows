@@ -151,8 +151,8 @@ sudo bash ~/bc250acpi/install.sh persist         # once it works: make it the fi
 sudo bash ~/bc250acpi/install.sh remove          # take everything out again
 ```
 
-`test` sets `BootNext`. The boot order itself stays as it was. If the program hangs, switch the board off and on:
-it then boots the normal way.
+`test` sets `BootNext`. The boot order itself stays as it was. If the program hangs, switch the board off and on.
+It should then boot the normal way.
 
 ## 8. After the fix
 
@@ -280,8 +280,8 @@ EFI partition, which the wipe had removed, so it was dead.
    shutdown /r /t 3
    ```
 
-   The boot order stays as it was. If the program hangs, switch the board off and on: it boots Windows the normal
-   way.
+   The boot order stays as it was. If the program hangs, switch the board off and on. It should then boot Windows
+   the normal way.
 
 ### After the fix
 
@@ -519,7 +519,7 @@ Still to do:
 
 2 December 2026. The steps of sections 10 and 11 as one script, the counterpart of `board/install.sh`.
 It was written while the board was switched off. The owner ran it on the board later, before the board's new
-Windows install of 9 December 2026. The board then ran with 8 cores, 16 threads and 38 CUs unlocked.
+Windows install of 9 December 2026. The board then ran with 8 cores and 16 threads.
 
 | Command | What it does |
 |---|---|
@@ -551,6 +551,9 @@ How it differs from `install.sh`, and why:
   leaves alone a `highestmode` that was on before `persist`.
 - **A backup first.** Every command that changes something exports the boot configuration to `C:\bc250\backup`
   (`bcdedit /export`) and saves the list of firmware entries beside it.
+- **A log.** Every command writes what it prints to `C:\bc250\logs\install-<command>-<time>.log`, the red error
+  lines too. A command with `-Restart` leaves its output readable after the restart. The log leaves out the header
+  that names the user and the machine, and puts `<user>` in place of the user's name.
 
 Tested so far:
 
@@ -560,7 +563,7 @@ Tested so far:
 | `test\install_test.ps1`, 13 checks | Reading `bcdedit`'s output: English, translated labels, a boot order of one entry, no boot order, an entry for the next start, the entry and the test entry told apart | 13 of 13 pass |
 | The parser on the board's own listing of 1 December | 5 blocks, the boot order of 4 entries, the entry "BC-250 ACPI fix" with its path | as recorded in section 10 |
 
-| The owner's install on the board, before 9 December 2026 | The script installs the program, and the board starts through it | 8 cores, 16 threads and 38 CUs unlocked |
+| The owner's install on the board, before 9 December 2026 | The script installs the program, and the board starts through it | 8 cores and 16 threads |
 
 Not run on a board yet: the `highestmode` step of `persist`, `remove` and `status`, added on 9 December 2026.
 

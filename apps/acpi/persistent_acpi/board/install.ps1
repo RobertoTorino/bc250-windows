@@ -21,7 +21,8 @@
 #       only when nothing else is in it: the GPU driver's installer keeps files there too. It turns highestmode
 #       off again when persist turned it on.
 # Nothing is written to the BIOS flash: only UEFI boot variables and Windows' boot configuration (through bcdedit), and
-# files on the EFI partition. The CMOS is written only by bc250acpi.efi, after vram. Before the first change the boot configuration is exported to C:\bc250\backup.
+# files on the EFI partition. The CMOS is written only by bc250acpi.efi, after vram. Every action writes what it
+# prints, its errors too, to a log in C:\bc250\logs, so it can be read after a restart. Before the first change the boot configuration is exported to C:\bc250\backup.
 param([Parameter(Position=0)][string]$Action = '', [Parameter(Position=1)][string]$Value = '', [switch]$Restart, [switch]$Force)
 $ErrorActionPreference = 'Stop'
 $Label = 'BC-250 ACPI fix'; $TestLabel = 'BC-250 ACPI fix (test)'
@@ -174,6 +175,28 @@ function Get-Status {          # what bc250acpi.efi stored in this start, and th
                      Guard = [bool][Bc250Fw]::Get('Bc250CoresGuard', $Guid) }
 }
 
+# The log of one action: PowerShell's transcript, without its header, which names the user and the machine. The
+# user's name and folder are replaced in every line. A log that cannot be written changes nothing else.
+$LogDir = 'C:\bc250\logs'
+function Start-Log {
+  try { New-Item -ItemType Directory -Force $LogDir | Out-Null
+        $script:LogFile = Join-Path $LogDir ("install-{0}-{1}.log" -f $Action, (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        Start-Transcript -Path $script:LogFile -ErrorAction Stop | Out-Null }
+  catch { $script:LogFile = $null }
+}
+function Stop-Log {
+  if (-not $script:LogFile) { return }
+  try { Stop-Transcript -ErrorAction Stop | Out-Null } catch { }
+  try {
+    $keep = Get-Content $script:LogFile | Where-Object { $_ -notmatch '^(Username|RunAs User|Machine|Host Application|Process ID|Configuration Name|PSVersion|PSEdition|PSCompatibleVersions|BuildVersion|CLRVersion|WSManStackVersion|PSRemotingProtocolVersion|SerializationVersion|OS):' }
+    $name = '(?<![\w])' + [regex]::Escape($env:USERNAME) + '(?![\w])'      # a whole word: "Admin", never "Administrator"
+    $keep = $keep | ForEach-Object { [regex]::Replace($_.Replace($env:USERPROFILE, '%USERPROFILE%'), $name, '<user>') }
+    Set-Content $script:LogFile $keep
+  } catch { }
+}
+
+if ($Action -in 'test', 'persist', 'vram', 'cores-on', 'cores-off', 'status', 'remove') { Start-Log }
+try {
 switch ($Action) {
 'test' {
   Assert-Ready -NeedSource; Backup-Bcd
@@ -278,5 +301,6 @@ switch ($Action) {
   Show-Firmware (Get-Firmware)
   "The next start is plain Windows: the BIOS's own processor tables, 6 cores after the board has been without power."
 }
-default { Get-Content $MyInvocation.MyCommand.Path -TotalCount 20 | Select-Object -Skip 1; exit 1 }
+default { Get-Content $MyInvocation.MyCommand.Path -TotalCount 25 | Select-Object -Skip 1; exit 1 }
 }
+} finally { Stop-Log }

@@ -1,3 +1,11 @@
+Changelog: 10-12-2026 14:51:19
+
+Fixed. The Test question and the wiki no longer promise that switching a hung board off and on starts Windows the normal way. That was never tried on the board. They say it should, and that Windows Boot Manager in the BIOS boot menu is the way if it doesn't.
+
+Changelog: 09-12-2026 23:47:59
+
+Added. Every action writes a log to C:\bc250\logs, with the errors it printed. It stays readable after the restart. Remove leaves the logs, as it leaves the backups.
+
 Changelog: 09-12-2026 23:36:16
 
 Fixed. Remove deletes only the fix's own files in \EFI\bc250 on the EFI partition. The GPU driver's installer keeps files in the same folder, and Remove deleted them with the folder. The folder now goes only when it is empty. Status also lists the picture sizes the firmware offers, as the wiki now says.

@@ -1,3 +1,7 @@
+Changelog: 10-12-2026 14:51:19
+
+Fixed. copy.md has a line for each of the 23 apps, and its claim says the apps are for Windows, not Bazzite. The test's copy with test apps replaces the app lines in place of adding to them.
+
 Changelog: 07-12-2026 14:47:09
 
 Fixed. Comments no longer say which Bazzite or Linux code a part came from.

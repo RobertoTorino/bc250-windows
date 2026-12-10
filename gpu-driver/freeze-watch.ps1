@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Watches the board from another PC during a test that may freeze it, and writes what it sees to two files:
+#   freeze-watch-<time>-ping.log       one line a second: this PC's time and whether the board answered a ping
+#   freeze-watch-<time>-driver.log     the GPU driver's readings, once a second over SSH: the board's time, then
+#                                      bc250kmd_cli telemetry (clock, load, temperature, power, fan, VRAM)
+# Every line is on the disk as soon as it is written, so a freeze loses nothing on this side. When the SSH session
+# ends (a frozen board stops answering within about 6 s), the script writes that down and connects again every 5 s,
+# so the start after the freeze is recorded as well. Ctrl+C stops it.
+#
+#   powershell -ExecutionPolicy Bypass -File freeze-watch.ps1 -Board <address> -User <account> [-Folder <folder>]
+#
+# The board needs its SSH server and upstream's driver; the driver's readings need no administrator rights. With a
+# password the script asks for it at each connection; with an SSH key it runs unattended. Windows PowerShell 5.1.
+param(
+    [Parameter(Mandatory)][string]$Board,
+    [Parameter(Mandatory)][string]$User,
+    [string]$Folder = (Get-Location).Path
+)
+$ErrorActionPreference = 'Stop'
+
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$pingLog = Join-Path $Folder "freeze-watch-$stamp-ping.log"
+$driverLog = Join-Path $Folder "freeze-watch-$stamp-driver.log"
+
+function Write-Line([string]$Path, [string]$Text) {    # one line, on the disk at once
+    [IO.File]::AppendAllText($Path, "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff') $Text`n")
+}
+
+# What runs on the board: its own time, then the driver's readings, once a second until the session ends. The CLI's
+# path has a space, so the command goes as -EncodedCommand and no shell on the way splits it.
+$remote = @'
+$ProgressPreference = 'SilentlyContinue'
+$cli = 'C:\Program Files\amdgpu-wddm\tools\bc250kmd_cli.exe'
+while ($true) {
+    "board $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff')"
+    & $cli telemetry 1 2>&1
+    Start-Sleep -Milliseconds 1000
+}
+'@
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($remote))
+
+# The ping, in its own job, so a hanging SSH session doesn't stop it.
+$ping = Start-Job -ArgumentList $Board, $pingLog -ScriptBlock {
+    param($Board, $Path)
+    while ($true) {
+        $answer = ping.exe -n 1 -w 900 $Board | Select-String 'TTL='
+        $text = if ($answer) { 'answer' } else { 'NO ANSWER' }
+        [IO.File]::AppendAllText($Path, "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff') $text`n")
+        Start-Sleep -Milliseconds 1000
+    }
+}
+
+Write-Host "Writing to $pingLog"
+Write-Host "and $driverLog"
+Write-Host 'Ctrl+C stops.'
+try {
+    while ($true) {
+        Write-Line $driverLog "ssh: connecting to $Board"
+        & ssh.exe -o ServerAliveInterval=2 -o ServerAliveCountMax=3 -o ConnectTimeout=5 "$User@$Board" `
+            "powershell -NoProfile -NonInteractive -EncodedCommand $encoded" 2>&1 | ForEach-Object {
+            $line = [string]$_
+            if ($line -and $line -notmatch '^(#< CLIXML|<Objs )') { Write-Line $driverLog $line }
+        }
+        Write-Line $driverLog "ssh: session ended, exit $LASTEXITCODE"
+        Write-Host "$(Get-Date -Format 'HH:mm:ss') The SSH session ended. Connecting again in 5 s."
+        Start-Sleep -Seconds 5
+    }
+} finally {
+    Stop-Job $ping
+    Remove-Job $ping
+}

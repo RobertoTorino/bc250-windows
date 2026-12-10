@@ -50,7 +50,8 @@ sudo bash install.sh persist         # once it works: make it the first boot ent
 sudo bash install.sh remove          # take everything out again
 ```
 
-`test` leaves the boot order alone. If the board does not come up, switch it off and on: it boots the normal way.
+`test` leaves the boot order alone. If the board does not come up, switch it off and on. It should then boot the
+normal way.
 
 ## Install on a board running Windows
 
@@ -63,6 +64,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 persist         # once it w
 powershell -ExecutionPolicy Bypass -File install.ps1 remove          # take everything out again
 ```
 
+Every command writes what it prints, its errors too, to a log in `C:\bc250\logs`.
+
 `test` puts the program on the EFI partition under a name of its own, with a boot entry of its own. It leaves the
 boot order alone. If the board does not come up, switch it off and on. The command `persist` refuses unless the
 present start went through the test entry with the same file and without an error. It also turns on Windows' boot
@@ -70,8 +73,7 @@ option `highestmode`, so the desktop can use the screen's larger picture sizes. 
 again when `persist` turned it on. The command `status` shows the entries and the files. The commands `cores-on`
 and `cores-off` switch the 8-core unlock below.
 
-`install.ps1` installed the program on a BC-250 with Windows 11. That board then ran with 8 cores, 16 threads and
-38 CUs unlocked. Its `highestmode` step is newer and has not run on a board yet. Its reading of `bcdedit`'s output
+`install.ps1` installed the program on a BC-250 with Windows 11. That board then ran with 8 cores and 16 threads. Its `highestmode` step is newer and has not run on a board yet. Its reading of `bcdedit`'s output
 is tested by `test\install_test.ps1`, on any Windows. The steps by hand are in [docs/process.md](docs/process.md),
 sections 10 and 12.
 

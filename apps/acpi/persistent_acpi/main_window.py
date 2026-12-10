@@ -34,7 +34,9 @@ _QUESTIONS = {
              "This copies bc250acpi.efi to the EFI partition as a test file.\n"
              "It adds a boot entry that is used for the next start only.\n"
              "The boot order stays as it is.\n"
-             "If the board hangs, switch it off and on. It then starts Windows the normal way.\n\n" + ADMIN),
+             "If the board hangs, switch it off and on.\n"
+             "Windows should then start the normal way.\n"
+             "If it doesn't, choose Windows Boot Manager in the BIOS boot menu.\n\n" + ADMIN),
     "persist": ("Keep the ACPI fix for every start?\n\n"
                 "This copies bc250acpi.efi to the EFI partition.\n"
                 "It puts its boot entry first in the boot order.\n"

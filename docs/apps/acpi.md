@@ -73,8 +73,8 @@ Open **Win Persistent ACPI** and go through these steps.
 
 1. **Test.** The app copies the program to the EFI partition as a test file. It adds a boot entry that is used
    for the next start only. The boot order stays as it is.
-2. **Restart the board.** Use Restart, not Shut down. If the board hangs, switch it off and on. It then starts
-   Windows the normal way.
+2. **Restart the board.** Use Restart, not Shut down. If the board hangs, switch it off and on. Windows should
+   then start the normal way. If it doesn't, choose Windows Boot Manager in the BIOS boot menu.
 3. **Status.** Open the app again. The chip symbol in the title's line is green. Click **Status** to read how this
    start went.
 4. **Keep.** The app copies the program to its final place and puts its boot entry first in the boot order. It
@@ -123,7 +123,7 @@ folder. **Remove** leaves those alone, and deletes the folder only when it is em
 When **Keep** turned on the boot option `highestmode`, **Remove** turns it off again. The file `highestmode.set`
 in that folder records it. A `highestmode` that was on before **Keep** stays on.
 
-The saved boot configurations in `C:\bc250\backup` stay.
+The saved boot configurations in `C:\bc250\backup` and the logs in `C:\bc250\logs` stay.
 
 ## What goes where
 
@@ -136,6 +136,7 @@ The saved boot configurations in `C:\bc250\backup` stay.
 | The firmware's boot entries | "BC-250 ACPI fix" and "BC-250 ACPI fix (test)" |
 | Windows' boot configuration | the boot option `highestmode`, after **Keep** |
 | `C:\bc250\backup` | the boot configuration, saved before every change |
+| `C:\bc250\logs` | a log of every action, with its errors, readable after the restart |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-persistent-acpi` | the output of a running action, removed when it ends |
 
 ## From a terminal

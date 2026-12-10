@@ -84,7 +84,7 @@ meter and the same session as the readings in `bc250-acpi-efi/docs/process.md`.
 | Basic display adapter, without the ACPI fix | 95.7 to 96.1 W |
 | Basic display adapter, with the ACPI fix | 95.7 to 96.1 W |
 | amdgpu-wddm driver (24 compute units, DPM on), with the ACPI fix | 71.2 to 72.0 W |
-| The same with 8 cores, 38 compute units and the fan on the board's own curve, nobody logged on | about 69 W |
+| The same with 8 cores and the fan on the board's own curve, nobody logged on | about 69 W |
 
 The last row was read later the same evening, after the core unlock, the compute unit unlock and the change of
 the fan (load 0.1 %, fan 1157 rpm at 39 C). It differs from the row above it in four things at once, and in the
@@ -261,10 +261,11 @@ with fixed switches and then makes our settings. **Written, not run on a board y
 
 | Command | What it does |
 |---|---|
-| `status` | The display adapter, whether the control application is there, the scheduled tasks, the driver's own account (`stages`, `health read`, fan, compute units). Changes nothing |
-| `remove` | Upstream's `uninstall.cmd -KeepTestSigning`, then the restart |
-| `install -Package <folder>` | Upstream's `install.cmd -Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels -SkipEfiStage`. Refuses while an install is present. `-DryRun` runs upstream's checks only |
-| `finish` | The fan back on the board's own curve (`fan auto store`), the list of programs that used the GPU switched off for the person who runs it and deleted, then `status` |
+| `status` | The display adapter, whether the control application is there, the scheduled tasks, the driver's own account (`stages`, `health read`, fan, compute units). Upstream's parts against `gpu-driver/reviewed.txt`: the installer's parameters, the files in its folder and its scheduled tasks, each new one by name. As an administrator also upstream's pre-boot stage on the EFI partition. Changes nothing |
+| `review` | Writes what is there now into `reviewed.txt`. Run it after an install through this script, and read the difference in git before keeping it. The list holds the 46 parameters of upstream's installer of release 0.7.216.113-tester.39. Its files and tasks follow at the first install through the script |
+| `remove` | Upstream's `uninstall.cmd -KeepTestSigning`. It names an error of the uninstaller. Restart the board after it |
+| `install -Package <folder>` | Upstream's `install.cmd -Console -NoControlApp -NoWallpaper -NoBootLogo -NoComponents -NoModels -SkipEfiStage`, without `-SkipEfiStage` for a release whose installer lacks it, such as tester.38. Refuses while an install is present. `-DryRun` runs upstream's checks only. `-Repair` passes upstream's `-Repair`, for when upstream's record in `C:\ProgramData\amdgpu-wddm` still names the removed version |
+| `finish` | The fan back on the board's own curve (`fan auto store`), the list of programs that used the GPU switched off for the person who runs it and deleted. Then `bc250-stage.efi` and `bc250-stage.json` go from `\EFI\bc250` on the EFI partition, with the installer's copy `efi\bc250-stage.efi` in `C:\Program Files\amdgpu-wddm`. Then `status` runs |
 
 The other switches of the install line are the ones of 1 December; `-NoControlApp` is new and not tried.
 
@@ -296,5 +297,31 @@ contain it.
 - The secure processor (PCI 1022:143E) has no driver. Upstream's verify step reports this as information, not as a
   fault.
 - Replacing Nagi Control App with our own tools, on top of `bc250kmd_cli` or the interface it uses. The owner
-  wants the control application gone early. By the source the driver does not need it (section above); the
-  reinstall with `-NoControlApp` is not tried.
+  wants the control application gone early. By the source the driver does not need it (section above).
+
+## The first `remove` through the script, 10 December 2026
+
+Upstream's uninstaller of release 0.7.216.113-tester.39 removed the driver and its folder
+`C:\Program Files\amdgpu-wddm`. Its last step then failed with exit code 1. That step removes the pre-boot stage
+from the EFI partition, and it needs `installer\EfiStage.cs` from the folder the uninstaller had already deleted.
+The files `bc250-stage.efi` and `bc250-stage.json` in `\EFI\bc250` were therefore not removed by it. The board did
+not restart by itself. Windows used the Microsoft Basic Display Adapter afterward.
+
+The install after it stopped at once. Upstream's record `C:\ProgramData\amdgpu-wddm\installer\state.json` still said
+"tester.39, verified", so the installer reported the version as installed already. It names `-Repair` for this case.
+
+## The install through the script, 10 December 2026
+
+The script ran upstream's installer of release 0.7.216.113-tester.39 with `-Repair`. The installer restarted the
+board three times and recorded "verified". The adapter is "BC-250 GPU (amdgpu-wddm)", driver 40.7.216.113, status OK.
+Upstream's folder has no `control` folder. The install left out the wallpaper, the start picture, the components and the models. The
+three tasks "amdgpu-wddm start confirm", "amdgpu-wddm start window" and "amdgpu-wddm startup confirm" each ran with
+result 0. `CuMode` reads 24, the release default in `registry-defaults.json`. By upstream's `INSTALL.md`, 24 is the
+number of compute units the firmware switches on.
+
+The pre-boot stage came back despite `-SkipEfiStage`. Upstream's log lists the switches it keeps for the parts after
+its restarts. That list was `-NoControlApp -Repair -NoWallpaper -NoBootLogo`, without `-SkipEfiStage`. The part
+after the restart then logged "EFI stage: staged on gpt-nvme". It wrote `bc250-stage.efi` and `bc250-stage.json` to
+`\EFI\bc250`, and made no boot entry for it. It also copied `bc250-stage.efi` to
+`C:\Program Files\amdgpu-wddm\efi`. This is a fault of upstream's installer. So `finish` deletes the two
+files from the EFI partition, and the copy in `C:\Program Files\amdgpu-wddm\efi`.
