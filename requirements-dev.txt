@@ -9,6 +9,7 @@
 -r apps/bios/requirements-dev.txt
 -r apps/check/requirements-dev.txt
 -r apps/consoles/requirements-dev.txt
+-r apps/cores/requirements-dev.txt
 -r apps/kytyps5/requirements-dev.txt
 -r apps/pcsx2/requirements-dev.txt
 -r apps/ppsspp/requirements-dev.txt

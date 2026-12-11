@@ -718,7 +718,7 @@ How to install and use it: [@APP_NAME@ in the wiki](@WIKI@apps/@NAME@/).
 GPL-3.0-or-later, see [LICENSE](LICENSE).
 '''
 
-GITIGNORE = "/.idea/\n.DS_Store\n__pycache__/\n*.pyc\n\n.pytest_cache/\n"
+GITIGNORE = "# SPDX-License-Identifier: GPL-3.0-or-later\n/.idea/\n.DS_Store\n__pycache__/\n*.pyc\n\n.pytest_cache/\n"
 REQUIREMENTS = "# SPDX-License-Identifier: GPL-3.0-or-later\nPyQt6@PYQT@\n"
 REQUIREMENTS_DEV = "# SPDX-License-Identifier: GPL-3.0-or-later\n-r requirements.txt\npytest>=8\n"
 
@@ -924,7 +924,7 @@ def write_app(root: Path, suite: Suite, app: NewApp) -> list[Path]:
     put(folder / "tests" / "test_main_window.py", fill(TEST_WINDOW_PY, app, suite))
     put(folder / "install.ps1", fill(INSTALL_PS1, app, suite))
     put(folder / "run.ps1", fill(RUN_PS1, app, suite))
-    put(folder / "requirements.txt", REQUIREMENTS)
+    put(folder / "requirements.txt", fill(REQUIREMENTS, app, suite))
     put(folder / "requirements-dev.txt", REQUIREMENTS_DEV)
     put(folder / "VERSION", "0.1.0\n")
     put(folder / "CHANGELOG", f"Changelog: {amsterdam_now()}\n\nAdded. {app.app_name}: the first version, written "

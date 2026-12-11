@@ -115,6 +115,10 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-Webcam-M
 name = "Win Quickfix"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe"]
 
+[app.cores]
+name = "Win Core Unlock"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\Win-Core-Unlock.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -314,6 +318,30 @@ owner = "core"
 need = "optional"
 usage = "Records a game and takes a screenshot in the game managers."
 
+[[tool]]
+name = "stress-ng"
+description = "A load and check program for the CPU and memory. Its --verify checks every result, so it catches wrong results as well as crashes. Cygwin's build, 12 files that Win Quickfix puts in the suite's tools folder; no package installs it."
+executables = ["stress-ng.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/tools/stress-ng/stress-ng.exe"]
+
+[[tool.source]]
+owner = "cores"
+need = "optional"
+usage = "The load of the core test, pinned to one core at a time."
+anchor = "before-you-start"
+
+[[tool]]
+name = "Prime95"
+description = "Prime95's torture test is a long, heavy CPU and memory load that finds marginal cores other tests miss. A download from mersenne.org that Win Quickfix unpacks into the suite's tools folder; no package installs it."
+executables = ["prime95.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/tools/prime95/prime95.exe"]
+
+[[tool.source]]
+owner = "cores"
+need = "optional"
+usage = "Prime95 torture test for a longer burn-in."
+anchor = "longer-burn-in-prime95"
+
 [[dependency]]
 name = "PyQt6"
 description = "The Python bindings of the Qt 6 toolkit. Every suite app draws its windows with it; the wheels include Qt itself, so nothing is layered onto the system."
@@ -416,6 +444,10 @@ specifier = ">=6.11,<7"
 
 [[dependency.source]]
 owner = "quickfix"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "cores"
 specifier = ">=6.11,<7"
 
 [[dependency]]

@@ -6,6 +6,7 @@
 # and put them in test/board/ (ignored by git) or name the folder in BOARD_TABLES.
 #   0. cores_test: the core unlock decision (src/bc250_cores.h) against a simulated SMU
 #      cmos_test:  the VRAM split decision (src/bc250_cmos.h) against a simulated CMOS bank
+#      startlog_test: the start log (src/bc250_startlog.h): damaged logs, steps, a crashed start, 16 slots
 #   1. host_test: decoder, domains, table recognition
 #   2. iasl -d:   the tables decompile without an error
 #   3. acpiexec:  loaded with the board's DSDT they resolve every name, and _PSS/_PCT/_PSD/_CST/_CSD evaluate
@@ -20,6 +21,8 @@ gcc -Wall -Wextra -Werror -O1 -o build/test/cores_test test/cores_test.c
 build/test/cores_test | sed 's/^/  /'; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 gcc -Wall -Wextra -Werror -O1 -o build/test/cmos_test test/cmos_test.c
 build/test/cmos_test | sed 's/^/  /'; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+gcc -Wall -Wextra -Werror -O1 -o build/test/startlog_test test/startlog_test.c
+build/test/startlog_test | sed 's/^/  /'; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 T=${BOARD_TABLES:-test/board}
 for f in DSDT SSDT1 SSDT2 APIC; do
   [ -f "$T/$f" ] || { echo "no board tables: $T/$f is missing. See the top of test/run.sh for how to get them."; exit 2; }

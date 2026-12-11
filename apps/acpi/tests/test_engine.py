@@ -15,7 +15,7 @@ from persistent_acpi import engine
 from persistent_acpi.elevated import Declined
 
 SUITE = Path(__file__).resolve().parents[3]
-HASH = "068df30517e7c4dd4e36cb8a2913410faeb905613a214ed70d32d8037e707bc1"
+HASH = "e8b7e3b2ae4f046d7c65d38d3183a8d06c2a31db22274f8ac6f1ba80927719f6"
 OTHER = "c29172f2" + "0" * 56
 
 # The shape of "install.ps1 status" (identifiers made up): the fix kept, this start through it.
@@ -25,10 +25,12 @@ boot order:
   {{bootmgr}}  \\EFI\\MICROSOFT\\BOOT\\BOOTMGFW.EFI  Windows Boot Manager
 next start only: not set
 EFI partition, \\EFI\\bc250:
-  bc250acpi.efi                85807  {HASH}
+  bc250acpi.efi                87194  {HASH}
 this start went through: BC-250 ACPI fix
 status of this start: version=0.2.1 bc250=1 already=0 pm=1 stub=1 dropped=1 pstates=8 cpus=12 c2=0x414 err=0x0
 core unlock guard: not set
+start log, oldest first (the time is the BIOS clock's):
+  #1     2026-12-11 01:20:00  started Windows                      cores=off mask=0x77>0x100 smu=0x100 threads=0 found=0 guard=0
 picture sizes the firmware offers: not recorded (bc250acpi.efi 0.2.1 and later)
 """
 

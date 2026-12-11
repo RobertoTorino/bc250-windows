@@ -108,16 +108,17 @@ app does.
 | Test | uses the fix for the next start only |
 | Keep | keeps the fix for every start |
 | Remove | deletes the boot entries and the fix's files on the EFI partition |
-| Status | reads the boot entries, the files on the EFI partition and this start's status. It also lists the picture sizes the firmware offers. It changes nothing. |
+| Status | reads the boot entries, the files on the EFI partition and this start's status. It also shows the start log of the last 16 starts and lists the picture sizes the firmware offers. It changes nothing. |
 
 The box under the pills shows what the last action printed.
 
 ## Remove
 
 **Remove** deletes both boot entries and the fix's own files in the folder `\EFI\bc250` on the EFI partition.
+It also deletes the start log in the firmware's variables.
 After the next restart the board uses the BIOS's own tables again.
 
-Those files include `cores.on`, the switch of the core unlock. The GPU driver's installer keeps files in the same
+Those files include `cores.on`, the switch of [Win Core Unlock](cores.md). The GPU driver's installer keeps files in the same
 folder. **Remove** leaves those alone, and deletes the folder only when it is empty.
 
 When **Keep** turned on the boot option `highestmode`, **Remove** turns it off again. The file `highestmode.set`
@@ -134,6 +135,7 @@ The saved boot configurations in `C:\bc250\backup` and the logs in `C:\bc250\log
 | `\EFI\bc250\bc250acpi-previous.efi` on the EFI partition | another version of the program that **Keep** replaced |
 | `\EFI\bc250\highestmode.set` on the EFI partition | the record that **Keep** turned on `highestmode` |
 | The firmware's boot entries | "BC-250 ACPI fix" and "BC-250 ACPI fix (test)" |
+| The firmware's variables | the start log `Bc250StartLog`, with the last 16 starts and the step each one reached |
 | Windows' boot configuration | the boot option `highestmode`, after **Keep** |
 | `C:\bc250\backup` | the boot configuration, saved before every change |
 | `C:\bc250\logs` | a log of every action, with its errors, readable after the restart |

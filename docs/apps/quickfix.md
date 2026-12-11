@@ -53,7 +53,8 @@ refresh symbol beside it reads again. The small round **i** says what the quickf
 ## Quickfix
 
 **Quickfix** shows you which optional tools Win Board Test's tests use, and installs the missing ones. Board Test runs
-without them. A test whose tool is missing says so.
+without them. A test whose tool is missing says so. It also installs the two load tools of
+[Win Core Unlock](cores.md#before-you-start).
 
 The window lists the tools with the tests that use them. A filled dot marks each tool that is there. The **Tools
 found** box counts them. The window looks where the tests look:
@@ -71,11 +72,30 @@ all** installs every group.
 |---|---|---|
 | Binaries | `memtest_vulkan.exe`, `vkpeak.exe`, `PresentMon.exe` | Their latest GitHub release, checked against the SHA-256 GitHub lists |
 | Speed test | `speedtest.exe` of Ookla | Ookla's CLI. Running it accepts Ookla's license and privacy terms |
+| stress-ng | `stress-ng.exe` | Cygwin's build, only its 12 files, checked against the SHA-512 Cygwin lists |
+| Prime95 | `prime95.exe` | The latest release from mersenne.org, checked against the SHA-256 listed there |
 | Vulkan SDK | `vkcube.exe` | LunarG's Vulkan SDK. Its pill opens LunarG's download page |
 | With the driver | `vulkaninfo.exe` | The GPU driver's package |
 
 The Vulkan SDK has an installer and a license of its own, so Win Quickfix does not install it.
 [Win Board Test](check.md#tests-that-load-the-board) lists the tests that use each tool.
+
+The groups **stress-ng** and **Prime95** hold no test's tools. [Win Core Unlock](cores.md#before-you-start) runs them
+as its load. Prime95's torture test is its [longer burn-in](cores.md#longer-burn-in-prime95).
+
+`stress-ng` is Cygwin's build. The pill reads Cygwin's package list, `setup.ini`, from the mirror
+`mirrors.kernel.org`. It downloads the packages of `stress-ng` and of the 11 libraries it loads. It compares each
+download with the SHA-512 listed there. It takes one file from each package, 12 files in all, into
+`%LOCALAPPDATA%\bc250-windows-suite\tools\stress-ng`. `stress-ng` must then start from that folder, or the folder is
+removed again.
+
+The Prime95 pill installs the release that mersenne.org's download page lists at that moment. It compares the
+download with the SHA-256 listed there. When the page can't be read, it uses the release the script knows. It unpacks
+Prime95 into `%LOCALAPPDATA%\bc250-windows-suite\tools\prime95`.
+
+A file `.release` in each of the two folders names the downloads unpacked there. To get a newer release later, run
+the script with `-StressNg` or `-Prime95` again. It installs a newer release when one is listed.
+A `stress-ng.exe` or `prime95.exe` on the `PATH` was not installed by the script, so it leaves that one alone.
 
 ## Performance Log Users
 

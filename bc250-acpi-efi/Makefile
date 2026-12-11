@@ -17,13 +17,13 @@ SECTIONS := -j .text -j .sdata -j .data -j .rodata -j .dynamic -j .dynsym -j .re
 all: build/bc250acpi.efi
 	@sha256sum build/bc250acpi.efi
 
-build/main.o: src/main.c src/bc250_aml.h src/bc250_cores.h src/bc250_cmos.h
+build/main.o: src/main.c src/bc250_aml.h src/bc250_cores.h src/bc250_cmos.h src/bc250_startlog.h
 	@mkdir -p build
 	gcc $(CFLAGS) -c -o $@ $<
 
 # Emulator builds: main-emu.o takes the CPU registers from the board survey instead of reading them (BC250_EMULATOR),
 # dump.o is the stand-in boot loader of test/qemu.sh. Neither is ever installed on a board.
-build/main-emu.o: src/main.c src/bc250_aml.h src/bc250_cores.h src/bc250_cmos.h
+build/main-emu.o: src/main.c src/bc250_aml.h src/bc250_cores.h src/bc250_cmos.h src/bc250_startlog.h
 	@mkdir -p build
 	gcc $(CFLAGS) -DBC250_EMULATOR -c -o $@ $<
 

@@ -62,6 +62,14 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
 - [Win Board Test](apps/check.md#privacy) pings and resolves `google.com` in its network tests. It also asks
   `www.example.com` for a page header, the server Windows takes its time from, and Windows Update which
   updates are available. Its speed test runs only when you ask for it, against Ookla's servers.
+- [Win Quickfix](apps/quickfix.md#quickfix) downloads a tool only when you click **Install** on its group. The tools
+  come from these servers:
+    - memtest_vulkan, vkpeak and PresentMon from their GitHub releases (`api.github.com`, `github.com`)
+    - Ookla's speedtest CLI from Ookla (`install.speedtest.net`)
+    - stress-ng from Cygwin's mirror (`mirrors.kernel.org`)
+    - Prime95 from mersenne.org (`www.mersenne.org`, `download.mersenne.ca`)
+- The share window of [Win Core Unlock](apps/cores.md#the-window) opens Google Drive (`drive.google.com`) in your
+  browser. The app uploads nothing. You drag the results file into Google Drive yourself.
 - [Win SFTP Manager](apps/sftp.md) connects only to the host you enter. Its profiles keep the host, port, username
   and key path, never a password.
 - [Win DatStation](apps/datstation.md#privacy) loads the PlayStation Blog's feed on its PS News page.

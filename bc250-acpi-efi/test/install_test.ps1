@@ -78,4 +78,24 @@ Check 'translated: path' $b[1].Path '\EFI\MICROSOFT\BOOT\BOOTMGFW.EFI'
 $b = @(ConvertFrom-Bcd ("Firmware Boot Manager`n---------------------`nidentifier              {fwbootmgr}`ntimeout                 1" -split "`n"))
 Check 'empty order' @(Get-BcdOrder $b).Count 0
 
+# the start log: a crashed start's record keeps its last step, and the order is oldest first across the ring's end
+function New-Record([uint32]$seq, [byte]$step, [byte]$verdict, [uint16]$before, [byte]$threads, [byte]$flags, [byte]$minute) {
+  $r = New-Object byte[] 24
+  [BitConverter]::GetBytes($seq).CopyTo($r, 0); $r[4] = $step; $r[5] = $verdict; [BitConverter]::GetBytes($before).CopyTo($r, 6)
+  [BitConverter]::GetBytes([uint16]0x100).CopyTo($r, 8); [BitConverter]::GetBytes([uint16]0x100).CopyTo($r, 10)
+  $r[12] = $threads; $r[13] = $flags; [BitConverter]::GetBytes([uint16]2026).CopyTo($r, 14); $r[16] = 12; $r[17] = 11; $r[19] = $minute
+  , $r
+}
+$log = New-Object byte[] 392
+[Text.Encoding]::ASCII.GetBytes('B25L').CopyTo($log, 0); $log[4] = 1; $log[5] = 3; $log[6] = 1
+(New-Record 40 4 0 0xFF 16 0x04 0).CopyTo($log, 8 + 24 * 14)
+(New-Record 41 3 2 0xFF 12 0x0E 1).CopyTo($log, 8 + 24 * 15)
+(New-Record 42 4 0 0xFF 16 0x05 7).CopyTo($log, 8 + 24 * 0)
+$lines = @(Format-StartLog $log)
+Check 'start log: a heading and three records' $lines.Count 4
+Check 'start log: oldest first' ($lines[1] -match '^  #40 ') $true
+Check 'start log: the restart of the unlock' ($lines[2] -match '#41 +2026-12-11 00:01:00  restarted the board itself \(core unlock\) +cores=restart mask=0xFF>0x100 smu=0x100 threads=12 found=0 guard=1') $true
+Check 'start log: the guard found after it' ($lines[3] -match '#42 .* started Windows .* cores=already .* found=1 guard=0') $true
+Check 'start log: none of ours' @(Format-StartLog ([Text.Encoding]::ASCII.GetBytes('nothing'))).Count 1
+
 if ($fail) { "$fail FAILED"; exit 1 } else { 'ALL OK' }

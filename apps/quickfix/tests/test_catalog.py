@@ -29,7 +29,8 @@ def test_the_groups_are_the_installers():
     assert [g.option for g in state.GROUPS] == [f"-{s}" for s in re.findall(r"\[switch\]\$(\w+)", switches)][:-1]
     assert "[switch]$All" in switches
     assert "if ($Bins) { Install-Memtest; Install-Vkpeak; Install-PresentMon }" in script and "if ($SpeedTest) { Install-Speedtest }" in script
-    assert "if ($All) { $Bins = $true; $SpeedTest = $true }" in script
+    assert "if ($StressNg) { Install-StressNg }" in script and "if ($Prime95) { Install-Prime95 }" in script
+    assert "if ($All) { $Bins = $true; $SpeedTest = $true; $StressNg = $true; $Prime95 = $true }" in script
 
 
 def test_the_installer_checks_the_downloads_and_stays_in_its_folder():
@@ -38,8 +39,26 @@ def test_the_installer_checks_the_downloads_and_stays_in_its_folder():
     script = (ROOT / state.SCRIPT).read_text(encoding="utf-8")
     body = script[script.index("function Install-Vkpeak"):]
     assert body.index("Get-Checked") < body.index("Expand-Archive")
-    assert "GitHub lists no SHA-256" in script and "does not match the SHA-256" in script
+    assert "[string]$Source = 'GitHub', [string]$Algorithm = 'SHA256'" in script
+    assert '"$Source lists no $shown for' in script and '"$($Asset.Name) does not match the $shown $Source lists' in script
     assert r"Join-Path $env:LOCALAPPDATA 'bc250-windows-suite\tools'" in script
     engine = (SUITE / "apps" / "check" / "board-test.ps1").read_text(encoding="utf-8")
     assert r"$Tools = Join-Path $env:LOCALAPPDATA 'bc250-windows-suite\tools'" in engine
     assert script.isascii()                     # Windows PowerShell 5.1 reads a file without a BOM as ANSI
+
+
+def test_stress_ng_and_prime95_are_checked_where_core_unlock_looks():
+    """Cygwin's SHA-512 and mersenne.org's SHA-256 are compared before a download is unpacked, stress-ng takes only
+    its 12 files and must start from them, and Win Core Unlock looks in the tools folder they go to."""
+    script = (ROOT / state.SCRIPT).read_text(encoding="utf-8")
+    body = script[script.index("function Install-StressNg"):script.index("function Prime95-Latest")]
+    assert body.index("Get-Checked $p $f 'Cygwin' 'SHA512'") < body.index("& $Tar -xf")
+    assert body.index("--version") < body.index("Set-Release")
+    files = re.findall(r"'([\w+.-]+\.(?:exe|dll))'", script[script.index("$StressNgFiles"):script.index("$P95Page")])
+    assert len(files) == 12 and "stress-ng.exe" in files and "cygwin1.dll" in files
+    body = script[script.index("function Install-Prime95"):]
+    assert body.index("Get-Checked $a $z 'mersenne.org'") < body.index("Expand-Archive")
+    assert re.search(r"Sha = '[0-9a-f]{64}'", script) and "p95v3019b20.win64.zip" in script
+    cores = (SUITE / "apps" / "cores" / "core_unlock" / "bisect.py").read_text(encoding="utf-8")
+    assert 'TOOLS_DIR = Path(os.environ.get("LOCALAPPDATA", "")) / "bc250-windows-suite" / "tools"' in cores
+    assert 'self.find("stress-ng.exe")' in cores and 'self.find("prime95.exe")' in cores

@@ -384,3 +384,25 @@ of them. Installing tester.39v3 wrote them again.
 
 The owner reported both faults to upstream on Discord, 10 December 2026. The developer answered that a release after
 tester.39v3 brings the suggested fixes.
+
+## Our own build: what it needs from Windows, 10 December 2026
+
+The build is `bc250-windows-driver-0.7.216.115-bc250.1`, from upstream's tester.39v3 source. The owner installed it
+on 10 December 2026 with the bundle's `install.ps1`, without the state steps.
+
+**The Visual C++ runtime is not needed.** No program or library of the bundle imports `vcruntime140.dll`,
+`msvcp140.dll` or the CRT's `api-ms-win-crt` files. That was read in the import tables of its 28 programs and
+libraries. Upstream's installer says the same in `common.ps1`. It installs Microsoft's runtime only for its llama.cpp
+extra.
+
+**The Vulkan loader is needed.** Four libraries of the package load `vulkan-1.dll` while they run:
+
+- `amdgpu_wddm_dxvk.dll` and its 32-bit copy, for Direct3D 11
+- `bc250d3d_zink.dll`, the desktop path
+- `amdgpu_wddm_gl.dll`, for OpenGL
+
+Windows has no loader of its own. Upstream's installer brings LunarG's Vulkan Runtime 1.4.363.0
+(`VulkanRT-X64-1.4.363.0-Installer.exe`, signed by LunarG). winget offers it as `KhronosGroup.VulkanRT`. It puts the
+64-bit loader in `System32` and the 32-bit one in `SysWOW64`. It leaves a newer loader in place. It has no
+uninstaller. The bundle's `install.ps1` does not bring the loader. It only reports its version. The test board has
+1.4.363.0 in both folders, left from upstream's installer.

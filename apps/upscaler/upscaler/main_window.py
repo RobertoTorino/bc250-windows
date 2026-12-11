@@ -637,5 +637,5 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ misc
     def _open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
-        if not open_path(folder):
+        if not open_path(folder):                   # Windows opens a folder in Explorer
             QMessageBox.warning(self, "Could not open", str(folder))

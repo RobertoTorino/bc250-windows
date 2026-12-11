@@ -35,6 +35,8 @@ The board itself: test it, tune it, unlock it, cool it, and keep it running well
 [Win System Overlay](apps/overlay.md): A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk.
 
 [Win Persistent ACPI](apps/acpi.md): Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts.
+
+[Win Core Unlock](apps/cores.md): Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock.
 </div>
 <div class="home-card" markdown>
 #### :material-expansion-card: Graphics
@@ -49,6 +51,8 @@ Graphics features for games on the board's GPU.
 Handy tools around the board.
 
 [Win BIOS Reader](apps/bios.md): The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only.
+
+[Win Quickfix](apps/quickfix.md): Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.
 </div>
 <div class="home-card" markdown>
 #### :material-tune-variant: Management
@@ -91,8 +95,6 @@ Apps for playing games.
 [Win KytyPS5 Manager](apps/kytyps5.md): Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
 
 [Win Webcam Manager](apps/webcam.md): The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.
-
-[Win Quickfix](apps/quickfix.md): Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.
 </div>
 </div>
 

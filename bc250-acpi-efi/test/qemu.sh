@@ -7,7 +7,8 @@
 #   case twice: the application started by itself a second time: tables are not installed twice
 #   cases unlock-*: the core unlock (file EFI\bc250\cores.on) against the emulator build's stand-in SMU, through real
 #               restarts of the virtual machine: it works, the cores never come up, the restart loses the mask, and
-#               switching it off and on again. In every case the machine must restart at most once and then boot.
+#               switching it off and on again. Switched off, it only reads the mask. In every case the machine must
+#               restart at most once and then boot.
 #   cases vram-*: the VRAM split (file EFI\bc250\vram.mb) against the emulator build's stand-in CMOS, through real
 #               restarts: it is set, asked again, asked wrongly, does not stick, and comes with the core unlock. The
 #               request file must be gone after every case on a BC-250, so that it can never restart twice.
@@ -61,6 +62,8 @@ absent emu "\[AMD CPU"
 check emu "XSDT checksum ok"
 absent emu "checksum BAD"
 check emu "variable version=.* pm=1 stub=1 dropped=1 pstates=8 .* c2=0x414 err=0x0"
+# the start log: one record, the whole way to the boot loader, with the firmware's clock
+check emu "startlog seq=1 step=4 verdict=0xF0 mask=0x77>0x100 smu=0x100 threads=0 flags=0x0 year=20"
 
 run real build/bc250acpi.efi
 check real "not a BC-250, nothing changed"
@@ -68,13 +71,16 @@ check real "table SSDT \[AMD CPU"
 absent real "BC250PM"
 check real "variable version=.* bc250=0 already=0 pm=0"
 check real "DUMP: started"
+check real "startlog missing"
 
 run twice build/main-emu.efi twice
 check twice "tables already installed, nothing changed"
 [ "$(grep -a -c 'BC250PM \]' build/qemu/twice/log.txt)" = 1 ] && echo "  ok   twice: one BC250PM table" || { echo "  FAIL twice"; cat build/qemu/twice/log.txt; exit 1; }
-# without cores.on the unlock step must do nothing: no message, no guard, status "off"
+# without cores.on the unlock step only reads the mask: no message, no guard, status "off" with the mask it read
 for c in emu real twice; do absent $c "core unlock"; done
-check emu "variable version=.* cores=off mask=0x100>0x100 smu=0x100 guard=0 found=0"
+check emu "cores.on is absent, the core mask is only read: 0x77"
+check emu "variable version=.* cores=off mask=0x77>0x100 smu=0x100 guard=0 found=0"
+absent real "core mask is only read"
 
 count() { local n; n=$(grep -a -c -- "$2" "build/qemu/$1/log.txt" || true); [ "$n" = "$3" ] && echo "  ok   $1: $3 x $2" || { echo "  FAIL $1: $n x $2, expected $3"; cat "build/qemu/$1/log.txt"; exit 1; }; }
 
@@ -84,9 +90,13 @@ SMP=17 FILES=cores.on RESTARTS=1 run unlock-works build/main-emu.efi
 check unlock-works "core unlock: applied (mask 0x77, 16 processors, guard 0)"
 check unlock-works "core unlock: already (mask 0xFF, 16 processors, guard 1)"
 count unlock-works "restarting once" 1
-check unlock-works "bc250acpi 0.2.1: 16 processors, 8 P-states"
+check unlock-works "bc250acpi 0.2.2: 16 processors, 8 P-states"
 check unlock-works "variable version=.* pm=1 stub=1 .* cpus=16 .* cores=already mask=0xFF>0x100 smu=0x100 guard=0 found=1"
 check unlock-works "DUMP: started"
+# the start log of an unlock: the first start restarted the board itself (flags marker, guard, restart by the
+# unlock), the second went the whole way with the guard found
+check unlock-works "startlog seq=1 step=3 verdict=0x1 mask=0x77>0xFF smu=0x1 threads=16 flags=0xE "
+check unlock-works "startlog seq=2 step=4 verdict=0x0 mask=0xFF>0x100 smu=0x100 threads=16 flags=0x5 "
 
 # the mask is set but the cores never come up: one restart, then it boots with the guard kept
 FILES=cores.on RESTARTS=1 run unlock-never-up build/main-emu.efi
@@ -109,7 +119,14 @@ VARS=unlock-loses-mask RESTARTS=1 run unlock-off build/main-emu.efi
 check unlock-off "cores.on is absent, the guard of an earlier unlock is removed"
 absent unlock-off "core unlock:"
 absent unlock-off "restarting once"
-check unlock-off "variable version=.* cores=off mask=0x100>0x100 smu=0x100 guard=0 found=1"
+check unlock-off "variable version=.* cores=off mask=0x77>0x100 smu=0x100 guard=0 found=1"
+
+# switched off on an unlocked board (cores.on deleted, a warm restart): the mask reads 0xFF, nothing is sent
+VARS=unlock-works SMP=17 RESTARTS=1 run unlock-off-unlocked build/main-emu.efi
+check unlock-off-unlocked "cores.on is absent, the core mask is only read: 0xFF"
+absent unlock-off-unlocked "core unlock:"
+absent unlock-off-unlocked "restarting once"
+check unlock-off-unlocked "variable version=.* cpus=16 .* cores=off mask=0xFF>0x100 smu=0x100 guard=0 found=0"
 
 # and switched on again: with the guard gone it tries once more
 VARS=unlock-off FILES="cores.on emu-loses-mask" RESTARTS=1 run unlock-on-again build/main-emu.efi
@@ -122,6 +139,8 @@ VARS=unlock-works SMP=17 FILES=cores.on RESTARTS=1 run unlock-warm-again build/m
 check unlock-warm-again "core unlock: already (mask 0xFF, 16 processors, guard 0)"
 absent unlock-warm-again "restarting once"
 check unlock-warm-again "variable version=.* cores=already mask=0xFF>0x100 smu=0x100 guard=0 found=0"
+# the log goes on across the earlier case's starts: its third record
+check unlock-warm-again "startlog seq=3 step=4 verdict=0x0 mask=0xFF>0x100 smu=0x100 threads=16 flags=0x4 "
 
 # the picture sizes the firmware offers: listed, never set. Without a graphics card "none", with one a list in
 # which the size in use is one of those offered
@@ -148,6 +167,7 @@ result() { grep -a -q -- "$2" "build/qemu/$1/esp/EFI/bc250/vram.txt" && echo "  
 IMG=1 REQUEST=512 RESTARTS=1 run vram-set build/main-emu.efi
 check vram-set "VRAM split: set (512 MB asked, 6144 MB > 512 MB)"
 count vram-set "restarting once to start with the new split" 1
+check vram-set "startlog seq=1 step=3 verdict=0xF0 mask=0x100>0x100 smu=0x100 threads=0 flags=0x10 "
 check vram-set "variable version=.* vram=off uma=512"
 check vram-set "DUMP: started"
 gone vram-set

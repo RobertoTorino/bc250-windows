@@ -68,6 +68,7 @@ nav:
       - Recording and screenshots: apps/recording.md
       - Sustainable:
           - Win Board Test: apps/check.md
+          - Win Core Unlock: apps/cores.md
           - Win Persistent ACPI: apps/acpi.md
           - Win SSD Check: apps/ssd.md
           - Win System Overlay: apps/overlay.md

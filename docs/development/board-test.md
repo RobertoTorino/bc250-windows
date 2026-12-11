@@ -101,11 +101,14 @@ the missing ones into that folder. Its script also runs by itself:
 powershell -ExecutionPolicy Bypass -File install-tools.ps1            # asks for each group
 powershell -ExecutionPolicy Bypass -File install-tools.ps1 -Bins      # memtest_vulkan, vkpeak and PresentMon
 powershell -ExecutionPolicy Bypass -File install-tools.ps1 -SpeedTest # Ookla's speedtest CLI
-powershell -ExecutionPolicy Bypass -File install-tools.ps1 -All       # both groups, no questions
+powershell -ExecutionPolicy Bypass -File install-tools.ps1 -StressNg  # stress-ng, Win Core Unlock's load
+powershell -ExecutionPolicy Bypass -File install-tools.ps1 -Prime95   # Prime95, Win Core Unlock's longer burn-in
+powershell -ExecutionPolicy Bypass -File install-tools.ps1 -All       # every group, no questions
 ```
 
 `install-tools.ps1` takes memtest_vulkan, vkpeak and PresentMon from their latest GitHub release. It compares each download with
-the SHA-256 GitHub lists, and refuses a download without one. Ookla's CLI comes from Ookla's own address.
+the SHA-256 GitHub lists, and refuses a download without one. Ookla's CLI comes from Ookla's own address. No test uses
+stress-ng or Prime95. [Win Quickfix](../apps/quickfix.md#quickfix) says where they come from.
 
 | Tool | Used by | Without it |
 |---|---|---|
@@ -159,3 +162,27 @@ seconds, so the start after the freeze is recorded too. Ctrl+C stops it.
 
 The board needs its SSH server and the GPU driver. The readings need no administrator rights. With a password, the
 script asks for it at each connection. With an SSH key, it runs unattended.
+
+## Saving the GPU driver's log at each restart
+
+The GPU driver keeps its log in memory. A start loses the lines of the run before it. So a crash during a restart
+leaves nothing behind. The script `gpu-driver/restart-log.ps1` saves the log to disk with a scheduled task,
+`bc250 restart log`. Run it once in an administrator PowerShell on the board:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File restart-log.ps1 install
+```
+
+The task runs as SYSTEM at two moments:
+
+- when a restart or shutdown begins, through event 1074 in Windows' System log
+- 90 seconds after each start
+
+Each run writes one file to `C:\ProgramData\bc250-windows\restart-log`. Its name holds the time and the moment,
+`restart` or `after-start`. The file holds the output of `bc250kmd_cli health read`, `log summary` and `log`. The
+file after a start shows the driver's `previous-end` value, which tells how the run before it ended.
+
+A restart within about 35 seconds of a start can leave no file. On the test board two such restarts left none.
+
+`restart-log.ps1 status` shows the task, its last run and the saved files. `restart-log.ps1 remove` removes the task
+and its script. The saved files stay until you delete them.

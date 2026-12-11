@@ -15,11 +15,12 @@
 #       writes \EFI\bc250\vram.mb, the VRAM split for the next start: 512 to 10240 MB in 16 MB steps. That start
 #       deletes the file, writes the split into the CMOS and restarts once. The outcome is in \EFI\bc250\vram.txt.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 status
-#       shows the boot entries, the boot order and the files on the EFI partition. It changes nothing.
+#       shows the boot entries, the boot order, the files on the EFI partition and the start log of the last 16
+#       starts. It changes nothing.
 #   powershell -ExecutionPolicy Bypass -File install.ps1 remove
-#       deletes both entries, its own files in \EFI\bc250 and the guard variable of the core unlock. The folder goes
-#       only when nothing else is in it: the GPU driver's installer keeps files there too. It turns highestmode
-#       off again when persist turned it on.
+#       deletes both entries, its own files in \EFI\bc250, the guard variable of the core unlock and the start
+#       log. The folder goes only when nothing else is in it: the GPU driver's installer keeps files there too. It
+#       turns highestmode off again when persist turned it on.
 # Nothing is written to the BIOS flash: only UEFI boot variables and Windows' boot configuration (through bcdedit), and
 # files on the EFI partition. The CMOS is written only by bc250acpi.efi, after vram. Every action writes what it
 # prints, its errors too, to a log in C:\bc250\logs, so it can be read after a restart. Before the first change the boot configuration is exported to C:\bc250\backup.
@@ -66,6 +67,27 @@ function Get-BcdNext { param($Blocks)       # the entry of the next start only (
   @()
 }
 function Find-BcdEntry { param($Blocks, [string]$Description) @($Blocks | Where-Object { $_.First -contains $Description }) }
+
+# The start log that bc250acpi.efi keeps in Bc250StartLog (src/bc250_startlog.h): the last 16 starts, oldest first.
+# A start that crashed shows the last step it reached. A start that never reached the program has no record.
+function Format-StartLog([byte[]]$b) {
+  if (-not $b -or $b.Length -ne 392 -or [Text.Encoding]::ASCII.GetString($b, 0, 4) -ne 'B25L' -or $b[4] -ne 1) {
+    'start log: none (bc250acpi.efi before the start log, or no start through it yet)'; return }
+  $steps = @{ 1 = 'began, went no further'; 2 = 'cores done, went no further'; 3 = 'restarted the board itself'; 4 = 'started Windows' }
+  $names = @('already', 'applied', 'restart', 'guard', 'refused', 'readfail', 'timeout', 'smuerr', 'notset')
+  "start log, oldest first (the time is the BIOS clock's):"
+  for ($k = 0; $k -lt $b[5]; $k++) {
+    $o = 8 + 24 * (($b[6] + 16 - $b[5] + $k) % 16)
+    $seq = [BitConverter]::ToUInt32($b, $o); $step = $b[$o + 4]; $v = $b[$o + 5]; $flags = $b[$o + 13]
+    $verdict = $(if ($v -eq 0xF0) { 'off' } elseif ($v -eq 0xF1) { 'noboard' } elseif ($v -lt $names.Count) { $names[$v] } else { "0x{0:X2}" -f $v })
+    $when = '{0:D4}-{1:D2}-{2:D2} {3:D2}:{4:D2}:{5:D2}' -f [BitConverter]::ToUInt16($b, $o + 14), $b[$o + 16], $b[$o + 17], $b[$o + 18], $b[$o + 19], $b[$o + 20]
+    $what = $(if ($steps.ContainsKey([int]$step)) { $steps[[int]$step] } else { "step $step" })
+    if ($step -eq 3) { $what += $(if ($flags -band 0x10) { ' (VRAM split)' } elseif ($flags -band 0x08) { ' (core unlock)' } else { '' }) }
+    "  #{0,-5} {1}  {2,-36} cores={3} mask=0x{4:X}>0x{5:X} smu=0x{6:X} threads={7} found={8} guard={9}" -f $seq, $when, $what, $verdict,
+      [BitConverter]::ToUInt16($b, $o + 6), [BitConverter]::ToUInt16($b, $o + 8), [BitConverter]::ToUInt16($b, $o + 10), $b[$o + 12],
+      [int][bool]($flags -band 1), [int][bool]($flags -band 2)
+  }
+}
 
 if ($Action -eq 'selftest-parse') { return }          # test/install_test.ps1 loads the functions above and stops here
 
@@ -175,6 +197,9 @@ function Get-Status {          # what bc250acpi.efi stored in this start, and th
                      Guard = [bool][Bc250Fw]::Get('Bc250CoresGuard', $Guid) }
 }
 
+# The start log as status shows it.
+function Show-StartLog { Format-StartLog ([Bc250Fw]::Get('Bc250StartLog', $Guid)) }
+
 # The log of one action: PowerShell's transcript, without its header, which names the user and the machine. The
 # user's name and folder are replaced in every line. A log that cannot be written changes nothing else.
 $LogDir = 'C:\bc250\logs'
@@ -278,6 +303,7 @@ switch ($Action) {
   "this start went through: $($st.Entry)"
   "status of this start: " + $(if ($st.Line) { $st.Line } else { 'none: it did not go through bc250acpi.efi' })
   "core unlock guard: " + $(if ($st.Guard) { 'SET' } else { 'not set' })
+  Show-StartLog
   "picture sizes the firmware offers: " + $(if ($st.Gop) { $st.Gop } else { 'not recorded (bc250acpi.efi 0.2.1 and later)' })
   "boot option highestmode: " + $(if (Get-HighestMode) { 'on' } else { 'off' })
   "VRAM split in the CMOS at this start: " + $(if ($st.Line -match ' uma=(\d+)' -and $Matches[1] -ne '0') { "$($Matches[1]) MB" } else { 'unknown, this start went through an older bc250acpi.efi or none' })
@@ -298,6 +324,7 @@ switch ($Action) {
       else { Remove-Item $dir -Force; 'deleted the empty folder \EFI\bc250' } } }
   [void][Bc250Fw]::Enable()
   if ([Bc250Fw]::Get('Bc250CoresGuard', $Guid)) { if ([Bc250Fw]::Delete('Bc250CoresGuard', $Guid)) { 'deleted the guard variable' } else { 'the guard variable could not be deleted (it does no harm without the program)' } }
+  if ([Bc250Fw]::Get('Bc250StartLog', $Guid)) { if ([Bc250Fw]::Delete('Bc250StartLog', $Guid)) { 'deleted the start log variable' } else { 'the start log variable could not be deleted (it does no harm without the program)' } }
   Show-Firmware (Get-Firmware)
   "The next start is plain Windows: the BIOS's own processor tables, 6 cores after the board has been without power."
 }

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3462 test functions (3462 cases counting the parametrized ones) in 38 test folders, and 37 installer tests.
+3574 test functions (3574 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -16,6 +16,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/clb](#appsclb) | 12 | 90 |  |
 | [apps/consoles](#appsconsoles) | 24 | 229 |  |
 | [apps/controller](#appscontroller) | 13 | 161 |  |
+| [apps/cores](#appscores) | 10 | 111 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
 | [apps/overlay](#appsoverlay) | 1 | 14 |  |
@@ -47,8 +48,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 47 | 290 |  |
-| **All** | | **3462** | **0 s** |
+| [tools](#tools) | 47 | 291 |  |
+| **All** | | **3574** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -64,6 +65,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `clb.ps1` | Exercise apps/clb/install.ps1. |
 | `consoles.ps1` | Exercise apps/consoles/install.ps1. |
 | `controller.ps1` | Exercise apps/controller/install.ps1. |
+| `cores.ps1` | Exercise apps/cores/install.ps1. |
 | `dash.ps1` | Exercise dev\dash\install.ps1, Nexus Dashboard for Windows. |
 | `datstation.ps1` | Exercise apps/datstation/install.ps1. |
 | `deps.ps1` | Exercise dev\deps\install.ps1, Nexus Dependencies for Windows. |
@@ -81,6 +83,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `ppsspp.ps1` | Exercise apps/ppsspp/install.ps1. |
 | `quickfix.ps1` | Exercise apps/quickfix/install.ps1. |
 | `quiz.ps1` | Exercise apps/quiz/install.ps1. |
+| `release.ps1` | End to end from a release zip, as the portal installs an app. |
 | `rpcs3.ps1` | Exercise apps/rpcs3/install.ps1. |
 | `sftp.ps1` | Exercise apps/sftp/install.ps1. |
 | `shadps4.ps1` | Exercise apps/shadps4/install.ps1. |
@@ -938,6 +941,124 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_updater.py` | `test_a_controller_that_leaves_is_an_error` |  |  | A controller that leaves is an error. |
 | `test_updater.py` | `test_a_controller_that_restarts_at_finalize_is_fine` |  |  | A controller that restarts at finalize is fine. |
 | `test_updater.py` | `test_refuses_an_image_shorter_than_its_header` |  |  | Refuses an image shorter than its header. |
+
+## apps/cores
+
+111 tests in 10 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_bisect.py` | `test_the_scan_reads_and_writes_nothing` |  |  | The scan reads and writes nothing. |
+| `test_bisect.py` | `test_the_control_runs_every_round_in_one_start_and_offers_the_unlock` |  |  | The control runs every round in one start and offers the unlock. |
+| `test_bisect.py` | `test_without_same_boot_one_attempt_per_start` |  |  | Without same boot one attempt per start. |
+| `test_bisect.py` | `test_what_the_load_says_becomes_the_outcome` |  |  | What the load says becomes the outcome. |
+| `test_bisect.py` | `test_hardware_error_events_fail_the_attempt` |  |  | Hardware error events fail the attempt. |
+| `test_bisect.py` | `test_the_control_refuses_a_board_it_cant_test` |  |  | The control refuses a board it cant test. |
+| `test_bisect.py` | `test_the_unlock_then_the_new_cores` |  |  | The unlock then the new cores. |
+| `test_bisect.py` | `test_an_unlock_that_did_not_come_up_goes_back_to_the_control` |  |  | An unlock that did not come up goes back to the control. |
+| `test_bisect.py` | `test_a_full_power_off_in_the_middle_stops_the_test` |  |  | A full power off in the middle stops the test. |
+| `test_bisect.py` | `test_an_attempt_of_an_earlier_start_asks_what_happened` |  |  | An attempt of an earlier start asks what happened. |
+| `test_bisect.py` | `test_a_stop_records_the_attempt_as_stopped` |  |  | A stop records the attempt as stopped. |
+| `test_bisect.py` | `test_changed_settings_ask_first` |  |  | Changed settings ask first. |
+| `test_bisect.py` | `test_a_busy_board_warns_first` |  |  | A busy board warns first. |
+| `test_bisect.py` | `test_prime95_runs_in_a_folder_of_its_own` |  |  | -W comes before -t, or Prime95 keeps its files in its own folder. |
+| `test_bisect.py` | `test_the_report_goes_to_the_desktop` |  |  | The report goes to the desktop. |
+| `test_bisect.py` | `test_reset_deletes_the_results` |  |  | Reset deletes the results. |
+| `test_bisect.py` | `test_a_wrong_command_line_is_refused` |  |  | A wrong command line is refused. |
+| `test_cpu.py` | `test_the_cores_of_the_threads` |  |  | The owner's board unlocked: 16 threads, 2 per core. |
+| `test_cpu.py` | `test_no_core_ids_count_as_not_read` |  |  | No core ids count as not read. |
+| `test_cpu.py` | `test_the_temperature_comes_from_the_drivers_tool` |  |  | The temperature comes from the drivers tool. |
+| `test_cpu.py` | `test_whea_events_are_one_line_each` |  |  | Whea events are one line each. |
+| `test_cpu.py` | `test_restart_says_when_windows_refused` |  |  | Restart says when windows refused. |
+| `test_cpu.py` | `test_a_pinned_load_runs_on_its_threads_only` |  |  | A pinned load runs on its threads only. |
+| `test_cpu.py` | `test_stop_ends_the_load` |  |  | Stop ends the load. |
+| `test_cpu.py` | `test_a_missing_program_raises` |  |  | A missing program raises. |
+| `test_engine.py` | `test_the_script_is_a_copy_of_the_pre_boot_programs` |  |  | board/install.ps1 is bc250-acpi-efi's, byte for byte: one script, tested once. |
+| `test_engine.py` | `test_the_script_knows_every_action_the_app_runs` |  |  | The script knows every action the app runs. |
+| `test_engine.py` | `test_every_word_of_the_program_has_its_text` |  |  | The status line's cores= takes the words of bc250_cores.h and main.c: each one is explained. |
+| `test_engine.py` | `test_the_elevated_copy_runs_the_script_and_writes_its_output` |  |  | The elevated copy runs the script and writes its output. |
+| `test_engine.py` | `test_the_elevated_copy_takes_only_its_own_actions_and_file` |  |  | Win Persistent ACPI's actions are not this app's: it never changes a boot entry. |
+| `test_engine.py` | `test_the_elevated_command_from_a_checkout` |  |  | The elevated command from a checkout. |
+| `test_engine.py` | `test_the_elevated_command_of_the_installed_program` |  |  | The elevated command of the installed program. |
+| `test_engine.py` | `test_read_output_takes_utf8_and_the_consoles_code_page` |  |  | Read output takes utf8 and the consoles code page. |
+| `test_engine.py` | `test_the_runner_gives_the_output_when_the_action_ended` |  |  | The runner gives the output when the action ended. |
+| `test_engine.py` | `test_the_runner_says_when_the_prompt_was_declined` |  |  | The runner says when the prompt was declined. |
+| `test_engine.py` | `test_the_runner_says_when_windows_did_not_start_the_action` |  |  | The runner says when windows did not start the action. |
+| `test_engine.py` | `test_the_runner_takes_only_the_apps_actions` |  |  | The runner takes only the apps actions. |
+| `test_engine.py` | `test_status_of_the_unlocked_board` |  |  | Status of the unlocked board. |
+| `test_engine.py` | `test_status_before_the_switch` |  |  | Status before the switch. |
+| `test_engine.py` | `test_status_with_the_guard_set` |  |  | Status with the guard set. |
+| `test_engine.py` | `test_status_of_a_board_without_the_program` |  |  | The switch alone is there: nothing sends the unlock. |
+| `test_engine.py` | `test_status_through_a_program_that_knows_no_unlock` |  |  | Status through a program that knows no unlock. |
+| `test_engine.py` | `test_text_that_is_no_status` |  |  | Text that is no status. |
+| `test_engine.py` | `test_the_mask_the_program_read_before_it_did_anything` |  |  | mask=before>after: 0x100 is the program's value for not read, as the program before the mask read gives it while cores.on is off. |
+| `test_engine.py` | `test_the_window_says_what_the_program_did` |  |  | The window says what the program did. |
+| `test_gate.py` | `test_verdicts` |  |  | Verdicts. |
+| `test_gate.py` | `test_no_results` |  |  | No results. |
+| `test_gate.py` | `test_a_finished_clean_test_is_accepted` |  |  | A finished clean test is accepted. |
+| `test_gate.py` | `test_rejections` |  |  | Rejections. |
+| `test_gate.py` | `test_a_failing_core_rejects_the_whole_unlock` |  |  | A failing core rejects the whole unlock. |
+| `test_gate.py` | `test_aborted_attempts_do_not_count` |  |  | Aborted attempts do not count. |
+| `test_gate.py` | `test_notes_do_not_block` |  |  | Notes do not block. |
+| `test_help_page.py` | `test_the_tests_help_becomes_a_page` |  |  | The tests help becomes a page. |
+| `test_help_page.py` | `test_a_sentence_above_a_list_of_terms_is_its_paragraph` |  |  | 'For a longer, harsher burn-in ...' then --load: a paragraph and a table, not one run-on line. |
+| `test_help_page.py` | `test_what_the_window_does_is_the_first_paragraph` |  |  | What the window does is the first paragraph. |
+| `test_help_page.py` | `test_text_is_escaped_and_an_empty_help_says_so` |  |  | Text is escaped and an empty help says so. |
+| `test_main_window.py` | `test_the_suite_header` |  |  | The suite header. |
+| `test_main_window.py` | `test_a_new_window_starts_at_the_scan` |  |  | The scan asks install.ps1 for bc250acpi.efi's status first, for the mask, then runs the test's scan. |
+| `test_main_window.py` | `test_a_scan_shows_the_board_and_offers_the_test` |  |  | A scan shows the board and offers the test. |
+| `test_main_window.py` | `test_what_blocks_the_test` |  |  | What blocks the test. |
+| `test_main_window.py` | `test_without_a_mask_the_window_says_why` |  |  | Without a mask the window says why. |
+| `test_main_window.py` | `test_start_asks_once_then_tests_the_stock_cores` |  |  | Start asks once then tests the stock cores. |
+| `test_main_window.py` | `test_with_restarts_the_window_comes_back` |  |  | With restarts the window comes back. |
+| `test_main_window.py` | `test_a_started_test_keeps_its_own_settings` |  |  | A started test keeps its own settings. |
+| `test_main_window.py` | `test_failed_stock_cores_stop_at_step_2` |  |  | Failed stock cores stop at step 2. |
+| `test_main_window.py` | `test_passed_stock_cores_offer_the_unlock` |  |  | Passed stock cores offer the unlock. |
+| `test_main_window.py` | `test_after_the_unlock_the_window_records_it_and_restarts` |  |  | After the unlock the window records it and restarts. |
+| `test_main_window.py` | `test_the_scripts_restart_question_is_answered_no` |  |  | The window restarts the board itself, after its countdown. |
+| `test_main_window.py` | `test_a_paused_unlock_restart_offers_restart` |  |  | A paused unlock restart offers restart. |
+| `test_main_window.py` | `test_cores_gone_after_a_power_off_offer_the_unlock_again` |  |  | Cores gone after a power off offer the unlock again. |
+| `test_main_window.py` | `test_after_the_restart_the_window_removes_the_switch` |  |  | cores.on goes again at the first sign-in after the unlock, so a full power off brings back the stock cores. |
+| `test_main_window.py` | `test_a_declined_removal_leaves_switch_off_as_the_thing_to_do` |  |  | A declined removal leaves switch off as the thing to do. |
+| `test_main_window.py` | `test_after_the_restart_the_new_cores_are_next` |  |  | After the restart the new cores are next. |
+| `test_main_window.py` | `test_the_new_cores_go_on_or_restart_first` |  |  | The new cores go on or restart first. |
+| `test_main_window.py` | `test_after_a_sign_in_the_test_goes_on` |  |  | After a sign in the test goes on. |
+| `test_main_window.py` | `test_a_power_off_during_the_test_turns_the_cores_on_again` |  |  | A power off during the test turns the cores on again. |
+| `test_main_window.py` | `test_healthy_cores_can_be_installed` |  |  | Healthy cores can be installed. |
+| `test_main_window.py` | `test_installed_with_all_cores_on_is_finished` |  |  | Installed with all cores on is finished. |
+| `test_main_window.py` | `test_uninstall_removes_the_switch` |  |  | Uninstall removes the switch. |
+| `test_main_window.py` | `test_a_failing_core_advises_the_stock_cores` |  |  | A failing core advises the stock cores. |
+| `test_main_window.py` | `test_staying_stock_needs_a_power_off_then_is_finished` |  |  | Staying stock needs a power off then is finished. |
+| `test_main_window.py` | `test_the_rows_say_what_came_out` |  |  | The rows say what came out. |
+| `test_main_window.py` | `test_the_tests_questions` |  |  | The tests questions. |
+| `test_main_window.py` | `test_accepted_warnings_are_asked_once` |  |  | Accepted warnings are asked once. |
+| `test_main_window.py` | `test_the_live_attempt` |  |  | The live attempt. |
+| `test_main_window.py` | `test_quiet_between_attempts` |  |  | Quiet between attempts. |
+| `test_main_window.py` | `test_the_window_never_opens_higher_than_the_screen` |  |  | The window never opens higher than the screen. |
+| `test_main_window.py` | `test_details_and_advanced_are_pills_on_the_actions_row` |  |  | Under the name they say Show or Hide. |
+| `test_main_window.py` | `test_the_window_opens_at_its_width_and_fits_its_page_once_shown` |  |  | The window opens at its width and fits its page once shown. |
+| `test_main_window.py` | `test_all_cores_on_without_results_opens` |  |  | All 8 cores on and no results, as after Start over with the unlock installed: the window opens. |
+| `test_main_window.py` | `test_every_step_has_one_thing_to_do` |  |  | The current step's row names one thing to do, and its pill sits on that row. |
+| `test_main_window.py` | `test_share_and_load` |  |  | No results: the share symbol is off and step 1 offers Load. |
+| `test_options.py` | `test_defaults_are_the_tests_own` |  |  | Defaults are the tests own. |
+| `test_options.py` | `test_every_switch_reaches_the_command_line` |  |  | Every switch reaches the command line. |
+| `test_options.py` | `test_validation` |  |  | Validation. |
+| `test_options.py` | `test_load_tools_are_the_tests` |  |  | Load tools are the tests. |
+| `test_results.py` | `test_round_trip` |  |  | Round trip. |
+| `test_results.py` | `test_the_switch_stays_with_the_board` |  |  | What the window knew of cores.on and its starts belongs to the Windows that ran the test, not to this one. |
+| `test_results.py` | `test_boot_files_and_folders_stay_out` |  |  | Boot files and folders stay out. |
+| `test_results.py` | `test_changed_file_loads_nothing` |  |  | Changed file loads nothing. |
+| `test_results.py` | `test_path_outside_the_folder_loads_nothing` |  |  | Path outside the folder loads nothing. |
+| `test_results.py` | `test_other_file_is_refused` |  |  | Other file is refused. |
+| `test_results.py` | `test_the_file_is_made_in_the_apps_own_folder` |  |  | The file is made in the apps own folder. |
+| `test_results.py` | `test_share_window` |  |  | Share window. |
+| `test_resume.py` | `test_arm_and_disarm` |  |  | Arm and disarm. |
+| `test_resume.py` | `test_the_shortcut_starts_the_same_app` |  |  | A release starts its own program; a checkout starts its run.ps1 in a hidden PowerShell window. |
+| `test_resume.py` | `test_restart_says_when_windows_refused` |  |  | Restart says when windows refused. |
+| `test_session.py` | `test_a_session` |  |  | A session. |
+| `test_session.py` | `test_stop_ends_the_test_through_its_stop_file` |  |  | Stop ends the test through its stop file. |
+| `test_session.py` | `test_the_command_runs_this_app_with_bisect` |  |  | The command runs this app with bisect. |
+| `test_session.py` | `test_the_real_test_answers_through_the_pipes` |  |  | pythonw has no console of its own: its output still reaches the window through the pipes. |
 
 ## apps/datstation
 
@@ -3529,7 +3650,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-290 tests in 47 files.
+291 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3660,6 +3781,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_installer_tests.py` | `test_every_portal_entry_and_checkout_tool_has_an_installer_test` |  |  | Every portal entry and checkout tool has an installer test. |
 | `test_installer_tests.py` | `test_the_development_apps_with_a_start_menu_entry_have_an_installer` |  |  | Every development app has its installer: a Start-menu entry and a Desktop shortcut that start its run.ps1 in the checkout. |
 | `test_installer_tests.py` | `test_every_installer_is_checked_with_nothing_installed` |  |  | not-installed.ps1 runs every installer it finds: the apps', the development apps' and the portal's. |
+| `test_installer_tests.py` | `test_the_release_chain_is_tested` |  |  | release.ps1 builds an app's release, fetches it with the portal's Sources, refuses a tampered copy, and runs the install and uninstall commands of its apps.toml entry. |
 | `test_installer_tests.py` | `test_every_installer_test_is_for_something_that_exists` |  |  | Every installer test is for something that exists. |
 | `test_installer_tests.py` | `test_ci_runs_every_installer_test` |  |  | CI's installers job runs the tools/installer-tests/*.ps1 its plan job names (tools/ci_matrix.py plan): every one it finds on a full run (stage 2, 04-11-2026: a new app's test runs without an edit to the workflow); no script is named in the workflow, except portal.ps1 on the portal's built zip. |
 | `test_issue_templates.py` | `test_the_bug_reports_apps_are_the_manifests` |  |  | The bug reports apps are the manifests. |

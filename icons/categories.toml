@@ -129,3 +129,8 @@ tile = "portal/images/apps/webcam.webp"
 category = "system"
 icons = ["apps/quickfix/images/win-quickfix"]
 tile = "portal/images/apps/quickfix.webp"
+
+[cores]
+category = "sustainable"
+icons = ["apps/cores/images/win-core-unlock"]
+tile = "portal/images/apps/cores.webp"

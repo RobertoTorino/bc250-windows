@@ -1,3 +1,7 @@
+Changelog: 11-12-2026 01:07:30
+
+Added. The app carries bc250acpi.efi 0.2.2 and its install script. The program keeps a start log of the last 16 starts, and the script's status shows it. A start that crashed before Windows shows the last step it reached.
+
 Changelog: 10-12-2026 14:51:19
 
 Fixed. The Test question and the wiki no longer promise that switching a hung board off and on starts Windows the normal way. That was never tried on the board. They say it should, and that Windows Boot Manager in the BIOS boot menu is the way if it doesn't.

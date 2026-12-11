@@ -71,6 +71,8 @@ unlock turns on.
 5. It removes the BIOS's broken idle-state table from the table list. Only a table with the OEM table ID
    `AMD CPU` that names `\_PR.C000` and not `\_PR.P000` is ever removed.
 6. It writes what it did to the UEFI variable `Bc250AcpiFix`. The variable lasts until the next restart.
+   It also keeps a start log of the last 16 starts in the UEFI variable `Bc250StartLog`, which lasts across
+   restarts. Section 15 describes it.
 7. It starts the next boot loader. That is the path given in its boot entry, else Windows Boot Manager, else
    Fedora's shim.
 
@@ -363,7 +365,7 @@ show entries of earlier boots.
 ## 11. The 8-core unlock in the program (version 0.2.0)
 
 1 December 2026. Written and tested on the build machine, then run on the test board under Windows 11 ("On the
-board" below). A cold start with the switch on is still to do.
+board" below). The cold starts with the switch on are in "The cold start" and "The cold start with 0.2.1" below.
 
 ### What it does
 
@@ -383,6 +385,10 @@ before the operating system starts, so it works for Windows too and nothing else
 The unlock runs only when the file `\EFI\bc250\cores.on` exists on the EFI partition, beside the program. The file
 may be empty. Without it the program does what version 0.1.0 does and touches neither the SMU nor a restart.
 Unlock only a board whose cores passed the suite's core test.
+
+The source of 10 December 2026 reads the core presence mask also without the file. It checks the host bridge first,
+then reads the mask until two reads agree, and puts it in the status line, for example `cores=off mask=0x77>0x100`.
+It sends nothing to the SMU, stores no guard and does not restart. Win Core Unlock's scan reads the mask there.
 
 ### What happens at a boot with the switch on
 
@@ -437,6 +443,7 @@ The status of the boot that sent the message is lost with the restart. The boot 
 | `cores=already guard=0 found=0` | The cores were up and no guard was stored: a restart of a board that was unlocked earlier in this power cycle |
 | `cores=guard guard=1 found=1` | An earlier boot restarted for the unlock and the cores are still not up: nothing sent, guard kept |
 | `cores=off guard=0 found=1` | `cores.on` is gone and the guard of an earlier unlock was removed |
+| `cores=off mask=0x77>0x100` | No `cores.on`, so the mask was only read. Here it shows the 6 stock cores. Since the source of 10 December 2026 |
 
 ### Tests
 
@@ -450,6 +457,7 @@ The status of the boot that sent the message is lost with the restart. The boot 
 | `unlock-off`, `unlock-on-again` | Deleting `cores.on` removes the guard; with the file back it tries once more | pass |
 | `unlock-warm-again` (0.2.1) | A later start with the cores up and no guard: no message, no restart, `found=0` | pass |
 | `unlock-not-bc250` | The real build on another machine with `cores.on` present: no port touched, no restart | pass |
+| `emu`, `unlock-off`, `unlock-off-unlocked` (10 December 2026) | Without `cores.on` the mask is only read. It reads `0x77`, and `0xFF` after an unlock and a warm restart. No message, no guard, no restart | pass |
 
 What these tests cannot show: the real SMU and the real restart. The emulator has neither; its SMU is a stand-in in
 the emulator build.
@@ -500,15 +508,30 @@ cores 8, threads 16
   and the fans at full speed for a while. The firmware's two entries for the USB stick were gone from the boot
   order, as after a loss of power.
 - **Inferred, not seen:** that the first start sent the message and restarted. A full power off puts the mask back
-  to `0x77` (known from the Linux tool), so 8 cores afterwards mean the program unlocked again. The status line
+  to `0x77` (known from the Linux tool), so 8 cores afterward mean the program unlocked again. The status line
   cannot say so: it describes the last boot only, and that boot found the cores up.
 - **Power at the wall** (the owner's meter): 84 W during the start, then 74.3 to 74.6 W. That is not an idle
   reading: a Windows service used one full processor thread at the time (`notes/gpu-driver-install.md`).
 
-Still to do:
+### The cold start with 0.2.1
 
-- Done in version 0.2.1 (the field `found`, section "The status line"), tested in QEMU only: a cold start of the
-  board with 0.2.1 must still show `cores=already guard=0 found=1`.
+10 December 2026, after the board's new Windows install. Version 0.2.1 (SHA-256 `068df305...7bc1`) went on the board
+with `install.ps1 test`, `persist` and `cores-on`. The owner shut Windows down, took the power away completely and switched
+it on again. Windows logged no shutdown event before that start, and reported the end as unexpected (events 41 and
+6008). Result of `install.ps1 status` when Windows answered:
+
+```
+version=0.2.1 ... cpus=16 ... err=0x0 cores=already mask=0xFF>0x100 smu=0x100 guard=0 found=1
+core unlock guard: not set
+cores 8, threads 16
+```
+
+- **Seen:** `found=1`. The guard was stored when this boot began, so the start before it sent the message and
+  restarted. The unlock ran in this power cycle.
+- **Seen:** the GPU driver kept its desktop path. `EnableGpuPresentBlit` and `EnableCddDwmInterop` were 1, and no
+  closing reason was recorded.
+
+Still to do:
 - With 8 cores and an idle board (load 0.1 %, nobody logged on, about 69 W on the meter) Windows' counter
   "Processor Frequency" read 3200 MHz in all 20 samples, 8 minutes after the start. With 6 cores it fell to
   800 MHz. The time in C2 was above 99 % in both cases. Not looked into.
@@ -643,3 +666,29 @@ With `broken` the old block did not read back either. `block` is the block befor
 ### On the board
 
 To do: `install.ps1 vram 512`, restart, then `install.ps1 status` and Board Test (`ACTIONS.md` 61).
+
+## 15. The start log
+
+The status line `Bc250AcpiFix` lasts for one start. A start that crashes before Windows leaves no status line. So the
+program also keeps a start log in the UEFI variable `Bc250StartLog`. The variable lasts across restarts and power
+offs. It holds the last 16 starts, 392 bytes in all. `src/bc250_startlog.h` defines it.
+
+Each start gets a record with a number one higher than the start before it. The record holds the time of the BIOS
+clock and the step the start reached:
+
+| Step | Meaning |
+|---|---|
+| began, went no further | the program started, and nothing after it was recorded |
+| cores done, went no further | the VRAM split and the core unlock ended without a restart of their own |
+| restarted the board itself | the program restarted the board, for the core unlock or the VRAM split |
+| started Windows | the tables are done and the next boot loader starts |
+
+The program writes the record when a start begins and again after each step. So a start that crashed shows the last
+step it reached. A start that never reached the program has no record, and its number is missing from the log.
+
+The record also holds the core unlock's verdict, the core mask before and after, the SMU's answer and the number of
+processor threads the firmware started. Two flags say whether the guard was found and whether it is stored now.
+
+`install.ps1 status` shows the log, oldest start first. `install.ps1 remove` deletes the variable. The program writes
+the variable three times in a start, and four times in a start that restarts the board. On a machine that is no
+BC-250 it writes nothing.

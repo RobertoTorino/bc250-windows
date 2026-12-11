@@ -39,6 +39,10 @@ TOOLS_INFO = ("<b>Quickfix</b> shows the optional tools Win Board Test's tests u
               "already. It needs no administrator. <b>Install all</b> installs every group.<br><br>"
               "memtest_vulkan and vkpeak come from their latest GitHub release, checked against the SHA-256 GitHub "
               "lists. Running Ookla's speedtest accepts Ookla's license and privacy terms.<br><br>"
+              "<b>stress-ng</b> and <b>Prime95</b> are Win Core Unlock's load tools, which no test uses. stress-ng "
+              "is Cygwin's build. Its pill takes only its 12 files from Cygwin's packages, each checked against the "
+              "SHA-512 Cygwin lists. Prime95's pill downloads the latest release from mersenne.org and checks it "
+              "against the SHA-256 listed there. A run when a newer release is listed installs it.<br><br>"
               "vkcube comes with LunarG's Vulkan SDK, which has an installer and a license of its own. Its pill opens "
               "LunarG's download page. vulkaninfo comes with the GPU driver.")
 
@@ -94,7 +98,8 @@ class ToolsWindow(QuickfixWindow):
         self.rows[tool.command] = mark
         self.grid.addWidget(mark, row, 1)
         self.grid.addWidget(QLabel(tool.package), row, 2)
-        self.grid.addWidget(hint_label(f"Tests {tool.used_by}"), row, 3)
+        self.grid.addWidget(hint_label(f"Tests {tool.used_by}" if tool.used_by[0].isdigit() else tool.used_by),
+                            row, 3)
         return row + 1
 
     def where(self, command: str) -> str:

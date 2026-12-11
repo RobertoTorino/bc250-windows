@@ -1,3 +1,7 @@
+Changelog: 10-12-2026 21:42:24
+
+Added. The catalog lists stress-ng and Prime95 as Win Core Unlock's optional tools, where Win Quickfix puts them.
+
 Changelog: 08-12-2026 22:10:26
 
 Added. Nexus Dependencies has a Webcam firmware card under Pinned releases. It checks that the firmware file Win Webcam Manager downloads is still the pinned one at its commit, and whether it changed on the repository's default branch. The catalog lists the app with PyQt6.

@@ -20,7 +20,7 @@ def test_nothing_found_and_every_group_installs(qapp, tmp_path, monkeypatch):
     monkeypatch.setenv("ProgramFiles", str(tmp_path / "pf"))
     launched: list[str] = []
     window = _window(tmp_path, launched)
-    assert window.found_box.value.text() == "0/6"
+    assert window.found_box.value.text() == "0/8"
     assert all(b.isEnabled() and b.caption.text() == "Install" for b in window.buttons.values())
     window.buttons["-Bins"].click()
     window.all_button.click()
@@ -37,7 +37,7 @@ def test_a_complete_group_is_installed(qapp, tmp_path, monkeypatch):
         exe.write_bytes(b"MZ")
     launched: list[str] = []
     window = _window(tmp_path, launched)
-    assert window.found_box.value.text() == "3/6"
+    assert window.found_box.value.text() == "3/8"
     assert not window.buttons["-Bins"].isEnabled() and window.buttons["-Bins"].caption.text() == "Installed"
     assert window.buttons["-SpeedTest"].isEnabled() and window.all_button.isEnabled()
     window.close()

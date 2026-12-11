@@ -352,3 +352,17 @@ your next sign-in. It stays across restarts and power offs. Nothing else changes
 or the firmware. Turn off removes your account from the group again. It works only on a membership this quickfix
 added.
 """
+
+[apps.cores]
+name = "Win Core Unlock"
+summary = "Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock."
+tag = "win-cores-v0.1.0"
+sha256 = ""
+required = false
+changes_board = true
+board_change = "The app creates or deletes the file cores.on in the folder \\EFI\\bc250 on the EFI partition. It writes nothing else there. Win Persistent ACPI's program, bc250acpi.efi, reads that file at every start. When the file is there, the program asks the CPU to switch on the two cores the BIOS leaves off. While the cores are not unlocked, a start restarts the board once by itself. For that restart the program stores one byte in the firmware's variables, the guard, and removes it when the cores are up. If they don't come up, the guard stays and the board starts with 6 cores. During the test the app deletes the file again after the next sign-in, so a power off brings back 6 cores. Install keeps the file, and then the cores come on at every start. Nothing is written to the BIOS or the CMOS. Uninstall deletes the file. The two cores then stay on until the board has been without power. The app restarts the board after the unlock, and between the test's attempts when Same boot is off. It counts down 15 seconds first, and Pause stops it."
+category = "sustainable"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\Win-Core-Unlock.exe"]
+launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\Win-Core-Unlock.exe"]]

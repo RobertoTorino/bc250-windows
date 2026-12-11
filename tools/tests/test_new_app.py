@@ -253,6 +253,9 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
                  "images/win-fan2-128.png"):
         assert (app / name).is_file(), name
     assert (app / "VERSION").read_text() == "0.1.0\n" and (app / "LICENSE").read_text() == "GPL-3.0-or-later\n"
+    # The requirements ask core's PyQt6, never the template's word for it, and every file opens with its license.
+    assert (app / "requirements.txt").read_text().splitlines()[1] == "PyQt6>=6.11,<8"
+    assert (app / ".gitignore").read_text().startswith("# SPDX-License-Identifier: GPL-3.0-or-later\n")
     assert (app / "CHANGELOG").read_text().startswith("Changelog: ") and "\n\nAdded. Win Fan Two" in (app / "CHANGELOG").read_text()
     init = (app / "fan_two" / "__init__.py").read_text()
     assert 'APP_NAME = "Win Fan Two"' in init and 'APP_ID = "win-fan2"' in init and '__version__ = "0.1.0"' in init

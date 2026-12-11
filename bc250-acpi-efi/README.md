@@ -84,6 +84,9 @@ unless the file `\EFI\bc250\cores.on` exists beside the program. Unlock only a b
 test of the bc250-bazzite suite. [docs/process.md](docs/process.md), section 11, has how it works, the guard
 against restart loops, what is tested, and the first run on a board under Windows 11.
 
+Without `cores.on`, the program only reads the core presence mask and puts it in its status line. It sends nothing
+and does not restart. Win Core Unlock's scan reads the mask there.
+
 ## The VRAM split
 
 The program can also set the VRAM split, the part of the memory the GPU gets. It writes the split into the board's

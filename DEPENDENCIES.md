@@ -38,6 +38,7 @@ An app's Python and the packages in its own environment come with the app and ar
 | Portal | System Settings | no | Windows' Settings pages (`ms-settings` addresses) | no | Our code |
 | Shared core | Steam | no | `steam.exe`, in the folder Steam's registry key names | no | Our code |
 | Shared core | `xdg-open` | no | Windows' default program for a file, folder or link (`os.startfile`) | no | Our code |
+| GPU driver | None. The catalog has no entry | no | LunarG's Vulkan Runtime 1.4.363.0 or newer: `vulkan-1.dll` in `System32` and `SysWOW64`, winget `KhronosGroup.VulkanRT` | yes | Notes |
 | Shared core | Terminal | no | A PowerShell window (`powershell.exe`) | no | Our code |
 | Shared core | `gdbus` | no | Explorer (`explorer /select`) | no | Our code |
 | Shared core | `pactl` | no | Windows' sound interface for each program (Core Audio) | no | Windows 11 |
@@ -113,16 +114,16 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 CU Unlock | `systemctl` | yes | None. Upstream's driver applies the setting at its own start | no | Notes |
 | BC-250 CU Unlock | `journalctl` | yes | Windows' event log (`Get-WinEvent`) | yes | Our code |
 | BC-250 CU Unlock | `systemd-inhibit` | no | Windows' `SetThreadExecutionState` | no | Windows 11 |
-| BC-250 Core Unlock | `stress-ng` | yes | Not chosen. stress-ng runs on Windows only inside the Windows Subsystem for Linux. Prime95 is a candidate | yes | Open |
+| BC-250 Core Unlock | `stress-ng` | yes | stress-ng from Cygwin, as 12 files: `stress-ng.exe` and the Cygwin libraries it needs. Win Quickfix installs them | yes | `ACTIONS.md` 12 |
 | BC-250 Core Unlock | `setpci` | yes | `bc250acpi.efi` unlocks the cores before Windows starts. The app makes and deletes `cores.on` | yes | `ACTIONS.md` 12 |
 | BC-250 Core Unlock | `lspci` | yes | None. `bc250acpi.efi` does the unlock | no | `ACTIONS.md` 12 |
-| BC-250 Core Unlock | `taskset` | yes | Windows' processor affinity of a process | yes | Windows 11 |
-| BC-250 Core Unlock | `mprime` | no | Prime95 for Windows (`p95v<version>.win64.zip`) | no | Lead |
-| BC-250 Core Unlock | `ras-mc-ctl` | no | Windows' hardware error events (WHEA) in the event log | no | Windows 11 |
-| BC-250 Core Unlock | `sudo` | yes | Windows' administrator prompt, one per action | yes | Windows Portable |
+| BC-250 Core Unlock | `taskset` | yes | Windows' processor affinity of a process, set before it runs, with its children in a job object | yes | Our code |
+| BC-250 Core Unlock | `mprime` | no | Prime95 for Windows (`p95v<version>.win64.zip`). Win Quickfix installs it | no | `ACTIONS.md` 12 |
+| BC-250 Core Unlock | `ras-mc-ctl` | no | Windows' hardware error events (WHEA) in the System log, read with `wevtutil` | no | Our code |
+| BC-250 Core Unlock | `sudo` | yes | Windows' administrator prompt, once for the scan, the unlock, Install and Uninstall each | yes | Our code |
 | BC-250 Core Unlock | `systemctl` | yes | The boot entry of `bc250acpi.efi` (`bcdedit`) | yes | `ACTIONS.md` 3 |
-| BC-250 Core Unlock | `journalctl` | yes | Windows' event log (`Get-WinEvent`) | yes | Our code |
-| BC-250 Core Unlock | `systemd-inhibit` | no | Windows' `SetThreadExecutionState` | no | Windows 11 |
+| BC-250 Core Unlock | `journalctl` | yes | Windows' event log (`wevtutil`) | yes | Our code |
+| BC-250 Core Unlock | `systemd-inhibit` | no | Windows' `SetThreadExecutionState` | no | Our code |
 | BC-250 Persistent ACPI | `sudo` | yes | Windows' administrator prompt, for the boot entry of `bc250acpi.efi` (`bcdedit`) | yes | `ACTIONS.md` 3 |
 | BC-250 Persistent ACPI | `ujust` | no | None. `ujust` is Bazzite's own | no | Not needed |
 | BC-250 Persistent ACPI | `grub2-mkconfig` | no | None. Windows has no GRUB | no | Not needed |

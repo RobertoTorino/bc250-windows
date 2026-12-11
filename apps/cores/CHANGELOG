@@ -1,0 +1,21 @@
+Changelog: 11-12-2026 01:07:30
+
+Added. The app carries the install script of bc250acpi.efi 0.2.2. Its status shows the program's start log of the last 16 starts, and remove deletes it.
+
+Changelog: 10-12-2026 21:30:52
+
+Added. Win Core Unlock is a 1:1 port of BC-250 Core Unlock. The window leads through five steps: the scan, the test of the stock cores, the unlock and its restart, the test of each new core on its own and both together, and Install. A map shows each core's state. The test itself is core_unlock/bisect.py, run with --bisect. It pins stress-ng or Prime95 to the threads under test, reads Windows' hardware error events and records a crash of the start before.
+Added. The scan reads the core presence mask from bc250acpi.efi's status line. After the unlock's start, the window deletes cores.on again, so a full power off brings back the stock cores. Install keeps cores.on for good, and Uninstall deletes it. Status says what bc250acpi.efi did at this start.
+Added. While a test runs with restarts, a shortcut in the Startup folder opens the window after each sign-in. The window restarts the board after a countdown of 15 seconds. Windows notifications say when a step ends.
+Added. The share symbol shares the results as one file, through Google Drive, the clipboard or Windows' Bluetooth file transfer. Load puts a shared file back. Report writes the results to win-core-unlock on the Desktop.
+Added. install.ps1 --uninstall also removes the window's Startup shortcut. --purge also removes the test's results.
+Added. The wiki chapter describes the port: the steps, the map, the load tools, the report and the window.
+
+Changelog: 10-12-2026 20:00:49
+
+Added. The window shows the cores and threads Windows runs, the switch cores.on, the unlock's guard and how this start's unlock went. Turn on and Turn off create and delete cores.on through bc250-acpi-efi's install.ps1, after a question and Windows' administrator prompt. Status reads the EFI partition. Turn on stays off until Win Persistent ACPI's program is kept.
+Added. The wiki has a chapter for Win Core Unlock, with the board_change text in its warning box.
+
+Changelog: 10-12-2026 19:53:38
+
+Added. Win Core Unlock: the first version, written by tools/new_app.py from the architecture chapter.

@@ -165,12 +165,16 @@ jobs:
     needs: plan
     if: needs.plan.outputs.installers != ''
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+      # release.ps1 builds a release in a venv of its own, made with this Python.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - name: The installer tests of what the push changed
         # The plan job names them (every one on a full run), so a new app's test runs without an edit here. Each in
         # a group of its own in the log, every one run, the failed ones named at the end.

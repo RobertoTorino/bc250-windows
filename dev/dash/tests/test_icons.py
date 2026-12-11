@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 
@@ -112,9 +113,8 @@ def test_dialog_converts_real_images_in_a_copy_of_the_icons(qapp, tmp_path):
     import shutil
 
     root = tmp_path / "suite"                                  # a suite laid out as the real one
-    shutil.copytree(SUITE / "icons", root / "icons")
-    with (root / "icons" / "categories.toml").open("a", encoding="utf-8") as table:    # an app with a tile
-        table.write('\n[rpcs3]\ncategory = "gaming"\nicons = []\ntile = "portal/images/apps/rpcs3.webp"\n')
+    shutil.copytree(SUITE / "icons", root / "icons")       # its [rpcs3] is an app of gaming with a tile
+    assert "rpcs3" in tomllib.loads((root / "icons" / "categories.toml").read_text(encoding="utf-8"))
     (root / "portal" / "images" / "apps").mkdir(parents=True)
     (root / "portal" / "apps.toml").write_text("", encoding="utf-8")
     (root / "tools").mkdir()

@@ -150,10 +150,11 @@ def test_the_sample_has_a_tool_of_every_probe():
 
 
 def test_catalog_tools_are_used_by_the_apps_that_list_them():
-    """Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root."""
+    """Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root. By its
+    program or by its name: an app may reach a tool through core, or through Windows (steam:// starts Steam)."""
     for tool in load_tools(CATALOG):
         for source in tool.sources:
-            words = tool.executables or (tool.name,)
+            words = (*tool.executables, tool.name)
             folder = SUITE / source.owner if source.owner in ("core", "portal") else SUITE / "apps" / source.owner
             assert folder.is_dir(), f"{tool.name} names {source.owner}, which has no folder"
             texts = (p.read_text(encoding="utf-8", errors="replace") for p in folder.rglob("*")
@@ -401,7 +402,8 @@ def test_the_suites_catalog_lists_windows_programs():
     """The suite's own catalog names what the portal and core run on Windows."""
     tools = {tool.name: tool for tool in load_tools(CATALOG)}
     assert set(tools) == {"Steam", "Brave Browser", "PowerShell", "Explorer", "Touch keyboard", "Snipping Tool",
-                          "Visual C++ runtime", "tar", "FFmpeg", "bcdedit", "mountvol"}
+                          "Visual C++ runtime", "tar", "FFmpeg", "bcdedit", "mountvol", "stress-ng", "Prime95"}
+    assert tool_need(tools["stress-ng"], {"cores"}) == tool_need(tools["Prime95"], {"cores"}) == "optional"
     assert tool_need(tools["Visual C++ runtime"], {"shadps4"}) == "required"
     assert tool_need(tools["bcdedit"], {"acpi"}) == tool_need(tools["mountvol"], {"acpi"}) == "required"
     assert tool_need(tools["tar"], {"xenia"}) == "required" and tool_need(tools["FFmpeg"], {"xenia"}) == ""

@@ -488,6 +488,13 @@ check.
   entry and Desktop shortcut that start the app's `run.ps1`, tries the refusals and uninstalls.
 - **`tools/installer-tests/not-installed.ps1`** runs every installer with `--uninstall` and with
   `--uninstall --purge` when nothing is installed. Each one exits without an error and writes nothing.
+- **`tools/installer-tests/release.ps1`** tests the way from a release to an installed app, with Win Password
+  Manager. It needs the network for its own venv, unless `-Python` names a Python with PyInstaller. It runs these
+  steps:
+    - It builds the app's release with `tools/build_release.py` and checks the zip against its `SHA256SUMS`.
+    - The portal's `Sources` fetches the release from a local folder, checks it and unpacks it.
+    - The portal's `Sources` refuses a copy of the zip with one byte changed.
+    - The install and uninstall commands of the app's entry in `portal/apps.toml` run in the unpacked folder.
 - **`./test.sh`** runs every test folder in the repository. These are core, tools, `dev/`, the portal and the
   apps.
 

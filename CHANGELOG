@@ -1,3 +1,78 @@
+Changelog: 11-12-2026 01:01:12
+
+Added. bc250acpi.efi 0.2.2 keeps a start log of the last 16 starts in the UEFI variable Bc250StartLog, which lasts across restarts. Each start's record holds the BIOS clock's time, the step it reached, the core unlock's verdict, the core mask, the SMU's answer, the number of threads and the guard. A start that crashed shows its last step, and a start that never reached the program is missing. src/bc250_startlog.h defines it, test/startlog_test.c and test/qemu.sh test it, and docs/process.md section 15 describes it.
+Added. board/install.ps1 status shows the start log, and remove deletes it. test/install_test.ps1 checks how status reads it.
+Added. ACTIONS.md row 71 records the crash during a restart and that bc250acpi.efi stored its guard at its last run before the start after the crash.
+
+Changelog: 11-12-2026 00:23:12
+
+Added. gpu-driver/restart-log.ps1 saves the GPU driver's log at each restart and 90 seconds after each start, through a scheduled task that runs as SYSTEM. The Board Test page of the wiki describes it. ACTIONS.md has row 71, the crash during a restart with our own driver build.
+
+Changelog: 10-12-2026 23:47:11
+
+Added. DEPENDENCIES.md names LunarG's Vulkan loader for our own driver build. notes/gpu-driver-install.md says why it is needed and why the Visual C++ runtime is not. ACTIONS.md has row 70, the portal app that installs our driver build. The H.264 encoder's registration is an option in the app, off at first.
+
+Changelog: 10-12-2026 22:17:57
+
+Added. COMPARISON.md has a Done column. Green means the port to Windows is finished, red that it is not finished or not checked yet. All 57 ported items start red. ACTIONS.md row 69 holds the check of each item against bc250-bazzite.
+
+Changelog: 10-12-2026 21:42:24
+
+Added. ACTIONS.md row 12 says Win Quickfix installs stress-ng and Prime95.
+Added. bc250-acpi-efi reads the core presence mask also without cores.on and puts it in its status line, for Win Core Unlock's scan. It sends nothing to the SMU, stores no guard and does not restart then. test/qemu.sh checks it with the new case unlock-off-unlocked. The README, docs/process.md section 11 and ACTIONS.md row 13 describe it.
+Added. The Privacy page names Win Quickfix's downloads and the Google Drive page that Win Core Unlock's share window opens.
+Fixed. The Privacy page left out Win Quickfix, which downloads the tools from GitHub and Ookla.
+
+Changelog: 10-12-2026 21:30:52
+
+Added. Win Core Unlock's summary in the portal, the README and the wiki's lists is the one of BC-250 Core Unlock. COMPARISON.md row T3-5 says the app is a 1:1 port. DEPENDENCIES.md names stress-ng from Cygwin and Prime95 as its load tools, and what takes the place of taskset, ras-mc-ctl and systemd-inhibit. ACTIONS.md row 12 says what is left.
+Fixed. DESIGN.md left Win Core Unlock out of the Sustainable category's apps and the symbols table. tools/make_design.py wrote it again.
+
+Changelog: 10-12-2026 20:58:36
+
+Added. ACTIONS.md row 12 holds the owner's decisions on Win Core Unlock's steps 3 and 5 and on its scan's mask check, and how Windows reports each thread's core ID. Row 13 adds the mask read to the next bc250acpi.efi build.
+Fixed. ACTIONS.md row 13 had a sentence without its period.
+
+Changelog: 10-12-2026 20:42:04
+
+Added. ACTIONS.md row 12 holds the owner's decision that Win Core Unlock is a 1:1 port of BC-250 Core Unlock. It records the load tools tried on the board. stress-ng from Cygwin, as its 12 files, is the load, and Prime95 takes mprime's place. y-cruncher stays out, because it loaded all 16 threads.
+
+Changelog: 10-12-2026 20:04:51
+
+Added. Win Core Unlock, apps/cores, turns the 8-core unlock on and off through bc250-acpi-efi's install.ps1. It is in the portal, the wiki, the home page's Sustainable card and Nexus Dependencies' catalog. Win Persistent ACPI's chapter links it.
+Fixed. tools/new_app.py wrote a new app's requirements.txt with the template's word @PYQT@ in place of core's PyQt6 specifier, and its .gitignore without the SPDX line. Win Quickfix's requirements.txt had the same fault. test_new_app.py now checks both files.
+Fixed. The home page listed Win Quickfix in the Gaming card. It is in the System card now.
+Fixed. Nexus Dependencies' test of the tools also takes a tool's name, so Win Upscaler's use of Steam counts. Win Upscaler's folder opening names Explorer in a comment.
+Fixed. Nexus Dashboard's icon test added a second [rpcs3] table to its copy of icons/categories.toml, which the suite has had since 9 December 2026.
+
+Changelog: 10-12-2026 19:49:47
+
+Added. The 8-core unlock is proven on the board with bc250acpi.efi 0.2.1. After a cold start the status line showed cores=already guard=0 found=1, and Windows had 8 cores and 16 threads. bc250-acpi-efi/docs/process.md has the section The cold start with 0.2.1. ACTIONS row 1 is finished and gone, and row 12 no longer waits for it.
+
+Changelog: 10-12-2026 19:36:52
+
+Fixed. ACTIONS row 1 said the board's bc250acpi.efi was 0.2.0. It is 0.2.1, and a test start through it on the board wrote its status line without an error. Row 13 says the board's build has no VRAM step yet, though the source with that step keeps the same version.
+
+Changelog: 10-12-2026 19:25:10
+
+Fixed. COMPARISON.md no longer has the section Yes, with notes. Its last row moved to Table 1.
+
+Changelog: 10-12-2026 19:24:38
+
+Added. COMPARISON.md: T2-4, Win Quickfix, is finished and is now T1-56 in Table 1. Tried on the board on 10 December 2026: the Quickfix window found all four tools. Performance Log Users added the owner's account, and after a new sign-in PresentMon recorded frames without an administrator.
+
+Changelog: 10-12-2026 19:16:06
+
+Added. COMPARISON.md: the owner marked T2-1, Win Board Test, and T2-2, Win PS Remote Play, as finished. They are now T1-54 and T1-55 in Table 1.
+
+Changelog: 10-12-2026 19:09:39
+
+Added. COMPARISON.md: T2-3, the installer tests, is finished and is now T1-53 in Table 1. Five of Bazzite's quickfixes moved from the dropped list to the alternatives, as T3-11 to T3-15, each with its Windows way: PresentMon, the driver's GPU load and GPU Engine counters, LibreHardwareMonitor, the event log with memory dumps, and Windows' Bluetooth file transfer. T4-10 got the board's facts. T2-2 says the native core is built. ACTIONS row 52 no longer asks for a CI job.
+
+Changelog: 10-12-2026 18:55:04
+
+Added. tools/installer-tests/release.ps1 tests an app from its release zip to its uninstall. It builds Win Password Manager's release, fetches it with the portal's Sources, refuses a tampered copy, and runs the install and uninstall commands of its apps.toml entry. CI's installers job sets up Python 3.12 for it and has 30 minutes. The Architecture page and ALL-TESTS.md list it.
+
 Changelog: 10-12-2026 18:09:37
 
 Fixed. gpu-driver/freeze-watch.ps1 checks each second whether the board's SSH port 22 answers, in place of a ping. The board's firewall answers no ping, so the ping log said NO ANSWER even while the board ran. The file is now freeze-watch-<time>-port.log. The Board Test page says so.

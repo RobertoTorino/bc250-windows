@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What the quickfixes read, as your own user. Quickfix: the optional tools of Win Board Test's tests, where the engine
-finds them (board-test.ps1's Find-Tool), and the script that installs them (install-tools.ps1, beside the program)."""
+"""What the quickfixes read, as your own user. Quickfix: the optional tools of Win Board Test's tests and Win Core
+Unlock, where the engine finds them (board-test.ps1's Find-Tool), and the script that installs them (install-tools.ps1,
+beside the program)."""
 
 from __future__ import annotations
 
@@ -38,6 +39,12 @@ GROUPS: tuple[Group, ...] = (
     )),
     Group("-SpeedTest", "Speed test", "Ookla's CLI. Running it accepts Ookla's license and privacy terms.", (
         Tool("speedtest", "Ookla speedtest", "44 (Internet Speed)"),
+    )),
+    Group("-StressNg", "stress-ng", "Cygwin's build, only its 12 files, checked against the SHA-512 Cygwin lists.", (
+        Tool("stress-ng", "stress-ng", "no test: Win Core Unlock's load"),
+    )),
+    Group("-Prime95", "Prime95", "The latest release from mersenne.org, checked against the SHA-256 listed there.", (
+        Tool("prime95", "Prime95", "no test: Win Core Unlock's longer burn-in (load tool prime95)"),
     )),
 )
 # Not installed here: vkcube comes with LunarG's Vulkan SDK, which has an installer and a license of its own.

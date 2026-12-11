@@ -1,3 +1,7 @@
+Changelog: 10-12-2026 21:42:24
+
+Added. Quickfix has two new groups for Win Core Unlock's load tools. stress-ng installs Cygwin's build, only its 12 files, each package checked against the SHA-512 in Cygwin's setup.ini, and stress-ng must start from its folder. Prime95 installs the release on mersenne.org's download page, checked against the SHA-256 listed there, or the release the script knows when the page can't be read. A run when a newer release is listed installs it. install-tools.ps1 has the options -StressNg and -Prime95, and -All includes them. The wiki's Quickfix chapter and the Development chapter's Board Test page say where they come from.
+
 Changelog: 09-12-2026 22:52:15
 
 Fixed. The .gitignore file opens with its SPDX-License-Identifier line, as tools/tests/test_spdx.py asks.

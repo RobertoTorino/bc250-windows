@@ -51,7 +51,16 @@ def test_every_installer_is_checked_with_nothing_installed():
     assert r"'apps\*\install.ps1'" in text and r"'dev\*\install.ps1'" in text and r"'portal\install.ps1'" in text
 
 
-ACROSS = {"not-installed"}      # every installer at once: --uninstall with nothing installed
+ACROSS = {"not-installed",      # every installer at once: --uninstall with nothing installed
+          "release"}            # an app from its release zip, through the portal's fetch, to its uninstall
+
+
+def test_the_release_chain_is_tested():
+    """release.ps1 builds an app's release, fetches it with the portal's Sources, refuses a tampered copy, and runs
+    the install and uninstall commands of its apps.toml entry."""
+    text = (TESTS / "release.ps1").read_text(encoding="utf-8")
+    for part in ("tools\\build_release.py", "Sources(", "SourceError", "entry.install", "entry.uninstall"):
+        assert part in text, part
 
 
 def test_every_installer_test_is_for_something_that_exists():

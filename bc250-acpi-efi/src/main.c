@@ -6,13 +6,15 @@
  *      CMOS (bc250_cmos.h), leaves the outcome in \EFI\bc250\vram.txt and restarts the board once, warm. Without
  *      that file this step only reads the split,
  *  0b. only when the file \EFI\bc250\cores.on exists beside it: unlocks the 8 cores (bc250_cores.h) and restarts
- *      the board once, warm. Without that file this step does nothing at all,
+ *      the board once, warm. Without that file this step only reads the core presence mask, for the status line,
  *   1. checks that this is a BC-250 (CPU vendor AMD, family 17h, model 47h); on any other machine it changes nothing,
  *   2. reads the P-state registers, the C-state I/O address and the BIOS's MADT, and builds two tables
  *      (bc250_aml.h): SSDT "BC250PM " and SSDT "BC250STB",
  *   3. installs them through the firmware's EFI_ACPI_TABLE_PROTOCOL,
  *   4. takes the BIOS's broken idle-state table ("AMD CPU", names \_PR.C000) out of the XSDT and RSDT,
  *   5. writes what it did to the volatile UEFI variable Bc250AcpiFix,
+ *      and keeps a record of the last 16 starts in the non-volatile variable Bc250StartLog (bc250_startlog.h): one
+ *      when a start begins, written again after each step, so that a start that crashed shows how far it came,
  *   6. starts the next boot loader: the path in its load options, else Windows Boot Manager, else Fedora's shim.
  *
  * Nothing is written to the BIOS image or a disk, and the CMOS only on request. The tables live in memory for this
@@ -26,8 +28,9 @@
 #include "bc250_aml.h"
 #include "bc250_cores.h"
 #include "bc250_cmos.h"
+#include "bc250_startlog.h"
 
-#define BC250ACPI_VERSION "0.2.1"
+#define BC250ACPI_VERSION "0.2.2"
 #define CORES_MARKER L"\\EFI\\bc250\\cores.on"
 #define VRAM_REQUEST L"\\EFI\\bc250\\vram.mb"
 #define VRAM_RESULT L"\\EFI\\bc250\\vram.txt"
@@ -111,7 +114,8 @@ static UINTN drop_pointer(SDT *root, UINTN width, const SDT *victim)
 
 struct result { int bc250, already, pm, stub, dropped, pstates, cpus; unsigned c2; EFI_STATUS err;
                 const char *cores; unsigned mask_before, mask_after, smu; int guard, found;
-                const char *vram; unsigned uma; };
+                const char *vram; unsigned uma;
+                unsigned code, threads; int marker; };      /* for the start log: the core verdict as a number */
 /* found: the guard was stored when this boot began. guard: it is stored now. found=1 with guard=0 and cores=already
  * is the boot after the restart of an unlock: the unlock ran in this power cycle. */
 
@@ -146,6 +150,39 @@ static BOOLEAN guard_present(void)
 }
 static EFI_STATUS guard_set(void) { UINT8 v = 1; return uefi_call_wrapper(RT->SetVariable, 5, GUARD_NAME, &gBc250Guid, GUARD_ATTR, 1, &v); }
 static void guard_clear(void) { uefi_call_wrapper(RT->SetVariable, 5, GUARD_NAME, &gBc250Guid, GUARD_ATTR, 0, NULL); }
+
+/* ---- the start log (bc250_startlog.h) ------------------------------------------------------------------------ */
+
+#define LOG_NAME L"Bc250StartLog"
+static unsigned char g_log[BC250_LOG_SIZE]; static struct bc250_log_record g_rec; static BOOLEAN g_logging;
+static void log_save(void) { uefi_call_wrapper(RT->SetVariable, 5, LOG_NAME, &gBc250Guid, GUARD_ATTR, (UINTN)BC250_LOG_SIZE, g_log); }
+
+/* A new record, written at once: a start that crashes after this line is in the log. */
+static void log_begin(void)
+{
+    UINTN n = sizeof g_log; EFI_TIME t;
+    if (EFI_ERROR(uefi_call_wrapper(RT->GetVariable, 5, LOG_NAME, &gBc250Guid, NULL, &n, g_log))) n = 0;
+    bc250_log_check(g_log, (unsigned long)n);
+    ZeroMem(&g_rec, sizeof g_rec);
+    g_rec.step = BC250_LOG_ENTERED; g_rec.verdict = BC250_LOG_CORES_OFF; g_rec.mask_before = g_rec.mask_after = g_rec.smu = 0x100;
+    if (!EFI_ERROR(uefi_call_wrapper(RT->GetTime, 2, &t, NULL))) {
+        g_rec.year = t.Year; g_rec.month = t.Month; g_rec.day = t.Day; g_rec.hour = t.Hour; g_rec.minute = t.Minute; g_rec.second = t.Second;
+    }
+    bc250_log_begin(g_log, &g_rec);
+    g_logging = TRUE;
+    log_save();
+}
+
+/* The same record, one step further. `more` adds the flags of a restart. */
+static void log_step(unsigned step, const struct result *r, unsigned more)
+{
+    if (!g_logging) return;
+    g_rec.step = step; g_rec.verdict = r->code; g_rec.mask_before = r->mask_before; g_rec.mask_after = r->mask_after;
+    g_rec.smu = r->smu; g_rec.threads = r->threads;
+    g_rec.flags = (r->found ? BC250_LOG_FOUND : 0) | (r->guard == 1 ? BC250_LOG_GUARD : 0) | (r->marker ? BC250_LOG_MARKER : 0) | more;
+    bc250_log_update(g_log, &g_rec);
+    log_save();
+}
 
 static void outb(UINT16 port, UINT8 v) { __asm__ volatile("outb %0, %1" : : "a"(v), "Nd"(port)); }
 static void cores_sleep(void *ctx, unsigned ms) { (void)ctx; uefi_call_wrapper(BS->Stall, 1, (UINTN)ms * 1000); }
@@ -207,15 +244,23 @@ static void unlock_cores(EFI_HANDLE device, struct result *r)
     struct bc250_cores_io io = { smn_read, smn_write, cores_sleep, NULL };
     struct bc250_cores_result c; struct bc250_pm_config cfg; SDT *madt; unsigned threads;
 
-    r->cores = "off"; r->mask_before = r->mask_after = r->smu = 0x100; r->guard = r->found = 0;
+    r->cores = "off"; r->mask_before = r->mask_after = r->smu = 0x100; r->guard = r->found = 0; r->code = BC250_LOG_CORES_OFF;
     if (!is_bc250()) return;
     if (!file_exists(device, CORES_MARKER)) {            /* switched off: also forget an old guard */
         if (guard_present()) { r->found = 1; guard_clear(); Print(L"bc250acpi: cores.on is absent, the guard of an earlier unlock is removed\n"); }
+        /* Read the mask only, for a test of the cores in the running system: nothing is sent and nothing restarts */
+        if (host_bridge_is_amd()) {
+#ifdef BC250_EMULATOR
+            emu_load(device);
+#endif
+            r->mask_before = bc250_cores_read_mask(&io);
+            Print(L"bc250acpi: cores.on is absent, the core mask is only read: 0x%x\n", r->mask_before);
+        }
         return;
     }
-    r->guard = r->found = guard_present();
+    r->guard = r->found = guard_present(); r->marker = 1;
     madt = find_table("APIC");
-    if (!madt || !host_bridge_is_amd()) { r->cores = "noboard"; Print(L"bc250acpi: core unlock: no MADT or no AMD host bridge, nothing sent\n"); return; }
+    if (!madt || !host_bridge_is_amd()) { r->cores = "noboard"; r->code = BC250_LOG_CORES_NOBOARD; Print(L"bc250acpi: core unlock: no MADT or no AMD host bridge, nothing sent\n"); return; }
     ZeroMem(&cfg, sizeof cfg);
     threads = bc250_parse_madt((const unsigned char *)madt, madt->Len, &cfg);
 #ifdef BC250_EMULATOR
@@ -223,6 +268,7 @@ static void unlock_cores(EFI_HANDLE device, struct result *r)
 #endif
     bc250_cores_run(&io, threads, r->guard, &c);
     r->cores = bc250_cores_name(c.verdict); r->mask_before = c.mask_before; r->mask_after = c.mask_after; r->smu = c.smu_status;
+    r->code = (unsigned)c.verdict; r->threads = threads;
     Print(L"bc250acpi: core unlock: %a (mask 0x%x, %d processors, guard %d)\n", r->cores, c.mask_before, threads, r->guard);
     if (c.clear_guard) { guard_clear(); r->guard = 0; }
     if (c.set_guard) {
@@ -233,6 +279,7 @@ static void unlock_cores(EFI_HANDLE device, struct result *r)
     }
     if (c.restart) {
         Print(L"bc250acpi: restarting once to bring the cores up\n");
+        log_step(BC250_LOG_RESTARTING, r, BC250_LOG_RESTART_CORES);
         uefi_call_wrapper(BS->Stall, 1, 1500000);
         warm_restart();
         Print(L"bc250acpi: the restart did not happen, continuing\n");
@@ -342,6 +389,7 @@ static void set_vram(EFI_HANDLE device, struct result *r)
     Print(L"bc250acpi: VRAM split: %a (%d MB asked, %d MB > %d MB)\n", r->vram, c.request, c.uma_before, c.uma_after);
     if (c.restart) {
         Print(L"bc250acpi: restarting once to start with the new split\n");
+        log_step(BC250_LOG_RESTARTING, r, BC250_LOG_RESTART_VRAM);
         uefi_call_wrapper(BS->Stall, 1, 1500000);
         warm_restart();
         Print(L"bc250acpi: the restart did not happen, continuing\n");
@@ -487,11 +535,15 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *systab)
     struct result r; EFI_LOADED_IMAGE *li = NULL;
     InitializeLib(image, systab);
     ZeroMem(&r, sizeof r);
+    r.code = BC250_LOG_CORES_OFF; r.mask_before = r.mask_after = r.smu = 0x100;
+    if (is_bc250()) log_begin();                         /* on any other machine nothing is written */
     uefi_call_wrapper(BS->HandleProtocol, 3, image, &LoadedImageProtocol, (VOID **)&li);
     set_vram(li ? li->DeviceHandle : NULL, &r);
     unlock_cores(li ? li->DeviceHandle : NULL, &r);
+    log_step(BC250_LOG_CORES, &r, 0);
     apply_fix(&r);
     publish(&r);
     publish_gop();
+    log_step(BC250_LOG_HANDOVER, &r, 0);
     return chainload(image);
 }
