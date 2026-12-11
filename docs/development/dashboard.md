@@ -124,7 +124,6 @@ The other tiles work on the suite:
 | Tile | What it opens |
 |---|---|
 | **Convert icons** | Makes a category's icons from your images ([below](#convert-icons)). |
-| **Close issues** | Closes the open issues on GitHub that you check ([below](#close-issues)). |
 
 ## Test local apps
 
@@ -164,15 +163,6 @@ change to `mkdocs.yml` or the design panel. Then stop the wiki and click its ico
 With **Wiki on the network** checked, the icon serves the wiki on every address of the computer, at port 8785.
 Then a handheld, a laptop or the TV can open it too. The addresses for those devices show below once the wiki has
 started. The computer's firewall has to let them in.
-
-## Close issues
-
-The **Close issues** dialog shows the open issues on GitHub. Each issue has a
-checkbox. **Run** closes the checked ones with `gh issue close`, one after the other. It adds your comment when you
-write one. Their output shows below. When one fails, the ones after it stay open. Double-click an issue to open it
-on GitHub.
-
-The dialog needs the GitHub CLI with a login (`gh auth login`).
 
 ## Video tours
 

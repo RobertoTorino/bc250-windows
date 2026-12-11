@@ -67,23 +67,47 @@ The rules are in [semantic versioning](architecture.md#versions-changelogs-and-r
 override it. The portal's version says **auto**. The tool works it out when it writes the release. It is at least
 what the app releases need. You can type it too.
 
-The release tab holds the release's steps. They are numbered in the order you do them, and each has its pill. The
-signs beside the steps say where each one stands:
+The release tab holds the release's steps as numbered pills, in rows of five. They are in the order you do them.
+No pill is number 13, so the last two are 14 and 15:
 
-- The step you do now has an orange ▶, and its pill is lit.
-- A step that is done has a green ✓.
-- A step that failed has a red !.
-- While a pill's command runs, its step has a teal ⋯.
+- **1** Git pull
+- **2** Commit
+- **3** Push
+- **4** CI passes
+- **5** Run CI again
+- **6** Start release
+- **7** Stop run
+- **8** Resume run
+- **9** Device test
+- **10** Publish
+- **11** Not OK
+- **12** Finished
+- **14** Pull
+- **15** Open run
 
-The line beside each step says what there is to do. While a command runs, the line says what runs. For example,
-**Push them** first runs CI's jobs of what you changed here, then pushes. The step is done when its command ends. Its
-output is on the Commands tab. Only the lit pill does anything. So you never need a command or another tab. Every tab
-explains itself behind the round **i** in its first row. Click it to read the whole explanation.
+**CI passes** and **Finished** are boxes with nothing to press. CI passes is lit while the release waits for
+GitHub's CI. Finished is lit while the release waits for GitHub's last runs.
+
+The left edge of a pill says where its step stands:
+
+- The step you do now has an orange edge, and its pill is lit.
+- A step that is done has a green edge.
+- A step that failed has a red edge.
+- While a pill's command runs, its step has a teal edge.
+
+Hover over a pill to read its step's line. The line says what there is to do. While a command runs, the line says
+what runs. For example, **Push them** first runs CI's jobs of what you changed here, then pushes. The step is done
+when its command ends. Its output is on the Commands tab. Only a lit pill does anything. So you never need a command
+or another tab. The round **i** at the right end of the header explains the release tab. Every other tab explains
+itself behind the round **i** in its first row. Click it to read the whole explanation.
+
+The numbered list below follows the release's ten steps. The step **CI passes** is the box of that name. **All runs
+finished** is the box **Finished**.
 
 1. **Get up to date** (**git pull**): you need this step only when this checkout lacks commits that GitHub has.
    They come from a push from the other machine.
-2. **Commit your changes:** the message field holds *see changelog*. Keep it, or type what the changes do. Then press
-   **Commit**. The step stages every change and new file. It commits them after the version and manifest checks.
+2. **Commit your changes** (**Commit**): the pill's caption counts the files that changed. Every commit gets the
+   message *see changelog*. The step stages every change and new file. It commits them after the version and manifest checks.
    First, the **Commands** tab lists the wiki's sections to read again (`tools/check_wiki.py`). That list never stops
    the commit. Sometimes `apps.toml` changed since the last portal release. An app was added, removed or withdrawn,
    or a pin moved. Then that check needs a portal bump, and the step asks first. It offers the higher of two
@@ -96,7 +120,7 @@ explains itself behind the round **i** in its first row. Click it to read the wh
 3. **Push them** (**Push**): first, the commits from GitHub that this checkout lacks come in under your commits
    (`git pull --rebase --autostash`). An example is the last release's `Pin ...` commit. Then CI's jobs run here
    first (`tools/ci-local.sh`). GitHub knows nothing of this push yet. While the jobs run, two lines count the jobs
-   done and name a job that failed. These are the step's line and the line under the header's pills. When a job
+   done and name a job that failed. These are the step's line and the ticker under the steps' pills. When a job
    fails, nothing is pushed and the step turns red. It shows the job's name and where its log is. Fix it, then commit
    and push. When the failure was no fault of the code, push again. The logs are in
    `%LOCALAPPDATA%\bc250-windows-ci-local\logs`.
@@ -104,13 +128,14 @@ explains itself behind the round **i** in its first row. Click it to read the wh
    `! [remote rejected] main -> main (fatal error in commit_refs_rules)`. The step then says the fault is GitHub's.
    [githubstatus.com](https://www.githubstatus.com) may report it only minutes later. Wait a few minutes, then push
    again. When GitHub refuses the push for another reason, the step shows GitHub's reason.
-4. **CI passes:** the step waits until GitHub's CI (`ci.yml`) passed on that commit. When CI failed, the line says
+4. **CI passes:** the step waits until GitHub's CI (`ci.yml`) passed on that commit. The box's caption says where
+   that CI stands. When CI failed, the line says
    so. When a test failed, fix it, then commit and push again. Sometimes the trouble is GitHub's own, such as an error
    of its servers or a job that never started. [githubstatus.com](https://www.githubstatus.com) says when Actions are
    degraded. Then **Run CI again** starts the failed jobs again on the same commit. Once you press it, it stays off
    for those runs until GitHub shows them running again. When a run fails again, you can start it again.
-5. **Start new release:** when the wiki's Portal Tour is older than the portal, its window or its tiles, an
-   orange banner above the steps says so. It holds **Record new video now** (`tools/record-tour.sh --wiki`). The
+5. **Start new release** (**Start release**): when the wiki's Portal Tour is older than the portal, its window or its tiles, an
+   orange banner above the pills says so. The banner's place stays empty while there is none, so the pills never move. It holds **Record new video now** (`tools/record-tour.sh --wiki`). The
    recording takes a few minutes, and its output is on the Commands tab. The tour's voice needs Nexus TTS's speech
    engine. This step waits until the video is
    recorded.
@@ -128,7 +153,7 @@ explains itself behind the round **i** in its first row. Click it to read the wh
     - the portal's version and its entry
 
     It commits the release, pushes it and starts `.github/workflows/release.yml` on that commit. If the push stops,
-    fix what it says. The pill then reads **Push and start**.
+    fix what it says. The pill's caption then reads **Push and start**.
 
     The step fetches GitHub's tags and `main` first, for three reasons:
 
@@ -151,13 +176,15 @@ explains itself behind the round **i** in its first row. Click it to read the wh
     - It writes their checksums into `apps.toml` in a commit *Pin ...* on top of yours.
     - It builds the portal from that commit as a **draft**.
 
-    A draft has no tag yet, so no installed portal sees it. The line links the run. A run that ends badly gives a
+    A draft has no tag yet, so no installed portal sees it. **Open run** shows the run on GitHub. A run that
+    ends badly gives a
     notification and lights **Resume run**. Resume run skips what is out already and makes the draft anew. **Stop
     run** stops a run that must not go on. Stopping is safe until the portal is published.
 
     Sometimes the code must change for the run to pass, for example when CI failed on the release commit. Never start
     a new release then, because the release is written and pushed already. Fix the code. The steps then light
-    **Commit your changes**, **Push them** and **CI passes** for the fix. Step 6 reads **Start again on this commit**.
+    **Commit your changes**, **Push them** and **CI passes** for the fix. The caption of **Resume run** then reads
+    **Start again on this commit**.
     It runs the release as it is written, on the fix's commit.
 7. **Device test,** on a BC-250: this step tests the draft portal with `tools\check-release.ps1 draft`. It does these
    things:
@@ -166,30 +193,32 @@ explains itself behind the round **i** in its first row. Click it to read the wh
     - It checks the portal against its `SHA256SUMS`.
     - It installs the portal and starts it.
 
-    Test it as a user would. When more than one portal of the run is still a draft, a choice beside Device test
+    Test it as a user would. When more than one portal of the run is still a draft, a choice under the pills
     lists them. Device test, Publish, Not OK and the step's line follow the one you pick there. Work pushed in the
     meantime does not end the release. An example is a fix found during the device test. While its draft
     waits, Device test and Publish stay at hand for it.
 8. **Publish** when it works: the draft becomes a release, which makes its portal tag. It becomes GitHub's
    **Latest** release. The installed portals offer it from then on. The same command fetches the new tag. So the step
-   shows ✓ as soon as the command ends, and you press Publish once. A portal that was open during the device test
+   is done as soon as the command ends, and you press Publish once. A portal that was open during the device test
    shows its newest release as it was when it looked. **Y Check again** on its Settings page shows the release just
    published. So does the portal's hourly look.
 
-    **Not OK** leaves the draft unpublished. The Device test step turns red and says what comes next. Fix what the
+    **Not OK** leaves the draft unpublished. The Device test pill turns red and says what comes next. Fix what the
     test showed. The steps start again from **Commit your changes**, then **Push them**, **CI passes** and **Start
     new release**. Start new release builds the portal anew. A portal that was never published keeps its version, and
     the apps already out are skipped. Until the fix is committed, **Device test** and **Publish** stay at hand. They
     are there for a Not OK pressed by mistake.
-9. **All runs finished:** there is nothing to press. Publish starts more runs on GitHub, the wiki and the runs on the
-   portal's tag. The step waits until they all finished and names the ones still running. **git pull** of the next
+9. **All runs finished** (**Finished**): there is nothing to press. The box's caption counts the runs it waits
+   for. Publish starts more runs on GitHub, the wiki and the runs on the
+   portal's tag. The step waits until they all finished and names the ones still running. **Pull** of the next
    step stays off until then.
-10. **Bring in the pin commit** (**git pull**): this is the last step. The *Pin ...* commit is on main. The tool knows
+10. **Bring in the pin commit** (**Pull**): this is the last step. The *Pin ...* commit is on main. The tool knows
     of it once Publish fetched main, or once GitHub's runs on main show that commit. The step lights when GitHub runs
-    nothing more. After the pull, its line reads *The release is out and pulled in. Ready.* Every step then shows ✓.
+    nothing more. After the pull, its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge.
 
-Above the steps, three boxes say how long a release takes up to its device test. They are **Previous release**,
-**Current release** and the **Deviation** between the two.
+In the header, after its pills, three boxes say how long a release takes up to its device test. They are **Previous
+release**, **Current release** and the **Deviation** between the two. A box writes minutes as *m*, such as
+*7 m 03 s*.
 
 - **Previous release** is the last release that went out before the one you are making. Its time is the one the
   tool measured for it. The tool may not have timed a release. Then it is GitHub's own time, its CI before Start and
@@ -201,7 +230,8 @@ Above the steps, three boxes say how long a release takes up to its device test.
     - GitHub's CI on the commit
     - the release run
 
-    The time the tool waits for you between two steps is not counted. Until you press a step, it shows a dash. When
+    The time the tool waits for you between two steps is not counted. Until you press a step, it shows a dash.
+    While the release counts, the box's caption reads **Current release so far**. When
     you close the tool and open it again during a release, it keeps the time worked until then.
 - **Deviation** compares the current release with the previous one. When the current one takes over 2 minutes
   longer, an orange banner shows it too. Otherwise, it shows in its box only, also at 0 or less. The limit is
@@ -308,17 +338,18 @@ second or two. Then it reads *Refreshed* with the time. When a run it saw runnin
 says whether it passed. It needs no GitHub token. Answers that did not change do not count against GitHub's limit of
 60 requests an hour.
 
-The **ticker** under the pills says where the runs of that push stand. So you need not open GitHub to follow a
-build. It shows these things:
+The **ticker** is the box under the release tab's pills, over the tab's whole width. It says where the runs of
+that push stand. So you need not open GitHub to follow a build. It shows these things:
 
-- for each run that is still going, how many of its jobs are done
-- each job that runs, with the step it is at (*pytest (core): Run tests (4/7)*)
-- the time since the run started
-- for a run that failed, its job and step
+- the commit and its message
+- each run on a line of its own, with where it stands
+- the time since a run started, while it is still going
+- under a run that is going or failed, each of its jobs, with the step it is at
 - for a run that passed, that it passed
 
-The dot is blue while something runs. It is red when a run failed and green when all passed. The line wraps when it
-is longer than the window is wide, so its end is always visible. Hover for every job of every run. Click to open the
+The dot is blue while something runs. It is red when a run failed and green when all passed. A line wraps when it
+is longer than the box is wide, so its end is always visible. When there are more lines than the box is high, they
+scroll inside it. Click to open the
 job that runs, or failed, on GitHub. While a run has failed, **Run again** at its right starts that run's failed jobs
 again on the same commit. It runs `gh run rerun <id> --failed` in the Commands tab. The jobs need a gh login
 (`gh auth login`). With one, the ticker reads them every 10 seconds while a run goes. Without one, it shows the runs
@@ -335,7 +366,7 @@ is red while the page reports a problem:
 A build that waits in *queued* for long is often such a problem. Hover for the incident and the parts affected.
 Click to open the status page. It looks every 5 minutes, and **Refresh** looks at once.
 
-**Claude tokens today** says how many tokens Claude Code on this computer used since midnight. It reads them from
+**Claude today** says how many tokens Claude Code on this computer used since midnight. It reads them from
 Claude Code's own transcripts in `~/.claude`, or in the folder `CLAUDE_CONFIG_DIR` names. Hover for these numbers:
 
 - the last 5 hours

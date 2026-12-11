@@ -840,7 +840,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Dependencies for Windows | ✓ ✗ |
 | Nexus Improvements for Windows | ● |
 | Nexus Installer Tests | ✓ ✗ |
-| Nexus Release Tool | ✓ ▶ ● ↓ ↑ |
+| Nexus Release Tool | ● ↓ ↑ |
 | Win BIOS Reader | ▶ ↓ ↑ ← › |
 | Win Board Test | ✔ ✖ ⚠ ↓ ↑ |
 | Win Controller Manager | ✓ ✕ › △ ○ □ |

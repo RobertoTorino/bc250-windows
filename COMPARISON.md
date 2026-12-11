@@ -41,7 +41,6 @@ Ported to Windows.
 | T1-24 | 🔴 | `dev/dash` | Portal video tour | Portal video tour | Portal video tour | Portal video tour | Records the portal's tour |
 | T1-25 | 🔴 | `dev/dash` | Apps video tour | Apps video tour | Apps video tour | Apps video tour | Records a short tour of each app |
 | T1-26 | 🔴 | `dev/dash` | Convert icons | Convert icons | Convert icons | Convert icons | Makes a category's icons from images |
-| T1-27 | 🔴 | `dev/dash` | Close issues | Close issues | Close issues | Close issues | Closes the checked issues on GitHub |
 | T1-28 | 🔴 | `dev/deps` | Nexus Dependencies for BC-250 | Nexus Dependencies for PS5 | Nexus Dependencies for Windows | Support Checker, `tools/check_upstream.py` | Packages, tools and their updates |
 | T1-29 | 🔴 | `dev/flight` | Nexus Flight Recorder | Nexus Flight Recorder | Nexus Flight Recorder for Windows | - | Records what the board does per second |
 | T1-30 | 🔴 | `dev/garbage` | Nexus Garbage Remover | Nexus Garbage Remover | Nexus Garbage Remover for Windows | - | Finds and deletes garbage on the machine |

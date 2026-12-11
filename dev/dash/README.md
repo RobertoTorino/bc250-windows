@@ -25,7 +25,6 @@ Other tiles open the suite's tools:
 
 - record the portal's and the apps' video tours
 - convert the category icons
-- close the repository's open issues on GitHub that you check
 
 Nexus Dashboard for Windows is a development app. It runs from the checkout it lives in. It has no releases of its own.
 
