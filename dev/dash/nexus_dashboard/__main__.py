@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bc250_core import __version__ as CORE_VERSION, instance
+from bc250_core import __version__ as CORE_VERSION, exit_keys, instance
 from bc250_core.app import create_app, exec_app
 from bc250_core.nexus import NEXUS, checkout_stamp
 
@@ -24,9 +24,10 @@ def main() -> int:
     # moment (a double-click on the Desktop icon) still give one window: the second shows the first's.
     if not replace.close_running(INFO.app_id) or instance.already_running(INFO.app_id):
         return 0
+    exit_keys.install(app)                  # Escape and a controller's B close the window, the controller works it
     from .main_window import MainWindow
     window = MainWindow()
-    window.show()
+    window.showFullScreen()                 # as the portal's Big Picture (owner, 11-12-2026)
     server = instance.serve(INFO.app_id, window)
     replace.serve(server, window)
     return exec_app(app)

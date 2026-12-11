@@ -1,3 +1,16 @@
+Changelog: 11-12-2026 14:02:05
+
+Added. The dashboard has the portal's Big Picture design in Nexus's colors and opens fullscreen (owner, 11-12-2026,
+as Nexus Dashboard for BC-250). The title, the tiles and their icons have the portal's sizes, copied from its
+design.py into bigview.py. A test fails when the two differ. Minimize and close are the portal's symbols at the top
+right. Test local apps is a tab of its own beside Development, with its "i" and Wiki on the network in the tab's
+corner. A local app's version shows under its name. A development app's tile leaves out Nexus and for Windows, so
+Nexus Website for Windows shows as Website. The arrow keys, Enter, Page Up and Page Down, Q and E, and Esc work the
+view as in the portal, and so does a controller through core's exit_keys. A line at the bottom names the keys. What a
+click does is unchanged.
+Fixed. The About text no longer says that a click on the icon in the header opens the suite's wiki. The header has no
+icon.
+
 Changelog: 08-12-2026 23:02:44
 
 Fixed. The test of Close issues uses "Fan curve" as its example issue, in place of the weekly Upstream review.

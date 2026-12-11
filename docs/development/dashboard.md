@@ -6,7 +6,7 @@
 
 The **Nexus Dashboard for Windows** (`dev/dash/` in the repository) is the one door to the tools for working on the
 suite. Its tiles start the development apps of the checkout, each in a window of its own. Other tiles open the suite's
-tools. Below the tiles, Test local apps starts the suite's own apps and its wiki from the checkout.
+tools. The Test local apps tab starts the suite's own apps and its wiki from the checkout.
 
 Like every development app, the dashboard runs from the checkout it lives in. It takes Nexus's design and icon. It
 has no releases of its own, so the portal never installs it. The portal's Development tab has one tile,
@@ -80,12 +80,30 @@ says so and removes nothing.
 
 ## The window
 
-The header holds the name and the checkout's last commit with its time. It has no icon. A development app has no
-version. Below the header are the tiles, then
-[Test local apps](#test-local-apps). Under them, a line answers each click. It says which app started and where its
-log is, or why a tile is off.
+The dashboard opens fullscreen and looks like the portal. Its colors stay Nexus's teal and silver. The tiles, their
+icons and the title have the portal's sizes. A lower screen shows the same view smaller, as the portal does.
 
-The first tiles are the development apps of the checkout. A click starts the app with its `run.ps1`. The app
+The header holds the name and the checkout's last commit with its time. It has no icon. A development app has no
+version. The line under the title says what the open tab is for. Minimize and close sit at the top right.
+
+Two tabs sit under the header:
+
+- **Development** holds the tiles below
+- **Test local apps** holds the suite's apps from the checkout ([below](#test-local-apps))
+
+Under the tabs, a box answers each click. It says which app started and where its log is, or why a tile is off.
+
+The keyboard and a controller work the dashboard as they work the portal. The line at the bottom names the keys.
+
+| Key | Controller | What it does |
+|---|---|---|
+| Arrow keys | D-pad or left stick | Move to the nearest tile or button |
+| Enter | A | Open the tile with the focus |
+| Page Up and Page Down, or Q and E | LB and RB | Open the other tab |
+| Esc | B | Close the dashboard |
+
+The first tiles are the development apps of the checkout. A tile leaves out Nexus and for Windows, because its icon
+says Nexus already. Nexus Website for Windows shows as Website. A click starts the app with its `run.ps1`. The app
 opens in a window of its own, which keeps running when the dashboard closes. An app without a `run.ps1` has its
 tile off, and its tooltip says so.
 
@@ -111,7 +129,8 @@ The other tiles work on the suite:
 ## Test local apps
 
 **Test local apps** lets you try a change to the suite's apps before its release. It shows the suite's portal and
-every app window of the suite in the checkout, each as an icon. The portal comes first. A click starts that app from
+every app window of the suite in the checkout, each as a tile with its version under the name. The portal comes
+first. A click starts that app from
 the checkout. The apps start as `python -m <package>` with the checkout's venv and its `core`. That is how `run.ps1`
 starts a development app.
 
@@ -123,8 +142,8 @@ from the checkout, it uses the scripts in the checkout.
 
 Each app writes its output to
 `%LOCALAPPDATA%\bc250-windows-suite\nexus-dashboard-windows\local\<package>.log`. When an app stops with an error,
-the end of its log shows below. The apps keep running when you close the dashboard. The round **i** beside the title
-says the same.
+the end of its log shows below. The apps keep running when you close the dashboard. The round **i** beside **Wiki on the
+network** says the same.
 
 The last icon is the wiki, **BC250 Windows Suite wiki (local)**. It serves the wiki from the checkout with
 `mkdocs serve`, which the development venv has. The wiki opens in the browser at

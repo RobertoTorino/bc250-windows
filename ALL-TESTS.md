@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3574 test functions (3574 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3581 test functions (3581 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -23,7 +23,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
-| [apps/quickfix](#appsquickfix) | 5 | 20 |  |
+| [apps/quickfix](#appsquickfix) | 5 | 21 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
 | [apps/sftp](#appssftp) | 11 | 91 |  |
@@ -35,7 +35,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
 | [core](#core) | 36 | 314 |  |
-| [dev/dash](#devdash) | 6 | 55 |  |
+| [dev/dash](#devdash) | 7 | 61 |  |
 | [dev/deps](#devdeps) | 6 | 111 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 24 |  |
@@ -49,7 +49,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
 | [tools](#tools) | 47 | 291 |  |
-| **All** | | **3574** | **0 s** |
+| **All** | | **3581** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1480,13 +1480,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quickfix
 
-20 tests in 5 files.
+21 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_catalog.py` | `test_the_portal_lists_every_quickfix` |  |  | The portal lists every quickfix. |
 | `test_catalog.py` | `test_the_groups_are_the_installers` |  |  | The groups are the installers. |
 | `test_catalog.py` | `test_the_installer_checks_the_downloads_and_stays_in_its_folder` |  |  | GitHub's SHA-256 is compared before a download is unpacked or copied, a download without one is refused, and the tools go where the engine's Find-Tool looks. |
+| `test_catalog.py` | `test_stress_ng_and_prime95_are_checked_where_core_unlock_looks` |  |  | Cygwin's SHA-512 and mersenne.org's SHA-256 are compared before a download is unpacked, stress-ng takes only its 12 files and must start from them, and Win Core Unlock looks in the tools folder they go to. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_window_lists_every_quickfix_and_opens_it` |  |  | Window lists every quickfix and opens it. |
@@ -2738,10 +2739,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/dash
 
-55 tests in 6 files.
+61 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_bigview.py` | `test_the_sizes_are_the_portals` |  |  | The sizes are the portals. |
+| `test_bigview.py` | `test_the_scale_follows_the_height_as_the_portals` |  |  | The scale follows the height as the portals. |
 | `test_icons.py` | `test_a_suite_with_category_icons_is_told_apart` |  |  | A suite with category icons is told apart. |
 | `test_icons.py` | `test_whole_set_runs_first_then_each_size_in_order` |  |  | Whole set runs first then each size in order. |
 | `test_icons.py` | `test_icon_names_match_the_nexus_tool` |  |  | Icon names match the nexus tool. |
@@ -2781,6 +2784,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_start_runs_the_apps_script_in_its_folder_with_a_log` |  |  | The script really runs: PowerShell started without a console (DETACHED_PROCESS) quit at once with code 0. |
 | `test_main_window.py` | `test_the_logs_are_in_the_suites_folder` |  |  | %LOCALAPPDATA%\bc250-windows-suite\nexus-dashboard-windows (workspace rule 53). |
 | `test_main_window.py` | `test_a_second_launch_opens_no_window` |  |  | A double-click on the Desktop icon starts the app twice: the second launch hands over to the first. |
+| `test_main_window.py` | `test_the_view_is_the_portals_big_picture` |  |  | The view is the portals big picture. |
+| `test_main_window.py` | `test_the_keys_move_the_focus_and_change_the_tab` |  |  | The keys move the focus and change the tab. |
+| `test_main_window.py` | `test_minimize_and_close_are_the_portals_symbols` |  |  | Minimize and close are the portals symbols. |
+| `test_main_window.py` | `test_a_short_name_drops_what_the_icon_says` |  |  | A short name drops what the icon says. |
 | `test_replace.py` | `test_nobody_open` |  |  | Nobody open. |
 | `test_replace.py` | `test_the_open_window_closes_when_asked_and_only_then` |  |  | The open window closes when asked and only then. |
 | `test_replace.py` | `test_a_dashboard_that_does_not_answer_is_ended` |  |  | A dashboard that does not answer is ended. |

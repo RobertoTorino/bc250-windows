@@ -1,3 +1,9 @@
+Changelog: 11-12-2026 14:02:05
+
+Added. DESIGN.md describes Nexus Dashboard for Windows under The development apps: the portal's Big Picture layout in
+Nexus's colors, the sizes it copies from the portal's design.py and its own output box. tools/make_design.py writes
+the section.
+
 Changelog: 11-12-2026 01:01:12
 
 Added. bc250acpi.efi 0.2.2 keeps a start log of the last 16 starts in the UEFI variable Bc250StartLog, which lasts across restarts. Each start's record holds the BIOS clock's time, the step it reached, the core unlock's verdict, the core mask, the SMU's answer, the number of threads and the guard. A start that crashed shows its last step, and a start that never reached the program is missing. src/bc250_startlog.h defines it, test/startlog_test.c and test/qemu.sh test it, and docs/process.md section 15 describes it.
