@@ -70,20 +70,20 @@ what the app releases need. You can type it too.
 The release tab holds the release's steps as numbered pills, in rows of five. They are in the order you do them.
 No pill is number 13, so the last two are 14 and 15:
 
-- **1** Git pull
-- **2** Commit
-- **3** Push
-- **4** CI passes
-- **5** Run CI again
-- **6** Start release
-- **7** Stop run
-- **8** Resume run
-- **9** Device test
-- **10** Publish
-- **11** Not OK
-- **12** Finished
-- **14** Pull
-- **15** Open run
+- **1.** Git pull
+- **2.** Commit
+- **3.** Push
+- **4.** CI passes
+- **5.** Run CI again
+- **6.** Start release
+- **7.** Stop run
+- **8.** Resume run
+- **9.** Device test
+- **10.** Publish
+- **11.** Not OK
+- **12.** Finished
+- **14.** Pull
+- **15.** Open run
 
 **CI passes** and **Finished** are boxes with nothing to press. CI passes is lit while the release waits for
 GitHub's CI. Finished is lit while the release waits for GitHub's last runs.
@@ -217,8 +217,8 @@ finished** is the box **Finished**.
     nothing more. After the pull, its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge.
 
 In the header, after its pills, three boxes say how long a release takes up to its device test. They are **Previous
-release**, **Current release** and the **Deviation** between the two. A box writes minutes as *m*, such as
-*7 m 03 s*.
+release**, **Current release** and the **Deviation** between the two. A box writes a time short, such as
+*7m 03s*.
 
 - **Previous release** is the last release that went out before the one you are making. Its time is the one the
   tool measured for it. The tool may not have timed a release. Then it is GitHub's own time, its CI before Start and
@@ -231,8 +231,7 @@ release**, **Current release** and the **Deviation** between the two. A box writ
     - the release run
 
     The time the tool waits for you between two steps is not counted. Until you press a step, it shows a dash.
-    While the release counts, the box's caption reads **Current release so far**. When
-    you close the tool and open it again during a release, it keeps the time worked until then.
+    When you close the tool and open it again during a release, it keeps the time worked until then.
 - **Deviation** compares the current release with the previous one. When the current one takes over 2 minutes
   longer, an orange banner shows it too. Otherwise, it shows in its box only, also at 0 or less. The limit is
   `DEVIATION_LIMIT` in `dev/nrt/nexus_release_tool/flow.py`.

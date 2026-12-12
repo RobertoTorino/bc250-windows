@@ -1,3 +1,7 @@
+Changelog: 12-12-2026 14:23:46
+
+Fixed. The Current release box keeps the caption Current release while the release counts. It read Current release so far. A pill's number has a dot after it, as in 1. Git pull. A time in the header's boxes has no space before its unit, so 12 m 10 s reads 12m 10s.
+
 Changelog: 11-12-2026 20:57:43
 
 Added. The step CI passes has a box of its own among the pills, number 4, with nothing to press. It is lit with an
