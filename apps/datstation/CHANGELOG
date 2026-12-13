@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:13:25
+
+Fixed. Python printed a SyntaxWarning for the \w in the docstring of steam_shortcut.py. The docstring is a raw string now.
+
 Changelog: 08-12-2026 00:32:44
 
 Added. The Steam state is core's Steam symbol beside the title, green when the app is in Steam and orange otherwise. Hovering it gives the state. The header shows no state as text.

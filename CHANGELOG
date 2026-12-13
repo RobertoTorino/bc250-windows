@@ -1,11 +1,29 @@
-<<<<<<< Updated upstream
-Changelog: 13-12-2026 14:08:48
+Changelog: 13-12-2026 22:58:20
 
-Fixed. The license check sees a new file before its first commit (owner, 13-12-2026, found in ps5-bazzite).
-tools/tests/test_spdx.py listed only the files git tracks, so a new file without its license line passed until it was
-committed. It lists the files git tracks and the new ones git does not ignore. The checks of the disclaimers and of
-the READMEs' badges (test_disclaimer.py, test_readme_badges.py) list their files the same way now.
-=======
+Fixed. The Development chapter says that each test folder runs in a pytest of its own, as ./test.sh runs it, and how to run one folder by hand. The tests of Win DatStation and Win PlayStation Quiz gave 3 errors when one pytest run took both folders: their tests import their own conftest, and both have a test_steam_shortcut.py. Each folder passes on its own, as test.sh and CI run it, so the tests stay as they are.
+
+Changelog: 13-12-2026 22:51:11
+
+Fixed. The video tours and the portal's stills draw the portal's signs, such as ☰ in the hints. Qt's offscreen platform has no fallback font, so the stills showed "NO GLYPH" where the portal shows ☰. tools/tour_frames.py now gives every real font family Windows' Segoe UI Symbol as its fallback, as Qt's Windows platform does. The default "Sans Serif" is left out, because it is an alias and would draw every letter in the symbol font. Tests in tools/tests/test_tour_frames.py check it, and the Development chapter says so. The fingerprint of the Portal Tour does not cover tour_frames.py, so the tour's stamp stays as it was.
+
+Changelog: 13-12-2026 22:39:09
+
+Added. bc250-windows has the text rewrite of bc250-bazzite in `.claude/`: the `/rewrite-text` command, its workflow, `writing.md` and `text-decisions.md`, which rules 41 and 60 name. The command and the workflow run in Git Bash with the venv's Python, the apps' `install.ps1` and the text check with LanguageTool in podman inside WSL. `text-decisions.md` takes this suite's wiki address for the README line, and says that a decision about sudo or `install.sh` gets its Windows form from the owner.
+
+Changelog: 13-12-2026 22:36:28
+
+Added. tools/build_release.py bundles the required apps in a portal release, as bc250-bazzite's does. A portal tag needs --bundle with the pinned releases of Win Board Test and Win Quickfix. Each zip is checked against apps.toml or its SHA256SUMS and unpacked into bundled/<tag>/ with the .complete file the portal's downloads get. Before, a portal with required apps was refused, so no portal release could be built (ACTIONS row 42). release.yml downloads the two releases for the build. CI's portal-zip job downloads them too, or builds a pin that has no release yet from the checkout. Tests in tools/tests/test_build_release.py cover it, and the wiki's Install, Portal and Releases pages say so.
+Fixed. The tests of tag-release.sh and of the tools' --help start bash by its place on PATH. A bare "bash" made Windows take System32's bash.exe first, which is WSL's, and on GitHub's runner WSL has no distribution. The tests of check-release.ps1 are skipped when they run as administrator, as GitHub's runner does, because the script refuses that on purpose.
+
+Changelog: 13-12-2026 22:21:05
+
+Added. tools/text_check.py takes the podman in WSL on Windows when Windows has none of its own, as rule 65 keeps it there. It hands podman the image's build folder as a WSL path. The text check now runs from Windows, and its Vale message names winget too. The Development chapter says so, and lists Vale for Windows.
+
+Changelog: 13-12-2026 22:09:14
+
+Added. bc250-windows has its own `CLAUDE.md` with its own rules. Each keeps the number it had in the workspace's `CLAUDE.md`, so the rules that code and docs cite by number stay the same. The rules that name both systems name only Windows here: 2, 21, 28, 29, 32, 33 and 58. The shared rules stay in the workspace's file.
+Fixed. The root CHANGELOG held git's conflict markers around its two entries of 13-12-2026, and the older of them stood first. The markers are gone and the entries are newest first.
+
 Changelog: 13-12-2026 18:38:12
 
 Fixed. tools/ci_local.py holds a shared venv's lock while a job runs pip in it. Two jobs with the same requirements ran pip in one venv at once and broke on each other's files (WinError 32). A test in tools/tests/test_ci_local.py checks it, and the Development chapter of the wiki says so.
@@ -13,7 +31,13 @@ Fixed. tools/requirements-dev.txt has PyQt6 and tzdata. The tools tests of the a
 Fixed. tools/portal_tour.py --timeline writes UTF-8. Into a pipe on Python 3.12 it stopped at the portal's ☰ sign.
 Fixed. tools/tests/test_tour_sync.py skips on a computer without ffprobe, as it skips without PyQt6. The tour measures its spoken captions with ffprobe.
 Fixed. CI's native job ends a hanging test of the Python module after 2 minutes, as every other pytest step does. tools/tests/test_hang_limit.py failed on it.
->>>>>>> Stashed changes
+
+Changelog: 13-12-2026 14:08:48
+
+Fixed. The license check sees a new file before its first commit (owner, 13-12-2026, found in ps5-bazzite).
+tools/tests/test_spdx.py listed only the files git tracks, so a new file without its license line passed until it was
+committed. It lists the files git tracks and the new ones git does not ignore. The checks of the disclaimers and of
+the READMEs' badges (test_disclaimer.py, test_readme_badges.py) list their files the same way now.
 
 Changelog: 12-12-2026 00:11:14
 

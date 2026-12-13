@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3580 test functions (3580 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3594 test functions (3594 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -19,14 +19,14 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/cores](#appscores) | 10 | 111 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
-| [apps/overlay](#appsoverlay) | 1 | 14 |  |
+| [apps/overlay](#appsoverlay) | 1 | 15 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
 | [apps/quickfix](#appsquickfix) | 5 | 21 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
-| [apps/sftp](#appssftp) | 11 | 91 |  |
+| [apps/sftp](#appssftp) | 11 | 92 |  |
 | [apps/shadps4](#appsshadps4) | 16 | 161 |  |
 | [apps/ssd](#appsssd) | 4 | 38 |  |
 | [apps/turing](#appsturing) | 7 | 75 |  |
@@ -36,7 +36,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
 | [core](#core) | 36 | 314 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
-| [dev/deps](#devdeps) | 6 | 111 |  |
+| [dev/deps](#devdeps) | 6 | 116 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
@@ -44,12 +44,12 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/nrt](#devnrt) | 5 | 139 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
-| [dev/text](#devtext) | 5 | 44 |  |
-| [dev/textcheck](#devtextcheck) | 2 | 19 |  |
+| [dev/text](#devtext) | 5 | 45 |  |
+| [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 47 | 292 |  |
-| **All** | | **3580** | **0 s** |
+| [tools](#tools) | 47 | 297 |  |
+| **All** | | **3594** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1168,7 +1168,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/overlay
 
-14 tests in 1 files.
+15 tests in 1 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1186,6 +1186,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_overlay.py` | `test_the_last_row_stays` |  |  | The last row stays. |
 | `test_overlay.py` | `test_menu_choices_are_remembered` |  |  | Menu choices are remembered. |
 | `test_overlay.py` | `test_position_is_remembered` |  |  | Position is remembered. |
+| `test_overlay.py` | `test_closing_the_window_ends_the_app` |  |  | A Qt.Tool window does not count for quitOnLastWindowClosed: Quit, Escape and Windows' close end the app themselves, or it runs on without a window. |
 
 ## apps/password
 
@@ -1668,7 +1669,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/sftp
 
-91 tests in 11 files.
+92 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1734,6 +1735,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_lost_connection_reconnects_to_the_same_folder_and_keeps_the_queue` |  |  | A lost connection reconnects to the same folder and keeps the queue. |
 | `test_main_window.py` | `test_a_failed_reconnect_fails_the_queue_and_says_so` |  |  | A failed reconnect fails the queue and says so. |
 | `test_main_window.py` | `test_a_missing_local_folder_keeps_the_folder_that_was_shown` |  |  | A missing local folder keeps the folder that was shown. |
+| `test_main_window.py` | `test_the_local_folder_shows_no_user_name_and_reads_back` |  |  | Rule 52: the field shows the user's folders as %USERPROFILE% and the like, and the list still reads them. |
 | `test_main_window.py` | `test_a_window_deleted_without_its_destroyed_signal_leaves_no_error_dot_behind` |  |  | Python's garbage collector can delete a window before its destroyed signal reaches the logger: the next error then neither signals the deleted dot nor keeps the other handlers from the line. |
 | `test_profiles.py` | `test_profile_store_persists_connection_details_without_credentials` |  |  | Profile store persists connection details without credentials. |
 | `test_profiles.py` | `test_saving_a_profile_replaces_the_existing_profile` |  |  | Saving a profile replaces the existing profile. |
@@ -2800,7 +2802,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-111 tests in 6 files.
+116 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2810,11 +2812,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_dependencies.py` | `test_catalog_apps_match_the_portal_manifest` |  |  | Names and launchers come from portal/apps.toml (name, detect), so an installed app is found. |
 | `test_dependencies.py` | `test_every_tool_names_its_need_and_root` |  |  | Every tool names its need and root. |
 | `test_dependencies.py` | `test_the_sample_has_a_tool_of_every_probe` |  |  | The sample has a tool of every probe. |
-| `test_dependencies.py` | `test_catalog_tools_are_used_by_the_apps_that_list_them` |  |  | Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root. |
+| `test_dependencies.py` | `test_catalog_tools_are_used_by_the_apps_that_list_them` |  |  | Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root, or for the Portal Tour its tools/*tour* files. |
 | `test_dependencies.py` | `test_unknown_owner_and_need_are_catalog_errors` |  |  | Unknown owner and need are catalog errors. |
 | `test_dependencies.py` | `test_installed_apps_are_the_ones_whose_launcher_exists` |  |  | A Windows app is a program that carries its Python packages inside: its environment is its program's folder. |
 | `test_dependencies.py` | `test_any_launcher_of_an_app_will_do` |  |  | Any launcher of an app will do. |
 | `test_dependencies.py` | `test_core_is_installed_with_any_app` |  |  | core has no launcher: the tools it runs are needed while any app is installed, and not without one. |
+| `test_dependencies.py` | `test_an_owner_in_the_checkout_counts_while_its_file_is_there` |  |  | The Portal Tour: recording it needs tools, and it is there while the checkout has tools/record-tour.sh. |
+| `test_dependencies.py` | `test_the_catalogs_tour_needs_ffmpeg_and_the_speech_engine` |  |  | The catalogs tour needs ffmpeg and the speech engine. |
+| `test_dependencies.py` | `test_the_speech_engine_is_found_only_with_every_part` |  |  | Its Python, its two packages and the model's two files, as Nexus TTS checks them (engine_setup.installed()); %LOCALAPPDATA% is a temp folder here. |
+| `test_dependencies.py` | `test_the_speech_engine_entry_matches_nexus_tts` |  |  | The locations are the ones dev/text's engine_setup.installed() checks: a change there changes the catalog. |
 | `test_dependencies.py` | `test_venv_python_is_in_scripts` |  |  | Venv python is in scripts. |
 | `test_dependencies.py` | `test_an_installed_program_has_the_versions_its_notices_name` |  |  | A Windows app carries its packages; the notices beside its program name each package with its version. |
 | `test_dependencies.py` | `test_the_release_builds_notices_head_is_the_one_read` |  |  | tools/build_release.py writes the head this reader takes: name, version, license in parentheses. |
@@ -2896,6 +2902,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_about_popup_describes_the_purpose` |  |  | About popup describes the purpose. |
 | `test_window.py` | `test_cve_marks` |  |  | Cve marks. |
 | `test_window.py` | `test_missing_tools_advise_what_they_are_needed_for` |  |  | Missing tools advise what they are needed for. |
+| `test_window.py` | `test_a_tool_the_tour_needs_names_it_and_links_its_page` |  |  | Owner, 13-12-2026: recording the Portal Tour needs the speech engine, so Dependencies marks it missing. |
 | `test_window.py` | `test_needs_update_when_an_app_wants_newer_or_a_release_fixes_a_vulnerability` |  |  | Needs update when an app wants newer or a release fixes a vulnerability. |
 | `test_window.py` | `test_fix_is_off_until_there_is_something_to_fix` |  |  | Fix is off until there is something to fix. |
 | `test_window.py` | `test_fix_with_only_a_tool_to_install_by_hand_stays_off` |  |  | Fix with only a tool to install by hand stays off. |
@@ -3292,7 +3299,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/text
 
-44 tests in 5 files.
+45 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3336,6 +3343,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_text_and_the_choices_are_remembered` |  |  | The text and the choices are remembered. |
 | `test_main_window.py` | `test_without_the_engine_the_window_sets_it_up` |  |  | Without the engine the window sets it up. |
 | `test_main_window.py` | `test_a_setup_step_that_fails_ends_the_setup_and_can_be_tried_again` |  |  | A setup step that fails ends the setup and can be tried again. |
+| `test_main_window.py` | `test_no_path_shows_the_user_name` |  |  | Rule 52: the setup hint, the setup's output and a failure show the user's folders as %USERPROFILE%. |
 | `test_player.py` | `test_without_an_output_nothing_plays_and_the_end_is_said_at_once` |  |  | Without an output nothing plays and the end is said at once. |
 | `test_speech.py` | `test_the_engine_starts_speaks_saves_and_quits` |  |  | The engine starts speaks saves and quits. |
 | `test_speech.py` | `test_an_engine_that_ends_by_itself_is_said` |  |  | An engine that ends by itself is said. |
@@ -3343,7 +3351,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/textcheck
 
-19 tests in 2 files.
+20 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3366,6 +3374,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_results.py` | `test_a_problem_has_the_fields_of_the_tools_json` |  |  | The tool's Problem and this one stay alike: the --json file fills every field. |
 | `test_results.py` | `test_without_podman_nothing_else_is_asked` |  |  | Without podman nothing else is asked. |
 | `test_results.py` | `test_the_server_as_the_tool_sees_it` |  |  | The tool's own podman call and shared_server(), with podman replaced: no test runs podman. |
+| `test_results.py` | `test_the_tool_takes_the_podman_in_wsl_when_this_machine_has_none` |  |  | Rule 65: on Windows podman lives in WSL. |
 
 ## dev/website
 
@@ -3655,7 +3664,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-292 tests in 47 files.
+297 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3677,7 +3686,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_build_release.py` | `test_version_must_match` |  |  | Version must match. |
 | `test_build_release.py` | `test_checkout_only_app_has_no_release` |  |  | An app with .checkout-only (Nexus Release Tool, Installer Tests) is never built: the marker is refused. |
 | `test_build_release.py` | `test_the_portal_is_built_on_windows_only` |  |  | The portal is built on windows only. |
-| `test_build_release.py` | `test_a_portal_with_required_apps_is_refused` |  |  | A portal with required apps is refused. |
+| `test_build_release.py` | `test_a_portal_with_required_apps_needs_their_releases` |  |  | A portal with required apps needs their releases. |
+| `test_build_release.py` | `test_the_portal_bundles_its_required_apps` |  |  | The releases of check and quickfix go in bundled/<tag>/, each with the .complete file the portal's own downloads get, and the notes say they are installed with the portal. |
+| `test_build_release.py` | `test_the_bundle_as_release_yml_downloads_it` |  |  | One folder with a folder per tag, as release.yml's gh release download leaves it. |
+| `test_build_release.py` | `test_a_tampered_or_unsafe_bundle_is_refused` |  |  | A tampered or unsafe bundle is refused. |
 | `test_build_release.py` | `test_the_portal_zip` |  |  | <tag>.zip unpacks into <tag>/ with program/ (Windows-Suite.exe beside _internal/), install.ps1, LICENSE and THIRD-PARTY-NOTICES.txt; the notes say how to install it in PowerShell. |
 | `test_build_release.py` | `test_the_portal_zip_is_reproducible` |  |  | The portal zip is reproducible. |
 | `test_build_release.py` | `test_latest_changes` |  |  | Latest changes. |
@@ -3930,6 +3942,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tour_frames.py` | `test_the_voice_says_a_few_words_as_written_for_it` |  |  | The voice says a few words as written for it. |
 | `test_tour_frames.py` | `test_a_frame_goes_to_ffmpeg_without_the_rows_padding` |  |  | A frame goes to ffmpeg without the rows padding. |
 | `test_tour_frames.py` | `test_a_crashed_ffmpeg_ends_the_recording_with_a_message` |  |  | A crashed ffmpeg ends the recording with a message. |
+| `test_tour_frames.py` | `test_the_portals_signs_are_drawn_offscreen_with_windows_symbol_font` |  |  | The offscreen platform has no fallback font: ☰ in the portal's hints came out as "NO GLYPH" in the stills. |
+| `test_tour_frames.py` | `test_no_symbol_font_adds_nothing` |  |  | No symbol font adds nothing. |
 | `test_tour_sync.py` | `test_a_caption_with_its_picture_is_in_sync` |  |  | A caption with its picture is in sync. |
 | `test_tour_sync.py` | `test_the_pointer_may_not_go_on_while_the_caption_before_is_spoken` |  |  | What the tour does before a say() belongs to the caption before it: say() waits, and so must the pointer. |
 | `test_tour_sync.py` | `test_a_caption_is_not_cut_short` |  |  | A caption is not cut short. |

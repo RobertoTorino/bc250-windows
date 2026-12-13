@@ -16,6 +16,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import CHECKOUT
+
 PYPI = "https://pypi.org/pypi/{name}/json"
 OSV = "https://api.osv.dev/v1/query"            # the open vulnerability database (GitHub, PyPA, NVD)
 SNYK_CVE = "https://security.snyk.io/vuln/?search={id}"
@@ -26,6 +28,8 @@ NEEDS = ("required", "optional")
 PROBES = ("", "path", "app-paths", "steam")
 # Where Windows' registry names a program's place (only read): the App Paths entry of its file name, as Windows
 # itself finds a program by its name (the portal finds Brave Browser so), and Steam's own key (core's steam.py).
+# A launcher in the checkout: what a recording made from the checkout needs (the Portal Tour), no app's program.
+CHECKOUT_VAR = "%CHECKOUT%"
 APP_PATHS = r"Software\Microsoft\Windows\CurrentVersion\App Paths"
 STEAM_KEY, STEAM_VALUE = r"Software\Valve\Steam", "SteamPath"
 NOTICES = "THIRD-PARTY-NOTICES.txt"     # beside an installed app's program
@@ -48,6 +52,12 @@ class App:
     owner: str
     name: str
     launchers: tuple[str, ...] = ()
+    manual: str = ""                 # its page in the wiki ("development/"), "" for the app's own chapter
+
+    @property
+    def in_checkout(self) -> bool:
+        """Found by a file of the checkout, not by an installed program: it has no packages of its own."""
+        return any(launcher.startswith(CHECKOUT_VAR) for launcher in self.launchers)
 
 
 @dataclass(frozen=True)
@@ -81,6 +91,7 @@ class ExternalTool:
     description: str = ""
     root: bool = False
     winget: str = ""                 # the winget package ID that installs it ("Valve.Steam"), "" when none
+    every: bool = False              # found only when every one of its locations is there
 
 
 @dataclass(frozen=True)
@@ -234,7 +245,11 @@ def load_apps(path: Path) -> dict[str, App]:
     apps = {}
     for owner, raw in raw_apps.items():
         name = _entry_name(raw, "app")
-        apps[owner] = App(owner, name, _string_list(name, "launchers", raw.get("launchers", []), allow_empty=True))
+        manual = raw.get("manual", "")
+        if not isinstance(manual, str):
+            raise DependencyCatalogError(f"{name} manual must be a page of the wiki")
+        apps[owner] = App(owner, name, _string_list(name, "launchers", raw.get("launchers", []), allow_empty=True),
+                          manual.strip())
     return apps
 
 
@@ -287,6 +302,11 @@ def load_tools(path: Path) -> list[ExternalTool]:
         winget = raw.get("winget", "")
         if not isinstance(winget, str) or any(char.isspace() for char in winget):
             raise DependencyCatalogError(f"{name} winget must be one package ID")
+        every = raw.get("every", False)
+        if not isinstance(every, bool):
+            raise DependencyCatalogError(f"{name} every must be true or false")
+        if every and (executables or not locations):
+            raise DependencyCatalogError(f"{name} every needs locations and no executables")
         parsed_sources = []
         for source in _sources(name, raw, apps):
             usage, anchor, need = source.get("usage"), source.get("anchor", ""), source.get("need", "optional")
@@ -296,7 +316,7 @@ def load_tools(path: Path) -> list[ExternalTool]:
                 raise DependencyCatalogError(f"{name} need must be one of {', '.join(NEEDS)}")
             parsed_sources.append(ToolSource(source["owner"], usage.strip(), anchor, need))
         tools.append(ExternalTool(name, executables, tuple(parsed_sources), locations, probe,
-                                  _description(name, raw), root, winget))
+                                  _description(name, raw), root, winget, every))
     return tools
 
 
@@ -308,6 +328,8 @@ def installed_environments(apps: dict[str, App]) -> dict[str, tuple[Path, ...]]:
     its version (tools/build_release.py writes it)."""
     found = {}
     for owner, app in apps.items():
+        if app.in_checkout:
+            continue
         program = next((expand(launcher) for launcher in app.launchers if expand(launcher).is_file()), None)
         if program is not None:
             found[owner] = (program.parent,)
@@ -552,9 +574,18 @@ def _reason(exc: Exception) -> str:
 
 # --- External tools -----------------------------------------------------------------------------------------------
 
-def expand(path: str) -> Path:
-    """A path as a catalog writes it: "%SystemRoot%/System32/x.exe", "~/x.exe"."""
+def expand(path: str, checkout: Path = CHECKOUT) -> Path:
+    """A path as a catalog writes it: "%SystemRoot%/System32/x.exe", "~/x.exe", "%CHECKOUT%/tools/x.sh"."""
+    if path.startswith(CHECKOUT_VAR):
+        return checkout / path[len(CHECKOUT_VAR):].lstrip("/\\")
     return Path(os.path.expandvars(os.path.expanduser(path)))
+
+
+def present(location: str) -> bool:
+    """A location of a tool with every = true is there: a file or folder, or one that its * pattern matches
+    ("site-packages/kokoro_onnx*")."""
+    path = expand(location)
+    return any(path.parent.glob(path.name)) if "*" in path.name else path.exists()
 
 
 def registry_value(key: str, name: str, machine: bool = True) -> str:
@@ -600,6 +631,10 @@ def check_tools(tools: list[ExternalTool]) -> list[ToolStatus]:
     """Check availability without installing, changing or starting tools."""
     statuses = []
     for tool in tools:
+        if tool.every:
+            found = all(present(location) for location in tool.locations)
+            statuses.append(ToolStatus(tool, str(expand(tool.locations[0])) if found else ""))
+            continue
         candidates = [found for found in (registered(tool.probe, executable) for executable in tool.executables)
                       if found is not None]
         for location in tool.locations:
@@ -626,6 +661,9 @@ def check_all(dependencies: list[Dependency], tools: list[ExternalTool], apps: d
 
 def installed_owners(apps: dict[str, App], environments: dict[str, tuple[Path, ...]]) -> frozenset[str]:
     """The installed apps, and core with them: it has no launcher of its own and runs inside every installed app,
-    so the tools it runs are needed while any app is installed."""
+    so the tools it runs are needed while any app is installed. An owner in the checkout (the Portal Tour) counts
+    while its file is there."""
     core = {"core"} if environments and "core" in apps else set()
-    return frozenset(environments) | core
+    checkout = {owner for owner, app in apps.items()
+                if app.in_checkout and any(expand(launcher).is_file() for launcher in app.launchers)}
+    return frozenset(environments) | core | checkout

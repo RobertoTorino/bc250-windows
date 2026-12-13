@@ -1,15 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The BC250 Windows Suite's catalog for Nexus Dependencies (dev/deps): runtime dependencies only. Keep it in sync with the
 # suite's apps', core's and portal's requirements.
-# Only what the portal and its apps use: a program of Windows is listed when one of our apps runs it, never
-# for Windows' own sake (tests/test_dependencies.py checks every tool against the apps that name it).
+# Only what the portal and its apps use, and what recording the Portal Tour needs: a program of Windows is listed
+# when one of our apps runs it, never for Windows' own sake (tests/test_dependencies.py checks every tool against the
+# apps that name it).
 #
 # [app.<owner>]  name, and the launchers the app's installer writes (portal/apps.toml: detect). No launcher means
-#                the app is not installed. core has none: it is bundled with each app.
+#                the app is not installed. core has none: it is bundled with each app. A launcher that starts with
+#                %CHECKOUT% is a file of this checkout (tour: tools/record-tour.sh): an owner with no packages of its
+#                own, there while the file is. manual: its page in the wiki, when it has no chapter under apps/.
 # [[tool]]       name, description (shown when the name is clicked), executables (any one of them will do) and/or
 #                locations (%SystemRoot% and the like are filled in), probe ("app-paths": the program is found by
 #                the App Paths entry of its file name in the registry, as Windows finds a program by its name;
-#                "steam": in the folder Steam's registry key names; "path": a file that is not a program), and
+#                "steam": in the folder Steam's registry key names; "path": a file that is not a program), every
+#                (true: found only when every one of the locations is there, a * in a file name matches any end), and
 #                per app a [[tool.source]] with need ("required" or "optional"), usage and an optional manual
 #                anchor, and winget (the winget package ID): Fix installs a tool with winget when an installed
 #                app requires it; without an ID, the app's manual says how.
@@ -22,6 +26,11 @@ launchers = ["%LOCALAPPDATA%/bc250-windows-suite/portal/app/Windows-Suite.exe"]
 [app.core]
 name = "Shared core"
 launchers = []
+
+[app.tour]
+name = "Portal Tour recording"
+launchers = ["%CHECKOUT%/tools/record-tour.sh"]
+manual = "development/dashboard/"
 
 [app.xenia]
 name = "Win Xenia Manager"
@@ -318,6 +327,30 @@ owner = "core"
 need = "optional"
 usage = "Records a game and takes a screenshot in the game managers."
 
+[[tool.source]]
+owner = "tour"
+need = "required"
+usage = "Makes the video of tools/record-tour.sh, with the music and the voice."
+anchor = "video-tours"
+
+[[tool]]
+name = "Speech engine"
+description = "Nexus TTS's speech engine. It has a venv of its own with kokoro-onnx, and the two files of the voice model. The Portal Tour's voice reads the captions out with it. Set it up once with Set up the speech engine in Nexus TTS. That needs uv or a Python from 3.10 to 3.13."
+locations = [
+    "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/venv/Scripts/python.exe",
+    "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/venv/Lib/site-packages/kokoro_onnx*",
+    "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/venv/Lib/site-packages/soundfile*",
+    "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/models/kokoro-v1.0.fp16.onnx",
+    "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/models/voices-v1.0.bin",
+]
+every = true
+
+[[tool.source]]
+owner = "tour"
+need = "required"
+usage = "The voice that reads the captions out. Without it, record with --no-voice."
+anchor = "nexus-tts"
+
 [[tool]]
 name = "stress-ng"
 description = "A load and check program for the CPU and memory. Its --verify checks every result, so it catches wrong results as well as crashes. Cygwin's build, 12 files that Win Quickfix puts in the suite's tools folder; no package installs it."
@@ -341,6 +374,96 @@ owner = "cores"
 need = "optional"
 usage = "Prime95 torture test for a longer burn-in."
 anchor = "longer-burn-in-prime95"
+
+[[tool]]
+name = "memtest_vulkan"
+description = "A Vulkan program that loads the GPU and checks the VRAM for errors. Win Quickfix puts its release from GitHub in the suite's tools folder."
+executables = ["memtest_vulkan.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/tools/memtest_vulkan/memtest_vulkan.exe"]
+
+[[tool.source]]
+owner = "check"
+need = "optional"
+usage = "Test 41's GPU load, with a check of the VRAM for errors."
+anchor = "tests-that-load-the-board"
+
+[[tool]]
+name = "vkpeak"
+description = "A Vulkan program that measures the GPU's peak compute. Win Quickfix puts its release from GitHub in the suite's tools folder."
+executables = ["vkpeak.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/tools/vkpeak/vkpeak.exe"]
+
+[[tool.source]]
+owner = "check"
+need = "optional"
+usage = "Test 42's GPU score, and test 41's GPU load when memtest_vulkan is missing."
+anchor = "tests-that-load-the-board"
+
+[[tool]]
+name = "vkcube"
+description = "The Vulkan cube, a small Vulkan program that draws on the screen. It comes with LunarG's Vulkan SDK."
+executables = ["vkcube.exe"]
+winget = "KhronosGroup.VulkanSDK"
+
+[[tool.source]]
+owner = "check"
+need = "optional"
+usage = "Test 60, and test 41's light GPU load as the last resort."
+anchor = "tests-that-load-the-board"
+
+[[tool]]
+name = "PresentMon"
+description = "Intel's PresentMon reads the frame times of a running game. Win Quickfix puts its console program from GitHub in the suite's tools folder."
+executables = ["PresentMon.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/tools/presentmon/PresentMon.exe"]
+
+[[tool.source]]
+owner = "check"
+need = "optional"
+usage = "The frame rate in Game details."
+anchor = "game-details"
+
+[[tool]]
+name = "Ookla speedtest"
+description = "Ookla's Speedtest CLI measures the download, the upload and the latency. Win Quickfix puts it in the suite's tools folder. Running it accepts Ookla's license and privacy terms."
+executables = ["speedtest.exe", "speedtest-cli.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/tools/speedtest/speedtest.exe"]
+
+[[tool.source]]
+owner = "check"
+need = "optional"
+usage = "Test 44, Internet Speed."
+anchor = "tests-that-load-the-board"
+
+[[tool]]
+name = "vulkaninfo"
+description = "Lists the Vulkan devices and their features. It comes with the Vulkan Runtime that a GPU driver installs, and with the GPU driver's package in its tools folder."
+executables = ["vulkaninfo.exe"]
+locations = ["%ProgramFiles%/amdgpu-wddm/tools/vulkaninfo.exe"]
+
+[[tool.source]]
+owner = "check"
+need = "optional"
+usage = "Test 20's Vulkan devices, and test 47's feature matrix."
+anchor = "gpu-and-graphics"
+
+[[tool]]
+name = "bc250kmd_cli"
+description = "The GPU driver's own tool. It comes with the GPU driver's package, in its tools folder. It reads the driver's state, its clock governor and its hardware monitor."
+executables = ["bc250kmd_cli.exe"]
+locations = ["%ProgramFiles%/amdgpu-wddm/tools/bc250kmd_cli.exe"]
+
+[[tool.source]]
+owner = "check"
+need = "optional"
+usage = "The driver, its clock governor, the CU count, the voltages and the telemetry of tests 17, 18, 21, 40, 41 and 46, and Game details."
+anchor = "gpu-and-graphics"
+
+[[tool.source]]
+owner = "cores"
+need = "optional"
+usage = "The CPU temperature during an attempt. Without it, the temperature shows 0."
+anchor = "the-steps"
 
 [[dependency]]
 name = "PyQt6"

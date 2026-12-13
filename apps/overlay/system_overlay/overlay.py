@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QRectF, Qt, QTimer
 from PyQt6.QtGui import QAction, QActionGroup, QColor, QContextMenuEvent, QMouseEvent, QPainter, QPaintEvent, QPen
-from PyQt6.QtWidgets import QGridLayout, QLabel, QMenu, QWidget
+from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QMenu, QWidget
 
 from bc250_core.sensors import Reading, Sensors
 from bc250_core.settings import SettingsStore, restore_geometry, save_geometry
@@ -214,6 +214,10 @@ class OverlayWindow(QWidget):
     def closeEvent(self, event) -> None:  # noqa: N802
         save_geometry(self, self.settings.qsettings)
         super().closeEvent(event)
+        # A Qt.Tool window does not count for quitOnLastWindowClosed: without this, Quit, Escape and Windows' close
+        # only hid the window, and the app ran on without one
+        if event.isAccepted():
+            QApplication.quit()
 
     # ------------------------------------------------------------------- menu
     def build_menu(self) -> QMenu:

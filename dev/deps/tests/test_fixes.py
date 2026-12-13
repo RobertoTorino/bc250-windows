@@ -165,7 +165,7 @@ def test_the_hourly_check_says_what_needs_the_user():
     t = tools()
     missing = ToolStatus(t["PowerShell"])                                             # the portal's, by hand
     note = reminder(result(tool_results=[missing]))
-    assert note == Note("Tools an installed app needs: PowerShell. Click to open Nexus Dependencies.", False)
+    assert note == Note("Tools that are needed: PowerShell. Click to open Nexus Dependencies.", False)
     winget = Source("winget", "winget", (Update("7zip.7zip", "25.01", "26.06"),),
                     step=Step("winget", "1 winget upgrade(s)", ("winget", "upgrade", "--all")),
                     note="New major version: 7zip.7zip 26.")

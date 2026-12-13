@@ -3,7 +3,8 @@
 # (build.sha256 from the zip beside the folder), an update while a window has the program folder as its working
 # directory, a program running from it (refused, nothing changed), the refusals (administrator, --purge alone, an
 # unknown option, the checkout without a built program), uninstall (the apps the portal installed named; settings
-# and state kept) and --uninstall --purge. The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the
+# and state kept), --uninstall --purge, and the required apps bundled in the release (each through its own
+# installer, kept in releases\ and named in installed.json; one that fails stops the install). The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the
 # Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\installer-tests\portal.ps1
@@ -37,6 +38,9 @@ $Desk = Join-Path $env:BC250_DESKTOP_DIR 'BC250 Windows Suite.lnk'
 if ($Release) {
     Expand-Archive -LiteralPath $Release -DestinationPath (Join-Path $T 'release')
     $R = (Get-ChildItem -LiteralPath (Join-Path $T 'release') -Directory | Select-Object -First 1).FullName
+    # Its required apps are checked in part 6; parts 1 to 5 test the portal alone.
+    $RealBundled = Join-Path $R 'bundled'
+    if (Test-Path -LiteralPath $RealBundled) { Move-Item -LiteralPath $RealBundled -Destination (Join-Path $T 'bundled-real') }
 } else {
     $R = Join-Path $T 'release\win-portal-v0.0.0'
     New-Item -ItemType Directory -Force -Path (Join-Path $R 'program\_internal') | Out-Null
@@ -130,6 +134,39 @@ $rc = Run 'log5c' @()
 if ($rc -eq 0) { $rc = Run 'log5d' @('--uninstall', '--purge') }
 Check 'exit 0' { $rc -eq 0 }
 Check 'the state and the empty suite folders removed' { -not (Test-Path $PortalHome) -and -not (Test-Path $SuiteHome) -and -not (Test-Path (Join-Path $env:APPDATA 'bc250-windows-suite')) }
+
+Write-Host '== 6. the required apps bundled in the release'
+$Bundled = Join-Path $R 'bundled'
+foreach ($tag in 'win-check-v0.1.0', 'win-quickfix-v0.1.0') {
+    New-Item -ItemType Directory -Force -Path (Join-Path $Bundled $tag) | Out-Null
+    # A stand-in installer: it writes what it was given to ran-<tag>.txt
+    Set-Content -LiteralPath (Join-Path $Bundled "$tag\install.ps1") -Encoding ascii -Value (
+        'Set-Content -LiteralPath (Join-Path $env:LOCALAPPDATA (''ran-'' + (Split-Path -Leaf $PSScriptRoot) + ''.txt'')) -Value ($args -join '' '') -Encoding ascii')
+    Set-Content -LiteralPath (Join-Path $Bundled "$tag\.complete") -Value 'sha' -Encoding ascii
+}
+$Releases = Join-Path $PortalHome 'releases'
+New-Item -ItemType Directory -Force -Path (Join-Path $Releases 'win-check-v0.0.9'), (Join-Path $Releases 'win-checker-v1.0.0') | Out-Null
+[IO.File]::WriteAllText($Records, '{"gpu": "win-gpu-v0.1.0"}')
+$rc = Run 'log6' @()
+Check 'exit 0' { $rc -eq 0 }
+Check 'each installer ran, without a Desktop shortcut' { ((Get-Content -Raw (Join-Path $env:LOCALAPPDATA 'ran-win-check-v0.1.0.txt')).Trim() -eq '--no-desktop-shortcut') -and ((Get-Content -Raw (Join-Path $env:LOCALAPPDATA 'ran-win-quickfix-v0.1.0.txt')).Trim() -eq '--no-desktop-shortcut') }
+Check 'the releases kept for their uninstallers, .complete with them' { (Test-Path (Join-Path $Releases 'win-check-v0.1.0\install.ps1')) -and (Test-Path (Join-Path $Releases 'win-quickfix-v0.1.0\.complete')) }
+Check 'the older release of the app gone, another app''s kept' { -not (Test-Path (Join-Path $Releases 'win-check-v0.0.9')) -and (Test-Path (Join-Path $Releases 'win-checker-v1.0.0')) }
+$recorded = Get-Content -Raw -LiteralPath $Records | ConvertFrom-Json
+Check 'installed.json names both tags and keeps the other app' { $recorded.check -eq 'win-check-v0.1.0' -and $recorded.quickfix -eq 'win-quickfix-v0.1.0' -and $recorded.gpu -eq 'win-gpu-v0.1.0' }
+Check 'the portal installed after them' { Test-Path (Join-Path $A $Exe) }
+Check 'the portal''s program has no bundled folder' { -not (Test-Path (Join-Path $A 'bundled')) }
+$rc = Run 'log6b' @('--uninstall', '--purge')
+Remove-Item -LiteralPath $SuiteHome -Recurse -Force
+Set-Content -LiteralPath (Join-Path $Bundled 'win-quickfix-v0.1.0\install.ps1') -Value 'exit 3' -Encoding ascii
+$rc = Run 'log6c' @()
+Check 'an installer that fails stops the install' { $rc -ne 0 -and (Log 'log6c') -match 'win-quickfix-v0.1.0 could not be installed' }
+Check 'the portal not installed, its record not written' { -not (Test-Path $A) -and -not ((Get-Content -Raw -LiteralPath $Records) -match 'quickfix') }
+$RealBundled = Join-Path $T 'bundled-real'
+if (Test-Path -LiteralPath $RealBundled) {
+    $real = @(Get-ChildItem -LiteralPath $RealBundled -Directory)
+    Check 'the built release bundles its required apps, each with install.ps1 and .complete' { $real.Count -gt 0 -and -not ($real | Where-Object { -not (Test-Path (Join-Path $_.FullName 'install.ps1')) -or -not (Test-Path (Join-Path $_.FullName '.complete')) }) }
+}
 
 if ($script:fail -eq 0) {
     Write-Host 'ALL OK'

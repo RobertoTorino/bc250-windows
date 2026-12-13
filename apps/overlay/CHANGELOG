@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:27:43
+
+Fixed. Quit, Escape and Windows' close hid the window, and the app ran on without one. Qt does not count a tool window for quitting when the last window closes. Closing the window ends the app now, and a test checks it.
+
 Changelog: 08-12-2026 23:02:44
 
 Fixed. A temperature from 90 °C is red, core's ALARM_RED. It was the same orange as from 80 °C, so the two steps did not differ.

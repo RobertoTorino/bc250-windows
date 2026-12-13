@@ -4,12 +4,15 @@ Help of GPU OC Bisect showed only "SPDX-License-Identifier" to the owner, 26-10-
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
 SUITE = Path(__file__).resolve().parents[2]
+# By its path on PATH: a bare "bash" makes Windows take System32's bash.exe first, which is WSL's.
+BASH = shutil.which("bash") or "bash"
 SCRIPTS = sorted(path for path in SUITE.glob("apps/*/*.sh")
                  if "usage() { sed -n '4,/^$/" in path.read_text(encoding="utf-8"))
 
@@ -17,7 +20,7 @@ SCRIPTS = sorted(path for path in SUITE.glob("apps/*/*.sh")
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.name)
 def test_help_is_the_header_comment(script: Path):
     assert SCRIPTS, "no script prints its header comment as help"
-    result = subprocess.run(["bash", str(script), "--help"], capture_output=True, text=True, timeout=30, check=False)
+    result = subprocess.run([BASH, str(script), "--help"], capture_output=True, text=True, timeout=30, check=False)
     assert result.returncode == 0, result.stderr
     lines = result.stdout.splitlines()
     assert lines and lines[0].startswith(f"{script.name} - "), result.stdout[:200]
@@ -31,7 +34,7 @@ TOOLS = sorted(path for path in (SUITE / "tools").glob("*.sh") if "--help)" in p
 @pytest.mark.parametrize("script", TOOLS, ids=lambda p: p.name)
 def test_the_tools_scripts_print_their_header_as_help(script: Path):
     """tools/*.sh with --help print the comment under the SPDX line, and do nothing else."""
-    result = subprocess.run(["bash", str(script), "--help"], capture_output=True, text=True, timeout=30, check=False)
+    result = subprocess.run([BASH, str(script), "--help"], capture_output=True, text=True, timeout=30, check=False)
     assert result.returncode == 0, result.stderr
     header = [line[2:] for line in script.read_text(encoding="utf-8").splitlines()[2:] if line.startswith("# ")]
     assert result.stdout.splitlines()[0] == header[0] and "SPDX" not in result.stdout

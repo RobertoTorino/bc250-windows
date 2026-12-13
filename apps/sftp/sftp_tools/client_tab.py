@@ -30,6 +30,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from bc250_core.platform import private
+
 from .app_logging import get_logger
 from .common import (
     connection_header,
@@ -49,6 +51,11 @@ from .transfer_queue import TransferJob, TransferQueue
 from .transfers import delete_local, delete_remote, remote_exists
 
 
+
+def local_folder(shown: str) -> str:
+    """The folder the local path field names: %USERPROFILE% and the like, and ~, written out."""
+    return os.path.abspath(os.path.expandvars(os.path.expanduser(shown)))
+
 class SftpClientTab(QWidget):
     status_changed = pyqtSignal(str, str)
     connect_changed = pyqtSignal(str, bool)      # the Connect pill's text (Connect, Disconnect) and whether it can be clicked
@@ -66,8 +73,9 @@ class SftpClientTab(QWidget):
         self.connection.bind_profiles(default_profile_store())
         self.status = QLabel("Not connected")
         self.status.setWordWrap(True)
+        # The field shows the user's folders as %USERPROFILE% and the like, never the user's name (rule 52)
         self.local_path = QLineEdit(
-            os.path.expanduser(current_settings().default_local_folder or "~")
+            private(os.path.expanduser(current_settings().default_local_folder or "~"))
         )
         self.remote_path = QLineEdit("/")
         self.local_table = make_file_table(LocalFileTable)
@@ -327,7 +335,7 @@ class SftpClientTab(QWidget):
         self.remote_table.setRowCount(0)
 
     def refresh_local(self) -> None:
-        path = os.path.abspath(os.path.expanduser(self.local_path.text()))
+        path = local_folder(self.local_path.text())
         try:
             entries = list(os.scandir(path))
             entries.sort(key=lambda item: (not item.is_dir(follow_symlinks=True), item.name.casefold()))
@@ -335,17 +343,17 @@ class SftpClientTab(QWidget):
             # A folder that is gone (an unplugged drive, a typo) is the user's to fix, not an app error.
             get_logger().warning("Cannot read local folder %s: %s", path, error)
             fallback = self._shown_local or os.path.expanduser("~")
-            self.local_path.setText(fallback)
+            self.local_path.setText(private(fallback))
             if self._shown_local is None:
                 # At start-up (the default folder is gone): show the home folder instead.
                 if os.path.isdir(fallback) and fallback != path:
                     self.refresh_local()
                 return
-            PlainMessageBox.critical(self, "Cannot read local folder", str(error))
+            PlainMessageBox.critical(self, "Cannot read local folder", private(str(error)))
             return
 
         self._shown_local = path
-        self.local_path.setText(path)
+        self.local_path.setText(private(path))
         self.local_table.setSortingEnabled(False)      # a sorted insert moves the row the next cell goes to
         self.local_table.setRowCount(0)
         parent = os.path.dirname(path)
@@ -428,7 +436,7 @@ class SftpClientTab(QWidget):
             return
         path = item.data(Qt.ItemDataRole.UserRole)
         if os.path.isdir(path):
-            self.local_path.setText(path)
+            self.local_path.setText(private(path))
             self.refresh_local()
 
     def open_remote_directory(self, row: int, _column: int) -> None:
@@ -472,7 +480,7 @@ class SftpClientTab(QWidget):
     def download_selected(self) -> None:
         if self._sftp is None:
             return
-        local = os.path.abspath(os.path.expanduser(self.local_path.text()))
+        local = local_folder(self.local_path.text())
         batch = []
         for _name, source, is_dir in self._selected_rows(self.remote_table):
             destination = os.path.join(local, posixpath.basename(source))

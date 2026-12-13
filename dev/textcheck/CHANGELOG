@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:21:05
+
+Fixed. Nexus Text Check said No podman on Windows, where podman is in WSL. It asks the tool, which takes the podman in WSL when Windows has none. A test checks the choice. The dashboard's page and the window's text say so.
+
 Changelog: 07-12-2026 14:17:28
 
 Fixed. The Linux menu-entry check at the start is removed.

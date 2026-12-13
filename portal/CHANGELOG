@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:36:28
+
+Added. install.ps1 installs the required apps bundled in the release, Win Board Test and Win Quickfix, before the portal. Each goes in with its own installer, without a Desktop shortcut, as apps.toml installs it. Its release is kept in releases\<tag>\ for its uninstaller, its older releases there go, and installed.json names its tag, as when the portal installs an app. An installer that fails stops the install. tools/installer-tests/portal.ps1 tests it.
+
 Changelog: 13-12-2026 00:15:30
 
 Fixed. The portal's link to the suite's website opens https://robertotorino.github.io/bc250-windows-suite/. The

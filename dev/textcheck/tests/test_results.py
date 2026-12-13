@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from nexus_text_check import TEXT_CHECK, results
 from nexus_text_check.results import FileResult, Problem
@@ -67,7 +68,7 @@ def test_a_problem_has_the_fields_of_the_tools_json():
 
 
 def test_without_podman_nothing_else_is_asked(monkeypatch):
-    monkeypatch.setattr(results.shutil, "which", lambda name: None)
+    monkeypatch.setattr("shutil.which", lambda name: None)
     assert results.probe(TEXT_CHECK) == results.Server(False, False, None)
 
 
@@ -83,8 +84,28 @@ def test_the_server_as_the_tool_sees_it(monkeypatch):
         calls.append(command[1:3])
         return Done(0, "127.0.0.1:41234\n") if command[1] == "port" else Done(1)
 
-    monkeypatch.setattr(results.shutil, "which", lambda name: "/usr/bin/podman")
+    monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/podman")
     monkeypatch.setattr("subprocess.run", fake_run)
     server = results.probe(TEXT_CHECK)
     assert server == results.Server(True, False, "http://127.0.0.1:41234")
     assert calls == [["image", "exists"], ["port", f"{TEXT_CHECK.parents[1].name}-languagetool"]]
+
+
+def test_the_tool_takes_the_podman_in_wsl_when_this_machine_has_none(monkeypatch):
+    """Rule 65: on Windows podman lives in WSL. The tool takes the one on the PATH first, then that one."""
+    tool = results.load_tool(TEXT_CHECK)
+    monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/podman" if name == "podman" else None)
+    assert tool.podman_command() == ("podman",)
+    for platform, wsl_answers, found in (("win32", 0, ("wsl", "-e", "podman")), ("win32", 1, None),
+                                         ("linux", 0, None)):
+        tool.podman_command.cache_clear()
+        monkeypatch.setattr("shutil.which", lambda name: "C:\\Windows\\System32\\wsl.exe" if name == "wsl" else None)
+        monkeypatch.setattr(tool.sys, "platform", platform)
+        monkeypatch.setattr(tool.subprocess, "run", lambda *_a, code=wsl_answers, **_k: type("R", (), {
+            "returncode": code, "stdout": "/mnt/c/x\n"})())
+        assert tool.podman_command() == found
+    tool.podman_command.cache_clear()
+    monkeypatch.setattr(tool.sys, "platform", "win32")
+    monkeypatch.setattr(tool.subprocess, "run", lambda *_a, **_k: type("R", (), {"returncode": 0,
+                                                                                  "stdout": "/mnt/c/x\n"})())
+    assert tool.podman_path(Path("C:\\x")) == "/mnt/c/x"            # the build's folder, as WSL sees it

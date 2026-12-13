@@ -105,7 +105,7 @@ def test_checkout_only_app_has_no_release(tmp_path, monkeypatch):
 
 @pytest.fixture
 def no_required(tmp_path, monkeypatch):
-    """An apps.toml without apps, as the suite's is now: the Windows portal bundles no required app yet."""
+    """An apps.toml without apps: a portal with no required app to bundle."""
     path = tmp_path / "apps.toml"
     path.write_text("# The apps of this portal release.\n", encoding="utf-8")
     monkeypatch.setattr(br, "MANIFEST", path)
@@ -140,9 +140,70 @@ def test_the_portal_is_built_on_windows_only(no_required, tmp_path, monkeypatch)
         br.build(PORTAL_TAG, tmp_path / "out")
 
 
-def test_a_portal_with_required_apps_is_refused(windows, tmp_path):
-    with pytest.raises(SystemExit, match="required apps .check, quickfix."):
+def app_release(folder: Path, tag: str) -> Path:
+    """*folder* with <tag>.zip and its SHA256SUMS, as an app's release on GitHub: <tag>/install.ps1 and the
+    program."""
+    folder.mkdir(parents=True, exist_ok=True)
+    archive = folder / f"{tag}.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr(f"{tag}/install.ps1", "$ErrorActionPreference = 'Stop'\n")
+        zf.writestr(f"{tag}/program/{tag}.exe", "MZ")
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    (folder / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+    return folder
+
+
+def test_a_portal_with_required_apps_needs_their_releases(windows, tmp_path):
+    with pytest.raises(SystemExit, match="needs --bundle"):
         br.build(PORTAL_TAG, tmp_path / "out")
+    with pytest.raises(SystemExit, match=f"has no {QUICKFIX_TAG}.zip"):
+        br.build(PORTAL_TAG, tmp_path / "out", bundle=app_release(tmp_path / "bt", BT_TAG))   # every required app
+    assert not windows                                  # refused before PyInstaller ran
+
+
+def test_the_portal_bundles_its_required_apps(windows, tmp_path):
+    """The releases of check and quickfix go in bundled/<tag>/, each with the .complete file the portal's own
+    downloads get, and the notes say they are installed with the portal."""
+    bundles = [app_release(tmp_path / "bt", BT_TAG), app_release(tmp_path / "qf", QUICKFIX_TAG)]
+    out = tmp_path / "out"
+    archive = br.build(PORTAL_TAG, out, bundle=bundles)
+    with zipfile.ZipFile(archive) as zf:
+        names = set(zf.namelist())
+        complete = zf.read(f"{PORTAL_TAG}/bundled/{BT_TAG}/.complete").decode()
+    for tag in (BT_TAG, QUICKFIX_TAG):
+        assert {f"{PORTAL_TAG}/bundled/{tag}/install.ps1", f"{PORTAL_TAG}/bundled/{tag}/program/{tag}.exe"} <= names
+    assert f"{PORTAL_TAG}/program/Windows-Suite.exe" in names
+    assert complete == hashlib.sha256((tmp_path / "bt" / f"{BT_TAG}.zip").read_bytes()).hexdigest() + "\n"
+    notes = (out / "notes.md").read_text()
+    assert f"`{BT_TAG}` and `{QUICKFIX_TAG}` are included and installed with the portal." in notes
+
+
+def test_the_bundle_as_release_yml_downloads_it(windows, tmp_path):
+    """One folder with a folder per tag, as release.yml's gh release download leaves it."""
+    bundle = tmp_path / "bundle"
+    app_release(bundle / BT_TAG, BT_TAG)
+    app_release(bundle / QUICKFIX_TAG, QUICKFIX_TAG)
+    with zipfile.ZipFile(br.build(PORTAL_TAG, tmp_path / "out", bundle=bundle)) as zf:
+        assert f"{PORTAL_TAG}/bundled/{QUICKFIX_TAG}/install.ps1" in zf.namelist()
+
+
+def test_a_tampered_or_unsafe_bundle_is_refused(windows, tmp_path):
+    quickfix = app_release(tmp_path / "qf", QUICKFIX_TAG)
+    bt = app_release(tmp_path / "bt", BT_TAG)
+    data = bytearray((bt / f"{BT_TAG}.zip").read_bytes())
+    data[-30] ^= 0xFF
+    (bt / f"{BT_TAG}.zip").write_bytes(bytes(data))
+    with pytest.raises(SystemExit, match="does not match the checksum"):
+        br.build(PORTAL_TAG, tmp_path / "a", bundle=[bt, quickfix])
+    evil = tmp_path / "evil"
+    evil.mkdir()
+    with zipfile.ZipFile(evil / f"{BT_TAG}.zip", "w") as zf:
+        zf.writestr("../outside.txt", "x")
+    digest = hashlib.sha256((evil / f"{BT_TAG}.zip").read_bytes()).hexdigest()
+    (evil / "SHA256SUMS").write_text(f"{digest}  {BT_TAG}.zip\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="unexpected entry"):
+        br.build(PORTAL_TAG, tmp_path / "b", bundle=[evil, quickfix])
+    assert not windows
 
 
 def test_the_portal_zip(no_required, windows, tmp_path):

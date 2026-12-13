@@ -142,3 +142,16 @@ def test_position_is_remembered(qapp, machine):
     again = overlay.OverlayWindow(machine)
     assert (again.x(), again.y()) == (123, 45)
     again.close()
+
+
+def test_closing_the_window_ends_the_app(qapp, machine, monkeypatch):
+    """A Qt.Tool window does not count for quitOnLastWindowClosed: Quit, Escape and Windows' close end the app
+    themselves, or it runs on without a window."""
+    ended = []
+    monkeypatch.setattr(overlay.QApplication, "quit", lambda: ended.append(True))
+    w = overlay.OverlayWindow(machine)
+    w.show()
+    quit_action = next(a for a in w.build_menu().actions() if a.text() == "Quit")
+    quit_action.trigger()
+    assert ended == [True] and not w.isVisible()
+

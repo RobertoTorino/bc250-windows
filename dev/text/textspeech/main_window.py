@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
 
 from bc250_core import SUITE_MANUAL_URL
 from bc250_core.nexus import header as nexus_header
+from bc250_core.platform import private
 from bc250_core.widgets import InfoButton, StatusText, Terminal, accent_button, hint_label
 
 from . import APP_NAME, CHECKOUT, engine_setup
@@ -134,7 +135,7 @@ class MainWindow(QMainWindow):
         setup_page = QWidget()
         setup_layout = QVBoxLayout(setup_page)
         setup_layout.setContentsMargins(0, 0, 0, 0)
-        setup_layout.addWidget(hint_label(SETUP_HINT.format(folder=engine_dir)))
+        setup_layout.addWidget(hint_label(SETUP_HINT.format(folder=private(engine_dir))))
         self.setup_button = accent_button("Set up the speech engine", "Download the speech engine and the voice model")
         self.setup_button.clicked.connect(self.set_up)
         setup_layout.addWidget(self.setup_button, 0, Qt.AlignmentFlag.AlignLeft)
@@ -310,6 +311,7 @@ class MainWindow(QMainWindow):
     def on_failed(self, message: str) -> None:
         self.current = self.save_after = None
         self.player.stop()
+        message = private(message)       # an engine error can name a file in the user's folders (rule 52)
         self.state.set_status("Failed", "bad", message)
         self.statusBar().showMessage(message)
         self.update_controls()
@@ -360,7 +362,7 @@ class MainWindow(QMainWindow):
         return path
 
     def on_saved(self, _ident: int, path: str) -> None:
-        self.statusBar().showMessage(f"Saved {path}")
+        self.statusBar().showMessage(f"Saved {private(path)}")
 
     # --- setting the engine up -----------------------------------------------------------------------------------
     def set_up(self) -> None:
@@ -368,7 +370,7 @@ class MainWindow(QMainWindow):
         try:
             self.setup_steps = engine_setup.steps(self.engine_dir)
         except engine_setup.SetupError as error:
-            self.setup_output.appendPlainText(str(error))
+            self.setup_output.appendPlainText(private(str(error)))
             return
         self.setup_button.setEnabled(False)
         self.state.set_status("Setting up", "info")
@@ -386,7 +388,7 @@ class MainWindow(QMainWindow):
                 self._setup_failed("The speech engine is still not complete.")
             return
         command = self.setup_steps.pop(0)
-        self.setup_output.appendPlainText("$ " + " ".join(command))
+        self.setup_output.appendPlainText(private("$ " + " ".join(command)))
         process = self.setup_process = QProcess(self)
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         process.readyReadStandardOutput.connect(lambda: self._setup_said(process))
@@ -398,7 +400,7 @@ class MainWindow(QMainWindow):
     def _setup_said(self, process: QProcess) -> None:
         text = bytes(process.readAllStandardOutput()).decode("utf-8", "replace").rstrip()
         if text:
-            self.setup_output.appendPlainText(text)
+            self.setup_output.appendPlainText(private(text))
 
     def _step_ended(self, process: QProcess, code: int) -> None:
         if process is not self.setup_process:
@@ -414,7 +416,7 @@ class MainWindow(QMainWindow):
             self._next_step()
 
     def _setup_failed(self, message: str) -> None:
-        self.setup_output.appendPlainText(message)
+        self.setup_output.appendPlainText(private(message))
         self.state.set_status("Not set up", "warn", message)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)

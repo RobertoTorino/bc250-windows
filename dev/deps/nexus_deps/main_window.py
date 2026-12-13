@@ -55,8 +55,11 @@ def _app_name(owner: str, apps: dict[str, App]) -> str:
 
 
 def _manual_link(source: ToolSource, apps: dict[str, App]) -> str:
+    """The owner's name, linked to its chapter in the wiki: the app's own, or the page its catalog entry names."""
     label = escape(_app_name(source.owner, apps))
-    url = DOCS_URL.format(app=quote(source.owner, safe="-"))
+    app = apps.get(source.owner)
+    url = (SUITE_MANUAL_URL + app.manual if app and app.manual
+           else DOCS_URL.format(app=quote(source.owner, safe="-")))
     if source.anchor:
         url += f"#{quote(source.anchor, safe='-')}"
     return f"<a href='{escape(url, quote=True)}'>{label}</a>"
@@ -374,8 +377,10 @@ class ExternalToolCard(_Card):
         elif result.path:
             self.status.set_status("Available", "ok", f"Found at {result.path}")
         elif need == "required":
-            self.status.set_status("Missing", "bad", "An installed app needs it. The app's wiki chapter (linked "
-                                   "below) says how to install it.")
+            users = _names(_app_name(source.owner, self.apps) for source in self.tool.sources
+                           if source.owner in installed and source.need == "required")
+            self.status.set_status("Missing", "bad", f"{users} needs it. The wiki chapter linked below says how to "
+                                   "install it.")
         elif need == "optional":
             self.status.set_status("Not installed", "info", "Optional. The apps work without it and use it when "
                                    "it is there. The app's wiki chapter (linked below) says how to install it.")
@@ -948,7 +953,7 @@ class DependencyWindow(QMainWindow):
         self.box_packages.set_value(str(len(packages)), _names(item.dependency.name for item in packages))
         self.box_tools.set_value(f"{available}/{len(result.tools)}")
         missing_count = len(missing) + len(broken)
-        self.box_missing.set_value(str(missing_count), _names(broken + missing) or "Nothing an installed app needs.")
+        self.box_missing.set_value(str(missing_count), _names(broken + missing) or "Nothing that is needed.")
         _set_box_colour(self.box_missing, RED if missing_count else GREY)
         self.box_needs_update.set_value(str(len(needs_update)), _names(needs_update) or
                                         "Nothing must be updated.")
@@ -969,7 +974,7 @@ class DependencyWindow(QMainWindow):
         if needs_update:
             lines.append(f"<b>Needs update:</b> {escape(_names(needs_update))}.")
         if missing:
-            lines.append(f"<b>Missing, needed by an installed app:</b> {escape(_names(missing))}.")
+            lines.append(f"<b>Missing and needed:</b> {escape(_names(missing))}.")
         if optional:
             lines.append(f"Optional, not installed: {escape(_names(optional))}.")
         if vulnerable:

@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:13:25
+
+Fixed. Python printed a SyntaxWarning for the \w in the docstrings of scores.py and steam_shortcut.py. They are raw strings now.
+
 Changelog: 07-12-2026 22:39:31
 
 Added. Win PlayStation Quiz, made from BC-250 PlayStation Quiz 1.5.0. You play rounds of PlayStation questions against the clock, in a category you choose, and the app keeps your scores and the trophies of perfect rounds.

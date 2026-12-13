@@ -15,7 +15,10 @@ SCRIPT = Path(__file__).resolve().parent.parent / "tag-release.sh"
 ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t",
            BC250_CI_STATE="passed")
 
-pytestmark = pytest.mark.skipif(shutil.which("bash") is None or shutil.which("git") is None, reason="needs bash, git")
+# By its path on PATH: a bare "bash" makes Windows take System32's bash.exe first, which is WSL's.
+BASH = shutil.which("bash")
+
+pytestmark = pytest.mark.skipif(BASH is None or shutil.which("git") is None, reason="needs bash, git")
 
 
 def git(root: Path, *args: str) -> str:
@@ -44,7 +47,7 @@ def repo(tmp_path) -> Path:
 
 
 def tag(root: Path, *tags: str, ci: str = "passed") -> subprocess.CompletedProcess:
-    return subprocess.run(["bash", str(root / "tools" / "tag-release.sh"), *tags], cwd=root, capture_output=True,
+    return subprocess.run([BASH, str(root / "tools" / "tag-release.sh"), *tags], cwd=root, capture_output=True,
                           text=True, env=dict(ENV, BC250_CI_STATE=ci))
 
 
@@ -132,7 +135,7 @@ def test_a_portal_tag_waits_for_the_app_releases_it_pins(repo):
 
 
 def test_help_and_a_tag_without_the_prefix(repo):
-    help_ = subprocess.run(["bash", str(repo / "tools" / "tag-release.sh"), "--help"], capture_output=True, text=True)
+    help_ = subprocess.run([BASH, str(repo / "tools" / "tag-release.sh"), "--help"], capture_output=True, text=True)
     assert help_.returncode == 0 and help_.stdout.startswith("Tags release commits") and "SPDX" not in help_.stdout
     result = tag(repo, "portal-v0.9.4")                            # the suite's tags start with TAG_PREFIX
     assert result.returncode != 0 and "is not win-<name>-v<x.y.z>" in result.stderr

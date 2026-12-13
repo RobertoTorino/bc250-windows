@@ -15,7 +15,17 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="the device test on Windows")
+
+
+def administrator() -> bool:
+    """True when this runs as administrator, as GitHub's Windows runner does: check-release.ps1 refuses that."""
+    import ctypes
+    return bool(ctypes.windll.shell32.IsUserAnAdmin())
+
+
+pytestmark = [pytest.mark.skipif(sys.platform != "win32", reason="the device test on Windows"),
+              pytest.mark.skipif(sys.platform == "win32" and administrator(),
+                                 reason="check-release.ps1 runs as your own user, not as administrator")]
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "tools" / "check-release.ps1"

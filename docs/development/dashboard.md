@@ -181,7 +181,8 @@ everything it started. **Play** opens the video in your video player.
 
 - **Portal video tour** records the portal's tour, about four minutes long. The video is
   `win-portal-tour-v<portal version>.mp4`. The dialog checks **A voice reads the captions out, with Nexus
-  TTS's speech engine** at first. Uncheck it for a tour without the voice. Check **Also write the copy on the wiki's
+  TTS's speech engine** at first. Uncheck it for a tour without the voice. [Nexus Dependencies](#deps) shows
+  whether the speech engine is set up. Check **Also write the copy on the wiki's
   Portal Tour page** to also write `docs/videos/portal-tour.mp4` and its poster in the checkout. You review and commit them.
 - **Apps video tour** lists every app of the suite, also an app that `portal\apps.toml` does not list yet. An app
   with two programs has a row for each program. Check the apps (**All**, **None**), set the **Length** (40 seconds
@@ -392,11 +393,22 @@ It runs from the checkout, like every development app. Its catalog of the suite 
 `dev/deps/nexus_deps/catalogs/bc250-windows.toml`. The catalog lists the programs that the portal, the apps and
 core run on Windows. Every app carries core, so core's programs count while any app is installed.
 
+The catalog also lists what recording the [Portal Tour](#video-tours) needs, under **Portal Tour recording**:
+
+- ffmpeg
+- the speech engine of [Nexus TTS](#nexus-tts)
+
+The recording needs both while the checkout has `tools/record-tour.sh`. A missing speech engine shows as
+**Missing**. Set it up with **Set up the speech engine** in Nexus TTS. Its launcher in the catalog is
+`%CHECKOUT%/tools/record-tour.sh`, a file of the checkout.
+
 A program that is on no `PATH` is found the way the apps find it:
 
 - `probe = "app-paths"` reads the App Paths entry of the program's file name in the registry
 - `probe = "steam"` looks in the folder that Steam's own registry key names
 - `locations` name a file, and may use `%SystemRoot%` and other variables of Windows
+- `every = true` finds the tool only when every one of its `locations` is there. A `*` in a file name matches any
+  end. The speech engine counts only with its Python, its two packages and the two files of its voice model.
 
 The registry is only read.
 
@@ -778,7 +790,7 @@ the pills are off during a check. The round symbol at the right of the title loo
 | **Running** | The shared server runs. Every check uses it. |
 | **Off** | Each check starts LanguageTool for itself and stops it afterward. |
 | **Not downloaded** | LanguageTool is not on this machine yet. The first check or **Start** downloads it, about 250 MB, once. Then the tool builds its image. |
-| **No podman** | The text check needs podman, so every pill is off. Install podman, then click the round symbol. |
+| **No podman** | The text check needs podman, so every pill is off. On Windows it uses the podman in WSL when Windows has none. Install podman, then click the round symbol. |
 
 The upper table lists the files with problems. The worst file comes first. It has the most problems to fix per
 1000 words, as the tool orders them. The columns:

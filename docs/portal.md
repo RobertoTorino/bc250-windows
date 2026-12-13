@@ -487,8 +487,9 @@ A portal started this way installs the apps from the pinned GitHub releases, as 
 Windows app's installer needs the built program, which a checkout does not have. To try an app from the checkout,
 start it with its own `run.ps1`.
 
-To install the portal, build its release on Windows with `tools/build_release.py`. Then run the `install.ps1` of
-the unpacked zip.
+To install the portal, build its release on Windows with `tools/build_release.py`. A portal tag needs `--bundle`
+with a folder that holds the releases of Board Test and Quickfix. Then run the `install.ps1` of the unpacked zip.
+It installs Board Test and Quickfix first, from the zip's `bundled` folder.
 
 ## apps.toml and releases
 

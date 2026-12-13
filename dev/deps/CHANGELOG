@@ -1,3 +1,11 @@
+Changelog: 13-12-2026 23:39:58
+
+Added. The catalog lists the programs from outside Windows that Win Board Test uses: memtest_vulkan, vkpeak, vkcube, PresentMon, Ookla speedtest, vulkaninfo and the GPU driver's bc250kmd_cli. Win Core Unlock's use of bc250kmd_cli for the CPU temperature is listed too. Until now the catalog had no entry for Win Board Test, so a missing tool showed nowhere. vkcube has its winget package, the Vulkan SDK. The test that checks each tool against its owner's code now reads PowerShell scripts too.
+
+Changelog: 13-12-2026 23:23:11
+
+Added. Nexus Dependencies shows what recording the Portal Tour needs, as Portal Tour recording. That is FFmpeg and Nexus TTS's speech engine, both required while the checkout has tools/record-tour.sh. A missing speech engine is now marked Missing, where before nothing showed it until the recording failed. The catalog's every = true finds a tool only when all its locations are there, and an [app] entry may name its wiki page with manual. The texts about a missing tool no longer say that an installed app needs it.
+
 Changelog: 10-12-2026 21:42:24
 
 Added. The catalog lists stress-ng and Prime95 as Win Core Unlock's optional tools, where Win Quickfix puts them.

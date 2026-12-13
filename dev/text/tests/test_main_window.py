@@ -12,8 +12,9 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QObject, QSettings, pyqtSignal
 from PyQt6.QtGui import QImage
-from PyQt6.QtWidgets import QApplication, QFileDialog
+from PyQt6.QtWidgets import QApplication, QFileDialog, QLabel
 
+from bc250_core.platform import private
 from textspeech import APP_NAME, LOGO_PATH, ROOT, engine_setup, main_window
 from textspeech.main_window import NO_TEXT, MainWindow
 
@@ -230,7 +231,7 @@ def test_a_spoken_text_is_saved_without_making_it_again(qapp, installed, tmp_pat
     assert window.speech.asked[-1] == ("save", 1, tmp_path / "out" / "hello.mp3")
     assert [a[0] for a in window.speech.asked] == ["speak", "save"]
     window.speech.saved.emit(1, str(tmp_path / "out" / "hello.mp3"))
-    assert window.statusBar().currentMessage() == f"Saved {tmp_path / 'out' / 'hello.mp3'}"
+    assert window.statusBar().currentMessage() == f"Saved {private(tmp_path / 'out' / 'hello.mp3')}"
     assert window.save_dir() == tmp_path / "out" and window.save_format() == ".mp3"
 
     assert window.save(tmp_path / "hello.txt") is None      # no format of the engine's
@@ -391,3 +392,14 @@ def test_a_setup_step_that_fails_ends_the_setup_and_can_be_tried_again(qapp, tmp
     window.set_up()
     assert "winget install --id astral-sh.uv" in window.setup_output.toPlainText() and window.setup_button.isEnabled()
     window.close()
+
+
+def test_no_path_shows_the_user_name(qapp, tmp_path, monkeypatch):
+    """Rule 52: the setup hint, the setup's output and a failure show the user's folders as %USERPROFILE%."""
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    window = MainWindow(speech=FakeSpeech(), player=FakePlayer(), engine_dir=tmp_path / "engine")
+    hints = " ".join(label.text() for label in window.findChildren(QLabel))
+    assert str(tmp_path) not in hints and "%USERPROFILE%" in hints
+    window.on_failed(f"cannot read {tmp_path / 'voice.onnx'}")
+    assert window.statusBar().currentMessage() == "cannot read %USERPROFILE%\\voice.onnx"
+

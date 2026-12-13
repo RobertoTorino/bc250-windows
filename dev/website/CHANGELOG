@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:51:11
+
+Fixed. The portal's stills in images/shots are taken again with tools/portal_shots.py, so they show the portal as it is now and portal.stamp matches it. They are a still per category tab, now six, and the Settings page. The old stills showed one tab and two controller batteries.
+
 Changelog: 13-12-2026 18:38:12
 
 Fixed. copy.md has a line for Win Core Unlock: "Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick." The article left the app out.

@@ -20,7 +20,9 @@ name: Release
 #
 # The assets are <tag>.zip (the portal's or an app's, built on Windows), SHA256SUMS and the notes,
 # all built by tools/build_release.py, so a local build has the same content (the suite's wiki, "Checking a
-# release"). A portal release requires every pinned tag to exist and bundles no app. GitHub's "Latest" is the
+# release"). A portal release requires every pinned tag to exist and bundles the releases of the required apps (Win
+# Board Test, check, and Win Quickfix, quickfix) that portal/apps.toml pins, each downloaded from its own release and
+# checked against the pin. GitHub's "Latest" is the
 # newest portal (publish_release.sh, and Publish for a draft), so the releases page and the app releases' notes lead
 # there.
 #
@@ -261,10 +263,23 @@ jobs:
           python tools/check_versions.py
           python tools/check_manifest.py --require-tags
 
+      - name: The bundled required apps
+        run: |
+          # Win Board Test and Win Quickfix: each release in a folder of its own, its SHA256SUMS beside it.
+          for required in $(python -c 'import tomllib; apps = tomllib.load(open("portal/apps.toml", "rb"))["apps"]; print(" ".join(a["tag"] for a in apps.values() if a.get("required")))'); do
+            mkdir -p "bundle/$required"
+            for try in 1 2 3 4 5 6; do          # as with the pins: a new release can be missing for a while
+              gh release download "$required" --pattern "$required.zip" --pattern SHA256SUMS \
+                --dir "bundle/$required" --clobber && break
+              [ "$try" -lt 6 ] || { echo "$required: GitHub has no release of it" >&2; exit 1; }
+              sleep 10
+            done
+          done
+
       - name: Build
         run: |
           python -m pip install -q -r portal/requirements.txt pyinstaller pillow
-          python tools/build_release.py "$TAG" dist
+          python tools/build_release.py "$TAG" dist --bundle bundle
           cat dist/SHA256SUMS
 
       - name: Installer test on the built zip

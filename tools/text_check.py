@@ -17,7 +17,8 @@ and DESIGN.md, which tools write from the code. Code, commands, paths and link a
 Three checks read it:
     rules           .claude/writing.md: a sentence over 30 words, a semicolon or colon that chains facts, a
                     parenthesis of more than four words, a British spelling, "manual" for the wiki
-    LanguageTool    spelling, grammar and American English (en-US), in a podman container on this machine
+    LanguageTool    spelling, grammar and American English (en-US), in a podman container on this machine (on
+                    Windows without podman of its own, the podman in WSL)
     Vale            style and readability (the rule sets write-good, proselint and Readability, in
                     tools/text_check/styles)
 
@@ -44,6 +45,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -325,8 +327,31 @@ def check_rules(path: str, line: int, passage: str) -> list[Problem]:
 
 # LanguageTool, in podman.
 
+@lru_cache(maxsize=1)
+def podman_command() -> tuple[str, ...] | None:
+    """How podman runs: the one on this machine's PATH, else on Windows the one in WSL (rule 65 keeps podman there).
+    None when there is neither."""
+    if shutil.which("podman"):
+        return ("podman",)
+    if sys.platform == "win32" and shutil.which("wsl") and subprocess.run(
+            ["wsl", "-e", "podman", "--version"], capture_output=True, check=False).returncode == 0:
+        return ("wsl", "-e", "podman")
+    return None
+
+
 def podman(*args: str, **kwargs) -> subprocess.CompletedProcess:
-    return subprocess.run(["podman", *args], text=True, check=False, **kwargs)
+    command = podman_command()
+    if command is None:
+        raise SystemExit("This tool needs podman: on this machine, or on Windows in WSL.")
+    return subprocess.run([*command, *args], text=True, encoding="utf-8", errors="replace", check=False, **kwargs)
+
+
+def podman_path(path: Path) -> str:
+    """*path* as podman sees it: in WSL a Windows path is under /mnt (wslpath)."""
+    if podman_command() != ("wsl", "-e", "podman"):
+        return str(path)
+    return subprocess.run(["wsl", "-e", "wslpath", "-a", str(path)], capture_output=True, text=True,
+                          check=True).stdout.strip()
 
 
 def sha256(path: Path) -> str:
@@ -356,8 +381,8 @@ def ensure_image() -> None:
         shutil.copy(HERE / "Containerfile", Path(context) / "Containerfile")
         shutil.copy(zip_path, Path(context) / zip_path.name)
         print("Building LanguageTool's image (once)...", flush=True)
-        built = podman("build", "-q", "--build-arg", f"LT_VERSION={LT_VERSION}", "-t", IMAGE, context,
-                       capture_output=True)
+        built = podman("build", "-q", "--build-arg", f"LT_VERSION={LT_VERSION}", "-t", IMAGE,
+                       podman_path(Path(context)), capture_output=True)
         if built.returncode:
             raise SystemExit(f"Building LanguageTool's image failed.\n{built.stderr[-2000:]}")
     zip_path.unlink()                   # the image holds it now
@@ -478,7 +503,7 @@ def check_languagetool(url: str, path: str, found: list[tuple[int, str]], known:
 def check_vale(texts: dict[str, list[tuple[int, str]]]) -> list[Problem]:
     """Vale reads each file's passages, one paragraph each, from a copy in Markdown; its lines map back."""
     if shutil.which("vale") is None:
-        raise SystemExit("This tool needs Vale: brew install vale")
+        raise SystemExit("This tool needs Vale: brew install vale, or on Windows winget install --id errata-ai.Vale")
     problems = []
     with tempfile.TemporaryDirectory() as tmp:
         maps: dict[str, tuple[str, list[int]]] = {}
@@ -572,8 +597,8 @@ def main(argv: list[str] | None = None) -> int:
         lost = gone([p for p in args.paths if (ROOT / p).is_file()] or tracked(args.paths))
         print("\n".join(lost) or "Nothing is gone.")
         return 1 if lost else 0
-    if shutil.which("podman") is None:
-        raise SystemExit("This tool needs podman.")
+    if podman_command() is None:
+        raise SystemExit("This tool needs podman: on this machine, or on Windows in WSL.")
 
     texts = {}
     words = {}

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The app as a non-Steam game, for Big Picture Mode: a shortcut that runs the program install.ps1 put in
+r"""The app as a non-Steam game, for Big Picture Mode: a shortcut that runs the program install.ps1 put in
 %LOCALAPPDATA%\bc250-windows-suite\win-datstation\app, with artwork drawn from the app's logo by core's steam_art. The file and its
 format are core's (bc250_core.steam)."""
 

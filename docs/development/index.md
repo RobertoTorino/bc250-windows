@@ -59,6 +59,10 @@ py -m venv .venv-windows && .venv-windows/Scripts/python.exe -m pip install -r r
 .venv-windows/Scripts/mkdocs build --strict                 # the wiki
 ```
 
+`./test.sh` runs each test folder in a pytest of its own. Run one folder by hand from inside it:
+`cd apps/<name> && ../../.venv-windows/Scripts/python.exe -m pytest tests`. Two folders in one pytest run clash.
+Their tests import their own `conftest`, and some test files share a name.
+
 You work on the suite and test it on Windows.
 
 ### CI on your own machine
@@ -230,13 +234,13 @@ Each one serves one tool or one kind of work. Without it, that tool does not run
 
 | Tool | What uses it | How to get it |
 |---|---|---|
-| WSL with Ubuntu, Vale and podman | the text check, `tools/text_check.py`, for style and readability | `wsl --install`, then `sudo apt-get install podman` inside Ubuntu. Vale comes from its GitHub release, into `/usr/local/bin`. |
+| WSL with Ubuntu and podman, and Vale | the text check, `tools/text_check.py`, for style and readability | `wsl --install`, then `sudo apt-get install podman` inside Ubuntu. On Windows the text check uses the podman in WSL. Vale on Windows: `winget install --id errata-ai.Vale`. Inside WSL, Vale comes from its GitHub release, into `/usr/local/bin`. |
 | WSL with Ubuntu, gcc, GNU binutils, make and gnu-efi | the build of `bc250acpi.efi`, which Win Persistent ACPI carries | gcc, binutils and make inside Ubuntu. gnu-efi needs no root, as the header of `bc250-acpi-efi/Makefile` shows. |
 | WSL with Ubuntu, ACPICA, QEMU, OVMF and mtools | the tests of `bc250acpi.efi`, `make test` and `test/qemu.sh` in `bc250-acpi-efi` | `sudo apt-get install acpica-tools qemu-system-x86 ovmf mtools` inside Ubuntu |
 | Node.js | the design panel's test, `tools/tests/test_design_panel.py` | `winget install --id OpenJS.NodeJS.LTS` |
 | GitHub CLI (`gh`) | runs and releases from a terminal, and Nexus Release Tool's sign-in | `winget install --id GitHub.cli` |
 | ffmpeg | the video tours, `tools/record-tour.sh` and `tools/record-app-tour.sh` | `winget install --id Gyan.FFmpeg` |
-| uv | Nexus TTS's speech engine, the voice of the Portal Tour | `winget install --id astral-sh.uv`, then **Set up the speech engine** in [Nexus TTS](dashboard.md#nexus-tts) |
+| uv | Nexus TTS's speech engine, the voice of the Portal Tour | `winget install --id astral-sh.uv`, then **Set up the speech engine** in [Nexus TTS](dashboard.md#nexus-tts). [Nexus Dependencies](dashboard.md#deps) shows the speech engine as missing until it is set up. |
 | Rust, from rustup | the Rust card of Nexus Dependencies, and the native core of Win PS Remote Play | `winget install --id Rustlang.Rustup` |
 | MSYS2 in `C:\msys64` | the native core of Win PS Remote Play, whose FFmpeg and C code its MINGW64 compiler builds | `winget install --id MSYS2.MSYS2`, then `bash tools/build_native.sh consoles --setup` in Git Bash |
 
@@ -329,7 +333,8 @@ python tools/portal_screenshot.py          # from the venv; --out FILE to save i
 
 The video tours are made the same way, frame by frame from the real windows, offscreen. You make them in Git Bash as
 below, or from [Nexus Dashboard for Windows](dashboard.md#video-tours). The scripts use the checkout's
-`.venv-windows` and need ffmpeg on the `PATH`.
+`.venv-windows` and need ffmpeg on the `PATH`. Offscreen, Qt has no fallback font for the portal's signs, such as ☰. The tours
+take Windows' Segoe UI Symbol for them, as Qt's Windows platform does.
 
 `tools/record-tour.sh` records the portal's tour, about four minutes long. It opens as the portal does:
 

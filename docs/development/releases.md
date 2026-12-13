@@ -438,6 +438,9 @@ mkdir -p /tmp/a /tmp/b && unzip -q <tag>.zip -d /tmp/a && unzip -q /tmp/local/<t
 diff -r /tmp/a /tmp/b
 ```
 
+A portal tag also needs the releases of Board Test and Quickfix. Download each `<tag>.zip` with its `SHA256SUMS`
+into a folder of its own under one folder. Add `--bundle` with that folder to the build line.
+
 The checksum pinned in `apps.toml` is always the one of the published release. That is also why the release tests
 pin their own local builds instead of the published ones.
 

@@ -15,7 +15,10 @@
 #    wallpaper and the music.
 #  * %APPDATA%\bc250-windows-suite\bc250-windows-suite-portal.ini: the settings.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
-# The apps are installed from the portal, each with its own installer. Nothing goes in the registry.
+#  * The required apps (Win Board Test and Win Quickfix), which the suite always includes: each from its release in
+#    bundled\<tag>\, with its own installer, and kept in releases\<tag>\ and installed.json as the portal keeps an
+#    app it installs.
+# The other apps are installed from the portal, each with its own installer. Nothing goes in the registry.
 # BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
 # tests.
 $ErrorActionPreference = 'Stop'
@@ -112,6 +115,38 @@ function New-Shortcut($link, $target) {
     $shortcut.Save()
 }
 
+function Write-Record($key, $tag) {
+    # installed.json gets the app's tag, as the portal writes it when it installs an app
+    $records = Read-Records
+    $records[$key] = $tag
+    $sorted = [ordered]@{}
+    foreach ($name in ($records.Keys | Sort-Object)) { $sorted[$name] = $records[$name] }
+    New-Item -ItemType Directory -Force -Path $PortalHome | Out-Null
+    $tmp = "$RecordsFile.tmp"
+    [IO.File]::WriteAllText($tmp, (ConvertTo-Json $sorted) + "`n")
+    Move-Item -LiteralPath $tmp -Destination $RecordsFile -Force
+}
+
+function Install-Required($folder) {
+    # A bundled release, win-<key>-v<x.y.z>: its own installer, as apps.toml's install command runs it. Then the
+    # release goes in releases\<tag>\ for its uninstaller, the app's older releases there go, and installed.json
+    # names the tag.
+    $tag = Split-Path -Leaf $folder
+    if ($tag -notmatch '^win-(?<key>[a-z0-9-]+)-v\d+\.\d+\.\d+$') { Die "bundled\$tag is not a release folder." }
+    $key = $Matches['key']
+    Info "Installing $tag"
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $folder 'install.ps1') --no-desktop-shortcut
+    if ($LASTEXITCODE -ne 0) { Die "$tag could not be installed: its installer stopped (exit code $LASTEXITCODE)." }
+    $releases = Join-Path $PortalHome 'releases'
+    $kept = Join-Path $releases $tag
+    New-Item -ItemType Directory -Force -Path $releases | Out-Null
+    Get-ChildItem -LiteralPath $releases -Directory |
+        Where-Object { $_.Name -match "^win-$key-v\d+\.\d+\.\d+$" } |
+        ForEach-Object { Remove-IfThere $_.FullName }
+    Copy-Item -LiteralPath $folder -Destination $kept -Recurse
+    Write-Record $key $tag
+}
+
 function Read-Records {
     # installed.json: which release of each app the portal installed (bc250_portal/sources.py writes it)
     $records = @{}
@@ -175,6 +210,16 @@ $Program = Join-Path $Src 'program'
 if (-not (Test-Path -LiteralPath (Join-Path $Program $Exe))) {
     Die ("No program\$Exe beside install.ps1: this installs a release (win-portal-v<x.y.z>.zip, unpacked). " +
          'Build a release with tools/build_release.py.')
+}
+
+# --- The required apps, bundled in the release ---------------------------------------------------
+# First, while the release folder is whole: the portal's own update runs this script from a folder under the
+# portal's state.
+$Bundled = Join-Path $Src 'bundled'
+if (Test-Path -LiteralPath $Bundled) {
+    foreach ($folder in Get-ChildItem -LiteralPath $Bundled -Directory | Sort-Object Name) {
+        Install-Required $folder.FullName
+    }
 }
 
 # --- The portal --------------------------------------------------------------------------------

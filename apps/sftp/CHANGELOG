@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:13:25
+
+Fixed. The local folder's field showed the user's name in its path. It shows the user's folders as %USERPROFILE%, %APPDATA% and %LOCALAPPDATA% now, as rule 52 asks, and reads such a path back. So does the message of a folder that cannot be read. The wiki's chapter says so.
+
 Changelog: 08-12-2026 19:30:08
 
 Added. This computer as host, in the Server Manager, as BC-250 SFTP Manager has it. The tab shows the state of Windows' own OpenSSH Server, and Start sshd here or Stop sshd here changes it.

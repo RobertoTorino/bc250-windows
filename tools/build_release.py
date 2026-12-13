@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build the release assets of one tag:
 
-    python tools/build_release.py win-<app>-v<x.y.z> <out-dir>
+    python tools/build_release.py win-<app>-v<x.y.z> <out-dir> [--bundle DIR ...]
 
 The tag starts with the suite's TAG_PREFIX (tools/suites.py) and names an app or the portal of this repository.
 
 A portal tag builds the portal's program for Windows, so it runs on Windows (PyInstaller builds for the system it
 runs on), with the portal's requirements, pyinstaller and pillow installed. <out-dir> gets <tag>.zip, which unpacks
 into <tag>/ with program/ (PyInstaller's one-folder build: Windows-Suite.exe beside _internal/, with Python, Qt,
-apps.toml and the bc250_core it was tested with), install.ps1, LICENSE and THIRD-PARTY-NOTICES.txt. The portal
-bundles no required apps yet: apps.toml with one is refused.
+apps.toml and the bc250_core it was tested with), install.ps1, LICENSE and THIRD-PARTY-NOTICES.txt. A portal tag
+needs --bundle: the folders with the pinned releases of the required apps (<tag>.zip with its SHA256SUMS, in the
+folder or in a <tag> folder in it; --bundle again for each folder). Each is checked against apps.toml, or its
+SHA256SUMS when apps.toml pins no sha256, and unpacked into bundled/<tag>/, which install.ps1 installs.
 
 An app is built the same way: <tag>.zip with program/ (its EXE_NAME.exe), install.ps1, LICENSE,
 THIRD-PARTY-NOTICES.txt and MANUAL.md, its wiki chapter. An app without install.ps1 is refused. Every tag gets
@@ -367,23 +369,60 @@ def app_package(src: Path) -> Path:
     return packages[0]
 
 
-def build_portal_zip(tag: str, out: Path, epoch: int) -> Path:
+def unpack_zip(archive: Path, dest: Path) -> None:
+    """Unpack a release zip into *dest*, refusing a name that points outside it (as the portal's safe_extract)."""
+    dest = dest.resolve()
+    with zipfile.ZipFile(archive) as zf:
+        for info in zf.infolist():
+            target = (dest / info.filename.replace("\\", "/")).resolve()
+            if dest != target and dest not in target.parents:
+                raise SystemExit(f"{archive.name}: unexpected entry {info.filename}")
+        zf.extractall(dest)
+
+
+def bundle_required_apps(work: Path, bundles: list[Path]) -> list[str]:
+    """Check the release of every required app in *bundles* and unpack it into work/bundled/<tag>/, with the
+    .complete file the portal's own downloads get (bc250_portal/sources.py). Returns their tags."""
+    target = work / "bundled"
+    target.mkdir()
+    tags = []
+    for entry in (e for e in manifest.load(MANIFEST) if e.required):
+        folders = [f for bundle in bundles for f in (bundle / entry.tag, bundle)]
+        archive = next((f / entry.asset for f in folders if (f / entry.asset).is_file()), None)
+        if archive is None:
+            raise SystemExit(f"--bundle {' '.join(map(str, bundles))} has no {entry.asset} (the tag apps.toml pins)")
+        want = entry.sha256
+        if not want:
+            sums_file = archive.parent / "SHA256SUMS"
+            sums = sums_file.read_text(encoding="utf-8") if sums_file.is_file() else ""
+            want = next((p[0].lower() for p in (line.split() for line in sums.splitlines())
+                         if len(p) == 2 and p[1].lstrip("*") == entry.asset), "")
+        got = sha256_of(archive)
+        if not want or got != want:
+            raise SystemExit(f"{entry.asset} does not match the checksum pinned in apps.toml or its SHA256SUMS")
+        unpack_zip(archive, target)
+        if not (target / entry.tag / "install.ps1").is_file():
+            raise SystemExit(f"{entry.asset} has no {entry.tag}/install.ps1")
+        (target / entry.tag / ".complete").write_text(got + "\n", encoding="utf-8", newline="\n")
+        tags.append(entry.tag)
+    return tags
+
+
+def build_portal_zip(tag: str, out: Path, epoch: int, bundles: list[Path] | None = None) -> Path:
     """out/<tag>.zip of the portal: see build_zip()."""
-    return build_zip("portal", tag, out, epoch)
+    return build_zip("portal", tag, out, epoch, bundles)
 
 
-def build_zip(app: str, tag: str, out: Path, epoch: int) -> Path:
+def build_zip(app: str, tag: str, out: Path, epoch: int, bundles: list[Path] | None = None) -> Path:
     """out/<tag>.zip of the portal or an app: <tag>/program/ (PyInstaller's one-folder build), install.ps1, LICENSE,
-    THIRD-PARTY-NOTICES.txt and, for an app with a wiki chapter, MANUAL.md."""
+    THIRD-PARTY-NOTICES.txt and, for an app with a wiki chapter, MANUAL.md. The portal's has bundled/ too, with the
+    releases of the required apps from *bundles*."""
     portal = app == "portal"
     what = "The portal's program" if portal else f"{app}'s program"
     if not WINDOWS:
         raise SystemExit(f"{what} is built on Windows: PyInstaller builds for the system it runs on.")
-    if portal:
-        required = [e.key for e in manifest.load(MANIFEST) if e.required]
-        if required:
-            raise SystemExit(f"apps.toml has required apps ({', '.join(required)}): the Windows portal bundles none "
-                             "yet")
+    if portal and not bundles and any(e.required for e in manifest.load(MANIFEST)):
+        raise SystemExit("a portal release needs --bundle with the releases of its required apps")
     src = stage_app.source_dir(app, SUITE)
     if not (src / "install.ps1").is_file():
         raise SystemExit(f"{src.relative_to(SUITE).as_posix()}/ has no install.ps1")
@@ -400,6 +439,8 @@ def build_zip(app: str, tag: str, out: Path, epoch: int) -> Path:
                        src / "native" / "ffmpeg" / "COPYING.LGPLv2.1"))
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
+        if portal and bundles:                          # before PyInstaller: a wrong bundle stops the build at once
+            bundle_required_apps(work, bundles)
         fetched = fetch_binaries(src, work / "binaries")
         others += [(name, license_file) for name, _file, license_file in fetched]
         stage = stage_app.stage(app, work / "stage", SUITE)
@@ -421,15 +462,18 @@ def build_zip(app: str, tag: str, out: Path, epoch: int) -> Path:
                 shutil.copyfile(stage / extra, release / extra)
         (release / NOTICES).write_text(notices(stage, exe_name, release / "program", "portal" if portal else "app",
                                                others), encoding="utf-8", newline="\n")
+        if portal and bundles:
+            shutil.move(str(work / "bundled"), release / "bundled")
         out.mkdir(parents=True, exist_ok=True)
         archive = out / f"{tag}.zip"
         write_zip(release, tag, archive, epoch)
     return archive
 
 
-def build_portal(tag: str, version: str, src: Path, out: Path) -> Path:
+def build_portal(tag: str, version: str, src: Path, out: Path, bundles: list[Path] | None = None) -> Path:
     """The portal's release: <tag>.zip, its SHA256SUMS, notes.md and title.txt."""
-    archive = build_portal_zip(tag, out, source_epoch())
+    archive = build_portal_zip(tag, out, source_epoch(), bundles)
+    bundled = [e.tag for e in manifest.load(MANIFEST) if e.required] if bundles else []
     digest = sha256_of(archive)
     # LF, as sha256sum -c reads it: Windows' text mode writes CRLF
     (out / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n", encoding="utf-8", newline="\n")
@@ -441,6 +485,9 @@ def build_portal(tag: str, version: str, src: Path, out: Path) -> Path:
     pins = "\n".join(f"- `{e.tag}`" for e in manifest.load(MANIFEST))
     if pins:
         notes += ["This portal release installs and pins these app releases:", "", pins, ""]
+    if bundled:
+        names = " and ".join(f"`{t}`" for t in bundled)
+        notes += [f"{names} {'is' if len(bundled) == 1 else 'are'} included and installed with the portal.", ""]
     notes += [f"Built for Windows (x64) with Python, Qt and the suite core `bc250_core` {core} inside. There is "
               "nothing else to install.", "",
               "### Install", "", "In PowerShell, in the folder you downloaded it to:", "", "```powershell",
@@ -482,7 +529,7 @@ def build_app(tag: str, version: str, app: str, src: Path, out: Path) -> Path:
     return archive
 
 
-def build(tag: str, out: Path) -> Path:
+def build(tag: str, out: Path, bundle: Path | list[Path] | None = None) -> Path:
     prefix = suites.tag_prefix(SUITE)
     match = _TAG.match(tag.removeprefix(prefix)) if tag.startswith(prefix) else None
     if not match:
@@ -495,7 +542,7 @@ def build(tag: str, out: Path) -> Path:
     if current != version:
         raise SystemExit(f"{tag}: {src.relative_to(SUITE).as_posix()}/VERSION is {current}; bump it before tagging")
     if app == "portal":
-        return build_portal(tag, version, src, out)
+        return build_portal(tag, version, src, out, [bundle] if isinstance(bundle, Path) else list(bundle or []))
     return build_app(tag, version, app, src, out)
 
 
@@ -511,8 +558,10 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("tag")
     parser.add_argument("out", type=Path)
+    parser.add_argument("--bundle", type=Path, action="append",
+                        help="a folder with pinned releases of the required apps (portal tags); again for each folder")
     args = parser.parse_args(argv)
-    archive = build(args.tag, args.out)
+    archive = build(args.tag, args.out, args.bundle)
     print(f"{archive} {sha256_of(archive)}")
     return 0
 

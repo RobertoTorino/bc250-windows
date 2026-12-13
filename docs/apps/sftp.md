@@ -146,6 +146,9 @@ default keys.
 A local folder that cannot be read, such as an unplugged drive, keeps the folder that was shown. At the start, a
 default folder that is gone opens the home folder.
 
+The local folder's field shows your own folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`, so your
+account's name never shows. You can type a folder that way too.
+
 ## Files
 
 | What | Where |

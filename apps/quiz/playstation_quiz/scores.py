@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The quiz scores and trophies, in %LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\scores.json (the Android app kept them in its
+r"""The quiz scores and trophies, in %LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\scores.json (the Android app kept them in its
 user database). Every round of a saved game adds a score; a perfect round adds a Perfect trophy. The quick quiz
 adds nothing."""
 

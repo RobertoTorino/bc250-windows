@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 22:13:25
+
+Fixed. The setup hint, the setup's output, a failure and the Saved line showed paths with the user's name. They show the user's folders as %USERPROFILE% and the like now, as rule 52 asks.
+
 Changelog: 07-12-2026 14:17:28
 
 Fixed. The Linux menu-entry check at the start is removed.

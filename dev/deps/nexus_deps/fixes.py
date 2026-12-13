@@ -135,7 +135,7 @@ def problems(result: CheckResult) -> list[str]:
     if update:
         lines.append(f"Python packages to update: {', '.join(update)}.")
     if tools:
-        lines.append(f"Tools an installed app needs: {', '.join(tools)}.")
+        lines.append(f"Tools that are needed: {', '.join(tools)}.")
     return lines
 
 

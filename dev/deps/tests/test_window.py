@@ -79,7 +79,7 @@ def test_window_displays_package_and_tool_results(qapp):
         assert window.tool_cards["Brave Browser"].status.text() == "Not installed"
         assert window.tool_cards["Visual C++ Redistributable"].status.text() == "Missing"
         text = window.result_label.text()
-        assert "Missing, needed by an installed app:</b> Visual C++ Redistributable" in text
+        assert "Missing and needed:</b> Visual C++ Redistributable" in text
         assert "Optional, not installed: Brave Browser" in text
         assert window.box_missing.value.text() == "1"
         assert window.box_updates.value.text() == "1"
@@ -199,6 +199,19 @@ def test_missing_tools_advise_what_they_are_needed_for(qapp):
             window.cards["pygame-ce"].advice.text()
     finally:
         window.close()
+
+
+def test_a_tool_the_tour_needs_names_it_and_links_its_page(qapp):
+    """Owner, 13-12-2026: recording the Portal Tour needs the speech engine, so Dependencies marks it missing."""
+    from nexus_deps import CATALOG
+    from nexus_deps.main_window import ExternalToolCard
+    apps, tools = load_apps(CATALOG), {tool.name: tool for tool in load_tools(CATALOG)}
+    card = ExternalToolCard(tools["Speech engine"], apps)
+    card.show_result(ToolStatus(tools["Speech engine"]), frozenset({"tour"}))
+    assert card.status.text() == "Missing"
+    assert "Portal Tour recording needs it." in card.status.toolTip()
+    assert "development/dashboard/#nexus-tts'>Portal Tour recording</a>" in card.advice.text()
+    assert "apps/tour/" not in card.advice.text()
 
 
 def test_needs_update_when_an_app_wants_newer_or_a_release_fixes_a_vulnerability(qapp):

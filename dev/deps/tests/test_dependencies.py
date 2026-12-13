@@ -16,7 +16,7 @@ from nexus_deps import CATALOG, LOGO_PATH
 from nexus_deps.dependencies import (
     PROBES, App, Dependency, DependencyCatalogError, DependencyCheckError, DependencySource, DependencyStatus,
     EnvironmentVersion, ToolStatus, Vulnerability, above_cap, check_dependencies, check_tools, environment_versions,
-    expand, find_executable, installed_environments, installed_owners, is_program, known_vulnerabilities,
+    CHECKOUT_VAR, expand, find_executable, installed_environments, installed_owners, is_program, known_vulnerabilities,
     latest_pypi_version, load_apps, load_catalog, load_tools, registry_value, satisfies, too_old, tool_need,
     venv_python,
 )
@@ -124,7 +124,7 @@ def test_catalog_apps_match_the_portal_manifest():
     folder = SUITE / "apps"
     unlisted = {app.name for app in folder.iterdir() if app.is_dir()} - set(manifest) if folder.is_dir() else set()
     assert all(apps[key].launchers for key in unlisted)
-    assert set(apps) == set(manifest) | unlisted | {"portal", "core"}
+    assert set(apps) == set(manifest) | unlisted | {"portal", "core", "tour"}
     assert apps["core"].launchers == ()
     assert "bc250-windows-suite" in apps["portal"].launchers[0]
 
@@ -150,15 +150,22 @@ def test_the_sample_has_a_tool_of_every_probe():
 
 
 def test_catalog_tools_are_used_by_the_apps_that_list_them():
-    """Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root. By its
-    program or by its name: an app may reach a tool through core, or through Windows (steam:// starts Steam)."""
+    """Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root, or for
+    the Portal Tour its tools/*tour* files. By its program or by its name: an app may reach a tool through core, or
+    through Windows (steam:// starts Steam)."""
+    apps = load_apps(CATALOG)
     for tool in load_tools(CATALOG):
         for source in tool.sources:
-            words = (*tool.executables, tool.name)
-            folder = SUITE / source.owner if source.owner in ("core", "portal") else SUITE / "apps" / source.owner
-            assert folder.is_dir(), f"{tool.name} names {source.owner}, which has no folder"
-            texts = (p.read_text(encoding="utf-8", errors="replace") for p in folder.rglob("*")
-                     if p.is_file() and p.suffix in ("", ".py", ".sh") and "tests" not in p.parts)
+            words = (*tool.executables, tool.name, tool.name.lower())
+            if apps[source.owner].in_checkout:
+                files = list((SUITE / "tools").glob("*tour*"))
+                assert files, f"{tool.name} names {source.owner}, which has no tools/*tour* files"
+            else:
+                folder = SUITE / source.owner if source.owner in ("core", "portal") else SUITE / "apps" / source.owner
+                assert folder.is_dir(), f"{tool.name} names {source.owner}, which has no folder"
+                files = list(folder.rglob("*"))
+            texts = (p.read_text(encoding="utf-8", errors="replace") for p in files
+                     if p.is_file() and p.suffix in ("", ".py", ".sh", ".ps1") and "tests" not in p.parts)
             assert any(re.search(rf"\b{re.escape(word)}\b", text) for text in texts for word in words), \
                 f"{tool.name} is not used by {source.owner}"
 
@@ -179,6 +186,15 @@ def test_unknown_owner_and_need_are_catalog_errors(tmp_path):
     catalog.write_text(catalog.read_text().replace('probe = "flashrom-internal"', 'winget = "Vendor.Tool Other"'))
     with pytest.raises(DependencyCatalogError, match="winget must be one package ID"):
         load_tools(catalog)
+    catalog.write_text(catalog.read_text().replace('winget = "Vendor.Tool Other"', 'every = true'))
+    with pytest.raises(DependencyCatalogError, match="every needs locations and no executables"):
+        load_tools(catalog)                          # every asks for all the locations, so a program on PATH won't do
+    catalog.write_text(catalog.read_text().replace('every = true', 'every = "yes"'))
+    with pytest.raises(DependencyCatalogError, match="every must be true or false"):
+        load_tools(catalog)
+    catalog.write_text(catalog.read_text().replace('name = "A"', 'name = "A"\nmanual = 3'))
+    with pytest.raises(DependencyCatalogError, match="manual must be a page of the wiki"):
+        load_apps(catalog)
 
 
 def test_installed_apps_are_the_ones_whose_launcher_exists():
@@ -209,6 +225,58 @@ def test_core_is_installed_with_any_app():
     assert installed_owners(apps, {}) == frozenset()
     assert installed_owners(apps, {"xenia": ()}) == {"xenia", "core"}
     assert installed_owners({"xenia": apps["xenia"]}, {"xenia": ()}) == {"xenia"}
+
+
+def test_an_owner_in_the_checkout_counts_while_its_file_is_there(tmp_path):
+    """The Portal Tour: recording it needs tools, and it is there while the checkout has tools/record-tour.sh. It has
+    no program and no packages, and core does not count with it."""
+    apps = {"core": App("core", "Shared core"),
+            "tour": App("tour", "Portal Tour recording", (f"{CHECKOUT_VAR}/tools/record-tour.sh",)),
+            "gone": App("gone", "Gone", (f"{CHECKOUT_VAR}/tools/no-such-tool.sh",))}
+    assert apps["tour"].in_checkout and not App("x", "X", (r"C:\Suite\X.exe",)).in_checkout
+    assert expand(f"{CHECKOUT_VAR}/tools/record-tour.sh", tmp_path) == tmp_path / "tools" / "record-tour.sh"
+    assert expand(f"{CHECKOUT_VAR}/tools/record-tour.sh") == SUITE / "tools" / "record-tour.sh"
+    assert installed_environments(apps) == {}
+    assert installed_owners(apps, installed_environments(apps)) == {"tour"}
+
+
+def test_the_catalogs_tour_needs_ffmpeg_and_the_speech_engine():
+    tools = {tool.name: tool for tool in load_tools(CATALOG)}
+    assert load_apps(CATALOG)["tour"].launchers == (f"{CHECKOUT_VAR}/tools/record-tour.sh",)
+    assert {name for name, tool in tools.items() if tool_need(tool, {"tour"})} == {"FFmpeg", "Speech engine"}
+    assert all(tool_need(tools[name], {"tour"}) == "required" for name in ("FFmpeg", "Speech engine"))
+    assert tool_need(tools["FFmpeg"], {"core"}) == "optional"
+
+
+def test_the_speech_engine_is_found_only_with_every_part(tmp_path):
+    """Its Python, its two packages and the model's two files, as Nexus TTS checks them (engine_setup.installed());
+    %LOCALAPPDATA% is a temp folder here."""
+    engine = next(tool for tool in load_tools(CATALOG) if tool.name == "Speech engine")
+    root = Path(os.environ["LOCALAPPDATA"]) / "bc250-windows-suite" / "nexus-text-to-speech"
+    parts = [root / "venv" / "Scripts" / "python.exe", root / "venv" / "Lib" / "site-packages" / "kokoro_onnx",
+             root / "venv" / "Lib" / "site-packages" / "soundfile.py", root / "models" / "kokoro-v1.0.fp16.onnx",
+             root / "models" / "voices-v1.0.bin"]
+    for part in parts:
+        assert check_tools([engine])[0].path == ""
+        part.parent.mkdir(parents=True, exist_ok=True)
+        part.mkdir() if part.suffix == "" else part.write_bytes(b"")
+    assert check_tools([engine])[0].path == str(parts[0])
+
+
+def test_the_speech_engine_entry_matches_nexus_tts():
+    """The locations are the ones dev/text's engine_setup.installed() checks: a change there changes the catalog."""
+    sys.path.insert(0, str(SUITE / "dev" / "text"))
+    try:
+        from textspeech import APP_ID
+        from textspeech.engine import FILES
+        from textspeech.engine_setup import PACKAGES, models, python
+    finally:
+        sys.path.remove(str(SUITE / "dev" / "text"))
+    engine = next(tool for tool in load_tools(CATALOG) if tool.name == "Speech engine")
+    root = Path("%LOCALAPPDATA%/bc250-windows-suite") / APP_ID
+    expected = {python(root).as_posix(), *(models(root).joinpath(name).as_posix() for name in FILES),
+                *(f"{(root / 'venv' / 'Lib' / 'site-packages').as_posix()}/{name}*" for name in PACKAGES)}
+    assert engine.every and set(engine.locations) == expected
 
 
 def test_venv_python_is_in_scripts():
@@ -402,7 +470,9 @@ def test_the_suites_catalog_lists_windows_programs():
     """The suite's own catalog names what the portal and core run on Windows."""
     tools = {tool.name: tool for tool in load_tools(CATALOG)}
     assert set(tools) == {"Steam", "Brave Browser", "PowerShell", "Explorer", "Touch keyboard", "Snipping Tool",
-                          "Visual C++ runtime", "tar", "FFmpeg", "bcdedit", "mountvol", "stress-ng", "Prime95"}
+                          "Visual C++ runtime", "tar", "FFmpeg", "bcdedit", "mountvol", "stress-ng", "Prime95",
+                          "Speech engine", "memtest_vulkan", "vkpeak", "vkcube", "PresentMon", "Ookla speedtest",
+                          "vulkaninfo", "bc250kmd_cli"}
     assert tool_need(tools["stress-ng"], {"cores"}) == tool_need(tools["Prime95"], {"cores"}) == "optional"
     assert tool_need(tools["Visual C++ runtime"], {"shadps4"}) == "required"
     assert tool_need(tools["bcdedit"], {"acpi"}) == tool_need(tools["mountvol"], {"acpi"}) == "required"

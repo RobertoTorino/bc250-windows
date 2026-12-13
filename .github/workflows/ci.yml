@@ -212,9 +212,18 @@ jobs:
           cache: pip
           cache-dependency-path: "**/requirements*.txt"
       - name: Build the portal's zip, not published
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python -m pip install -q -r portal/requirements.txt pyinstaller pillow
-          python tools/build_release.py "win-portal-v$(tr -d '[:space:]' < portal/VERSION)" portaldist
+          # The required apps' pinned releases, as release.yml bundles them; a pin with no release yet is built here
+          # from the checkout, which works while the app's VERSION is the pinned one.
+          for required in $(python -c 'import tomllib; apps = tomllib.load(open("portal/apps.toml", "rb"))["apps"]; print(" ".join(a["tag"] for a in apps.values() if a.get("required")))'); do
+            mkdir -p "bundle/$required"
+            gh release download "$required" --pattern "$required.zip" --pattern SHA256SUMS --dir "bundle/$required" \
+              || python tools/build_release.py "$required" "bundle/$required"
+          done
+          python tools/build_release.py "win-portal-v$(tr -d '[:space:]' < portal/VERSION)" portaldist --bundle bundle
           cat portaldist/SHA256SUMS
       - name: Installer test on the built zip
         run: >-

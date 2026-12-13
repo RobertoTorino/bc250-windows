@@ -201,3 +201,21 @@ def test_a_crashed_ffmpeg_ends_the_recording_with_a_message(capsys):
     assert stop.value.code == 1
     assert "ffmpeg crashed (signal 11) after 10 s of video" in capsys.readouterr().err
     assert made.finish() == -11                                           # closing the gone pipe raises nothing
+
+
+@pytest.mark.skipif(not tour_frames.SYMBOL_FONT.is_file(), reason="needs Windows' Segoe UI Symbol")
+def test_the_portals_signs_are_drawn_offscreen_with_windows_symbol_font():
+    """The offscreen platform has no fallback font: ☰ in the portal's hints came out as "NO GLYPH" in the stills."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PyQt6.QtGui import QFont, QFontDatabase
+    from PyQt6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    assert app is not None
+    assert tour_frames.symbol_fallback() == ["Segoe UI Symbol"]
+    assert "segoe ui symbol" not in [s.lower() for s in QFont.substitutes(app.font().family())]   # an alias
+    for each in (f for f in QFontDatabase.families() if f != "Segoe UI Symbol"):
+        assert "segoe ui symbol" in [s.lower() for s in QFont.substitutes(each)], each   # Qt keeps them lowercase
+
+
+def test_no_symbol_font_adds_nothing(tmp_path):
+    assert tour_frames.symbol_fallback(tmp_path / "seguisym.ttf") == []

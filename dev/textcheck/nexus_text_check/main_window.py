@@ -44,7 +44,8 @@ ABOUT = ("Nexus Text Check runs the suite's text check, tools/text_check.py, and
          "the suite's writing guide. LanguageTool checks spelling and grammar. Vale checks style and readability. "
          "<b>Check all</b> checks the whole suite. <b>Check…</b> checks a file or a folder that you choose. "
          "The table lists the files worst first. Select a file to see its problems. "
-         "LanguageTool runs in a podman container on this machine. Its first run downloads about 250 MB. "
+         "LanguageTool runs in a podman container on this machine, or on Windows in WSL. Its first run downloads "
+         "about 250 MB. "
          "<b>Start</b> keeps one LanguageTool server running for many checks. <b>Stop</b> ends it. "
          f"<a href='{WIKI}'>Wiki</a>")
 NOT_DOWNLOADED = "The first check or Start downloads LanguageTool, about 250 MB, once."
@@ -153,7 +154,8 @@ class MainWindow(QMainWindow):
             self.server_box.set_value("No podman", "The text check runs LanguageTool in podman.")
             self.server_box.set_colour(RED)
             self.state.set_status("No podman", "bad", "The text check needs podman.")
-            self.say("The text check needs podman. Install it, then look again with the round symbol.", ok=False)
+            self.say("The text check needs podman, on this machine or in WSL. Install it, then look again with the "
+                     "round symbol.", ok=False)
         elif server.url:
             self.server_box.set_value("Running", f"LanguageTool runs at {server.url}. Every check uses it.")
             self.server_box.set_colour(GREEN)

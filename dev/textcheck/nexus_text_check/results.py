@@ -9,7 +9,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-import shutil
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -108,7 +107,7 @@ def last_lines(output: str, count: int = 3) -> str:
 
 @dataclass(frozen=True)
 class Server:
-    podman: bool                        # podman is on the machine
+    podman: bool                        # podman is on the machine, or on Windows in WSL
     image: bool                         # LanguageTool is downloaded: the tool's image exists
     url: str | None                     # the shared server's address while it runs
 
@@ -125,8 +124,8 @@ def load_tool(path: Path):
 def probe(path: Path) -> Server:
     """The server as the tool sees it: podman, the tool's image and its shared server. It takes a moment, so the
     window runs it off its thread."""
-    if shutil.which("podman") is None:
-        return Server(False, False, None)
     tool = load_tool(path)
+    if tool.podman_command() is None:           # neither on this machine nor, on Windows, in WSL
+        return Server(False, False, None)
     image = tool.podman("image", "exists", tool.IMAGE, capture_output=True).returncode == 0
     return Server(True, image, tool.shared_server())

@@ -29,8 +29,9 @@ The installer puts these in place:
 - the portal in `%LOCALAPPDATA%\bc250-windows-suite\portal\app`
 - a Start-menu entry in a **BC250 Windows Suite** folder
 - a Desktop shortcut to the portal
+- Win Board Test and Win Quickfix, which come in the portal's zip, each with its own installer
 
-Install the apps from the portal. The Releases page also lists other releases. Those are the app downloads the portal
+Install the other apps from the portal. The Releases page also lists other releases. Those are the app downloads the portal
 uses, and you do not need them. What goes where: [Portal](portal.md).
 
 ## Options
@@ -45,6 +46,7 @@ Add an option to the last line, after `install.ps1`:
 
 To remove the portal, run the installer of the release you have with `--uninstall`. It is in the folder you unpacked.
 After the portal updated itself, it is in `%LOCALAPPDATA%\bc250-windows-suite\portal\portal-update\`. Remove the apps
-from the portal first, because the portal's installer does not remove them.
+from the portal first, because the portal's installer does not remove them. Board Test and Quickfix have no Uninstall
+in the portal. Their installers are in `%LOCALAPPDATA%\bc250-windows-suite\portal\releases\`.
 
 What each app does: [The apps](apps/index.md).

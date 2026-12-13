@@ -10,6 +10,8 @@ import pytest
 from PyQt6 import sip
 from PyQt6.QtWidgets import QMessageBox, QWidget
 
+from bc250_core.platform import private
+
 from sftp_tools import client_tab, common, connection, main_window, server_tab, settings
 from sftp_tools.connection import UnknownHostKeyError, server_status_after_action
 from sftp_tools.main_window import MainWindow
@@ -424,8 +426,21 @@ def test_a_missing_local_folder_keeps_the_folder_that_was_shown(qapp, tmp_path, 
     monkeypatch.setattr(client_tab.PlainMessageBox, "critical", lambda *a: shown.append(a))
     tab.local_path.setText(str(tmp_path / "gone"))
     tab.refresh_local()
-    assert tab.local_path.text() == str(tmp_path)
+    assert tab.local_path.text() == private(str(tmp_path))
     assert len(shown) == 1
+
+
+def test_the_local_folder_shows_no_user_name_and_reads_back(qapp, tmp_path, monkeypatch) -> None:
+    """Rule 52: the field shows the user's folders as %USERPROFILE% and the like, and the list still reads them."""
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    (tmp_path / "Music").mkdir()
+    (tmp_path / "Music" / "song.mp3").write_bytes(b"x")
+    tab, _rows = _local_tab(tmp_path)
+    tab.local_path.setText(str(tmp_path / "Music"))
+    tab.refresh_local()
+    assert tab.local_path.text() == "%USERPROFILE%\\Music"
+    assert tab._shown_local == str(tmp_path / "Music")
+    assert client_tab.local_folder(tab.local_path.text()) == str(tmp_path / "Music")
 
 
 def test_a_window_deleted_without_its_destroyed_signal_leaves_no_error_dot_behind(qapp) -> None:

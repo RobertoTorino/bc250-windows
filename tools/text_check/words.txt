@@ -365,3 +365,4 @@ hhd
 Xtreme
 winget
 highestmode
+Segoe
