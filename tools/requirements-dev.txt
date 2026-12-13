@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 pytest>=8
 pyyaml>=6,<7                    # tools/ci_local.py reads ci.yml; tests/test_wiki_designs.py reads mkdocs.yml
+PyQt6>=6.11,<7                  # tests/test_app_tour.py and test_tour_frames.py: Qt's settings and folders
+tzdata>=2025.2                  # tests/test_new_app.py: the CHANGELOG's time (zoneinfo), no Windows data
 pillow>=12,<13                  # tests/test_portal_icons.py and test_icons.py read the icons' pixels and sizes

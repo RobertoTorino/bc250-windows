@@ -1,9 +1,19 @@
+<<<<<<< Updated upstream
 Changelog: 13-12-2026 14:08:48
 
 Fixed. The license check sees a new file before its first commit (owner, 13-12-2026, found in ps5-bazzite).
 tools/tests/test_spdx.py listed only the files git tracks, so a new file without its license line passed until it was
 committed. It lists the files git tracks and the new ones git does not ignore. The checks of the disclaimers and of
 the READMEs' badges (test_disclaimer.py, test_readme_badges.py) list their files the same way now.
+=======
+Changelog: 13-12-2026 18:38:12
+
+Fixed. tools/ci_local.py holds a shared venv's lock while a job runs pip in it. Two jobs with the same requirements ran pip in one venv at once and broke on each other's files (WinError 32). A test in tools/tests/test_ci_local.py checks it, and the Development chapter of the wiki says so.
+Fixed. tools/requirements-dev.txt has PyQt6 and tzdata. The tools tests of the app tour, the tour frames and new_app.py need them, and CI's tools job installs only that file.
+Fixed. tools/portal_tour.py --timeline writes UTF-8. Into a pipe on Python 3.12 it stopped at the portal's ☰ sign.
+Fixed. tools/tests/test_tour_sync.py skips on a computer without ffprobe, as it skips without PyQt6. The tour measures its spoken captions with ffprobe.
+Fixed. CI's native job ends a hanging test of the Python module after 2 minutes, as every other pytest step does. tools/tests/test_hang_limit.py failed on it.
+>>>>>>> Stashed changes
 
 Changelog: 12-12-2026 00:11:14
 

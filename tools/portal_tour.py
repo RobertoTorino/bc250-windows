@@ -649,6 +649,8 @@ def main() -> int:
         render_still(args.still[0], Path(args.still[1]))
         return 0
     if args.timeline:
+        # The timeline names the portal's signs, such as ☰. A pipe on Windows takes the code page otherwise.
+        sys.stdout.reconfigure(encoding="utf-8")
         return timeline(args)
     if not shutil.which("ffmpeg"):
         print("ffmpeg is needed", file=sys.stderr)

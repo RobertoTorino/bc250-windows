@@ -82,6 +82,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 |---|---|
 | check | Read-only checks of the whole board, always installed. |
 | acpi | Frequency steps and idle states for the CPU. |
+| cores | Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick. |
 | ssd | The health and the hours of your NVMe drives. |
 | overlay | Live CPU, GPU, memory and temperatures, always on top. |
 | upscaler | HelixSR upscaling in your games. |

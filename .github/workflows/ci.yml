@@ -263,7 +263,9 @@ jobs:
         working-directory: apps/consoles
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -X faulthandler -m pytest -v tests/test_native.py tests/test_stream.py tests/test_senkusha.py
+        run: >-
+          python -X faulthandler -m pytest -v -o faulthandler_timeout=120 -o faulthandler_exit_on_timeout=true
+          tests/test_native.py tests/test_stream.py tests/test_senkusha.py
 
   # The wiki, on Ubuntu: MkDocs builds the same there, and docs.yml publishes it from Ubuntu.
   docs:

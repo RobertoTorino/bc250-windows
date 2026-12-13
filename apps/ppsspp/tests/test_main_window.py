@@ -429,7 +429,7 @@ def test_the_play_time_ppsspp_counts(qapp, folders):
     assert window.time_box.value.text() == "—" and "none yet" in window.time_box.toolTip()
     ini = folders["memstick"] / "PSP" / "SYSTEM" / "ppsspp.ini"
     ini.write_text("\ufeff[General]\nFirstRun = False\n[PlayTime]\nULUS00001 = 5400,1795000000\nNPUH10000 = 65,0\n"
-                   "broken = soon\n[Graphics]\nVSync = 3,4\n")
+                   "broken = soon\n[Graphics]\nVSync = 3,4\n", encoding="utf-8")
     window.refresh()
     assert window.time_box.value.text() == "1 h 31 min"
     tip = window.time_box.toolTip().splitlines()

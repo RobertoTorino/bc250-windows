@@ -236,6 +236,42 @@ def test_each_step_runs_in_the_shell_it_names(tmp_path, monkeypatch):
     assert not result.ok and result.failed_step == "cmd /c exit 4" and not (tmp_path / "ran").exists()
 
 
+def test_jobs_that_share_a_venv_run_pip_in_it_one_at_a_time(tmp_path, monkeypatch):
+    """Two jobs with the same requirements share a venv. Their pip steps ran at once and broke on each other's
+    files (WinError 32): pip runs in it one job at a time, the other steps side by side."""
+    import threading
+    import time
+    monkeypatch.setattr(ci_local, "WORK", tmp_path)
+    monkeypatch.setattr(ci_local, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(ci_local, "venv_for", lambda job, steps, base: tmp_path / "venv")
+    busy, most = {"pip": 0, "test": 0}, {"pip": 0, "test": 0}
+    both = threading.Barrier(2)
+
+    class Done:
+        returncode, stdout = 0, ""
+
+    def run(argv, **kwargs):
+        kind = "pip" if "pip install" in argv[-1] else "test"
+        if kind == "test":
+            both.wait(timeout=10)                       # the test steps meet: they run side by side
+        busy[kind] += 1
+        most[kind] = max(most[kind], busy[kind])
+        time.sleep(0.2)
+        busy[kind] -= 1
+        return Done()
+
+    monkeypatch.setattr(ci_local.subprocess, "run", run)
+    spec = {"runs-on": "windows-latest", "defaults": {"run": {"shell": "bash"}},
+            "steps": [{"run": "python -m pip install -q -r requirements-dev.txt"}, {"run": "python -m pytest"}]}
+    threads = [threading.Thread(target=ci_local.run_job, args=(ci_local.Job(name, spec), ""))
+               for name in ("pytest/apps/one", "pytest/apps/two")]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert most == {"pip": 1, "test": 2}
+
+
 def test_a_jobs_venv_is_made_from_the_python_its_setup_names():
     """CI's jobs run on Python 3.12: the job's venv is made from that version, found by the py launcher, and a
     missing one says how to install it."""

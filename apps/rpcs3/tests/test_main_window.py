@@ -846,14 +846,14 @@ def test_rpcn_from_rpcs3_while_it_runs(qapp, folders, tmp_path):
     """While RPCS3 runs its log says whether it signed in; the server is not asked then."""
     _rpcn_on(folders)
     log = tmp_path / "RPCS3.log"
-    log.write_text("·S 0:00:05.4 rpcn: You are now logged in RPCN(Player_1 | Player_1)!\n")
+    log.write_text("·S 0:00:05.4 rpcn: You are now logged in RPCN(Player_1 | Player_1)!\n", encoding="utf-8")
 
     def nowhere(address, timeout):
         raise AssertionError("the server is not asked while RPCS3 runs")
     window = _window(folders, rpcs3_running=lambda: True, rpcn_connect=nowhere, rpcs3_log=log)
     assert window.rpcn_pill.text() == "RPCN Online"
     assert "signed in to np.example as Player_1" in window.rpcn_pill.toolTip()
-    log.write_text("·E 0:00:05.4 rpcn: Login error: invalid token!\n")
+    log.write_text("·E 0:00:05.4 rpcn: Login error: invalid token!\n", encoding="utf-8")
     window._watch_rpcn()
     assert window.rpcn_pill.text() == "RPCN Offline" and "invalid token" in window.rpcn_pill.toolTip()
     window.close()

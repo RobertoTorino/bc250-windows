@@ -29,9 +29,9 @@ def test_the_byte_order_mark_ppsspp_writes_is_kept(tmp_path):
     mark stays."""
     path = userdata.settings_path(tmp_path)
     path.parent.mkdir(parents=True)
-    path.write_text("\ufeff[General]\nFirstRun = False\n")
+    path.write_text("\ufeff[General]\nFirstRun = False\n", encoding="utf-8")
     assert userdata.prepare(tmp_path) == ["its notice of a newer release off"]
-    assert path.read_text() == "\ufeff[General]\nFirstRun = False\nCheckForNewVersion = False\n"
+    assert path.read_text(encoding="utf-8") == "\ufeff[General]\nFirstRun = False\nCheckForNewVersion = False\n"
     assert userdata.read_lines(path) == (["[General]", "FirstRun = False", "CheckForNewVersion = False"], True)
 
 

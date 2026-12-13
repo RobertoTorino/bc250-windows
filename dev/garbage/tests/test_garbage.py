@@ -233,7 +233,8 @@ def test_steam_where_its_key_says(tmp_path, monkeypatch):
     steam = garbage.steam_folder()
     assert steam is not None and steam.resolve() == folder.resolve()
     local, temp, _steam = machine(tmp_path)
-    found = garbage.find(local, temp, None, user="tester", now=NOW, steam_finder=garbage.steam_folder)
+    found = garbage.find(local, temp, None, user="tester", now=NOW, steam_finder=garbage.steam_folder,
+                         roaming=tmp_path / "Roaming", home=tmp_path / "Home")
     assert [place.key for place in found] == ["steam-dumps"]
 
 

@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 18:38:12
+
+Fixed. The RPCN tests write RPCS3's log as UTF-8, as RPCS3 does. On Python 3.12 Windows wrote its own code page, and the app read the session wrong.
+
 Changelog: 07-12-2026 19:22:39
 
 Added. Win RPCS3 Manager, the Bazzite suite's BC-250 RPCS3 Manager for Windows. It plays PS3 games with RPCS3, installs the PS3 firmware and packages through RPCS3 without its window, finds the games and adds them to Steam, and has RPCN, the saves, each game's screen, the play time and the version manager.

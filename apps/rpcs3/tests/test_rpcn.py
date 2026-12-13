@@ -118,12 +118,12 @@ def test_the_account_in_rpcs3s_own_files(tmp_path):
 def test_what_rpcs3s_log_says_of_its_session(tmp_path):
     log = tmp_path / "RPCS3.log"
     assert rpcn.session(log) == ("", "")                                        # no log
-    log.write_text("·! 0:00:00.000008 SYS: argc: 1\n·! 0:00:05.1 rpcn: connect: Protocol version matches\n")
+    log.write_text("·! 0:00:00.000008 SYS: argc: 1\n·! 0:00:05.1 rpcn: connect: Protocol version matches\n", encoding="utf-8")
     assert rpcn.session(log) == ("", "")
-    with log.open("a") as out:
+    with log.open("a", encoding="utf-8") as out:
         out.write("·S 0:00:05.4 rpcn: You are now logged in RPCN(Player_1 | Player_1)!\n")
     assert rpcn.session(log) == ("online", "Player_1")
-    with log.open("a") as out:
+    with log.open("a", encoding="utf-8") as out:
         out.write("·E 0:10:00.0 rpcn: Error receiving data from RPCN!\n")
     assert rpcn.session(log) == ("offline", "RPCS3 says: Error receiving data from RPCN")
 

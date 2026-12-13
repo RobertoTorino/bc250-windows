@@ -136,8 +136,9 @@ It reads the jobs from the workflow itself. It runs the plan job as GitHub does,
 `origin/main`. So it runs the same jobs the push will, and a new app needs no change.
 Each job's line shows when the job ends, with the seconds it ran.
 
-Each job runs in a venv of its own, made from Python 3.12. It holds only what the job installs. A venv stays while
-the job's requirements stay the same. A step runs in the shell it names, as on GitHub's Windows runner. `bash` is
+Each job runs in a venv made from Python 3.12. It holds only what the job installs. A venv stays while the job's
+requirements stay the same. Jobs with the same requirements share one venv, and their pip steps run one at a time.
+A step runs in the shell it names, as on GitHub's Windows runner. `bash` is
 Git's bash, and `powershell` is Windows PowerShell. The `docs` job is not run here, because it needs Ubuntu.
 
 It works on a copy of the checkout with every change staged, as the commit will have it. The copy has the name of

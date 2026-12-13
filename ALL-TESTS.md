@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3579 test functions (3579 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3580 test functions (3580 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -48,8 +48,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 47 | 291 |  |
-| **All** | | **3579** | **0 s** |
+| [tools](#tools) | 47 | 292 |  |
+| **All** | | **3580** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3655,7 +3655,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-291 tests in 47 files.
+292 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3732,6 +3732,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_local.py` | `test_only_the_workflows_a_push_starts` |  |  | Without job names, the workflows GitHub starts for the push: ci.yml has no paths filter, so every push. |
 | `test_ci_local.py` | `test_each_job_is_named_as_it_ends` |  |  | A job's line comes when the job ends, not after the jobs before it in the list (owner, 28-11-2026: a long job held back the lines of the jobs after it, and they came at once). |
 | `test_ci_local.py` | `test_each_step_runs_in_the_shell_it_names` |  |  | As on GitHub's Windows runner: bash is Git's bash (not WSL's bash.exe on PATH), powershell is Windows PowerShell with errors that stop the step, and a step without a shell gets the job's default. |
+| `test_ci_local.py` | `test_jobs_that_share_a_venv_run_pip_in_it_one_at_a_time` |  |  | Two jobs with the same requirements share a venv. |
 | `test_ci_local.py` | `test_a_jobs_venv_is_made_from_the_python_its_setup_names` |  |  | CI's jobs run on Python 3.12: the job's venv is made from that version, found by the py launcher, and a missing one says how to install it. |
 | `test_ci_local.py` | `test_one_run_at_a_time` |  |  | A second run waits while the first holds the lock (owner, 15-11-2026: two runs broke each other). |
 | `test_ci_matrix.py` | `test_the_pytest_matrix_is_every_folder_with_tests` |  |  | The pytest matrix is every folder with tests. |

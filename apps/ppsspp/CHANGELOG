@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 18:38:12
+
+Fixed. Two tests write and read ppsspp.ini as UTF-8. On Python 3.12 Windows wrote the byte order mark in its own code page and the tests failed.
+
 Changelog: 07-12-2026 18:49:26
 
 Added. Win PPSSPP Manager, the Bazzite suite's BC-250 PPSSPP Manager for Windows. It plays PSP games with PPSSPP, finds the games and adds them to Steam, and has the renamer, the saves, each game's screen, the play time and the version manager.

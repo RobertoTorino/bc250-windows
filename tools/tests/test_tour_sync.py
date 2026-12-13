@@ -5,6 +5,7 @@ events, and tools/portal_tour.py --timeline runs the real tour for them without 
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -74,8 +75,10 @@ def test_the_pace_takes_its_time_by_the_word():
 def test_the_portal_tour_is_in_sync_at_a_fast_and_a_slow_voice(pace):
     """The real tour, run without recording. The speech engine's voice takes 0.3 to 0.55 seconds a word."""
     pytest.importorskip("PyQt6.QtWidgets", reason="the portal's PyQt6 is not installed here")
+    if not shutil.which("ffprobe"):
+        pytest.skip("ffmpeg is not on the PATH: the tour measures its spoken captions with ffprobe")
     result = subprocess.run([sys.executable, str(TOOLS / "portal_tour.py"), "--timeline", "--pace", pace],
-                            capture_output=True, text=True, timeout=300)
+                            capture_output=True, text=True, encoding="utf-8", timeout=300)
     faults = [line for line in result.stderr.splitlines() if line.startswith("Out of sync")]
     assert result.returncode == 0 and not faults, "\n".join(faults) or result.stderr
     captions = [line for line in result.stdout.splitlines() if "  say   " in line and not line.endswith("''")]

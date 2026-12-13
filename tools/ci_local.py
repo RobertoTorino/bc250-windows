@@ -303,14 +303,19 @@ def venv_for(job: Job, steps: list[dict], base: str) -> Path:
             for path in requirement_files(run, folder):
                 key.update(path.read_bytes())
     venv = CACHE / "venvs" / key.hexdigest()[:16]
-    with _locks_lock:
-        lock = _venv_locks.setdefault(venv.name, threading.Lock())
-    with lock:                              # jobs with the same requirements share it: made once
+    with venv_lock(venv):                   # jobs with the same requirements share it: made once
         if not venv_python(venv).exists():
             remove_tree(venv)
             subprocess.run([base_python(job.python), "-m", "venv", str(venv)], check=True)
         (venv / USED).touch()               # used now: tools/clean_caches.py removes a venv a week after its last use
     return venv
+
+
+def venv_lock(venv: Path) -> threading.Lock:
+    """The lock of a venv the jobs with the same requirements share. Held while it is made and while pip installs
+    in it: two jobs that ran pip in one venv at once broke on each other's files (WinError 32)."""
+    with _locks_lock:
+        return _venv_locks.setdefault(venv.name, threading.Lock())
 
 
 def run_job(job: Job, base: str, root: Path | None = None) -> Result:
@@ -342,9 +347,10 @@ def run_job(job: Job, base: str, root: Path | None = None) -> Result:
             step_env = dict(env, **{k: expand(v, job, base) for k, v in (step.get("env") or {}).items()})
             log.write(f"\n===== {number}. {label} (in {workdir.relative_to(root).as_posix()})\n{run}\n")
             log.flush()
-            proc = subprocess.run(command(shell_of(step, job), run), cwd=workdir, env=step_env,
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                                  errors="replace")
+            with venv_lock(venv) if "pip install" in run else contextlib.nullcontext():
+                proc = subprocess.run(command(shell_of(step, job), run), cwd=workdir, env=step_env,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                      errors="replace")
             log.write(proc.stdout)
             if proc.returncode != 0:
                 result.ok, result.failed_step = False, label

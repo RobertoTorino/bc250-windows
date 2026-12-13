@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 18:38:12
+
+Fixed. copy.md has a line for Win Core Unlock: "Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick." The article left the app out.
+
 Changelog: 13-12-2026 00:15:30
 
 Fixed. The website's repository is RobertoTorino/bc250-windows-suite (owner, 13-12-2026). Publish takes a checkout

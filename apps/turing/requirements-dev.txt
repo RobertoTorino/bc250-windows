@@ -1,3 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 -r requirements.txt
 pytest>=8
+# tests/test_render.py's time zones (zoneinfo): Windows has no time zone data of its own for Python
+tzdata>=2025.2
