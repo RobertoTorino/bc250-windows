@@ -139,50 +139,38 @@ These figures are not comparable with the Bazzite suite's, which come from `stre
 * A memory guard stops the run when the free RAM drops below 5%, at least 512 MiB. A thermal guard stops it at 95 C.
 * The tools run with the engine's rights. The window starts the engine as administrator.
 
-## Watching the board from another PC
+## Restarting when a start gives no picture
 
-A test that may freeze the board needs a record that survives the freeze. `gpu-driver/freeze-watch.ps1` runs on
-another PC and watches the board over the network. Copy it there and run it in Windows PowerShell:
+After a power cut, some starts get no display from the firmware. Then the GPU driver never reads the TV's EDID. The
+TV gets no signal. A refresh rate switch and a restart of the GPU device do not bring it back. A restart of Windows
+does.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File freeze-watch.ps1 -Board <address> -User <account>
-```
+The script `gpu-driver/picture-check.ps1` adds a scheduled task, "bc250 picture check". It runs as SYSTEM 45 seconds
+after each start and reads the driver's log.
 
-It writes two files in the current folder, or in the folder `-Folder` names:
-
-| File | What it holds |
+| The driver's log | What the task does |
 |---|---|
-| `freeze-watch-<time>-port.log` | Each second, whether the board's SSH port 22 answered |
-| `freeze-watch-<time>-driver.log` | Each second, the board's time and the GPU driver's readings from `bc250kmd_cli telemetry` |
+| `post display: none`, without `EDID ok` | Restarts Windows, at most twice in a row |
+| `EDID ok` | Sets the count of restarts in a row back to 0 |
+| Neither line | Nothing |
 
-The driver's readings are the GPU clock, load, temperature and power, the fan and the VRAM in use. Each line is on
-the disk at once. The script checks port 22 and not a ping, because the board's firewall answers no ping. A frozen
-board ends the SSH session within about 6 seconds. The script then writes that down and connects again every 5
-seconds, so the start after the freeze is recorded too. Ctrl+C stops it.
+After two restarts in a row without a picture, it stops trying. That covers a board without a TV or with the TV
+off. The next start with a picture sets the count back to 0.
 
-The board needs its SSH server and the GPU driver. The readings need no administrator rights. With a password, the
-script asks for it at each connection. With an SSH key, it runs unattended.
-
-## Saving the GPU driver's log at each restart
-
-The GPU driver keeps its log in memory. A start loses the lines of the run before it. So a crash during a restart
-leaves nothing behind. The script `gpu-driver/restart-log.ps1` saves the log to disk with a scheduled task,
-`bc250 restart log`. Run it once in an administrator PowerShell on the board:
+Run it in an administrator PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File restart-log.ps1 install
+powershell -ExecutionPolicy Bypass -File picture-check.ps1 install
+powershell -ExecutionPolicy Bypass -File picture-check.ps1 status
 ```
 
-The task runs as SYSTEM at two moments:
+| Command | What it does |
+|---|---|
+| `install` | Adds the task and copies the script beside its log, then shows what it would do now |
+| `status` | Shows the task, the count of restarts in a row and the last lines of the log |
+| `reset` | Sets the count of restarts in a row back to 0 |
+| `remove` | Removes the task and its script copy. The log stays |
+| `check -DryRun` | Reads the driver's log and says what the task would do |
 
-- when a restart or shutdown begins, through event 1074 in Windows' System log
-- 90 seconds after each start
-
-Each run writes one file to `C:\ProgramData\bc250-windows\restart-log`. Its name holds the time and the moment,
-`restart` or `after-start`. The file holds the output of `bc250kmd_cli health read`, `log summary` and `log`. The
-file after a start shows the driver's `previous-end` value, which tells how the run before it ended.
-
-A restart within about 35 seconds of a start can leave no file. On the test board two such restarts left none.
-
-`restart-log.ps1 status` shows the task, its last run and the saved files. `restart-log.ps1 remove` removes the task
-and its script. The saved files stay until you delete them.
+Each start adds a line to `C:\ProgramData\bc250-windows\picture-check\picture-check.log`. Before a restart, the
+driver's log is saved beside it as `<time>-no-picture.txt`.

@@ -199,7 +199,7 @@ What this shows:
 
 - Windows is tested with 6 cores, with the entry first in the boot order (section 10), and with 8 cores through
   version 0.2.0 (section 11). Still open on Windows: a cold start with the unlock, and an install script. Where the 96 W at idle went: the GPU ran without a driver; with the
-  driver the board idles at about 72 W (`notes/gpu-driver-install.md`).
+  driver the board idles at about 72 W (`notes/gpu-driver-install.md` in bc250-windows-driver).
 
 ## 9. With the 8-core unlock
 
@@ -331,7 +331,7 @@ restarted through the entry, and read again. Before each reading the load was ch
 **The fix does not lower idle power at the wall on this setup.** The difference, if any, is below what the meter
 shows. This fits the Linux result, where the saving was 2 to 3 W on the driver's sensor. Idle power is this high because the GPU runs without a
 driver here, so nothing manages its power: with the GPU driver installed the same board idles at 71.2 to 72.0 W
-(`notes/gpu-driver-install.md`). What the fix gives Windows today is correct CPU power tables and
+(`notes/gpu-driver-install.md` in bc250-windows-driver). What the fix gives Windows today is correct CPU power tables and
 working frequency scaling, not a lower idle power.
 
 The "before" frequency samples of the first survey were taken while Windows was still busy after the install (30 to
@@ -464,7 +464,7 @@ the emulator build.
 
 ### On the board
 
-1 December 2026, the test board with Windows 11 and the GPU driver (`notes/gpu-driver-install.md`). Version 0.1.0
+1 December 2026, the test board with Windows 11 and the GPU driver (`notes/gpu-driver-install.md` in bc250-windows-driver). Version 0.1.0
 stayed the first boot entry the whole time. Version 0.2.0 (SHA-256 `3170f53e...57ef`) went beside it as
 `\EFI\bc250\bc250acpi-test.efi` with a boot entry of its own, last in the order, and was started for single boots
 with `bcdedit /set '{fwbootmgr}' bootsequence '{id}'`.
@@ -511,7 +511,7 @@ cores 8, threads 16
   to `0x77` (known from the Linux tool), so 8 cores afterward mean the program unlocked again. The status line
   cannot say so: it describes the last boot only, and that boot found the cores up.
 - **Power at the wall** (the owner's meter): 84 W during the start, then 74.3 to 74.6 W. That is not an idle
-  reading: a Windows service used one full processor thread at the time (`notes/gpu-driver-install.md`).
+  reading: a Windows service used one full processor thread at the time (`notes/gpu-driver-install.md` in bc250-windows-driver).
 
 ### The cold start with 0.2.1
 
@@ -536,7 +536,7 @@ Still to do:
   "Processor Frequency" read 3200 MHz in all 20 samples, 8 minutes after the start. With 6 cores it fell to
   800 MHz. The time in C2 was above 99 % in both cases. Not looked into.
 - The GPU driver's own tool says `mask 0x77 in force` while Windows has 16 processors, and it cannot read the SMU's
-  metrics table since the unlock (`notes/gpu-driver-install.md`).
+  metrics table since the unlock (`notes/gpu-driver-install.md` in bc250-windows-driver).
 
 ## 12. The install script for Windows (`board/install.ps1`)
 
@@ -593,7 +593,7 @@ Not run on a board yet: the `highestmode` step of `persist`, `remove` and `statu
 ## 13. The picture sizes of the firmware (version 0.2.1, read only)
 
 2 December 2026. On the owner's TV the BIOS starts with a 1024x768 picture stretched onto a 2560x1440 signal, and
-the GPU driver for Windows keeps what the firmware set (`notes/gpu-driver-install.md`). The first question is
+the GPU driver for Windows keeps what the firmware set (`notes/gpu-driver-install.md` in bc250-windows-driver). The first question is
 whether this BIOS offers a larger picture for this screen at all. The program now asks and records the answer; it
 sets nothing.
 

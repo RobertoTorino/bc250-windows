@@ -76,8 +76,6 @@ _ALL: list[Category] = [
         TestDef("20", "Vulkan", "The Vulkan device programs get."),
         TestDef("21", "Compute Unit Count",
                 "The CUs the driver applied. With an administrator's rights also the CUs per shader array."),
-        TestDef("71", "GPU Driver Install",
-                "The signing mode and the tasks that confirm the driver's starts."),
         TestDef("72", "Desktop Size", "The desktop size, the sizes the driver offers, and the boot option for the firmware's largest picture mode."),
         TestDef("29", "Display Session, DisplayPort and HDMI", "The screens, how they are connected, and the desktop."),
         TestDef("47", "Vulkan Futureproof Matrix",

@@ -297,7 +297,6 @@ less and say so:
 | 43 Disk Speed | The read speeds, and the temperature of a drive that is not NVMe |
 | 46 CPU Voltage | The CPU voltage and temperature |
 | 70 Pre-boot Program | The firmware variables of `bc250acpi.efi` |
-| 71 GPU Driver Install | The Secure Boot state, and the tasks that confirm the driver's starts |
 | 72 Desktop Size | The boot option `highestmode` |
 | 75 AMD Software | The driver packages in Windows' driver store |
 
@@ -360,7 +359,6 @@ as Windows runs it, the way Microsoft's SpeculationControl module reads it.
 | 19 GPU Frequency Scaling | Reads the GPU clock to confirm the governor sets it. |
 | 20 Vulkan | The Vulkan device programs get. |
 | 21 Compute Unit Count | The CUs the driver applied. With an administrator's rights also the CUs per shader array. |
-| 71 GPU Driver Install | The signing mode and the tasks that confirm the driver's starts. |
 | 72 Desktop Size | The desktop size, the sizes the driver offers, and the boot option for the firmware's largest picture mode. |
 | 29 Display Session, DisplayPort and HDMI | The screens, how they are connected, and the desktop. |
 | 47 Vulkan Futureproof Matrix | The Vulkan API level, ray tracing, mesh shaders and the other features modern games need, and the VRAM. |

@@ -1,3 +1,23 @@
+Changelog: 12-12-2026 00:11:14
+
+Breaking. The GPU driver's test tools moved to the driver's own project, bc250-windows-driver: gpu-driver/freeze-watch.ps1, restart-log.ps1, refresh-test.ps1 and notes/gpu-driver-install.md. Their three sections left the wiki's Board Test page, and rows 19, 21, 60, 67 and 68 left ACTIONS.md. bc250-acpi-efi's process.md now points to the notes in that project.
+
+Changelog: 12-12-2026 00:05:37
+
+Breaking. gpu-driver/install.ps1 and its reviewed.txt are gone. They drove and reviewed upstream's driver installer, and the board runs our own driver build, which has its own installer. Its rows 7a, 47, 64 and 65 left ACTIONS.md, and rows 66 and 72 too. Row 71 now names bc250acpi.efi as its subject.
+
+Changelog: 11-12-2026 23:40:00
+
+Added. gpu-driver/picture-check.ps1 adds a scheduled task that restarts Windows when a start gives the TV no picture, at most twice in a row. It runs as SYSTEM 45 seconds after each start and reads the GPU driver's log. No display from the firmware and no EDID from the TV mean no picture. The Board Test page of the wiki describes it.
+
+Changelog: 11-12-2026 19:15:20
+
+Added. gpu-driver/refresh-test.ps1 has restart-gpu. It restarts the GPU device with pnputil as administrator, then lists the display modes. In two starts after a power cut Windows offered only 640x480 at 64 Hz, so switch had no other rate. The Board Test page of the wiki describes it.
+
+Changelog: 11-12-2026 17:54:17
+
+Added. gpu-driver/refresh-test.ps1 switches the display to another refresh rate for a few seconds and back, over SSH, through a one-time scheduled task in the signed-in user's session. It tests whether a new mode brings the picture back after a power cut with our own driver build. The Board Test page of the wiki describes it.
+
 Changelog: 11-12-2026 14:02:05
 
 Added. DESIGN.md describes Nexus Dashboard for Windows under The development apps: the portal's Big Picture layout in

@@ -531,19 +531,17 @@ Test '17' 'GPU Driver Test' 'The graphics driver of the BC-250 (on Bazzite: amdg
   else { Ok 'No errors or warnings of the graphics driver in the System log of the last 14 days.' }
   if (Test-Path $Cli) {
     Run-Cli @('stages') | ForEach-Object { Info "stages: $_" }
-    $u = (Run-Cli @('state', 'get', 'UnconfirmedStarts')) -join ' '
-    if ($u -match '(\d+)\s*$' -and [int]$Matches[1] -gt 0) { Warn "The driver has $($Matches[1]) start(s) nobody confirmed. At 2 it refuses to start (see test 71)." }
   } else { Info 'The driver tool bc250kmd_cli.exe is not installed: no account of the driver itself.' }
 }
 
 Test '18' 'GPU Governor Test (SMU / Oberon)' 'The driver''s own clock governor (DPM). Without it the GPU runs at a fixed clock' {
   if (-not (Test-Path $Cli)) { Fail 'The driver tool bc250kmd_cli.exe is not installed: the clock governor cannot be read.'; return }
   # As the driver's own installer checks it: DpmMode 1 asks for the governor, DpmLastMode 1 says this start ran it
-  $mode = Read-State 'DpmMode'; $last = Read-State 'DpmLastMode'; $why = Read-State 'DpmLastReason'; $closed = Read-State 'DpmClosedReason'
-  Info ("DpmMode {0}, DpmLastMode {1}, DpmLastReason {2}{3}" -f $mode, $last, $why, $(if ($null -ne $closed) { ", DpmClosedReason $closed" }))
+  $mode = Read-State 'DpmMode'; $last = Read-State 'DpmLastMode'; $why = Read-State 'DpmLastReason'
+  Info ("DpmMode {0}, DpmLastMode {1}, DpmLastReason {2}" -f $mode, $last, $why)
   if ($mode -eq 1 -and $last -eq 1) { Ok 'The driver''s clock governor (DPM) runs this start.' }
   elseif ($mode -eq 1) { Fail "The clock governor is on, but this start runs the GPU at a fixed clock (reason $why)." }
-  else { Fail "The clock governor is off (DpmMode $mode): the GPU runs at a fixed clock."; if ($null -ne $closed) { Hint "The driver turned it off itself after a start that went wrong (DpmClosedReason $closed)." } }
+  else { Fail "The clock governor is off (DpmMode $mode): the GPU runs at a fixed clock." }
   Run-Cli @('dpm') | Select-Object -First 4 | ForEach-Object { Info "dpm: $_" }
 }
 
@@ -1373,25 +1371,6 @@ Test '70' 'Pre-boot Program Test (bc250acpi.efi)' 'Whether this start went throu
   }
   if ([Bc250TestFw]::Text('Bc250CoresGuard', $Guid)) { Warn 'The guard variable of the core unlock is set.' }
   $gop = [Bc250TestFw]::Text('Bc250Gop', $Guid); if ($gop) { Info "Picture sizes the firmware offers: $gop" }
-}
-
-Test '71' 'GPU Driver Install Test' 'What the driver needs around it: signing mode and the confirmation of its starts' {
-  $opt = "$((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control' -Name SystemStartOptions -ErrorAction SilentlyContinue).SystemStartOptions)"
-  Info ("Test signing: " + $(if ($opt -match 'TESTSIGNING') { 'on' } else { 'off' }))
-  # 0xC0000100: the firmware has no SecureBoot variable at all, as on a BC-250 with BIOS P5.00
-  $sb = 'unknown'; try { $sb = $(if (Confirm-SecureBootUEFI) { 'on' } else { 'off' }) }
-  catch { if ("$($_.Exception.Message)" -match '0xC0000100') { $sb = 'not offered by the firmware (no SecureBoot variable)' } elseif (-not (Is-Admin)) { $sb = 'unknown (needs an administrator''s rights)' } }
-  Info "Secure Boot: $sb"
-  $root = Join-Path $env:ProgramFiles 'amdgpu-wddm'
-  if (-not (Test-Path $root)) { Info 'The driver package (amdgpu-wddm) is not installed.'; return }
-  Info ("Control application: " + $(if (Test-Path (Join-Path $root 'control')) { 'installed' } else { 'not installed' }))
-  # The two confirm tasks run as Local System, and Windows lists them only to an administrator
-  if (-not (Is-Admin)) { Warn 'Not run as administrator: the tasks that confirm the driver''s starts cannot be listed.'; Hint 'Test 17 shows the starts nobody confirmed.'; return }
-  $tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -like 'amdgpu-wddm*confirm*' })
-  foreach ($t in $tasks) { $i = $t | Get-ScheduledTaskInfo; Info "Task '$($t.TaskName)': $($t.State), last run $($i.LastRunTime), result $($i.LastTaskResult)"
-    if ($t.State -eq 'Disabled') { Warn "Task '$($t.TaskName)' is disabled." } }
-  if ($tasks.Count -ge 2) { Ok 'Both tasks that confirm the driver''s starts are registered.' }
-  else { Fail "Only $($tasks.Count) of the 2 tasks that confirm the driver's starts exist. After two starts nobody confirmed, the driver refuses to start." }
 }
 
 Test '72' 'Desktop Size Test' 'The size of the desktop, the sizes the driver offers and the boot option highestmode' {
