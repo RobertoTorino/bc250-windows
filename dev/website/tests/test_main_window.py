@@ -68,9 +68,10 @@ def test_website_url_from_the_remote_or_the_cname(tmp_path):
     site = tmp_path / "site"
     (site / ".git").mkdir(parents=True)
     assert website_url(None) is None and website_url(site) is None
-    for remote in ("https://github.com/RobertoTorino/windows-suite.git", "git@github.com:RobertoTorino/windows-suite.git"):
+    for remote in ("https://github.com/RobertoTorino/bc250-windows-suite.git",
+                   "git@github.com:RobertoTorino/bc250-windows-suite.git"):
         (site / ".git" / "config").write_text(f'[remote "origin"]\n\turl = {remote}\n')
-        assert website_url(site) == "https://robertotorino.github.io/windows-suite/"
+        assert website_url(site) == "https://robertotorino.github.io/bc250-windows-suite/"
     (site / "CNAME").write_text("bc250suite.com\n")
     assert website_url(site) == "https://bc250suite.com/"
 
@@ -82,7 +83,7 @@ def test_the_globe_is_on_with_a_website(tmp_path):
     window.settings.setValue(window.key("website_folder"), str(site))
     window.refresh()
     assert window.globe_button.isEnabled()
-    assert "robertotorino.github.io/windows-suite/" in window.globe_button.toolTip()
+    assert "robertotorino.github.io/bc250-windows-suite/" in window.globe_button.toolTip()
     window.close()
 
 
@@ -90,7 +91,7 @@ def test_only_this_suites_website_and_its_own_settings(tmp_path, monkeypatch):
     """The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings
     file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website)."""
     from nexus_website import main_window
-    assert WEBSITE_REPO == "RobertoTorino/windows-suite"
+    assert WEBSITE_REPO == "RobertoTorino/bc250-windows-suite"
     window = MainWindow(stills=lambda: True)
     assert window.key("website_folder") == f"{main_window.suite_slug()}/website_folder"
     other = checkout(tmp_path / "other", "RobertoTorino/console-suite")

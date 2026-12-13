@@ -1,3 +1,8 @@
+Changelog: 13-12-2026 00:15:30
+
+Fixed. The portal's link to the suite's website opens https://robertotorino.github.io/bc250-windows-suite/. The
+website's repository is named bc250-windows-suite (owner, 13-12-2026).
+
 Changelog: 08-12-2026 23:02:44
 
 Fixed. The Management tab's tip names what the tab holds: the Turing Smart Screen, the PS5 HD Camera, the DualSense's firmware, file transfer and passwords.

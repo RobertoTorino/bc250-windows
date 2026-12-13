@@ -4,7 +4,8 @@ each is emptied. Every place is the user's own, so nothing needs an administrato
 runs, from Windows' variables (%LOCALAPPDATA%, %TEMP%) and Steam's registry key, which is only read: the owner moves
 between machines, so no folder of one machine is written here (owner, 07-12-2026). Our own tools' leftovers (old CI venvs,
 pytest's runs and an assistant's scratch folders in %TEMP%) are not here: tools/clean_caches.py removes those before
-every local CI run (owner, 22-11-2026: "handled by that app only", the rest in this app).
+every local CI run (owner, 22-11-2026: "handled by that app only", the rest in this app). The local CI's whole cache
+is a place here (owner, 13-12-2026): emptying it takes the venvs still in use too, and the next run builds them again.
 
 The app deletes nothing on its own: the window lists the places on core's keep page first (workspace rule 54), and
 remove() empties only the places the user left marked Delete. A place's folder stays; what is in it goes.
@@ -24,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from bc250_core import keep
-from bc250_core.platform import local_data
+from bc250_core.platform import local_data, roaming_config
 
 SHOWN_FROM = 1 << 20                    # a place with less than this is left out of the list
 ALWAYS_SHOWN = ("recycle",)             # but these show whenever they hold a file
@@ -141,11 +142,26 @@ def pip_cache(local: Path) -> Path:
     return Path(os.environ["PIP_CACHE_DIR"]) if os.environ.get("PIP_CACHE_DIR") else local / "pip" / "cache"
 
 
+def uv_cache(local: Path) -> Path:
+    """uv's cache: UV_CACHE_DIR when it is set, else uv's own folder in *local* (%LOCALAPPDATA%)."""
+    return Path(os.environ["UV_CACHE_DIR"]) if os.environ.get("UV_CACHE_DIR") else local / "uv" / "cache"
+
+
+def claude_projects(home: Path) -> Path:
+    """Claude Code's conversations, a folder per project: in CLAUDE_CONFIG_DIR when it is set, else in .claude in
+    *home* (%USERPROFILE%)."""
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude") / "projects"
+
+
 def places(local: Path | None = None, temp: Path | None = None, steam: Path | None = None,
-           user: str | None = None, now: float | None = None) -> list[Garbage]:
+           user: str | None = None, now: float | None = None, roaming: Path | None = None,
+           home: Path | None = None) -> list[Garbage]:
     """Every place the app looks at that is on this machine, with what in it would go, not measured yet. *local* is
-    %LOCALAPPDATA%, *temp* the user's %TEMP%, *steam* Steam's folder (None: none here)."""
+    %LOCALAPPDATA%, *temp* the user's %TEMP%, *steam* Steam's folder (None: none here), *roaming* %APPDATA% and
+    *home* %USERPROFILE%."""
     local = local or local_data()
+    roaming = roaming or roaming_config()
+    home = home or Path.home()
     temp = temp or Path(tempfile.gettempdir())
     user = user or getpass.getuser()
     now = time.time() if now is None else now
@@ -184,6 +200,29 @@ def places(local: Path | None = None, temp: Path | None = None, steam: Path | No
                          "Python packages pip downloaded once. pip downloads them again the next time you install "
                          "them.", tuple(children(pip))))
 
+    uv = uv_cache(local)
+    found.append(Garbage("uv", "uv's download cache", uv,
+                         "Python packages uv downloaded and built once. uv gets them again when it needs them.",
+                         tuple(children(uv))))
+
+    vsix = roaming / "Code" / "CachedExtensionVSIXs"
+    found.append(Garbage("vscode-extensions", "VS Code's extension downloads", vsix,
+                         "The installers of the extensions VS Code installed. The extensions stay, and VS Code "
+                         "downloads an installer again when it needs it.", tuple(children(vsix))))
+
+    for ci in children(local, lambda path: not (path.is_dir() and path.name.endswith("-ci-local"))):
+        found.append(Garbage(f"ci-{ci.name}", f"The local CI's cache ({ci.name})", ci,
+                             "The venvs and the downloads the local CI keeps between runs. The next run builds them "
+                             "again, which takes a while. Keep it while a run is going.", tuple(children(ci))))
+
+    # a project's memory folder is what Claude remembers between conversations: it stays
+    claude = claude_projects(home)
+    found.append(Garbage("claude", "Claude Code's conversations", claude,
+                         "The history of the conversations with Claude Code. Without it an old conversation cannot "
+                         "be continued. Claude's memory stays. Keep it while a conversation is open.",
+                         tuple(path for project in children(claude) if project.is_dir()
+                               for path in children(project, lambda path: path.name == "memory"))))
+
     found.append(Garbage("recycle", "Recycle Bin", None,
                          "Files you deleted in Explorer, on every drive. Emptying the Recycle Bin removes them for "
                          "good."))
@@ -203,11 +242,12 @@ def measure(place: Garbage) -> None:
 
 def find(local: Path | None = None, temp: Path | None = None, steam: Path | None = None,
          user: str | None = None, now: float | None = None,
-         steam_finder: Callable[[], Path | None] = steam_folder) -> list[Garbage]:
+         steam_finder: Callable[[], Path | None] = steam_folder, roaming: Path | None = None,
+         home: Path | None = None) -> list[Garbage]:
     """The places that hold garbage now, measured, the largest first."""
     found = []
     steam = steam if steam is not None else steam_finder()
-    for place in places(local, temp, steam, user, now):
+    for place in places(local, temp, steam, user, now, roaming, home):
         measure(place)
         if place.size >= SHOWN_FROM or (place.key in ALWAYS_SHOWN and place.files):
             found.append(place)

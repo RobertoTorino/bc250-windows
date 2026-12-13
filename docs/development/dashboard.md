@@ -572,8 +572,8 @@ The check sends the names and versions of the Python packages to PyPI and OSV.de
 ## Garbage Remover
 
 **Nexus Garbage Remover for Windows** (`dev/garbage/`) shows the garbage on this machine and deletes what you
-choose. Garbage is files nobody needs again, which fill up a disk over time. Our tools' own leftovers are not in
-it. `tools/clean_caches.py` removes those before every local CI run.
+choose. Garbage is files nobody needs again, which fill up a disk over time. `tools/clean_caches.py` removes our
+tools' old leftovers before every local CI run.
 
 The table lists each place that holds 1 MB of garbage or more, the largest first. The Recycle Bin shows whenever it
 holds a file, however small:
@@ -585,6 +585,10 @@ holds a file, however small:
 | **Steam's crash dumps** | `dumps` in Steam's folder | What is in it |
 | **Temporary files** | `%TEMP%` | What did not change for a day |
 | **pip's download cache** | `%LOCALAPPDATA%\pip\cache` | What is in it |
+| **uv's download cache** | `%LOCALAPPDATA%\uv\cache` | What is in it |
+| **VS Code's extension downloads** | `%APPDATA%\Code\CachedExtensionVSIXs` | What is in it |
+| **The local CI's cache** | Each `%LOCALAPPDATA%\*-ci-local` folder | What is in it |
+| **Claude Code's conversations** | `%USERPROFILE%\.claude\projects` | What is in each project's folder, without `memory` |
 | **Recycle Bin** | Every drive | What you deleted in Explorer |
 
 A place shows only when it is on this machine. The app finds Steam's folder in Steam's own registry key. It only
@@ -594,6 +598,16 @@ Two folders in `%TEMP%` are left out. `tools/clean_caches.py` looks after them:
 
 - `pytest-of-<your user name>`, the test runs of pytest
 - `claude`, the scratch folders of an assistant
+
+The local CI's cache holds the venvs and the downloads the local CI keeps between runs, in
+`bc250-windows-ci-local`. `tools/clean_caches.py` only removes a venv that no run used for a week. This row removes
+all of it, and the next run builds it again. Keep the row while a run is going.
+
+Claude Code's conversations are the history of each conversation. Without it an old conversation cannot be
+continued. The `memory` folder of each project stays and is not counted. Keep the row while a conversation is open.
+
+uv's cache is the folder `UV_CACHE_DIR` names when that variable is set. Claude Code's folder is the one
+`CLAUDE_CONFIG_DIR` names when that variable is set.
 
 Each row shows its size and its number of files. Its tooltip says what the files are. **Can be removed** shows the
 total. **Places** counts the rows.
@@ -723,7 +737,7 @@ The pills:
 - **Publish** sends the article to the website. Its caption counts the files that GitHub doesn't have yet,
   or says **Up to date**. These are files that differ from the website's folder. Files written there but not
   committed or pushed yet count too. The first click asks for the website's folder, the checkout of its repository. The app
-  takes only a checkout of `RobertoTorino/windows-suite`, this suite's website, and remembers it.
+  takes only a checkout of `RobertoTorino/bc250-windows-suite`, this suite's website, and remembers it.
   Then Publish asks first. It writes the article into the folder and removes the pictures it no
   longer has. It commits only the article's files as "see the changelog" and pushes to GitHub. When the
   commit is there already, it only pushes. The website shows
@@ -732,7 +746,7 @@ The pills:
 
 The globe beside the round **i** opens the website in the browser. Its address comes from the website's folder. A
 `CNAME` file there gives a domain of your own. Without one, the address is GitHub Pages' address of the repository,
-such as `https://robertotorino.github.io/windows-suite/`. The globe is off until Publish knows the folder.
+such as `https://robertotorino.github.io/bc250-windows-suite/`. The globe is off until Publish knows the folder.
 
 ## Text Check
 

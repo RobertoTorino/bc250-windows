@@ -45,7 +45,7 @@ from . import article
 
 # The repository of this suite's website: Publish takes no other (owner, 26-11-2026: the PS5 article went to the
 # BC-250 website, as both twins shared one settings file)
-WEBSITE_REPO = "RobertoTorino/windows-suite"
+WEBSITE_REPO = "RobertoTorino/bc250-windows-suite"
 WIKI = "https://robertotorino.github.io/bc250-windows/development/dashboard/#website"
 PREVIEW = app_data(APP_ID) / "preview"                     # %LOCALAPPDATA%\bc250-windows-suite\<app id>
 SHOTS_TOOL = CHECKOUT / "tools" / "portal_shots.py"

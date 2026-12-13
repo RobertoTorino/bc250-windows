@@ -32,7 +32,8 @@ def machine(tmp_path: Path) -> tuple[Path, Path, Path]:
 
 def look(tmp_path: Path, steam: Path | None = None) -> list[garbage.Garbage]:
     local, temp, _steam = machine(tmp_path)
-    return garbage.find(local, temp, steam, user="tester", now=NOW, steam_finder=lambda: None)
+    return garbage.find(local, temp, steam, user="tester", now=NOW, steam_finder=lambda: None,
+                        roaming=tmp_path / "Roaming", home=tmp_path / "Home")
 
 
 def test_it_finds_the_full_places_largest_first(tmp_path):
@@ -67,6 +68,46 @@ def test_windows_error_reports_and_steams_dumps_only_where_they_are(tmp_path):
     assert [path.name for path in found["reports"].entries] == ["AppCrash_Game.exe_1", "AppCrash_Game.exe_2"]
     assert found["reports"].size == 4 << 20
     assert found["steam-dumps"].where == steam / "dumps" and found["steam-dumps"].size == 2 << 20
+
+
+def test_the_development_caches_are_places(tmp_path, monkeypatch):
+    """uv's cache, VS Code's extension installers and each local CI's cache (owner, 13-12-2026)."""
+    monkeypatch.delenv("UV_CACHE_DIR", raising=False)
+    local, _temp, _steam = machine(tmp_path)
+    fill(local / "uv" / "cache" / "wheels", 2 << 20)
+    fill(tmp_path / "Roaming" / "Code" / "CachedExtensionVSIXs", 3 << 20, "an.extension-1.0.0")
+    fill(local / "bc250-windows-ci-local" / "venvs" / "one", 4 << 20)
+    fill(local / "not-ci-local-at-all", 4 << 20)
+    found = look(tmp_path)
+    assert [place.key for place in found] == ["ci-bc250-windows-ci-local", "vscode-extensions", "uv"]
+    assert found[0].what == "The local CI's cache (bc250-windows-ci-local)"
+    assert found[0].entries == (local / "bc250-windows-ci-local" / "venvs",)
+    assert garbage.remove(found) == []
+    assert look(tmp_path) == [] and (local / "bc250-windows-ci-local").is_dir()
+    assert (local / "not-ci-local-at-all" / "file").is_file()
+
+
+def test_uvs_cache_is_where_its_variable_says(tmp_path, monkeypatch):
+    monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "elsewhere"))
+    fill(tmp_path / "elsewhere" / "wheels", 2 << 20)
+    [place] = look(tmp_path)
+    assert place.key == "uv" and place.where == tmp_path / "elsewhere"
+
+
+def test_claudes_conversations_go_and_its_memory_stays(tmp_path, monkeypatch):
+    """A project's memory folder is not garbage: it is not measured, and Delete leaves it with its files."""
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    projects = tmp_path / "Home" / ".claude" / "projects"
+    fill(projects / "one" / "memory", 5 << 20, "MEMORY.md")
+    assert look(tmp_path) == []
+    fill(projects / "one", 2 << 20, "session.jsonl")
+    fill(projects / "one" / "session" / "tool-results", 1 << 20)
+    fill(projects / "two", 1 << 20, "session.jsonl")
+    [place] = look(tmp_path)
+    assert (place.key, place.size, place.files) == ("claude", 4 << 20, 3)
+    assert garbage.remove([place]) == []
+    assert sorted(path.relative_to(projects).as_posix() for path in projects.rglob("*")) == [
+        "one", "one/memory", "one/memory/MEMORY.md", "two"]
 
 
 def test_temp_keeps_what_is_new_and_what_clean_caches_looks_after(tmp_path):

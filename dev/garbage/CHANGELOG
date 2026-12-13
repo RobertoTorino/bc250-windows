@@ -1,3 +1,9 @@
+Changelog: 13-12-2026 00:14:21
+
+Added. Four more places are in the list (owner, 13-12-2026): uv's download cache, VS Code's extension downloads, the
+local CI's cache and Claude Code's conversations. Claude's memory folders stay and are not counted. The wiki names
+them. dnf's cache, the fifth place of the Bazzite suites, is not on Windows.
+
 Changelog: 07-12-2026 14:47:09
 
 Fixed. Comments no longer say which Bazzite or Linux code a part came from.
