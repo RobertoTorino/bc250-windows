@@ -13,7 +13,7 @@ bc250-bazzite.
 
 Ported to Windows.
 
-| # | Done | App | Bazzite | Console | Windows | Portable | Description |
+| # | Done | App | Bazzite | PS5 | Windows | Portable | Description |
 |---|---|---|---|---|---|---|---|
 | T1-1 | 🔴 | `bios` | BC-250 BIOS Reader | - | Win BIOS Reader | BIOS Reader | The BIOS settings, read-only |
 | T1-2 | 🔴 | `clb` | BC-250 XB Remote Play | XBOX Remote Play | Win XB Remote Play | - | XBOX Remote Play and Cloud Gaming |
@@ -117,9 +117,9 @@ the tables above, in the row of that job.
 | T5-5 | `core` | - | - | - | `portable.py`, `xbox.py`, `browse.py`, `sound_output.py` | The handheld's design, the XBOX app's library, and more | `play.py` came from here and is in bc250-windows |
 | T5-6 | `tools` | - | - | - | `build_windows_exe.py`, `make_icons.py`, `git-setup.sh`, `pre-push.sh`, `hooks` | Building a program, icons and git hooks | Not compared further |
 
-## Only in Bazzite Console
+## Only in PS5 Bazzite
 
-What bazzite-console holds that bc250-bazzite does not.
+What ps5-console holds that bc250-bazzite does not.
 
 | # | App | Bazzite | Console | Windows | Portable | Description | Notes |
 |---|---|---|---|---|---|---|---|

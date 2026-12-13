@@ -29,7 +29,8 @@ def test_every_disclaimer_has_the_same_text():
     """Every Disclaimer section in the repository's Markdown is the hook's text (owner, 28-10-2026: all disclaimers
     look the same): the marker on a wiki's home page, written out word for word everywhere else. A README is shown by
     GitHub without the hook, and an app's chapter ships as its MANUAL.md as it is (tools/stage_app.py)."""
-    tracked = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "*.md"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.split()
     found = 0
     for name in tracked:
         path = ROOT / name

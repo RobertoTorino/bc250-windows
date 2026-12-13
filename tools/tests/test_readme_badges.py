@@ -33,7 +33,8 @@ OWN_FORM = ("bc250-acpi-efi/",)                   # the UEFI program: no app of 
 def readmes() -> list[str]:
     """The suite's own READMEs: the tracked ones still in the working tree, without the files of others kept as they
     came. A README deleted before its commit is no longer the suite's."""
-    names = subprocess.run(["git", "ls-files", "*README.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    names = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "*README.md"],
+                           cwd=ROOT, capture_output=True, text=True).stdout.split()
     return [name for name in names if not name.startswith(THIRD_PARTY + OWN_FORM) and (ROOT / name).is_file()]
 
 
