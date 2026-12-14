@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 01:55:44
+
+Release 0.1.0.
+
 Changelog: 08-12-2026 00:50:06
 
 Added. Win BIOS Reader, made from BC-250 BIOS Reader 5.5.0. It shows the BIOS settings like the BIOS setup screen, hidden menus included, from the running board or a BIOS file. It only reads.

@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 01:55:45
+
+Release 0.1.0.
+
 Changelog: 08-12-2026 02:14:10
 
 Added. Win XB Remote Play, made from BC-250 XB Remote Play 5.6.0. It signs in with a Microsoft account, lists the account's XBOX consoles and the games of XBOX Cloud Gaming, wakes a console and streams it or a cloud game.

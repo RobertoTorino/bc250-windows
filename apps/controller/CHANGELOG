@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 01:55:45
+
+Release 0.1.0.
+
 Changelog: 08-12-2026 23:02:44
 
 Fixed. The battery is red at 10 % or less, core's ALARM_RED. It was the same orange as at 20 % or less.

@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 01:55:45
+
+Release 0.1.0.
+
 Changelog: 08-12-2026 16:09:04
 
 Added. The app is BC-250 PS Remote Play, ported to Windows. The settings are an .ini file, and the consoles, the history and the streams' statistics are in the app's folder under %LOCALAPPDATA%.

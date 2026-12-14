@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 01:55:45
+
+Release 0.1.0.
+
 Changelog: 08-12-2026 21:35:40
 
 Added. Win KytyPS5 Manager: the first version. It plays PS5 games with KytyPS5, the project KytyPS5-Native comes from, which has a Windows build. KytyPS5-Native itself is Linux only, so BC-250 KytyPS5 Manager could not be copied as it is.

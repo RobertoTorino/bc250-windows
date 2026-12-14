@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 01:55:45
+
+Release 0.1.0.
+
 Changelog: 07-12-2026 18:29:26
 
 Added. Win PCSX2 Manager, the Bazzite suite's BC-250 PCSX2 Manager for Windows. It plays PS2 games with PCSX2, takes the PS2 BIOS, finds the games and adds them to Steam, and has the memory cards, each game's screen, the play time and the version manager.

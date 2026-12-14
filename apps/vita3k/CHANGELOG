@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 01:55:45
+
+Release 0.1.0.
+
 Changelog: 07-12-2026 21:13:17
 
 Added. Win Vita3K Manager, the Bazzite suite's BC-250 Vita3K Manager for Windows. It plays PS Vita games with Vita3K, installs the firmware and .pkg games through Vita3K without its window, installs .vpk and .zip games in Vita3K's window, finds the games and adds them to Steam, and has the saves, the play time and the version manager.
