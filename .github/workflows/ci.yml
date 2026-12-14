@@ -218,7 +218,7 @@ jobs:
           python -m pip install -q -r portal/requirements.txt pyinstaller pillow
           # The required apps' pinned releases, as release.yml bundles them; a pin with no release yet is built here
           # from the checkout, which works while the app's VERSION is the pinned one.
-          for required in $(python -c 'import tomllib; apps = tomllib.load(open("portal/apps.toml", "rb"))["apps"]; print(" ".join(a["tag"] for a in apps.values() if a.get("required")))'); do
+          for required in $(python -c 'import tomllib; apps = tomllib.load(open("portal/apps.toml", "rb"))["apps"]; print(" ".join(a["tag"] for a in apps.values() if a.get("required")))' | tr -d '\r'); do
             mkdir -p "bundle/$required"
             gh release download "$required" --pattern "$required.zip" --pattern SHA256SUMS --dir "bundle/$required" \
               || python tools/build_release.py "$required" "bundle/$required"

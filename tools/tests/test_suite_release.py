@@ -44,11 +44,11 @@ tag = "win-new-v0.1.0"
 
 def test_a_tag_pushed_by_hand_is_that_release_published_at_once():
     assert sr.plan(MANIFEST, "4.1.0", tag="win-sftp-v3.1.0") == {
-        "apps": ["win-sftp-v3.1.0"], "portal": "", "draft": False}
+        "apps": ["win-sftp-v3.1.0"], "portal": "", "draft": False, "pin": []}
     assert sr.plan(MANIFEST, "4.1.0", tag="win-new-v0.1.0") == {"apps": ["win-new-v0.1.0"], "portal": "",
-                                                            "draft": False}
+                                                            "draft": False, "pin": []}
     assert sr.plan(MANIFEST, "4.1.0", tag="win-portal-v4.1.0") == {"apps": [], "portal": "win-portal-v4.1.0",
-                                                               "draft": False}
+                                                               "draft": False, "pin": []}
     with pytest.raises(ValueError, match="is not win-<app>-v"):
         sr.plan(MANIFEST, "4.1.0", tag="sftp-3.1.0")
 
@@ -57,10 +57,19 @@ def test_a_nexus_release_brings_the_unreleased_pins_and_a_draft_portal():
     out = {"win-check-v3.0.1", "win-portal-v4.0.0"}
     found = sr.plan(MANIFEST, "4.1.0", released=out.__contains__)
     assert found == {"apps": ["win-sftp-v3.1.0", "win-new-v0.1.0"], "portal": "win-portal-v4.1.0",
-                     "draft": True}
+                     "draft": True, "pin": ["win-sftp-v3.1.0", "win-new-v0.1.0"]}
     assert sr.output_lines(found) == ['apps=["win-sftp-v3.1.0", "win-new-v0.1.0"]',
-                                      "portal=win-portal-v4.1.0", "draft=true"]
+                                      "portal=win-portal-v4.1.0", "draft=true",
+                                      'pin=["win-sftp-v3.1.0", "win-new-v0.1.0"]']
     assert json.loads(sr.output_lines(found)[0].removeprefix("apps=")) == found["apps"]
+    assert json.loads(sr.output_lines(found)[3].removeprefix("pin=")) == found["pin"]
+
+
+def test_a_run_started_again_pins_the_apps_a_run_before_released_but_never_pinned():
+    # The run before published the apps and failed before its pin commit: nothing to build, all still to pin.
+    out = {"win-check-v3.0.1", "win-sftp-v3.1.0", "win-new-v0.1.0", "win-portal-v4.0.0"}
+    assert sr.plan(MANIFEST, "4.1.0", released=out.__contains__) == {
+        "apps": [], "portal": "win-portal-v4.1.0", "draft": True, "pin": ["win-sftp-v3.1.0", "win-new-v0.1.0"]}
 
 
 
@@ -72,15 +81,16 @@ def test_a_withdrawn_app_is_not_built():
 def test_a_portal_out_already_releases_nothing_but_apps_need_a_bump():
     everything = {"win-check-v3.0.1", "win-sftp-v3.1.0", "win-new-v0.1.0", "win-portal-v4.0.0"}
     assert sr.plan(MANIFEST, "4.0.0", released=everything.__contains__) == {"apps": [], "portal": "",
-                                                                           "draft": True}
+                                                                           "draft": True, "pin": ["win-sftp-v3.1.0",
+                                                                                                  "win-new-v0.1.0"]}
     with pytest.raises(ValueError, match="bump portal/VERSION"):
         sr.plan(MANIFEST, "4.0.0", released={"win-portal-v4.0.0"}.__contains__)
 
 
 def test_only_the_portal_a_withdrawal_for_instance():
     everything = {"win-check-v3.0.1", "win-sftp-v3.1.0", "win-new-v0.1.0"}
-    assert sr.plan(MANIFEST, "4.1.0", released=everything.__contains__) == {"apps": [],
-                                                                           "portal": "win-portal-v4.1.0", "draft": True}
+    assert sr.plan(MANIFEST, "4.1.0", released=everything.__contains__) == {
+        "apps": [], "portal": "win-portal-v4.1.0", "draft": True, "pin": ["win-sftp-v3.1.0", "win-new-v0.1.0"]}
 
 
 def test_pin_sets_only_the_sha256_line_of_that_app():

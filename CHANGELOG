@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 00:17:44
+
+Fixed. The release run's portal job failed at "Pin the new app releases" with "win-check-v0.1.0: GitHub has no release of it". On the Windows runner, Python prints a line end as \r\n, and bash's mapfile keeps the \r. So each tag ended in \r, and gh release download found no release of that name. release.yml now strips the \r from the tags it pins and from the required apps it bundles. ci.yml's portal-zip job strips it too. Before, its download failed in the same way, and it built the required apps from the checkout. A run started again also pins the apps that a run before published but did not pin. Before, such a run found nothing to pin, because its plan named only the apps it built itself. tools/suite_release.py plan now gives a fourth line, pin=, with every app apps.toml has no sha256 for yet. The pin step pins that list. Tests in tools/tests/test_suite_release.py check it, and the Releases chapter of the wiki says so.
+
 Changelog: 14-12-2026 00:37:53
 
 Fixed. tools/move_pin.py and tools/new_app.py start PowerShell without PSModulePath, and so do the tests of check-release.ps1. A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.

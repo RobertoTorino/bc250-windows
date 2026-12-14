@@ -178,7 +178,8 @@ finished** is the box **Finished**.
 
     A draft has no tag yet, so no installed portal sees it. **Open run** shows the run on GitHub. A run that
     ends badly gives a
-    notification and lights **Resume run**. Resume run skips what is out already and makes the draft anew. **Stop
+    notification and lights **Resume run**. Resume run skips what is out already and makes the draft anew. It also
+    pins the apps that a run before published but did not pin. **Stop
     run** stops a run that must not go on. Stopping is safe until the portal is published.
 
     Sometimes the code must change for the run to pass, for example when CI failed on the release commit. Never start

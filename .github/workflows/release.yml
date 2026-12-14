@@ -10,7 +10,8 @@ name: Release
 #   of it; and builds the portal from that commit as a draft release (no tag
 #   yet, so no portal sees it). The Nexus Release Tool installs that draft on a board (check-release.ps1 draft) and
 #   publishes it after the owner's yes, which makes the portal tag and GitHub's Latest release.
-#   Started again, the run skips what is out already and makes the draft anew. The pin commit is pushed only while
+#   Started again, the run skips what is out already and makes the draft anew; it pins every app apps.toml has no
+#   sha256 for yet, so also those a run before published but did not pin. The pin commit is pushed only while
 #   main is still the release commit, so no other commit gets into a portal tag.
 # * A tag pushed by hand, win-<app>-v<x.y.z> or win-portal-v<x.y.z> (win-fan-v0.1.0): that one
 #   release, published at once. The tag's version must equal that app's VERSION. A tag whose release is published
@@ -70,6 +71,7 @@ jobs:
       apps: ${{ steps.plan.outputs.apps }}
       portal: ${{ steps.plan.outputs.portal }}
       draft: ${{ steps.plan.outputs.draft }}
+      pin: ${{ steps.plan.outputs.pin }}
     env:
       COMMIT: ${{ inputs.commit || github.sha }}
       GH_TOKEN: ${{ github.token }}
@@ -197,7 +199,7 @@ jobs:
     env:
       TAG: ${{ needs.plan.outputs.portal }}
       COMMIT: ${{ inputs.commit || github.sha }}
-      APPS: ${{ needs.plan.outputs.apps }}
+      PIN: ${{ needs.plan.outputs.pin }}           # the apps this run released, and any a run before left unpinned
       DRAFT: ${{ needs.plan.outputs.draft }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -214,7 +216,7 @@ jobs:
       - name: Pin the new app releases
         id: pin
         run: |
-          mapfile -t tags < <(python -c 'import json, os; print("\n".join(json.loads(os.environ["APPS"])))')
+          mapfile -t tags < <(python -c 'import json, os; print("\n".join(json.loads(os.environ["PIN"])))' | tr -d '\r')
           if [ "$DRAFT" != true ] || [ ${#tags[@]} -eq 0 ] || [ -z "${tags[0]}" ]; then
             echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"          # a tag pushed by hand, or nothing to pin
             exit 0
@@ -266,7 +268,7 @@ jobs:
       - name: The bundled required apps
         run: |
           # Win Board Test and Win Quickfix: each release in a folder of its own, its SHA256SUMS beside it.
-          for required in $(python -c 'import tomllib; apps = tomllib.load(open("portal/apps.toml", "rb"))["apps"]; print(" ".join(a["tag"] for a in apps.values() if a.get("required")))'); do
+          for required in $(python -c 'import tomllib; apps = tomllib.load(open("portal/apps.toml", "rb"))["apps"]; print(" ".join(a["tag"] for a in apps.values() if a.get("required")))' | tr -d '\r'); do
             mkdir -p "bundle/$required"
             for try in 1 2 3 4 5 6; do          # as with the pins: a new release can be missing for a while
               gh release download "$required" --pattern "$required.zip" --pattern SHA256SUMS \

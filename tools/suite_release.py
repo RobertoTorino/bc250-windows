@@ -6,11 +6,13 @@ from the checkout of the release commit:
     python3 tools/suite_release.py plan [--tag TAG]   # what the run releases, for $GITHUB_OUTPUT
     python3 tools/suite_release.py pin DIR TAG...     # each TAG's sha256 into portal/apps.toml
 
-plan prints three lines: apps=<JSON list of tags>, portal=<tag or nothing> and draft=<true|false>. With --tag (a
-tag pushed by hand) it is that one tag, published at once. Without it (a release started by Nexus Release Tool's Start
-new release): every app tag apps.toml pins that has no published release yet, and win-portal-v<portal/VERSION>
-when that has none, as a draft: Nexus Release Tool publishes it after the device test on a board. A draft counts as
-not released, so a run started again makes it anew.
+plan prints four lines: apps=<JSON list of tags>, portal=<tag or nothing>, draft=<true|false> and pin=<JSON list of
+tags>. With --tag (a tag pushed by hand) it is that one tag, published at once, and nothing to pin. Without it (a
+release started by Nexus Release Tool's Start new release): every app tag apps.toml pins that has no published release
+yet, and win-portal-v<portal/VERSION> when that has none, as a draft: Nexus Release Tool publishes it after the device
+test on a board. A draft counts as not released, so a run started again makes it anew. pin is every app tag apps.toml
+pins with no sha256 yet: the apps this run releases, and those a run before released but never pinned (one that
+failed after the apps' releases).
 
 pin writes the sha256 of <TAG>.zip from DIR/<TAG>/SHA256SUMS (the release's own, downloaded) on the sha256 line
 of that app in portal/apps.toml; the tag lines are the release commit's and stay. GitHub is asked with the gh CLI
@@ -66,9 +68,17 @@ def pinned_tags(text: str) -> list[tuple[str, str]]:
     return [(key, entry["tag"]) for key, entry in apps.items() if not entry.get("withdrawn")]
 
 
+def unpinned_tags(text: str) -> list[tuple[str, str]]:
+    """(app, tag) of every [apps.<app>] in apps.toml that is not withdrawn and has no sha256 yet."""
+    import tomllib
+    apps = tomllib.loads(text).get("apps", {})
+    return [(key, entry["tag"]) for key, entry in apps.items()
+            if not entry.get("withdrawn") and not entry.get("sha256")]
+
+
 def plan(text: str, portal_version: str, released: Callable[[str], bool] = published,
          tag: str | None = None) -> dict:
-    """What a run releases: {"apps": [tags], "portal": tag or "", "draft": bool}. Raises
+    """What a run releases: {"apps": [tags], "portal": tag or "", "draft": bool, "pin": [tags]}. Raises
     ValueError for a tag that is not the suite's, and for apps to release without a portal release to bring them."""
     if tag:
         match = _TAG.match(tag)
@@ -76,7 +86,7 @@ def plan(text: str, portal_version: str, released: Callable[[str], bool] = publi
             raise ValueError(f"{tag} is not {PREFIX}<app>-v<x.y.z>")
         portal = match["app"] == "portal"
         apps = [] if portal else [tag]
-        return {"apps": apps, "portal": tag if portal else "", "draft": False}
+        return {"apps": apps, "portal": tag if portal else "", "draft": False, "pin": []}
     apps = [pinned for _key, pinned in pinned_tags(text) if not released(pinned)]
     portal = f"{PREFIX}portal-v{portal_version}"
     if released(portal):
@@ -84,12 +94,12 @@ def plan(text: str, portal_version: str, released: Callable[[str], bool] = publi
             raise ValueError(f"{', '.join(apps)} would have no portal to bring them: {portal} is out already, bump "
                              "portal/VERSION")
         portal = ""
-    return {"apps": apps, "portal": portal, "draft": True}
+    return {"apps": apps, "portal": portal, "draft": True, "pin": [pinned for _key, pinned in unpinned_tags(text)]}
 
 
 def output_lines(found: dict) -> list[str]:
     return [f"apps={json.dumps(found['apps'])}", f"portal={found['portal']}",
-            f"draft={'true' if found['draft'] else 'false'}"]
+            f"draft={'true' if found['draft'] else 'false'}", f"pin={json.dumps(found['pin'])}"]
 
 
 def sha256_of(sums: str, asset: str) -> str:
