@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import importlib.util
+import os
 import re
 import shutil
 import subprocess
@@ -1037,8 +1038,10 @@ def checks(root: Path, suite: Suite, app: NewApp) -> list[tuple[str, bool, str]]
                    suite.folder / "tools" / "installer-tests" / f"{app.name}.ps1"]
         runs.append(("PowerShell reads the scripts", parse_command(scripts), root))
     results = []
+    # Without PSModulePath: PowerShell makes its own (core's platform.powershell_env)
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     for what, command, cwd in runs:
-        result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+        result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, env=env)
         results.append((what, result.returncode == 0, (result.stdout + result.stderr).strip()))
     return results
 

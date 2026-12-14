@@ -95,6 +95,31 @@ def test_powershell_argv_carries_the_script_encoded():
     assert base64.b64decode(argv[-1]).decode("utf-16-le") == "Write-Output \"a; b & 'c'\""
 
 
+def test_powershell_gets_no_module_path_of_ours():
+    env = platform.powershell_env({"PSModulePath": "C:/pwsh/Modules", "PATH": "C:/bin"})
+    assert env == {"PATH": "C:/bin"}
+    assert "PSMODULEPATH" not in {name.upper() for name in platform.powershell_env()}
+
+
+@pytest.mark.skipif(shutil.which("powershell") is None, reason="Windows PowerShell")
+def test_windows_powershell_keeps_its_own_modules(tmp_path):
+    """Started from the Microsoft Store's PowerShell 7, Python had that PowerShell's modules in PSModulePath, and
+    Windows PowerShell loaded its Utility: Get-FileHash was missing. A Utility that names Get-FileHash and has none
+    stands in for it."""
+    utility = tmp_path / "Modules" / "Microsoft.PowerShell.Utility"
+    utility.mkdir(parents=True)
+    (utility / "Microsoft.PowerShell.Utility.psd1").write_text(
+        "@{ ModuleVersion = '9.9.9'; FunctionsToExport = @('Get-FileHash'); CmdletsToExport = @() }\n",
+        encoding="ascii")
+    script = "(Get-FileHash -LiteralPath $env:ComSpec -Algorithm SHA256).Hash"
+    inherited = dict(platform.powershell_env(), PSModulePath=str(tmp_path / "Modules"))
+    broken = subprocess.run(platform.powershell_argv(script), capture_output=True, text=True, timeout=60, env=inherited)
+    assert "Get-FileHash" in broken.stderr                                        # the fault, as it was
+    done = subprocess.run(platform.powershell_argv(script), capture_output=True, text=True, timeout=60,
+                          env=platform.powershell_env(inherited))
+    assert done.returncode == 0 and len(done.stdout.strip()) == 64
+
+
 def test_launch_in_terminal_on_windows_opens_powershell(windows, monkeypatch):
     started = []
     monkeypatch.setattr(platform.subprocess, "Popen", lambda argv, **kw: started.append((argv, kw)))
@@ -103,6 +128,7 @@ def test_launch_in_terminal_on_windows_opens_powershell(windows, monkeypatch):
     assert argv == platform.powershell_argv(platform.powershell_command(
         "Write-Output hi", keep_open=False, exit_file=PureWindowsPath("C:/t/status")))
     assert kw["creationflags"] == platform.NEW_CONSOLE | platform.NEW_PROCESS_GROUP   # a window of its own
+    assert "PSMODULEPATH" not in {name.upper() for name in kw["env"]}
 
 
 def test_a_shortcut_is_windows(monkeypatch, tmp_path):

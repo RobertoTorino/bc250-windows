@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. platform.powershell_env() gives the environment for a Windows PowerShell that Python starts, without PSModulePath, so Windows PowerShell makes its own. make_shortcut() and launch_in_terminal() pass it, and with it the portal's installs. A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed. Tests in core/tests/test_platform.py check it with a stand-in module, and the Development chapter names the function.
+
 Changelog: 08-12-2026 23:02:44
 
 Added. theme.py has ALARM_RED, #c62828. It is the one exception to "no red": the second step of a state that has two, past the orange one.

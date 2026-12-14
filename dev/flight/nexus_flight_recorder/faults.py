@@ -86,7 +86,7 @@ def read(run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> li
         return []
     try:
         result = run(platform.powershell_argv(SCRIPT), capture_output=True, text=True, timeout=60,
-                     creationflags=platform.NO_WINDOW)
+                     creationflags=platform.NO_WINDOW, env=platform.powershell_env())
     except (OSError, subprocess.SubprocessError):
         return []
     return parse(result.stdout.strip()) if result.returncode == 0 else []

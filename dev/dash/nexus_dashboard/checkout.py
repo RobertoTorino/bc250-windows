@@ -11,7 +11,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from bc250_core.platform import app_data
+from bc250_core.platform import app_data, powershell_env
 
 from . import APP_ID, CHECKOUT
 
@@ -81,5 +81,5 @@ def start(app: DevApp, args: tuple[str, ...] = ()) -> subprocess.Popen:
         # No console window, in a group of its own. Not DETACHED_PROCESS: PowerShell without a console exits at once
         # with code 0 and never runs the script.
         return subprocess.Popen(command, cwd=app.folder, stdin=subprocess.DEVNULL, stdout=out,
-                                stderr=subprocess.STDOUT,
+                                stderr=subprocess.STDOUT, env=powershell_env(),
                                 creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)

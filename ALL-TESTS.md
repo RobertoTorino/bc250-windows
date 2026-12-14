@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3594 test functions (3594 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3597 test functions (3597 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -34,7 +34,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 36 | 314 |  |
+| [core](#core) | 36 | 316 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 116 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -48,8 +48,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 47 | 297 |  |
-| **All** | | **3594** | **0 s** |
+| [tools](#tools) | 47 | 298 |  |
+| **All** | | **3597** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2420,7 +2420,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-314 tests in 36 files.
+316 tests in 36 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2563,6 +2563,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_platform.py` | `test_show_in_folder` |  |  | A saved screenshot shows itself (owner, 06-11-2026): Explorer with the file selected, else the folder. |
 | `test_platform.py` | `test_powershell_command` |  |  | Powershell command. |
 | `test_platform.py` | `test_powershell_argv_carries_the_script_encoded` |  |  | Powershell argv carries the script encoded. |
+| `test_platform.py` | `test_powershell_gets_no_module_path_of_ours` |  |  | Powershell gets no module path of ours. |
+| `test_platform.py` | `test_windows_powershell_keeps_its_own_modules` |  |  | Started from the Microsoft Store's PowerShell 7, Python had that PowerShell's modules in PSModulePath, and Windows PowerShell loaded its Utility: Get-FileHash was missing. |
 | `test_platform.py` | `test_launch_in_terminal_on_windows_opens_powershell` |  |  | Launch in terminal on windows opens powershell. |
 | `test_platform.py` | `test_a_shortcut_is_windows` |  |  | A shortcut is windows. |
 | `test_platform.py` | `test_powershell_reports_the_status` |  |  | The last program's exit code, 1 for PowerShell's own error, in the exit file (a quote in its path too). |
@@ -3664,7 +3666,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-297 tests in 47 files.
+298 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3744,6 +3746,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_local.py` | `test_only_the_workflows_a_push_starts` |  |  | Without job names, the workflows GitHub starts for the push: ci.yml has no paths filter, so every push. |
 | `test_ci_local.py` | `test_each_job_is_named_as_it_ends` |  |  | A job's line comes when the job ends, not after the jobs before it in the list (owner, 28-11-2026: a long job held back the lines of the jobs after it, and they came at once). |
 | `test_ci_local.py` | `test_each_step_runs_in_the_shell_it_names` |  |  | As on GitHub's Windows runner: bash is Git's bash (not WSL's bash.exe on PATH), powershell is Windows PowerShell with errors that stop the step, and a step without a shell gets the job's default. |
+| `test_ci_local.py` | `test_a_job_gets_the_module_path_of_a_new_session` |  |  | Started from the Microsoft Store's pwsh, ci_local.py had that pwsh's modules in PSModulePath, and Windows PowerShell loaded PowerShell 7's Utility: Get-FileHash was missing. |
 | `test_ci_local.py` | `test_jobs_that_share_a_venv_run_pip_in_it_one_at_a_time` |  |  | Two jobs with the same requirements share a venv. |
 | `test_ci_local.py` | `test_a_jobs_venv_is_made_from_the_python_its_setup_names` |  |  | CI's jobs run on Python 3.12: the job's venv is made from that version, found by the py launcher, and a missing one says how to install it. |
 | `test_ci_local.py` | `test_one_run_at_a_time` |  |  | A second run waits while the first holds the lock (owner, 15-11-2026: two runs broke each other). |

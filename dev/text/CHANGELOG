@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:23:56
+
+Fixed. The setup test expects the command line with the user's folder hidden, as the window shows it. It failed when the venv was under the user's folder, as in the local CI.
+
 Changelog: 13-12-2026 22:13:25
 
 Fixed. The setup hint, the setup's output, a failure and the Saved line showed paths with the user's name. They show the user's folders as %USERPROFILE% and the like now, as rule 52 asks.

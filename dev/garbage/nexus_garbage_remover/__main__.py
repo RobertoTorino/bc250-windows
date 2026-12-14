@@ -27,9 +27,10 @@ def check():
 def open_window(_fix: bool) -> None:
     """The window, through run.ps1 as the Start-menu entry opens it."""
     from bc250_core.hourly import detached
+    from bc250_core.platform import powershell_env
     subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "run.ps1")],
                      creationflags=detached(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL)
+                     stderr=subprocess.DEVNULL, env=powershell_env())
 
 
 def main() -> int:

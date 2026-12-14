@@ -144,7 +144,7 @@ def job_outputs(jobs: dict, name: str, root: Path, base: str = "") -> dict[str, 
             if "run" in step:
                 env = {k: expand(v, job, base) for k, v in (step.get("env") or {}).items()}
                 subprocess.run(command(shell_of(step, job), str(step["run"])), cwd=root, check=True,
-                               env=dict(os.environ, PATH=python_path(), GITHUB_OUTPUT=str(output), **env),
+                               env=dict(machine_env(), PATH=python_path(), GITHUB_OUTPUT=str(output), **env),
                                stdout=subprocess.DEVNULL)
         for line in output.read_text(encoding="utf-8").splitlines():
             key, _, value = line.partition("=")
@@ -160,6 +160,23 @@ def job_outputs(jobs: dict, name: str, root: Path, base: str = "") -> dict[str, 
 def python_path() -> str:
     """PATH with this Python's folder first, so a step's python is one that runs (the plan job's, outside a venv)."""
     return os.pathsep.join([str(Path(sys.executable).parent), os.environ.get("PATH", "")])
+
+
+def machine_env() -> dict[str, str]:
+    """This environment with PSModulePath as Windows gives a new session, as GitHub's runner starts a job. Started
+    from the Microsoft Store's pwsh, it holds that pwsh's own modules, and Windows PowerShell keeps a Store path:
+    it loaded PowerShell 7's Utility and Archive, so Get-FileHash was missing and Expand-Archive broke."""
+    env = dict(os.environ)
+    env.pop("PSModulePath", None)
+    if sys.platform == "win32":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                                r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment") as key:
+                env["PSModulePath"] = os.path.expandvars(winreg.QueryValueEx(key, "PSModulePath")[0])
+        except OSError:
+            pass                                    # none set: each PowerShell builds its own
+    return env
 
 
 def output_text(value: object) -> str:
@@ -331,7 +348,7 @@ def run_job(job: Job, base: str, root: Path | None = None) -> Result:
     defaults = (job.spec.get("defaults") or {}).get("run", {})
     outputs = log_path.with_suffix(".outputs")             # $GITHUB_OUTPUT: a plan job writes its matrix there
     outputs.write_text("", encoding="utf-8")
-    env = dict(os.environ, PATH=os.pathsep.join([str(venv / "Scripts"), os.environ.get("PATH", "")]),
+    env = dict(machine_env(), PATH=os.pathsep.join([str(venv / "Scripts"), os.environ.get("PATH", "")]),
                VIRTUAL_ENV=str(venv), PIP_CACHE_DIR=str(CACHE / "pip"), CI="true", GITHUB_ACTIONS="true",
                GITHUB_OUTPUT=str(outputs))
     env.update({k: expand(v, job, base) for k, v in (job.spec.get("env") or {}).items()})

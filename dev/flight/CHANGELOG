@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. Reading the faults starts PowerShell without PSModulePath, through core's powershell_env(). A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
 Changelog: 07-12-2026 14:47:09
 
 Fixed. Comments no longer say which Bazzite or Linux code a part came from.

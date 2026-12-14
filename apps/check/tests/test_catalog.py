@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from bc250_core.platform import powershell_env
 
 from board_test.catalog import CATEGORIES, TESTS
 
@@ -18,7 +19,7 @@ CHAPTER = Path(__file__).resolve().parents[3] / "docs" / "apps" / "check.md"
 
 def _engine_ids() -> list[str]:
     out = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ENGINE), "-List"],
-                         capture_output=True, text=True, timeout=120, check=True).stdout
+                         capture_output=True, text=True, timeout=120, check=True, env=powershell_env()).stdout
     return [line.split()[0] for line in out.splitlines() if line.strip()]
 
 

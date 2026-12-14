@@ -362,7 +362,7 @@ def test_without_the_engine_the_window_sets_it_up(qapp, tmp_path, monkeypatch):
     assert _wait(lambda: window.speech.started == 1)
     said = window.setup_output.toPlainText()
     assert said.index("making the venv") < said.index("fetched") < said.index("The speech engine is set up.")
-    assert f"$ {sys.executable} -c print('making the venv')" in said
+    assert private(f"$ {sys.executable} -c print('making the venv')") in said     # the user's folder hidden
     assert window.pages.currentIndex() == 0 and window.state.text() == "Starting" and (tmp_path / "engine").is_dir()
     window.speech.load()
     assert window.speak()

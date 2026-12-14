@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. The installer tests run without PSModulePath, as core's powershell_env() gives it. A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
 Changelog: 08-12-2026 21:08:00
 
 Fixed. The README named the installer tests as tools/installer-tests/*.sh. In this suite they are tools/installer-tests/*.ps1.

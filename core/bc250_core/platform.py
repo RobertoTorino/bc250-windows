@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 import threading
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path, PurePath
 
@@ -372,6 +372,17 @@ def powershell_argv(script: str) -> list[str]:
     return ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded]
 
 
+def powershell_env(env: Mapping[str, str] | None = None) -> dict[str, str]:
+    """*env* (this process's environment when not given) for a Windows PowerShell it starts: without PSModulePath,
+    so Windows PowerShell makes its own. A Python started from the Microsoft Store's PowerShell 7 has that
+    PowerShell's modules in it, and Windows PowerShell keeps a Store path: it loaded PowerShell 7's Utility and
+    Archive, so Get-FileHash was missing and Expand-Archive failed."""
+    found = dict(os.environ if env is None else env)
+    for name in [name for name in found if name.upper() == "PSMODULEPATH"]:
+        del found[name]
+    return found
+
+
 def powershell_command(command: str, *, keep_open: bool | str = True, exit_file: PurePath | None = None) -> str:
     """The PowerShell script launch_in_terminal() runs: the command, its status written to *exit_file*, and a "Press
     Enter" pause (always, only after a failure with keep_open="on_error", or none). The status is the last program's
@@ -406,7 +417,7 @@ def make_shortcut(link: Path, target: Path, arguments: str = "", *, workdir: Pat
         script.append(f"$s.IconLocation = {_ps_quote(icon)}")
     script.append("$s.Save()")
     result = subprocess.run(powershell_argv("\n".join(script)), capture_output=True, text=True,
-                            creationflags=NO_WINDOW)
+                            creationflags=NO_WINDOW, env=powershell_env())
     if result.returncode != 0 or not link.is_file():
         raise RuntimeError(f"Could not write the shortcut {link}: {result.stderr.strip() or result.stdout.strip()}")
 
@@ -415,5 +426,5 @@ def launch_in_terminal(command: str, *, keep_open: bool | str = True, exit_file:
     """Runs the PowerShell *command* in a window of its own (Windows' default terminal: Windows Terminal on Windows
     11), detached from this process so closing the GUI doesn't touch it. powershell_command() gives the script."""
     subprocess.Popen(powershell_argv(powershell_command(command, keep_open=keep_open, exit_file=exit_file)),
-                     creationflags=NEW_CONSOLE | NEW_PROCESS_GROUP,
+                     creationflags=NEW_CONSOLE | NEW_PROCESS_GROUP, env=powershell_env(),
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

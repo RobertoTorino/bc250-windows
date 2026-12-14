@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from bc250_core.platform import powershell_env
 
 ENGINE = Path(__file__).resolve().parents[1] / "board-test.ps1"
 
@@ -26,7 +27,7 @@ def test_frametimes_of_a_presentmon_capture(tmp_path):
     rows = ["Application,ProcessID,FrameTime"] + ["game.exe,1,16.7"] * 990 + ["game.exe,1,50.0"] * 10
     (cap / "pmcap-game.exe-261209-150000.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (cap / "pmcap-game.exe-261209-150000-stats.csv").write_text("x\n", encoding="utf-8")
-    env = dict(os.environ, LOCALAPPDATA=str(tmp_path))
+    env = powershell_env(dict(os.environ, LOCALAPPDATA=str(tmp_path)))
     out = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ENGINE), "-Only", "48",
                           "-LogDir", str(tmp_path / "r")], capture_output=True, text=True, timeout=120, env=env).stdout
     assert "17s, 1000 frames" in out

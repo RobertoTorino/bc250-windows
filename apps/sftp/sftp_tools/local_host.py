@@ -14,7 +14,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from bc250_core.platform import NO_WINDOW, powershell_argv
+from bc250_core.platform import NO_WINDOW, powershell_argv, powershell_env
 
 TIMEOUT_S = 15
 ADMIN_TIMEOUT_S = 300                   # Windows' question waits for the user
@@ -67,7 +67,7 @@ def supported() -> bool:
 def _run(argv: list[str], timeout: int = TIMEOUT_S) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False,
-                              creationflags=NO_WINDOW)
+                              creationflags=NO_WINDOW, env=powershell_env())
     except (OSError, subprocess.TimeoutExpired) as error:
         return subprocess.CompletedProcess(argv, 127, "", str(error))
 

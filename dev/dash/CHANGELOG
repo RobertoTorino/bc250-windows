@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. A dev app started from the dashboard runs its run.ps1 without PSModulePath, through core's powershell_env(). A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
 Changelog: 11-12-2026 14:34:38
 
 Breaking. The Close issues tile is gone, with its dialog (issues.py) and its tests (owner, 11-12-2026: it is no

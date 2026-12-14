@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. The hourly check opens the window through run.ps1 without PSModulePath, through core's powershell_env(). A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
 Changelog: 13-12-2026 23:39:58
 
 Added. The catalog lists the programs from outside Windows that Win Board Test uses: memtest_vulkan, vkpeak, vkcube, PresentMon, Ookla speedtest, vulkaninfo and the GPU driver's bc250kmd_cli. Win Core Unlock's use of bc250kmd_cli for the CPU temperature is listed too. Until now the catalog had no entry for Win Board Test, so a missing tool showed nowhere. vkcube has its winget package, the Vulkan SDK. The test that checks each tool against its owner's code now reads PowerShell scripts too.

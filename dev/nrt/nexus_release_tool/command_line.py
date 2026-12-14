@@ -358,6 +358,7 @@ class CommandLine(QWidget):
 
     def _environment(self) -> QProcessEnvironment:
         env = QProcessEnvironment.systemEnvironment()
+        env.remove("PSModulePath")          # Windows PowerShell makes its own (core's platform.powershell_env)
         for key, value in NO_PROMPTS.items():
             env.insert(key, value)
         # python3 is NRT's own Python, not the Store's alias

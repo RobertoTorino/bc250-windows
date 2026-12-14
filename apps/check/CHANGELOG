@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. The tests that run board-test.ps1 start it without PSModulePath, through core's powershell_env(). A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
 Changelog: 11-12-2026 23:53:52
 
 Fixed. Test 71, GPU Driver Install, is gone. It looked for the two tasks of upstream's driver that confirm its starts, and our own driver build has neither the tasks nor the guard they serve. The wiki's Win Board Test chapter no longer lists it. Test 17 no longer warns about starts nobody confirmed, for the same reason. Test 18 no longer reads DpmClosedReason, since our build never turns the clock governor off by itself.

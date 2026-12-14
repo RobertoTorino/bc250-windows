@@ -39,9 +39,10 @@ def check():
 def open_window(fix: bool) -> None:
     """The window, through run.ps1 as the Start-menu entry opens it; with --fix when the note offers a fix."""
     from bc250_core.hourly import detached
+    from bc250_core.platform import powershell_env
     subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "run.ps1"),
                       *(["--fix"] if fix else [])], creationflags=detached(), stdin=subprocess.DEVNULL,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=powershell_env())
 
 
 def main() -> int:

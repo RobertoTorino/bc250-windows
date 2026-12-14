@@ -320,8 +320,10 @@ def move(name: str, get: Fetch = fetch, dry_run: bool = False, path: Path | None
 def sync_upstreams() -> None:
     """Nexus Dependencies' upstreams.json in line with the apps again, where the suite has it."""
     if SYNC.is_file():
+        # Without PSModulePath: Windows PowerShell makes its own (core's platform.powershell_env)
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SYNC),
-                        "--sync-upstreams"], check=False)
+                        "--sync-upstreams"], check=False,
+                       env={k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"})
 
 
 def main(argv: list[str] | None = None) -> int:

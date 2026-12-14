@@ -49,8 +49,9 @@ def release(server: Path, version: str) -> str:
 
 @pytest.fixture
 def machine(tmp_path):
-    """The environment of a Windows user whose folders are all in tmp_path."""
-    env = dict(os.environ)
+    """The environment of a Windows user whose folders are all in tmp_path. Without PSModulePath, so Windows
+    PowerShell makes its own, as core's platform.powershell_env gives it."""
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     for name, folder in (("LOCALAPPDATA", "Local"), ("APPDATA", "Roaming"), ("TEMP", "Temp"), ("TMP", "Temp"),
                          ("BC250_DESKTOP_DIR", "Desktop")):
         (tmp_path / folder).mkdir(exist_ok=True)

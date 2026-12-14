@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. Reading, starting and stopping this computer's sshd start PowerShell without PSModulePath, through core's powershell_env(). A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
 Changelog: 13-12-2026 22:13:25
 
 Fixed. The local folder's field showed the user's name in its path. It shows the user's folders as %USERPROFILE%, %APPDATA% and %LOCALAPPDATA% now, as rule 52 asks, and reads such a path back. So does the message of a folder that cannot be read. The wiki's chapter says so.

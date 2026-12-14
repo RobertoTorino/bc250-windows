@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. The hourly check opens the window through run.ps1 without PSModulePath, through core's powershell_env(). A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
 Changelog: 13-12-2026 18:38:12
 
 Fixed. The test of Steam's folder from its registry key looks only in its own temp folder. It found the computer's own Roaming and home folders and failed where those held garbage.

@@ -1,3 +1,11 @@
+Changelog: 14-12-2026 00:37:53
+
+Fixed. tools/move_pin.py and tools/new_app.py start PowerShell without PSModulePath, and so do the tests of check-release.ps1. A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
+
+Changelog: 14-12-2026 00:23:56
+
+Fixed. tools/ci_local.py gives each job the module path Windows gives a new session, as GitHub's runner does. Started from the Microsoft Store's PowerShell 7, the jobs had its modules in PSModulePath, and Windows PowerShell keeps a Store path. So it loaded PowerShell 7's Utility and Archive modules. In the tools tests, check-release.ps1 found no Get-FileHash, and in portal-zip, Expand-Archive broke. A test in tools/tests/test_ci_local.py checks it, and the Development chapter says so.
+
 Changelog: 13-12-2026 22:58:20
 
 Fixed. The Development chapter says that each test folder runs in a pytest of its own, as ./test.sh runs it, and how to run one folder by hand. The tests of Win DatStation and Win PlayStation Quiz gave 3 errors when one pytest run took both folders: their tests import their own conftest, and both have a test_steam_shortcut.py. Each folder passes on its own, as test.sh and CI run it, so the tests stay as they are.

@@ -21,7 +21,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
-from bc250_core.platform import app_data
+from bc250_core.platform import app_data, powershell_env
 
 from . import APP_ID
 from .elevated import Declined, ElevatedProcess
@@ -74,7 +74,7 @@ def run_request(action: str, output: Path, run: Callable[..., subprocess.Complet
     try:
         with output.open("wb") as out:
             done = run(script_argv(action), stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=powershell_env())
     except OSError:
         return BAD_REQUEST
     return done.returncode

@@ -236,6 +236,24 @@ def test_each_step_runs_in_the_shell_it_names(tmp_path, monkeypatch):
     assert not result.ok and result.failed_step == "cmd /c exit 4" and not (tmp_path / "ran").exists()
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell and the registry")
+def test_a_job_gets_the_module_path_of_a_new_session(tmp_path, monkeypatch):
+    """Started from the Microsoft Store's pwsh, ci_local.py had that pwsh's modules in PSModulePath, and Windows
+    PowerShell loaded PowerShell 7's Utility: Get-FileHash was missing. A job gets the path Windows gives."""
+    monkeypatch.setattr(ci_local, "WORK", tmp_path)
+    monkeypatch.setattr(ci_local, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(ci_local, "venv_for", lambda job, steps, base: tmp_path / "venv")
+    store = r"C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe\Modules"
+    monkeypatch.setenv("PSModulePath", store)
+    assert store not in ci_local.machine_env().get("PSModulePath", "")
+    spec = {"runs-on": "windows-latest", "steps": [{"shell": "powershell", "run": (
+        "Set-Content -Path paths -Value $env:PSModulePath\n"
+        "Add-Content -Path paths -Value (Get-FileHash -LiteralPath paths -Algorithm SHA256).Hash")}]}
+    assert ci_local.run_job(ci_local.Job("modules", spec), "").ok
+    paths, digest = (tmp_path / "paths").read_text(encoding="utf-8").splitlines()
+    assert "WindowsApps" not in paths and len(digest) == 64
+
+
 def test_jobs_that_share_a_venv_run_pip_in_it_one_at_a_time(tmp_path, monkeypatch):
     """Two jobs with the same requirements share a venv. Their pip steps ran at once and broke on each other's
     files (WinError 32): pip runs in it one job at a time, the other steps side by side."""
