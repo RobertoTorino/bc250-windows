@@ -12,8 +12,8 @@ One portal. Every part of your AMD BC-250.
 
 ## Claim
 
-Test it, tune it, unlock it and play on it. The BC250 Windows Suite brings {apps} apps for Windows on the
-AMD BC-250. One portal installs them, opens them and keeps them up to date.
+Test it, tune it, unlock it and play on it. The BC250 Windows Suite brings {apps} apps running in Windows 11 Pro
+on the AMD BC-250. One portal installs them, opens them and keeps them up to date.
 
 ## Specs
 
@@ -41,7 +41,7 @@ The portal runs fullscreen. It works as well on a TV with a controller as on a m
 - The keyboard, the mouse or a controller, all alike
 - An orange dot as soon as an update is out
 - Install all apps or all updates with one press
-- Shortcuts to Steam, Discord, YouTube, Twitch, GitHub and Snipping Tool
+- Shortcuts to Steam, Discord, YouTube, Twitch, GitHub
 - Any app on your Desktop with a right click
 - Live CPU and GPU temperatures, time and weather
 - Four themes, your own wallpaper and your own music
@@ -71,9 +71,9 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | Category | Line |
 |---|---|
 | sustainable | Test it, tune it, unlock it and keep it cool. |
-| graphics | Upscaling, async compute and mesh shaders for your games. |
+| graphics | An FSR 3.1 upscaler for your games. |
 | system | The BIOS settings and quickfixes for the board's system. |
-| management | Manage what goes with the board, from the TV remote to file transfer. |
+| management | Manage what goes with the board, from passwords to file transfer. |
 | gaming | Classic consoles, Remote Play and PlayStation trivia with DatStation. |
 
 ## Apps

@@ -3,8 +3,8 @@
 opens it in the browser, Export writes it to a new folder to share, Screenshots takes the stills of the portal again
 (tools/portal_shots.py) and Text check runs tools/text_check.py on the article's words (copy.md). Publish writes the
 article into the website's folder, a checkout of the repository GitHub Pages serves, then commits it as "see the
-changelog" and pushes (owner, 25-11-2026). Its caption says how many files differ, so you see when the site is
-behind."""
+changelog" and pushes (owner, 25-11-2026), with every other change in the folder (owner, 15-12-2026). Its caption
+says how many files differ, and its edge is orange then, so you see when the site is behind."""
 
 from __future__ import annotations
 
@@ -56,7 +56,8 @@ ABOUT = ("Nexus Website writes an article that presents the portal and every app
          "<b>Preview</b> opens the article in the browser. <b>Export</b> writes it to a new folder. "
          "<b>Screenshots</b> takes the stills of the portal again. "
          "<b>Text check</b> runs the suite's text check on copy.md. "
-         "<b>Publish</b> writes the article into the website's folder, commits it and pushes it to GitHub. "
+         "<b>Publish</b> writes the article into the website's folder, commits every change there and pushes it "
+         "to GitHub. "
          f"<a href='{WIKI}'>Wiki</a>")
 COLUMNS = ("App", "Category", "Line in the article")
 
@@ -249,6 +250,7 @@ class MainWindow(QMainWindow):
         current = self.current = self.stills()
         self.shots_box.set_value({True: "Current", False: "Out of date", None: "None"}[current])
         self.shots_box.set_colour({True: GREEN, False: ORANGE, None: RED}[current])
+        self.shots_pill.set_colour(GREY if current is True else ORANGE)      # work waits: orange (owner, 15-12-2026)
         if problems:
             self.state.set_status("Words missing", "warn", "copy.md lacks a line the portal needs.")
             self.say("\n".join(problems), ok=False)
@@ -287,6 +289,7 @@ class MainWindow(QMainWindow):
             caption, tip = "Up to date", f"The website's folder has the article as it is. {private(folder)}"
         self.publish_pill.caption.setText(caption)
         self.publish_pill.setToolTip(tip)
+        self.publish_pill.set_colour(ORANGE if self.changed else GREY)   # work waits: orange (owner, 15-12-2026)
         url = website_url(folder)
         self.globe_button.setEnabled(url is not None)
         self.globe_button.setToolTip(f"Open the website, {url}" if url else

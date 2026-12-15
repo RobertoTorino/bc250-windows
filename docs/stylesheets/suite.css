@@ -1,15 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The BC250 Windows Suite's wiki: the Windows design, a near-black page, cards a step lighter and one amber, and Inter
+/* The BC250 Windows Suite's wiki: the Windows design, a warm graphite page, sections a step lighter and one amber, and Inter
    with heavy titles like the apps' header_font(). Only this
    wiki loads this file; every other wiki has a stylesheet of its own. The design panel (mkdocs serve) shows the
    variables below: the comment before a rule names its group, the comment after a variable says what it colors. */
 
 /* The suite's colors: the rest of the design is made from these. */
 :root {
-  --suite-primary: #292b31;     /* Raised: table headings, the Get started section */
+  --suite-primary: #3a322a;     /* Raised: table headings, the Get started section */
   --suite-secondary: #f5a524;   /* The amber: hover on links and buttons, the Download button */
-  --suite-ink: #121214;         /* Darkest: the home page's dark sections and its footer */
-  --suite-deep: #1d1e22;        /* A step lighter: the header, the top of the home page */
+  --suite-ink: #1c1a17;         /* Darkest: the page and the home page's footer */
+  --suite-surface: #262220;     /* A step lighter: the home page's dark section, so it stands apart from the page */
+  --suite-deep: #2a2622;        /* Lighter still: the header, the top of the home page */
   --suite-soft: #f5a524;        /* The amber again: links, page icons, the icons on the home page's cards, footer headings */
   --suite-mist: #a5a5ab;        /* Dimmed: text on the home page's cards, footer links */
 }
@@ -48,7 +49,7 @@
 /* The page. */
 [data-md-color-scheme="slate"] {
   --md-typeset-a-color: var(--suite-soft);       /* Links in the text */
-  --md-default-bg-color: #121214;                /* Page background */
+  --md-default-bg-color: #1c1a17;                /* Page background */
 }
 
 /* Buttons. */
@@ -69,7 +70,7 @@
   --suite-glow: #f5a52440;                    /* The amber glow under the pictures at the top */
   --suite-stage-bg: #f5a524;                  /* The stage pill under the claim */
   --suite-stage-fg: #141414;                  /* Text in the stage pill */
-  --suite-section-bg: var(--suite-ink);           /* Background of the dark sections */
+  --suite-section-bg: var(--suite-surface);       /* Background of the dark sections */
   --suite-section-fg: #ffffff;                /* Text, card titles and links in the dark and the colored sections */
   --suite-section-button: #ffffff;            /* Buttons there: outline and text, the fill under the pointer */
 }

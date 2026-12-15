@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 07:02:54
+
+Fixed. A pill with work waiting has an orange edge: Publish while the website differs from the article, Screenshots while the stills are out of date. Publish looked the same with changes waiting as without. Publish now commits every change in the website's folder, the CHANGELOG and the README too, not only the article's files, so nothing is left to commit and push by hand. Its caption counts those files as well.
+
+Changelog: 15-12-2026 06:41:08
+
+Fixed. The website has the Windows design, as the wiki: warm graphite with one amber. Its stylesheet was the Bazzite suite's, purple with cyan glows. The main button and the stage pill are amber with dark text, and the safety band is the wiki's raised graphite with an amber edge. The graphics line named async compute and mesh shaders, and the management line the TV remote, apps only the Bazzite suite has: they now name the FSR 3.1 upscaler, and passwords and file transfer. The hero says the apps run in Windows 11 Pro on the AMD BC-250, not only for Windows. The portal's shortcuts line no longer names Snipping Tool.
+
 Changelog: 13-12-2026 22:51:11
 
 Fixed. The portal's stills in images/shots are taken again with tools/portal_shots.py, so they show the portal as it is now and portal.stamp matches it. They are a still per category tab, now six, and the Settings page. The old stills showed one tab and two controller batteries.

@@ -810,56 +810,70 @@ def test_times_and_deviations_in_words():
     assert [flow.deviation_text(s) for s in (185, -42, 0, 0.2)] == ["+3 min 05 s", "−42 s", "0 s", "0 s"]
 
 
-def test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_on_github_passed():
-    """Owner, 20-11-2026: the current release is "the release that is NOW started with step 1 in NRT"."""
+def test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_is_finished():
+    """Owner, 15-12-2026: "I want to know the real time it takes", and "waiting should NOT be counted". The time
+    something works, on this computer's clock, from the first step pressed (Commit, Push or Start new release) to
+    Finished."""
     none = flow.Facts()
     assert flow.clock_step(flow.NO_CLOCK, "commit", False, none, 100) == flow.NO_CLOCK   # nothing pressed yet
-    assert flow.clock_step(flow.NO_CLOCK, "commit", True, none, 100) == (100, 0, 0, 100)    # Commit runs: it starts
-    assert flow.clock_step((100, 0, 0, 100), "push", True, none, 160) == (100, 0, 0, 100)   # on through the steps
-    running = flow.Facts(run=_timed("abc", "release.yml", 300, 0))
-    assert flow.clock_step((100, 0, 0, 100), "run", False, running, 400) == (100, 0, 0, 100)
-    passed = flow.Facts(run=_timed("abc", "release.yml", 300, 520), drafts=["x"])
-    done = flow.clock_step((100, 0, 0, 100), "test", False, passed, 530)        # the run's end, as GitHub has it
-    assert done == (100, 520, 420, 0) and flow.clock_time(done, 9000) == 420
-    assert flow.clock_step(done, "ready", False, passed, 900) == done           # the later steps add nothing
-    assert flow.clock_step(done, "finish", True, passed, 900) == done           # nor does its git pull
+    assert flow.clock_step(flow.NO_CLOCK, "pull", True, none, 100) == flow.NO_CLOCK     # Get up to date: not yet
+    clock = flow.clock_step(flow.NO_CLOCK, "commit", True, none, 100)           # Commit runs: it starts
+    assert clock == (100, 0, 0, 100) and flow.clock_time(clock, 106) == 6
+    clock = flow.clock_step(clock, "push", False, none, 106)                    # done: the tool waits for the owner
+    assert clock == (100, 0, 6, 0) and flow.clock_time(clock, 3000) == 6        # the waiting does not count
+    clock = flow.clock_step(clock, "push", True, none, 120)                     # Push, 4 s
+    clock = flow.clock_step(clock, "ci", False, none, 124)                      # GitHub has no CI run listed yet
+    clock = flow.clock_step(clock, "ci", False, flow.Facts(ci="building"), 130)
+    assert clock == (100, 0, 6, 120)                                            # Push and CI: no gap
+    clock = flow.clock_step(clock, "start", False, flow.Facts(ci="passed", something=True), 400)
+    assert clock == (100, 0, 286, 0)
+    clock = flow.clock_step(clock, "start", True, none, 405)                    # Start runs by itself
+    running = flow.Facts(run=_timed("abc", "release.yml", 410, 0))
+    clock = flow.clock_step(clock, "run", False, running, 410)
+    passed = flow.Facts(run=_timed("abc", "release.yml", 410, 700), drafts=["x"])
+    clock = flow.clock_step(clock, "test", False, passed, 705)                  # seen 5 s after it passed
+    assert clock == (100, 0, 586, 0)                                            # the device test does not count
+    published = flow.Facts(run=passed.run, building=("Wiki on main",))
+    clock = flow.clock_step(clock, "publish", True, published, 800)             # Publish, with its pull, 4 s
+    clock = flow.clock_step(clock, "ready", False, published, 804)              # GitHub's runs after Publish
+    done = flow.clock_step(clock, "", False, flow.Facts(run=passed.run), 880)   # Finished, as this window saw it
+    assert done == (100, 880, 666, 0) and flow.clock_time(done, 9000) == 666
+    assert flow.clock_step(done, "", False, flow.Facts(run=passed.run), 1500) == done
     assert flow.clock_step(done, "commit", True, none, 2000) == (2000, 0, 0, 2000)       # the next release: anew
-    failed = flow.Facts(run=_timed("abc", "release.yml", 300, 520, conclusion="failure"))
+    failed = flow.Facts(run=_timed("abc", "release.yml", 410, 520, conclusion="failure"))
+    assert not flow.clock_working("run", False, failed)                         # a failed run waits for its fix
     assert flow.clock_step((100, 0, 50, 0), "run", False, failed, 530) == (100, 0, 50, 0)   # its fix: this release
+    assert not flow.clock_working("ci", False, flow.Facts(ci="failed"))
+    assert not flow.clock_working("finish", False, flow.Facts(behind=1))        # Pull waits for the owner
 
 
-def test_the_clock_counts_the_work_and_not_the_waiting():
-    """Owner, 20-11-2026 ("very bizarre numbers"): a window left open between Get up to date and Commit counted 40
-    minutes of waiting, 48 minutes against the 3 of the release before. Only what works counts: a command here,
-    GitHub's CI on the commit, the release run."""
-    none, building = flow.Facts(), flow.Facts(ci="building")
-    clock = flow.clock_step(flow.NO_CLOCK, "pull", True, none, 1000)            # Get up to date runs, 10 s
-    clock = flow.clock_step(clock, "commit", False, none, 1010)                 # done: the tool waits for the owner
-    assert clock == (1000, 0, 10, 0) and flow.clock_time(clock, 3000) == 10     # 40 minutes later: still 10 s
-    assert flow.clock_step(clock, "commit", False, none, 3400) == clock
-    clock = flow.clock_step(clock, "commit", True, none, 3400)                  # Commit runs, 5 s
-    assert clock == (1000, 0, 10, 3400) and flow.clock_time(clock, 3403) == 13  # counting while it runs
-    clock = flow.clock_step(clock, "push", False, none, 3405)
-    clock = flow.clock_step(clock, "push", True, none, 3500)                    # Push: 300 s
-    clock = flow.clock_step(clock, "ci", False, building, 3800)                 # GitHub's CI goes on: no gap
-    assert clock == (1000, 0, 15, 3500)
-    clock = flow.clock_step(clock, "start", False, flow.Facts(ci="passed", something=True), 4400)   # CI passed
-    assert clock == (1000, 0, 915, 0)                                           # waiting for Start: not counted
-    clock = flow.clock_step(clock, "start", True, none, 4500)
-    running = flow.Facts(run=_timed("abc", "release.yml", 4510, 0))
-    clock = flow.clock_step(clock, "run", False, running, 4520)                 # the release run: no gap either
-    passed = flow.Facts(run=_timed("abc", "release.yml", 4510, 4700), drafts=["x"])
-    clock = flow.clock_step(clock, "test", False, passed, 4730)
-    assert clock == (1000, 4700, 1115, 0) and flow.clock_time(clock, 9999) == 1115
-    assert not flow.clock_working("ci", False, flow.Facts(ci="failed"))         # a failed CI waits for its fix
-    assert not flow.clock_working("run", False, failed := flow.Facts(run=_timed("a", "release.yml", 1, 2,
-                                                                               conclusion="failure"))) and failed
+def test_the_clock_does_not_mix_this_computers_clock_with_githubs():
+    """15-12-2026: the end came from GitHub's clock, 25 s behind this computer's, and the release showed 25 s
+    short. Every time is this computer's now; GitHub's times only say which run is this release's."""
+    clock = flow.clock_step(flow.NO_CLOCK, "start", True, flow.Facts(), 1000)   # Start pressed, nothing to commit
+    passed = flow.Facts(run=_timed("abc", "release.yml", 1000 - 25, 1300))     # GitHub's clock 25 s behind
+    assert flow.clock_step(clock, "", False, passed, 1340) == (1000, 1340, 340, 0)
+    old = flow.Facts(run=_timed("old", "release.yml", 1000 - 900, 600))         # the release before: not this one
+    assert flow.clock_step(clock, "", False, old, 1340)[1] == 0                 # no end
+
+
+def test_a_round_that_was_never_released_does_not_count():
+    """15-12-2026: a Commit, Push and CI at 03:10 that no release followed counted along with the next round, an
+    hour later: 25 minutes. A Commit or Push after CI passed, with no release run since the clock started, starts
+    the clock anew. A fix after a failed CI, or after Not OK, stays part of the release."""
+    clock = flow.clock_step(flow.NO_CLOCK, "commit", True, flow.Facts(), 1000)
+    assert flow.clock_step(clock, "commit", True, flow.Facts(ci="passed"), 5000) == (5000, 0, 0, 5000)
+    assert flow.clock_step(clock, "push", True, flow.Facts(ci="passed"), 5000) == (5000, 0, 0, 5000)
+    assert flow.clock_step(clock, "commit", True, flow.Facts(ci="failed"), 5000) == clock         # a fix
+    rejected = flow.Facts(ci="passed", run=_timed("abc", "release.yml", 1400, 1700), rejected=["x"])
+    assert flow.clock_step(clock, "commit", True, rejected, 5000) == clock      # Not OK: its fix
 
 
 def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(release_window, monkeypatch):
     """Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time
     (its CI and its release run) while this tool did not time it; the Current release is a dash until its first
-    step is pressed, then counts; the deviation and its banner are the current one against the previous."""
+    step is pressed, then counts; the deviation and its banner are the current one against the previous, only when
+    both were measured here (owner, 15-12-2026: GitHub's own time leaves out this computer and the waiting)."""
     from nexus_release_tool import release_page
     page = release_window.release_page
     assert page.time_before.isHidden() and page.slow_banner.isHidden()            # nothing read yet
@@ -875,26 +889,30 @@ def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(r
     monkeypatch.setattr(release_page.time, "time", lambda: 10_090.0)
     page.show_times()
     assert page.time_now.value.text() == "1m 30s" and page.time_deviation.value.text() == "—"
-    assert page.time_now.caption.text() == "Current release"
-    assert page.time_before.value.text() == "8m 20s"
+    assert "not counted" in page.time_now.toolTip()
     new = flow.ReleaseTime("c" * 40, 60, 30, running=True, at=10_200)           # Start made its commit: not previous
     monkeypatch.setattr(release_page.time, "time", lambda: 10_700.0)
     page.times_checked([new, out])
     assert page.time_before.value.text() == "8m 20s" and page.time_now.value.text() == "11m 40s"
-    assert "is taking 3 min 20 s longer" in page.slow_note.text() and not page.slow_banner.isHidden()
-    passed = flow.Facts(run=_timed("c" * 40, "release.yml", 10_210, 10_400), drafts=["x"])
-    page.run_clock("test", False, passed)                                       # the release on GitHub passed
-    assert page.clock == (10_000.0, 10_400.0, 400.0, 0.0) and not page.ticking.isActive()
-    page.times_checked([flow.ReleaseTime("c" * 40, 60, 200, at=10_200), out])
-    assert page.time_now.value.text() == "6m 40s" and page.time_before.value.text() == "8m 20s"
-    assert page.time_deviation.value.text() == "−1m 40s" and page.slow_banner.isHidden()
-    assert page.recorded() == {"c" * 40: 400.0}
+    assert page.time_deviation.value.text() == "—" and page.slow_banner.isHidden()   # GitHub's own: not compared
+    passed = flow.Facts(run=_timed("c" * 40, "release.yml", 10_210, 10_400))
+    page.run_clock("", False, passed)                                           # Finished
+    assert page.clock == (10_000.0, 10_700.0, 700.0, 0.0) and not page.ticking.isActive()
+    assert page.time_now.value.text() == "11m 40s" and page.recorded() == {"c" * 40: 700.0}
     page.times_checked(OSError("offline"))                                      # GitHub not reached: as it was
-    assert len(page.times) == 2 and page.time_now.value.text() == "6m 40s"
+    assert len(page.times) == 2 and page.time_now.value.text() == "11m 40s"
+    page.times_checked([flow.ReleaseTime("c" * 40, 60, 200, at=10_200), out])
     page.clock, page.clock_sha = flow.NO_CLOCK, ""                              # the tool opened for the next release
     page.show_times()
-    assert page.time_before.value.text() == "6m 40s" and "Measured here" in page.time_before.toolTip()
+    assert page.time_before.value.text() == "11m 40s" and "Measured here" in page.time_before.toolTip()
     assert page.time_now.value.text() == "—"
+    monkeypatch.setattr(release_page.time, "time", lambda: 20_000.0)
+    page.run_clock("commit", True, flow.Facts())                                # the next one, measured here too
+    page.run_clock("ci", False, flow.Facts(ci="building"))                      # working all along
+    monkeypatch.setattr(release_page.time, "time", lambda: 20_000.0 + 700 + flow.DEVIATION_LIMIT + 60)
+    page.show_times()
+    assert page.time_deviation.value.text().startswith("+") and not page.slow_banner.isHidden()
+    assert "longer than the previous one (" in page.slow_note.text()
     assert page.deviation_limit() == flow.DEVIATION_LIMIT and release_window.times_source is None
 
 

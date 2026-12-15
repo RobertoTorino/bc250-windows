@@ -9,7 +9,7 @@ hide:
 <section class="home-hero" markdown>
 <div class="home-hero__pictures" markdown>
 ![A BC-250 board](images/home/bc250-board.webp){ .home-hero__board }
-![A steel gray controller](images/home/controllers/ds4.webp){ .home-hero__controller }
+![A brushed titanium controller](images/home/controllers/titanium-brushed.webp){ .home-hero__controller }
 </div>
 <div class="home-hero__text" markdown>
 # Tools for every part of the board. { .home-hero__lead }
@@ -24,77 +24,51 @@ hide:
 
 <div class="home-grid" markdown>
 <div class="home-card" markdown>
-#### :material-leaf: Sustainable
+#### :material-stethoscope: Diagnostics
 
-The board itself: test it, tune it, unlock it, cool it, and keep it running well for a long time.
-
-[Win Board Test](apps/check.md): Read-only diagnostics of the board. Always installed.
-
-[Win SSD Check](apps/ssd.md): The health, power cycles and power-on hours of the NVMe drives.
-
-[Win System Overlay](apps/overlay.md): A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk.
-
-[Win Persistent ACPI](apps/acpi.md): Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts.
-
-[Win Core Unlock](apps/cores.md): Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock.
+[Win Board Test](apps/check.md) checks the board, read-only, and is always installed.
+[Win Quickfix](apps/quickfix.md) installs the optional tools Board Test's tests use.
+[Win BIOS Reader](apps/bios.md) shows the BIOS settings, hidden menus included.
+[Win SSD Check](apps/ssd.md) shows the health of the NVMe drives.
+[Win System Overlay](apps/overlay.md) shows CPU, GPU, memory and temperatures in a window that stays on top.
+[Win Screen Manager](apps/turing.md) shows them on a small USB screen.
 </div>
 <div class="home-card" markdown>
-#### :material-expansion-card: Graphics
+#### :material-speedometer: Tuning
 
-Graphics features for games on the board's GPU.
-
+[Win Persistent ACPI](apps/acpi.md) gives the CPU its frequency steps and idle states.
+[Win Core Unlock](apps/cores.md) tells bad CPU cores apart from an unstable 8-core unlock.
 [Win Upscaler Manager](apps/upscaler.md) puts an FSR 3.1 drop-in upscaler into games.
 </div>
 <div class="home-card" markdown>
-#### :material-cog-outline: System
+#### :material-toolbox-outline: Everyday
 
-Handy tools around the board.
-
-[Win BIOS Reader](apps/bios.md): The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only.
-
-[Win Quickfix](apps/quickfix.md): Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.
+[Win Password Manager](apps/password.md) makes a random password and keeps it nowhere.
+[Win SFTP Manager](apps/sftp.md) moves files between computers over SFTP.
+[Win Controller Manager](apps/controller.md) shows the DualSense's battery and updates its firmware.
+[Win Webcam Manager](apps/webcam.md) makes the PS5 HD Camera a webcam.
 </div>
 <div class="home-card" markdown>
-#### :material-tune-variant: Management
+#### :material-gamepad-variant: Emulators
 
-Manage what goes with the board.
-
-[Win Password Manager](apps/password.md): Makes a random password of 8 or 15 characters, with a capital letter, a small letter, a number and a special character. It keeps the password nowhere.
-
-[Win SFTP Manager](apps/sftp.md): Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host.
-
-[Win Controller Manager](apps/controller.md): The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup.
-
-[Win Screen Manager](apps/turing.md): CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"), with the time, the date and the weather, in your own theme and colors.
+[Win shadPS4 Manager](apps/shadps4.md), [Win KytyPS5 Manager](apps/kytyps5.md),
+[Win RPCS3 Manager](apps/rpcs3.md), [Win PCSX2 Manager](apps/pcsx2.md), [Win PPSSPP Manager](apps/ppsspp.md) and
+[Win Vita3K Manager](apps/vita3k.md) play PS4, PS5, PS3, PS2, PSP and PS Vita games.
+[Win Xenia Manager](apps/xenia.md) plays XBOX 360 games. Each installs its emulator, finds your games and adds
+them to Steam.
 </div>
 <div class="home-card" markdown>
-#### :material-gamepad-variant: Gaming
+#### :material-cast: Remote Play
 
-Apps for playing games.
+[Win PS Remote Play](apps/consoles.md) streams your PS4 or PS5 to the board over your home network.
+[Win XB Remote Play](apps/clb.md) streams your XBOX, or games from XBOX Cloud Gaming.
+</div>
+<div class="home-card" markdown>
+#### :material-trophy-outline: PlayStation extras
 
-[Win Xenia Manager](apps/xenia.md): Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam.
-
-[Win shadPS4 Manager](apps/shadps4.md): Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam.
-
-[Win PCSX2 Manager](apps/pcsx2.md): Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam.
-
-[Win PPSSPP Manager](apps/ppsspp.md): Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam.
-
-[Win RPCS3 Manager](apps/rpcs3.md): Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, finds your games and adds them to Steam.
-
-[Win Vita3K Manager](apps/vita3k.md): Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam.
-
-[Win PlayStation Quiz](apps/quiz.md): Play a PlayStation quiz against the clock, and keep your scores and trophies.
-
-[Win DatStation](apps/datstation.md): PlayStation console history, system versions, region codes, user guides and news.
-
-[Win XB Remote Play](apps/clb.md): Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.
-
-[Win PS Remote Play](apps/consoles.md): Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.
-
-[Win KytyPS5 Manager](apps/kytyps5.md): Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
-
-[Win Webcam Manager](apps/webcam.md): The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.
+[Win PlayStation Quiz](apps/quiz.md) is a quiz against the clock, with scores and trophies.
+[Win DatStation](apps/datstation.md) has PlayStation console history, system versions, region codes and user
+guides.
 </div>
 </div>
 

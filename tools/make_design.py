@@ -193,18 +193,19 @@ WIKI_TEXT = [
     ("#f5a524", "Suite soft, the amber: links, page icons, the icons on the home page's cards, footer column "
                 "headings and a plain button on the page."),
     ("#141414", "Text on the amber: the stage pill, the Download button and what is under the pointer."),
-    ("#1d1e22", "Suite deep: a button's text on hover in the dark and raised sections."),
+    ("#2a2622", "Suite deep: a button's text on hover in the dark and raised sections."),
 ]
 WIKI_BLOCKS = [
-    ("#292b31", "Suite primary, the raised surface: Material's primary color, table headings and the Get started "
+    ("#3a322a", "Suite primary, the raised surface: Material's primary color, table headings and the Get started "
                 "section."),
     ("#f5a524", "Suite secondary, the amber: the accent, the stage pill and the Download button. The accent shows "
                 "as hover rings on linked images. It is also the lighter main color."),
     ("#cd8b22", "The darker amber, as the darker main color."),
     ("#f5a5241a", "The amber at 10 %, behind what is under the pointer."),
     ("#f5a52440", "The amber glow under the pictures at the top of the home page (25 %)."),
-    ("#1d1e22", "Suite deep: header and tabs, the hero's top."),
-    ("#121214", "Suite ink: the page background, the dark section and the home page's footer."),
+    ("#2a2622", "Suite deep: header and tabs, the hero's top."),
+    ("#262220", "Suite surface: the home page's dark section, a step lighter than the page."),
+    ("#1c1a17", "Suite ink, warm graphite: the page background and the home page's footer."),
     ("#00000073", "The shadow under the board and the controller at the top of the home page (45 %)."),
     ("#ffffff", "Button background on hover in the dark and raised sections."),
     ("#ffffff1f", "Behind a link in the header under the pointer (12 %)."),

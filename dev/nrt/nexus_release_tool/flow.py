@@ -328,37 +328,43 @@ def release_times(root: Path, now: Callable[[], float] = time.time,
     return times
 
 
-# The release's clock (owner, 20-11-2026: "the release that is NOW started with step 1 in NRT", "all steps combined
-# up and until the device test step"): the Current release box adds up the time the steps of a release worked, from
-# the first step pressed to the device test. Only work counts: a command that runs here, GitHub's CI on the commit
-# and the release run. The time the tool waits for the owner between two steps does not (owner, 20-11-2026: "very
-# bizarre numbers": 48 minutes against 3, most of them a window left open between Get up to date and Commit).
-# The steps whose command starts it, and the ones that say the release on GitHub is through.
-CLOCK_STARTS = ("pull", "commit", "push", "ci", "start")
-CLOCK_ENDS = ("test", "finish", "ready", "")
+# The release's clock (owner, 15-12-2026: "I want to know the real time it takes", and "waiting should NOT be
+# counted"): the Current release box adds up the time something works for the release, on this computer's clock, from
+# the first step pressed to Finished. Work is a command that runs here, GitHub's CI on the pushed commit, the release
+# run and GitHub's runs after Publish. The time the tool waits for the owner, the device test included, does not
+# count. Until 15-12-2026 it stopped at the device test, and took that end from GitHub's clock: with this computer's
+# clock 25 s ahead of GitHub's, the release showed 25 s short. Get up to date does not start it (owner, 20-11-2026:
+# "very bizarre numbers", a window left open between Get up to date and Commit).
+CLOCK_STARTS = ("commit", "push", "start")
 CLOCK_STALE = 12 * 3600                 # a clock older than this that never ended is no release still being made
+CLOCK_SKEW = 120                        # how far GitHub's clock may be off this computer's, at most
 Clock = tuple[float, float, float, float]       # start, end (0: not yet), seconds worked, working since (0: not now)
 NO_CLOCK: Clock = (0.0, 0.0, 0.0, 0.0)
 
 
 def clock_working(step: str, running: bool, facts: "Facts") -> bool:
-    """Whether something works for the release now: a command here, GitHub's CI on the commit or the release run."""
-    return running or (step == "ci" and facts.ci == "building") or \
-        (step == "run" and facts.run is not None and not facts.run.done)
+    """Whether something works for the release now: a command here, GitHub's CI on the pushed commit (from the push,
+    before GitHub lists it too), the release run, or GitHub's runs after Publish."""
+    return running or (step == "ci" and facts.ci in ("none", "building")) or \
+        (step == "run" and facts.run is not None and not facts.run.done) or (step == "ready" and bool(facts.building))
 
 
 def clock_step(clock: Clock, step: str, running: bool, facts: "Facts", now: float) -> Clock:
-    """The clock after a look at the steps: it starts when a command runs for one of the first steps while no release
-    is being timed, adds the time up while something works (clock_working) and ends when the release on GitHub
-    passed (at the end of its run, as GitHub has it)."""
+    """The clock after a look at the steps, every time on this computer's clock: it starts when a command runs for
+    one of the first steps while no release is being timed, adds the time up while something works (clock_working)
+    and ends when the release is finished: its run passed, GitHub runs nothing more and the pin commit is pulled in
+    (no step left). A Commit or Push after CI passed, with no release run started since the clock started, starts it
+    anew: the round before was never released."""
     start, end, worked, since = clock
     if running and step in CLOCK_STARTS and (not start or end):
         return now, 0.0, 0.0, now
     if not start or end:
         return clock
-    if facts.run is not None and facts.run.passed and step in CLOCK_ENDS:
-        stop = max(start, min(now, facts.run.ended or now))
-        return start, stop, worked + (max(0.0, stop - since) if since else 0.0), 0.0
+    started_run = facts.run is not None and (facts.run.started or 0.0) >= start - CLOCK_SKEW   # GitHub's clock
+    if running and step in ("commit", "push") and facts.ci == "passed" and not started_run:
+        return now, 0.0, 0.0, now
+    if step == "" and facts.run is not None and facts.run.passed and started_run:
+        return start, now, worked + (max(0.0, now - since) if since else 0.0), 0.0
     working = clock_working(step, running, facts)
     if working and not since:
         return start, 0.0, worked, now

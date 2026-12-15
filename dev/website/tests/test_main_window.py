@@ -6,6 +6,7 @@ from __future__ import annotations
 import datetime
 from pathlib import Path
 
+from bc250_core.theme import ORANGE
 from nexus_website import article
 from nexus_website.main_window import WEBSITE_REPO, MainWindow, export_folder
 
@@ -32,6 +33,7 @@ def test_current_stills_cannot_be_taken_again():
     window = MainWindow(stills=lambda: False)
     assert window.shots_pill.isEnabled()
     assert window.shots_box.value.text() == "Out of date"
+    assert ORANGE in window.shots_pill.styleSheet()              # work waits: orange (owner, 15-12-2026)
     window.close()
 
 
@@ -56,9 +58,11 @@ def test_publish_says_when_the_website_is_behind(tmp_path):
     window.settings.setValue(window.key("website_folder"), str(site))
     window.refresh()
     assert window.publish_pill.caption.text().endswith("changes") and window.publish_pill.isEnabled()
+    assert ORANGE in window.publish_pill.styleSheet()           # a change waits (owner, 15-12-2026)
     article.publish(article.build(), site)
     window.refresh()
     assert window.publish_pill.caption.text() == "Up to date"
+    assert ORANGE not in window.publish_pill.styleSheet()
     assert not window.publish_pill.isEnabled()                  # what is published cannot be published again
     window.close()
 

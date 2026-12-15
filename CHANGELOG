@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 06:09:01
+
+Fixed. The wiki's home page is laid out like the Bazzite suite's. What's in the suite? has six cards of the same size, Diagnostics, Tuning, Everyday, Emulators, Remote Play and PlayStation extras, each one short paragraph that names its apps. The five cards before held a long paragraph per app, and Gaming ran far below the others. The wiki's colors are a warm graphite instead of near-black, with the home page's sections a step apart, and the amber stays. The controller beside the board is the brushed titanium one at every release: tools/mkdocs/hooks.py no longer picks another one per portal release, and controllers.toml is gone.
+
 Changelog: 15-12-2026 02:33:52
 
 Fixed. The Development chapter has the command that keeps Microsoft Defender out of the local CI's folder and the checkout, which makes a run faster.

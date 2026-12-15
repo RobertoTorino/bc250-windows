@@ -410,19 +410,20 @@ def _git(folder: Path, *args: str) -> str | None:
 
 
 def unsent(folder: Path) -> list[str]:
-    """The article's files in *folder* that GitHub lacks: written but not committed, or committed but not pushed.
-    The pushed state is the upstream branch as last fetched, or the last commit without one. Empty when git fails."""
+    """The files in *folder* that GitHub lacks: written but not committed, or committed but not pushed. Every file
+    counts, the CHANGELOG and the README too, as Publish sends them all (owner, 15-12-2026). The pushed state is the
+    upstream branch as last fetched, or the last commit without one. Empty when git fails."""
     base = "@{u}" if _git(folder, "rev-parse", "--verify", "-q", "@{u}") is not None else "HEAD"
-    tracked = _git(folder, "diff", "-z", "--no-renames", "--name-only", base, "--", *MANAGED)
-    untracked = _git(folder, "ls-files", "-z", "--others", "--exclude-standard", "--", *MANAGED)
+    tracked = _git(folder, "diff", "-z", "--no-renames", "--name-only", base)
+    untracked = _git(folder, "ls-files", "-z", "--others", "--exclude-standard")
     if tracked is None or untracked is None:
         return []
     return sorted({name for name in (tracked + untracked).split("\0") if name})
 
 
 def uncommitted(folder: Path) -> bool:
-    """Whether *folder* has changes to the article's files that are not committed yet."""
-    return bool(_git(folder, "status", "--porcelain", "--", *MANAGED))
+    """Whether *folder* has changes that are not committed yet, in any of its files."""
+    return bool(_git(folder, "status", "--porcelain"))
 
 
 def publish(article: Article, folder: Path) -> list[str]:
@@ -441,9 +442,9 @@ def publish(article: Article, folder: Path) -> list[str]:
 
 
 def publish_commands(folder: Path, commit: bool = True) -> list[list[str]]:
-    """The git commands that send the written files to GitHub: stage the article's files (gone ones too), commit
-    only those with COMMIT_MESSAGE, and push. Without *commit* only the push: the commit is there already."""
+    """The git commands that send the folder to GitHub: stage every change in it (gone files too), the article's and
+    the rest, such as the CHANGELOG and the README (owner, 15-12-2026: those needed a commit and push by hand), commit
+    them with COMMIT_MESSAGE, and push. Without *commit* only the push: the commit is there already."""
     git = ["git", "-C", str(folder)]
-    sending = [[*git, "add", "-A", "--", *MANAGED],
-               [*git, "commit", "-m", COMMIT_MESSAGE, "--", *MANAGED]] if commit else []
+    sending = [[*git, "add", "-A"], [*git, "commit", "-m", COMMIT_MESSAGE]] if commit else []
     return [*sending, [*git, "push"]]

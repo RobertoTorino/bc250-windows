@@ -88,9 +88,9 @@ def short_time(text: str) -> str:
     return text.replace(" min", "m").replace(" s", "s").replace(" h", "h")
 CLOCK_KEY = "release/clock"           # "<start> <end> <worked> <since>" of the release being made (flow.Clock)
                                       # while it is made
-# "<release commit>:<seconds>" of each release timed here, the newest 20 (release/recorded held the times of before,
-# waiting included)
-RECORDED_KEY = "release/worked"
+# "<release commit>:<seconds>" of each release timed here, the newest 20: the time worked from the first step to
+# Finished (release/worked held the time up to the device test until 15-12-2026, release/recorded the times before)
+RECORDED_KEY = "release/took"
 # The pills in their order: the attribute, the steps whose lines its tooltip gives, its name, its caption and what
 # it does. The number before a name is its place here (pill_number). CI passes and Finished are boxes, not pills
 # (WAITS).
@@ -177,7 +177,7 @@ class ReleasePage(QWidget):
         banner.addWidget(self.record_button)
         self.video_banner.hide()
         self.video_reason = ""                  # why the video must be recorded first; read with the checkout
-        # How long the previous release took up to its device test, the one being made and the deviation between
+        # How long the previous release took from its first step to Finished, the one being made and the deviation between
         # the two (owner, 20-11-2026); a deviation over the limit also shows in an orange banner. The window places
         # the three in its header, after its own pills (owner, 11-12-2026).
         self.time_before = MetricBox("Previous release")
@@ -332,7 +332,7 @@ class ReleasePage(QWidget):
             else flow.NO_CLOCK
 
     def recorded(self) -> dict[str, float]:
-        """The releases this tool timed, by release commit: the seconds their steps worked up to the device test."""
+        """The releases this tool timed, by release commit: the seconds worked from their first step to Finished."""
         settings = self.release_window.settings
         marks = str(settings.value(RECORDED_KEY, "") or "").split() if settings is not None else self.recorded_here
         found = {}
@@ -368,7 +368,7 @@ class ReleasePage(QWidget):
         """Previous release, Current release and the deviation (owner, 20-11-2026). Previous: the last release that
         went out before the one being made, with the time this tool measured for it, or GitHub's own (its CI and its
         release run) for a release it did not time. Current: the release being made, from the first step pressed to
-        the device test, counting while it is made; a dash while none is. The banner when the current one takes more
+        Finished, counting while it is made; a dash while none is. The banner when the current one takes more
         than the limit longer; while it is made a deviation says nothing yet unless it is over the limit already."""
         times, limit = self.times, self.deviation_limit()
         start, end = self.clock[:2]
@@ -380,7 +380,7 @@ class ReleasePage(QWidget):
         # The previous one: out, and not the one the clock times (its commit is younger than the clock's start)
         before = next((t for t in times if not t.running and t.sha != self.clock_sha
                        and (not start or t.at < start)), None)
-        previous = None
+        previous = measured = None
         if before is None:
             self.time_before.set_value("—", "No release before this one on GitHub.")
         else:
@@ -388,7 +388,7 @@ class ReleasePage(QWidget):
             previous = measured if measured is not None else before.total
             self.time_before.set_value(
                 short_time(flow.duration_text(previous)), f"Release commit {before.sha[:7]}. " + (
-                    "Measured here: the time its steps worked, up to the device test."
+                    "Measured here: the time its steps worked, from the first step pressed to Finished."
                     if measured is not None else
                     "Not timed by this tool, so this is GitHub's own time. " + (
                         f"Its CI before Start took {flow.duration_text(before.before)}. " if before.before else
@@ -399,9 +399,11 @@ class ReleasePage(QWidget):
         if start:
             current, counting = flow.clock_time(self.clock, time.time()), not end
             self.time_now.set_value(short_time(flow.duration_text(current)),
-                                    "The time the steps of this release worked, added up, from the first step "
-                                    "pressed to the device test. It counts the commands on this computer, GitHub's "
-                                    "CI and the release run. The time the tool waited for you is not counted.")
+                                    "The time the steps of this release worked, on this computer's clock, from the "
+                                    "first step pressed (Commit, Push or Start new release) to Finished. It counts "
+                                    "the commands on this computer, GitHub's CI, the release run and GitHub's runs "
+                                    "after Publish. The time the tool waits for you, such as the device test, is not "
+                                    "counted.")
         elif times and times[0].running:        # started elsewhere, or before this window: GitHub's time so far
             current, counting = times[0].total, True
             self.time_now.set_value(short_time(flow.duration_text(current)),
@@ -410,7 +412,8 @@ class ReleasePage(QWidget):
         else:
             self.time_now.set_value("—", "No release is being made. The time starts with the first step you press. "
                                          "That is Get up to date, Commit, Push or Start new release.")
-        more = flow.deviation(current, previous)
+        # Only against a time measured the same way: GitHub's own leaves out this computer and the waiting
+        more = flow.deviation(current, measured) if start else flow.deviation(current, previous)
         over = more is not None and round(more) > limit
         known = more is not None and (over or not counting)
         self.time_deviation.set_value(short_time(flow.deviation_text(more)) if known else "—",
@@ -420,7 +423,7 @@ class ReleasePage(QWidget):
         if over:
             self.slow_note.setText(
                 f"This release {'is taking' if counting else 'took'} {flow.duration_text(more)} longer than the "
-                f"previous one up to the device test ({flow.duration_text(current)} against "
+                f"previous one ({flow.duration_text(current)} against "
                 f"{flow.duration_text(previous)}).")
             self.slow_banner.show()
 

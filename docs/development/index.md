@@ -423,9 +423,9 @@ tooltips as captions, and opens its tabs or pages. It presses no buttons. It ref
 window, and it refuses the app's requests for an administrator. What the app reads from this computer is real, so
 watch the video before you publish it.
 
-The controller beside the board on the home page changes with every portal release, in the order of
-`docs/images/home/controllers/controllers.toml`. To add one, put its picture in that folder. Make it a WebP of
-1295 × 1600 with a transparent background, like the others. Then add it at the end of the list with its alt text.
+The controller beside the board on the home page is the brushed titanium one,
+`docs/images/home/controllers/titanium-brushed.webp`. It stays the same at every release. To show another one, name
+its picture in `docs/index.md`. Make it a WebP of 1295 × 1600 with a transparent background.
 
 ## Where things are installed
 

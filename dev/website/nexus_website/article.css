@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The article's design: the design of the suite's wiki (docs/stylesheets/suite.css), dark, with glows and
-   gradients. The hero's background is images/hero.webp when the app folder has one, else the placeholder drawn
+/* The article's design: the Windows design of the suite's wiki (docs/stylesheets/suite.css), warm graphite with one
+   amber, with glows and gradients. The hero's background is images/hero.webp when the app folder has one, else the placeholder drawn
    below (.hero--placeholder). */
 
 @font-face { font-family: "Inter"; font-weight: 600; src: url("fonts/Inter-SemiBold.ttf") format("truetype"); }
@@ -8,15 +8,17 @@
 @font-face { font-family: "Inter"; font-weight: 800; src: url("fonts/Inter-ExtraBold.ttf") format("truetype"); }
 
 :root {
-  --primary: #5835CE;           /* the wiki's main color */
-  --secondary: #8A2BE2;         /* the wiki's second color */
-  --ink: #120c22;               /* darkest */
-  --deep: #1e1340;              /* deep */
-  --soft: #a98bff;              /* light: links */
-  --mist: #c9bfee;              /* pale: text on the cards */
-  --stage: #8b4fd8;             /* the stage pill */
+  --primary: #f5a524;           /* the wiki's amber: the main button, the glows */
+  --secondary: #cd8b22;         /* the wiki's darker amber */
+  --ink: #1c1a17;               /* darkest: the wiki's page, warm graphite */
+  --deep: #2a2622;              /* the wiki's header and the top of its home page */
+  --raised: #3a322a;            /* the wiki's raised surface: its Get started section */
+  --soft: #f5a524;              /* the amber again: links */
+  --mist: #a5a5ab;              /* dimmed: text on the cards, as the wiki's */
+  --on-amber: #141414;          /* text on the amber, as the wiki's */
+  --stage: #f5a524;             /* the stage pill */
   --warn: #ef6c00;              /* "Changes the board": the portal's orange (core's theme.ORANGE) */
-  --page: #17141f;              /* the wiki's page background */
+  --page: #1c1a17;              /* the wiki's page background */
 }
 
 * { box-sizing: border-box; }
@@ -47,13 +49,13 @@ img { max-width: 100%; display: block; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(18, 12, 34, .92) 0%, rgba(18, 12, 34, .55) 55%, rgba(18, 12, 34, .15) 100%);
+  background: linear-gradient(90deg, rgba(28, 26, 23, .92) 0%, rgba(28, 26, 23, .55) 55%, rgba(28, 26, 23, .15) 100%);
 }
 .hero--placeholder {
   background:
-    radial-gradient(circle at 78% 38%, rgba(138, 43, 226, .55), transparent 34%),
-    radial-gradient(circle at 62% 80%, rgba(88, 53, 206, .5), transparent 40%),
-    radial-gradient(circle at 92% 90%, rgba(0, 220, 255, .22), transparent 30%),
+    radial-gradient(circle at 78% 38%, rgba(245, 165, 36, .55), transparent 34%),
+    radial-gradient(circle at 62% 80%, rgba(205, 139, 34, .5), transparent 40%),
+    radial-gradient(circle at 92% 90%, rgba(255, 214, 150, .22), transparent 30%),
     linear-gradient(160deg, var(--deep), var(--ink) 70%);
 }
 .hero--placeholder::before {        /* a floor of light lines toward the horizon */
@@ -64,21 +66,22 @@ img { max-width: 100%; display: block; }
   bottom: -10%;
   height: 60%;
   background:
-    repeating-linear-gradient(90deg, rgba(169, 139, 255, .55) 0 2px, transparent 2px 80px),
-    repeating-linear-gradient(0deg, rgba(169, 139, 255, .55) 0 2px, transparent 2px 80px);
+    repeating-linear-gradient(90deg, rgba(245, 165, 36, .55) 0 2px, transparent 2px 80px),
+    repeating-linear-gradient(0deg, rgba(245, 165, 36, .55) 0 2px, transparent 2px 80px);
   transform: perspective(500px) rotateX(62deg);
   transform-origin: bottom;
   mask-image: linear-gradient(to top, #000 10%, transparent 90%);
   -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 90%);
 }
 .hero .inner { position: relative; z-index: 1; width: 100%; }
-.hero__logo { width: 112px; filter: drop-shadow(0 0 28px rgba(138, 43, 226, .8)); }
+.hero__logo { width: 112px; filter: drop-shadow(0 0 28px rgba(245, 165, 36, .8)); }
 .hero__stage {
   display: inline-block;
   margin: 26px 0 10px;
   padding: 4px 14px;
   border-radius: 999px;
   background: var(--stage);
+  color: var(--on-amber);
   font-size: .8rem;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -90,7 +93,7 @@ img { max-width: 100%; display: block; }
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -.02em;
-  background: linear-gradient(100deg, #fff 30%, var(--soft) 70%, #7fe7ff);
+  background: linear-gradient(100deg, #fff 30%, #ffd27a 70%, var(--soft));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -111,10 +114,11 @@ img { max-width: 100%; display: block; }
 .button--primary {
   border-color: transparent;
   background: linear-gradient(100deg, var(--primary), var(--secondary));
-  box-shadow: 0 0 32px rgba(138, 43, 226, .55);
+  color: var(--on-amber);
+  box-shadow: 0 0 32px rgba(245, 165, 36, .55);
 }
-.button--primary:hover { background: linear-gradient(100deg, var(--secondary), var(--primary));
-                         box-shadow: 0 0 46px rgba(138, 43, 226, .8); }
+.button--primary:hover { background: linear-gradient(100deg, var(--secondary), var(--primary)); color: var(--on-amber);
+                         box-shadow: 0 0 46px rgba(245, 165, 36, .8); }
 
 /* --- the numbers ---------------------------------------------------------------------------------------------- */
 .numbers {
@@ -140,7 +144,7 @@ img { max-width: 100%; display: block; }
 .specs span { display: block; text-transform: none; letter-spacing: .08em; font-size: .72rem; line-height: 1.4; }
 .specs sup a, #spec-notes .mark { color: var(--soft); }
 .band--specs { border-top: none; }
-.band { background: linear-gradient(90deg, var(--deep), var(--ink), var(--deep)); border-block: 1px solid rgba(169, 139, 255, .25); }
+.band { background: linear-gradient(90deg, var(--deep), var(--ink), var(--deep)); border-block: 1px solid rgba(245, 165, 36, .25); }
 
 /* --- sections ------------------------------------------------------------------------------------------------- */
 section { padding: 90px 0; }
@@ -165,15 +169,15 @@ section h2 {
   height: 14px;
   border-radius: 4px;
   background: linear-gradient(135deg, var(--soft), var(--secondary));
-  box-shadow: 0 0 12px rgba(169, 139, 255, .8);
+  box-shadow: 0 0 12px rgba(245, 165, 36, .8);
 }
 .shot {
   border-radius: 18px;
-  border: 1px solid rgba(169, 139, 255, .35);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 60px rgba(88, 53, 206, .35);
+  border: 1px solid rgba(245, 165, 36, .35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 60px rgba(205, 139, 34, .35);
 }
 .dark { background: var(--ink); }
-.glow { background: radial-gradient(circle at 50% 0%, rgba(88, 53, 206, .35), transparent 60%), var(--page); }
+.glow { background: radial-gradient(circle at 50% 0%, rgba(205, 139, 34, .35), transparent 60%), var(--page); }
 
 /* --- the apps ------------------------------------------------------------------------------------------------- */
 .category .shot { margin: 10px 0 36px; }
@@ -184,12 +188,12 @@ section h2 {
   gap: 10px;
   padding: 20px;
   border-radius: 16px;
-  background: linear-gradient(160deg, rgba(88, 53, 206, .22), rgba(30, 19, 64, .65));
-  border: 1px solid rgba(169, 139, 255, .22);
+  background: linear-gradient(160deg, rgba(205, 139, 34, .22), rgba(42, 38, 34, .65));
+  border: 1px solid rgba(245, 165, 36, .22);
   color: var(--mist);
   transition: transform .15s, border-color .15s, box-shadow .15s;
 }
-.card:hover { transform: translateY(-4px); border-color: var(--soft); box-shadow: 0 0 30px rgba(138, 43, 226, .4);
+.card:hover { transform: translateY(-4px); border-color: var(--soft); box-shadow: 0 0 30px rgba(245, 165, 36, .4);
               color: var(--mist); }
 .card header { display: flex; align-items: center; gap: 12px; }
 .card img { width: 44px; height: 44px; border-radius: 10px; }
@@ -207,10 +211,10 @@ section h2 {
 /* --- And more: the small touches, highlighted above the safety band ------------------------------------------ */
 .more {
   background:
-    radial-gradient(circle at 15% 20%, rgba(0, 220, 255, .18), transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(138, 43, 226, .35), transparent 45%),
+    radial-gradient(circle at 15% 20%, rgba(255, 214, 150, .18), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(245, 165, 36, .35), transparent 45%),
     var(--deep);
-  border-top: 1px solid rgba(169, 139, 255, .35);
+  border-top: 1px solid rgba(245, 165, 36, .35);
 }
 .chips { list-style: none; margin: 26px 0 0; padding: 0; display: grid;
          grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
@@ -218,13 +222,13 @@ section h2 {
   padding: 16px 20px;
   border-radius: 14px;
   background: rgba(255, 255, 255, .06);
-  border: 1px solid rgba(169, 139, 255, .4);
-  box-shadow: 0 0 22px rgba(138, 43, 226, .25), inset 0 0 18px rgba(169, 139, 255, .08);
+  border: 1px solid rgba(245, 165, 36, .4);
+  box-shadow: 0 0 22px rgba(245, 165, 36, .25), inset 0 0 18px rgba(245, 165, 36, .08);
   color: #fff;
 }
 
 /* --- the safety band, the video and the steps ----------------------------------------------------------------- */
-.safety { background: linear-gradient(100deg, var(--primary), var(--secondary)); }
+.safety { background: var(--raised); border-block: 1px solid rgba(245, 165, 36, .45); }
 .safety .lead { color: #fff; margin: 0; }
 .kicker--warn { color: var(--warn); font-weight: 800; }
 .video { display: block; position: relative; }
@@ -237,13 +241,13 @@ section h2 {
   height: 96px;
   margin: -48px 0 0 -48px;
   border-radius: 50%;
-  background: rgba(18, 12, 34, .7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center / 48px no-repeat;
-  box-shadow: 0 0 40px rgba(138, 43, 226, .9);
+  background: rgba(28, 26, 23, .7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center / 48px no-repeat;
+  box-shadow: 0 0 40px rgba(245, 165, 36, .9);
 }
 .steps { counter-reset: step; list-style: none; padding: 0; margin: 0 0 34px; display: grid;
          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
 .steps li { counter-increment: step; padding: 22px; border-radius: 16px; background: rgba(255, 255, 255, .06);
-            border: 1px solid rgba(169, 139, 255, .22); color: var(--mist); }
+            border: 1px solid rgba(245, 165, 36, .22); color: var(--mist); }
 .steps li::before { content: counter(step); display: block; font-size: 2rem; font-weight: 800; color: var(--soft); }
 
 /* --- the footer ----------------------------------------------------------------------------------------------- */

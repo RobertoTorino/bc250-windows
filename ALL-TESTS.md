@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3598 test functions (3598 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3597 test functions (3597 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -41,15 +41,15 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 138 |  |
+| [dev/nrt](#devnrt) | 5 | 139 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 47 | 299 |  |
-| **All** | | **3598** | **0 s** |
+| [tools](#tools) | 47 | 297 |  |
+| **All** | | **3597** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3053,7 +3053,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-138 tests in 5 files.
+139 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3117,9 +3117,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_githubs_time_of_a_release_is_its_ci_before_start_and_from_its_commit_to_the_end_of_its_run` |  |  | Two releases in the checkout, each a commit on top of the one CI passed on; a failed run and a run on a tag are no releases; what the owner waited between CI and Start is not counted. |
 | `test_flow.py` | `test_a_release_that_still_runs_counts_the_time_so_far_and_a_first_release_has_no_deviation` |  |  | A release that still runs counts the time so far and a first release has no deviation. |
 | `test_flow.py` | `test_times_and_deviations_in_words` |  |  | Times and deviations in words. |
-| `test_flow.py` | `test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_on_github_passed` |  |  | Owner, 20-11-2026: the current release is "the release that is NOW started with step 1 in NRT". |
-| `test_flow.py` | `test_the_clock_counts_the_work_and_not_the_waiting` |  |  | Owner, 20-11-2026 ("very bizarre numbers"): a window left open between Get up to date and Commit counted 40 minutes of waiting, 48 minutes against the 3 of the release before. |
-| `test_flow.py` | `test_the_page_shows_the_previous_release_the_current_one_and_the_deviation` |  |  | Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time (its CI and its release run) while this tool did not time it; the Current release is a dash until its first step is pressed, then counts; the deviation and its banner are the current one against the previous. |
+| `test_flow.py` | `test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_is_finished` |  |  | Owner, 15-12-2026: "I want to know the real time it takes", and "waiting should NOT be counted". |
+| `test_flow.py` | `test_the_clock_does_not_mix_this_computers_clock_with_githubs` |  |  | 15-12-2026: the end came from GitHub's clock, 25 s behind this computer's, and the release showed 25 s short. |
+| `test_flow.py` | `test_a_round_that_was_never_released_does_not_count` |  |  | 15-12-2026: a Commit, Push and CI at 03:10 that no release followed counted along with the next round, an hour later: 25 minutes. |
+| `test_flow.py` | `test_the_page_shows_the_previous_release_the_current_one_and_the_deviation` |  |  | Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time (its CI and its release run) while this tool did not time it; the Current release is a dash until its first step is pressed, then counts; the deviation and its banner are the current one against the previous, only when both were measured here (owner, 15-12-2026: GitHub's own time leaves out this computer and the waiting). |
 | `test_flow.py` | `test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not` |  |  | A clock left running is kept and one that ended or is old is not. |
 | `test_flow.py` | `test_the_times_are_read_through_the_windows_source` |  |  | The build indicator asks with each look (check_times): the source runs off the GUI thread and its answer fills the boxes; a source that cannot reach GitHub leaves them as they were. |
 | `test_flow.py` | `test_the_time_boxes_are_in_the_header_as_wide_as_its_pills` |  |  | Owner, 11-12-2026: Previous release, Current release and Deviation on the header's row, after its pills. |
@@ -3400,7 +3401,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_article.py` | `test_the_quickfix_card_has_only_its_line_from_the_copy` |  |  | The quickfix card is like every other card: its one line from copy.md, no list of names under it (owner, 26-11-2026). |
 | `test_article.py` | `test_and_more_sits_above_the_safety_band` |  |  | And more sits above the safety band. |
 | `test_article.py` | `test_changes_and_publish_touch_only_the_articles_files` |  |  | Changes and publish touch only the articles files. |
-| `test_article.py` | `test_publish_commands_commit_the_articles_files_and_push` |  |  | Run against a local bare repository: the commit has the article's files, its message, and reaches the remote. |
+| `test_article.py` | `test_publish_commands_commit_every_change_in_the_folder_and_push` |  |  | Run against a local bare repository: the commit has the article's files and the folder's other changes, its message, and reaches the remote (owner, 15-12-2026: the CHANGELOG needed a commit by hand). |
 | `test_article.py` | `test_unsent_lists_what_github_lacks_until_the_push` |  |  | An Export into the website's folder writes the article without a commit (owner, 30-11-2026: the app said Up to date). |
 | `test_article.py` | `test_unsent_is_empty_without_git` |  |  | Unsent is empty without git. |
 | `test_article.py` | `test_each_headline_line_in_the_copy_is_a_line_on_the_page` |  |  | copy.md sets where the headline breaks: a line there is a line on the page (owner, 25-11-2026). |
@@ -3666,7 +3667,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-299 tests in 47 files.
+297 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3825,9 +3826,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_mkdocs_hooks.py` | `test_only_pictures_a_page_names_are_converted` |  |  | Only pictures a page names are converted. |
 | `test_mkdocs_hooks.py` | `test_every_app_chapter_shows_its_icon` |  |  | An app's chapter starts with the app's icon beside its heading (two chapters once lacked it). |
 | `test_mkdocs_hooks.py` | `test_every_wiki_page_starts_with_an_icon_or_a_symbol` |  |  | Every page of the wiki starts with an app's icon or a symbol (a page-icon) above its heading (owner, 15-11-2026); the Home page starts with its pictures. |
-| `test_mkdocs_hooks.py` | `test_the_next_controller_at_each_portal_release` |  |  | The next controller at each portal release. |
-| `test_mkdocs_hooks.py` | `test_the_home_page_gets_the_controller_of_this_release` |  |  | The home page gets the controller of this release. |
-| `test_mkdocs_hooks.py` | `test_every_controller_picture_fits_beside_the_board` |  |  | Listed once each, every picture in the folder listed, WebP with transparency at the size of the first. |
+| `test_mkdocs_hooks.py` | `test_the_home_page_shows_one_controller_that_fits_beside_the_board` |  |  | Owner, 15-12-2026: the brushed titanium controller, always; it no longer changes with each portal release. |
 | `test_move_pin.py` | `test_xenia_takes_the_tag_its_commit_and_the_time` |  |  | Xenia takes the tag its commit and the time. |
 | `test_move_pin.py` | `test_a_build_that_cannot_be_checked_is_refused` |  |  | A build that cannot be checked is refused. |
 | `test_move_pin.py` | `test_kytyps5_takes_the_date_and_commit_of_the_latest_release` |  |  | Kytyps5 takes the date and commit of the latest release. |

@@ -218,25 +218,31 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
     its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge, and
     **Finished** is lit.
 
-In the header, after its pills, three boxes say how long a release takes up to its device test. They are **Previous
-release**, **Current release** and the **Deviation** between the two. A box writes a time short, such as
-*7m 03s*.
+In the header, after its pills, three boxes say how long a release takes. They are **Previous release**, **Current
+release** and the **Deviation** between the two. A box writes a time short, such as *7m 03s*.
 
 - **Previous release** is the last release that went out before the one you are making. Its time is the one the
   tool measured for it. The tool may not have timed a release. Then it is GitHub's own time, its CI before Start and
   its release run. The box's tooltip says which.
-- **Current release** is the release you are making. Its time starts with the first step you press. That is Get up
-  to date, Commit, Push or Start new release. It ends when the release on GitHub passed. It adds up the time the steps
-  work:
+- **Current release** is the release you are making. Its time starts with the first step you press: Commit, Push
+  or Start new release. It ends when the tool sees **Finished**. Then GitHub runs nothing more for the release, and
+  the `Pin ...` commit is pulled in. It adds up the time something works for the release, on this computer's
+  clock:
     - a command that runs on this computer
-    - GitHub's CI on the commit
+    - GitHub's CI on the pushed commit
     - the release run
+    - GitHub's runs after Publish
 
-    The time the tool waits for you between two steps is not counted. Until you press a step, it shows a dash.
-    When you close the tool and open it again during a release, it keeps the time worked until then.
-- **Deviation** compares the current release with the previous one. When the current one takes over 2 minutes
-  longer, an orange banner shows it too. Otherwise, it shows in its box only, also at 0 or less. The limit is
-  `DEVIATION_LIMIT` in `dev/nrt/nexus_release_tool/flow.py`.
+    The time the tool waits for you is not counted, the device test included. Until you press a step, it shows a
+    dash. When you close the tool and open it again during a release, it keeps the time worked until then. The tool
+    must be open to see the end. Otherwise, the release ends when you open it again.
+
+    A Commit or Push after CI passed, when no release was started since the first step, starts the time anew. That
+    round was never released. A fix after CI failed, or after **Not OK**, stays part of the release.
+- **Deviation** compares the current release with the previous one, only when the tool measured both. GitHub's own
+  time leaves out this computer and the waiting, so the box shows a dash then. When the current one takes over 2
+  minutes longer, an orange banner shows it too. Otherwise, it shows in its box only, also at 0 or less. The limit
+  is `DEVIATION_LIMIT` in `dev/nrt/nexus_release_tool/flow.py`.
 
 You can start the same run by hand, without the tool. This starts it on the newest pushed commit:
 

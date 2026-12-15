@@ -332,21 +332,22 @@ Text colors:
 
   ![Sample text in #141414](design/colors/text-141414.svg)
 
-- `#1d1e22` Suite deep: a button's text on hover in the dark and raised sections.
+- `#2a2622` Suite deep: a button's text on hover in the dark and raised sections.
 
-  ![Sample text in #1d1e22](design/colors/text-1d1e22.svg)
+  ![Sample text in #2a2622](design/colors/text-2a2622.svg)
 
 Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#292b31](design/colors/block-292b31.svg) | `#292b31` | Suite primary, the raised surface: Material's primary color, table headings and the Get started section. |
+| ![#3a322a](design/colors/block-3a322a.svg) | `#3a322a` | Suite primary, the raised surface: Material's primary color, table headings and the Get started section. |
 | ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | Suite secondary, the amber: the accent, the stage pill and the Download button. The accent shows as hover rings on linked images. It is also the lighter main color. |
 | ![#cd8b22](design/colors/block-cd8b22.svg) | `#cd8b22` | The darker amber, as the darker main color. |
 | ![#f5a5241a](design/colors/block-f5a5241a.svg) | `#f5a5241a` | The amber at 10 %, behind what is under the pointer. |
 | ![#f5a52440](design/colors/block-f5a52440.svg) | `#f5a52440` | The amber glow under the pictures at the top of the home page (25 %). |
-| ![#1d1e22](design/colors/block-1d1e22.svg) | `#1d1e22` | Suite deep: header and tabs, the hero's top. |
-| ![#121214](design/colors/block-121214.svg) | `#121214` | Suite ink: the page background, the dark section and the home page's footer. |
+| ![#2a2622](design/colors/block-2a2622.svg) | `#2a2622` | Suite deep: header and tabs, the hero's top. |
+| ![#262220](design/colors/block-262220.svg) | `#262220` | Suite surface: the home page's dark section, a step lighter than the page. |
+| ![#1c1a17](design/colors/block-1c1a17.svg) | `#1c1a17` | Suite ink, warm graphite: the page background and the home page's footer. |
 | ![#00000073](design/colors/block-00000073.svg) | `#00000073` | The shadow under the board and the controller at the top of the home page (45 %). |
 | ![#ffffff](design/colors/block-ffffff.svg) | `#ffffff` | Button background on hover in the dark and raised sections. |
 | ![#ffffff1f](design/colors/block-ffffff1f.svg) | `#ffffff1f` | Behind a link in the header under the pointer (12 %). |
@@ -805,25 +806,26 @@ Drawn by MkDocs Material in the wiki's colors.
 
 | Icon | Name | Pages |
 | --- | --- | --- |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/cast.svg" width="24" alt=""> | `material-cast` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/chip.svg" width="24" alt=""> | `material-chip` | What is the BC-250? |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/clipboard-check-outline.svg" width="24" alt=""> | `material-clipboard-check-outline` | Board Test: the script |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/code-braces.svg" width="24" alt=""> | `material-code-braces` | Development |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/cog-outline.svg" width="24" alt=""> | `material-cog-outline` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/download.svg" width="24" alt=""> | `material-download` | Tools for every part of the board. { .home-hero__lead } |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/expansion-card.svg" width="24" alt=""> | `material-expansion-card` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/eye-off-outline.svg" width="24" alt=""> | `material-eye-off-outline` | Privacy |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/gamepad-variant.svg" width="24" alt=""> | `material-gamepad-variant` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/github.svg" width="24" alt=""> | `material-github` | GitHub settings |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/image-multiple-outline.svg" width="24" alt=""> | `material-image-multiple-outline` | Covers from SteamGridDB |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/leaf.svg" width="24" alt=""> | `material-leaf` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/play-circle-outline.svg" width="24" alt=""> | `material-play-circle-outline` | Portal Tour |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/record-rec.svg" width="24" alt=""> | `material-record-rec` | Recording and screenshots |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shape-outline.svg" width="24" alt=""> | `material-shape-outline` | App categories |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shield-lock-outline.svg" width="24" alt=""> | `material-shield-lock-outline` | Security |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/sitemap-outline.svg" width="24" alt=""> | `material-sitemap-outline` | Architecture and consistency |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/speedometer.svg" width="24" alt=""> | `material-speedometer` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/stethoscope.svg" width="24" alt=""> | `material-stethoscope` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tag-outline.svg" width="24" alt=""> | `material-tag-outline` | Releases |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/toolbox-outline.svg" width="24" alt=""> | `material-toolbox-outline` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tray-arrow-down.svg" width="24" alt=""> | `material-tray-arrow-down` | Install |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tune-variant.svg" width="24" alt=""> | `material-tune-variant` | Tools for every part of the board. { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/trophy-outline.svg" width="24" alt=""> | `material-trophy-outline` | Tools for every part of the board. { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/view-dashboard-outline.svg" width="24" alt=""> | `material-view-dashboard-outline` | Dashboard |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/view-grid-outline.svg" width="24" alt=""> | `material-view-grid-outline` | The apps |
 

@@ -199,8 +199,9 @@ def test_changes_and_publish_touch_only_the_articles_files(tmp_path):
     assert (site / "index.html").read_text(encoding="utf-8") == built.html
 
 
-def test_publish_commands_commit_the_articles_files_and_push(tmp_path):
-    """Run against a local bare repository: the commit has the article's files, its message, and reaches the remote."""
+def test_publish_commands_commit_every_change_in_the_folder_and_push(tmp_path):
+    """Run against a local bare repository: the commit has the article's files and the folder's other changes, its
+    message, and reaches the remote (owner, 15-12-2026: the CHANGELOG needed a commit by hand)."""
     import subprocess
 
     remote, site = tmp_path / "remote.git", tmp_path / "site"
@@ -208,17 +209,18 @@ def test_publish_commands_commit_the_articles_files_and_push(tmp_path):
     subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
     subprocess.run(["git", "clone", "-q", str(remote), str(site)], check=True, capture_output=True)
     (site / ".nojekyll").write_text("")
-    (site / "notes.txt").write_text("not the article's")
-    subprocess.run([*git, "-C", str(site), "add", ".nojekyll"], check=True)
+    (site / "CHANGELOG").write_text("start")
+    subprocess.run([*git, "-C", str(site), "add", ".nojekyll", "CHANGELOG"], check=True)
     subprocess.run([*git, "-C", str(site), "commit", "-qm", "start"], check=True)
     subprocess.run([*git, "-C", str(site), "push", "-q", "-u", "origin", "main"], check=True, capture_output=True)
+    (site / "CHANGELOG").write_text("an entry")
     article.publish(article.build(), site)
     for command in article.publish_commands(site):
         subprocess.run([command[0], *git[1:], *command[1:]], check=True, capture_output=True)
     log = subprocess.run(["git", "-C", str(remote), "log", "-1", "--format=%s", "--name-only"],
                          capture_output=True, text=True, check=True).stdout
     assert log.splitlines()[0] == "see the changelog"
-    assert "index.html" in log and "article.css" in log and "notes.txt" not in log
+    assert "index.html" in log and "article.css" in log and "CHANGELOG" in log
 
 
 def test_unsent_lists_what_github_lacks_until_the_push(tmp_path):
@@ -245,6 +247,8 @@ def test_unsent_lists_what_github_lacks_until_the_push(tmp_path):
     assert [command[3] for command in article.publish_commands(site, commit=False)] == ["push"]
     subprocess.run([*git, "push", "-q"], check=True, capture_output=True)
     assert article.unsent(site) == []
+    (site / "CHANGELOG").write_text("an entry")                   # not the article's, and it counts
+    assert article.unsent(site) == ["CHANGELOG"] and article.uncommitted(site)
 
 
 def test_unsent_is_empty_without_git(tmp_path):

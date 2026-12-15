@@ -747,16 +747,17 @@ The pills:
   pictures and fonts. An export never writes over a folder that is there already.
   A git checkout, such as the website's folder, is the exception. There, Export writes the files straight into it,
   over the old ones. It removes nothing. Publish then commits and pushes them.
-- **Screenshots** takes the stills of the portal again.
+- **Screenshots** takes the stills of the portal again. While they are out of date, the pill has an orange edge.
 - **Text check** runs `tools/text_check.py` on `copy.md`. Its output shows below the table.
 - **Publish** sends the article to the website. Its caption counts the files that GitHub doesn't have yet,
   or says **Up to date**. These are files that differ from the website's folder. Files written there but not
-  committed or pushed yet count too. The first click asks for the website's folder, the checkout of its repository. The app
+  committed or pushed yet count too, such as the folder's `CHANGELOG` and `README.md`. While a change waits, the
+  pill has an orange edge. The first click asks for the website's folder, the checkout of its repository. The app
   takes only a checkout of `RobertoTorino/bc250-windows-suite`, this suite's website, and remembers it.
   Then Publish asks first. It writes the article into the folder and removes the pictures it no
-  longer has. It commits only the article's files as "see the changelog" and pushes to GitHub. When the
-  commit is there already, it only pushes. The website shows
-  the new article a minute or two later. Other files in the folder, such as `.nojekyll`, stay as they are.
+  longer has. It commits every change in the folder as "see the changelog", the article's and the others, and
+  pushes to GitHub. You don't commit or push in the folder yourself. When the commit is there already, it only
+  pushes. The website shows the new article a minute or two later.
   **Other folder…** in the question takes another folder. The pill is off while the website is up to date.
 
 The globe beside the round **i** opens the website in the browser. Its address comes from the website's folder. A

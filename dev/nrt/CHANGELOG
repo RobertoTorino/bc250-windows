@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 05:39:34
+
+Fixed. The Current release box now adds up the time something works for the release, every time on this computer's clock, from the first step pressed (Commit, Push or Start new release) to Finished: the commands here, GitHub's CI, the release run and GitHub's runs after Publish. The time the tool waits for you, the device test included, is not counted. It stopped at the device test and took that end from GitHub's clock: with this computer 25 s ahead of GitHub, a release showed 25 s short. Get up to date no longer starts the time. A Commit or Push after CI passed, with no release started, starts it anew. The Deviation box compares only two releases timed here. Times recorded before this change are not compared.
+
 Changelog: 15-12-2026 05:11:31
 
 Fixed. A release took more than 25 minutes; three changes take about 7 off it. Push no longer runs tools/ci-local.sh before git push: GitHub's CI runs the same jobs right after, and the jobs here took 5 to 7 minutes. Run tools/ci-local.sh yourself to test here first. Publish now also pulls in the release's Pin ... commit, so Pull (15) no longer waits for a press. The GitHub build pill looks every 5 s instead of 15 s while a build runs, so Start new release starts sooner after CI passed.
