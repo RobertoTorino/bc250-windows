@@ -796,10 +796,8 @@ Icons the apps take from the desktop's style or icon theme, so they look differe
 
 | Name | Used by |
 | --- | --- |
-| `SP_BrowserReload` | Nexus Dependencies for Windows |
 | `SP_MessageBoxInformation` | Win Board Test, Nexus Dependencies for Windows |
 | `SP_MessageBoxWarning` | Win Board Test |
-| `view-refresh` | Nexus Dependencies for Windows |
 
 ### Material Design icons in the wiki
 

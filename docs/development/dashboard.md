@@ -533,9 +533,10 @@ administrator.** Windows asks before such a tool runs. Where a tool has two form
 
 ### Fix
 
-**Fix** sits beside the check button. It is on when something can be fixed, and its tooltip says what. A click
+**Fix** sits beside **Refresh**, which runs the check again. Fix is on when something can be fixed, and its tooltip says what. A click
 lists every command it will run and asks first. **No** changes nothing. **Yes** runs the commands one after the
-other, in a window that shows their output. It stops at the first that fails. Then the check runs again.
+other, in a window that shows their output. It stops at the first that fails. As soon as the commands end, the
+check runs again, while that window still shows their output.
 
 - Fix never changes the packages an app's program carries. Such a package that is **Missing**, at a **Wrong
   version** or that **Needs update** comes with a release of the app. The card's advice names the version that

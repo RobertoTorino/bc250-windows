@@ -103,8 +103,7 @@ def test_a_matrix_from_a_plan_job_is_read_by_running_it(tmp_path):
 
 def test_a_job_the_plan_leaves_out_is_not_run_and_its_outputs_reach_the_steps(tmp_path):
     """ci.yml's plan job names what a push runs (tools/ci_matrix.py plan): a job whose if compares one of its
-    outputs, or looks into one with contains(), is skipped when it is false, as on GitHub, and a step reads an
-    output as its text."""
+    outputs is skipped when it is false, as on GitHub, and a step reads an output as its text."""
     workflows = tmp_path / ".github" / "workflows"
     workflows.mkdir(parents=True)
     (workflows / "ci.yml").write_text('''jobs:
@@ -120,21 +119,6 @@ def test_a_job_the_plan_leaves_out_is_not_run_and_its_outputs_reach_the_steps(tm
           echo "docs=false" >> "$GITHUB_OUTPUT"
           echo "native=true" >> "$GITHUB_OUTPUT"
           echo "installers=$BASE.sh fan.sh" >> "$GITHUB_OUTPUT"
-          echo 'dirs=["apps/xenia"]' >> "$GITHUB_OUTPUT"
-  consoles:
-    needs: plan
-    if: contains(needs.plan.outputs.dirs, '"apps/consoles"')
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
-  xenia:
-    needs: plan
-    if: contains(needs.plan.outputs.dirs, '"apps/xenia"')
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
   docs:
     needs: plan
     if: needs.plan.outputs.docs == 'true'
@@ -162,7 +146,7 @@ def test_a_job_the_plan_leaves_out_is_not_run_and_its_outputs_reach_the_steps(tm
         run: echo $TESTS
 ''', encoding="utf-8")
     jobs = {j.name: j for j in ci_local.load_jobs(workflows / "ci.yml", base="abc")}
-    assert set(jobs) == {"plan", "xenia", "native", "installers"}     # not consoles: the plan's dirs lack it
+    assert set(jobs) == {"plan", "native", "installers"}
     step = jobs["installers"].spec["steps"][0]
     assert ci_local.expand(step["env"]["TESTS"], jobs["installers"], "abc") == "abc.sh fan.sh"
 

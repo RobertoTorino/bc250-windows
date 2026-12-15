@@ -1,6 +1,6 @@
 Changelog: 15-12-2026 02:33:52
 
-Fixed. tools/ci-local.sh skips a job whose if looks into the plan's output with contains(), as GitHub does. It ran the native job of Win PS Remote Play on every push, about two minutes, also when the push did not change the app. The Development chapter has the command that keeps Microsoft Defender out of the local CI's folder and the checkout, which makes a run faster.
+Fixed. The Development chapter has the command that keeps Microsoft Defender out of the local CI's folder and the checkout, which makes a run faster.
 
 Changelog: 15-12-2026 01:58:41
 

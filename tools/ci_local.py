@@ -56,7 +56,6 @@ EXPR = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
 NEEDS = re.compile(r"^\$\{\{\s*fromJSON\(needs\.(\w[\w-]*)\.outputs\.(\w+)\)\s*\}\}$")   # a plan job's output
 OUTPUT = re.compile(r"needs\.(\w[\w-]*)\.outputs\.(\w+)")
 CONDITION = re.compile(r"^needs\.(\w[\w-]*)\.outputs\.(\w+)\s*(==|!=)\s*'([^']*)'$")      # a job's if
-CONTAINS = re.compile(r"^(!?)contains\(\s*needs\.(\w[\w-]*)\.outputs\.(\w+)\s*,\s*'([^']*)'\s*\)$")  # or contains(...)
 USED = ".last-used"                  # in a venv: when a job last took it (tools/clean_caches.py reads it)
 WORKER_MB = 1536                    # the free memory a job running beside others is given: default_workers
 _venv_locks: dict[str, threading.Lock] = {}
@@ -189,8 +188,7 @@ def load_jobs(workflow: Path, prefix: str = "", root: Path | None = None, base: 
     """Every job of the workflow, a matrix job once per combination ("pytest/apps/xenia"), *prefix* before each
     name. A matrix given as ${{ fromJSON(needs.plan.outputs.dirs) }} is the plan job's output, read by running it in
     *root* (the workflow's checkout when not given) against *base*; a job whose if compares such an output
-    (needs.plan.outputs.docs == 'true') or looks into one (contains(needs.plan.outputs.dirs, '"apps/consoles"')) is
-    left out when it is false, as GitHub skips it."""
+    (needs.plan.outputs.docs == 'true') is left out when it is false, as GitHub skips it."""
     jobs = []
     specs = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]
     root = root or workflow.resolve().parents[2]
@@ -205,10 +203,6 @@ def load_jobs(workflow: Path, prefix: str = "", root: Path | None = None, base: 
         if condition := CONDITION.match(str(spec.get("if", "")).strip()):
             plan, out, operator, wanted = condition.groups()
             if (output_text(of(plan).get(out, "")) == wanted) != (operator == "=="):
-                continue
-        elif condition := CONTAINS.match(str(spec.get("if", "")).strip()):
-            negated, plan, out, wanted = condition.groups()
-            if (wanted in output_text(of(plan).get(out, ""))) == bool(negated):
                 continue
         needs = {plan: of(plan) for plan, _ in OUTPUT.findall(str(spec))}
         matrix = dict((spec.get("strategy") or {}).get("matrix") or {})

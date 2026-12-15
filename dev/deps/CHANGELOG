@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 03:43:49
+
+Fixed. The check is about twice as fast: the machine's updates, the emulators and the pins are asked at the same time, and so are the GitHub requests within them and pip's calls on the venv. One after the other they took about 14 seconds. The refresh button says Refresh, in the same bold text as Fix: the icon drawn thicker turned into a blob. After Fix or a card's Update, the check runs again as soon as the commands end, no longer only when their window closes.
+
 Changelog: 15-12-2026 01:58:41
 
 Fixed. The winget card lists only the programs the suite uses: the catalog's tools, the development machine's tools of the Development chapter, and Python. Until now it listed every winget upgrade on the machine, such as foobar2000 or Outlook. Update upgrades the checked packages by their ID, no longer everything with winget upgrade --all.

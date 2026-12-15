@@ -161,10 +161,12 @@ def check_venv(run: Run, checkout: Path) -> Source:
     requirements = str(checkout / REQUIREMENTS)
     name = f"Python venv ({VENV})"
     pip = [python, "-m", "pip", "--disable-pip-version-check"]
-    done = run([python, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], capture_output=True, text=True,
-               timeout=TIMEOUT)
-    running, made = done.stdout.strip() if done.returncode == 0 else "", made_with(venv)
-    done = run([*pip, "list", "--outdated", "--format", "json"], capture_output=True, text=True, timeout=TIMEOUT)
+    with ThreadPoolExecutor(max_workers=3) as pool:     # the Python, what is installed and what is outdated, at once
+        asked = [pool.submit(run, argv, capture_output=True, text=True, timeout=TIMEOUT) for argv in (
+            [python, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], [*pip, "list", "--format", "json"],
+            [*pip, "list", "--outdated", "--format", "json"])]
+        version, listed, done = (job.result() for job in asked)
+    running, made = version.stdout.strip() if version.returncode == 0 else "", made_with(venv)
     if done.returncode != 0:
         return Source("venv", name, error=f"pip list --outdated failed: {_tail(done)}", about=VENV_ABOUT)
     try:
@@ -178,7 +180,6 @@ def check_venv(run: Run, checkout: Path) -> Source:
                text=True, timeout=TIMEOUT)
     if done.returncode != 0:
         return Source("venv", name, error=f"pip could not resolve requirements-dev.txt: {_tail(done)}", about=VENV_ABOUT)
-    listed = run([*pip, "list", "--format", "json"], capture_output=True, text=True, timeout=TIMEOUT)
     try:
         installed = {_canonical(item["name"]): item["version"] for item in json.loads(listed.stdout or "[]")}
         report = json.loads(done.stdout)

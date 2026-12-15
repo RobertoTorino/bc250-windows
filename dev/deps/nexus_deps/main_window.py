@@ -7,13 +7,12 @@ the widgets draw with, not the suite's."""
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from urllib.parse import quote
 
-from PyQt6.QtCore import QPoint, QProcess, QSize, Qt
-from PyQt6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PyQt6.QtCore import QProcess, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
     QScrollArea, QSizePolicy, QStyle, QToolButton, QVBoxLayout, QWidget,
@@ -503,26 +502,12 @@ def _set_box_colour(box: MetricBox, colour: str) -> None:
     box.set_colour(colour)
 
 
-def _text_icon(icon: QIcon, size: int, heavier: float = 0.0) -> QIcon:
-    """The icon in the theme's text color, like the text of the boxes, whatever the desktop theme. *heavier* draws
-    its strokes that many pixels thicker (owner, 28-11-2026: the refresh icon was too thin beside the bold Fix)."""
-    pixmap = icon.pixmap(size, size)
-    painter = QPainter(pixmap)
-    painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
-    painter.fillRect(pixmap.rect(), QColor(current_theme().text))
-    painter.end()
-    if heavier <= 0:
-        return QIcon(pixmap)
-    heavy = QPixmap(pixmap.size())
-    heavy.setDevicePixelRatio(pixmap.devicePixelRatio())
-    heavy.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(heavy)
-    for step in range(16):                  # the icon drawn around a circle of that radius, then over its middle
-        angle = 2 * math.pi * step / 16
-        painter.drawPixmap(QPoint(round(heavier * math.cos(angle)), round(heavier * math.sin(angle))), pixmap)
-    painter.drawPixmap(0, 0, pixmap)
-    painter.end()
-    return QIcon(heavy)
+def read_system() -> tuple[Source, ...]:
+    """The machine's updates, the emulators' upstreams and the pins, asked at the same time: one after the other they
+    took twice as long (owner, 15-12-2026: the window was too slow)."""
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs = (pool.submit(read_sources), pool.submit(read_upstreams, "seen"), pool.submit(read_pins, "seen"))
+        return tuple(source for job in jobs for source in job.result())
 
 
 def summary(result: CheckResult) -> tuple[list[str], list[str]]:
@@ -629,7 +614,9 @@ class ConfirmDialog(QDialog):
 
 class FixDialog(QDialog):
     """Runs the steps of a Plan one after the other with QProcess and shows their output; it stops at the first
-    step that fails. Closing it while a step runs stops that step."""
+    step that fails. Closing it while a step runs stops that step. ended: the steps are over, done or not."""
+
+    ended = pyqtSignal()
 
     def __init__(self, plan: Plan, parent: QWidget | None = None):
         super().__init__(parent)
@@ -707,6 +694,7 @@ class FixDialog(QDialog):
         else:
             text = f"<span style='color:{GREEN}; font-weight:700;'>Done.</span>"
         self.status.setText(text)
+        self.ended.emit()
 
     def reject(self) -> None:
         if self.running:
@@ -744,7 +732,7 @@ class DependencyWindow(QMainWindow):
         self.worker.finished.connect(self._checked)
         self.system_worker = UpdateChecker(self)
         self.system_worker.finished.connect(self._system_read)
-        self._system = system or (lambda: read_sources() + read_upstreams("seen") + read_pins("seen"))
+        self._system = system or read_system
         self.system_cards: dict[str, SystemCard] = {}
         self.apps = apps
         self._check = check or (lambda: check_all(_catalog(dependencies), tools, apps, INFO.user_agent))
@@ -765,19 +753,17 @@ class DependencyWindow(QMainWindow):
         for box in (self.box_system, self.box_packages, self.box_tools, self.box_missing, self.box_needs_update,
                     self.box_updates, self.box_cves):
             header.add_second(box, 1)
-        # An icon-only button the size of the boxes beside it
-        self.check_button = QPushButton()
-        self.check_button.setIcon(_text_icon(QIcon.fromTheme(
-            "view-refresh", self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload)), 32, heavier=1.5))
-        self.check_button.setIconSize(QSize(32, 32))
-        self.check_button.setAccessibleName("Check again")
+        # Refresh: a button the size of the boxes beside it, in words like Fix (owner, 15-12-2026: the icon was a blob)
+        self.check_button = QPushButton("Refresh")
+        self.check_button.setAccessibleName("Refresh")
         self.check_button.setToolTip("Check again: the machine's updates, the apps, their "
                                      "packages and tools, and ask PyPI")
         self.check_button.setMinimumWidth(120)
         self.check_button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         box_style = (surface_style(selector="QPushButton", theme=current_theme())     # a box like those beside it
                      + f"QPushButton:hover {{ border-color:{outline()}; }}")
-        self.check_button.setStyleSheet(box_style)
+        button_style = box_style + "QPushButton { font-size:16px; font-weight:700; }"
+        self.check_button.setStyleSheet(button_style)
         self.check_button.clicked.connect(self.check_updates)
         header.add_second(self.check_button, 1)
         # Fix: what is missing or must be updated, after a confirmation that lists every command
@@ -786,7 +772,7 @@ class DependencyWindow(QMainWindow):
         self.fix_button.setToolTip("Nothing to fix yet. Check first.")
         self.fix_button.setMinimumWidth(120)
         self.fix_button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        self.fix_button.setStyleSheet(box_style + "QPushButton { font-size:16px; font-weight:700; }")
+        self.fix_button.setStyleSheet(button_style)
         self.fix_button.setEnabled(False)
         self.fix_button.clicked.connect(lambda _checked=False: self.fix())
         header.add_second(self.fix_button, 1)
@@ -1018,7 +1004,8 @@ class DependencyWindow(QMainWindow):
         self.fix(Plan((step,)))
 
     def fix(self, plan: Plan | None = None) -> None:
-        """Ask with every command listed, run them in a dialog, then check again. *plan*: one card's Update."""
+        """Ask with every command listed, run them in a dialog, and check again as soon as they end, while the dialog
+        still shows their output. *plan*: one card's Update."""
         plan = plan or self.plan
         if not plan or self.fixing:
             return
@@ -1027,6 +1014,7 @@ class DependencyWindow(QMainWindow):
             return
         self.fix_button.setEnabled(False)
         self.fix_dialog = FixDialog(plan, self)
-        self.fix_dialog.finished.connect(lambda _code: self.check_updates())
+        self.fix_dialog.ended.connect(self.check_updates)
+        self.fix_dialog.finished.connect(lambda _code: self._set_plan(self.plan))     # Fix is back
         self.fix_dialog.open()
         self.fix_dialog.start()

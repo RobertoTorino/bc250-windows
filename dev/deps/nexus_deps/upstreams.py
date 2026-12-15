@@ -35,6 +35,7 @@ import tomllib
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from pathlib import Path
 
@@ -408,7 +409,9 @@ def read(section: str = "seen", catalog: dict | None = None, get: Get = _get,
     catalog = catalog or load()
     remembered = read_state(state)
     known = remembered.setdefault(section, {})
-    emulators = [check_github(entry, fetch) for entry in catalog.get("github", [])]
+    entries = catalog.get("github", [])
+    with ThreadPoolExecutor(max_workers=max(1, len(entries))) as pool:     # every emulator asked at the same time
+        emulators = list(pool.map(lambda entry: check_github(entry, fetch), entries))
     if section == "notified":
         named = remembered.setdefault("named", {})
         emulators = [_named_once(source, named) for source in emulators]

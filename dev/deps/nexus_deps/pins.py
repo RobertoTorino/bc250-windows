@@ -24,6 +24,7 @@ import hashlib
 import re
 import urllib.error
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
@@ -77,18 +78,27 @@ def check_files(checkout: Path = CHECKOUT, fetch: Fetch = upstreams._fetch) -> R
     newest shadPS4 nightly: what that manager's Install takes."""
     report = Report("", newest="On GitHub")
     asked, changed = [], []
+    files = []
     for app, (repo_name, tag_name) in FILES.items():
         module = emulator_module(checkout, app)
-        if module is None:
-            continue
-        values = upstreams.constants(module)
-        repo, tag, asset, sha256 = (str(values[name]) for name in (repo_name, tag_name, "ASSET", "SHA256"))
-        asked.append(f"{app} {tag}")
+        if module is not None:
+            values = upstreams.constants(module)
+            files.append((app, *(str(values[name]) for name in (repo_name, tag_name, "ASSET", "SHA256"))))
+
+    def release(file: tuple[str, ...]) -> object:
+        """The pinned release, or the error GitHub answered with."""
         try:
-            pinned = fetch(f"{API.format(repo=repo)}/releases/tags/{tag}")
+            return fetch(f"{API.format(repo=file[1])}/releases/tags/{file[2]}")
         except OSError as error:
-            if not _gone(error):
-                raise
+            return error
+
+    with ThreadPoolExecutor(max_workers=max(1, len(files))) as pool:       # every release asked at the same time
+        releases = list(pool.map(release, files))
+    for (app, repo, tag, asset, sha256), pinned in zip(files, releases):
+        asked.append(f"{app} {tag}")
+        if isinstance(pinned, OSError):
+            if not _gone(pinned):
+                raise pinned
             changed.append(app)
             report.moved(f"{app}'s release {tag}", "on GitHub", "gone",
                          f"{tag} is gone from {repo}: the app cannot download it anymore.")
@@ -311,7 +321,8 @@ def read(section: str = "seen", checkout: Path = CHECKOUT, state: Path | None = 
          pins: tuple[Pin, ...] = PINS) -> tuple[Source, ...]:
     """Every pin's card. For the reminder (*section* "notified"), a card names what moved once, as an emulator's
     card does (upstreams.py)."""
-    sources = [source for source in (card(pin, checkout) for pin in pins) if source is not None]
+    with ThreadPoolExecutor(max_workers=max(1, len(pins))) as pool:          # every pin asked at the same time
+        sources = [source for source in pool.map(lambda pin: card(pin, checkout), pins) if source is not None]
     if section == "notified":
         remembered = upstreams.read_state(state)
         named = remembered.setdefault("named", {})
