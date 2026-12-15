@@ -35,12 +35,12 @@ from bc250_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-VERSION = "1.20.4"
+VERSION = "2.0"
 TAG = f"v{VERSION}"
-PUBLISHED = "2026-05-16"                # when GitHub published it
+PUBLISHED = "2026-12-09"                # when GitHub published it
 ASSET = f"PPSSPP-{TAG}-Windows-x64.zip"
-SHA256 = "fbc9cd2f5131b159a92424e5c458c35ce43ba603cdded64dfc98e4bd4f17ff93"
-SIZE = 20390334                         # bytes of the zip
+SHA256 = "85f948911ba7533d1fa4dc5aa03cdea137a74bb3311e0794979117181fc2dcf8"
+SIZE = 20628181                         # bytes of the zip
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "PPSSPPWindows64.exe"          # PPSSPP's program, the same name in every build
 # A build of one's own is PPSSPP's zip: its program needs the assets folder beside it.

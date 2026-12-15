@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 01:44:07
+
+Added. Install puts in Xenia Canary build ff7fc3b, where it put in build 60622f4. Not tried on a board yet.
+
 Changelog: 14-12-2026 01:55:45
 
 Release 0.1.0.
