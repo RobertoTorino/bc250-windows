@@ -62,8 +62,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xen
 [apps.shadps4]
 name = "Win shadPS4 Manager"
 summary = "Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam."
-tag = "win-shadps4-v0.3.0"
-sha256 = "d6dfd1f9f12f4b5feea221319eaab7ace12cf995f142840e86ac4bd880fa95c9"
+tag = "win-shadps4-v0.4.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -75,8 +75,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-s
 [apps.pcsx2]
 name = "Win PCSX2 Manager"
 summary = "Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam."
-tag = "win-pcsx2-v0.3.0"
-sha256 = "d1efe1660af0603f573063239cec45cd69a591e43c1864e154434e76691a683e"
+tag = "win-pcsx2-v0.4.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -114,8 +114,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-rpcs3\\app\\Win-RPC
 [apps.vita3k]
 name = "Win Vita3K Manager"
 summary = "Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam."
-tag = "win-vita3k-v0.4.0"
-sha256 = "b90510c51225dc51138aaf84fc36c47bee7624f1ef3074eb2c74f52651da80db"
+tag = "win-vita3k-v0.5.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"

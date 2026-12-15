@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 19:11:00
+
+Release 0.6.0. Pins win-shadps4-v0.4.0, win-pcsx2-v0.4.0, win-vita3k-v0.5.0.
+
 Changelog: 15-12-2026 18:13:21
 
 Release 0.5.0. Pins win-check-v0.2.0, win-quickfix-v0.2.0, win-xenia-v0.3.0, win-shadps4-v0.3.0, win-pcsx2-v0.3.0, win-ppsspp-v0.3.0, win-rpcs3-v0.2.0, win-vita3k-v0.4.0, win-sftp-v0.2.0, win-password-v0.2.0, win-quiz-v0.2.0, win-datstation-v0.2.0, win-ssd-v0.2.0, win-overlay-v0.2.0, win-controller-v0.2.0, win-turing-v0.2.0, win-bios-v0.2.0, win-upscaler-v0.2.0, win-clb-v0.2.0, win-acpi-v0.2.0, win-consoles-v0.2.0, win-kytyps5-v0.2.0, win-webcam-v0.2.0, win-cores-v0.2.0.
