@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 22:49:13
+
+Release 0.1.0.
+
 Changelog: 15-12-2026 22:27:45
 
 Added. Win GPU Driver shows whether the GPU runs the suite's driver, the build 0.7.216.117-bc250.1 of bc250-windows-driver. It reads the registry and the checksum of the driver's INF file, without an administrator. Another build and a missing driver are told apart.
