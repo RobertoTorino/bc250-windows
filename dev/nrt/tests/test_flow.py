@@ -991,7 +991,7 @@ def test_the_time_boxes_are_in_the_header_as_wide_as_its_pills(release_window):
 
 def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     """Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. Finished
-    and CI passes are boxes with nothing to press, and no pill is number 13, so the last ones are 14 and 15. A pill
+    and CI passes are boxes with nothing to press, and no pill is number 13, so the last ones are 14 to 16. A pill
     keeps its name whatever its step does now, its caption says that, and the text that stood beside a step is its
     tooltip. Open the run opens the last release's run."""
     from PyQt6.QtGui import QDesktopServices
@@ -1001,10 +1001,10 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     page = w.release_page
     assert [pill.text() for pill in page.pills] == [
         "1. Git pull", "2. Commit", "3. Push", "4. CI passes", "5. Run CI again", "6. Start release", "7. Stop run",
-        "8. Resume run", "9. Device test", "10. Publish", "11. Not OK", "12. Finished", "14. Pull",
-        "15. Open run"]
-    assert [release_page.pill_number(place) for place in (1, 12, 13, 14)] == [1, 12, 14, 15]
-    boxes = (page.ci_box, page.ready_box)
+        "8. Resume run", "9. Device test", "10. Publish", "11. Not OK", "12. Finishing", "14. Finished",
+        "15. Pull", "16. Open run"]
+    assert [release_page.pill_number(place) for place in (1, 12, 13, 14, 15)] == [1, 12, 14, 15, 16]
+    boxes = (page.ci_box, page.ready_box, page.finished_box)
     assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill not in boxes)
     assert all(type(box).__name__ == "StepBox" and not hasattr(box, "clicked") for box in boxes)
     grid = page.findChild(QGridLayout)
@@ -1143,8 +1143,9 @@ def test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_com
 
 def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monkeypatch):
     """Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while
-    jobs still ran, and the tool said finished while git pull was still to press. All runs finished is the ninth
-    step and waits; git pull, the tenth, lights only after it; ready is said once the pull is in."""
+    jobs still ran, and the tool said finished while git pull was still to press. Finishing is the ninth step and
+    waits; git pull, the tenth, lights only after it; ready is said once the pull is in."""
+    from nexus_release_tool import release_page
     w = release_window
     page = w.release_page
     head = sh(w.root, "rev-parse", "HEAD").strip()
@@ -1155,10 +1156,13 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     monkeypatch.setattr(w.build, "runs", [wiki, release])
     page.show_state()
     assert flow.current_step(page.facts) == "ready" and page.states["ready"] == "now"
-    # All runs finished is the box Finished, with nothing to press: lit, with an orange edge, while it is the step
-    assert page.ready_box.toolTip().startswith("All runs finished: GitHub still runs Wiki on main.")
+    # Finishing is a box with nothing to press: lit, with an orange edge, while it is the step. Finished is not
+    # done while anything runs (owner, 15-12-2026)
+    assert page.ready_box.toolTip().startswith("Finishing: GitHub still runs Wiki on main.")
     assert page.ready_box.isEnabled() and ORANGE in page.ready_box.styleSheet()
     assert page.ready_box.caption.text() == "Waiting for 1 run"
+    assert not page.finished_box.isEnabled() and page.finished_box.caption.text() == "Nothing to press"
+    assert page.edges[page.finished_box] == release_page.EDGES["later"]
     assert page.finish_button.toolTip().startswith("Bring in the pin commit: ")
     assert page.states["finish"] != "done"
     assert page.lines["ready"] == "GitHub still runs Wiki on main. Wait until it finishes. Nothing to press."
@@ -1172,6 +1176,7 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     page.show_state()
     assert flow.current_step(page.facts) == "finish" and page.finish_button.isEnabled()     # all finished: pull
     assert page.states["ready"] == "done" and page.lines["finish"] != flow.READY
+    assert page.edges[page.finished_box] == release_page.EDGES["done"] and page.finished_box.caption.text() == "All runs finished"
     monkeypatch.setattr(w.build, "runs", [_run(head, "docs.yml", "Wiki"), release])         # pulled
     page.show_state()
     assert page.states["finish"] == "done" and page.lines["finish"] == flow.READY == \

@@ -162,6 +162,14 @@ Push.
 Within a run, several jobs go at a time. Their number is half the cores. It is lower when the free memory is short,
 with one job per 1.5 GB. It is never under two. You can set the number yourself with `--workers N`.
 
+Microsoft Defender checks every file a run writes, such as the venvs, pip's downloads and the copies of the checkout.
+A run goes faster when Defender leaves the local CI's folder and the checkout alone. Run this once in PowerShell as an
+administrator, with the path of your own checkout:
+
+```powershell
+Add-MpPreference -ExclusionPath "$env:LOCALAPPDATA\bc250-windows-ci-local","C:\Projects\bc250-windows"
+```
+
 The push commands Nexus Release Tool shows run it first (`tools/ci-local.sh && git push`). So nothing is pushed when
 a job fails.
 

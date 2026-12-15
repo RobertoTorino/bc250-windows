@@ -68,7 +68,7 @@ override it. The portal's version says **auto**. The tool works it out when it w
 what the app releases need. You can type it too.
 
 The release tab holds the release's steps as numbered pills, in rows of five. They are in the order you do them.
-No pill is number 13, so the last two are 14 and 15:
+No pill is number 13, so the last three are 14, 15 and 16:
 
 - **1.** Git pull
 - **2.** Commit
@@ -81,12 +81,14 @@ No pill is number 13, so the last two are 14 and 15:
 - **9.** Device test
 - **10.** Publish
 - **11.** Not OK
-- **12.** Finished
-- **14.** Pull
-- **15.** Open run
+- **12.** Finishing
+- **14.** Finished
+- **15.** Pull
+- **16.** Open run
 
-**CI passes** and **Finished** are boxes with nothing to press. CI passes is lit while the release waits for
-GitHub's CI. Finished is lit while the release waits for GitHub's last runs.
+**CI passes**, **Finishing** and **Finished** are boxes with nothing to press. CI passes is lit while the release
+waits for GitHub's CI. Finishing is lit while the release waits for GitHub's last runs. Finished gets a green edge
+once every run has ended, and it is lit when the release is out and pulled in and nothing is left to do.
 
 The left edge of a pill says where its step stands:
 
@@ -101,8 +103,8 @@ when its command ends. Its output is on the Commands tab. Only a lit pill does a
 or another tab. The round **i** at the right end of the header explains the release tab. Every other tab explains
 itself behind the round **i** in its first row. Click it to read the whole explanation.
 
-The numbered list below follows the release's ten steps. The step **CI passes** is the box of that name. **All runs
-finished** is the box **Finished**.
+The numbered list below follows the release's ten steps. The step **CI passes** is the box of that name. The step
+**Finishing** is the box of that name, and **Finished** follows it.
 
 1. **Get up to date** (**git pull**): you need this step only when this checkout lacks commits that GitHub has.
    They come from a push from the other machine.
@@ -209,13 +211,14 @@ finished** is the box **Finished**.
     new release**. Start new release builds the portal anew. A portal that was never published keeps its version, and
     the apps already out are skipped. Until the fix is committed, **Device test** and **Publish** stay at hand. They
     are there for a Not OK pressed by mistake.
-9. **All runs finished** (**Finished**): there is nothing to press. The box's caption counts the runs it waits
+9. **Finishing**: there is nothing to press. The box's caption counts the runs it waits
    for. Publish starts more runs on GitHub, the wiki and the runs on the
-   portal's tag. The step waits until they all finished and names the ones still running. **Pull** of the next
-   step stays off until then.
+   portal's tag. The step waits until they all finished and names the ones still running. **Finished** gets its
+   green edge after that, and **Pull** of the next step stays off until then.
 10. **Bring in the pin commit** (**Pull**): this is the last step. The *Pin ...* commit is on main. The tool knows
     of it once Publish fetched main, or once GitHub's runs on main show that commit. The step lights when GitHub runs
-    nothing more. After the pull, its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge.
+    nothing more. After the pull, its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge, and
+    **Finished** is lit.
 
 In the header, after its pills, three boxes say how long a release takes up to its device test. They are **Previous
 release**, **Current release** and the **Deviation** between the two. A box writes a time short, such as

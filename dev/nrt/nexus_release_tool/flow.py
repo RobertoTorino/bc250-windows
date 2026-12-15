@@ -412,8 +412,8 @@ STEPS = (
     ("publish", "Publish", "The test passed: publish the portal. Not OK leaves it a draft."),
     # The wait before the pull (owner, 20-11-2026: git pull could be pressed while jobs still ran, and the tool said
     # finished while git pull was still to press): the pull is the last thing to do, and nothing says ready before it
-    ("ready", "All runs finished", "GitHub still runs some jobs after Publish, such as the wiki and the runs on the "
-                                   "portal's tag. Wait until they all finish."),
+    ("ready", "Finishing", "GitHub still runs some jobs after Publish, such as the wiki and the runs on the "
+                           "portal's tag. Wait until they all finish."),
     ("finish", "Bring in the pin commit", "The release wrote a commit Pin ... on main. Pull it. This is the last "
                                           "step."),
 )
