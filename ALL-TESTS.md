@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3656 test functions (3656 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3658 test functions (3658 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -41,15 +41,15 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 140 |  |
+| [dev/nrt](#devnrt) | 5 | 141 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 248 |  |
-| [tools](#tools) | 48 | 320 |  |
-| **All** | | **3656** | **0 s** |
+| [tools](#tools) | 48 | 321 |  |
+| **All** | | **3658** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3081,7 +3081,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-140 tests in 5 files.
+141 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3147,13 +3147,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_times_and_deviations_in_words` |  |  | Times and deviations in words. |
 | `test_flow.py` | `test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_is_finished` |  |  | Owner, 15-12-2026: "I want to know the real time it takes", and "waiting should NOT be counted". |
 | `test_flow.py` | `test_the_clock_does_not_mix_this_computers_clock_with_githubs` |  |  | 15-12-2026: the end came from GitHub's clock, 25 s behind this computer's, and the release showed 25 s short. |
-| `test_flow.py` | `test_a_round_that_was_never_released_does_not_count` |  |  | 15-12-2026: a Commit, Push and CI at 03:10 that no release followed counted along with the next round, an hour later: 25 minutes. |
+| `test_flow.py` | `test_starting_the_release_does_not_start_the_clock_anew` |  |  | 15-12-2026: ten minutes into a release the header showed one. |
 | `test_flow.py` | `test_the_page_shows_the_previous_release_the_current_one_and_the_deviation` |  |  | Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time (its CI and its release run) while this tool did not time it; the Current release is a dash until its first step is pressed, then counts; the deviation and its banner are the current one against the previous, only when both were measured here (owner, 15-12-2026: GitHub's own time leaves out this computer and the waiting). |
 | `test_flow.py` | `test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not` |  |  | A clock left running is kept and one that ended or is old is not. |
 | `test_flow.py` | `test_the_times_are_read_through_the_windows_source` |  |  | The build indicator asks with each look (check_times): the source runs off the GUI thread and its answer fills the boxes; a source that cannot reach GitHub leaves them as they were. |
 | `test_flow.py` | `test_the_time_boxes_are_in_the_header_as_wide_as_its_pills` |  |  | Owner, 11-12-2026: Previous release, Current release and Deviation on the header's row, after its pills. |
 | `test_flow.py` | `test_the_steps_are_numbered_pills` |  |  | Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. |
 | `test_flow.py` | `test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs` |  |  | Owner, 11-12-2026: GitHub's runs at the bottom of the release tab, over its width, where they were one line under the header with the jobs in its tooltip. |
+| `test_flow.py` | `test_the_tickers_text_is_copied_and_a_click_opens_nothing` |  |  | Owner, 15-12-2026: a click opened GitHub, so the text of the box could not be copied. |
 | `test_flow.py` | `test_start_follows_by_itself_when_this_window_saw_ci_pass` |  |  | Owner, 20-11-2026: "If CI passes in NRT we autostart". |
 | `test_flow.py` | `test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_commit_waited` |  |  | Start does not follow by itself when the settings say so or another commit waited. |
 | `test_flow.py` | `test_the_last_step_waits_until_github_runs_nothing_more` |  |  | Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press. |
@@ -3703,7 +3704,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-320 tests in 48 files.
+321 tests in 48 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3801,6 +3802,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_local.py` | `test_a_cached_folder_in_the_checkout_is_kept_between_runs` |  |  | A folder in the checkout that an actions/cache step names (native/target) outlives the copy, which every run makes new, while the key stays the same; another key starts it empty, as on GitHub (owner, 28-11-2026: cargo built every crate again in every run). |
 | `test_ci_matrix.py` | `test_the_pytest_matrix_is_every_folder_with_tests` |  |  | The pytest matrix is every folder with tests. |
 | `test_ci_matrix.py` | `test_the_suite_matches_its_workflow_and_the_layout_rule` |  |  | ci.yml reads its matrix from this tool, and the list is what tools/tests/test_layout.py wants: every folder with tests/, core, tools and dev/ among them. |
+| `test_ci_matrix.py` | `test_every_test_of_nrt_runs_in_one_of_its_two_jobs` |  |  | Owner, 15-12-2026: dev/nrt's tests took five minutes in one job. |
 | `test_ci_matrix.py` | `test_the_command_line` |  |  | The command line. |
 | `test_ci_matrix.py` | `test_a_push_runs_the_jobs_of_what_it_changed` |  |  | One app: its tests and tools' (the repository's rules), and the installer tests that name it. |
 | `test_ci_matrix.py` | `test_a_shared_file_is_the_change_of_every_folder_whose_tests_read_it` |  |  | The release commit pins apps.toml: the portal's tests, and those of the folders that read the manifest. |

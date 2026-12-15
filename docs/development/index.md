@@ -74,8 +74,9 @@ runner, in Git's bash. Only the wiki is built on Ubuntu. These are the jobs:
 - `versions`: the versions and the portal's manifest
 - `plan`: what this push runs
 - `pytest`: the tests of core, tools, every `dev/` app, the portal and every app, one folder per job
+- `pytest-nrt-flow`: `test_flow.py` of `dev/nrt`, which takes as long as the rest of that folder
 - `rules`: line endings, exec bits, the four files of every folder and workflows only at the root
-- `installers`: the PowerShell installer tests, `tools/installer-tests/*.ps1`
+- `installers`: the PowerShell installer tests, `tools/installer-tests/*.ps1`, side by side
 - `portal-zip`: the portal's zip, built as `release.yml` builds it and installed by `portal.ps1`
 - `native`: the native core of Win PS Remote Play, built with its FFmpeg and tested with cargo and from Python
 - `docs`: the wiki build
@@ -83,7 +84,9 @@ runner, in Git's bash. Only the wiki is built on Ubuntu. These are the jobs:
 `portal-zip` runs when a push changes core, the portal or `tools/`. `native` runs when a push changes
 `apps/consoles`.
 
-A release waits for CI. A commit that CI did not pass gets no release.
+A release waits for CI. A commit that CI did not pass gets no release. The release commit itself only writes the
+versions, the CHANGELOG entries and the pins. Then the CI of the commit before it counts, and CI does not run twice on
+the same code. `tools/release_commit.py` checks that. In a `Cargo.lock`, it accepts only our own crate's version.
 
 A push runs only the jobs for what it changed. The first job, `plan`, runs `tools/ci_matrix.py plan`. It compares
 the push with the commit before it, and names the jobs to run:

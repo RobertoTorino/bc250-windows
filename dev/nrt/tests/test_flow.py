@@ -857,16 +857,33 @@ def test_the_clock_does_not_mix_this_computers_clock_with_githubs():
     assert flow.clock_step(clock, "", False, old, 1340)[1] == 0                 # no end
 
 
-def test_a_round_that_was_never_released_does_not_count():
-    """15-12-2026: a Commit, Push and CI at 03:10 that no release followed counted along with the next round, an
-    hour later: 25 minutes. A Commit or Push after CI passed, with no release run since the clock started, starts
-    the clock anew. A fix after a failed CI, or after Not OK, stays part of the release."""
+def test_starting_the_release_does_not_start_the_clock_anew():
+    """15-12-2026: ten minutes into a release the header showed one. Start new release writes the versions and
+    commits them, so while its command runs the step reads Commit, then Push, with CI passed on the commit before.
+    The clock goes on, stops at the device test and goes on with Publish (owner, 15-12-2026)."""
+    passed = flow.Facts(ci="passed", something=True)
     clock = flow.clock_step(flow.NO_CLOCK, "commit", True, flow.Facts(), 1000)
-    assert flow.clock_step(clock, "commit", True, flow.Facts(ci="passed"), 5000) == (5000, 0, 0, 5000)
-    assert flow.clock_step(clock, "push", True, flow.Facts(ci="passed"), 5000) == (5000, 0, 0, 5000)
-    assert flow.clock_step(clock, "commit", True, flow.Facts(ci="failed"), 5000) == clock         # a fix
-    rejected = flow.Facts(ci="passed", run=_timed("abc", "release.yml", 1400, 1700), rejected=["x"])
-    assert flow.clock_step(clock, "commit", True, rejected, 5000) == clock      # Not OK: its fix
+    clock = flow.clock_step(clock, "ci", False, flow.Facts(ci="building"), 1033)
+    clock = flow.clock_step(clock, "start", False, passed, 1520)                # CI passed
+    for step in ("commit", "push"):                                             # Start writes, commits and pushes
+        clock = flow.clock_step(clock, step, True, passed, 1522)
+    assert clock == (1000, 0, 520, 1522)
+    run = flow.Facts(run=_timed("abc", "release.yml", 1527, 0))
+    clock = flow.clock_step(clock, "run", False, run, 1530)
+    assert flow.clock_time(clock, 1622) == 620
+    out = flow.Facts(run=_timed("abc", "release.yml", 1527, 2000), drafts=["x"])
+    clock = flow.clock_step(clock, "test", False, out, 2022)
+    assert clock == (1000, 0, 1020, 0) and flow.clock_time(clock, 5000) == 1020     # the device test: it stands still
+    clock = flow.clock_step(clock, "publish", True, out, 5000)
+    assert flow.clock_time(clock, 5010) == 1030                                     # Publish: it goes on
+    done = flow.Facts(run=_timed("abc", "release.yml", 1527, 2000))
+    clock = flow.clock_step(clock, "", False, done, 5010)
+    assert clock == (1000, 5010, 1030, 0)                                           # Finished
+    late = flow.Facts(run=done.run, building=("Wiki on main",))                     # GitHub lists the wiki's run now
+    going = flow.clock_step(clock, "ready", False, late, 5015)
+    assert going == (1000, 0, 1035, 5015)
+    assert flow.clock_step(going, "", False, done, 5085) == (1000, 5085, 1105, 0)
+    assert flow.clock_step(clock, "ready", False, late, 9000) == clock              # a run of much later is not its own
 
 
 def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(release_window, monkeypatch):
@@ -1069,16 +1086,41 @@ def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release
     QApplication.processEvents()
     assert w.ticker.scroll.widget() is w.ticker.text and w.ticker.minimumSizeHint().height() == low
     assert w.ticker.scroll.verticalScrollBar().maximum() > 0
-    # A click on the lines still opens the run, as a click on the box
-    from PyQt6.QtCore import QPoint, Qt
-    from PyQt6.QtTest import QTest
-    opened = []
-    monkeypatch.setattr(main_window, "open_url", opened.append)
-    QTest.mouseClick(w.ticker.scroll.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(20, 10))
-    assert opened == [run.url]
     row = w.header.title_row
     assert row.itemAt(row.count() - 1).widget() is page.info
     assert page.info.text_.startswith("The release's steps in their order")
+
+
+def test_the_tickers_text_is_copied_and_a_click_opens_nothing(release_window, monkeypatch):
+    """Owner, 15-12-2026: a click opened GitHub, so the text of the box could not be copied. A selection stays while
+    the text is written anew every second, and the newest text follows once it ends."""
+    from PyQt6.QtCore import QPoint, Qt
+    from PyQt6.QtGui import QDesktopServices
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QApplication
+    w = release_window
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url) or True)
+    going = _run("a" * 40, "ci.yml", "CI", status="in_progress", conclusion="")
+    w.ticker.show_runs([going], True)
+    w.show()
+    QApplication.processEvents()
+    text = w.ticker.text
+    QTest.mouseClick(text, Qt.MouseButton.LeftButton, pos=QPoint(20, 10))
+    assert opened == [] and w.ticker.cursor().shape() == Qt.CursorShape.ArrowCursor
+    QTest.mousePress(text, Qt.MouseButton.LeftButton, pos=QPoint(0, 5))
+    QTest.mouseMove(text, QPoint(text.width() - 1, 5))
+    QTest.mouseRelease(text, Qt.MouseButton.LeftButton, pos=QPoint(text.width() - 1, 5))
+    selected = text.selectedText()
+    assert selected and selected in text.text()
+    before = text.text()
+    w.ticker.show_runs([_run("a" * 40, "ci.yml", "CI")], True)      # it passed meanwhile: the selection stays
+    assert text.selectedText() == selected and text.text() == before and w.ticker.clock.isActive()
+    QTest.keyClick(text, Qt.Key.Key_C, Qt.KeyboardModifier.ControlModifier)
+    assert QApplication.clipboard().text() == selected
+    text.setSelection(0, 0)
+    w.ticker.render()                                               # the clock's next look
+    assert text.text() != before and "passed" in text.text() and not w.ticker.clock.isActive()
 
 
 def test_start_follows_by_itself_when_this_window_saw_ci_pass(release_window, monkeypatch):

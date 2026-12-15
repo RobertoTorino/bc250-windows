@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 21:28:52
+
+Fixed. A release of every app took 28 minutes; three changes to the checks make it shorter. A release commit that also writes our own crate's version in a Cargo.lock (Win PS Remote Play) counts as a release commit, so the release no longer waits ten minutes for CI to run again on the same code. A changed dependency in that file still needs its own CI. CI runs the installer tests side by side, as the Bazzite suite does. Nexus Release Tool's tests run in two jobs, pytest and pytest-nrt-flow. The wiki's Development chapter says so.
+
 Changelog: 15-12-2026 20:22:24
 
 Added. The Portal Tour is made with the Bazzite suite's script, for Windows. It starts in Gunmetal with the particles on. It shows every setting, the weather with its place and its tip, the forecast a click on the weather opens, the wallpaper picker, and the five themes as the portal itself switches them. tools/record-tour.sh --wiki-only writes only the wiki's video and its poster, and tools/tests/test_record_tour.py tests it. The forecast in the video is tools/tour/forecast.webp, a picture from wttr.in. Fixed. The tour's captions match the picture. No app was installed in it, so the orange dot and the mark of an app that changes the board were missing. The header showed the load, the time and the controller's battery of the recording computer, and now it shows examples. A tour stops with an error when a caption names a tile that is not on screen. The wiki's Portal Tour, Portal, Development, Releases and Development Board chapters say so.

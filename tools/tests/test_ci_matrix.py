@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -47,6 +48,16 @@ def test_the_suite_matches_its_workflow_and_the_layout_rule():
     dirs = cm.pytest_dirs(ROOT)
     assert {"core", "tools", "portal", "dev/nrt"} <= set(dirs)
     assert all((ROOT / d / "tests").is_dir() for d in dirs)
+
+
+def test_every_test_of_nrt_runs_in_one_of_its_two_jobs():
+    """Owner, 15-12-2026: dev/nrt's tests took five minutes in one job. What the pytest job leaves out there is what
+    the job pytest-nrt-flow runs."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    left_out = re.findall(r"--ignore=(\S+?)\)", text)
+    own = text.split("  pytest-nrt-flow:", 1)[1].split("\n  rules:", 1)[0]
+    assert left_out == ["tests/test_flow.py"] and own.rstrip().endswith(" ".join(left_out))
+    assert all((ROOT / "dev" / "nrt" / name).is_file() for name in left_out)
 
 
 def test_the_command_line(capsys):

@@ -23,6 +23,9 @@ WORK = {
     f"{APP}/demo/__init__.py": 'NAME = "Demo"\n__version__ = "2.0.0"\n\ndef run():\n    return 1\n',
     f"{APP}/run.sh": '#!/bin/bash\nVERSION="2.0.0"   # = VERSION\necho hi\n',
     f"{APP}/pyproject.toml": '[project]\nname = "demo"\nversion = "2.0.0"           # = VERSION\n',
+    f"{APP}/Cargo.lock": ('version = 4\n\n[[package]]\nname = "aes"\nversion = "2.0.0"\n'
+                          'source = "registry+https://example.invalid"\nchecksum = "ab"\n\n'
+                          '[[package]]\nname = "demo-core"\nversion = "2.0.0"\ndependencies = [\n "aes",\n]\n'),
     "s/portal/apps.toml": '[apps.demo]\nname = "Demo"\ntag = "demo-v2.0.0"\nsha256 = "abc"\nrequired = true\n',
 }
 RELEASE = {
@@ -33,6 +36,8 @@ RELEASE = {
     f"{APP}/demo/__init__.py": WORK[f"{APP}/demo/__init__.py"].replace("2.0.0", "2.1.0"),
     f"{APP}/run.sh": WORK[f"{APP}/run.sh"].replace("2.0.0", "2.1.0"),
     f"{APP}/pyproject.toml": WORK[f"{APP}/pyproject.toml"].replace("2.0.0", "2.1.0"),
+    f"{APP}/Cargo.lock": WORK[f"{APP}/Cargo.lock"].replace('demo-core"\nversion = "2.0.0"',
+                                                           'demo-core"\nversion = "2.1.0"'),
     "s/portal/apps.toml": WORK["s/portal/apps.toml"].replace('"demo-v2.0.0"\nsha256 = "abc"',
                                                              '"demo-v2.1.0"\nsha256 = ""'),
 }
@@ -90,6 +95,11 @@ def test_a_release_commit_as_the_nexus_release_tool_writes_it(repo):
      "a line other than tag or sha256 changed"),
     ({"s/portal/apps.toml": RELEASE["s/portal/apps.toml"].replace('tag = "demo-v2.1.0"', 'sha256 = "x"')},
      "a line other than tag or sha256 changed"),
+    ({f"{APP}/Cargo.lock": RELEASE[f"{APP}/Cargo.lock"].replace('aes"\nversion = "2.0.0"',
+                                                                'aes"\nversion = "2.1.0"')},      # a dependency
+     "a line other than our own crate's version changed"),
+    ({f"{APP}/Cargo.lock": RELEASE[f"{APP}/Cargo.lock"].replace('checksum = "ab"', 'checksum = "cd"')},
+     "a line other than our own crate's version changed"),
     ({f"{APP}/demo/new.py": "print(1)\n"}, "added"),
     ({f"{APP}/run.sh": None}, "removed"),
     ({"README.md": "x\n"}, "added"),

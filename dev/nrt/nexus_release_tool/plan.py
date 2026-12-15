@@ -1176,20 +1176,6 @@ def ticker_details(runs: list[BuildRun], jobs: dict[str, list[BuildJob]], now: f
     return "\n".join(lines)
 
 
-def ticker_target(runs: list[BuildRun], jobs: dict[str, list[BuildJob]]) -> str:
-    """What a click on the ticker opens: the job that runs, else the one that failed, else the run that runs or
-    failed, else the newest run; "" without runs."""
-    ordered = ticker_runs(runs)
-    for run in ordered:
-        if run.passed:
-            break
-        listed = jobs.get(run.url) or []
-        pick = next((j for j in listed if j.status == "in_progress"), None) or \
-            next((j for j in listed if j.done and not j.passed), None)
-        return pick.url if pick and pick.url else run.url
-    return ordered[0].url if ordered else ""
-
-
 # --- GitHub's own status: is GitHub up? ------------------------------------------------------------------------
 
 STATUS_PAGE = "https://www.githubstatus.com/"

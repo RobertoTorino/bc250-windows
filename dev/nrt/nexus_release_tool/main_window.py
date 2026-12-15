@@ -188,10 +188,6 @@ class WithdrawPage(QWidget):
                              "shows \"App not available\". Close the portal there to finish.")
 
 
-def open_url(url: str) -> None:
-    QDesktopServices.openUrl(QUrl(url))
-
-
 class RemovePage(QWidget):
     """Remove suite: what of the suite is installed on this board, removed with each part's own uninstaller
     (check-release.ps1 remove, in a terminal). It was on the tab Test on this board, whose tests the release tab's
@@ -439,13 +435,38 @@ TICKER_MARGINS = (11, 7, 11, 7)         # 12, 8, 12, 8 inside the border, as a p
 TICK_MS = 1000                          # and counts its time
 
 
+class CopyLabel(QLabel):
+    """Text to select with the mouse and copy (Ctrl+C, or the right-click menu's Copy). show_text() leaves selected
+    text as it is, or a text that is written anew every second could not be copied. The selection ends with a click in
+    the text, or when the keyboard goes elsewhere, so the text never stays behind for long."""
+
+    def __init__(self):
+        super().__init__()
+        self.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+
+    def show_text(self, text: str) -> bool:
+        """False while the new *text* waits for the selection to end."""
+        if text == self.text():
+            return True
+        if self.hasSelectedText():
+            return False
+        self.setText(text)
+        return True
+
+    def focusOutEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().focusOutEvent(event)
+        if event.reason() != Qt.FocusReason.PopupFocusReason and self.hasSelectedText():    # not the Copy menu
+            self.setSelection(0, 0)
+
+
 class WorkflowTicker(QFrame):
     """Under the release tab's pills, a box over the page's width (owner, 11-12-2026; between the header's pills and
     the tabs before): where GitHub's workflows on the newest push stand (owner, 28-10-2026: no switching to the
     browser for it). The commit, then each run with its state, the time since it started, counted every second, and
     every job with the step it is at (plan.ticker_details). Signed in with gh it reads the jobs of every run that runs every 10 seconds, and of a run
     that failed once (unchanged answers do not count against GitHub's limit); without a token, the 60 requests an
-    hour are the build pill's, so it shows the runs only. A click opens the job that runs (or failed), else the run.
+    hour are the build pill's, so it shows the runs only. The text can be selected and copied, and a click opens nothing (owner, 15-12-2026: a
+    click opened GitHub, so the text could not be copied). Open run is the way to GitHub.
     While a run shown has failed, Run again starts its failed jobs again (gh run rerun --failed; owner, 06-11-2026).
     Hidden until GitHub shows a run. A line wraps to as many lines as it needs, never wider than the window
     (owner, 01-11-2026: cut off at one line, the end was not visible). More lines than the box is high scroll inside
@@ -466,9 +487,8 @@ class WorkflowTicker(QFrame):
         self.rerun_asked: set[tuple[str, int]] = set()  # the window's: the runs Run again was pressed for
         self.setObjectName("ticker")
         self.setStyleSheet(f"#ticker {{ border:1px solid {NEXUS.edge}; border-radius:6px; }}")
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.dot = QLabel("●")
-        self.text = QLabel()
+        self.text = CopyLabel()
         self.text.setTextFormat(Qt.TextFormat.PlainText)                        # the jobs keep their indent
         self.text.setWordWrap(True)                                             # wrapped, never wider
         self.text.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
@@ -485,7 +505,6 @@ class WorkflowTicker(QFrame):
         lay.addWidget(self.dot, 0, Qt.AlignmentFlag.AlignTop)
         lay.addWidget(self.scroll, 1)
         self.rerun_button = accent_button("Run again")
-        self.rerun_button.setCursor(Qt.CursorShape.ArrowCursor)
         self.rerun_button.clicked.connect(self.rerun)
         self.rerun_button.setVisible(False)
         lay.addWidget(self.rerun_button, 0, Qt.AlignmentFlag.AlignTop)
@@ -554,7 +573,7 @@ class WorkflowTicker(QFrame):
             self.rerun_button.setVisible(False)
             self.dot.setStyleSheet(f"color:{BLUE};")
             self.line = self.local
-            self.text.setText(self.local)
+            self.show_text(self.local)
             self.setToolTip("GitHub has not started its runs of this push yet.")
             return
         now = time.time()
@@ -579,14 +598,15 @@ class WorkflowTicker(QFrame):
         # Every run with its jobs, which was the tooltip while the ticker was one line (owner, 11-12-2026). A run
         # that passed shows without them: its jobs are not read again once it finished, so they are as it ran.
         passed = {r.url for r in self.runs if r.passed}
-        self.text.setText(rp.ticker_details(self.runs, {url: jobs for url, jobs in self.jobs.items()
-                                                        if url not in passed}, now))
-        sign_in = "" if self.signed_in or self.source is None else \
-            "Signed in with gh (gh auth login), the ticker shows each job and the step it is at too.\n\n"
-        self.setToolTip(sign_in + "Click to open it on GitHub.")
+        self.show_text(rp.ticker_details(self.runs, {url: jobs for url, jobs in self.jobs.items()
+                                                     if url not in passed}, now))
+        self.setToolTip("" if self.signed_in or self.source is None else
+                        "Signed in with gh (gh auth login), the ticker shows each job and the step it is at too.")
 
-    def target(self) -> str:
-        return "" if self.local else rp.ticker_target(self.runs, self.jobs)
+    def show_text(self, text: str) -> None:
+        """The text now, or a second after the selection in it ends: the clock looks again until then."""
+        if not self.text.show_text(text) and not self.clock.isActive():
+            self.clock.start()
 
     def rerun(self) -> None:
         failed = flow.not_asked(flow.failed_runs(self.runs), self.rerun_asked)
@@ -594,11 +614,6 @@ class WorkflowTicker(QFrame):
             self.rerun_asked.update((r.url, r.attempt) for r in failed)
             self.on_rerun(flow.rerun_ci_command(failed))
             self.render()
-
-    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        if event.button() == Qt.MouseButton.LeftButton and self.target():
-            open_url(self.target())
-        super().mouseReleaseEvent(event)
 
     def stop(self) -> None:
         self.timer.stop()

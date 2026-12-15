@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 21:10:06
+
+Added. The text of the box under the release tab's pills can be selected and copied, with Ctrl+C or the right-click menu. A selection stays while a run goes on. A click on the box no longer opens GitHub; Open run does.
+
+Changelog: 15-12-2026 21:09:06
+
+Fixed. The Current release box counts the whole release, from the first step pressed to Finished. It started anew when Start new release committed the versions, so a release of ten minutes showed as one. A Commit that was not released now counts for the next release, as in the Bazzite suite. It also goes on when GitHub lists its last runs just after the box saw Finished. The wiki's Releases page no longer says that Push runs CI's jobs on this computer first.
+
 Changelog: 15-12-2026 20:22:24
 
 Fixed. Record new video now runs tools/record-tour.sh --wiki-only, as in the Bazzite suite: a release makes one video, the wiki's, and none in your Videos folder.

@@ -7,12 +7,13 @@ release commit, as the Nexus Release Tool writes it, has one parent and only mod
 * VERSION files: one x.y.z line before and after;
 * version copies (the lines tools/check_versions.py reads: ``__version__ = "x.y.z"``, ``VERSION="x.y.z"``,
   ``version = "x.y.z"`` in a .toml): each changed line is such a line before and after, the rest of the line equal;
+* a Cargo.lock: only the version line of our own crate, whose package has no ``source`` (a dependency has one);
 * CHANGELOGs: entries put on top, each a ``Changelog:`` line, a blank line and one line ``Release x.y.z. ...`` or
   ``Version x.y.z. ...``, the old text unchanged under them;
 * a portal's apps.toml: only ``tag = "..."`` and ``sha256 = "..."`` lines changed, each in place.
 
 Anything else (an added, removed or renamed file, any other changed line, a merge) is not, and CI on the commit
-itself decides as before. A Cargo.lock is never accepted (its crate version is no line of its own to check).
+itself decides as before.
 
     python3 tools/release_commit.py <commit>
 
@@ -61,6 +62,15 @@ def lines_changed_in_place(old: str, new: str) -> list[tuple[str, str]] | None:
     return [(x, y) for x, y in zip(a, b) if x != y]
 
 
+def lock_without_own_versions(text: str) -> str:
+    """A Cargo.lock's *text* with the version of each package without a source, so our own crate, left out."""
+    blocks = text.split("[[package]]\n")
+    return "[[package]]\n".join(
+        block if re.search(r"^source = ", block, re.M) else
+        re.sub(r'\A(name = "[^"\n]+"\nversion = ")' + SEMVER + r'"$', r'\1"', block, count=1, flags=re.M)
+        for block in blocks)
+
+
 def why_not(path: str, old: str, new: str) -> str | None:
     """Why this change of *path* is more than a release's; None when it is a release's."""
     name = Path(path).name
@@ -86,8 +96,11 @@ def why_not(path: str, old: str, new: str) -> str | None:
             if not (ma and mb and ma.group(1) == mb.group(1)):
                 return f"a line other than tag or sha256 changed: {b!r}"
         return None
+    if name == "Cargo.lock":
+        same = lock_without_own_versions(old) == lock_without_own_versions(new)
+        return None if same else "a line other than our own crate's version changed"
     pattern = COPY_LINES.get(Path(path).suffix)
-    if pattern is None or name == "Cargo.lock":
+    if pattern is None:
         return "not a VERSION, CHANGELOG, apps.toml or version copy"
     for a, b in changed:
         ma, mb = pattern.fullmatch(a), pattern.fullmatch(b)

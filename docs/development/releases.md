@@ -98,7 +98,7 @@ The left edge of a pill says where its step stands:
 - While a pill's command runs, its step has a teal edge.
 
 Hover over a pill to read its step's line. The line says what there is to do. While a command runs, the line says
-what runs. For example, **Push them** first runs CI's jobs of what you changed here, then pushes. The step is done
+what runs. For example, **Push them** first brings in the commits from GitHub, then pushes. The step is done
 when its command ends. Its output is on the Commands tab. Only a lit pill does anything. So you never need a command
 or another tab. The round **i** at the right end of the header explains the release tab. Every other tab explains
 itself behind the round **i** in its first row. Click it to read the whole explanation.
@@ -237,8 +237,8 @@ release** and the **Deviation** between the two. A box writes a time short, such
     dash. When you close the tool and open it again during a release, it keeps the time worked until then. The tool
     must be open to see the end. Otherwise, the release ends when you open it again.
 
-    A Commit or Push after CI passed, when no release was started since the first step, starts the time anew. That
-    round was never released. A fix after CI failed, or after **Not OK**, stays part of the release.
+    A fix after CI failed, or after **Not OK**, stays part of the release. So does a Commit you did not release
+    before. The time starts anew only after **Finished**.
 - **Deviation** compares the current release with the previous one, only when the tool measured both. GitHub's own
   time leaves out this computer and the waiting, so the box shows a dash then. When the current one takes over 2
   minutes longer, an orange banner shows it too. Otherwise, it shows in its box only, also at 0 or less. The limit
@@ -358,8 +358,13 @@ that push stand. So you need not open GitHub to follow a build. It shows these t
 
 The dot is blue while something runs. It is red when a run failed and green when all passed. A line wraps when it
 is longer than the box is wide, so its end is always visible. When there are more lines than the box is high, they
-scroll inside it. Click to open the
-job that runs, or failed, on GitHub. While a run has failed, **Run again** at its right starts that run's failed jobs
+scroll inside it.
+
+You can copy the text. Select it with the mouse and press Ctrl+C, or right-click it and choose **Copy**. While text
+is selected, the box does not refresh. Click in the text to end the selection. **Open run** opens the release run on
+GitHub.
+
+While a run has failed, **Run again** at its right starts that run's failed jobs
 again on the same commit. It runs `gh run rerun <id> --failed` in the Commands tab. The jobs need a gh login
 (`gh auth login`). With one, the ticker reads them every 10 seconds while a run goes. Without one, it shows the runs
 only. So the 60 requests an hour stay for the **GitHub build** pill.
@@ -477,6 +482,7 @@ saves a second CI run on the same code. This holds when it changes nothing but w
 - `VERSION` files and their copies
 - `Release x.y.z.` and `Version x.y.z.` entries on top of the CHANGELOGs
 - the `tag` and `sha256` lines of `apps.toml`
+- our own crate's version in a `Cargo.lock`, but no dependency's
 
 Then the CI that passed on its parent counts for it (`ci_state.py --release-commit`). The parent is the commit you
 pushed before Start new release. Any other change in the release commit makes the release wait for CI on that commit

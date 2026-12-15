@@ -80,6 +80,6 @@ def test_ci_runs_every_installer_test():
     assert set(listed) == _scripts() and listed[-1] == "release.ps1"          # the release zips, the longest, last
     ci = (SUITE / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "TESTS: ${{ needs.plan.outputs.installers }}" in ci
-    assert 'powershell -NoProfile -ExecutionPolicy Bypass -File "tools/installer-tests/$t"' in ci
+    assert 'powershell -NoProfile -ExecutionPolicy Bypass -File "tools/installer-tests/$1"' in ci
     assert set(re.findall(r"installer-tests/([\w.-]+\.ps1)", ci)) == {"portal.ps1"}
     assert "-Release (Get-Item portaldist/*.zip).FullName" in ci
