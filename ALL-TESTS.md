@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3597 test functions (3597 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3630 test functions (3630 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -12,14 +12,14 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 |---|---|---|---|
 | [apps/acpi](#appsacpi) | 2 | 36 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
-| [apps/check](#appscheck) | 22 | 225 |  |
+| [apps/check](#appscheck) | 22 | 226 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
 | [apps/consoles](#appsconsoles) | 24 | 229 |  |
 | [apps/controller](#appscontroller) | 13 | 161 |  |
 | [apps/cores](#appscores) | 10 | 111 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
-| [apps/overlay](#appsoverlay) | 1 | 15 |  |
+| [apps/overlay](#appsoverlay) | 1 | 16 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
@@ -34,22 +34,22 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 36 | 316 |  |
+| [core](#core) | 37 | 326 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 139 |  |
+| [dev/nrt](#devnrt) | 5 | 140 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
-| [portal](#portal) | 19 | 241 |  |
-| [tools](#tools) | 47 | 297 |  |
-| **All** | | **3597** | **0 s** |
+| [portal](#portal) | 19 | 242 |  |
+| [tools](#tools) | 47 | 316 |  |
+| **All** | | **3630** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -211,7 +211,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/check
 
-225 tests in 22 files.
+226 tests in 22 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -267,6 +267,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_gamecheck.py` | `test_event_logs` |  |  | Event logs. |
 | `test_gamecheck.py` | `test_short_session` |  |  | Short session. |
 | `test_gamemon.py` | `test_driver_tool_reads_as_test_41` |  |  | Driver tool reads as test 41. |
+| `test_gamemon.py` | `test_driver_tool_reads_the_voltage_at_idle` |  |  | At idle the SMU gives no clock: "gfx 824 mV no clock" (the owner's board, 15-12-2026). |
 | `test_gamemon.py` | `test_driver_tool_missing_or_failing` |  |  | Driver tool missing or failing. |
 | `test_gamemon.py` | `test_gpu_share_per_process` |  |  | Gpu share per process. |
 | `test_gamemon.py` | `test_sample` |  |  | Sample. |
@@ -1168,7 +1169,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/overlay
 
-15 tests in 1 files.
+16 tests in 1 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1181,6 +1182,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_overlay.py` | `test_warm_is_orange_and_hot_is_red` |  |  | Two steps that differ (owner, 06-12-2026): orange from 80 °C, core's ALARM_RED from 90 °C. |
 | `test_overlay.py` | `test_window_shows_the_machine` |  |  | Window shows the machine. |
 | `test_overlay.py` | `test_without_amds_driver_the_rows_say_why` |  |  | Without amds driver the rows say why. |
+| `test_overlay.py` | `test_the_boards_driver_fills_the_rows_of_amds_driver` |  |  | The boards driver fills the rows of amds driver. |
 | `test_overlay.py` | `test_window_flags` |  |  | Window flags. |
 | `test_overlay.py` | `test_rows_can_be_hidden` |  |  | Rows can be hidden. |
 | `test_overlay.py` | `test_the_last_row_stays` |  |  | The last row stays. |
@@ -2420,7 +2422,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-316 tests in 36 files.
+326 tests in 37 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2555,6 +2557,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_nexus.py` | `test_the_header_shows_the_stamp_without_a_version` |  |  | The header shows the stamp without a version. |
 | `test_notice.py` | `test_the_banner_shows_on_every_screen_and_goes_after_its_time` |  |  | The banner shows on every screen and goes after its time. |
 | `test_notice.py` | `test_a_second_show_replaces_the_first` |  |  | A second show replaces the first. |
+| `test_notify.py` | `test_the_message_comes_from_the_apps_icon` |  |  | The message comes from the apps icon. |
+| `test_notify.py` | `test_without_a_notification_area_only_the_taskbar_button_asks` |  |  | Without a notification area only the taskbar button asks. |
 | `test_platform.py` | `test_expand` |  |  | Expand. |
 | `test_platform.py` | `test_the_suites_folders_on_windows` |  |  | The suites folders on windows. |
 | `test_platform.py` | `test_an_apps_folder_is_in_the_suites` |  |  | Workspace rule 53: an app writes only into the suite's folders. |
@@ -2627,12 +2631,20 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_renamed.py` | `test_a_game_found_again_takes_the_mark_when_it_is_the_only_match` |  |  | A game found again takes the mark when it is the only match. |
 | `test_sensors.py` | `test_a_reading_from_windows_answers` |  |  | A reading from windows answers. |
 | `test_sensors.py` | `test_amds_driver_comes_first` |  |  | Amds driver comes first. |
+| `test_sensors.py` | `test_the_boards_driver_fills_what_amds_driver_does_not` |  |  | The boards driver fills what amds driver does not. |
+| `test_sensors.py` | `test_the_drivers_answers` |  |  | The drivers answers. |
+| `test_sensors.py` | `test_an_smu_voltage_with_a_clock` |  |  | An smu voltage with a clock. |
+| `test_sensors.py` | `test_a_fan_line_the_driver_marks_not_valid_is_no_fan` |  |  | A fan line the driver marks not valid is no fan. |
+| `test_sensors.py` | `test_no_answer_from_the_driver_is_all_none` |  |  | No answer from the driver is all none. |
+| `test_sensors.py` | `test_the_driver_tool_asks_at_the_first_read_and_then_on_its_thread` |  |  | The driver tool asks at the first read and then on its thread. |
+| `test_sensors.py` | `test_the_driver_tool_without_the_tool_or_with_a_failure` |  |  | The driver tool without the tool or with a failure. |
 | `test_sensors.py` | `test_nothing_from_windows_is_all_none` |  |  | Nothing from windows is all none. |
 | `test_sensors.py` | `test_the_gpu_load_is_the_busiest_engine` |  |  | Task Manager's GPU: an engine's use added up over the programs, the busiest engine wins, at most 100. |
 | `test_sensors.py` | `test_the_cpu_load_needs_two_readings` |  |  | The cpu load needs two readings. |
 | `test_sensors.py` | `test_sensors_reads_each_once_a_second` |  |  | Sensors reads each once a second. |
 | `test_sensors.py` | `test_the_network_of_one_interface` |  |  | The network of one interface. |
 | `test_sensors.py` | `test_no_kmt_call_when_amds_driver_has_the_gpu_temperature` |  |  | No kmt call when amds driver has the gpu temperature. |
+| `test_sensors.py` | `test_no_kmt_call_when_the_boards_driver_has_the_gpu_temperature` |  |  | No kmt call when the boards driver has the gpu temperature. |
 | `test_sensors.py` | `test_windows_own_readers_answer_on_windows` |  |  | On Windows every reader answers without an administrator: values where the machine has them, else None. |
 | `test_settings.py` | `test_native_file_matches_old_location` |  |  | Native file matches old location. |
 | `test_settings.py` | `test_ini_and_org_override` |  |  | Ini and org override. |
@@ -3053,7 +3065,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-139 tests in 5 files.
+140 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3147,6 +3159,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_window_has_nexus_design` |  |  | A Nexus app, not a suite's (owner, 26-10-2026): create_app() puts Nexus's theme on the application (ink, silver, teal: nexus/docs/stylesheets/nexus.css), the widgets draw with it, and the icon is the Nexus drawing. |
 | `test_main_window.py` | `test_the_icons_are_the_nexus_drawing` |  |  | The app's icon and its menu icon are the Nexus drawing at 512 and 128 px, square. |
 | `test_main_window.py` | `test_remove_suite_runs_check_release_remove_on_the_board` |  |  | Remove suite (owner, 15-11-2026): check-release.ps1 remove in a terminal, on this computer. |
+| `test_main_window.py` | `test_remove_suite_with_the_box_ticked_leaves_nothing` |  |  | Remove suite left settings, history and results behind, and only a terminal could purge (owner, 13-12-2026, in the Bazzite suite): the box beside the button runs check-release.ps1 remove --purge. |
 | `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  |  | An orange banner with Record new video now while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
 | `test_plan.py` | `test_a_suites_tags_carry_its_prefix` |  |  | The suite's TAG_PREFIX starts its tags: the apps' and the portal's, never core's; a tag without it is not the suite's. |
 | `test_plan.py` | `test_units` |  |  | Units. |
@@ -3419,7 +3432,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-241 tests in 19 files.
+242 tests in 19 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3518,6 +3531,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_manifest.py` | `test_short_name_for_the_tile` |  |  | Short name for the tile. |
 | `test_manifest.py` | `test_bad_sha_and_toml` |  |  | Bad sha and toml. |
 | `test_manifest.py` | `test_shipped_manifest_lists_every_app_with_board_test_first` |  |  | Shipped manifest lists every app with board test first. |
+| `test_manifest.py` | `test_shipped_manifest_keeps_what_the_uninstall_reads_on_one_line` |  |  | install.ps1 --uninstall reads name, tag, required, detect and uninstall of each [apps.<key>] line by line (PowerShell has no TOML reader): each must be one line, a string, true or false, or an array of strings. |
 | `test_manifest.py` | `test_shipped_manifest_install_scripts_exist` |  |  | Shipped manifest install scripts exist. |
 | `test_manifest.py` | `test_board_changing_apps_are_marked` |  |  | Board changing apps are marked. |
 | `test_music.py` | `test_the_portal_ships_its_own_track` |  |  | The portal ships its own track. |
@@ -3667,7 +3681,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-297 tests in 47 files.
+316 tests in 47 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3727,6 +3741,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_check_release_ps1.py` | `test_a_release_that_does_not_match_its_checksum_is_not_installed` |  |  | A release that does not match its checksum is not installed. |
 | `test_check_release_ps1.py` | `test_your_own_install_is_saved_for_the_test_and_put_back` |  |  | Your own install is saved for the test and put back. |
 | `test_check_release_ps1.py` | `test_purge_only_goes_with_remove` |  |  | Purge only goes with remove. |
+| `test_check_release_ps1.py` | `test_a_test_on_a_computer_without_the_suite_and_remove` |  |  | A test on a computer without the suite and remove. |
+| `test_check_release_ps1.py` | `test_the_test_removes_itself_when_the_portal_closes` |  |  | The test removes itself when the portal closes. |
+| `test_check_release_ps1.py` | `test_a_test_over_your_own_install_puts_it_back_with_its_records` |  |  | A test over your own install puts it back with its records. |
+| `test_check_release_ps1.py` | `test_a_mark_or_a_save_that_no_longer_names_the_entry_is_no_test` |  |  | A mark or a save that no longer names the entry is no test. |
+| `test_check_release_ps1.py` | `test_remove_keeps_the_settings_and_purge_removes_them` |  |  | Remove keeps the settings and purge removes them. |
+| `test_check_release_ps1.py` | `test_no_portal_only_an_app_remove_still_takes_what_the_apps_share` |  |  | No portal only an app remove still takes what the apps share. |
+| `test_check_release_ps1.py` | `test_local_on_a_computer_without_the_suite_leaves_nothing` |  |  | Local on a computer without the suite leaves nothing. |
+| `test_check_release_ps1.py` | `test_local_over_your_own_install_puts_it_back` |  |  | Local over your own install puts it back. |
+| `test_check_release_ps1.py` | `test_local_keep_keeps_what_the_portal_installed` |  |  | Local keep keeps what the portal installed. |
 | `test_check_versions.py` | `test_cargo_lock_entry_of_the_crate_itself` |  |  | Cargo lock entry of the crate itself. |
 | `test_check_versions.py` | `test_copies_with_a_comment_are_read_and_odd_ones_reported` |  |  | Copies with a comment are read and odd ones reported. |
 | `test_check_versions.py` | `test_the_suite_passes` |  |  | The suite passes. |
@@ -3751,6 +3774,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_local.py` | `test_jobs_that_share_a_venv_run_pip_in_it_one_at_a_time` |  |  | Two jobs with the same requirements share a venv. |
 | `test_ci_local.py` | `test_a_jobs_venv_is_made_from_the_python_its_setup_names` |  |  | CI's jobs run on Python 3.12: the job's venv is made from that version, found by the py launcher, and a missing one says how to install it. |
 | `test_ci_local.py` | `test_one_run_at_a_time` |  |  | A second run waits while the first holds the lock (owner, 15-11-2026: two runs broke each other). |
+| `test_ci_local.py` | `test_a_job_that_compiles_runs_alone` |  |  | The native job starts a compiler per core; beside five other jobs one of them crashed for lack of memory. |
+| `test_ci_local.py` | `test_a_cache_is_a_hit_only_under_its_key` |  |  | A step that fills a cache (if: cache-hit != 'true') is skipped only when the folder was filled under the same key: when a file its hashFiles names changes, the step runs again, as on GitHub (owner, 20-11-2026: the native job found the FFmpeg of the build.sh before its version changed, and failed). |
+| `test_ci_local.py` | `test_a_cached_folder_in_the_checkout_is_kept_between_runs` |  |  | A folder in the checkout that an actions/cache step names (native/target) outlives the copy, which every run makes new, while the key stays the same; another key starts it empty, as on GitHub (owner, 28-11-2026: cargo built every crate again in every run). |
 | `test_ci_matrix.py` | `test_the_pytest_matrix_is_every_folder_with_tests` |  |  | The pytest matrix is every folder with tests. |
 | `test_ci_matrix.py` | `test_the_suite_matches_its_workflow_and_the_layout_rule` |  |  | ci.yml reads its matrix from this tool, and the list is what tools/tests/test_layout.py wants: every folder with tests/, core, tools and dev/ among them. |
 | `test_ci_matrix.py` | `test_the_command_line` |  |  | The command line. |
@@ -3765,12 +3791,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_state.py` | `test_unreachable_and_the_stub` |  |  | Unreachable and the stub. |
 | `test_ci_state.py` | `test_a_suite_of_its_own_asks_for_its_own_workflow` |  |  | ci.yml by default (Nexus and the BC250 Windows Suite); --workflow another suite's CI (owner, 27-10-2026: one suite's CI never holds another suite's releases). |
 | `test_ci_state.py` | `test_a_release_commit_is_answered_by_its_work_commit` |  |  | --release-commit (owner, 30-10-2026): a commit that only writes a release takes the CI of its parent, the work commit; one that changes more, or whose work commit has no run of the workflow, takes its own. |
+| `test_ci_state.py` | `test_a_run_the_search_by_commit_misses_is_found_among_the_newest` |  |  | GitHub's search by commit can miss a run for a while (owner, 02-12-2026: two releases stopped at "none"): when it finds none, the workflow's newest runs are matched to the commit; when it finds some, nothing more. |
 | `test_clean_caches.py` | `test_a_venv_goes_a_week_after_its_last_run` |  |  | A venv goes a week after its last run. |
 | `test_clean_caches.py` | `test_a_venv_from_before_the_marks_is_marked_and_stays` |  |  | The first run removes nothing: a venv without a mark may be one a job uses. |
 | `test_clean_caches.py` | `test_pytests_folders_go_after_a_day` |  |  | Pytests folders go after a day. |
 | `test_clean_caches.py` | `test_a_scratch_folder_goes_when_nothing_in_it_changed_for_six_hours` |  |  | A session that still runs wrote to its folder lately: one new file keeps the whole folder. |
 | `test_clean_caches.py` | `test_a_junction_is_never_followed_or_removed` |  |  | A junction (Windows' folder link, which needs no administrator) to a folder elsewhere is left alone. |
 | `test_clean_caches.py` | `test_the_run_removes_what_it_found_and_a_dry_run_nothing` |  |  | The run removes what it found and a dry run nothing. |
+| `test_clean_caches.py` | `test_images_without_a_name_go_in_the_podman_of_wsl` |  |  | The text check builds its image in WSL's podman: what a rebuilt image leaves is pruned there, and a dry run only counts it. |
 | `test_color_words.py` | `test_a_word_is_stale_when_its_color_has_another_hue` |  |  | A word is stale when its color has another hue. |
 | `test_color_words.py` | `test_a_color_word_is_found_but_a_name_in_code_is_not` |  |  | A color word is found but a name in code is not. |
 | `test_color_words.py` | `test_only_the_texts_in_the_code_are_shown` |  |  | Only the texts in the code are shown. |
@@ -3840,6 +3868,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_move_pin.py` | `test_the_file_names_asked_for_are_the_ones_each_app_downloads` |  |  | The names this tool asks GitHub for follow each emulator.py's own ASSET, which the app downloads. |
 | `test_move_pin.py` | `test_move_writes_the_pin_and_the_changelog_and_names_what_is_left` |  |  | Move writes the pin and the changelog and names what is left. |
 | `test_move_pin.py` | `test_main_needs_known_names` |  |  | Main needs known names. |
+| `test_move_pin.py` | `test_ffmpeg_stays_on_its_branch` |  |  | Ffmpeg stays on its branch. |
+| `test_move_pin.py` | `test_signed_by_reads_the_good_signatures_only` |  |  | Signed by reads the good signatures only. |
+| `test_move_pin.py` | `test_a_tarball_whose_signature_fails_is_not_pinned` |  |  | A tarball whose signature fails is not pinned. |
+| `test_move_pin.py` | `test_move_ffmpeg_writes_both_files_and_the_changelog` |  |  | Move ffmpeg writes both files and the changelog. |
+| `test_move_pin.py` | `test_gpg_is_found_where_git_for_windows_keeps_it` |  |  | gpg is not on Windows' PATH; Git for Windows brings one in its usr\bin. |
 | `test_move_requirement.py` | `test_the_new_cap_is_just_above_the_release` |  |  | The new cap is just above the release. |
 | `test_move_requirement.py` | `test_a_less_or_equal_cap_is_refused` |  |  | A less or equal cap is refused. |
 | `test_move_requirement.py` | `test_a_copy_is_the_requirement_written_out_whole` |  |  | A copy is the requirement written out whole. |

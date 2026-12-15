@@ -77,10 +77,24 @@ class FakeAmd:
         pass
 
 
+class FakeDriver:
+    """The board's GPU driver: nothing, as on a machine without it, or the values it is given."""
+
+    def __init__(self, values=None):
+        from bc250_core.sensors import DriverValues
+        self.answers = values or DriverValues()
+
+    def read(self):
+        return self.answers
+
+    def close(self):
+        pass
+
+
 @pytest.fixture
 def machine():
     """A Sensors over the fakes: AMD's driver with its temperatures and power, 6 GB of VRAM, an NVMe at 40 °C."""
     from bc250_core.sensors import CpuLoad, Sensors
     times = iter([(9000, 1000)] + [(9000 + 150 * n, 1000 + 50 * n) for n in range(1, 1000)])
     return Sensors(FakeCounters(), FakeAmd(), CpuLoad(lambda: next(times)), ram=lambda: (4_700_000_000, 9_400_000_000),
-                   kmt=lambda: None, vram=lambda: 6_000_000_000, nvme=lambda: [40])
+                   kmt=lambda: None, vram=lambda: 6_000_000_000, nvme=lambda: [40], driver=FakeDriver())

@@ -80,6 +80,12 @@ def test_driver_tool_reads_as_test_41(tmp_path):
     assert tool(tmp_path).budget() == {"vram_total_mib": 7904.0, "shared_total_mib": pytest.approx(3956.13, 0.01)}
 
 
+def test_driver_tool_reads_the_voltage_at_idle(tmp_path):
+    """At idle the SMU gives no clock: "gfx 824 mV no clock" (the owner's board, 15-12-2026)."""
+    idle = DPM.replace("gfx 824 mV 500 MHz", "gfx 824 mV no clock")
+    assert tool(tmp_path, {"telemetry": TELEMETRY, "dpm": idle}).read()["vddgfx_mv"] == 824.0
+
+
 def test_driver_tool_missing_or_failing(tmp_path):
     for driver in (gamemon.DriverTool(tmp_path / "none.exe"), tool(tmp_path, code=1), tool(tmp_path, {})):
         assert set(driver.read().values()) == {None}

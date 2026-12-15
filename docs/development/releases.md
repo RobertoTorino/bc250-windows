@@ -268,8 +268,10 @@ The window has these tabs:
 
 **Remove suite** opens a PowerShell window that lists what of the suite is installed on this computer
 (`tools\check-release.ps1 status`). It also says whether a test put it there. Then it removes every app and the
-portal, each with its own installer (`tools\check-release.ps1 remove`). It asks for no password. Settings and state
-stay. `tools\check-release.ps1 remove --purge` removes them too.
+portal, each with its own installer (`tools\check-release.ps1 remove`). It asks for no password. The apps' shared
+cache of upstream versions goes too. Settings, history and results stay. Tick **Also remove settings, history and
+results** beside the button to leave nothing of the suite (`tools\check-release.ps1 remove --purge`). Then those go
+too, with the SteamGridDB key and the theme, which the apps share.
 
 **Device test** and the other tests of `tools\check-release.ps1` clean up after themselves. What they do depends on
 the computer:
@@ -277,8 +279,8 @@ the computer:
 - On a computer without the suite, what the test installs is marked as a test's. It is removed again when the portal
   closes. That covers the portal and the apps installed during the test.
 - On a computer that had the suite installed, the test first saves the installed portal. It puts it back when the
-  tested portal closes. The apps installed during the test are removed. An app updated during the test stays
-  updated.
+  tested portal closes. The apps installed during the test are removed. Your Board Test and Quickfix are installed
+  again from the releases the test saved. An app updated during the test stays updated.
 
 `--keep` keeps what a test installed. After a test that was cut short, `tools\check-release.ps1 restore` puts the
 saved install back by hand.
@@ -420,8 +422,8 @@ release stays on GitHub, so its history is kept. But nothing installs it anymore
 1. In Nexus Release Tool, open the tab **Retract app**. Choose the app's pinned release, write why, and press
    **Retract**. This adds `withdrawn = "<reason>"` to its entry in `portal/apps.toml`. It also adds a CHANGELOG
    entry to the app. **Take back** removes it again.
-2. Press **Test withdrawal** on the same tab, on a BC-250 with the app installed. It installs the portal from the
-   checkout and starts it (`check-release.ps1 local`). The portal must say that the app is not available anymore. It
+2. Press **Test withdrawal** on the same tab, on a BC-250 with the app installed. It starts the portal from the
+   checkout (`check-release.ps1 local`). The portal must say that the app is not available anymore. It
    must remove the app, and then show **App not available** on its tile.
 3. Mark the release on GitHub with the command the tab shows: `gh release edit <tag> --prerelease --title
    "Withdrawn: <tag>" --notes "..."`. Every update check skips a pre-release, so no app offers it.

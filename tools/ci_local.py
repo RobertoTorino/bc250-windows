@@ -18,8 +18,9 @@ The jobs come from the workflows themselves, so a new app in the matrix or a new
 changing this; a matrix a plan job reads from the repository's folders (tools/ci_matrix.py, fromJSON(needs.plan.outputs.x))
 is read the same way here, by running that job's steps. A step runs in the shell it names, as on GitHub's Windows
 runner: bash is Git's bash, powershell is Windows PowerShell. What cannot run here is reported, not hidden: a job for
-another system (the wiki's, on ubuntu-latest). The work happens on a copy of the checkout with every change staged,
-as a commit would have it. The copy, the venvs, pip's downloads and the logs are in
+another system (the wiki's, on ubuntu-latest), and actions/cache (its folder is kept in the cache folder below
+instead). A job that compiles runs after the others, alone. The work happens on a copy of the checkout with every
+change staged, as a commit would have it. The copy, the venvs, pip's downloads and the logs are in
 %LOCALAPPDATA%\\bc250-windows-ci-local. One run at a time: a second one waits for the first."""
 
 from __future__ import annotations
@@ -56,6 +57,7 @@ EXPR = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
 NEEDS = re.compile(r"^\$\{\{\s*fromJSON\(needs\.(\w[\w-]*)\.outputs\.(\w+)\)\s*\}\}$")   # a plan job's output
 OUTPUT = re.compile(r"needs\.(\w[\w-]*)\.outputs\.(\w+)")
 CONDITION = re.compile(r"^needs\.(\w[\w-]*)\.outputs\.(\w+)\s*(==|!=)\s*'([^']*)'$")      # a job's if
+CACHE_KEY = ".ci-local-key"                                 # in a cache step's folder: the key that filled it
 USED = ".last-used"                  # in a venv: when a job last took it (tools/clean_caches.py reads it)
 WORKER_MB = 1536                    # the free memory a job running beside others is given: default_workers
 _venv_locks: dict[str, threading.Lock] = {}
@@ -72,6 +74,12 @@ class Job:
     @property
     def runs_here(self) -> bool:
         return "windows" in str(self.spec.get("runs-on", ""))
+
+    @property
+    def compiles(self) -> bool:
+        """A job that builds with cargo: a compiler per core, each with its own memory. It runs alone."""
+        return any(re.search(r"\b(cargo|maturin|build_native\.sh)\b", str(step.get("run", "")))
+                   for step in self.spec.get("steps", []))
 
     @property
     def own_copy(self) -> bool:
@@ -272,10 +280,23 @@ def expand(text: str, job: Job, base: str) -> str:
             return output_text(job.needs.get(output[1], {}).get(output[2], ""))
         if "github.event" in expr and ("before" in expr or "base.sha" in expr):
             return base
+        if expr.startswith("hashFiles"):
+            return hash_files(expr)
         if expr.startswith("runner."):
             return "local"
         return ""
     return EXPR.sub(value, str(text))
+
+
+def hash_files(expr: str) -> str:
+    """hashFiles('a', 'b/**'): one hash of the files the patterns name in the copy, so a cache key changes with
+    them as on GitHub."""
+    digest = hashlib.sha256()
+    for pattern in re.findall(r"'([^']*)'", expr):
+        for path in sorted(WORK.glob(pattern)):
+            if path.is_file():
+                digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def requirement_files(text: str, folder: Path) -> list[Path]:
@@ -335,6 +356,52 @@ def venv_lock(venv: Path) -> threading.Lock:
         return _venv_locks.setdefault(venv.name, threading.Lock())
 
 
+def cache_of(step_id: str, steps: list[dict], job: Job, base: str) -> tuple[Path, str] | None:
+    """The folder and the key of the actions/cache step with this id."""
+    for step in steps:
+        if step.get("id") == step_id and "cache" in str(step.get("uses", "")):
+            given = step.get("with") or {}
+            path = expand(given.get("path", ""), job, base).replace("~", str(Path.home()), 1)
+            return Path(path), expand(given.get("key", ""), job, base)
+    return None
+
+
+def cache_hit(folder: Path, key: str) -> bool:
+    """A hit as on GitHub: the folder was filled under this key. A folder filled under another key (the files
+    its hashFiles names changed since) is a miss, and so is one without a key."""
+    stamp = folder / CACHE_KEY
+    return stamp.is_file() and stamp.read_text(encoding="utf-8").strip() == key
+
+
+def keep_in_cache(step: dict, job: Job, base: str, root: Path) -> None:
+    """The folders in the checkout that an actions/cache step keeps (apps/consoles/native/target), linked to a
+    folder of their own in CACHE/kept with a junction (a symbolic link needs administrator rights): the copy is made
+    new for every run, and without them cargo built every crate again each time (owner, 28-11-2026: the native job
+    took 50 s alone after the other jobs). A folder kept under another key starts empty, as GitHub restores nothing
+    when the key changes, so each job keeps one folder per path. A path in the home folder (~) is kept as it is."""
+    import _winapi
+    given = step.get("with") or {}
+    key = expand(given.get("key", ""), job, base)
+    for line in expand(given.get("path", ""), job, base).splitlines():
+        path = line.strip()
+        if not path or path.startswith(("~", "/", "\\")) or Path(path).is_absolute():
+            continue
+        kept = CACHE / "kept" / job.name.replace("/", "_") / path
+        if not cache_hit(kept, key):
+            remove_tree(kept)
+            kept.mkdir(parents=True)
+            (kept / CACHE_KEY).write_text(key + "\n", encoding="utf-8")
+        target = root / path
+        if target.is_junction() or target.is_symlink():
+            os.rmdir(target) if target.is_dir() else target.unlink()
+        elif target.is_file():
+            target.unlink()
+        elif target.exists():
+            remove_tree(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        _winapi.CreateJunction(str(kept), str(target))
+
+
 def run_job(job: Job, base: str, root: Path | None = None) -> Result:
     """The job's steps, run in *root*: the copy WORK when not given."""
     started = time.monotonic()
@@ -357,7 +424,15 @@ def run_job(job: Job, base: str, root: Path | None = None) -> Result:
         for number, step in enumerate(steps, 1):
             label = step.get("name") or step.get("uses") or str(step.get("run", "")).splitlines()[0]
             if "uses" in step:
+                if "cache" in step["uses"]:
+                    keep_in_cache(step, job, base, root)
+                    result.notes.append(f"{label}: kept in {CACHE / 'kept'}")
                 continue                            # checkout: the copy; setup-python: the job's venv
+            condition = str(step.get("if", ""))
+            hit = re.search(r"steps\.(\S+?)\.outputs\.cache-hit\s*!=\s*'true'", condition)
+            cached = cache_of(hit.group(1), steps, job, base) if hit else None
+            if cached and cache_hit(*cached):
+                continue
             run = expand(step["run"], job, base)
             workdir = root / expand(step.get("working-directory") or defaults.get("working-directory", "."), job,
                                     base)
@@ -373,6 +448,9 @@ def run_job(job: Job, base: str, root: Path | None = None) -> Result:
                 result.ok, result.failed_step = False, label
                 result.tail = "\n".join(proc.stdout.rstrip().splitlines()[-25:])
                 break
+            if cached:                              # the step filled the cache: the next run with this key skips it
+                cached[0].mkdir(parents=True, exist_ok=True)
+                (cached[0] / CACHE_KEY).write_text(cached[1] + "\n", encoding="utf-8")
     result.seconds = time.monotonic() - started
     return result
 
@@ -383,7 +461,9 @@ def remove_tree(folder: Path) -> None:
         os.chmod(path, stat.S_IWRITE)
         function(path)
 
-    if folder.exists():
+    if folder.is_junction():                # a kept folder (keep_in_cache): the link goes, what it holds stays
+        os.rmdir(folder)
+    elif folder.exists():
         shutil.rmtree(folder, onexc=writable_again)
 
 
@@ -506,12 +586,16 @@ def run(argv: list[str], every: bool, workers: int) -> int:
     if left := [name for name, _ in WORKFLOWS if name not in names]:
         print(f"not run: {', '.join(left)}, which this push does not start on GitHub (--all runs them)", flush=True)
     results: list[Result] = []
+    # A job that compiles runs after the others, alone: beside them its compilers ran the machine short of memory
+    # and one crashed (owner, 20-11-2026: rustc's SIGSEGV in a crate that builds when the job runs alone).
+    light, heavy = [j for j in jobs if not j.compiles], [j for j in jobs if j.compiles]
     roots = {j.name: own_copy(j) for j in jobs if j.own_copy and j.runs_here}
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
         # Each job's line as it ends (owner, 28-11-2026): in the list's order a long job held back the lines of the
         # jobs after it, and they came at once.
-        futures = [pool.submit(run_job, j, base, roots.get(j.name)) for j in jobs]
-        for result in (f.result() for f in concurrent.futures.as_completed(futures)):
+        futures = [pool.submit(run_job, j, base, roots.get(j.name)) for j in light]
+        for result in itertools.chain((f.result() for f in concurrent.futures.as_completed(futures)),
+                                      (run_job(j, base, roots.get(j.name)) for j in heavy)):
             results.append(result)
             mark = "skip" if result.skipped else "ok  " if result.ok else "FAIL"
             print(f"  {mark} {result.job:45s} {result.seconds:6.1f} s"

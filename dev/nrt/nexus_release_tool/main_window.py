@@ -32,7 +32,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QIcon
-from PyQt6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
                              QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon, QTabWidget, QVBoxLayout, QWidget)
 
 from bc250_core.platform import app_data, launch_in_terminal
@@ -203,19 +203,27 @@ class RemovePage(QWidget):
         self.remove_button = QPushButton("Remove suite")
         self.remove_button.setToolTip("Show what of the suite is installed on this board and whether a test put it "
                                       f"there. Then remove {PARTS}, each with its own "
-                                      f"uninstaller ({SCRIPT} remove). Settings stay")
+                                      f"uninstaller ({SCRIPT} remove). Settings stay, unless the box beside it is "
+                                      "ticked")
         self.remove_button.clicked.connect(self.remove)
+        self.purge_box = QCheckBox("Also remove settings, history and results")
+        self.purge_box.setToolTip(f"Leave nothing of the suite on this computer ({SCRIPT} remove --purge). Every "
+                                  "app's settings, history and results go too, with the SteamGridDB key and the "
+                                  "theme, which the apps share. It cannot be undone")
         self.output = StepLog(self, "Remove suite", window.step_wrote, opens=False)   # lines while you click
         row = QHBoxLayout()
         row.addWidget(self.remove_button)
+        row.addWidget(self.purge_box)
         row.addStretch(1)
         lay = QVBoxLayout(self)
         lay.addLayout(info_row(
             "Remove suite shows what of the suite is installed on this board and removes it all, in a terminal.",
             "<b>Remove suite</b> lists what of the suite is installed on this board and whether a test put it there "
             f"({SCRIPT} status). Then it removes {PARTS}, each with its own "
-            f"uninstaller ({SCRIPT} remove). Settings, history and results stay. <code>{SCRIPT} remove "
-            "--purge</code> in a terminal removes them too. A test on a board without the suite removes what it "
+            f"uninstaller ({SCRIPT} remove). The cache of upstream versions the apps share goes too. "
+            "Settings, history and results stay. Tick <b>Also remove settings, history and results</b> to leave "
+            f"nothing (<code>{SCRIPT} remove --purge</code>). Then those go too, with the SteamGridDB key and "
+            "the theme, which the apps share. A test on a board without the suite removes what it "
             "installed when the portal closes. A board that had the suite gets its own install back then. "
             f"<code>{SCRIPT} restore</code> does it by hand."))
         lay.addLayout(row)
@@ -224,15 +232,17 @@ class RemovePage(QWidget):
     def remove(self) -> None:
         window = self.release_window
         path = rp.CHECK_SCRIPT
+        purge = self.purge_box.isChecked()
         if not (window.root / path).is_file():
             self.output.appendPlainText(f"This suite has no {path}.")
             return
         try:
-            window.launch(rp.check_line(window.root, "remove"))
+            window.launch(rp.check_line(window.root, "remove", *(["--purge"] if purge else [])))
         except RuntimeError as exc:
             self.output.appendPlainText(str(exc))
             return
-        self.output.appendPlainText(f"A terminal lists what of the suite is installed here. Then it removes {PARTS}.")
+        self.output.appendPlainText(f"A terminal lists what of the suite is installed here. Then it removes {PARTS}"
+                                    + (", with their settings, history and results." if purge else "."))
 
 
 NOTIFY_MS = 10_000                      # how long a notification from the tray icon shows

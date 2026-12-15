@@ -131,10 +131,9 @@ if ($Uninstall) {
     exit 0
 }
 
-if (-not (Test-Path -LiteralPath (Join-Path $Repo '.venv-windows\Scripts\python.exe'))) {
-    Info 'Note: no .venv-windows yet. Create it from the repository''s root before you start the app:'
-    Write-Host '  py -m venv .venv-windows; .venv-windows\Scripts\python.exe -m pip install -r requirements-dev.txt'
-}
+# The dev venv the app runs with, made once (tools\dev-venv.ps1); without it nothing is installed.
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'tools\dev-venv.ps1')
+if ($LASTEXITCODE -ne 0) { Die 'The dev venv could not be made (see above), so nothing is installed.' }
 
 Write-Icon (Join-Path $App 'images\nexus-garbage-remover-128.png') $Icon
 Info 'Adding the Start-menu entry'

@@ -178,11 +178,12 @@ def test_a_long_run_in_the_background_gets_the_notice(qapp, monkeypatch):
     monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: True))
     monkeypatch.setattr(QSystemTrayIcon, "showMessage", lambda self, title, text, icon, ms: shown.append((title, text)))
     monkeypatch.setattr(QApplication, "alert", staticmethod(lambda widget, ms=0: alerted.append(widget)))
-    monkeypatch.setattr(notify, "_tray", None)
+    from bc250_core import notify as desktop
+    monkeypatch.setattr(desktop, "_tray", None)
     window = QWidget()
     assert notify.notify("All tests finished", "40 of 40 tests finished.", window)
     assert shown == [("All tests finished", "40 of 40 tests finished.")] and alerted == [window]
-    tray = notify._tray
+    tray = desktop._tray
     tray.messageClicked.emit()                                           # the window comes to the front
     assert not tray.isVisible()
     monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: False))

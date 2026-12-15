@@ -2,8 +2,9 @@
 # The portal checks of a release of the BC250 Windows Suite, as the Nexus Release Tool's buttons run them, and
 # what they leave on this computer:
 #
-#   check-release.ps1 local             # before the push: start the portal from this checkout; it installs the
-#                                       # apps apps.toml pins from their GitHub releases
+#   check-release.ps1 local             # before the push: start the portal from this checkout (a checkout has no
+#                                       # built program to install); it installs the apps apps.toml pins from
+#                                       # their GitHub releases
 #   check-release.ps1 release [TAG]     # after release.yml built the portal: download the published portal
 #                                       # release (default win-portal-v<portal\VERSION>), verify it, install it
 #                                       # and start it; while the release is still a draft, the draft
@@ -13,15 +14,16 @@
 #   ... --keep                          # keep what the test installed: it is this computer's own install from then on
 #   check-release.ps1 restore           # put your own install back, after a test that did not get to it
 #   check-release.ps1 status            # what of the suite is installed here, and whether a test put it there
-#   check-release.ps1 remove [--purge]  # remove the suite: every app and the portal, each with its own installer;
-#                                       # --purge also removes their settings and state
+#   check-release.ps1 remove [--purge]  # remove the suite: every app and the portal, each with its own installer,
+#                                       # and the apps' shared cache; --purge also removes their settings and state
 #
-# A test on a computer without the suite removes everything again when the portal closes: the portal and the apps
-# installed during the test. It marks its install (TEST-INSTALL in the suite's folder, with the time of the
-# portal's Start-menu entry, which every install writes anew: an install by hand ends the mark), which status
-# shows. A computer that had the suite installed gets it back: the test saves the installed portal (before-test in
-# the suite's folder), installs the tested portal over it, and when that portal closes puts the saved one back and
-# removes the apps installed during the test. An app updated during the test stays updated. --keep makes the tested
+# A test on a computer without the suite removes everything again when the portal closes: the portal, Board Test,
+# Quickfix and the apps installed during the test, and what the portal remembered. It marks its install
+# (TEST-INSTALL in the suite's folder, with the time of the portal's Start-menu entry, which every install writes
+# anew: an install by hand ends the mark), which status shows. A computer that had the suite installed gets it
+# back: the test saves the installed portal and the releases of Board Test and Quickfix (before-test in the suite's
+# folder), installs the tested portal over it (local: starts the checkout's), and when that portal closes puts the
+# saved ones back and removes the apps installed during the test. An app updated during the test stays updated. --keep makes the tested
 # portal your own; restore does the putting back by hand, after --no-start or a test that was cut short.
 # The release is downloaded into %TEMP%\bc250-release-check\, emptied first. BC250_RELEASE_URL overrides the
 # download address and BC250_DESKTOP_DIR the Desktop folder (tests). Run it as your own user, not as administrator.
@@ -36,6 +38,9 @@ $PortalHome = Join-Path $SuiteHome 'portal'                     # what the porta
 $AppDir = Join-Path $PortalHome 'app'                           # the installed portal (portal\install.ps1)
 $Program = Join-Path $AppDir 'Windows-Suite.exe'
 $Records = Join-Path $PortalHome 'installed.json'
+$Releases = Join-Path $PortalHome 'releases'                    # the releases the portal kept for the uninstallers
+$SharedSettings = Join-Path $env:APPDATA 'bc250-windows-suite'    # the portal's and apps' settings, and what the apps
+                                                                # share through bc250_core: the theme
 $MenuEntry = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$AppName\$AppName.lnk"
 $DesktopDir = if ($env:BC250_DESKTOP_DIR) { $env:BC250_DESKTOP_DIR } else { [Environment]::GetFolderPath('Desktop') }   # tests
 $DesktopIcon = Join-Path $DesktopDir "$AppName.lnk"
@@ -52,20 +57,33 @@ function Invoke-Python([string]$Code, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { Die "Python could not read $($Arguments -join ' ')." }
 }
 
-# The suite's apps as apps.toml lists them: key, name and the first detect path, expanded.
+# The suite's apps as apps.toml lists them: key, name, the first detect path, expanded, and whether the portal
+# installs it with itself (required: Board Test and Quickfix).
 function Get-Apps {
     $code = @'
 import os, sys, tomllib
 with open(sys.argv[1], "rb") as handle:
     for key, app in tomllib.load(handle).get("apps", {}).items():
         path = os.path.expandvars(os.path.expanduser((app.get("detect") or [""])[0]))
-        print(key, app.get("name", key), path, sep="\t")
+        print(key, app.get("name", key), path, int(bool(app.get("required"))), sep="\t")
 '@
     foreach ($line in @(Invoke-Python $code @((Join-Path $Repo 'portal\apps.toml')))) {
         if (-not $line) { continue }
-        $key, $name, $detect = ([string]$line).Split("`t")
-        [pscustomobject]@{ Key = $key; Name = $name; Detect = $detect }
+        $key, $name, $detect, $required = ([string]$line).Split("`t")
+        [pscustomobject]@{ Key = $key; Name = $name; Detect = $detect; Required = $required -eq '1' }
     }
+}
+
+# What the portal remembers of each app: its installed.json, key -> tag.
+function Read-Records([string]$File) {
+    $found = @{}
+    if (Test-Path -LiteralPath $File) {
+        try {
+            $data = Get-Content -Raw -LiteralPath $File | ConvertFrom-Json
+            foreach ($property in $data.PSObject.Properties) { $found[$property.Name] = [string]$property.Value }
+        } catch { }
+    }
+    return $found
 }
 
 function Get-InstalledApps { @(Get-Apps | Where-Object { $_.Detect -and (Test-Path -LiteralPath $_.Detect) }) }
@@ -130,7 +148,8 @@ function New-Shortcut([string]$Link, [string]$Target) {
 }
 
 # Saves your own install before a test goes over it: the portal's program folder, what the portal remembers of the
-# apps, which apps are installed and whether the Desktop shortcut is there.
+# apps, which apps are installed and whether the Desktop shortcut is there. The tested portal installs its own Board
+# Test and Quickfix and drops the releases kept of yours: those releases are saved too, to install them again.
 function Save-Own {
     if (Test-Path -LiteralPath $Saved) { Remove-Item -LiteralPath $Saved -Recurse -Force }
     New-Item -ItemType Directory -Path $Saved | Out-Null
@@ -138,6 +157,16 @@ function Save-Own {
     if (Test-Path -LiteralPath $Records) { Copy-Item -LiteralPath $Records -Destination (Join-Path $Saved 'installed.json') }
     if (Test-Path -LiteralPath $DesktopIcon) { New-Item -ItemType File -Path (Join-Path $Saved 'desktop-icon') | Out-Null }
     Set-Content -LiteralPath (Join-Path $Saved 'apps') -Value @(Get-InstalledApps | ForEach-Object { $_.Key }) -Encoding Ascii
+    $required = @(Get-Apps | Where-Object { $_.Required } | ForEach-Object { $_.Key })
+    Set-Content -LiteralPath (Join-Path $Saved 'required') -Value $required -Encoding Ascii
+    $records = Read-Records $Records
+    foreach ($key in $required) {
+        $kept = if ($records[$key]) { Join-Path $Releases $records[$key] } else { '' }
+        if ($kept -and (Test-Path -LiteralPath (Join-Path $kept 'install.ps1'))) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $Saved 'releases') | Out-Null
+            Copy-Item -LiteralPath $kept -Destination (Join-Path $Saved "releases\$($records[$key])") -Recurse
+        }
+    }
 }
 
 function Uninstall-App($App, [string[]]$Options) {
@@ -147,7 +176,8 @@ function Uninstall-App($App, [string[]]$Options) {
 }
 
 # Puts your own install back: removes the apps installed during the test, puts the saved program folder back with
-# its shortcuts, and gives the portal back what it remembered of the apps. An app that was there before and was
+# its shortcuts, installs your Board Test and Quickfix again from their saved releases, and gives the portal back
+# what it remembered of the apps, of Board Test and Quickfix as before the test. An app that was there before and was
 # updated during the test stays as it is, with its record.
 function Restore-Own {
     $failed = $false
@@ -164,6 +194,20 @@ function Restore-Own {
     New-Shortcut $MenuEntry $Program
     if (Test-Path -LiteralPath (Join-Path $Saved 'desktop-icon')) { New-Shortcut $DesktopIcon $Program }
     elseif (Test-Path -LiteralPath $DesktopIcon) { Remove-Item -LiteralPath $DesktopIcon -Force }
+    $savedReleases = Join-Path $Saved 'releases'
+    if (Test-Path -LiteralPath $savedReleases) {
+        foreach ($folder in Get-ChildItem -LiteralPath $savedReleases -Directory) {
+            if ($folder.Name -notmatch '^win-(?<key>[a-z0-9-]+)-v\d+\.\d+\.\d+$') { continue }
+            $key = $Matches['key']
+            Info "Installing $($folder.Name) again, as before the test"
+            & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $folder.FullName 'install.ps1') --no-desktop-shortcut
+            if ($LASTEXITCODE -ne 0) { Write-Host "$($folder.Name) could not be installed again." -ForegroundColor Red; $failed = $true; continue }
+            New-Item -ItemType Directory -Force -Path $Releases | Out-Null
+            Get-ChildItem -LiteralPath $Releases -Directory | Where-Object { $_.Name -match "^win-$key-v\d+\.\d+\.\d+$" } |
+                ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
+            Copy-Item -LiteralPath $folder.FullName -Destination (Join-Path $Releases $folder.Name) -Recurse
+        }
+    }
     $code = @'
 import json, sys
 from pathlib import Path
@@ -179,9 +223,17 @@ def read(file):
         return {}
 
 
-there = set((saved / "apps").read_text(encoding="utf-8").split()) if (saved / "apps").is_file() else set()
-now, before = read(path), read(saved / "installed.json")
+def lines(file):
+    return file.read_text(encoding="utf-8").split() if file.is_file() else []
+
+
+now, before, there = read(path), read(saved / "installed.json"), set(lines(saved / "apps"))
 now = {key: tag for key, tag in now.items() if key in there or key in before}
+for key in lines(saved / "required"):
+    if key in before:
+        now[key] = before[key]
+    else:
+        now.pop(key, None)
 path.parent.mkdir(parents=True, exist_ok=True)
 tmp = path.with_suffix(".tmp")
 tmp.write_text(json.dumps(now, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -201,7 +253,8 @@ function Show-Status {
         if (Test-TestInstall) {
             Write-Host "Portal ${version}: a test install ($((Get-Content -LiteralPath $Mark)[0]))"
         } elseif (Test-SavedOwn) {
-            Write-Host "Portal ${version}: a test's portal, over your own install: check-release.ps1 restore puts that back"
+            Write-Host ("Portal ${version}: a test's portal, over your own install ($(Get-PortalVersion (Join-Path $Saved 'app'))): " +
+                        'check-release.ps1 restore puts that back')
         } else {
             Write-Host "Portal ${version}: your own install (by hand, or kept from a test)"
         }
@@ -212,8 +265,10 @@ function Show-Status {
     if (-not $found) { Write-Host 'Nothing of the suite is installed.' }
 }
 
-# Every installed app with its own installer, then the portal. A test's install leaves nothing: what its portal
-# remembered (the state folder, which the portal's installer keeps without --purge) goes too.
+# Every installed app with its own installer, then the portal, with no input, so the portal's uninstall asks
+# nothing. A test's install leaves nothing: what its portal remembered (the state folder, which the portal's
+# installer keeps without --purge) goes too. With everything removed, what the apps shared goes as well, also where
+# no portal was installed to do it: the cache of upstream versions, and with --purge the shared settings.
 function Remove-Suite([string[]]$Options) {
     $failed = $false
     $wasTest = Test-TestInstall
@@ -224,11 +279,16 @@ function Remove-Suite([string[]]$Options) {
     if ((Test-Path -LiteralPath $Program) -or (Test-Path -LiteralPath $AppDir)) {
         Info 'Removing the portal'
         Close-Portal
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'portal\install.ps1') --uninstall @Options
+        '' | & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'portal\install.ps1') --uninstall @Options
         if ($LASTEXITCODE -ne 0) { $failed = $true }
     }
     foreach ($path in $Mark, $Saved) { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force } }
     if ($wasTest -and (Test-Path -LiteralPath $PortalHome)) { Remove-Item -LiteralPath $PortalHome -Recurse -Force }
+    if (-not $failed) {
+        $shared = @(Join-Path $SuiteHome 'upstream')
+        if ($Options -contains '--purge') { $shared += $SharedSettings }
+        foreach ($path in $shared) { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force } }
+    }
     if ((Test-Path -LiteralPath $SuiteHome) -and -not (Get-ChildItem -LiteralPath $SuiteHome -Force)) { Remove-Item -LiteralPath $SuiteHome }
     if ($failed) { Die 'Not everything could be removed: see above, and check-release.ps1 status.' }
     Info 'The suite is removed.'
@@ -298,7 +358,7 @@ if ($Purge -and $Mode -ne 'remove') { Die '--purge only goes with remove.' }
 # back when the tested portal closes: not with --keep, and not again when an earlier test's save still waits.
 $script:own = (Test-Path -LiteralPath $Program) -and -not (Test-TestInstall)
 $script:isSaved = $false
-if ($Mode -in 'release', 'draft' -and $script:own) {
+if (($Mode -in 'release', 'draft' -or ($Mode -eq 'local' -and $script:start)) -and $script:own) {
     if ($script:keep) {
         if (Test-Path -LiteralPath $Saved) { Remove-Item -LiteralPath $Saved -Recurse -Force }
     } elseif (Test-SavedOwn) {
@@ -324,18 +384,43 @@ switch ($Mode) {
         Remove-Suite $Purge
     }
     'local' {
-        # The portal from this checkout: it installs the apps apps.toml pins from their GitHub releases. Those go
-        # again when it closes, unless they were there before or --keep.
+        # The portal from this checkout: it installs the apps apps.toml pins from their GitHub releases. A checkout
+        # has no built program to install, so the installed portal, if any, stays in its place. When the portal
+        # closes, your own install comes back as after a release's test; on a computer without the suite, what the
+        # test installed goes, with what the portal remembered.
         if (-not $script:start) { Info 'Nothing to install: local starts the portal from this checkout.'; exit 0 }
         $before = @(Get-InstalledApps | ForEach-Object { $_.Key })
-        Info "Starting the portal from this checkout ($Repo). Close it to finish."
+        $hadSuite = (Test-Path -LiteralPath $Program) -or $before
+        if ($script:isSaved) { Set-Content -LiteralPath (Join-Path $Saved 'entry-time') -Value (Get-EntryTime) -Encoding Ascii }
+        if ($script:keep) {
+            Info "Starting the portal from this checkout ($Repo). Kept (--keep): what it installs stays."
+        } elseif ($script:isSaved) {
+            Info "Starting the portal from this checkout ($Repo). Close it to finish: the test then puts your own install back."
+        } else {
+            Info "Starting the portal from this checkout ($Repo). Close it to finish: the test then removes what it installed."
+        }
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'portal\run.ps1')
         if ($script:keep) { exit 0 }
+        if ($script:isSaved) {
+            Info 'The portal is closed: putting your own install back'
+            Restore-Own
+            exit 0
+        }
+        Info 'The portal is closed: removing what the test installed'
+        $failed = $false
         foreach ($app in Get-InstalledApps) {
             if ($before -contains $app.Key) { continue }
             Info "Removing $($app.Name), installed during the test"
-            [void](Uninstall-App $app @())
+            if (-not (Uninstall-App $app @())) { $failed = $true }
         }
+        if (-not $hadSuite -and -not $failed) {
+            foreach ($path in $PortalHome, (Join-Path $SuiteHome 'upstream')) {
+                if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+            }
+            if ((Test-Path -LiteralPath $SuiteHome) -and -not (Get-ChildItem -LiteralPath $SuiteHome -Force)) { Remove-Item -LiteralPath $SuiteHome }
+        }
+        if ($failed) { Die 'Not everything the test installed could be removed: see above.' }
+        Info 'What the test installed is removed.'
     }
     { $_ -in 'release', 'draft' } {
         if (-not $Tag) { $Tag = 'win-portal-v' + (Get-Content -LiteralPath (Join-Path $Repo 'portal\VERSION') -Raw).Trim() }

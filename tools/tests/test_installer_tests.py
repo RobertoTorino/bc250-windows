@@ -76,7 +76,8 @@ def test_ci_runs_every_installer_test():
     spec = importlib.util.spec_from_file_location("ci_matrix", SUITE / "tools" / "ci_matrix.py")
     ci_matrix = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ci_matrix)
-    assert ci_matrix.plan(None, SUITE)["installers"].split() == sorted(_scripts())
+    listed = ci_matrix.plan(None, SUITE)["installers"].split()
+    assert set(listed) == _scripts() and listed[-1] == "release.ps1"          # the release zips, the longest, last
     ci = (SUITE / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "TESTS: ${{ needs.plan.outputs.installers }}" in ci
     assert 'powershell -NoProfile -ExecutionPolicy Bypass -File "tools/installer-tests/$t"' in ci

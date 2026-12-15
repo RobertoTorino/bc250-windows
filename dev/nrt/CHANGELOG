@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 10:25:37
+
+Added. Remove suite has the box Also remove settings, history and results beside its button, as in the Bazzite suite. Ticked, it runs check-release.ps1 remove --purge, which leaves nothing of the suite: every app's settings, history and results go too, with the SteamGridDB key and the theme, which the apps share. It is not ticked at the start.
+
+Changelog: 15-12-2026 10:06:17
+
+Added. install.ps1 makes the checkout's dev venv when there is none (tools\dev-venv.ps1), so the installed app starts. When the venv cannot be made, it installs nothing. Before, it only said that .venv-windows was missing.
+
 Changelog: 15-12-2026 05:39:34
 
 Fixed. The Current release box now adds up the time something works for the release, every time on this computer's clock, from the first step pressed (Commit, Push or Start new release) to Finished: the commands here, GitHub's CI, the release run and GitHub's runs after Publish. The time the tool waits for you, the device test included, is not counted. It stopped at the device test and took that end from GitHub's clock: with this computer 25 s ahead of GitHub, a release showed 25 s short. Get up to date no longer starts the time. A Commit or Push after CI passed, with no release started, starts it anew. The Deviation box compares only two releases timed here. Times recorded before this change are not compared.

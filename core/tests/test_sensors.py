@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The live values from Windows' answers: the counters' values, the CPU's times, the memory, AMD's driver, the
-adapters and the NVMe drives, each faked; a value Windows does not give stays None."""
+adapters, the NVMe drives and the board's driver, each faked; a value Windows does not give stays None."""
 
 from __future__ import annotations
 
@@ -20,6 +20,23 @@ VALUES = {
     "disk_read": {"_Total": 4594.9},
     "disk_write": {"_Total": 143464.1},
 }
+# bc250kmd_cli.exe's answers on the board (15-12-2026), trimmed
+TELEMETRY = [
+    "dpm version=0x000700D8 flags=0x2787 temperature_c=49.6 gfx_mhz=500 busy_pct=0.0 avg_pct=0.6 src=grbm "
+    "submit_pct=0.0 power_w=53.3 power_avg_w=37.5",
+    "fan fan=2 rpm=1166 turning=1/5 answered=5/5 duty_pct=50 duty_proven=0 mode=0xE0 engine=0x60 tsi_c=48.0 "
+    "board_c=44.0 age_ms=610 fresh=1 valid=1 stopped=0 reason=ok samples=68951 errors=0 retries=0 refusals=0",
+    "vram segments=4 local_resident_mb=374 local_limit_mb=7904 dedicated_mb=7904 aperture_resident_mb=165",
+]
+DPM = [
+    "driver 0x000700D8, requested dpm, reason none, generation 27912608, ticks 2209309, uptime 141996270 ms",
+    "idle: 500 MHz (now) after 3000 ms under 2 permille busy; entries 30 exits 29 refusals 0, 68197850 ms at the point",
+    "smu metrics: ok, 68982 tables, 2 failures, last 702 ms ago: gfx 824 mV no clock 45.75 C, soc 1224 mV 45.75 C, "
+    "throttler 0x0000",
+    "08:07:37.072 dpm  500 MHz  820 mV (SMU  500 MHz VID 116)  49.6 C busy   0.0% avg   0.4% want 1000 cap 2000",
+]
+BOARD = sensors.DriverValues(gpu_mhz=500, gpu_mv=824, gpu_temp=50, chip_watts=53, cpu_temp=48,
+                             fans=(sensors.Fan("Fan 2", 1166),))
 
 
 class FakeCounters:
@@ -45,6 +62,31 @@ class FakeAmd:
         pass
 
 
+class FakeDriver:
+    def __init__(self, values=sensors.DriverValues()):
+        self.answers = values
+        self.closed = False
+
+    def read(self):
+        return self.answers
+
+    def close(self):
+        self.closed = True
+
+
+class FakeRun:
+    """subprocess.run for the driver's tool: its answer to each command."""
+
+    def __init__(self, answers, returncode=0):
+        self.answers, self.returncode = answers, returncode
+        self.calls = []
+
+    def __call__(self, args, **kwargs):
+        self.calls.append(args[1:])
+        import subprocess
+        return subprocess.CompletedProcess(args, self.returncode, "\n".join(self.answers[args[1]]), "")
+
+
 def test_a_reading_from_windows_answers():
     reading = sensors.reading_from(VALUES, 4, (14_608_216_064, 68_580_696_064), (None, None, None), 45,
                                    4_260_364_288, [45, 38])
@@ -57,6 +99,54 @@ def test_a_reading_from_windows_answers():
 def test_amds_driver_comes_first():
     reading = sensors.reading_from({}, None, None, (72, 61, 95), 45, None, [])
     assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (72, 61, 95)
+
+
+def test_the_boards_driver_fills_what_amds_driver_does_not():
+    reading = sensors.reading_from({}, None, None, (None, None, None), 45, None, [], driver=BOARD)
+    assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (48, 50, 53)
+    assert (reading.gpu_mhz, reading.gpu_mv, reading.fans) == (500, 824, (sensors.Fan("Fan 2", 1166),))
+    reading = sensors.reading_from({}, None, None, (72, 61, 95), 45, None, [], driver=BOARD)
+    assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (72, 61, 95)
+
+
+def test_the_drivers_answers():
+    assert sensors.driver_values(TELEMETRY, DPM) == BOARD
+
+
+def test_an_smu_voltage_with_a_clock():
+    assert sensors.driver_values([], ["smu metrics: ok, last 9 ms ago: gfx 1010 mV 1500 MHz 61.00 C"]).gpu_mv == 1010
+
+
+def test_a_fan_line_the_driver_marks_not_valid_is_no_fan():
+    lines = [ln.replace("valid=1", "valid=0") if ln.startswith("fan ") else ln for ln in TELEMETRY]
+    found = sensors.driver_values(lines, [])
+    assert found.fans == () and found.cpu_temp is None and found.gpu_mhz == 500
+
+
+def test_no_answer_from_the_driver_is_all_none():
+    assert sensors.driver_values([], []) == sensors.DriverValues()
+
+
+def test_the_driver_tool_asks_at_the_first_read_and_then_on_its_thread(tmp_path):
+    cli = tmp_path / "bc250kmd_cli.exe"
+    cli.write_bytes(b"")
+    run = FakeRun({"telemetry": TELEMETRY, "dpm": DPM})
+    tool = sensors.DriverTool(cli, run, interval=60)
+    assert tool.read() == BOARD
+    assert run.calls == [["telemetry", "1", "1"], ["dpm"]]
+    assert tool.read() == BOARD and len(run.calls) == 2         # the thread waits a minute here
+    tool.close()
+
+
+def test_the_driver_tool_without_the_tool_or_with_a_failure(tmp_path):
+    run = FakeRun({"telemetry": TELEMETRY, "dpm": DPM})
+    assert sensors.DriverTool(tmp_path / "missing.exe", run).read() == sensors.DriverValues()
+    assert run.calls == []
+    cli = tmp_path / "bc250kmd_cli.exe"
+    cli.write_bytes(b"")
+    failing = sensors.DriverTool(cli, FakeRun({"telemetry": TELEMETRY, "dpm": DPM}, returncode=1), interval=60)
+    assert failing.read() == sensors.DriverValues()
+    failing.close()
 
 
 def test_nothing_from_windows_is_all_none():
@@ -82,18 +172,20 @@ def test_sensors_reads_each_once_a_second():
     calls = []
     found = sensors.Sensors(FakeCounters(), FakeAmd(), sensors.CpuLoad(lambda: None),
                             ram=lambda: (1, 2), kmt=lambda: calls.append("kmt") or 51,
-                            vram=lambda: calls.append("vram") or 4_000_000_000, nvme=lambda: [40])
+                            vram=lambda: calls.append("vram") or 4_000_000_000, nvme=lambda: [40],
+                            driver=FakeDriver())
     first = found.read()
     found.read()
     assert first.gpu_temp == 51 and first.vram == (6_623_808, 4_000_000_000) and first.nvme_temp == 40
     assert calls == ["vram", "kmt", "kmt"]                      # the adapters' memory once, the temperature each read
     found.close()
-    assert found.counters.closed
+    assert found.counters.closed and found.driver.closed
 
 
 def test_the_network_of_one_interface():
     found = sensors.Sensors(FakeCounters(), FakeAmd(), sensors.CpuLoad(lambda: None),
-                            ram=lambda: None, kmt=lambda: None, vram=lambda: None, nvme=lambda: [])
+                            ram=lambda: None, kmt=lambda: None, vram=lambda: None, nvme=lambda: [],
+                            driver=FakeDriver())
     assert found.interfaces() == ["Intel[R] Wi-Fi 6 AX201 160MHz", "Realtek USB GbE Family Controller"]
     assert found.read().net == (2000.0, 600.0)                  # every adapter
     found.interface = "Realtek USB GbE Family Controller"
@@ -104,8 +196,16 @@ def test_the_network_of_one_interface():
 
 def test_no_kmt_call_when_amds_driver_has_the_gpu_temperature():
     found = sensors.Sensors(FakeCounters({}), FakeAmd((None, 60, None)), sensors.CpuLoad(lambda: None),
-                            ram=lambda: None, kmt=lambda: 1 / 0, vram=lambda: None, nvme=lambda: [])
+                            ram=lambda: None, kmt=lambda: 1 / 0, vram=lambda: None, nvme=lambda: [],
+                            driver=FakeDriver())
     assert found.read().gpu_temp == 60
+
+
+def test_no_kmt_call_when_the_boards_driver_has_the_gpu_temperature():
+    found = sensors.Sensors(FakeCounters({}), FakeAmd(), sensors.CpuLoad(lambda: None),
+                            ram=lambda: None, kmt=lambda: 1 / 0, vram=lambda: None, nvme=lambda: [],
+                            driver=FakeDriver(BOARD))
+    assert found.read().gpu_temp == 50
 
 
 def test_windows_own_readers_answer_on_windows():

@@ -55,8 +55,8 @@ shows.
 | Weather | the temperature, the sky in words and an icon for it, at the place chosen on the **Weather** tab. At night the icon is a moon |
 
 The values come from the same places as Win System Overlay's. Its chapter has a [table of them](overlay.md).
-Windows has no source of the board's fans, voltages, rails or voltage regulators for a user without administrator
-rights. So the app has no tiles for them.
+The board's GPU driver also reports the GPU's clock and voltage and the fan. The app has no tiles for them yet.
+Windows has no source of the board's rails or voltage regulators for a user without administrator rights.
 
 A temperature turns the tile orange from 80 °C. A tile shows "—" when Windows does not offer
 its value. The values update every second.

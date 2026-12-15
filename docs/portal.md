@@ -261,7 +261,8 @@ that install, the Development tab's tile opens it too.
     It does so when the zip is next to the unpacked folder, as the install steps and the portal's own update leave
     it. The portal compares that checksum with the newest release's. A portal started from a checkout is not offered
     the release of its own version. It is still offered a newer version. The unpacked release stays in
-    `%LOCALAPPDATA%\bc250-windows-suite\portal\portal-update\` until the next one.
+    `%LOCALAPPDATA%\bc250-windows-suite\portal\portal-update\` until the next one. Its zip and `SHA256SUMS` are
+    removed once it is installed.
 
 - **Outside the suite:** a tile says in orange under the name when a program outside the suite has a newer
   release. Each is a program that an installed app installs in its newest version, so the app can install it now.
@@ -458,9 +459,27 @@ What it installs:
 | What the apps found outside the suite, one file per app | `%LOCALAPPDATA%\bc250-windows-suite\upstream\` | For **Outside the suite** on the tiles. The apps write it, and the portal reads it |
 | Start-menu entry, Desktop shortcut | The **BC250 Windows Suite** folder in the Start menu, the Desktop | The portal's icon is the one way in. The apps' own icons are optional, with **Icons on Desktop** |
 
-To uninstall, run the release's `install.ps1 --uninstall`. [Install](install.md) says where it is. This removes the
-portal and its shortcuts. It keeps the settings and what the portal remembers. Add `--purge` to remove those too.
-The apps the portal installed stay, and the installer names them. Remove them from the portal first.
+To uninstall, run the release's `install.ps1 --uninstall`. [Install](install.md) says where it is. Close the portal
+first. This removes the portal, its shortcuts, Board Test and Quickfix. It keeps the settings and the wallpaper. Add
+`--purge` to remove those too. First it asks about each other suite app that is installed:
+
+- `y` uninstalls it
+- `s` skips it, so it stays installed
+- `c` cancels the whole uninstall before anything is removed
+
+The list has every app this portal lists. It also has the apps an earlier portal installed that this one no longer
+lists, such as an app dropped from the suite. Each one is removed with its own uninstaller, from the release the
+portal kept for it. An app installed without the portal has no such release, so the list leaves it out. Those apps
+keep their own settings, also with `--purge`. Of what the portal remembers, only the records of the apps you kept
+stay, with the release each one's uninstaller needs. The wallpaper and the music track stay beside them. The
+download of the portal's last update goes. With no other suite app left, the apps' shared cache of upstream
+versions goes too. To remove the whole suite at once, use `--uninstall --all`. It first shows a warning that names
+every app it will remove. Then it asks one question instead of one per app. With `--purge`, the apps' own
+settings, history and results go as well. Without a console window to answer in, `--uninstall` asks nothing and
+the other apps stay, and the installer names them. `--uninstall --all` then removes nothing.
+
+When nothing of the suite is installed, the uninstaller says so and removes nothing. It does not ask for an
+administrator. Each app's own `install.ps1 --uninstall` does the same when the app is not installed.
 
 ### What stays after an uninstall
 
@@ -572,7 +591,10 @@ For a release by hand, follow these steps before the portal tag:
 1. Bump the portal (step 4) and commit. You do not need to push for this test.
 2. Run `tools\check-release.ps1 local`. It starts the portal from this checkout, through `portal\run.ps1`. That is
    this portal version, with its new pins in `apps.toml`. It installs the apps from their pinned releases. It
-   refuses a download unless its checksum matches the pin.
+   refuses a download unless its checksum matches the pin. A checkout has no built program, so the installed portal
+   stays in its place. When the portal closes, the test cleans up as a release's test does. Your own install comes
+   back, with your Board Test and Quickfix. On a computer without the suite, the apps the test installed go, with
+   what the portal remembered. `--keep` keeps what it installed.
 3. The apps whose pin changed show an orange dot and an orange **Update** in their menu. Update them, then open each one and
    check that it starts and works. Afterward, the orange dots and the update count in the header are gone.
 4. When all is good, tag the portal (step 5). When something is wrong, fix the app and release a new patch version
@@ -599,17 +621,20 @@ published release has none.
 A test cleans up after itself. On a computer without the suite, the test marks what it installs as a test's. It
 removes that again when the portal closes. That covers the portal and the apps installed during the test. A
 computer that had the suite installed gets it back. The test saves the installed portal and puts it back when the
-tested portal closes. `--keep` keeps what a test installed.
+tested portal closes. Your Board Test and Quickfix are installed again then, from the releases the test saved.
+`--keep` keeps what a test installed. Installing by hand afterward makes it your own.
 
 ```powershell
 tools\check-release.ps1 status            # what of the suite is installed, and whether a test put it there
 tools\check-release.ps1 restore           # put back the install a test went over, when the test did not
-tools\check-release.ps1 remove            # remove every app and the portal; settings stay
-tools\check-release.ps1 remove --purge    # their settings and state too
+tools\check-release.ps1 remove            # remove every app, the portal, Board Test and Quickfix; settings stay
+tools\check-release.ps1 remove --purge    # their settings and state too: nothing of the suite is left
 ```
 
-`remove` runs each part's own installer to remove it. Nexus Release Tool's **Remove suite** tab runs it in a
-PowerShell window.
+`remove` runs each part's own installer to remove it. The portal's installer then asks nothing. With everything
+removed, the apps' shared cache of upstream versions goes too, also when no portal was installed. `remove --purge`
+also removes the shared settings, such as the theme. Nexus Release Tool's **Remove suite** tab runs it in a
+PowerShell window. With its box **Also remove settings, history and results** ticked, it runs `remove --purge`.
 
 ### Withdrawing a release
 

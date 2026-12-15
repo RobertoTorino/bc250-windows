@@ -56,7 +56,7 @@ LOG_FILE = "gamemon.log"
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 _PID = re.compile(r"^pid_(\d+)_")
 _KV = re.compile(r"(\w+)=(\S+)")
-_SMU_MV = re.compile(r"gfx (\d+) mV \d+ MHz")
+_SMU_MV = re.compile(r"\bgfx (\d+) mV\b")        # "gfx 824 mV 500 MHz", or "gfx 824 mV no clock" at idle
 _SHARED = re.compile(r"shared system (\d+)")
 
 Run = Callable[..., subprocess.CompletedProcess]

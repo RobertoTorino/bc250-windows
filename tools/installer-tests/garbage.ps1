@@ -20,6 +20,7 @@ $env:APPDATA = Join-Path $T 'roaming'
 $env:BC250_DESKTOP_DIR = Join-Path $T 'desktop'
 $env:BC250_STARTUP_DIR = Join-Path $T 'startup'
 $env:BC250_ELEVATED = '0'
+$env:PYTHON = 'python'            # the interpreter is the test's own: tools\dev-venv.ps1 makes no venv (dash.ps1 tests it)
 $Menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Nexus Garbage Remover for Windows.lnk'
 $Desk = Join-Path $env:BC250_DESKTOP_DIR 'Nexus Garbage Remover for Windows.lnk'
 $Hourly = Join-Path $env:BC250_STARTUP_DIR 'Nexus Garbage Remover for Windows hourly check.lnk'

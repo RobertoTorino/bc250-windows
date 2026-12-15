@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 08:50:48
+
+Fixed. The notice after a long run comes from core's notify. It works as before.
+
+Changelog: 15-12-2026 08:12:12
+
+Fixed. The game monitor records the GPU's voltage at idle again. The board's driver writes "gfx 824 mV no clock" there, and the pattern wanted a clock after the voltage, so vddgfx_mv stayed empty.
+
 Changelog: 14-12-2026 01:55:44
 
 Release 0.1.0.

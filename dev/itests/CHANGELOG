@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 10:06:17
+
+Added. install.ps1 makes the checkout's dev venv when there is none (tools\dev-venv.ps1), so the installed app starts. When the venv cannot be made, it installs nothing. Before, it only said that .venv-windows was missing.
+
 Changelog: 14-12-2026 00:37:53
 
 Fixed. The installer tests run without PSModulePath, as core's powershell_env() gives it. A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.

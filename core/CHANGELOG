@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 08:50:48
+
+Added. notify.notify() sends a desktop notification from an app, as the Bazzite suite's platform.notify does with notify-send: the window's taskbar button asks for attention, and a message comes from the app's icon in the notification area. A click brings the window to the front. It is Win Board Test's notice, moved into core so that every app can send one. tests/test_notify.py tests it, and the Development chapter's table of core's modules has notify and sensors.
+
+Changelog: 15-12-2026 08:12:12
+
+Added. sensors reads the board's GPU driver (bc250-windows-driver) through its tool bc250kmd_cli.exe, as the Bazzite suite's core reads the kernel's drivers. A Reading has the GPU's clock (gpu_mhz), its voltage as the SMU reports it (gpu_mv) and the fans (fans, of Fan). Where AMD's driver library is missing, as on the board, the CPU's temperature (TSI), the GPU's temperature and the chip's power come from the board's driver. Before, those were None on the board. DriverTool asks the tool at the first read and then once a second on a thread of its own, so a window never waits for it. Tests in tests/test_sensors.py use the tool's answers recorded on the board.
+
 Changelog: 14-12-2026 00:37:53
 
 Fixed. platform.powershell_env() gives the environment for a Windows PowerShell that Python starts, without PSModulePath, so Windows PowerShell makes its own. make_shortcut() and launch_in_terminal() pass it, and with it the portal's installs. A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed. Tests in core/tests/test_platform.py check it with a stand-in module, and the Development chapter names the function.

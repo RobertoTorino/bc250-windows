@@ -79,6 +79,7 @@ def test_the_run_removes_what_it_found_and_a_dry_run_nothing(tmp_path, monkeypat
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
     monkeypatch.setattr(cc.tempfile, "gettempdir", lambda: str(tmp_path / "tmp"))
     monkeypatch.setattr(cc.getpass, "getuser", lambda: "me")
+    monkeypatch.setattr(cc, "prune_images", lambda dry_run: 0)
     monkeypatch.setattr(cc, "crash_dumps", lambda: 2 * cc.DUMPS_LIMIT)
     command = f"Remove-Item '{tmp_path / 'cache' / 'CrashDumps'}\\*.dmp'"           # reported, never run
     venv = aged(tmp_path / "cache" / cc.CI_CACHE / "venvs" / "old" / cc.USED, 9).parent
@@ -91,3 +92,23 @@ def test_the_run_removes_what_it_found_and_a_dry_run_nothing(tmp_path, monkeypat
     assert cc.main(["--quiet"]) == 0
     assert capsys.readouterr().out.strip().endswith(command)               # nothing went: only the dumps' line
     assert cc.size_text(3 << 30) == "3.0 GB" and cc.size_text(5 << 20) == "5.0 MB" and cc.size_text(2048) == "2 kB"
+
+
+def test_images_without_a_name_go_in_the_podman_of_wsl(monkeypatch):
+    """The text check builds its image in WSL's podman: what a rebuilt image leaves is pruned there, and a dry run
+    only counts it. Without podman nothing runs."""
+    asked = []
+
+    def run(command, **kwargs):
+        asked.append(command)
+        out = "podman version 5" if "--version" in command else "a1\nb2\n" if "images" in command else "a1\n"
+        return cc.subprocess.CompletedProcess(command, 0, out, "")
+
+    monkeypatch.setattr(cc.shutil, "which", lambda name: "wsl.exe" if name == "wsl" else None)
+    monkeypatch.setattr(cc.subprocess, "run", run)
+    assert cc.prune_images(dry_run=True) == 2
+    assert asked[-1] == ["wsl", "-e", "podman", "images", "--filter", "dangling=true", "-q"]
+    assert cc.prune_images(dry_run=False) == 1 and asked[-1] == ["wsl", "-e", "podman", "image", "prune", "-f"]
+    monkeypatch.setattr(cc.shutil, "which", lambda name: None)
+    asked.clear()
+    assert cc.prune_images(dry_run=False) == 0 and asked == []

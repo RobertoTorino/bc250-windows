@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 10:06:17
+
+Added. install.ps1 makes the checkout's dev venv when there is none (tools\dev-venv.ps1), so the installed app starts. When the venv cannot be made, it installs nothing. Before, it only said that .venv-windows was missing.
+
 Changelog: 15-12-2026 03:43:49
 
 Fixed. The check is about twice as fast: the machine's updates, the emulators and the pins are asked at the same time, and so are the GitHub requests within them and pip's calls on the venv. One after the other they took about 14 seconds. The refresh button says Refresh, in the same bold text as Fix: the icon drawn thicker turned into a blob. After Fix or a card's Update, the check runs again as soon as the commands end, no longer only when their window closes.

@@ -11,12 +11,12 @@ them. Nothing on the computer changes, and it needs no administrator rights.
 |---|---|---|
 | CPU | load over the last second and the average core clock | Windows' CPU times, the counter Processor Information |
 | GPU | load over the last second, of the busiest engine, as Task Manager shows it | the counter GPU Engine |
-| Chip power | what the whole chip draws: CPU, GPU and the rest together | AMD's graphics driver |
+| Chip power | what the whole chip draws: CPU, GPU and the rest together | AMD's graphics driver, else the board's GPU driver |
 | VRAM | used / total of the GPU's own memory | the counter GPU Adapter Memory, the graphics driver |
 | RAM | used / total | Windows' memory status |
 | Screen | the resolution, scale and refresh rate of the screen the window is on | Qt |
-| CPU temp | the CPU's temperature | AMD's graphics driver |
-| GPU temp | the GPU's temperature | AMD's graphics driver, else the graphics driver as Task Manager reads it |
+| CPU temp | the CPU's temperature | AMD's graphics driver, else the board's GPU driver |
+| GPU temp | the GPU's temperature | AMD's graphics driver, else the board's GPU driver, else the graphics driver as Task Manager reads it |
 | NVMe temp | the warmest NVMe drive | the drive's health log |
 | Network | download and upload, all network adapters | the counter Network Interface |
 | Disk | read and write, all disks | the counter PhysicalDisk |
@@ -24,12 +24,13 @@ them. Nothing on the computer changes, and it needs no administrator rights.
 The counters are Windows' performance counters. The overlay reads them by their English names, so it works in any
 Windows language.
 
-AMD's graphics driver reports the chip power and the CPU temperature through its library `atiadlxx.dll`. Without
-it these rows show "—". Hovering one says why. The GPU temperature then comes from the graphics driver, as Task
-Manager reads it.
+AMD's graphics driver reports the chip power and the CPU temperature through its library `atiadlxx.dll`. On the
+BC-250, the board's GPU driver reports them through its tool `bc250kmd_cli.exe`. The overlay asks the tool once a
+second. Without either, these rows show "—", and hovering one says why. The GPU temperature then comes from the
+graphics driver, as Task Manager reads it.
 
-Windows has no source of the board's voltages, rails, fans or voltage regulators for a user without administrator
-rights. So the overlay has no rows for them.
+The board's GPU driver also reports the GPU's clock and voltage and the fan. The overlay has no rows for them yet.
+Windows has no source of the board's rails or voltage regulators for a user without administrator rights.
 
 A row shows "—" when Windows does not offer its value. Temperatures turn orange from 80 °C and red from 90 °C. The values update every
 second.

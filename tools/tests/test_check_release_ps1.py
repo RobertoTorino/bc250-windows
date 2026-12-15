@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """tools/check-release.ps1, the device test on Windows: a portal release installed from its zip, checked against
-SHA256SUMS, marked as a test install and removed again; over an install of your own, that one saved and put back.
-Everything goes in the test's temp folder: %LOCALAPPDATA%, %APPDATA%, %TEMP% and the Desktop."""
+SHA256SUMS, marked as a test install and removed again, also when the portal closes; over an install of your own,
+that one saved and put back, with the apps installed during the test removed and the portal's records given back;
+status, restore and remove, with and without --purge. Remove leaves nothing of what the apps share: the cache of
+upstream versions goes, the shared settings with --purge, also where no portal is installed. The cases of the
+Bazzite suite's tools/installer-tests/release-check.sh. Everything goes in the test's temp folder: %LOCALAPPDATA%,
+%APPDATA%, %TEMP% and the Desktop."""
 
 from __future__ import annotations
 
@@ -32,16 +36,20 @@ SCRIPT = ROOT / "tools" / "check-release.ps1"
 SUITE = "bc250-windows-suite"
 
 
-def release(server: Path, version: str) -> str:
+def release(server: Path, version: str, starts: bool = False) -> str:
     """win-portal-v<version>.zip and its SHA256SUMS in *server*/<tag>/, as GitHub serves a release: the portal's own
-    install.ps1, and a program that is a stand-in (the tests never start it)."""
+    install.ps1, and a program that is a stand-in: its version as text, or with *starts* a program that ends at once
+    (Windows' hostname.exe), as a portal that is closed right after it starts."""
     tag = f"win-portal-v{version}"
     folder = server / tag
     folder.mkdir(parents=True)
     archive = folder / f"{tag}.zip"
     with zipfile.ZipFile(archive, "w") as zipped:
         zipped.write(ROOT / "portal" / "install.ps1", f"{tag}/install.ps1")
-        zipped.writestr(f"{tag}/program/Windows-Suite.exe", f"the portal {version}")
+        if starts:
+            zipped.write(Path(os.environ["WINDIR"]) / "System32" / "HOSTNAME.EXE", f"{tag}/program/Windows-Suite.exe")
+        else:
+            zipped.writestr(f"{tag}/program/Windows-Suite.exe", f"the portal {version}")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (folder / "SHA256SUMS").write_text(f"{digest}  {tag}.zip\n", encoding="ascii")
     return tag
@@ -67,6 +75,69 @@ def check(env: dict, *args: str) -> subprocess.CompletedProcess:
 
 def program(tmp_path: Path) -> Path:
     return tmp_path / "Local" / SUITE / "portal" / "app" / "Windows-Suite.exe"
+
+
+def ssd_release(tmp_path: Path) -> Path:
+    """Win SSD Check's release folder with a stand-in program: its install.ps1 and program\\Win-SSD-Check.exe."""
+    folder = tmp_path / "ssd-release"
+    shutil.rmtree(folder, ignore_errors=True)
+    (folder / "program").mkdir(parents=True)
+    shutil.copy(ROOT / "apps" / "ssd" / "install.ps1", folder)
+    (folder / "program" / "Win-SSD-Check.exe").write_text("stand-in", encoding="ascii")
+    return folder
+
+
+def ssd_program(tmp_path: Path) -> Path:
+    return tmp_path / "Local" / SUITE / "win-ssd-check" / "app" / "Win-SSD-Check.exe"
+
+
+def checkout_portal(tmp_path: Path, env: dict) -> dict:
+    """*env* with the checkout's portal (portal\\run.ps1, through PYTHON) as a stand-in that does what a portal does
+    and closes at once: it installs Win SSD Check, writes its record and fills the cache of upstream versions."""
+    release = ssd_release(tmp_path)
+    stub = tmp_path / "portal_stand_in.py"
+    stub.write_text(f"""import json, os, subprocess
+from pathlib import Path
+home = Path(os.environ["LOCALAPPDATA"]) / {SUITE!r}
+subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", {str(release / "install.ps1")!r},
+                "--no-desktop-shortcut"], check=True, capture_output=True)
+records = home / "portal" / "installed.json"
+records.parent.mkdir(parents=True, exist_ok=True)
+data = json.loads(records.read_text(encoding="utf-8")) if records.is_file() else {{}}
+data["ssd"] = "win-ssd-v0.1.0"
+records.write_text(json.dumps(data), encoding="utf-8")
+(home / "upstream").mkdir(exist_ok=True)
+(home / "upstream" / "pcsx2.json").write_text("{{}}", encoding="ascii")
+""", encoding="utf-8")
+    command = tmp_path / "python.cmd"
+    command.write_text(f'@echo off\r\n"{sys.executable}" "{stub}"\r\nexit /b %ERRORLEVEL%\r\n', encoding="ascii")
+    return dict(env, PYTHON=str(command))
+
+
+def install_ssd(tmp_path: Path, env: dict) -> Path:
+    """Win SSD Check installed with its own installer, from a release folder with a stand-in program: an app
+    installed beside the portal. Its program, which apps.toml's detect names."""
+    folder = tmp_path / "ssd-release"
+    shutil.rmtree(folder, ignore_errors=True)
+    (folder / "program").mkdir(parents=True)
+    shutil.copy(ROOT / "apps" / "ssd" / "install.ps1", folder)
+    (folder / "program" / "Win-SSD-Check.exe").write_text("stand-in", encoding="ascii")
+    run = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                          str(folder / "install.ps1"), "--no-desktop-shortcut"],
+                         env=env, capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stdout + run.stderr
+    return tmp_path / "Local" / SUITE / "win-ssd-check" / "app" / "Win-SSD-Check.exe"
+
+
+def shared(tmp_path: Path) -> tuple[Path, Path]:
+    """What the apps share: the cache of upstream versions and the shared settings (the theme), both written."""
+    cache = tmp_path / "Local" / SUITE / "upstream"
+    settings = tmp_path / "Roaming" / SUITE
+    cache.mkdir(parents=True, exist_ok=True)
+    settings.mkdir(parents=True, exist_ok=True)
+    (cache / "pcsx2.json").write_text("{}", encoding="ascii")
+    (settings / "theme").write_text("portable", encoding="ascii")
+    return cache, settings
 
 
 def test_a_release_is_installed_marked_as_a_test_and_removed_again(tmp_path, machine):
@@ -99,7 +170,7 @@ def test_your_own_install_is_saved_for_the_test_and_put_back(tmp_path, machine):
     run = check(machine, "release", tested, "--no-start")
     assert run.returncode == 0, run.stdout + run.stderr
     assert "saved your own install" in run.stdout and program(tmp_path).read_text() == "the portal 9.9.10"
-    assert "a test's portal, over your own install" in check(machine, "status").stdout
+    assert "a test's portal, over your own install (9.9.9)" in check(machine, "status").stdout
     back = check(machine, "restore")
     assert back.returncode == 0 and "Your own install is back." in back.stdout, back.stdout + back.stderr
     assert program(tmp_path).read_text() == "the portal 9.9.9"
@@ -112,3 +183,137 @@ def test_your_own_install_is_saved_for_the_test_and_put_back(tmp_path, machine):
 def test_purge_only_goes_with_remove(machine):
     run = check(machine, "draft", "--purge")
     assert run.returncode == 1 and "--purge only goes with remove." in run.stdout
+
+
+def test_a_test_on_a_computer_without_the_suite_and_remove(tmp_path, machine):
+    assert "Nothing of the suite is installed." in check(machine, "status").stdout
+    tag = release(tmp_path / "server", "9.9.9")
+    assert check(machine, "release", tag, "--no-start").returncode == 0
+    ssd = install_ssd(tmp_path, machine)
+    status = check(machine, "status").stdout
+    assert "a test install (release win-portal-v9.9.9" in status and "Win SSD Check (ssd)" in status
+    removed = check(machine, "remove")
+    assert removed.returncode == 0, removed.stdout + removed.stderr
+    assert not program(tmp_path).exists() and not ssd.exists()
+    assert not (tmp_path / "Local" / SUITE).exists()                    # with what the test's portal remembered
+    assert "Uninstall" not in removed.stdout                            # the portal's uninstall asked nothing
+
+
+def test_the_test_removes_itself_when_the_portal_closes(tmp_path, machine):
+    tag = release(tmp_path / "server", "9.9.9", starts=True)
+    run = check(machine, "release", tag)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "The portal is closed: removing the test install" in run.stdout
+    assert not (tmp_path / "Local" / SUITE).exists()
+
+
+def test_a_test_over_your_own_install_puts_it_back_with_its_records(tmp_path, machine):
+    own = release(tmp_path / "server", "9.9.9")
+    assert check(machine, "release", own, "--no-start", "--keep").returncode == 0
+    mark = tmp_path / "Local" / SUITE / "TEST-INSTALL"
+    assert not mark.exists()                                             # --keep leaves no mark
+    records = tmp_path / "Local" / SUITE / "portal" / "installed.json"
+    records.write_text('{"check": "win-check-v0.1.0"}', encoding="utf-8")
+    releases = tmp_path / "Local" / SUITE / "portal" / "releases"
+    (releases / "win-check-v0.1.0").mkdir(parents=True)                # your Board Test's release, kept by the portal
+    (releases / "win-check-v0.1.0" / "install.ps1").write_text(
+        "Set-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'check-again.txt') -Value ($args -join ' ')",
+        encoding="ascii")
+    tested = release(tmp_path / "server", "9.9.10")
+    run = check(machine, "release", tested, "--no-start")
+    assert "restore puts it back" in run.stdout and not mark.exists()
+    shutil.rmtree(releases / "win-check-v0.1.0")                         # the tested portal's Board Test took its place
+    (releases / "win-check-v0.2.0").mkdir()
+    records.write_text('{"check": "win-check-v0.2.0", "ssd": "win-ssd-v0.1.0"}', encoding="utf-8")
+    ssd = install_ssd(tmp_path, machine)                                 # an app installed during the test
+    back = check(machine, "restore")
+    assert back.returncode == 0, back.stdout + back.stderr
+    assert program(tmp_path).read_text() == "the portal 9.9.9" and not ssd.exists()
+    assert (tmp_path / "Local" / "check-again.txt").read_text().strip() == "--no-desktop-shortcut"   # yours again
+    assert (releases / "win-check-v0.1.0" / "install.ps1").is_file() and not (releases / "win-check-v0.2.0").exists()
+    assert '"check": "win-check-v0.1.0"' in records.read_text(encoding="utf-8")     # what the portal remembered
+    assert "your own install" in check(machine, "status").stdout
+    again = check(machine, "restore")
+    assert again.returncode != 0 and "Nothing to put back" in again.stdout
+
+
+def test_a_mark_or_a_save_that_no_longer_names_the_entry_is_no_test(tmp_path, machine):
+    tag = release(tmp_path / "server", "9.9.9")
+    assert check(machine, "release", tag, "--no-start").returncode == 0
+    mark = tmp_path / "Local" / SUITE / "TEST-INSTALL"
+    lines = mark.read_text(encoding="ascii").splitlines()
+    mark.write_text(f"{lines[0]}\n0\n", encoding="ascii")                # an install by hand wrote the entry since
+    assert "your own install (by hand" in check(machine, "status").stdout
+    closes = release(tmp_path / "server", "9.9.10", starts=True)
+    run = check(machine, "release", closes)                              # over your own: put back when it closes
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "putting your own install back" in run.stdout and program(tmp_path).read_text() == "the portal 9.9.9"
+    tested = release(tmp_path / "server", "9.9.11")
+    assert check(machine, "release", tested, "--no-start").returncode == 0
+    (tmp_path / "Local" / SUITE / "before-test" / "entry-time").write_text("0", encoding="ascii")    # by hand since
+    assert "your own install (by hand" in check(machine, "status").stdout
+    kept = release(tmp_path / "server", "9.9.12")
+    assert check(machine, "release", kept, "--no-start", "--keep").returncode == 0
+    assert program(tmp_path).read_text() == "the portal 9.9.12"         # --keep: the tested portal is your own
+    assert not (tmp_path / "Local" / SUITE / "before-test").exists()
+
+
+def test_remove_keeps_the_settings_and_purge_removes_them(tmp_path, machine):
+    own = release(tmp_path / "server", "9.9.9")
+    assert check(machine, "release", own, "--no-start", "--keep").returncode == 0
+    ssd = install_ssd(tmp_path, machine)
+    settings = tmp_path / "Roaming" / SUITE
+    settings.mkdir(parents=True, exist_ok=True)
+    (settings / "win-ssd-check.ini").write_text("[General]", encoding="ascii")
+    (settings / f"{SUITE}-portal.ini").write_text("[General]", encoding="ascii")
+    removed = check(machine, "remove")
+    assert removed.returncode == 0, removed.stdout + removed.stderr
+    assert not program(tmp_path).exists() and not ssd.exists()
+    assert (settings / "win-ssd-check.ini").is_file() and (settings / f"{SUITE}-portal.ini").is_file()
+    assert check(machine, "release", own, "--no-start", "--keep").returncode == 0
+    install_ssd(tmp_path, machine)
+    purged = check(machine, "remove", "--purge")
+    assert purged.returncode == 0, purged.stdout + purged.stderr
+    assert not settings.exists() and not (tmp_path / "Local" / SUITE).exists()
+
+
+def test_no_portal_only_an_app_remove_still_takes_what_the_apps_share(tmp_path, machine):
+    ssd = install_ssd(tmp_path, machine)
+    cache, settings = shared(tmp_path)
+    removed = check(machine, "remove")
+    assert removed.returncode == 0, removed.stdout + removed.stderr
+    assert not ssd.exists() and not cache.exists() and (settings / "theme").is_file()
+    assert not (tmp_path / "Local" / SUITE).exists()
+    install_ssd(tmp_path, machine)
+    purged = check(machine, "remove", "--purge")
+    assert purged.returncode == 0 and not settings.exists(), purged.stdout + purged.stderr
+
+
+def test_local_on_a_computer_without_the_suite_leaves_nothing(tmp_path, machine):
+    run = check(checkout_portal(tmp_path, machine), "local")
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "The portal is closed: removing what the test installed" in run.stdout
+    assert "Removing Win SSD Check, installed during the test" in run.stdout
+    assert not ssd_program(tmp_path).exists() and not (tmp_path / "Local" / SUITE).exists()
+
+
+def test_local_over_your_own_install_puts_it_back(tmp_path, machine):
+    own = release(tmp_path / "server", "9.9.9")
+    assert check(machine, "release", own, "--no-start", "--keep").returncode == 0
+    records = tmp_path / "Local" / SUITE / "portal" / "installed.json"
+    records.write_text('{"check": "win-check-v0.1.0"}', encoding="utf-8")
+    run = check(checkout_portal(tmp_path, machine), "local")
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "saved your own install" in run.stdout and "Your own install is back." in run.stdout
+    assert not ssd_program(tmp_path).exists() and program(tmp_path).read_text() == "the portal 9.9.9"
+    assert '"ssd"' not in records.read_text(encoding="utf-8") and '"check": "win-check-v0.1.0"' in records.read_text()
+    assert not (tmp_path / "Local" / SUITE / "before-test").exists()
+    assert "your own install" in check(machine, "status").stdout
+
+
+def test_local_keep_keeps_what_the_portal_installed(tmp_path, machine):
+    run = check(checkout_portal(tmp_path, machine), "local", "--keep")
+    assert run.returncode == 0 and "Kept (--keep)" in run.stdout, run.stdout + run.stderr
+    assert ssd_program(tmp_path).exists()
+    assert check(machine, "remove").returncode == 0 and not ssd_program(tmp_path).exists()
+    assert "Nothing of the suite is installed." in check(machine, "status").stdout

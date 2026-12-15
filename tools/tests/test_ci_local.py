@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """tools/ci_local.py: the jobs it reads from the CI workflow (a matrix job once per entry), the ${{ }} expressions it
 fills in, which jobs a name selects, the shells its steps run in, the Python and requirement files that key a job's
-venv, and one run at a time."""
+venv, the caches it keeps between runs, a job that compiles running alone, and one run at a time."""
 
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -322,3 +323,75 @@ def test_one_run_at_a_time(tmp_path, monkeypatch):
         threading.Event().wait(3)
     out, _ = second.communicate(timeout=30)
     assert "waiting until it ends" in out and int(out.split()[-1]) >= 2
+
+
+def test_a_job_that_compiles_runs_alone():
+    """The native job starts a compiler per core; beside five other jobs one of them crashed for lack of memory."""
+    jobs = {j.name: j for j in ci_local.load_jobs(CI)}
+    assert [name for name, job in jobs.items() if job.compiles] == ["native"]
+    assert ci_local.Job("wheel", {"steps": [{"run": "pip install maturin\nmaturin build --release"}]}).compiles
+    assert not ci_local.Job("docs", {"steps": [{"uses": "actions/checkout@v7"}, {"run": "mkdocs build"}]}).compiles
+
+
+def test_a_cache_is_a_hit_only_under_its_key(tmp_path, monkeypatch):
+    """A step that fills a cache (if: cache-hit != 'true') is skipped only when the folder was filled under the
+    same key: when a file its hashFiles names changes, the step runs again, as on GitHub (owner, 20-11-2026: the
+    native job found the FFmpeg of the build.sh before its version changed, and failed)."""
+    work, cache, folder = tmp_path / "work", tmp_path / "cache", tmp_path / "kept"
+    work.mkdir()
+    (work / "build.sh").write_text("one", encoding="utf-8")
+    monkeypatch.setattr(ci_local, "WORK", work)
+    monkeypatch.setattr(ci_local, "CACHE", cache)
+    monkeypatch.setattr(ci_local, "venv_for", lambda job, steps, base: tmp_path / "venv")
+    spec = {"runs-on": "windows-latest", "defaults": {"run": {"shell": "bash"}}, "steps": [
+        {"id": "kept", "uses": "actions/cache@v6",
+         "with": {"path": folder.as_posix(), "key": "kept-${{ runner.os }}-${{ hashFiles('build.sh') }}"}},
+        {"if": "steps.kept.outputs.cache-hit != 'true'",
+         "run": f"mkdir -p '{folder.as_posix()}' && echo run >> '{folder.as_posix()}/runs'"}]}
+
+    def runs() -> int:
+        assert ci_local.run_job(ci_local.Job("native", spec), "").ok
+        return len((folder / "runs").read_text(encoding="utf-8").split())
+
+    assert runs() == 1
+    assert runs() == 1                                             # the same key: a hit
+    (work / "build.sh").write_text("two", encoding="utf-8")
+    assert runs() == 2                                             # another key: a miss
+    assert runs() == 2
+    (folder / ci_local.CACHE_KEY).unlink()
+    assert runs() == 3                                             # a folder without a key: a miss
+
+    spec["steps"][1]["run"] = "false"
+    (work / "build.sh").write_text("three", encoding="utf-8")
+    assert not ci_local.run_job(ci_local.Job("native", spec), "").ok
+    assert not ci_local.cache_hit(*ci_local.cache_of("kept", spec["steps"], ci_local.Job("native", spec), ""))
+
+
+def test_a_cached_folder_in_the_checkout_is_kept_between_runs(tmp_path, monkeypatch):
+    """A folder in the checkout that an actions/cache step names (native/target) outlives the copy, which every run
+    makes new, while the key stays the same; another key starts it empty, as on GitHub (owner, 28-11-2026: cargo
+    built every crate again in every run). Removing the copy takes the junction, not what it holds."""
+    work, cache = tmp_path / "work", tmp_path / "cache"
+    work.mkdir()
+    (work / "Cargo.lock").write_text("one", encoding="utf-8")
+    monkeypatch.setattr(ci_local, "WORK", work)
+    monkeypatch.setattr(ci_local, "CACHE", cache)
+    monkeypatch.setattr(ci_local, "venv_for", lambda job, steps, base: tmp_path / "venv")
+    spec = {"runs-on": "windows-latest", "defaults": {"run": {"shell": "bash"}}, "steps": [
+        {"uses": "actions/cache@v6",
+         "with": {"path": "~\\.cargo\\registry\nnative/target\n", "key": "cargo-${{ hashFiles('Cargo.lock') }}"}},
+        {"run": "mkdir -p native/target && echo built >> native/target/builds"}]}
+
+    def builds() -> int:
+        ci_local.remove_tree(work / "native")                     # a new copy, as prepare_copy makes it
+        assert ci_local.run_job(ci_local.Job("native", spec), "").ok
+        return len((work / "native" / "target" / "builds").read_text(encoding="utf-8").split())
+
+    assert builds() == 1
+    assert builds() == 2                                           # the same key: what was built is there
+    (tmp_path / "checkout").mkdir()
+    ci_local.copy_tree(tmp_path / "checkout", work)                # the copy made new: what it linked stays
+    assert (cache / "kept" / "native" / "native" / "target" / "builds").is_file()
+    (work / "Cargo.lock").write_text("two", encoding="utf-8")
+    assert builds() == 1                                           # another key: an empty folder
+    assert not (cache / "kept" / "native" / "~").exists()          # the home folder's paths stay where they are

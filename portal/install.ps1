@@ -3,8 +3,9 @@
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1                          # install or update
 #   powershell -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut    # the Start-menu entry only
-#   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # remove the portal; the apps stay
+#   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # the portal, Board Test, Quickfix, the others asked
 #   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove the settings and the state
+#   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --all        # the whole suite, one question
 #
 # Run it as your own user, not as administrator: everything goes in your own folders.
 #  * %LOCALAPPDATA%\bc250-windows-suite\portal\app: the program (Windows-Suite.exe with the Python, Qt and bc250_core
@@ -19,8 +20,12 @@
 #    bundled\<tag>\, with its own installer, and kept in releases\<tag>\ and installed.json as the portal keeps an
 #    app it installs.
 # The other apps are installed from the portal, each with its own installer. Nothing goes in the registry.
+# --uninstall removes the portal, Board Test and Quickfix, and asks about each other app that is installed: y
+# uninstalls it, s skips it, c cancels the whole uninstall before anything is removed. --all asks once for the whole
+# suite instead, and with --purge the apps' own settings go too. Each app goes with its own installer, from the
+# release the portal kept for it. The shared cache of upstream versions goes with the last app.
 # BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
-# tests.
+# tests, BC250_INTERACTIVE for a terminal.
 $ErrorActionPreference = 'Stop'
 
 $AppName = 'BC250 Windows Suite'
@@ -32,6 +37,8 @@ $AppDir = Join-Path $PortalHome 'app'
 $RecordsFile = Join-Path $PortalHome 'installed.json'
 $SettingsDir = Join-Path $env:APPDATA $Suite
 $Settings = Join-Path $SettingsDir "$Suite-portal.ini"
+$Releases = Join-Path $PortalHome 'releases'
+$Upstream = Join-Path $SuiteHome 'upstream'
 $MenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$AppName"
 $MenuEntry = Join-Path $MenuDir "$AppName.lnk"
 if ($env:BC250_DESKTOP_DIR) { $DesktopDir = $env:BC250_DESKTOP_DIR } else { $DesktopDir = [Environment]::GetFolderPath('Desktop') }
@@ -40,7 +47,7 @@ $Src = $PSScriptRoot
 
 function Info($text) { Write-Host '==> ' -ForegroundColor Magenta -NoNewline; Write-Host $text }
 function Die($text) { Write-Host "ERROR: $text" -ForegroundColor Red; exit 1 }
-function Usage { Get-Content -LiteralPath $PSCommandPath | Select-Object -Skip 3 -First 4 | ForEach-Object { $_ -replace '^# ?', '' } }
+function Usage { Get-Content -LiteralPath $PSCommandPath | Select-Object -Skip 3 -First 5 | ForEach-Object { $_ -replace '^# ?', '' } }
 
 function Elevated {
     if ($env:BC250_ELEVATED) { return $env:BC250_ELEVATED -eq '1' }
@@ -58,13 +65,35 @@ function Remove-IfEmpty($folder) {
     }
 }
 
+$Zip = Join-Path (Split-Path -Parent $Src) "$(Split-Path -Leaf $Src).zip"
+
 function Get-Build {
-    # The sha256 of the zip this release folder was unpacked from: <tag>.zip beside the folder, as the portal's own
-    # update and a download unpacked by hand leave it. "" when it is not there: the portal then offers the newest
-    # build once.
-    $zip = Join-Path (Split-Path -Parent $Src) "$(Split-Path -Leaf $Src).zip"
-    if (Test-Path -LiteralPath $zip) { return (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower() }
+    # The line of build.sha256: the sha256 of the zip this release folder was unpacked from, <tag>.zip beside the
+    # folder, as the portal's own update and a download unpacked by hand leave it. Once the zip is removed below,
+    # the copy of that line in the release folder, so install.ps1 run again from there still records the build.
+    # "" without either: the portal then offers the newest build once.
+    if (Test-Path -LiteralPath $Zip) {
+        return "$((Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash.ToLower())  $(Split-Path -Leaf $Zip)`n"
+    }
+    $kept = Join-Path $Src 'build.sha256'
+    if (Test-Path -LiteralPath $kept) { return [IO.File]::ReadAllText($kept) }
     return ''
+}
+
+function Remove-Download {
+    # The download is unpacked and recorded now: the zip goes, and the SHA256SUMS beside it when it lists that zip
+    # (another download's SHA256SUMS stays). The unpacked folder stays.
+    if (-not (Test-Path -LiteralPath $Zip)) { return }
+    $name = Split-Path -Leaf $Zip
+    $sums = Join-Path (Split-Path -Parent $Zip) 'SHA256SUMS'
+    $removed = $name
+    if ((Test-Path -LiteralPath $sums) -and
+        (Get-Content -LiteralPath $sums | Where-Object { (-split $_)[1] -replace '^\*', '' -eq $name })) {
+        Remove-Item -LiteralPath $sums -Force
+        $removed = "$name and SHA256SUMS"
+    }
+    Remove-Item -LiteralPath $Zip -Force
+    Info "Removed the download: $removed"
 }
 
 function Install-Folder($new, $dir, $name) {
@@ -119,12 +148,8 @@ function Write-Record($key, $tag) {
     # installed.json gets the app's tag, as the portal writes it when it installs an app
     $records = Read-Records
     $records[$key] = $tag
-    $sorted = [ordered]@{}
-    foreach ($name in ($records.Keys | Sort-Object)) { $sorted[$name] = $records[$name] }
     New-Item -ItemType Directory -Force -Path $PortalHome | Out-Null
-    $tmp = "$RecordsFile.tmp"
-    [IO.File]::WriteAllText($tmp, (ConvertTo-Json $sorted) + "`n")
-    Move-Item -LiteralPath $tmp -Destination $RecordsFile -Force
+    Write-Records $records
 }
 
 function Install-Required($folder) {
@@ -159,48 +184,289 @@ function Read-Records {
     return $records
 }
 
+function Write-Records($records) {
+    # installed.json with *records* only, sorted; none: the file goes
+    if (-not $records.Count) { Remove-IfThere $RecordsFile; return }
+    $sorted = [ordered]@{}
+    foreach ($name in ($records.Keys | Sort-Object)) { $sorted[$name] = $records[$name] }
+    $tmp = "$RecordsFile.tmp"
+    [IO.File]::WriteAllText($tmp, (ConvertTo-Json $sorted) + "`n")
+    Move-Item -LiteralPath $tmp -Destination $RecordsFile -Force
+}
+
+# --- The uninstall's list of apps ----------------------------------------------------------------
+function Read-Manifest {
+    # The apps of the installed portal's apps.toml, the one that installed them (else this release's, or the
+    # checkout's): key -> name, tag, required, detect and uninstall. Only those fields, each on one line, as
+    # portal/tests/test_manifest.py keeps them; the quickfixes' tables and the multi-line texts are skipped.
+    $path = @((Join-Path $AppDir '_internal\apps.toml'), (Join-Path $Src 'program\_internal\apps.toml'),
+              (Join-Path $Src 'apps.toml')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    $apps = [ordered]@{}
+    if (-not $path) { return $apps }
+    $app = $null
+    $text = $false
+    foreach ($line in Get-Content -LiteralPath $path -Encoding UTF8) {
+        if ($text) { if ($line -match '"""\s*$') { $text = $false }; continue }
+        if ($line -match '^\[apps\.(?<key>[a-z0-9-]+)\]\s*$') {
+            $app = @{ name = $Matches['key']; tag = ''; required = $false; detect = @(); uninstall = @() }
+            $apps[$Matches['key']] = $app
+            continue
+        }
+        if ($line -match '^\[') { $app = $null; continue }
+        if ($line -match '^\w+ = """') { if ($line -notmatch '""".*"""\s*$') { $text = $true }; continue }
+        if ($null -eq $app -or $line -notmatch '^(?<field>name|tag|required|detect|uninstall) = (?<value>.+)$') { continue }
+        $field, $value = $Matches['field'], $Matches['value'].Trim()
+        $strings = @([regex]::Matches($value, '"((?:[^"\\]|\\.)*)"') |
+            ForEach-Object { $_.Groups[1].Value -replace '\\"', '"' -replace '\\\\', '\' })
+        switch ($field) {
+            'required' { $app.required = $value -eq 'true' }
+            { $_ -in 'detect', 'uninstall' } { $app[$field] = $strings }
+            default { if ($strings.Count) { $app[$field] = $strings[0] } }
+        }
+    }
+    return $apps
+}
+
+function Test-Present($paths) {
+    foreach ($path in $paths) {
+        if ($path -and (Test-Path -LiteralPath ([Environment]::ExpandEnvironmentVariables($path)))) { return $true }
+    }
+    return $false
+}
+
+function Get-InstallerValue($folder, $name) {
+    # $AppId or $AppName as the install.ps1 in $folder sets it, or '' when it does not
+    $file = Join-Path $folder 'install.ps1'
+    if (-not (Test-Path -LiteralPath $file)) { return '' }
+    $found = Select-String -LiteralPath $file -Pattern "^\`$$name = '([^']*)'" | Select-Object -First 1
+    if ($found) { return $found.Matches[0].Groups[1].Value }
+    return ''
+}
+
+function Get-OtherApps($manifest) {
+    # The other suite apps that are installed: key, name, the release folder the portal kept for its uninstaller
+    # ('' when there is none) and its uninstall commands. An app this portal no longer lists (dropped from the
+    # manifest, installed by an earlier portal) is found by the record and release folder the portal kept for it,
+    # and uninstalled with that release's installer. An installed app holds only its program, so an app without a
+    # kept release cannot be found here.
+    $records = Read-Records
+    $found = @()
+    foreach ($key in $manifest.Keys) {
+        $app = $manifest[$key]
+        if ($app.required -or -not (Test-Present $app.detect)) { continue }
+        $folder = @($records[$key], $app.tag) | Where-Object { $_ } | ForEach-Object { Join-Path $Releases $_ } |
+            Where-Object { Test-Path -LiteralPath (Join-Path $_ 'install.ps1') } | Select-Object -First 1
+        $found += [pscustomobject]@{ Key = $key; Name = $app.name; Folder = [string]$folder; Commands = @($app.uninstall) }
+    }
+    $candidates = @{}
+    foreach ($key in $records.Keys) { if (-not $manifest.Contains($key)) { $candidates[$key] = $records[$key] } }
+    if (Test-Path -LiteralPath $Releases) {
+        foreach ($folder in Get-ChildItem -LiteralPath $Releases -Directory) {
+            if ($folder.Name -match '^win-(?<key>[a-z0-9-]+)-v\d+\.\d+\.\d+$' -and -not $manifest.Contains($Matches['key']) -and
+                -not $candidates.ContainsKey($Matches['key'])) {
+                $candidates[$Matches['key']] = $folder.Name
+            }
+        }
+    }
+    foreach ($key in ($candidates.Keys | Sort-Object)) {
+        $folder = Join-Path $Releases $candidates[$key]
+        $appId = Get-InstallerValue $folder 'AppId'
+        if (-not $appId -or -not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA "$Suite\$appId\app"))) { continue }
+        $name = Get-InstallerValue $folder 'AppName'
+        if (-not $name) { $name = $key }
+        $found += [pscustomobject]@{ Key = $key; Name = $name; Folder = $folder
+                                     Commands = @('powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall') }
+    }
+    return $found
+}
+
+function Test-Terminal {
+    # Whether someone can answer: a console that is not redirected (BC250_INTERACTIVE: the installer tests)
+    return [bool]$env:BC250_INTERACTIVE -or ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected)
+}
+
+function Read-Answer($prompt, $default) {
+    Write-Host -NoNewline "$prompt "
+    $line = [Console]::In.ReadLine()
+    if ($null -eq $line) { return $default }
+    return $line.Trim().ToLower()
+}
+
+function Invoke-Uninstaller($app, $purge) {
+    # The app's uninstall commands, in its kept release folder, stopping at the first that fails
+    $commands = $app.Commands
+    if ($purge) { $commands = $commands | ForEach-Object { $_ -replace ' --uninstall( |$)', ' --uninstall --purge$1' } }
+    Push-Location -LiteralPath $app.Folder
+    try {
+        foreach ($command in $commands) {
+            $global:LASTEXITCODE = 0
+            Invoke-Expression $command
+            if ($LASTEXITCODE -ne 0) { return $false }
+        }
+        return $true
+    } catch {
+        Write-Host $_
+        return $false
+    } finally {
+        Pop-Location
+    }
+}
+
+function Remove-AppRecord($key, $folder) {
+    # As the portal does after an uninstall: the app's record and the release folder it kept go
+    if ($folder -and $folder.StartsWith("$Releases\", [StringComparison]::OrdinalIgnoreCase)) { Remove-IfThere $folder }
+    $records = Read-Records
+    if ($records.ContainsKey($key)) { $records.Remove($key); Write-Records $records }
+}
+
+function Uninstall-OtherApps($manifest) {
+    # Asks about every other installed suite app before anything is removed: uninstall it, skip it, or cancel the
+    # whole uninstall. Without a terminal nothing is asked and the apps stay, as they are named at the end. With
+    # --all, one confirmation instead, then every app goes (with --purge, their settings too); it needs a terminal.
+    $list = @(Get-OtherApps $manifest)
+    $chosen = @()
+    if ($All -and $list.Count) {
+        if (-not (Test-Terminal)) { Die '--all needs a terminal to confirm. Nothing was uninstalled.' }
+        Info ("WARNING: --all removes the whole suite from this computer: " + (($list | ForEach-Object { $_.Name }) -join ', ') +
+              ', with the portal, Board Test and Quickfix.')
+        if ($Purge) { Info 'WARNING: --purge removes their settings, history and results as well.' }
+        if ((Read-Answer 'Are you sure you want to delete everything permanently? [y/N]' 'n') -notin 'y', 'yes') {
+            Info 'Canceled: nothing was uninstalled.'
+            exit 1
+        }
+        $chosen = @($list | ForEach-Object { $_.Key })
+    } elseif ($list.Count -and (Test-Terminal)) {
+        Info 'Other suite apps are installed. For each: y = uninstall it, s = skip it (keep it), c = cancel.'
+        foreach ($app in $list) {
+            while ($true) {
+                $answer = Read-Answer "Uninstall $($app.Name)? [y/s/c]" 'c'
+                if ($answer -in 'y', 'yes') { $chosen += $app.Key; break }
+                if ($answer -in 's', 'skip') { break }
+                if ($answer -in 'c', 'cancel') { Info 'Canceled: nothing was uninstalled.'; exit 1 }
+            }
+        }
+    }
+    $failed = @()
+    foreach ($app in $list | Where-Object { $_.Key -in $chosen }) {
+        if (-not $app.Folder) {
+            Info "No uninstaller found for $($app.Name). Remove it with its own install.ps1 --uninstall."
+            $failed += $app.Name
+            continue
+        }
+        Info "Uninstalling $($app.Name)"
+        if (Invoke-Uninstaller $app ($All -and $Purge)) {
+            Remove-AppRecord $app.Key $app.Folder
+        } else {
+            Info "The uninstall of $($app.Name) failed. See above."
+            $failed += $app.Name
+        }
+    }
+    if ($failed.Count) { Info ("Not uninstalled: " + ($failed -join ', ')) }
+    if ($Purge -and $chosen.Count -and -not $All) {
+        Info 'Their own settings stay. --purge applies to the portal, Board Test and Quickfix. With --all, it applies to every app.'
+    }
+}
+
+function Uninstall-Required($manifest) {
+    # Board Test and Quickfix, which the portal installed with itself: each with its own installer, from the release
+    # the portal kept for it
+    $records = Read-Records
+    foreach ($key in $manifest.Keys) {
+        $app = $manifest[$key]
+        if (-not $app.required -or -not (Test-Present $app.detect)) { continue }
+        $folder = @($records[$key], $app.tag) | Where-Object { $_ } | ForEach-Object { Join-Path $Releases $_ } |
+            Where-Object { Test-Path -LiteralPath (Join-Path $_ 'install.ps1') } | Select-Object -First 1
+        if (-not $folder) { Info "No uninstaller found for $($app.name). Remove it with its own install.ps1 --uninstall."; continue }
+        Info "Uninstalling $($app.name)"
+        $entry = [pscustomobject]@{ Key = $key; Name = $app.name; Folder = $folder; Commands = @($app.uninstall) }
+        if (-not (Invoke-Uninstaller $entry $Purge)) { Info "The uninstall of $($app.name) failed. See above." }
+    }
+}
+
+function Optimize-State($manifest) {
+    # After the uninstall without --purge: keep only what an app that is still installed needs (its record and the
+    # release folder its uninstaller runs from); records and folders of apps that are gone, and the required apps',
+    # go. The portal's own update download (portal-update, kept until the next one) goes: it is of a portal that is
+    # gone. The rest (the wallpaper, the music) stays; an empty state folder goes.
+    $records = Read-Records
+    $kept = @{}
+    foreach ($key in $records.Keys) {
+        $app = $manifest[$key]
+        if ($null -eq $app -or (-not $app.required -and (Test-Present $app.detect))) { $kept[$key] = $records[$key] }
+    }
+    if (Test-Path -LiteralPath $Releases) {
+        foreach ($folder in Get-ChildItem -LiteralPath $Releases -Directory) {
+            $key = if ($folder.Name -match '^win-(?<key>[a-z0-9-]+)-v\d+\.\d+\.\d+$') { $Matches['key'] } else { $folder.Name }
+            if ($folder.Name -notin $kept.Values -and ($manifest.Contains($key) -or -not $kept.ContainsKey($key))) {
+                Remove-IfThere $folder.FullName
+            }
+        }
+        Remove-IfEmpty $Releases
+    }
+    if (Test-Path -LiteralPath $PortalHome) { Write-Records $kept }
+    Remove-IfThere (Join-Path $PortalHome 'portal-update')
+    Remove-IfEmpty $PortalHome
+}
+
 $DesktopShortcut = $true
 $Uninstall = $false
 $Purge = $false
+$All = $false
 foreach ($arg in $args) {
     switch -CaseSensitive ($arg) {
         '--no-desktop-shortcut' { $DesktopShortcut = $false }
         '--uninstall' { $Uninstall = $true }
         '--purge' { $Purge = $true }
+        '--all' { $All = $true }
         { $_ -in '-h', '--help' } { Usage; exit 0 }
         default { Usage | Write-Host; Die "Unknown option: $arg" }
     }
 }
 if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
+if ($All -and -not $Uninstall) { Die '--all only goes with --uninstall.' }
 
 if (Elevated) { Die "Run this as your own user, not as administrator: the suite and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
+    $manifest = Read-Manifest
+    # Nothing of the portal, of Board Test, of Quickfix or of another suite app: nothing to uninstall
     $left = @($MenuEntry, $DesktopIcon, $AppDir)
     if ($Purge) { $left += @($Settings, $PortalHome) }
-    if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
+    $required = @($manifest.Values | Where-Object { $_.required -and (Test-Present $_.detect) })
+    if (-not ($left | Where-Object { Test-Path -LiteralPath $_ }) -and -not $required.Count -and -not @(Get-OtherApps $manifest).Count) {
         Info "$AppName is not installed: nothing to remove."
         exit 0
     }
+    $running = Get-Process -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and $_.Path.StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) }
+    if ($running) { Die "Close $AppName first. Nothing was uninstalled." }
+    Uninstall-OtherApps $manifest
+    Uninstall-Required $manifest
+    # The other suite apps that stay (skipped, failed, or not asked about without a terminal), read while the
+    # portal's list is still there
+    $stay = @(Get-OtherApps $manifest | ForEach-Object { $_.Name })
+    if (-not $Purge) { Optimize-State $manifest }
     Info 'Removing the Start-menu entry, the Desktop shortcut and the portal'
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
-    $records = Read-Records
-    if ($records.Count) {
-        Info ("Still installed (the portal installed them): " + (($records.Keys | Sort-Object) -join ', ') +
-              ". Remove each from the portal before you remove the portal, or with its own installer.")
-    }
     if ($Purge) {
-        Info 'Removing the settings and the state'
+        Info "Removing the portal's settings and state"
         Remove-IfThere $Settings
-        if (-not $records.Count) { Remove-IfThere $PortalHome }
+        Remove-IfThere $PortalHome
         Remove-IfEmpty $SettingsDir
     } else {
-        Info "Keeping your settings in $Settings and the state in $PortalHome"
+        Info "Keeping your settings in $Settings"
+    }
+    if (-not $stay.Count -and (Test-Path -LiteralPath $Upstream)) {
+        Info "Removing the suite's cache of upstream versions"
+        Remove-IfThere $Upstream
     }
     Remove-IfEmpty $MenuDir
     Remove-IfEmpty $SuiteHome
+    if ($stay.Count) {
+        Info ("Still installed: " + ($stay -join ', ') + ". Remove them with their own installers, or reinstall the portal.")
+    }
     Info "$AppName is uninstalled."
     exit 0
 }
@@ -232,8 +498,12 @@ foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.txt') {
     if (Test-Path -LiteralPath (Join-Path $Src $file)) { Copy-Item -LiteralPath (Join-Path $Src $file) -Destination $New }
 }
 $Build = Get-Build
-if ($Build) { [IO.File]::WriteAllText((Join-Path $New 'build.sha256'), "$Build  $(Split-Path -Leaf $Src).zip`n") }
+if ($Build) {
+    [IO.File]::WriteAllText((Join-Path $New 'build.sha256'), $Build)
+    try { [IO.File]::WriteAllText((Join-Path $Src 'build.sha256'), $Build) } catch { }
+}
 Install-Folder $New $AppDir $AppName
+Remove-Download
 
 # --- Shortcuts ---------------------------------------------------------------------------------
 $Target = Join-Path $AppDir $Exe

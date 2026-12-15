@@ -3,10 +3,10 @@
 
 from __future__ import annotations
 
-from conftest import FakeAmd, FakeCounters
+from conftest import FakeAmd, FakeCounters, FakeDriver
 from PyQt6.QtCore import Qt
 
-from bc250_core.sensors import CpuLoad, Reading, Sensors
+from bc250_core.sensors import CpuLoad, DriverValues, Reading, Sensors
 from bc250_core.theme import ALARM_RED, ORANGE
 from system_overlay import APP_ID, INFO, LOGO_PATH, ROOT, __version__, overlay
 
@@ -77,7 +77,7 @@ def test_window_shows_the_machine(qapp, machine):
 
 def test_without_amds_driver_the_rows_say_why(qapp):
     sensors = Sensors(FakeCounters(), FakeAmd((None, None, None)), CpuLoad(lambda: None), ram=lambda: None,
-                      kmt=lambda: 55, vram=lambda: None, nvme=lambda: [])
+                      kmt=lambda: 55, vram=lambda: None, nvme=lambda: [], driver=FakeDriver())
     w = overlay.OverlayWindow(sensors)
     assert w.values["gpu_temp"].text() == "55 °C"                  # Task Manager's temperature instead
     for key in overlay.AMD_ROWS:
@@ -85,6 +85,17 @@ def test_without_amds_driver_the_rows_say_why(qapp):
     assert w.values["vram"].text() == "0.9 GB" and "does not say" in w.values["vram"].toolTip()
     assert w.values["nvme_temp"].toolTip() == "No NVMe drive reports one."
     assert "GPU Engine" in w.values["gpu"].toolTip()               # no engine counters on the first read
+    w.close()
+
+
+def test_the_boards_driver_fills_the_rows_of_amds_driver(qapp):
+    board = DriverValues(gpu_temp=50, chip_watts=53, cpu_temp=48)
+    sensors = Sensors(FakeCounters(), FakeAmd((None, None, None)), CpuLoad(lambda: None), ram=lambda: None,
+                      kmt=lambda: 1 / 0, vram=lambda: None, nvme=lambda: [], driver=FakeDriver(board))
+    w = overlay.OverlayWindow(sensors)
+    assert (w.values["cpu_temp"].text(), w.values["gpu_temp"].text(), w.values["chip"].text()) == \
+        ("48 °C", "50 °C", "53 W")
+    assert all(w.values[key].toolTip() == "" for key in overlay.AMD_ROWS)
     w.close()
 
 

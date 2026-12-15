@@ -21,12 +21,13 @@ DASH = "—"
 DOT = " · "
 WARM, HOT = 80, 90                       # °C: a temperature turns orange, then red
 BACKGROUNDS = {"Solid": 95, "Light see-through": 75, "See-through": 55, "Very see-through": 35}   # % opacity
-# The rows Windows gives a user without administrator rights (core's sensors.py). Windows has no source of the
-# board's voltages, rails, fans or voltage regulators for such a user, so they have no row.
+# The rows Windows gives a user without administrator rights (core's sensors.py). The board's driver also gives
+# the GPU's clock and voltage and the fan, which have no row yet. Windows has no source of the rails or the voltage
+# regulators for such a user.
 ROWS = (("cpu", "CPU"), ("gpu", "GPU"), ("chip", "Chip power"), ("vram", "VRAM"), ("ram", "RAM"), ("refresh", "Screen"),
         ("cpu_temp", "CPU temp"), ("gpu_temp", "GPU temp"), ("nvme_temp", "NVMe temp"), ("net", "Network"),
         ("disk", "Disk"))
-AMD_ROWS = ("chip", "cpu_temp")             # the rows only AMD's driver library fills
+AMD_ROWS = ("chip", "cpu_temp")             # the rows AMD's driver library or the board's driver fills
 WIDEST = "↓ 100.0 MB/s · ↑ 100.0 MB/s"     # the longest value a row shows, for a steady width
 Screen = tuple[int, int, float, float]     # the screen the window is on: width, height (pixels), refresh (Hz), scale
 
@@ -73,7 +74,7 @@ def format_reading(reading: Reading, screen: Screen | None) -> dict[str, tuple[s
         "cpu": (_join(f"{r.cpu_load:.0f} %" if r.cpu_load is not None else None,
                       f"{r.cpu_mhz} MHz" if r.cpu_mhz else None), ""),
         "gpu": (f"{r.gpu_load:.0f} %" if r.gpu_load is not None else DASH, ""),
-        # AMD's driver's power value is the whole chip's (ASIC power): CPU, GPU and the rest together.
+        # The drivers' power value is the whole chip's (ASIC power, PPT): CPU, GPU and the rest together.
         "chip": (f"{r.chip_watts:.0f} W" if r.chip_watts is not None else DASH, ""),
         "vram": (_gb(r.vram), ""),
         "ram": (_gb(r.ram), ""),
@@ -146,8 +147,8 @@ class OverlayWindow(QWidget):
                                        "The graphics driver does not say how much memory the GPU has.")
         for key in AMD_ROWS:
             self.values[key].setToolTip("" if getattr(reading, "chip_watts" if key == "chip" else key) is not None
-                                        else "No reading. AMD's graphics driver reports it, through its library "
-                                             "atiadlxx.dll.")
+                                        else "No reading. AMD's graphics driver reports it through atiadlxx.dll, "
+                                             "the board's driver through bc250kmd_cli.exe.")
         self.values["gpu_temp"].setToolTip("" if reading.gpu_temp is not None else
                                            "No reading. The graphics driver reports no temperature.")
         self.values["nvme_temp"].setToolTip("" if reading.nvme_temp is not None else "No NVMe drive reports one.")

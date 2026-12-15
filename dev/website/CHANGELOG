@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 10:06:17
+
+Added. install.ps1 makes the checkout's dev venv when there is none (tools\dev-venv.ps1), so the installed app starts. When the venv cannot be made, it installs nothing. Before, it only said that .venv-windows was missing.
+
 Changelog: 15-12-2026 07:02:54
 
 Fixed. A pill with work waiting has an orange edge: Publish while the website differs from the article, Screenshots while the stills are out of date. Publish looked the same with changes waiting as without. Publish now commits every change in the website's folder, the CHANGELOG and the README too, not only the article's files, so nothing is left to commit and push by hand. Its caption counts those files as well.

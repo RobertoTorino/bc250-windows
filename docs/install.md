@@ -19,7 +19,8 @@ powershell -ExecutionPolicy Bypass -File {{ portal_tag }}\install.ps1
 ```
 
 The first line prints `True` when the download is intact. On `False`, download both files again. The second line
-unpacks the portal. The third line installs it.
+unpacks the portal. The third line installs it. After the install, `install.ps1` removes the downloaded zip and
+`SHA256SUMS`. The unpacked folder stays.
 
 Run it as your own user. The installer refuses an administrator's window, because everything goes in your own
 folders. Nothing goes in the registry.
@@ -41,12 +42,13 @@ Add an option to the last line, after `install.ps1`:
 | Option | What it does |
 |---|---|
 | `--no-desktop-shortcut` | Only the Start-menu entry, no Desktop shortcut |
-| `--uninstall` | Removes the portal. The apps it installed stay, and the installer names them. Your settings stay |
-| `--uninstall --purge` | Also removes the settings. What the portal remembers goes too, when no app it installed is left |
+| `--uninstall` | Removes the portal, Board Test and Quickfix. First it asks about each other app you installed. Your settings stay |
+| `--uninstall --purge` | Also removes the portal's settings and what it remembers |
+| `--uninstall --all` | Removes the whole suite after one question. With `--purge`, the apps' settings go too |
 
 To remove the portal, run the installer of the release you have with `--uninstall`. It is in the folder you unpacked.
-After the portal updated itself, it is in `%LOCALAPPDATA%\bc250-windows-suite\portal\portal-update\`. Remove the apps
-from the portal first, because the portal's installer does not remove them. Board Test and Quickfix have no Uninstall
-in the portal. Their installers are in `%LOCALAPPDATA%\bc250-windows-suite\portal\releases\`.
+After the portal updated itself, it is in `%LOCALAPPDATA%\bc250-windows-suite\portal\portal-update\`. Close the
+portal first. It removes the portal, Board Test and Quickfix. First it asks about each other app you installed.
+[Portal](portal.md#install) has the details.
 
 What each app does: [The apps](apps/index.md).

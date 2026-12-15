@@ -187,6 +187,19 @@ def test_shipped_manifest_lists_every_app_with_board_test_first():
     assert {e.key for e in entries} == listed
 
 
+def test_shipped_manifest_keeps_what_the_uninstall_reads_on_one_line():
+    """install.ps1 --uninstall reads name, tag, required, detect and uninstall of each [apps.<key>] line by line
+    (PowerShell has no TOML reader): each must be one line, a string, true or false, or an array of strings."""
+    import re
+    one_line = re.compile(r'^(name|tag) = "[^"]*"$|^required = (true|false)$|^(detect|uninstall) = \[("[^"]*"(, )?)*\]$')
+    section = None
+    for line in MANIFEST.read_text(encoding="utf-8").splitlines():
+        if line.startswith("["):
+            section = line if line.startswith("[apps.") and not line.startswith("[[") else None
+        elif section and re.match(r"^(name|tag|required|detect|uninstall) =", line):
+            assert one_line.match(line), f"{section}: {line}"
+
+
 def test_shipped_manifest_install_scripts_exist():
     for entry in load(MANIFEST):
         for command in (*entry.install, *entry.uninstall):

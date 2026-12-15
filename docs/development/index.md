@@ -52,7 +52,8 @@ The tools the machine needs are in [The development machine](#the-development-ma
 In Git Bash, from the repository's root:
 
 ```bash
-py -m venv .venv-windows && .venv-windows/Scripts/python.exe -m pip install -r requirements-dev.txt
+powershell -ExecutionPolicy Bypass -File tools/dev-venv.ps1   # .venv-windows with everything in requirements-dev.txt, when there is none
+py -m venv .venv-windows && .venv-windows/Scripts/python.exe -m pip install -r requirements-dev.txt    # the same by hand
 
 ./test.sh                                                   # every test folder, offscreen
 .venv-windows/Scripts/python.exe tools/check_versions.py    # hard-coded versions = VERSION
@@ -93,6 +94,7 @@ the push with the commit before it, and names the jobs to run:
 | Anything | The tests of `tools`, which hold the repository's rules and the versions |
 | `portal/apps.toml` or `icons/categories.toml` | Also, the tests of every folder whose tests read that file |
 | An app, a `dev/` app, the portal or a tool | The installer tests that name it |
+| `apps/consoles` | Also, the native job |
 | Anything but Python code | Also, the wiki build |
 | `core`, a workflow, `tools/ci_matrix.py`, an action or a script the wiki's job runs (`.github/actions/`, `tools/ci-apt.sh`, `tools/ci-qt-libs.sh`, `tools/ci-font.sh`), `requirements-dev.txt` | Every job |
 | The local CI (`tools/ci_local.py`, `tools/ci-local.sh`) | The same as any tool. No job on GitHub runs it |
@@ -151,6 +153,10 @@ It works on a copy of the checkout with every change staged, as the commit will 
 the checkout, as GitHub's copy has the name of the repository. The copy, the venvs, pip's downloads and the logs are
 in `%LOCALAPPDATA%\bc250-windows-ci-local`.
 
+The build folder of the native job's cargo is kept in that folder too, under `kept`. So cargo builds only what changed
+since the last run. The folder starts empty again when `Cargo.lock` changes, as GitHub's cache is keyed on that file.
+The copy links to it with a junction. PS Remote Play's FFmpeg is built once into `%LOCALAPPDATA%\bc250-windows-suite\build`.
+
 The jobs that run installer tests get a copy of their own, made before any job starts. These are `installers` and
 `portal-zip`. The other jobs write in their copy while they run, such as pytest's cache in an app's folder. On GitHub
 each job has its own checkout as well.
@@ -160,7 +166,9 @@ another run is going, and waits until it ends. That holds for a run from a termi
 Push.
 
 Within a run, several jobs go at a time. Their number is half the cores. It is lower when the free memory is short,
-with one job per 1.5 GB. It is never under two. You can set the number yourself with `--workers N`.
+with one job per 1.5 GB. It is never under two. You can set the number yourself with `--workers N`. A job that
+compiles, such as `native` with cargo, is the exception. It runs after the others, alone, since its compilers need
+the computer's memory for themselves.
 
 Microsoft Defender checks every file a run writes, such as the venvs, pip's downloads and the copies of the checkout.
 A run goes faster when Defender leaves the local CI's folder and the checkout alone. Run this once in PowerShell as an
@@ -178,6 +186,7 @@ Before each run, `tools/clean_caches.py` removes what earlier runs and tests lef
 - a venv unused by any run for a week
 - the files pytest kept in `%TEMP%\pytest-of-<user>` from runs a day ago or longer
 - an AI assistant's scratch folders in `%TEMP%\claude\s` that did not change for six hours
+- container images without a name, in the podman of WSL where the text check builds its image
 
 `python tools/clean_caches.py --dry-run` only says what would go. It reports the crash dumps Windows keeps of your
 programs, in `%LOCALAPPDATA%\CrashDumps`, once they pass 1 GB. It shows the command that removes them, and never
@@ -484,7 +493,7 @@ SHA-256. It also says when the file changed on the repository's default branch.
 ```bash
 .venv-windows/Scripts/python.exe tools/move_pin.py --dry-run rpcs3 xenia    # say what would change, write nothing
 .venv-windows/Scripts/python.exe tools/move_pin.py vita3k                   # one or more of: rpcs3, vita3k, xenia,
-                                                                            # pcsx2, ppsspp, shadps4, kytyps5
+                                                                            # pcsx2, ppsspp, shadps4, kytyps5, ffmpeg
 ```
 
 It asks GitHub for the newest build and writes its version, SHA-256, size and day into the app's `emulator.py`.
@@ -494,6 +503,20 @@ It ends with the lines that still name the old build, such as a comment or a wik
 Vita3K's `SEMVER` stays as it is, because only `Vita3K --version` gives it.
 The tool changes the working tree only. Run the app's tests, then try the build on a board before the release.
 In Nexus Dependencies, **Move pin** on an emulator's card runs it for that emulator.
+
+Win PS Remote Play builds FFmpeg from one release (`FFMPEG_VERSION`, `FFMPEG_SHA256` in
+`apps/consoles/native/ffmpeg/build.sh`). `.venv-windows/Scripts/python.exe tools/move_pin.py ffmpeg` moves the pin to
+the newest release on the pinned branch. It never moves to a newer branch. FFmpeg publishes no SHA-256, only a
+signature. So the tool downloads the release's tarball and its signature from ffmpeg.org. It checks the signature
+with `gpg` against FFmpeg's release key, with the fingerprint `FCF986EA15E6E293A5644F10B4322F04D67658D8`. It takes
+the `gpg` on the PATH, else the one Git for Windows brings. It uses a keyring of its own and leaves yours alone. It
+refuses a tarball without a good signature. Then it writes these:
+
+- `FFMPEG_VERSION` and `FFMPEG_SHA256` in `build.sh`, with the day of the check
+- `FFMPEG_VERSION` in `apps/consoles/native/build.rs`
+- the entry in the app's CHANGELOG
+
+Then run the app's tests and try the stream on a board before the release.
 
 The portal, core and every app cap each Python package they require below a version, such as
 `cryptography>=42,<52`. The requirements are in `portal/requirements.txt`, `core/pyproject.toml` and each
@@ -558,6 +581,8 @@ as its `AppInfo`.
 | `recorder` | `Recorder`, the play mode's recording keys Alt+F8 to Alt+F11, held with `RegisterHotKey` while a game runs. `RECORD_KEYS` and `SHOT_KEYS` are the lines a manager's window shows |
 | `drives` | `removable_drives()` gives the drive letters Windows names removable. `game_folders()` gives an app's own game folders, in the user's folder and on those drives |
 | `hourly` | `run()` runs an app's check once an hour in the background, started by a shortcut in the Startup folder (`startup_folder()`, `shortcut()`). A message from the notification area says what needs you, and a click opens the app. `Note` is what a check found |
+| `notify` | `notify()`, a desktop notification from an app, as the Bazzite suite's `notify-send`. The window's taskbar button asks for attention, and a message comes from the app's icon in the notification area. A click on it brings the window to the front |
+| `sensors` | `Sensors`, the machine's live values once a second, for a user without administrator rights. They come from Windows' counters, AMD's driver library and the NVMe drives. On the board, the GPU driver's tool `bc250kmd_cli.exe` adds the GPU's clock and voltage and the fan. It also gives the CPU's temperature and the chip's power there |
 | `upstream` | `publish()` / `read_all()`, the updates outside the suite an app can install now, for the portal's tiles. It uses the standard library only. HelixSR carries a copy |
 | `gaming` | The game managers' look. It holds the suite's amber, the style sheet with `apply()`, `action_pill()`, `primary_button()`, `link()`, `caption_link()` and the choice box's arrow, `arrow-down.svg`. Its `THEME` is a black design with silver text. The managers pass it to `create_app()`. `BAD` is orange, in place of red. `state_symbol()` and `about_symbol()` make the round symbols |
 | `symbols` | The drawn signs of the title row's round symbols. Its `RoundSymbol` is core's with a drawing in place of a letter. `ring()` comes from `theme`. It gives the ring `#333333` in a dark theme. A light theme keeps its edge. `StateSymbol` has the `set_status()` of `StatusText`. Its sign's color shows the state. `StateInfo` is such a symbol that opens the state's words on a click, so a header holds no words beside the name. `InfoSymbol` is core's `InfoButton` with its text framed in silver. The drawings are `install`, `gamepad`, `monitor`, `drive`, `clipboard`, `chip`, `board`, `check`, `globe` and `steam` |

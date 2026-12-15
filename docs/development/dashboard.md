@@ -48,7 +48,8 @@ answer within 5 seconds.
 ### The other development apps
 
 Each development app has its own `install.ps1`, with the same options. It adds a Start-menu entry and a
-Desktop shortcut that start the app's `run.ps1` in the checkout. Nexus Release Tool, for example:
+Desktop shortcut that start the app's `run.ps1` in the checkout. It first makes the checkout's venv when there is none
+(`tools\dev-venv.ps1`), which downloads about 750 MB once. When that fails, it installs nothing. Nexus Release Tool, for example:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File dev\nrt\install.ps1                       # Start-menu entry and Desktop shortcut

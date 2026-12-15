@@ -15,7 +15,9 @@ tools/ci-local.sh runs it before every run, so nobody has to remember it. What g
 - the folders pytest keeps of its last runs in %TEMP%\\pytest-of-<user>, once they are a day old (./test.sh keeps
   none of a test that passed; a run by hand keeps its last three);
 - the session folders an AI assistant left in %TEMP%\\claude\\s, once nothing in one changed for six hours (owner,
-  20-11-2026: "make sure your cache is cleaned up frequently").
+  20-11-2026: "make sure your cache is cleaned up frequently");
+- container images without a name (podman image prune), in the podman of this machine or else WSL's, where the
+  text check builds its image: what a rebuilt image leaves.
 
 It only reports the crash dumps Windows keeps of your programs (%LOCALAPPDATA%\\CrashDumps) when they pass 1 GB, with
 the command that removes them: they are yours, so nothing removes them on its own. Nothing outside these places is
@@ -27,6 +29,7 @@ import argparse
 import getpass
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -135,6 +138,34 @@ def crash_dumps(folder: Path | None = None) -> int:
         return 0
 
 
+def podman() -> list[str]:
+    """How podman runs: the one on PATH, else the one in WSL, as tools/text_check.py finds it; [] without either."""
+    if shutil.which("podman"):
+        return ["podman"]
+    if shutil.which("wsl"):
+        try:
+            found = subprocess.run(["wsl", "-e", "podman", "--version"], capture_output=True, timeout=60, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return []
+        if found.returncode == 0:
+            return ["wsl", "-e", "podman"]
+    return []
+
+
+def prune_images(dry_run: bool) -> int:
+    """Removes the container images without a name; how many went (0 without podman, and on a dry run how many
+    would go)."""
+    command = podman()
+    if not command:
+        return 0
+    command += ["images", "--filter", "dangling=true", "-q"] if dry_run else ["image", "prune", "-f"]
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return 0
+    return len(done.stdout.split()) if done.returncode == 0 else 0
+
+
 def size_text(size: int) -> str:
     for unit, step in (("GB", 1 << 30), ("MB", 1 << 20)):
         if size >= step:
@@ -167,7 +198,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{verb}: {small} folder{'s' if small != 1 else ''} under 1 MB")
     if found:
         print(f"{verb}: {size_text(sum(item.size for item in found))} in all")
-    elif not args.quiet:
+    images = prune_images(args.dry_run)
+    if images:
+        print(f"{verb}: {images} container image{'s' if images != 1 else ''} without a name")
+    if not found and not images and not args.quiet:
         print("Nothing to remove.")
     dumps = crash_dumps()
     if dumps > DUMPS_LIMIT:

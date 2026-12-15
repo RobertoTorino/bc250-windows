@@ -20,6 +20,7 @@ $env:APPDATA = Join-Path $T 'roaming'
 $env:BC250_DESKTOP_DIR = Join-Path $T 'desktop'
 $env:BC250_STARTUP_DIR = Join-Path $T 'startup'
 $env:BC250_ELEVATED = '0'
+$env:PYTHON = 'python'            # the interpreter is the test's own: tools\dev-venv.ps1 makes no venv (dash.ps1 tests it)
 $Menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Nexus Flight Recorder for Windows.lnk'
 $Desk = Join-Path $env:BC250_DESKTOP_DIR 'Nexus Flight Recorder for Windows.lnk'
 $DataDir = Join-Path $env:LOCALAPPDATA 'bc250-windows-suite\nexus-flight-recorder'

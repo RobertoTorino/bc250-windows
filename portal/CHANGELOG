@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 09:28:40
+
+Added. install.ps1 removes the download once the portal is installed, as the Bazzite suite's install.sh does: the zip beside the release folder, and the SHA256SUMS beside it when it lists that zip. Another download's SHA256SUMS stays, and so does the unpacked folder. A copy of build.sha256 stays in the release folder, so install.ps1 run again from there still records the build. This covers the portal's own update in portal-update\ and an install by hand. tools/installer-tests/portal.ps1 tests it, and the wiki's Install and Portal chapters say so.
+
+Changelog: 15-12-2026 09:10:34
+
+Added. install.ps1 --uninstall works as the Bazzite suite's: it removes the portal with Board Test and Quickfix, each through its own installer from the release the portal kept for it, and --purge goes to them too. First it asks about each other installed app: y uninstalls it, s skips it, c cancels before anything is removed. The list also has the apps an earlier portal installed that this one no longer lists, found by the record and release the portal kept. --uninstall --all asks once for the whole suite after a warning that names every app, and with --purge the apps' own settings go too. Without a console window nothing is asked and the apps stay, and the installer names them. --all then removes nothing. Without --purge the records and releases of the apps that are gone and the portal's update download go, and the wallpaper and the music stay. --purge removes all the portal's state. The shared cache of upstream versions goes with the last app. A running portal is refused before anything is removed. Before, the uninstall removed the portal alone. tools/installer-tests/portal.ps1 tests it, and the wiki's Install and Portal chapters say so.
+
 Changelog: 15-12-2026 05:22:39
 
 Release 0.4.0. Pins win-vita3k-v0.3.0.

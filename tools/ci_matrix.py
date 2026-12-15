@@ -4,7 +4,7 @@
 needs no workflow edit), for the plan job of ci.yml and for tools/ci_local.py:
 
     python tools/ci_matrix.py pytest                 # dirs=<JSON list>: every folder with tests/
-    python tools/ci_matrix.py plan [--base COMMIT]   # what a push runs: dirs, installers, docs, full
+    python tools/ci_matrix.py plan [--base COMMIT]   # what a push runs: dirs, installers, native, docs, full
 
 pytest lists the folders that have tests/ (core, dev/<name>, portal, tools, apps/<name>, ...), in alphabetical
 order. Each line is key=<value>, for $GITHUB_OUTPUT (tee -a); the workflow's matrix reads dirs with fromJSON.
@@ -13,8 +13,8 @@ tools/tests/test_layout.py checks the folders against this list.
 plan is what CI runs for the files that differ from COMMIT (owner, 17-11-2026: a change to one app ran all 47 jobs,
 here and on GitHub, and one stalled job held the release): the test folders with a changed file, tools always (its
 tests hold the repository's rules), and the folders whose tests read a shared file that changed (portal/apps.toml,
-icons/categories.toml); the PowerShell installer tests that name a changed app, folder or tool; the wiki unless
-only Python code changed. Without --base, when the commit is not known here,
+icons/categories.toml); the PowerShell installer tests that name a changed app, folder or tool; the native job
+when the app with the native core changed; the wiki unless only Python code changed. Without --base, when the commit is not known here,
 or when something every job stands on changed (core, the workflows, this tool, the scripts the jobs run, the development
 requirements), it is everything: full=true."""
 
@@ -53,7 +53,9 @@ EVERYTHING = ("core/", ".github/workflows/", ".github/actions/", "tools/ci_matri
               "tools/ci-qt-libs.sh", "tools/ci-font.sh", "requirements-dev.txt")
 ALWAYS = "tools"                        # its tests hold the repository's rules: the layout, the manifest, the wiki
 SHARED = ("portal/apps.toml", "icons/categories.toml")      # read by the tests of other folders, by their file name
+NATIVE = "apps/*/native/Cargo.toml"     # an app with a native core (Remote Play): the native job is its own
 INSTALLER_TESTS = "tools/installer-tests"   # the PowerShell installer tests: *.ps1
+LAST = "release.ps1"                    # the release zips end to end: the longest, named last
 _PYTHON_ONLY = re.compile(r"^(apps|dev|core|portal|tools)/.+\.py$")     # a change the wiki does not show
 
 
@@ -69,8 +71,14 @@ def changed_files(base: str, root: Path = ROOT) -> list[str] | None:
 
 
 def installer_tests(root: Path = ROOT) -> list[str]:
-    """Every installer test, by file name, sorted."""
-    return sorted(p.name for p in (root / INSTALLER_TESTS).glob("*.ps1"))
+    """Every installer test, by file name, the release zips last."""
+    names = sorted(p.name for p in (root / INSTALLER_TESTS).glob("*.ps1"))
+    return [n for n in names if n != LAST] + [n for n in names if n == LAST]
+
+
+def native_apps(root: Path = ROOT) -> list[str]:
+    """The folders of the apps with a native core, as a path's start: ["apps/consoles/"]."""
+    return [cargo.parent.parent.relative_to(root).as_posix() + "/" for cargo in sorted(root.glob(NATIVE))]
 
 
 def unit_of(path: str) -> str:
@@ -89,7 +97,7 @@ def plan(changed: list[str] | None, root: Path = ROOT) -> dict[str, object]:
     """What CI runs for a push that changes *changed* (None: unknown, so everything)."""
     dirs, tests = pytest_dirs(root), installer_tests(root)
     if changed is None or any(path.startswith(EVERYTHING) for path in changed):
-        return {"dirs": dirs, "installers": " ".join(tests), "docs": True, "full": True}
+        return {"dirs": dirs, "installers": " ".join(tests), "native": True, "docs": True, "full": True}
     chosen = {ALWAYS} & set(dirs)
     for path in changed:
         owners = [d for d in dirs if path.startswith(d + "/")]
@@ -110,6 +118,7 @@ def plan(changed: list[str] | None, root: Path = ROOT) -> dict[str, object]:
         if f"{INSTALLER_TESTS}/{name}" in changed or every_app or named or tool:
             picked.append(name)
     return {"dirs": [d for d in dirs if d in chosen], "installers": " ".join(picked),
+            "native": any(path.startswith(app) for path in changed for app in native_apps(root)),
             "docs": any(not _PYTHON_ONLY.match(path) for path in changed), "full": False}
 
 

@@ -24,8 +24,8 @@ WARM, HOT = 80, 90                       # °C: a temperature turns orange (the 
 TITLE = "BC-250"
 
 # key, caption; the order on the screen. The values Windows gives a user without administrator rights (core's
-# sensors.py): Windows has no source of the board's fans, voltages, rails or voltage regulators for such a user, so
-# they have no tile.
+# sensors.py). The board's driver also gives the GPU's clock and voltage and the fan, which have no tile yet. Windows
+# has no source of the rails or the voltage regulators for such a user.
 TILES = (("cpu", "CPU"), ("gpu", "GPU"), ("cpu_temp", "CPU temp"), ("gpu_temp", "GPU temp"), ("vram", "VRAM"),
          ("ram", "RAM"), ("chip", "Chip power"), ("nvme", "NVMe temp"), ("net", "Network"),
          ("disk", "Disk"), ("weather", "Weather"))
