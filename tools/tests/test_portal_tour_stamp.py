@@ -60,6 +60,7 @@ def test_the_fingerprint_follows_cores_colors(tmp_path, monkeypatch):
     """The portal draws core's colors (owner, 06-12-2026: red became orange in core's theme.py, and the video that
     said "a red dot" stayed current)."""
     assert portal_tour.SUITE / "core" / "bc250_core" / "theme.py" in portal_tour.SHOWN
+    assert portal_tour.SUITE / "tools" / "tour_frames.py" in portal_tour.SHOWN      # it draws the video's frames
     theme, script = tmp_path / "core" / "theme.py", tmp_path / "tour.py"
     theme.parent.mkdir()
     theme.write_text('RED = "#c62828"\n', encoding="utf-8")

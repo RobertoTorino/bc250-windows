@@ -416,7 +416,8 @@ text. The test's `FACTS` names each file that has one.
 it, so a release makes one video.
 
 The fingerprint covers the portal's code and pictures, core's `theme.py`, `waves.py` and
-`particles.py`, the forecast picture and the tour's script. It also
+`particles.py`, the forecast picture and the tour's scripts,
+`portal_tour.py` and `tour_frames.py`. It also
 covers the names, categories and marks of the portal's tiles in `portal/apps.toml`. It leaves out their tags and
 checksums.
 

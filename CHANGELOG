@@ -1,3 +1,15 @@
+Changelog: 15-12-2026 22:27:45
+
+Added. Win GPU Driver, apps/driver, shows whether the GPU runs the driver that bc250-windows-driver builds, and practices the steps of its install as a mock. It is in the portal's Graphics category, the wiki, the home page, the README, the bug report and Nexus Dependencies' catalog. ACTIONS.md row 70 says what is done and what is left.
+
+Changelog: 15-12-2026 22:18:07
+
+Added. The wiki's Portal Tour shows the tile of Win GPU Driver.
+
+Changelog: 15-12-2026 21:48:35
+
+Fixed. The check of the Portal Tour's video also follows tools/tour_frames.py, which draws the video's frames. A change of that file alone gave no warning. The wiki's Development chapter says so.
+
 Changelog: 15-12-2026 21:28:52
 
 Fixed. A release of every app took 28 minutes; three changes to the checks make it shorter. A release commit that also writes our own crate's version in a Cargo.lock (Win PS Remote Play) counts as a release commit, so the release no longer waits ten minutes for CI to run again on the same code. A changed dependency in that file still needs its own CI. CI runs the installer tests side by side, as the Bazzite suite does. Nexus Release Tool's tests run in two jobs, pytest and pytest-nrt-flow. The wiki's Development chapter says so.

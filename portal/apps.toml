@@ -366,3 +366,16 @@ install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no
 uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
 detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\Win-Core-Unlock.exe"]
 launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\Win-Core-Unlock.exe"]]
+
+[apps.driver]
+name = "Win GPU Driver"
+summary = "Shows whether the GPU runs the suite's driver, and practices the steps of its install."
+tag = "win-driver-v0.1.0"
+sha256 = ""
+required = false
+changes_board = false
+category = "graphics"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-gpu-driver\\app\\Win-GPU-Driver.exe"]
+launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-gpu-driver\\app\\Win-GPU-Driver.exe"]]

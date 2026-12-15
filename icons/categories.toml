@@ -134,3 +134,8 @@ tile = "portal/images/apps/quickfix.webp"
 category = "sustainable"
 icons = ["apps/cores/images/win-core-unlock"]
 tile = "portal/images/apps/cores.webp"
+
+[driver]
+category = "graphics"
+icons = ["apps/driver/images/win-gpu-driver"]
+tile = "portal/images/apps/driver.webp"

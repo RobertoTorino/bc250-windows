@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3658 test functions (3658 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3674 test functions (3674 cases counting the parametrized ones) in 40 test folders, and 40 installer tests.
 
 ## Summary
 
@@ -18,6 +18,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/controller](#appscontroller) | 13 | 161 |  |
 | [apps/cores](#appscores) | 10 | 111 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
+| [apps/driver](#appsdriver) | 3 | 14 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
 | [apps/overlay](#appsoverlay) | 1 | 16 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
@@ -41,7 +42,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 141 |  |
+| [dev/nrt](#devnrt) | 5 | 143 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
@@ -49,7 +50,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 248 |  |
 | [tools](#tools) | 48 | 321 |  |
-| **All** | | **3658** | **0 s** |
+| **All** | | **3674** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -69,6 +70,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `dash.ps1` | Exercise dev\dash\install.ps1, Nexus Dashboard for Windows. |
 | `datstation.ps1` | Exercise apps/datstation/install.ps1. |
 | `deps.ps1` | Exercise dev\deps\install.ps1, Nexus Dependencies for Windows. |
+| `driver.ps1` | Exercise apps/driver/install.ps1. |
 | `flight.ps1` | Exercise dev\flight\install.ps1, Nexus Flight Recorder for Windows. |
 | `garbage.ps1` | Exercise dev\garbage\install.ps1, Nexus Garbage Remover for Windows. |
 | `improvements.ps1` | Exercise dev\improvements\install.ps1, Nexus Improvements for Windows. |
@@ -1092,6 +1094,27 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_versions.py` | `test_every_shipped_file_loads` |  |  | Every shipped file loads. |
 | `test_versions.py` | `test_the_three_shapes_and_bad_files` |  |  | The three shapes and bad files. |
 | `test_versions.py` | `test_the_html_of_an_entry` |  |  | The html of an entry. |
+
+## apps/driver
+
+14 tests in 3 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_driver.py` | `test_the_right_driver_is_told_apart` |  |  | The right driver is told apart. |
+| `test_driver.py` | `test_this_pc_answers` |  |  | This pc answers. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_the_window_is_the_suites_card` |  |  | The window is the suites card. |
+| `test_main_window.py` | `test_the_boxes_show_the_driver` |  |  | The boxes show the driver. |
+| `test_main_window.py` | `test_a_failed_reading_is_said` |  |  | A failed reading is said. |
+| `test_main_window.py` | `test_the_steps_never_change_what_was_read` |  |  | The steps never change what was read. |
+| `test_main_window.py` | `test_a_no_does_nothing` |  |  | A no does nothing. |
+| `test_mock.py` | `test_nothing_in_the_app_can_change_the_board` |  |  | The owner, 15 December 2026: the app only mocks the install and never does a real one by accident. |
+| `test_mock.py` | `test_the_mock_imports_nothing_of_windows` |  |  | The mock imports nothing of windows. |
+| `test_mock.py` | `test_an_install_and_a_removal` |  |  | An install and a removal. |
+| `test_mock.py` | `test_a_repair_has_three_parts_with_a_restart_between_them` |  |  | A repair has three parts with a restart between them. |
+| `test_mock.py` | `test_a_step_out_of_order_is_refused` |  |  | A step out of order is refused. |
 
 ## apps/kytyps5
 
@@ -3081,7 +3104,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-141 tests in 5 files.
+143 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3145,10 +3168,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_githubs_time_of_a_release_is_its_ci_before_start_and_from_its_commit_to_the_end_of_its_run` |  |  | Two releases in the checkout, each a commit on top of the one CI passed on; a failed run and a run on a tag are no releases; what the owner waited between CI and Start is not counted. |
 | `test_flow.py` | `test_a_release_that_still_runs_counts_the_time_so_far_and_a_first_release_has_no_deviation` |  |  | A release that still runs counts the time so far and a first release has no deviation. |
 | `test_flow.py` | `test_times_and_deviations_in_words` |  |  | Times and deviations in words. |
-| `test_flow.py` | `test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_is_finished` |  |  | Owner, 15-12-2026: "I want to know the real time it takes", and "waiting should NOT be counted". |
+| `test_flow.py` | `test_the_clock_runs_from_the_first_step_to_finished_and_stands_still_at_the_device_test_only` |  |  | Owner, 15-12-2026: "Timer should ONLY! |
+| `test_flow.py` | `test_a_push_with_nothing_to_release_ends_the_clock_once_github_is_done` |  |  | 15-12-2026: a push of development files only. |
 | `test_flow.py` | `test_the_clock_does_not_mix_this_computers_clock_with_githubs` |  |  | 15-12-2026: the end came from GitHub's clock, 25 s behind this computer's, and the release showed 25 s short. |
 | `test_flow.py` | `test_starting_the_release_does_not_start_the_clock_anew` |  |  | 15-12-2026: ten minutes into a release the header showed one. |
 | `test_flow.py` | `test_the_page_shows_the_previous_release_the_current_one_and_the_deviation` |  |  | Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time (its CI and its release run) while this tool did not time it; the Current release is a dash until its first step is pressed, then counts; the deviation and its banner are the current one against the previous, only when both were measured here (owner, 15-12-2026: GitHub's own time leaves out this computer and the waiting). |
+| `test_flow.py` | `test_a_push_with_nothing_to_release_is_not_compared` |  |  | Its time shows, and it is no release: nothing is written down and the deviation is a dash. |
 | `test_flow.py` | `test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not` |  |  | A clock left running is kept and one that ended or is old is not. |
 | `test_flow.py` | `test_the_times_are_read_through_the_windows_source` |  |  | The build indicator asks with each look (check_times): the source runs off the GUI thread and its answer fills the boxes; a source that cannot reach GitHub leaves them as they were. |
 | `test_flow.py` | `test_the_time_boxes_are_in_the_header_as_wide_as_its_pills` |  |  | Owner, 11-12-2026: Previous release, Current release and Deviation on the header's row, after its pills. |

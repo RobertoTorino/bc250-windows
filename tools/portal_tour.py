@@ -102,7 +102,8 @@ STAMP = SUITE / "tools" / "portal-tour.stamp"       # the fingerprint of the por
 # What the video shows, with this script: the portal's code and pictures, and core's colors (owner, 06-12-2026), its
 # waves and its particles
 SHOWN = (SUITE / "portal" / "bc250_portal", SUITE / "portal" / "images", SUITE / "core" / "bc250_core" / "theme.py",
-         SUITE / "core" / "bc250_core" / "waves.py", SUITE / "core" / "bc250_core" / "particles.py", FORECAST)
+         SUITE / "core" / "bc250_core" / "waves.py", SUITE / "core" / "bc250_core" / "particles.py", FORECAST,
+         SUITE / "tools" / "tour_frames.py")
 MANIFEST = SUITE / "portal" / "apps.toml"            # its tiles show in the video (tiles())
 
 

@@ -33,6 +33,7 @@ body:
         - webcam
         - quickfix
         - cores
+        - driver
     validations:
       required: true
   - type: textarea

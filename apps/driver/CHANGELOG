@@ -1,0 +1,9 @@
+Changelog: 15-12-2026 22:27:45
+
+Added. Win GPU Driver shows whether the GPU runs the suite's driver, the build 0.7.216.117-bc250.1 of bc250-windows-driver. It reads the registry and the checksum of the driver's INF file, without an administrator. Another build and a missing driver are told apart.
+Added. The pills Install, Restart, Finish, Repair and Remove practice the steps of the driver's install. They are a mock with a made-up board in memory. The app has no code that could install or remove a driver, start a program or restart the board, and tests/test_mock.py checks that.
+Added. The window is core's card.
+
+Changelog: 15-12-2026 21:58:04
+
+Added. Win GPU Driver: the first version, written by tools/new_app.py from the architecture chapter.

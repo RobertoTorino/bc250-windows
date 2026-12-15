@@ -810,41 +810,41 @@ def test_times_and_deviations_in_words():
     assert [flow.deviation_text(s) for s in (185, -42, 0, 0.2)] == ["+3 min 05 s", "−42 s", "0 s", "0 s"]
 
 
-def test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_is_finished():
-    """Owner, 15-12-2026: "I want to know the real time it takes", and "waiting should NOT be counted". The time
-    something works, on this computer's clock, from the first step pressed (Commit, Push or Start new release) to
-    Finished."""
+def test_the_clock_runs_from_the_first_step_to_finished_and_stands_still_at_the_device_test_only():
+    """Owner, 15-12-2026: "Timer should ONLY! stop on device test NOTHING! else". From the first step pressed
+    (Commit, Push or Start new release) to Finished, every other wait included."""
     none = flow.Facts()
     assert flow.clock_step(flow.NO_CLOCK, "commit", False, none, 100) == flow.NO_CLOCK   # nothing pressed yet
     assert flow.clock_step(flow.NO_CLOCK, "pull", True, none, 100) == flow.NO_CLOCK     # Get up to date: not yet
     clock = flow.clock_step(flow.NO_CLOCK, "commit", True, none, 100)           # Commit runs: it starts
     assert clock == (100, 0, 0, 100) and flow.clock_time(clock, 106) == 6
-    clock = flow.clock_step(clock, "push", False, none, 106)                    # done: the tool waits for the owner
-    assert clock == (100, 0, 6, 0) and flow.clock_time(clock, 3000) == 6        # the waiting does not count
-    clock = flow.clock_step(clock, "push", True, none, 120)                     # Push, 4 s
-    clock = flow.clock_step(clock, "ci", False, none, 124)                      # GitHub has no CI run listed yet
-    clock = flow.clock_step(clock, "ci", False, flow.Facts(ci="building"), 130)
-    assert clock == (100, 0, 6, 120)                                            # Push and CI: no gap
-    clock = flow.clock_step(clock, "start", False, flow.Facts(ci="passed", something=True), 400)
-    assert clock == (100, 0, 286, 0)
-    clock = flow.clock_step(clock, "start", True, none, 405)                    # Start runs by itself
-    running = flow.Facts(run=_timed("abc", "release.yml", 410, 0))
-    clock = flow.clock_step(clock, "run", False, running, 410)
+    failed = flow.Facts(run=_timed("abc", "release.yml", 110, 120, conclusion="failure"))
+    for step, running, facts in (("push", False, none), ("push", True, none), ("ci", False, none),
+                                 ("ci", False, flow.Facts(ci="building")), ("ci", False, flow.Facts(ci="failed")),
+                                 ("start", False, flow.Facts(ci="passed", something=True)),      # waits for a press
+                                 ("", False, flow.Facts(ci="unknown")),                          # GitHub not reached
+                                 ("run", False, flow.Facts(run=_timed("abc", "release.yml", 410, 0))),
+                                 ("run", False, failed), ("finish", False, flow.Facts(behind=1))):
+        clock = flow.clock_step(clock, step, running, facts, 400)
+        assert clock == (100, 0, 0, 100), step                                  # it goes on
     passed = flow.Facts(run=_timed("abc", "release.yml", 410, 700), drafts=["x"])
-    clock = flow.clock_step(clock, "test", False, passed, 705)                  # seen 5 s after it passed
-    assert clock == (100, 0, 586, 0)                                            # the device test does not count
+    clock = flow.clock_step(clock, "test", False, passed, 705)
+    assert clock == (100, 0, 605, 0) and flow.clock_time(clock, 5000) == 605    # the device test: it stands still
     published = flow.Facts(run=passed.run, building=("Wiki on main",))
-    clock = flow.clock_step(clock, "publish", True, published, 800)             # Publish, with its pull, 4 s
+    clock = flow.clock_step(clock, "publish", True, published, 800)             # Publish, with its pull
     clock = flow.clock_step(clock, "ready", False, published, 804)              # GitHub's runs after Publish
     done = flow.clock_step(clock, "", False, flow.Facts(run=passed.run), 880)   # Finished, as this window saw it
-    assert done == (100, 880, 666, 0) and flow.clock_time(done, 9000) == 666
+    assert done == (100, 880, 685, 0) and flow.clock_time(done, 9000) == 685
     assert flow.clock_step(done, "", False, flow.Facts(run=passed.run), 1500) == done
     assert flow.clock_step(done, "commit", True, none, 2000) == (2000, 0, 0, 2000)       # the next release: anew
-    failed = flow.Facts(run=_timed("abc", "release.yml", 410, 520, conclusion="failure"))
-    assert not flow.clock_working("run", False, failed)                         # a failed run waits for its fix
-    assert flow.clock_step((100, 0, 50, 0), "run", False, failed, 530) == (100, 0, 50, 0)   # its fix: this release
-    assert not flow.clock_working("ci", False, flow.Facts(ci="failed"))
-    assert not flow.clock_working("finish", False, flow.Facts(behind=1))        # Pull waits for the owner
+
+
+def test_a_push_with_nothing_to_release_ends_the_clock_once_github_is_done():
+    """15-12-2026: a push of development files only. The clock would run on until the next release otherwise."""
+    clock = flow.clock_step(flow.NO_CLOCK, "commit", True, flow.Facts(), 100)
+    wiki = flow.Facts(ci="passed", building=("Wiki on main",))
+    assert flow.clock_step(clock, "", False, wiki, 300) == clock                # GitHub still runs something
+    assert flow.clock_step(clock, "", False, flow.Facts(ci="passed"), 360) == (100, 360, 260, 0)
 
 
 def test_the_clock_does_not_mix_this_computers_clock_with_githubs():
@@ -867,22 +867,22 @@ def test_starting_the_release_does_not_start_the_clock_anew():
     clock = flow.clock_step(clock, "start", False, passed, 1520)                # CI passed
     for step in ("commit", "push"):                                             # Start writes, commits and pushes
         clock = flow.clock_step(clock, step, True, passed, 1522)
-    assert clock == (1000, 0, 520, 1522)
+    assert clock == (1000, 0, 0, 1000)
     run = flow.Facts(run=_timed("abc", "release.yml", 1527, 0))
     clock = flow.clock_step(clock, "run", False, run, 1530)
-    assert flow.clock_time(clock, 1622) == 620
+    assert flow.clock_time(clock, 1622) == 622
     out = flow.Facts(run=_timed("abc", "release.yml", 1527, 2000), drafts=["x"])
     clock = flow.clock_step(clock, "test", False, out, 2022)
-    assert clock == (1000, 0, 1020, 0) and flow.clock_time(clock, 5000) == 1020     # the device test: it stands still
+    assert clock == (1000, 0, 1022, 0) and flow.clock_time(clock, 5000) == 1022     # the device test: it stands still
     clock = flow.clock_step(clock, "publish", True, out, 5000)
-    assert flow.clock_time(clock, 5010) == 1030                                     # Publish: it goes on
+    assert flow.clock_time(clock, 5010) == 1032                                     # Publish: it goes on
     done = flow.Facts(run=_timed("abc", "release.yml", 1527, 2000))
     clock = flow.clock_step(clock, "", False, done, 5010)
-    assert clock == (1000, 5010, 1030, 0)                                           # Finished
+    assert clock == (1000, 5010, 1032, 0)                                           # Finished
     late = flow.Facts(run=done.run, building=("Wiki on main",))                     # GitHub lists the wiki's run now
     going = flow.clock_step(clock, "ready", False, late, 5015)
-    assert going == (1000, 0, 1035, 5015)
-    assert flow.clock_step(going, "", False, done, 5085) == (1000, 5085, 1105, 0)
+    assert going == (1000, 0, 1037, 5015)
+    assert flow.clock_step(going, "", False, done, 5085) == (1000, 5085, 1107, 0)
     assert flow.clock_step(clock, "ready", False, late, 9000) == clock              # a run of much later is not its own
 
 
@@ -906,7 +906,7 @@ def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(r
     monkeypatch.setattr(release_page.time, "time", lambda: 10_090.0)
     page.show_times()
     assert page.time_now.value.text() == "1m 30s" and page.time_deviation.value.text() == "—"
-    assert "not counted" in page.time_now.toolTip()
+    assert "during the device test only" in page.time_now.toolTip()
     new = flow.ReleaseTime("c" * 40, 60, 30, running=True, at=10_200)           # Start made its commit: not previous
     monkeypatch.setattr(release_page.time, "time", lambda: 10_700.0)
     page.times_checked([new, out])
@@ -933,6 +933,23 @@ def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(r
     assert page.deviation_limit() == flow.DEVIATION_LIMIT and release_window.times_source is None
 
 
+def test_a_push_with_nothing_to_release_is_not_compared(release_window, monkeypatch):
+    """Its time shows, and it is no release: nothing is written down and the deviation is a dash. The release before
+    it stays the previous one."""
+    from nexus_release_tool import release_page
+    page = release_window.release_page
+    out, older = flow.ReleaseTime("a" * 40, 100, 400, at=5000), flow.ReleaseTime("b" * 40, 100, 200, at=1000)
+    page.recorded_here.extend([f"{'a' * 40}:600", f"{'b' * 40}:300"])
+    page.times_checked([out, older])
+    page.clock, page.clock_sha = (4000.0, 5600.0, 600.0, 0.0), out.sha          # the release this window just made
+    monkeypatch.setattr(release_page.time, "time", lambda: 10_000.0)
+    page.run_clock("commit", True, flow.Facts())
+    monkeypatch.setattr(release_page.time, "time", lambda: 10_240.0)
+    page.run_clock("", False, flow.Facts(ci="passed"))
+    assert page.time_now.value.text() == "4m 00s" and page.time_before.value.text() == "10m 00s"
+    assert page.time_deviation.value.text() == "—" and len(page.recorded()) == 2
+
+
 def test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not(release_window):
     import time as clock
     from PyQt6.QtCore import QSettings
@@ -942,7 +959,9 @@ def test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not(releas
     w.settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "nexus", "nrt-test")
     start = clock.time() - 60
     w.settings.setValue(release_page.CLOCK_KEY, f"{start} 0.0 25.0 {start + 40}")
-    assert page.kept_clock() == (start, 0.0, 25.0, 0.0)     # restarted during a release: its work, not the closed time
+    assert page.kept_clock() == (start, 0.0, 25.0, start + 40)      # restarted during a release: it goes on
+    w.settings.setValue(release_page.CLOCK_KEY, f"{start} 0.0 25.0 0.0")
+    assert page.kept_clock() == (start, 0.0, 25.0, 0.0)             # restarted during the device test: it stands still
     w.settings.setValue(release_page.CLOCK_KEY, f"{start} {start + 30} 30.0 0.0")
     assert page.kept_clock() == flow.NO_CLOCK                                   # ended: the next release is new
     w.settings.setValue(release_page.CLOCK_KEY, f"{start - flow.CLOCK_STALE} 0.0 5.0 0.0")

@@ -86,10 +86,10 @@ class StepBox(MetricBox):
 def short_time(text: str) -> str:
     """A time for a box of the header's row (owner, 11-12-2026): 7m 03s where a line says 7 min 03 s."""
     return text.replace(" min", "m").replace(" s", "s").replace(" h", "h")
-CLOCK_KEY = "release/clock"           # "<start> <end> <worked> <since>" of the release being made (flow.Clock)
+CLOCK_KEY = "release/clock"           # "<start> <end> <counted> <since>" of the release being made (flow.Clock)
                                       # while it is made
-# "<release commit>:<seconds>" of each release timed here, the newest 20: the time worked from the first step to
-# Finished (release/worked held the time up to the device test until 15-12-2026, release/recorded the times before)
+# "<release commit>:<seconds>" of each release timed here, the newest 20: the time from the first step to
+# Finished, without the device test (release/worked held the time up to the device test until 15-12-2026, release/recorded the times before)
 RECORDED_KEY = "release/took"
 # The pills in their order: the attribute, the steps whose lines its tooltip gives, its name, its caption and what
 # it does. The number before a name is its place here (pill_number). CI passes and Finished are boxes, not pills
@@ -319,20 +319,20 @@ class ReleasePage(QWidget):
 
     def kept_clock(self) -> flow.Clock:
         """The clock a window before this one left running, so a restart of the tool in the middle of a release keeps
-        its time: what was worked until then, not the time the tool was closed. One that ended is over (owner,
+        its time, the time the tool was closed included (only the device test is not counted). One that ended is over (owner,
         20-11-2026: "If I open NRT to start a new release ... everything before it is previous"), as is one that is
         too old to be a release still being made, and one kept in the form of before (start and end alone)."""
         settings = self.release_window.settings
         try:
-            start, end, worked, _since = (float(x) for x in str(settings.value(CLOCK_KEY, "") or "").split()) \
+            start, end, counted, since = (float(x) for x in str(settings.value(CLOCK_KEY, "") or "").split()) \
                 if settings is not None else flow.NO_CLOCK
         except ValueError:
             return flow.NO_CLOCK
-        return (start, 0.0, worked, 0.0) if start and not end and time.time() - start < flow.CLOCK_STALE \
+        return (start, 0.0, counted, since) if start and not end and time.time() - start < flow.CLOCK_STALE \
             else flow.NO_CLOCK
 
     def recorded(self) -> dict[str, float]:
-        """The releases this tool timed, by release commit: the seconds worked from their first step to Finished."""
+        """The releases this tool timed, by release commit: the seconds from their first step to Finished."""
         settings = self.release_window.settings
         marks = str(settings.value(RECORDED_KEY, "") or "").split() if settings is not None else self.recorded_here
         found = {}
@@ -350,6 +350,8 @@ class ReleasePage(QWidget):
         clock = flow.clock_step(self.clock, step, running, facts, time.time())
         if clock == self.clock:
             return
+        if clock[0] != self.clock[0]:           # a new round: the release before is the previous one now
+            self.clock_sha = ""
         self.clock = clock
         settings = self.release_window.settings
         if settings is not None:
@@ -388,7 +390,7 @@ class ReleasePage(QWidget):
             previous = measured if measured is not None else before.total
             self.time_before.set_value(
                 short_time(flow.duration_text(previous)), f"Release commit {before.sha[:7]}. " + (
-                    "Measured here: the time its steps worked, from the first step pressed to Finished."
+                    "Measured here: from the first step pressed to Finished, without the device test."
                     if measured is not None else
                     "Not timed by this tool, so this is GitHub's own time. " + (
                         f"Its CI before Start took {flow.duration_text(before.before)}. " if before.before else
@@ -399,11 +401,9 @@ class ReleasePage(QWidget):
         if start:
             current, counting = flow.clock_time(self.clock, time.time()), not end
             self.time_now.set_value(short_time(flow.duration_text(current)),
-                                    "The time the steps of this release worked, on this computer's clock, from the "
-                                    "first step pressed (Commit, Push or Start new release) to Finished. It counts "
-                                    "the commands on this computer, GitHub's CI, the release run and GitHub's runs "
-                                    "after Publish. The time the tool waits for you, such as the device test, is not "
-                                    "counted.")
+                                    "The time this release takes, on this computer's clock, from the first step "
+                                    "pressed (Commit, Push or Start new release) to Finished. It stands still "
+                                    "during the device test only.")
         elif times and times[0].running:        # started elsewhere, or before this window: GitHub's time so far
             current, counting = times[0].total, True
             self.time_now.set_value(short_time(flow.duration_text(current)),
@@ -411,9 +411,11 @@ class ReleasePage(QWidget):
                                     "GitHub's own time so far, its CI before Start and its release run.")
         else:
             self.time_now.set_value("—", "No release is being made. The time starts with the first step you press. "
-                                         "That is Get up to date, Commit, Push or Start new release.")
-        # Only against a time measured the same way: GitHub's own leaves out this computer and the waiting
-        more = flow.deviation(current, measured) if start else flow.deviation(current, previous)
+                                         "That is Commit, Push or Start new release.")
+        # Only against a time measured the same way: GitHub's own leaves out this computer and the waiting. A push
+        # with nothing to release ended without a release to compare.
+        more = None if end and not self.clock_sha else \
+            flow.deviation(current, measured) if start else flow.deviation(current, previous)
         over = more is not None and round(more) > limit
         known = more is not None and (over or not counting)
         self.time_deviation.set_value(short_time(flow.deviation_text(more)) if known else "—",

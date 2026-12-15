@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 21:48:35
+
+Fixed. The Current release box stands still during the device test only. Every other wait counts, from the first step pressed to Finished, also while the tool is closed. Before, no waiting counted. The time of a push with nothing to release ends when GitHub runs nothing more for it, and is not compared with a release.
+
 Changelog: 15-12-2026 21:10:06
 
 Added. The text of the box under the release tab's pills can be selected and copied, with Ctrl+C or the right-click menu. A selection stays while a run goes on. A click on the box no longer opens GitHub; Open run does.

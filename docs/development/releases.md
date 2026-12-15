@@ -226,19 +226,14 @@ release** and the **Deviation** between the two. A box writes a time short, such
   its release run. The box's tooltip says which.
 - **Current release** is the release you are making. Its time starts with the first step you press: Commit, Push
   or Start new release. It ends when the tool sees **Finished**. Then GitHub runs nothing more for the release, and
-  the `Pin ...` commit is pulled in. It adds up the time something works for the release, on this computer's
-  clock:
-    - a command that runs on this computer
-    - GitHub's CI on the pushed commit
-    - the release run
-    - GitHub's runs after Publish
+  the `Pin ...` commit is pulled in. The time stands still during the device test only, until you press Publish.
+  Every other wait counts, on this computer's clock.
 
-    The time the tool waits for you is not counted, the device test included. Until you press a step, it shows a
-    dash. When you close the tool and open it again during a release, it keeps the time worked until then. The tool
-    must be open to see the end. Otherwise, the release ends when you open it again.
+    Until you press a step, it shows a dash. When you close the tool and open it again during a release, the time
+    goes on. The tool must be open to see the end. Otherwise, the release ends when you open it again.
 
-    A fix after CI failed, or after **Not OK**, stays part of the release. So does a Commit you did not release
-    before. The time starts anew only after **Finished**.
+    A fix after CI failed, or after **Not OK**, stays part of the release. A push can hold nothing to release, such as
+    a change of a development app. Its time ends when GitHub runs nothing more for it. It is not compared.
 - **Deviation** compares the current release with the previous one, only when the tool measured both. GitHub's own
   time leaves out this computer and the waiting, so the box shows a dash then. When the current one takes over 2
   minutes longer, an orange banner shows it too. Otherwise, it shows in its box only, also at 0 or less. The limit

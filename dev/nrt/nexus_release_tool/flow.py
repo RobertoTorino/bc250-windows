@@ -328,58 +328,57 @@ def release_times(root: Path, now: Callable[[], float] = time.time,
     return times
 
 
-# The release's clock (owner, 15-12-2026: "I want to know the real time it takes", and "waiting should NOT be
-# counted"): the Current release box adds up the time something works for the release, on this computer's clock, from
-# the first step pressed to Finished. Work is a command that runs here, GitHub's CI on the pushed commit, the release
-# run and GitHub's runs after Publish. The time the tool waits for the owner, the device test included, does not
-# count. Until 15-12-2026 it stopped at the device test, and took that end from GitHub's clock: with this computer's
-# clock 25 s ahead of GitHub's, the release showed 25 s short. Get up to date does not start it (owner, 20-11-2026:
+# The release's clock (owner, 15-12-2026: "I want to know the real time it takes", "Timer should ONLY! stop on device
+# test NOTHING! else"): the Current release box counts from the first step pressed to Finished, on this computer's
+# clock. It stands still during the device test and at no other wait. The end does not come from GitHub's clock: with
+# this computer's 25 s ahead of it, a release showed 25 s short. Get up to date does not start it (owner, 20-11-2026:
 # "very bizarre numbers", a window left open between Get up to date and Commit).
 CLOCK_STARTS = ("commit", "push", "start")
 CLOCK_STALE = 12 * 3600                 # a clock older than this that never ended is no release still being made
 CLOCK_SKEW = 120                        # how far GitHub's clock may be off this computer's, at most
 CLOCK_LATE = 120                        # GitHub lists a run it starts after Publish within this
-Clock = tuple[float, float, float, float]       # start, end (0: not yet), seconds worked, working since (0: not now)
+Clock = tuple[float, float, float, float]       # start, end (0: not yet), seconds counted, counting since (0: not now)
 NO_CLOCK: Clock = (0.0, 0.0, 0.0, 0.0)
 
 
-def clock_working(step: str, running: bool, facts: "Facts") -> bool:
-    """Whether something works for the release now: a command here, GitHub's CI on the pushed commit (from the push,
-    before GitHub lists it too), the release run, or GitHub's runs after Publish."""
-    return running or (step == "ci" and facts.ci in ("none", "building")) or \
-        (step == "run" and facts.run is not None and not facts.run.done) or (step == "ready" and bool(facts.building))
+def clock_waits(step: str, running: bool) -> bool:
+    """Whether the clock stands still: at the device test, until a command runs again (Publish)."""
+    return step in ("test", "publish") and not running
 
 
 def clock_step(clock: Clock, step: str, running: bool, facts: "Facts", now: float) -> Clock:
     """The clock after a look at the steps, every time on this computer's clock: it starts when a command runs for
-    one of the first steps while no release is being timed, adds the time up while something works (clock_working)
-    and ends when the release is finished: its run passed, GitHub runs nothing more and the pin commit is pulled in
-    (no step left). Nothing starts it anew before that, as in the Bazzite suite. Start new release writes and commits
-    the versions, which looks like a Commit: a rule that took that for a new round lost the time before it (owner,
-    15-12-2026: ten minutes showed as one). When GitHub lists a run it started after Publish only after the clock
-    ended, the clock goes on as if it had not (15-12-2026: a release ended 76 s before its wiki run did)."""
-    start, end, worked, since = clock
+    one of the first steps while no release is being timed, stands still at the device test (clock_waits) and ends
+    when nothing is left to do: the release's run passed, GitHub runs nothing more and the pin commit is pulled in,
+    or CI passed on a push that holds nothing to release. Nothing starts it anew before that. Start new release
+    writes and commits the versions, which looks like a Commit: a rule that took that for a new round lost the time
+    before it (owner, 15-12-2026: ten minutes showed as one). When GitHub lists a run it started after Publish only
+    after the clock ended, the clock goes on as if it had not (15-12-2026: a release ended 76 s before its wiki run
+    did)."""
+    start, end, counted, since = clock
     if running and step in CLOCK_STARTS and (not start or end):
         return now, 0.0, 0.0, now
     if end and step == "ready" and facts.building and now - end <= CLOCK_LATE:
-        return start, 0.0, worked + max(0.0, now - end), now
+        return start, 0.0, counted + max(0.0, now - end), now
     if not start or end:
         return clock
     started_run = facts.run is not None and (facts.run.started or 0.0) >= start - CLOCK_SKEW   # GitHub's clock
-    if step == "" and facts.run is not None and facts.run.passed and started_run:
-        return start, now, worked + (max(0.0, now - since) if since else 0.0), 0.0
-    working = clock_working(step, running, facts)
-    if working and not since:
-        return start, 0.0, worked, now
-    if not working and since:
-        return start, 0.0, worked + max(0.0, now - since), 0.0
+    released = facts.run is not None and facts.run.passed and started_run
+    nothing_to_release = facts.run is None and facts.ci == "passed" and not facts.building
+    if step == "" and not running and (released or nothing_to_release):
+        return start, now, counted + (max(0.0, now - since) if since else 0.0), 0.0
+    waits = clock_waits(step, running)
+    if not waits and not since:
+        return start, 0.0, counted, now
+    if waits and since:
+        return start, 0.0, counted + max(0.0, now - since), 0.0
     return clock
 
 
 def clock_time(clock: Clock, now: float) -> float:
-    """The seconds the release's steps worked, the piece that is going on now included."""
-    _start, end, worked, since = clock
-    return worked + (max(0.0, now - since) if since and not end else 0.0)
+    """The seconds the release took so far, without the device test."""
+    _start, end, counted, since = clock
+    return counted + (max(0.0, now - since) if since and not end else 0.0)
 
 
 def deviation(current: float | None, previous: float | None) -> float | None:
