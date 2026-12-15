@@ -1,3 +1,8 @@
+Changelog: 15-12-2026 23:10:00
+
+Added. Nine pills practice the way back around a driver install. They make a restore point and go back to one, make a backup and put it back, check the board, and restart the board, also into the BIOS or Safe Mode. The last one turns Windows' limit of one restore point in 24 hours off or on.
+Added. They are a mock, as the install is. gpu_driver/recovery.py keeps made-up values in memory. It prints the command that the real step will run and runs none. tests/test_mock.py checks that.
+
 Changelog: 15-12-2026 22:49:13
 
 Release 0.1.0.

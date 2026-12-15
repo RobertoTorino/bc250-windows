@@ -27,7 +27,7 @@ This list follows the portal's categories.
 **Graphics**: graphics features for games.
 
 - <img src="portal/images/apps/upscaler.webp" width="20" height="20" alt=""/> **[Win Upscaler Manager](apps/upscaler)**: Deploy HelixSR into games. HelixSR is an FSR 3.1 drop-in upscaler with DLSS-style networks.
-- <img src="portal/images/apps/driver.webp" width="20" height="20" alt=""/> **[Win GPU Driver](apps/driver)**: Shows whether the GPU runs the suite's driver, and practices the steps of its install.
+- <img src="portal/images/apps/driver.webp" width="20" height="20" alt=""/> **[Win GPU Driver](apps/driver)**: Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts.
 
 **System**: handy tools around the board.
 

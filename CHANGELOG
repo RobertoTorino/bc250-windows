@@ -1,3 +1,8 @@
+Changelog: 15-12-2026 23:10:00
+
+Added. Win GPU Driver practices restore points, backups, checks and restarts, all as a mock. Its wiki chapter, the README and the portal's text say so. ACTIONS.md row 73 has the commands for the real steps.
+Fixed. The Portal Tour's stamp is the one of its last recording again. It was marked as current by hand after the portal's tile of Win GPU Driver changed, so Nexus Release Tool did not ask for a new video.
+
 Changelog: 15-12-2026 22:27:45
 
 Added. Win GPU Driver, apps/driver, shows whether the GPU runs the driver that bc250-windows-driver builds, and practices the steps of its install as a mock. It is in the portal's Graphics category, the wiki, the home page, the README, the bug report and Nexus Dependencies' catalog. ACTIONS.md row 70 says what is done and what is left.

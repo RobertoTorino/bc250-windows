@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3674 test functions (3674 cases counting the parametrized ones) in 40 test folders, and 40 installer tests.
+3678 test functions (3678 cases counting the parametrized ones) in 40 test folders, and 40 installer tests.
 
 ## Summary
 
@@ -18,7 +18,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/controller](#appscontroller) | 13 | 161 |  |
 | [apps/cores](#appscores) | 10 | 111 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
-| [apps/driver](#appsdriver) | 3 | 14 |  |
+| [apps/driver](#appsdriver) | 3 | 18 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
 | [apps/overlay](#appsoverlay) | 1 | 16 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
@@ -50,7 +50,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 248 |  |
 | [tools](#tools) | 48 | 321 |  |
-| **All** | | **3674** | **0 s** |
+| **All** | | **3678** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1097,7 +1097,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/driver
 
-14 tests in 3 files.
+18 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1110,11 +1110,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_failed_reading_is_said` |  |  | A failed reading is said. |
 | `test_main_window.py` | `test_the_steps_never_change_what_was_read` |  |  | The steps never change what was read. |
 | `test_main_window.py` | `test_a_no_does_nothing` |  |  | A no does nothing. |
+| `test_main_window.py` | `test_the_way_back_is_a_mock_too` |  |  | The way back is a mock too. |
 | `test_mock.py` | `test_nothing_in_the_app_can_change_the_board` |  |  | The owner, 15 December 2026: the app only mocks the install and never does a real one by accident. |
 | `test_mock.py` | `test_the_mock_imports_nothing_of_windows` |  |  | The mock imports nothing of windows. |
 | `test_mock.py` | `test_an_install_and_a_removal` |  |  | An install and a removal. |
 | `test_mock.py` | `test_a_repair_has_three_parts_with_a_restart_between_them` |  |  | A repair has three parts with a restart between them. |
 | `test_mock.py` | `test_a_step_out_of_order_is_refused` |  |  | A step out of order is refused. |
+| `test_mock.py` | `test_every_step_of_the_way_back_says_it_is_a_mock` |  |  | Every step of the way back says it is a mock. |
+| `test_mock.py` | `test_going_back_needs_a_restore_point_and_restoring_a_backup` |  |  | Going back needs a restore point and restoring a backup. |
+| `test_mock.py` | `test_the_limit_holds_the_second_restore_point_until_it_is_off` |  |  | The limit holds the second restore point until it is off. |
 
 ## apps/kytyps5
 

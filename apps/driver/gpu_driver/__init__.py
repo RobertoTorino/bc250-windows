@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Shows whether the GPU runs the suite's driver, and practices the steps of its install."""
+"""Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts."""
 
 APP_NAME = "Win GPU Driver"
 APP_ID = "win-gpu-driver"

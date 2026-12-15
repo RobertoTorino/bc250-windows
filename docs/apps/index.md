@@ -22,7 +22,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | App | What it does |
 |---|---|
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games. |
-| ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Shows whether the GPU runs the suite's driver, and practices the steps of its install. |
+| ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts. |
 
 **System**: handy tools around the board.
 

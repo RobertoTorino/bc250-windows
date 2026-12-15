@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from gpu_driver import mock
+from gpu_driver import mock, recovery
 
 PACKAGE = Path(mock.__file__).resolve().parent
 # What could start a program, ask for an administrator or write. The app has none of it.
@@ -31,9 +31,10 @@ def test_nothing_in_the_app_can_change_the_board():
 
 
 def test_the_mock_imports_nothing_of_windows():
-    tree = ast.parse((PACKAGE / "mock.py").read_text(encoding="utf-8"))
-    found = [node for node in ast.walk(tree) if isinstance(node, (ast.Import, ast.ImportFrom))]
-    assert {node.module for node in found} == {"__future__", "driver"}
+    for name, modules in (("mock.py", {"__future__", "driver"}), ("recovery.py", {"__future__"})):
+        tree = ast.parse((PACKAGE / name).read_text(encoding="utf-8"))
+        found = [node for node in ast.walk(tree) if isinstance(node, (ast.Import, ast.ImportFrom))]
+        assert {node.module for node in found} == modules
 
 
 def test_an_install_and_a_removal():
@@ -64,3 +65,35 @@ def test_a_step_out_of_order_is_refused():
         with pytest.raises(ValueError):
             board.do(action)
     assert board.phase == mock.ABSENT
+
+
+# --- The way back --------------------------------------------------------------------------------------------
+
+def test_every_step_of_the_way_back_says_it_is_a_mock():
+    way = recovery.MockRecovery()
+    for action in (recovery.POINT, recovery.BACKUP, *recovery.ACTIONS):
+        text = way.do(action, way.points[0] if action == recovery.GO_BACK else "")
+        assert text.startswith("Mock. Nothing on the board changes.\n")
+
+
+def test_going_back_needs_a_restore_point_and_restoring_a_backup():
+    way = recovery.MockRecovery()
+    assert set(recovery.ACTIONS) - way.possible() == {recovery.GO_BACK, recovery.RESTORE}
+    for action in (recovery.GO_BACK, recovery.RESTORE, "format"):
+        with pytest.raises(ValueError):
+            way.do(action)
+    way.do(recovery.POINT)
+    way.do(recovery.BACKUP)
+    assert way.possible() == set(recovery.ACTIONS)
+    with pytest.raises(ValueError):
+        way.do(recovery.GO_BACK, "Restore point 9")
+    assert "Restore-Computer -RestorePoint 1" in way.do(recovery.GO_BACK, "Restore point 1")
+
+
+def test_the_limit_holds_the_second_restore_point_until_it_is_off():
+    way = recovery.MockRecovery()
+    way.do(recovery.POINT)
+    assert "not made" in way.do(recovery.POINT) and len(way.points) == 1
+    assert "Set-ItemProperty" in way.do(recovery.LIMIT) and not way.limit
+    assert "made: Restore point 2" in way.do(recovery.POINT)
+    assert "Remove-ItemProperty" in way.do(recovery.LIMIT) and way.limit

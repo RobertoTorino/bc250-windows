@@ -5,11 +5,11 @@
 # Win GPU Driver
 
 Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. It also lets you
-practice the steps of the driver's install.
+practice a driver install and the way back, with restore points, backups and restarts.
 
 !!! note "The steps are a mock"
-    Install, Restart, Finish, Repair and Remove change nothing on the board. They install no driver, remove none and
-    never restart the board. This version of the app cannot do that. Only the driver it shows is real.
+    No button changes anything on the board. The app installs no driver, makes no restore point or backup, and never
+    restarts the board. This version of the app cannot do that. Only the driver it shows is real.
 
 The project [bc250-windows-driver](https://github.com/RobertoTorino/bc250-windows-driver) builds the driver. The app
 does not contain it and downloads nothing.
@@ -46,6 +46,8 @@ version and what the app does.
 | GPU driver | **Installed**, **Other**, **None** or **No BC-250**. This is real. |
 | Version | The version of the driver. Hover it for the full name. This is real. |
 | Mock install | How far the practice is: **None**, **Ready**, **Restarted**, **Installed**, **Removed**, or the part of a repair |
+| Mock restore point | How many restore points you made in the practice |
+| Mock backup | How many backups you made in the practice |
 
 | GPU driver | What it means |
 |---|---|
@@ -65,8 +67,22 @@ of the suite's build. It needs no administrator.
 | Repair | Installing again in three parts, with a restart between them |
 | Remove | Taking the driver off the board |
 
-A pill is on only when its step is next. Each one asks first. The box under the pills shows what the step prints. The
-practice starts again when you open the app.
+An install pill is on only when its step is next.
+
+| Pill | What it practices |
+|---|---|
+| Create, Restore point | Making a restore point |
+| Go back, Restore point | Going back to a restore point. You choose it from a list. Create one first. |
+| Create, Backup | A backup of Windows to another drive |
+| Restore, Backup | Putting the newest backup back. Create one first. |
+| Check, Board | The checks before a driver install, such as Secure Boot, test signing and the drive for a backup |
+| Reboot, Board | A restart of the board |
+| BIOS, Reboot | A restart into the BIOS |
+| Safe Mode, Reboot | A restart into Safe Mode, for one start |
+| On or Off, 24 h limit | Windows makes one restore point in 24 hours at most. This turns that limit off or on. |
+
+Each pill asks first, except Check. The box under the pills shows what the step prints. A line that starts with
+**later** shows the command that the real step will run. The practice starts again when you open the app.
 
 ## Files
 

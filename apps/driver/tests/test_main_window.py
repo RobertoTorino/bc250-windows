@@ -4,10 +4,10 @@
 from __future__ import annotations
 
 import pytest
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QInputDialog, QMessageBox
 
 from bc250_core.card import CardWindow
-from gpu_driver import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, driver, mock
+from gpu_driver import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, driver, mock, recovery
 from gpu_driver.main_window import MOCK, MainWindow
 
 
@@ -82,3 +82,24 @@ def test_a_no_does_nothing(qapp, monkeypatch):
     window = MainWindow(lambda: (driver.NONE, ""))
     window.pills[mock.INSTALL].click()
     assert window.board.phase == mock.ABSENT and window.output.toPlainText() == ""
+
+
+def test_the_way_back_is_a_mock_too(qapp, asked, monkeypatch):
+    lists = []
+    monkeypatch.setattr(QInputDialog, "getItem",
+                        lambda _w, _t, _l, items, *a: lists.append(list(items)) or (items[0], True))
+    readings = []
+    window = MainWindow(lambda: readings.append(1) or (driver.RIGHT, driver.VERSION))
+    width, pills = window.driver_box.minimumWidth(), window.recovery_pills
+    assert set(pills) == set(recovery.ACTIONS)
+    assert not pills[recovery.GO_BACK].isEnabled() and not pills[recovery.RESTORE].isEnabled()
+    for action in (recovery.LIMIT, recovery.POINT, recovery.POINT, recovery.BACKUP, recovery.GO_BACK, recovery.RESTORE,
+                   recovery.CHECK, recovery.REBOOT, recovery.BIOS, recovery.SAFE_MODE):
+        before = len(asked)
+        pills[action].click()
+        assert window.output.toPlainText().startswith("Mock.") and window.driver_box.minimumWidth() == width
+        assert len(asked) == before + (action != recovery.CHECK) and asked[-1].endswith(MOCK)
+    assert "turning the limit off" in asked[0] and pills[recovery.LIMIT].value.text() == "Off"
+    assert lists == [["Restore point 2", "Restore point 1"]]
+    assert (window.point_box.value.text(), window.backup_box.value.text()) == ("2 made", "1 made")
+    assert window.driver_box.value.text() == "Installed" and len(readings) == 1
