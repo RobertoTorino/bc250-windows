@@ -5,7 +5,7 @@ APP_NAME = "Win Upscaler Manager"
 APP_ID = "win-upscaler"
 EXE_NAME = "Win-Upscaler-Manager"     # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 

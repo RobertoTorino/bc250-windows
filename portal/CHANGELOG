@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 20:49:29
+
+Release 0.7.0. Pins win-check-v0.3.0, win-quickfix-v0.3.0, win-xenia-v0.4.0, win-shadps4-v0.5.0, win-pcsx2-v0.5.0, win-ppsspp-v0.4.0, win-rpcs3-v0.3.0, win-vita3k-v0.6.0, win-sftp-v0.3.0, win-password-v0.3.0, win-quiz-v0.3.0, win-datstation-v0.3.0, win-ssd-v0.3.0, win-overlay-v0.3.0, win-controller-v0.3.0, win-turing-v0.3.0, win-bios-v0.3.0, win-upscaler-v0.3.0, win-clb-v0.3.0, win-acpi-v0.3.0, win-consoles-v0.3.0, win-kytyps5-v0.3.0, win-webcam-v0.3.0, win-cores-v0.3.0.
+
 Changelog: 15-12-2026 19:45:50
 
 Added. Three settings from the Bazzite suite's portal. The theme switcher has Gunmetal Waves after Gunmetal: slow purple and orange lines behind the main view, only without a wallpaper. A Particles pill, the last on the Settings page, lets small orange particles fall behind the main view. It is off at first and remembered, and No and grayed out in another theme than Gunmetal or with a wallpaper. Choose a wallpaper… opens a picker that shows the pictures of the Wallpapers folder one at a time. The portal makes that folder at start in the Pictures folder Windows knows, once, with the example and a second picture in it, images/wallpaper-braila-christmas.webp. The copy the portal keeps is WebP at quality 85. The file dialog and Used before are gone, and wallpapers.json is no longer read.
