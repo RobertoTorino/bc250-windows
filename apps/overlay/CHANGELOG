@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 18:13:20
+
+Release 0.2.0.
+
 Changelog: 15-12-2026 08:12:12
 
 Fixed. On the board, CPU temp and Chip power show values from the board's GPU driver through core's sensors. Before, they showed "—" without AMD's driver library. A row's tooltip without a value names both sources. The chapter in the wiki says so, and no longer says Windows has no source of the fans and voltages.

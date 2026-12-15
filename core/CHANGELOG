@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 18:13:21
+
+Version 1.0.0.
+
 Changelog: 15-12-2026 08:50:48
 
 Added. notify.notify() sends a desktop notification from an app, as the Bazzite suite's platform.notify does with notify-send: the window's taskbar button asks for attention, and a message comes from the app's icon in the notification area. A click brings the window to the front. It is Win Board Test's notice, moved into core so that every app can send one. tests/test_notify.py tests it, and the Development chapter's table of core's modules has notify and sensors.

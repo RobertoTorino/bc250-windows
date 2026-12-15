@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 18:13:21
+
+Release 0.5.0. Pins win-check-v0.2.0, win-quickfix-v0.2.0, win-xenia-v0.3.0, win-shadps4-v0.3.0, win-pcsx2-v0.3.0, win-ppsspp-v0.3.0, win-rpcs3-v0.2.0, win-vita3k-v0.4.0, win-sftp-v0.2.0, win-password-v0.2.0, win-quiz-v0.2.0, win-datstation-v0.2.0, win-ssd-v0.2.0, win-overlay-v0.2.0, win-controller-v0.2.0, win-turing-v0.2.0, win-bios-v0.2.0, win-upscaler-v0.2.0, win-clb-v0.2.0, win-acpi-v0.2.0, win-consoles-v0.2.0, win-kytyps5-v0.2.0, win-webcam-v0.2.0, win-cores-v0.2.0.
+
 Changelog: 15-12-2026 09:28:40
 
 Added. install.ps1 removes the download once the portal is installed, as the Bazzite suite's install.sh does: the zip beside the release folder, and the SHA256SUMS beside it when it lists that zip. Another download's SHA256SUMS stays, and so does the unpacked folder. A copy of build.sha256 stays in the release folder, so install.ps1 run again from there still records the build. This covers the portal's own update in portal-update\ and an install by hand. tools/installer-tests/portal.ps1 tests it, and the wiki's Install and Portal chapters say so.

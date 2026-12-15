@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 18:13:21
+
+Release 0.2.0.
+
 Changelog: 15-12-2026 08:12:12
 
 Fixed. On the board, the CPU temp and Chip power tiles show values from the board's GPU driver through core's sensors. The chapter in the wiki no longer says Windows has no source of the fans and voltages.

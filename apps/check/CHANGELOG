@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 18:13:20
+
+Release 0.2.0.
+
 Changelog: 15-12-2026 08:50:48
 
 Fixed. The notice after a long run comes from core's notify. It works as before.
