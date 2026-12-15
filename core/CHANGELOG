@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 20:22:24
+
+Fixed. The waves of Gunmetal Waves and the particles of Gunmetal move after a change of theme. Both themes have the same colors, so Qt sent no change of palette, and the timer that moves them never started: the waves stood still. waves.py and particles.py now also look at their timer when the widget is painted. New tests in tests/test_waves.py and tests/test_particles.py.
+
+Changelog: 15-12-2026 19:45:50
+
+Added. The theme Gunmetal Waves and Gunmetal's falling particles, from the Bazzite suite. theme.py has WaveLook, WAVES, ParticleLook, PARTICLES and GUNMETAL, and gunmetal-waves comes after gunmetal in THEMES and PORTAL_THEMES. The new waves.py has WaveSurface and the new particles.py has ParticleSurface, which draw them on one widget and move them only while its window has the focus. Portable stays the default and has neither. New tests in tests/test_waves.py, tests/test_particles.py and tests/test_theme.py.
+
 Changelog: 15-12-2026 18:13:21
 
 Version 1.0.0.

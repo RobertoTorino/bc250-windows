@@ -30,9 +30,26 @@ def test_an_unknown_theme_is_the_default(tmp_path):
         theme.save_theme_name("titanium", path)
 
 
-def test_four_themes():
-    assert list(theme.THEMES) == ["portable", "gunmetal", "silver", "warm"]
-    assert [t.dark for t in theme.THEMES.values()] == [True, True, False, True]
+def test_five_themes():
+    assert list(theme.THEMES) == ["portable", "gunmetal", "gunmetal-waves", "silver", "warm"]
+    assert [t.dark for t in theme.THEMES.values()] == [True, True, True, False, True]
+
+
+def test_gunmetal_waves_is_gunmetal_with_waves():
+    """Gunmetal Waves (owner, 14-12-2026): Gunmetal's colors, with six slow lines in the logo's purple and the
+    suite's orange, glowing and 90 % transparent; no other theme has them. The particles are plain Gunmetal's
+    alone."""
+    for themes in (theme.THEMES, theme.PORTAL_THEMES):
+        waves = themes["gunmetal-waves"]
+        assert waves.label == "Gunmetal Waves" and waves.particles is None
+        assert replace(waves, label="Gunmetal", waves=None, particles=theme.PARTICLES) == themes["gunmetal"]
+        assert [name for name, t in themes.items() if t.particles is not None] == ["gunmetal"]
+        assert waves.waves is theme.WAVES
+        assert [t.waves for name, t in themes.items() if name != "gunmetal-waves"] == [None] * 4
+    look = theme.WAVES
+    assert (theme.WAVE_PURPLE, theme.WAVE_ORANGE) == (theme.PURPLE, theme.ORANGE)
+    assert [line[0] for line in look.lines] == [theme.PURPLE, theme.ORANGE] * 3
+    assert (look.opacity, look.thickness, look.period, look.fps) == (0.10, 4.0, 40.0, 10)
 
 
 def test_the_file_is_in_the_suites_settings_folder(tmp_path, monkeypatch):
@@ -77,7 +94,8 @@ def test_hover_focus_and_chosen_borders_are_silver():
     Nexus's) keeps its accent."""
     from bc250_core.nexus import NEXUS
     assert {name: t.outline for name, t in theme.THEMES.items()} == {
-        "portable": "", "gunmetal": "#c0c4c9", "silver": "#7d8389", "warm": "#c0c4c9"}
+        "portable": "", "gunmetal": "#c0c4c9", "gunmetal-waves": "#c0c4c9", "silver": "#7d8389",
+        "warm": "#c0c4c9"}
     for t in theme.THEMES.values():
         sheet = theme.stylesheet(t)
         edge = theme.outline(t)
@@ -87,7 +105,7 @@ def test_hover_focus_and_chosen_borders_are_silver():
     assert theme.OUTLINE in theme.HOVER_STYLESHEET
 
 
-@pytest.mark.parametrize("name", ["portable", "gunmetal", "warm"])
+@pytest.mark.parametrize("name", ["portable", "gunmetal", "gunmetal-waves", "warm"])
 def test_dark_themes_take_cu_unlocks_window_text_pills_and_menus(name):
     """The apps' dark themes have a black window, silver text, the pills' sheen and a black menu (owner,
     06-12-2026)."""
@@ -107,6 +125,7 @@ def test_the_portal_keeps_its_own_design():
     menus. Its text is silver as the apps'. The apps' themes differ from it in the sheen and the menu only."""
     assert {name: (t.text, t.button, t.button_low) for name, t in theme.PORTAL_THEMES.items()} == {
         "portable": ("#c0c0c0", "#292b31", "#1d1e22"), "gunmetal": ("#c0c0c0", "#4a5058", "#3b4048"),
+        "gunmetal-waves": ("#c0c0c0", "#4a5058", "#3b4048"),
         "silver": ("#1e2226", "#eef0f2", "#c4c8cd"), "warm": ("#c0c0c0", "#57534d", "#45423d")}
     assert list(theme.PORTAL_THEMES) == list(theme.THEMES)
     for name, portal in theme.PORTAL_THEMES.items():

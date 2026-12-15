@@ -97,6 +97,9 @@ def own_folders(tmp_path, monkeypatch):
     QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "settings"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    # Windows names the Pictures folder itself, whatever the environment says
+    from bc250_portal import wallpaper
+    monkeypatch.setattr(wallpaper, "pictures_home", lambda: tmp_path / "home" / "Pictures")
     before = QSettings.defaultFormat()
     if sys.platform == "win32":                     # Qt's own format is the registry there
         QSettings.setDefaultFormat(QSettings.Format.IniFormat)

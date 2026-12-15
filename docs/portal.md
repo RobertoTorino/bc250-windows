@@ -6,8 +6,8 @@
 
 The portal is the BC250 Windows Suite's front door. It is one fullscreen view that installs, opens, updates and
 removes the suite's apps. It suits a TV and a controller as much as a desk, as Steam's Big Picture does for Steam. It
-works with the keyboard, the mouse or a controller alike. The [Portal Tour](portal-tour.md) shows it in a four-minute
-video.
+works with the keyboard, the mouse or a controller alike. The [Portal Tour](portal-tour.md) shows it in a video
+of about five and a half minutes.
 
 The portal opens with a short animated intro of about three seconds, with its own sound. The intro shows the suite's
 icon and its name, **BC250 WINDOWS SUITE**, before the view appears. To skip it, press any key, click, or press any
@@ -328,7 +328,7 @@ that install, the Development tab's tile opens it too.
   comes back. On a desktop without a system tray, the portal goes to the taskbar instead.
 - **☰ Settings** is the symbol at the top right. The ☰ button on the controller opens the page too. That button is
   Start, or Options on a PlayStation controller. The Settings page takes the place of the category strip and the
-  tiles, under the same header. It holds the nine settings below, as pills in rows of five. Hold the pointer over a
+  tiles, under the same header. It holds the ten settings below, as pills in rows of five. Hold the pointer over a
   pill to read what it does. On a small screen, the page scrolls and follows the focus. Move between the settings
   with the arrow keys, the d-pad or the joystick. Press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
 - **Icons on Desktop**, on the Settings page, says Yes or No. Click it to switch. When it is on, every installed app
@@ -367,28 +367,46 @@ that install, the Development tab's tile opens it too.
 
     - **Portable**, black with the amber, the default
     - **Gunmetal**, dark and cool blue-gray on a black window
+    - **Gunmetal Waves**, Gunmetal with slow purple and orange lines that glow behind the portal
     - **Silver**, light
     - **Warm**, dark warm gray with a bronze accent, on a black window
 
     The theme is one choice for all the apps, kept in `%APPDATA%\bc250-windows-suite\theme`. The portal shows it at
     once and stays open. Each app takes it the next time it starts.
 
+    The lines of Gunmetal Waves show only on the portal's main view, and only when it has no wallpaper. The apps
+    look as in Gunmetal. The lines move only while the portal has the focus. A game takes the focus, so they stand
+    still while you play.
+
 - **Wallpaper**, on the Settings page, sets a picture behind the portal. You see it through the pills that are not
   active. The portal starts without a wallpaper, on the theme's window color. Click the pill for these choices:
 
-    - **Choose a picture…** for your own picture, shown as **Custom**
+    - **Choose a wallpaper…** for a picture from your wallpaper folder, shown as **Custom**
     - **Example wallpaper** for the picture that comes with the portal
     - **No wallpaper** for none
 
-    The portal remembers that choice. Your picture must be a PNG, JPEG or WebP of at least 1920 x 1080 pixels, in 16:9.
-    Examples are 1920 x 1080, 2560 x 1440 and 3840 x 2160. The portal refuses another picture and says why. The picture
-    fills the window, under a veil of the theme's color, so the text stays readable. **Transparency**, a slider in the
-    same menu, sets that veil from 0 to 90 %. It starts at 60 %. Move it up for a dark or busy picture, so the icons
-    stand out. Move it down to see more of the picture. The window changes while you move the slider, and the portal
-    remembers it. The portal keeps a copy of your picture in `%LOCALAPPDATA%\bc250-windows-suite\portal\`, so you may
-    move or delete the original. The menu also lists the last 10 wallpapers you chose, newest first, under **Used
-    before**. Click one to use it again. The portal remembers only where each picture was, in `wallpapers.json` in the
-    same folder. So a picture that was moved or deleted since shows as not found until it is back.
+    The portal remembers that choice. Your wallpaper folder is `Wallpapers` in your Pictures folder. The portal
+    uses the Pictures folder Windows knows, also when you moved it. It makes the folder when it starts, with two
+    pictures in it. They are the example and a photo of Christmas lights in Brăila. Put your own pictures there too.
+    The portal never deletes or changes anything in that folder. If you delete a picture from it, that picture stays
+    gone.
+
+    **Choose a wallpaper…** opens the picker. It shows one picture of the folder at a time, with its name. Use
+    **◀** and **▶** to go to the picture before or after. Left and right on the keyboard or the controller do the
+    same. Click the picture, or press A, to apply it. The portal asks **Apply this wallpaper?** first. **Open
+    folder** opens the wallpaper folder in Explorer.
+
+    A wallpaper must be a PNG, JPEG or WebP of at least 1920 x 1080 pixels, in 16:9. Examples are 1920 x 1080,
+    2560 x 1440 and 3840 x 2160. The picker says why it can't use a picture that breaks these rules. The picture
+    fills the window, under a veil of the theme's color, so the text stays readable. **Transparency**, a slider in
+    the same menu, sets that veil from 0 to 90 %. It starts at 60 %. Move it up for a dark or busy picture, so the
+    icons stand out. Move it down to see more of the picture. The window changes while you move the slider, and the
+    portal remembers it.
+
+    The portal keeps a copy of your picture in `%LOCALAPPDATA%\bc250-windows-suite\portal\`, so you may move
+    or delete the original. It saves that copy as WebP at quality 85 when it can, and as the file itself when it
+    can't. A WebP picture is copied as it is. The portal's `--purge` removes the copy. It leaves your wallpaper
+    folder alone.
 
 - **Clock**, on the Settings page, shows **12 h** or **24 h**. It sets how the time in the status reads. Click it
   for its menu:
@@ -421,6 +439,11 @@ that install, the Development tab's tile opens it too.
 - **Touchpad**, on the Settings page, shows the speed. It sets how fast the touchpad of a DualShock 4 or a DualSense
   moves the mouse pointer. Click it for the next speed. The steps are 50, 75, 100, 125 and 150 %, then 50 again. At
   first, it is 100 %, the normal speed. The new speed applies at once, and the portal remembers it.
+- **Particles**, on the Settings page, says Yes or No. Click it to switch. With Particles on, small orange
+  particles fall behind the portal's main view. Each one glows and pulls a tail of smoke. They move 20 times a
+  second, only while the portal has the focus. A game takes the focus, so they stand still while you play. The
+  portal remembers the choice. The pill is No and grayed out in another theme than Gunmetal. It is also grayed out
+  while a wallpaper shows. Your choice comes back with Gunmetal and without a wallpaper.
 - **Sys info**, a symbol at the top, opens a small window with what the system reports about the board. It lists
   these parts:
 

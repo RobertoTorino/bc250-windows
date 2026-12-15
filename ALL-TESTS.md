@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3630 test functions (3630 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3656 test functions (3656 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -34,7 +34,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 37 | 326 |  |
+| [core](#core) | 39 | 342 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -47,9 +47,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
-| [portal](#portal) | 19 | 242 |  |
-| [tools](#tools) | 47 | 316 |  |
-| **All** | | **3630** | **0 s** |
+| [portal](#portal) | 19 | 248 |  |
+| [tools](#tools) | 48 | 320 |  |
+| **All** | | **3656** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2422,7 +2422,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-326 tests in 37 files.
+342 tests in 39 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2559,6 +2559,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_notice.py` | `test_a_second_show_replaces_the_first` |  |  | A second show replaces the first. |
 | `test_notify.py` | `test_the_message_comes_from_the_apps_icon` |  |  | The message comes from the apps icon. |
 | `test_notify.py` | `test_without_a_notification_area_only_the_taskbar_button_asks` |  |  | Without a notification area only the taskbar button asks. |
+| `test_particles.py` | `test_only_once_shown` |  |  | Nothing until the pill turns them on; then the particles and their tails. |
+| `test_particles.py` | `test_no_particles_in_another_theme` |  |  | No particles in another theme. |
+| `test_particles.py` | `test_the_picture_is_a_head_under_a_long_tail` |  |  | The head glows brightest at the bottom; the tail above it is fainter, and longer than the picture is wide. |
+| `test_particles.py` | `test_they_fall_and_start_again_at_the_top` |  |  | They fall and start again at the top. |
+| `test_particles.py` | `test_frames_only_while_the_window_has_the_focus` |  |  | 20 frames a second while the window is active and they show; none hidden, in another theme or once another window has the focus. |
+| `test_particles.py` | `test_frames_after_a_theme_with_the_same_palette` |  |  | From Gunmetal Waves the frames start too (owner, 15-12-2026: the waves stood still). |
+| `test_particles.py` | `test_still_while_inactive` |  |  | Without the focus a frame moves nothing: the view keeps its picture. |
 | `test_platform.py` | `test_expand` |  |  | Expand. |
 | `test_platform.py` | `test_the_suites_folders_on_windows` |  |  | The suites folders on windows. |
 | `test_platform.py` | `test_an_apps_folder_is_in_the_suites` |  |  | Workspace rule 53: an app writes only into the suite's folders. |
@@ -2699,7 +2706,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_theme.py` | `test_the_default_is_portable` |  |  | The default is portable. |
 | `test_theme.py` | `test_a_chosen_theme_is_kept` |  |  | A chosen theme is kept. |
 | `test_theme.py` | `test_an_unknown_theme_is_the_default` |  |  | An unknown theme is the default. |
-| `test_theme.py` | `test_four_themes` |  |  | Four themes. |
+| `test_theme.py` | `test_five_themes` |  |  | Five themes. |
+| `test_theme.py` | `test_gunmetal_waves_is_gunmetal_with_waves` |  |  | Gunmetal Waves (owner, 14-12-2026): Gunmetal's colors, with six slow lines in the logo's purple and the suite's orange, glowing and 90 % transparent; no other theme has them. |
 | `test_theme.py` | `test_the_file_is_in_the_suites_settings_folder` |  |  | The file is in the suites settings folder. |
 | `test_theme.py` | `test_apply_theme` |  |  | Apply theme. |
 | `test_theme.py` | `test_surface_style` |  |  | Surface style. |
@@ -2724,6 +2732,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_updates.py` | `test_checker_runs_job_off_thread` |  |  | Checker runs job off thread. |
 | `test_updates.py` | `test_checker_survives_an_error_in_the_job` |  |  | A job that raises: the error goes to sys.excepthook (the app's log), failed(error) is emitted instead of finished, and the checker is free for the next job. |
 | `test_updates.py` | `test_failure_text` |  |  | Failure text. |
+| `test_waves.py` | `test_only_the_view_has_them` |  |  | Only the portal's main view (owner, 14-12-2026): an app's window or a dialog looks as in Gunmetal. |
+| `test_waves.py` | `test_a_theme_without_waves_draws_none` |  |  | A theme without waves draws none. |
+| `test_waves.py` | `test_a_view_with_a_wallpaper_has_none` |  |  | A view with a wallpaper has none. |
+| `test_waves.py` | `test_still_while_the_window_is_not_active` |  |  | The still picture: no frames while the window does not have the focus, and the same picture each paint. |
+| `test_waves.py` | `test_frames_only_while_the_window_has_the_focus` |  |  | Frames while the view's window is active in a theme with waves; none in another theme or once another window, as a game, has the focus. |
+| `test_waves.py` | `test_frames_after_a_theme_with_the_same_palette` |  |  | From Gunmetal the frames start too (owner, 15-12-2026: the waves stood still). |
+| `test_waves.py` | `test_the_cross_section_is_one_column_of_glow` |  |  | A line is its cross-section stamped along the wave: one column wide, brightest in the middle, without the rows too faint to show. |
+| `test_waves.py` | `test_a_paint_of_part_of_the_view_draws_that_part` |  |  | A label's repaint draws only the columns under it: the same pixels there as a full paint. |
 | `test_widgets.py` | `test_status_pill_colours` |  |  | The theme's surface; the state a colored left edge, the edge's color for neutral. |
 | `test_widgets.py` | `test_status_text_colours` |  |  | Status text colours. |
 | `test_widgets.py` | `test_status_text_with_a_name_shows_the_name_alone` |  |  | The dot shows the state (owner, 22-11-2026): the name stays, the state opens the tooltip. |
@@ -3432,7 +3448,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-242 tests in 19 files.
+248 tests in 19 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3469,7 +3485,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  |  | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text. |
 | `test_bigpicture.py` | `test_the_symbols_and_the_pills_work_as_before` |  |  | The symbols and the pills work as before. |
 | `test_bigpicture.py` | `test_the_focus_reaches_the_symbols_and_back_with_the_controller` |  |  | The focus reaches the symbols and back with the controller. |
-| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  |  | The Settings page behind ☰ (owner, 04-11-2026, as the Windows Portable Suite's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
+| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  |  | The Settings page behind ☰ (owner, 04-11-2026, as the Windows Portable Suite's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026; Particles, owner 14-12-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
 | `test_bigpicture.py` | `test_the_arrow_keys_move_from_a_symbol_and_enter_presses_a_button` |  |  | The arrow keys move from a symbol and enter presses a button. |
 | `test_bigpicture.py` | `test_the_local_build_banner_is_in_the_view` |  |  | The local build banner is in the view. |
 | `test_bigpicture.py` | `test_arrow_keys_move_between_tiles_and_enter_opens` |  |  | Arrow keys move between tiles and enter opens. |
@@ -3483,6 +3499,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_an_install_stays_in_the_view` |  |  | An install stays in the view. |
 | `test_bigpicture.py` | `test_the_legend_names_the_keys` |  |  | The legend names the keys. |
 | `test_bigpicture.py` | `test_wallpaper_and_veil_reach_the_view` |  |  | Wallpaper and veil reach the view. |
+| `test_bigpicture.py` | `test_the_waves_only_without_a_wallpaper` |  |  | A theme with waves draws them behind the portal's main view, only without a wallpaper (owner, 14-12-2026). |
+| `test_bigpicture.py` | `test_the_particles_pill` |  |  | The Particles pill (owner, 14-12-2026): off at first and remembered; on, the particles fall behind the main view. |
 | `test_bigpicture.py` | `test_the_view_scales_down_for_a_handheld_screen` |  |  | The view scales down for a handheld screen. |
 | `test_bigpicture.py` | `test_the_weather_symbol_fits_its_place_at_every_screen_scale` |  |  | The symbol is as large as a line of text at every scale of the screen (owner, 24-11-2026: at 150 % on a 3840 px wide screen it was drawn 1.5 times too large and cut off). |
 | `test_bigpicture.py` | `test_each_category_keeps_its_own_columns` |  |  | Each category keeps its own columns. |
@@ -3664,9 +3682,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_one_theme_for_every_app` |  |  | The theme pill shows the chosen theme; a click takes the next one, for every app; its tooltip says when it shows. |
 | `test_window.py` | `test_the_header_is_an_apps_header_with_symbols` |  |  | The name from the left edge (owner, 04-12-2026: no icon), ☰ and the close symbol at the top right and the row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume, Screen and Screenshot (owner, 02-12-2026), what each does in its tooltip, between the wiki, the Portal Tour and the website and the changelog (owner, 02-12-2026). |
 | `test_window.py` | `test_the_sys_info_symbol_opens_one_window_read_each_time` |  |  | Sys info (owner, 20-10-2026): a small window with what the system reports, read again each time it opens; Copy puts it on the clipboard as text. |
-| `test_window.py` | `test_the_wallpaper` |  |  | A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a copy in the portal's state folder); another is refused, with the rules (owner, 20-10-2026). |
+| `test_window.py` | `test_the_wallpaper` |  |  | A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a WebP copy in the portal's state folder, owner 14-12-2026); another is refused, with the rules (owner, 20-10-2026). |
 | `test_window.py` | `test_the_example_wallpaper` |  |  | The portal ships an example wallpaper (owner, 20-10-2026) and starts without a wallpaper (owner, 04-12-2026). |
-| `test_window.py` | `test_the_wallpapers_used_before` |  |  | The portal remembers where the last 10 wallpapers came from, newest first and each once, and offers them again in the Wallpaper pill's menu (owner, 20-10-2026): the current one ticked, one moved or deleted grayed out. |
+| `test_window.py` | `test_a_webp_wallpaper_is_copied_as_it_is` |  |  | A WebP picture is copied as it is, not encoded again. |
+| `test_window.py` | `test_the_wallpaper_without_webp` |  |  | A picture that cannot be written as WebP is copied as it is, and no half-written file stays. |
+| `test_window.py` | `test_the_wallpapers_folder` |  |  | The portal makes Wallpapers in the Pictures folder with its two pictures in it (owner, 14-12-2026), once: a folder that is there already, or a picture deleted from it, stays as the user left it. |
+| `test_window.py` | `test_the_wallpaper_picker` |  |  | The picker (owner, 14-12-2026): the folder's pictures one at a time, ◀ ▶ round the end, a picture that breaks the rules says why, a click asks Apply this wallpaper? |
+| `test_window.py` | `test_an_empty_wallpapers_folder` |  |  | A wallpaper folder without pictures: the picker says where to put them, and nothing can be applied. |
 | `test_window.py` | `test_the_wallpapers_transparency` |  |  | A slider in the Wallpaper pill's menu sets how much of the theme's color lies over the picture, while it moves and for the next start (owner, 20-10-2026): 60 % at first, as before, up to 90 %; off without a wallpaper. |
 | `test_window.py` | `test_a_running_app_comes_to_the_front_without_a_second_warning` |  |  | Pressing the tile of an app that runs (behind the portal) starts it again, which asks it to show itself, and the portal lets it take the front each time. |
 | `test_window.py` | `test_the_clock_pill_sets_the_hours_the_seconds_and_the_zone` |  |  | The clock pill sets the hours the seconds and the zone. |
@@ -3681,7 +3703,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-316 tests in 47 files.
+320 tests in 48 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3919,6 +3941,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_publish_release.py` | `test_a_tag_pushed_again_uploads_the_assets_again` |  |  | A tag pushed again uploads the assets again. |
 | `test_publish_release.py` | `test_the_zip_is_the_asset` |  |  | A release is a zip with its program (build_release.py), the portal's and an app's alike. |
 | `test_readme_badges.py` | `test_every_readme_has_its_badges` |  |  | Every readme has its badges. |
+| `test_record_tour.py` | `test_a_recording_by_hand_goes_to_the_videos_folder` |  |  | A recording by hand goes to the videos folder. |
+| `test_record_tour.py` | `test_the_release_recording_makes_only_the_wikis_copy` |  |  | The release recording makes only the wikis copy. |
+| `test_record_tour.py` | `test_nrt_records_the_release_video_with_wiki_only` |  |  | Nrt records the release video with wiki only. |
+| `test_record_tour.py` | `test_wiki_only_leaves_the_full_video_in_the_temporary_folder` |  |  | portal_tour.py --wiki-only: the full video goes to the tour's temporary folder, the wiki's copy is made from it before that folder goes, and OUT is not written. |
 | `test_release_commit.py` | `test_a_release_commit_as_the_nexus_release_tool_writes_it` |  |  | A release commit as the nexus release tool writes it. |
 | `test_release_commit.py` | `test_anything_more_is_not_a_release_commit` |  |  | Anything more is not a release commit. |
 | `test_release_commit.py` | `test_a_changed_file_that_holds_no_version_copy` |  |  | A changed file that holds no version copy. |

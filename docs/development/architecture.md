@@ -221,10 +221,10 @@ A window carries no long lines of text. What needs more than a line goes behind 
 has the rest. An action that is applied already is not offered again. Its button is off until you pick another
 value. Secondary windows get their title from `window_title()`.
 
-Every app has the suite's theme. The theme is portable (the default), gunmetal, silver or warm. You make one choice for all
-the apps, in the portal. The portal keeps it in `%APPDATA%\bc250-windows-suite\theme`. `create_app()` applies it.
+Every app has the suite's theme. The theme is portable (the default), gunmetal, gunmetal-waves, silver or warm. You make
+one choice for all the apps, in the portal. The portal keeps it in `%APPDATA%\bc250-windows-suite\theme`. `create_app()` applies it.
 An app that makes its own application calls core's `apply_theme()`. The game managers are the exception. They
-take their design from core's `gaming.py`. The window is black in portable, gunmetal and warm. The theme gives
+take their design from core's `gaming.py`. The window is black in every theme but silver. The theme gives
 their colors to these parts:
 
 - the window
@@ -243,13 +243,28 @@ Some borders show only at certain times:
 - on what is chosen, such as a tab or a page in a list
 
 Each of those borders is silver. It is the theme's outline, `OUTLINE` in `theme.py`, or `outline()` in the widgets.
-The outline is light silver on gunmetal and warm. It is a darker silver on the light silver theme. A `style.py` keeps
+The outline is light silver on the dark themes. It is a darker silver on the light silver theme. A `style.py` keeps
 its own color for fills and edges that are always there. It uses `OUTLINE` for those borders too.
 
-The text of portable, gunmetal and warm is silver, `#c0c0c0`. `THEMES` holds the apps' themes. In those three their
+The text of the dark themes is silver, `#c0c0c0`. `THEMES` holds the apps' themes. In the dark themes their
 pills and buttons have CU Unlock's black sheen, and every menu is black, a right-click menu too. `PORTAL_THEMES`
 holds the portal's themes. The portal keeps its own pills and Qt's own menus. It passes its theme to `create_app()`
 and `switch_theme()`. Nexus's development apps keep their own design, with its red and its filled symbols.
+
+Gunmetal Waves is Gunmetal with slow wave lines behind the portal's main view. The apps look as in Gunmetal. Its
+lines are `WAVES`, a `WaveLook` in `theme.py`. They hold the lines' colors, the glow, the opacity, the speed and the
+frame rate. Core's `WaveSurface` in `waves.py` draws them on one widget. The portal's view has one, and hides it
+while a wallpaper shows. It draws each line's glow once, as a strip one column wide. Each frame stamps that strip
+along the wave. That keeps a frame at about 5 ms on a 1920 x 1080 window. Frames come 10 times a second, and only
+while the portal has the focus. Otherwise, the view keeps its last frame. An app without a `WaveSurface` filters and
+draws nothing.
+
+Gunmetal also has falling particles, which the portal's **Particles** pill turns on. They are `PARTICLES`, a
+`ParticleLook` in `theme.py`. They hold the colors, the glow, the tail, the size, the speed and the frame rate.
+The other themes have none. Core's `ParticleSurface` in `particles.py` draws them on one widget.
+The portal's view has one. It shows the particles only while the pill is on and no wallpaper shows. Each particle
+is a picture drawn once, its head under a tail of soft puffs. A frame only moves the pictures and draws them.
+Frames come 20 times a second, and only while the portal has the focus. Otherwise, the view keeps its last frame.
 
 Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, the same in each of its
 themes. They hold the white boxes, the tab strip's frame, the marks on a tile and the intro's and the tour's colors.

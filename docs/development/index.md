@@ -355,12 +355,24 @@ below, or from [Nexus Dashboard for Windows](dashboard.md#video-tours). The scri
 `.venv-windows` and need ffmpeg on the `PATH`. Offscreen, Qt has no fallback font for the portal's signs, such as ☰. The tours
 take Windows' Segoe UI Symbol for them, as Qt's Windows platform does.
 
-`tools/record-tour.sh` records the portal's tour, about four minutes long. It opens as the portal does:
+`tools/record-tour.sh` records the portal's tour, about five and a half minutes long. It opens as the portal does:
 
 1. The title card shows in silence.
 2. The intro plays with its own sound.
 3. The welcome plays after the intro.
 4. The music starts when the welcome has ended and fades out over the last two seconds.
+
+The tour runs the real portal with examples of its own, so nothing of the recording computer shows:
+
+- It starts in Gunmetal with the particles on.
+- `INSTALLED` in `tools/portal_tour.py` names the installed apps, and `BEHIND` the one with an update.
+- The loads, the clock and the controller's battery have fixed values.
+- The weather comes from sample answers of Open-Meteo, not from the network.
+- The forecast is a picture from wttr.in, `tools/tour/forecast.webp`. When you change the clock's date, replace it with
+  the forecast for that day.
+
+The waves and the particles move one step per video frame. The themes at the end are the portal's own switch of
+theme. The tour stops with an error when a caption names a tile that the video does not show.
 
 The music is `tools/sounds/the_quiet_engine_remix.ogg`, made with generative AI tools. `--no-music` leaves it out.
 
@@ -393,17 +405,22 @@ text. The test's `FACTS` names each file that has one.
 
 `tools/record-tour.sh --wiki` also writes these files:
 
-- the copy on the [Portal Tour](../portal-tour.md) page, `docs/videos/portal-tour.mp4`, at 1280 × 720 and about 12 MB
-- its poster
+- the copy on the [Portal Tour](../portal-tour.md) page, `docs/videos/portal-tour.mp4`, at 1280 × 720 and about 14 MB
+- its poster, the title card
 - a fingerprint of the portal it was recorded from, `tools/portal-tour.stamp`
 
-The fingerprint covers the portal's code and pictures, core's colors in `theme.py` and the tour's script. It also
+`tools/record-tour.sh --wiki-only` writes the same files, and no video in your Videos folder. Nexus Release Tool uses
+it, so a release makes one video.
+
+The fingerprint covers the portal's code and pictures, core's `theme.py`, `waves.py` and
+`particles.py`, the forecast picture and the tour's script. It also
 covers the names, categories and marks of the portal's tiles in `portal/apps.toml`. It leaves out their tags and
 checksums.
 
 The video shows no version number, so a release does not make it out of date. While it is out of date,
 [Nexus Release Tool](releases.md) shows an orange banner with **Record new video now**. Its Start new release waits
-for the new video. When the portal changed since, the checks fail until you record the tour again with `--wiki`.
+for the new video. When the portal changed since, the checks fail until you record the tour again with `--wiki` or
+`--wiki-only`.
 From a terminal, `.venv-windows/Scripts/python.exe tools/portal_tour.py --check` says so. The option `--stamp` marks the video as current
 for a change that does not show in it. A change the wiki describes goes into its [Portal](../portal.md) page in the same change.
 
@@ -557,10 +574,12 @@ as its `AppInfo`.
 | Module | What it holds |
 |---|---|
 | `appinfo` | `AppInfo`, with the ID, name, version, logo, tag prefix and settings names |
-| `theme` | The suite's theme. Its `THEMES` holds the apps' themes. Its `PORTAL_THEMES` holds the portal's. The portal's own colors, the same in each of its themes, are `PORTAL_COLORS`, a `PortalColors`. It has `theme_name()`, `save_theme_name()`, `apply_theme()`, `surface_style()` and `muted()`. It also holds `STATE_COLORS`, `ring()` and `HOVER_STYLESHEET`. The bundled Inter font and `header_font()` are there too. `windows_font()` gives Windows' message font, which the tests' offscreen platform takes. Its `RED` is our orange. |
+| `theme` | The suite's theme. Its `THEMES` holds the apps' themes. Its `PORTAL_THEMES` holds the portal's. The portal's own colors, the same in each of its themes, are `PORTAL_COLORS`, a `PortalColors`. It has `theme_name()`, `save_theme_name()`, `apply_theme()`, `surface_style()` and `muted()`. It also holds `STATE_COLORS`, `ring()` and `HOVER_STYLESHEET`. The bundled Inter font and `header_font()` are there too. `windows_font()` gives Windows' message font, which the tests' offscreen platform takes. Its `RED` is our orange. Gunmetal Waves' lines are `WAVES`, a `WaveLook` with their colors, glow, speed and frame rate. Gunmetal's falling particles are `PARTICLES`, a `ParticleLook`. |
 | `text` | `fmt()` (`%1` placeholders), `fill()` (`{name}` placeholders), `plain_tooltip()`, `window_title()` |
 | `widgets` | `AppHeader` (the window header), `StatusPill`, `StatusText`, `MetricBox`, `Pill`, `same_width()`, `RoundSymbol`, `InfoButton`, `RefreshButton`, `ShareButton`, `Terminal`, `TextDialog`, `RoundedToolTip`, `WheelGuard`, `show_tooltip()`, `page_header()`, `hint_label()`, `accent_button()`, `set_button_active()`. `StatusText` is a state beside a title. With a name, it shows the name alone and a green or orange dot, with the state in its tooltip. The info symbol of `AppHeader` holds the version. The `RoundSymbol` is CU Unlock's round symbol of 28 px. The info, refresh and share symbols take it. `Pill` is a `MetricBox` that is a button |
 | `app` | `create_app()` / `run_app()` / `exec_app()`, which set the names, Fusion with the theme, the tooltip, the wheel guard, the icon and SIGTERM |
+| `particles` | `ParticleSurface`, the falling particles of a theme with particles on one widget. The portal's main view has one. It draws each particle once as a picture and moves the pictures each frame. Frames come only while the widget's window has the focus. Otherwise, it keeps its last frame. Its `set_shown()` turns them on and off, as the portal's Particles pill does. |
+| `waves` | `WaveSurface`, the slow wave lines of a theme with waves on one widget. The portal's main view has one. It draws each line's glow once and stamps it along the wave. Frames come only while the widget's window has the focus. Otherwise, it keeps its last frame. Its `set_shown()` hides the lines, as the portal does with a wallpaper. |
 | `exit_keys` | `install(app)` lets Escape and a controller's B close the app's window. That works after a key the window takes for itself, and through its `closeEvent`. The controller, read with pygame-ce, works the app. The d-pad and the stick move the focus, and the A button presses. LB and RB change the tab. B is Escape for what has the focus. The touchpad moves the Windows pointer at the portal's **Touchpad** speed. The controller works only for the app that has had the focus for a moment. `install(app, controller=False)` gives Escape alone. The class attribute `exit_keys = False` is for a window that keeps every key. SDL's dummy drivers are in the environment only while SDL starts, so a program the app starts never gets them |
 | `card` | `CardWindow`, the template of a small window, with the header's two symbols and rows of five even places |
 | `action_tab` | `ActionTab`, the last tab of a `QTabWidget` as a button, such as Start game in the game managers. A click acts, and the open page stays open |

@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 20:22:24
+
+Added. The Portal Tour is made with the Bazzite suite's script, for Windows. It starts in Gunmetal with the particles on. It shows every setting, the weather with its place and its tip, the forecast a click on the weather opens, the wallpaper picker, and the five themes as the portal itself switches them. tools/record-tour.sh --wiki-only writes only the wiki's video and its poster, and tools/tests/test_record_tour.py tests it. The forecast in the video is tools/tour/forecast.webp, a picture from wttr.in. Fixed. The tour's captions match the picture. No app was installed in it, so the orange dot and the mark of an app that changes the board were missing. The header showed the load, the time and the controller's battery of the recording computer, and now it shows examples. A tour stops with an error when a caption names a tile that is not on screen. The wiki's Portal Tour, Portal, Development, Releases and Development Board chapters say so.
+
+Changelog: 15-12-2026 19:45:50
+
+Added. tools/make_design.py and DESIGN.md list Gunmetal Waves' lines and Gunmetal's particles. The wiki's Portal chapter describes the new theme, the Particles pill and the wallpaper picker, and the Architecture page and Development chapter describe core's waves.py and particles.py. The Portal Tour's captions name the five themes and the wallpaper folder.
+
 Changelog: 15-12-2026 10:25:37
 
 Added. COMPARISON.md: T1-48, Nexus Release Tool, is finished. Its one missing part, the box Also remove settings, history and results on the Remove suite tab, is ported. The other differences from the Bazzite suite's are Windows' own: Git Bash and job objects for the commands, PowerShell for the board checks, the tray icon for notifications (no notify-send), and no settings of the earlier name Nexus Releases to take over. The owner's changes of 15-12-2026 stay: Push without tools/ci-local.sh, the release clock up to Finished, Finishing and Finished as two steps, Publish that pulls in the pin commit and a look every 5 s while a build runs.

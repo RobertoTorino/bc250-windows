@@ -278,6 +278,7 @@ class Recorder:
         self.click_at: tuple[float, float, int] | None = None
         self.caption = ""
         self.popup = None
+        self.below: list = []                       # the windows under the popup: a window that asked a question
         self.overlay = None                         # a whole frame drawn instead of the window (title cards)
         self.frames = 0                             # written so far: the video's length is frames / fps
         self.events: list[dict] = []                # what happened at which frame: out_of_sync() reads them
@@ -301,6 +302,7 @@ class Recorder:
     def frame(self):
         from PyQt6.QtCore import QPointF, QRectF, Qt
         from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
+        from PyQt6.QtWidgets import QDialog
 
         if self.ffmpeg is None:                     # nothing is rendered: only the click ring ages
             if self.click_at is not None:
@@ -317,11 +319,17 @@ class Recorder:
         if self.overlay is None:
             shot = self.window.grab()               # the window's pixels: the video's size, crisp at every ZOOM
             painter.drawPixmap(QRectF(0, 0, WIDTH, HEIGHT), shot, QRectF(shot.rect()))
-            if self.popup is not None and self.popup.isVisible():
-                menu = self.popup.grab()
-                top_left = self.popup.pos() - self.window.pos()
-                painter.drawPixmap(QRectF(top_left.x() * SCALE, top_left.y() * SCALE,
-                                          menu.width() / ZOOM, menu.height() / ZOOM), menu, QRectF(menu.rect()))
+            for popup in (*self.below, self.popup):
+                if popup is None or not popup.isVisible():
+                    continue
+                menu = popup.grab()
+                top_left = popup.pos() - self.window.pos()
+                place = QRectF(top_left.x() * SCALE, top_left.y() * SCALE, menu.width() / ZOOM, menu.height() / ZOOM)
+                painter.drawPixmap(place, menu, QRectF(menu.rect()))
+                if isinstance(popup, QDialog):      # its frame, which the offscreen platform does not draw
+                    painter.setPen(QPen(QColor("#5a5f66"), 2))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRect(place)
             if self.click_at is not None:
                 x, y, age = self.click_at
                 radius = 12 + age * 3
@@ -375,6 +383,11 @@ class Recorder:
             raise SystemExit(1) from None
         self.frames += count
 
+    def stay(self, frames: int) -> None:
+        """The window as it is for *frames*."""
+        self.pump()
+        self.emit(self.frame(), frames)
+
     def hold(self, seconds: float) -> None:
         """The same picture for *seconds* (a click ring still fades out first)."""
         frames = round(seconds * self.fps)
@@ -382,8 +395,7 @@ class Recorder:
             self.pump()
             self.emit(self.frame())
             frames -= 1
-        self.pump()
-        self.emit(self.frame(), max(frames, 0))
+        self.stay(max(frames, 0))
 
     def move(self, target: tuple[float, float], seconds: float = 0.8) -> None:
         self.note("show", "the pointer moves")

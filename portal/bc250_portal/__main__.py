@@ -16,7 +16,7 @@ from bc250_core.theme import PORTAL_THEMES, theme_name
 from bc250_core.updates import repo_slug
 
 from . import APP_NAME, INFO, MANIFEST, ROOT, __version__, state_dir
-from . import portal_update
+from . import portal_update, wallpaper
 from .main_window import MainWindow
 from .manifest import ManifestError, load
 from .sources import Records, Sources, http_download
@@ -52,6 +52,10 @@ def main() -> int:
     def portal_check():
         return portal_update.check(repo_slug(INFO.repo_url), INFO.tag_prefix, entries, INFO.user_agent)
 
+    try:
+        wallpaper.prepare()                         # the Wallpapers folder, with the shipped pictures in it
+    except OSError:
+        pass                                        # the picker says the folder has no pictures
     exe = sys.executable if getattr(sys, "frozen", False) else ""     # the installed program; "" from a checkout
     window = MainWindow(entries, sources, Records(state_dir() / "installed.json"), portal_check=portal_check,
                         exe=exe, build=portal_update.running_build(exe), local_build=None if exe else ROOT.parent)

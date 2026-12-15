@@ -5,7 +5,7 @@ script and rendered frame by frame into an MP4 (H.264, 1920 x 1080, 30 fps), wit
 welcome, then music under it that fades out over the last two seconds (tools/sounds/the_quiet_engine_remix.ogg, made
 with generative AI tools).
 
-    python3 tools/portal_tour.py [OUT.mp4] [--music FILE | --no-music] [--no-voice] [--wiki] [--fps 30]
+    python3 tools/portal_tour.py [OUT.mp4] [--music FILE | --no-music] [--no-voice] [--wiki | --wiki-only] [--fps 30]
                                  [--size 1080p|1440p|2160p]
     python3 tools/portal_tour.py --timeline [--pace SECONDS | --no-voice]
 
@@ -26,7 +26,12 @@ the speech engine, and tools/tests runs it so. A recording names the same faults
 (about four times the time); the wiki's copy is the same whatever the size.
 
 --wiki also writes the copy on the wiki's Portal Tour page: docs/videos/portal-tour.mp4 (1280 x 720, smaller) and its
-poster, docs/images/portal/portal-tour-poster.webp (the title card).
+poster, docs/images/portal/portal-tour-poster.webp (the title card). --wiki-only writes only those, for the release
+(owner, 14-12-2026): the full video stays in the temporary folder and goes with it, so a release makes one video.
+
+The portal in the video starts in Gunmetal with the Particles pill on (owner, 15-12-2026). Its header shows sample
+values, never those of the computer it is recorded on, and nothing is asked over the network: the weather is a sample
+answer of Open-Meteo, and the forecast the weather opens is a picture of wttr.in's page (FORECAST).
 
 The wiki's video must keep up with the portal (owner, 14-11-2026). --wiki also writes tools/portal-tour.stamp: a
 fingerprint of what the video shows (the portal's code and pictures, core's colors and this script). --check says
@@ -50,6 +55,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 from pathlib import Path
 
@@ -60,8 +66,24 @@ sys.path.insert(0, str(ROOT / "tools"))             # tour_frames.py
 import tour_frames  # noqa: E402
 from tour_frames import SCALE, Recorder  # noqa: E402
 
-INSTALLED: tuple[str, ...] = ()                     # the keys of the apps shown as installed: no app yet
-BEHIND = ""                                         # installed from an older release: the dot and the notice
+# The apps shown as installed. Core Unlock changes the board, so a tile of the first view shows that mark.
+INSTALLED = ("check", "quickfix", "overlay", "cores", "upscaler", "controller", "sftp", "shadps4", "rpcs3", "quiz")
+# Installed from an older release: the dot and the notice. A tile of the first view's top row, so the dot is on screen
+# while its caption is spoken, and no app that changes the board: its tile shows that mark (owner, 06-12-2026).
+BEHIND = "overlay"
+BOARD = "cores"                                     # the tile whose mark the tour points at
+BOARD_TIP = "quickfix"                              # its quickfix that changes the board has a tip that fits
+THEME = "gunmetal"                                  # the theme it starts in: the one with the particles
+LOADS, CLOCK = "CPU 12% 54°C | GPU 3% 61°C", "Tuesday 12/15/26 | 08:05 PM CET"    # not the recording computer's own
+WEATHER_AT = "20:05"                                # CLOCK's time, as the weather's tip writes it
+BATTERY = ("Controller", "DualSense Wireless Controller", 80, False)
+TOWN = "Amsterdam"                                  # the weather's place, and Open-Meteo's sample answers about it
+PLACES = {"results": [
+    {"name": TOWN, "admin1": "North Holland", "country": "The Netherlands", "latitude": 52.37403, "longitude": 4.88969},
+    {"name": TOWN, "admin1": "New York", "country": "United States", "latitude": 42.93869, "longitude": -74.18819}]}
+NOW = {"current": {"temperature_2m": 10, "weather_code": 3, "wind_speed_10m": 19, "relative_humidity_2m": 86,
+                   "is_day": 0}}
+FORECAST = SUITE / "tools" / "tour" / "forecast.webp"    # wttr.in's forecast of TOWN on CLOCK's day
 MUSIC = tour_frames.MUSIC_DIR / "the_quiet_engine_remix.ogg"
 FADE = 2.0                                          # the music fades out over the video's last seconds
 VOICE_MUSIC = 0.12                                  # the music under the voice (owner, 24-11-2026: 35 % too loud)
@@ -69,13 +91,18 @@ VOICE_VOLUME = 2.0                                  # the voice twice as loud as
 READ = 0.25                                         # seconds a caption stays per word before the view changes
 GAP = 0.4                                           # seconds of quiet after a spoken caption
 CLOSING = "Thank you and have fun using the Portal."   # over the end card (owner, 24-11-2026)
-THEME_CAPTIONS = {"silver": "Silver", "warm": "Warm"}    # under the stills of the other themes
+# What the voice says as the portal goes to each theme, in the theme switcher's order after THEME
+THEME_CAPTIONS = {"gunmetal-waves": "Gunmetal Waves: slow lines that glow and move behind the portal.",
+                  "silver": "Silver, the light one.", "warm": "Warm, black with warm grays and bronze.",
+                  "portable": "And Portable, black with amber: the theme a new portal starts in."}
 TTS = SUITE / "dev" / "text"                        # Nexus TTS: its speech engine reads the captions
 WIKI_VIDEO = SUITE / "docs" / "videos" / "portal-tour.mp4"
 WIKI_POSTER = SUITE / "docs" / "images" / "portal" / "portal-tour-poster.webp"
 STAMP = SUITE / "tools" / "portal-tour.stamp"       # the fingerprint of the portal the wiki's video was recorded from
-# What the video shows, with this script: the portal's code and pictures, and core's colors (owner, 06-12-2026)
-SHOWN = (SUITE / "portal" / "bc250_portal", SUITE / "portal" / "images", SUITE / "core" / "bc250_core" / "theme.py")
+# What the video shows, with this script: the portal's code and pictures, and core's colors (owner, 06-12-2026), its
+# waves and its particles
+SHOWN = (SUITE / "portal" / "bc250_portal", SUITE / "portal" / "images", SUITE / "core" / "bc250_core" / "theme.py",
+         SUITE / "core" / "bc250_core" / "waves.py", SUITE / "core" / "bc250_core" / "particles.py", FORECAST)
 MANIFEST = SUITE / "portal" / "apps.toml"            # its tiles show in the video (tiles())
 
 
@@ -84,14 +111,29 @@ def prepare_home(home: Path) -> None:
     sys.path[:0] = [str(SUITE / "portal")]
 
 
+def start_theme(name: str) -> None:
+    """The theme the portal starts in, chosen in the tour's own home."""
+    import importlib
+
+    import bc250_core.theme
+    bc250_core.theme.save_theme_name(name)
+    importlib.reload(bc250_core.theme)              # the theme is read when the module is imported
+
+
+def sample_weather(url: str, _params: dict) -> dict:
+    """Open-Meteo's sample answer, in place of the network: the places by TOWN's name, or its weather."""
+    return PLACES if "geocoding" in url else NOW
+
+
 class Tour(Recorder):
     def __init__(self, out: Path | None, fps: int, home: Path, speaker=None):
-        from PyQt6.QtCore import QSettings
+        from PyQt6.QtCore import QEvent, QSettings
         from PyQt6.QtWidgets import QApplication
 
         from bc250_core.app import create_app
         from bc250_core.theme import PORTAL_THEMES, theme_name
-        from bc250_portal import INFO, LOGO_PATH, MANIFEST, audio, music, state_dir
+        from bc250_portal import INFO, LOGO_PATH, MANIFEST, audio, music, state_dir, wallpaper
+        from bc250_portal.batteries import Device
         from bc250_portal.gamepad import Gamepad
         from bc250_portal.manifest import load
         from bc250_portal.sources import Records, Sources
@@ -104,6 +146,7 @@ class Tour(Recorder):
         app = QApplication.instance() or create_app(INFO, [], theme=PORTAL_THEMES[theme_name()])   # the portal's own
         for fmt in (QSettings.Format.NativeFormat, QSettings.Format.IniFormat):
             QSettings.setPath(fmt, QSettings.Scope.UserScope, str(home / ".config"))
+        wallpaper.pictures_home = lambda: home / "Pictures"      # Windows names the Pictures folder itself
         entries = load(MANIFEST)
         records = {}
         for entry in entries:
@@ -115,7 +158,7 @@ class Tour(Recorder):
                 records[entry.key] = entry.tag
                 if entry.key == BEHIND:
                     major, minor, _ = entry.version.split(".")
-                    records[entry.key] = f"{entry.key}-v{major}.{max(int(minor) - 1, 0)}.0"
+                    records[entry.key] = f"{entry.tag.rpartition('-v')[0]}-v{major}.{max(int(minor) - 1, 0)}.0"
         state_dir().mkdir(parents=True, exist_ok=True)
         (state_dir() / "installed.json").write_text(json.dumps(records), encoding="utf-8")
         from bc250_portal.main_window import MainWindow
@@ -133,8 +176,17 @@ class Tour(Recorder):
         window = MainWindow(entries, Sources(state_dir() / "releases", download=None),
                             Records(state_dir() / "installed.json"), desktop=home / "Desktop",
                             menu=home / "menu", sounds=Silent(),
-                            gamepad=Gamepad(source_factory=no_controller), music_player=music.Silent())
+                            gamepad=Gamepad(source_factory=no_controller), music_player=music.Silent(),
+                            weather_fetch=sample_weather)
         window.setWindowTitle(INFO.display_name)
+        window.status_timer.stop()                  # the header's sample values stay
+        window.battery_timer.stop()
+        window.show_status = window.show_batteries = lambda: None
+        window.big.set_status(LOADS, CLOCK)
+        window.big.set_batteries([Device(*BATTERY)])
+        app.sendPostedEvents(None, QEvent.Type.DeferredDelete)      # the recording computer's own battery goes now
+        for surface in (window.big.waves, window.big.particles):     # they move by the video's frames, not the clock
+            surface.timer.timeout.disconnect(surface.tick)
         tour_frames.place(window)
         window.show()
         for _ in range(3):
@@ -149,6 +201,7 @@ class Tour(Recorder):
         from bc250_portal.manifest import CATEGORIES
 
         w = self.window
+        w.particles_box.setChecked(True)            # the portal starts with its particles (owner, 15-12-2026)
         title = self.card("BC250 Windows Suite", ["A tour of the portal"])
         self.overlay = title
         self.emit(title, round(3.5 * self.fps))
@@ -183,58 +236,41 @@ class Tour(Recorder):
         self.say("The symbols: Refresh looks again at which apps are installed.")
         self.move(self.at(w.refresh_button), 0.6)
         self.hold(2.6)
-        self.say("☰ opens the Settings page, as the ☰ button on a controller does.")
-        self.move(self.at(w.settings_button), 0.6)
-        self.click(w.toggle_settings)
-        self.hold(1.4)
-        for pill, text in ((w.icons_box, "Icons on Desktop: one icon per app on the Desktop, or only the portal's."),
-                           (w.music_box, "Music: a quiet track while the portal is in front, its own or yours."),
-                           (w.theme_pill, "The theme switcher: one look for every app in the suite."),
-                           (w.wallpaper_pill, "And a wallpaper of your own behind the portal, seen through the pills.")):
-            self.say(text)
-            self.move(self.at(pill), 0.6)
-            self.hold(2.6)
-        self.say("B, Escape or ☰ again goes back to the apps.")
-        self.move(self.at(w.settings_button), 0.6)
-        self.click(w.toggle_settings)
-        self.hold(1.4)
+
+        self.settings()
+        self.weather()
 
         self.say("An app with a newer release gets an orange dot, and the notice beside the name counts it.")
-        behind = self.top_row_tile(installed=True, key=BEHIND)
-        if behind is not None:
-            self.move(self.at(behind, 0.5, 0.3))
-            self.hold(1.6)
+        self.move(self.at(self.top_row_tile(installed=True, key=BEHIND), 0.5, 0.3))
+        self.hold(1.6)
         self.move(self.at(w.big.notice))
         self.hold(3.5)
-        if w.big.tiles:                             # the tiles' scenes need an app: the suite has none yet
-            first = next(iter(w.big.tiles.values()))
-            self.say("Every app has a tile: its own icon, its name, and under it whether it is installed.")
-            self.move(self.at(first, 0.5, 0.3))
-            self.hold(3.5)
-            self.say("Hover over a tile and a tip pops up: what the app does, its release, and how to open it.")
-            self.show_tip(first)
-            self.hold(4.5)
-            self.hide_tip()
-            other = self.top_row_tile(installed=False)
-            if other is not None:
-                self.say("Every tile has one, installed or not. The symbols and the pills have their own tips too.")
-                self.move(self.at(other, 0.5, 0.3), 0.7)
-                self.show_tip(other)
-                self.hold(4.5)
-                self.hide_tip()
-            self.say("A press on a tile opens its app; its menu installs, updates and uninstalls it, in a terminal.")
-            self.move(self.at(first, 0.5, 0.6))
-            self.click(lambda: self.open_tile_menu(first))
-            self.hold(3.5)
-            self.close_popup()
-            board = next((w.big.tiles[k] for k, s in w.states.items() if s.entry.changes_board and s.installed), None)
-            if board is not None:
-                self.say("Apps that change how the board runs carry a mark, and the portal asks first. "
-                         "All of them are software-only and can be undone.")
-                self.move(self.at(board, 0.5, 0.3))
-                self.show_tip(board)                    # its tip says what it changes, under "Changes the board"
-                self.hold(5)
-                self.hide_tip()
+        first = w.big.tiles["check"]
+        self.say("Every app has a tile: its own icon, its name, and under it whether it is installed.")
+        self.move(self.at(first, 0.5, 0.3))
+        self.hold(3.5)
+        self.say("Board Test checks the board. It is always installed, as the first tile on Sustainable.")
+        self.hold(3)
+        self.say("Hover over a tile and a tip pops up: what the app does, its release, and how to open it.")
+        self.show_tip(first)
+        self.hold(4.5)
+        self.hide_tip()
+        other = self.top_row_tile(installed=False)
+        self.say("Every tile has one, installed or not. The symbols and the pills have their own tips too.")
+        self.move(self.at(other, 0.5, 0.3), 0.7)
+        self.show_tip(other)
+        self.hold(4.5)
+        self.hide_tip()
+        self.say("A press on a tile opens its app; its menu installs, updates and uninstalls it, in a terminal.")
+        self.move(self.at(first, 0.5, 0.6))
+        self.click(lambda: self.open_tile_menu(first))
+        self.hold(3.5)
+        self.close_popup()
+        board = self.top_row_tile(installed=True, key=BOARD)
+        self.say("Apps that change how the board runs carry a mark, and the portal asks first. "
+                 "All of them are software-only and can be undone.")
+        self.move(self.at(board, 0.5, 0.97))        # beside its mark: its tip would reach under the caption
+        self.hold(5)
 
         self.say("")
         for index, category in enumerate(w.big.categories[1:], 1):
@@ -243,60 +279,24 @@ class Tour(Recorder):
             self.move(self.tab_at(w.big.bar, index), 0.7)
             self.click(lambda i=index: w.big.bar.setCurrentIndex(i))
             self.hold(3.8)
+            board = next((t for k, t in w.big.tiles.items() if t.isVisible() and k.startswith(BOARD_TIP)
+                          and w.states[k].entry.changes_board), None)
+            if board is not None:
+                self.say("The tip of a marked app says what it changes, and how you undo that.")
+                self.move(self.at(board, 0.5, 0.3), 0.6)
+                self.show_tip(board)                # under "Changes the board"
+                self.hold(5)
+                self.hide_tip()
         self.say("")
         self.move(self.tab_at(w.big.bar, 0), 0.7)
         self.click(lambda: w.big.bar.setCurrentIndex(0))
         self.hold(0.6)
 
-        self.move(self.at(w.settings_button), 0.6)
-        self.click(w.toggle_settings)
-        self.hold(0.6)
-        self.say("The Wallpaper pill: your own picture, the portal's example, one used before, or none.")
-        self.move(self.at(w.wallpaper_pill))
-        self.click(lambda: self.open_menu())
-        self.hold(2.5)
-        # the portal starts without a wallpaper, so the tour chooses the example: the slider needs a picture
-        self.say("The example fills the screen, under a veil of the theme's color so the text stays readable.")
-        example = next(a for a in self.popup.actions() if a.text() == "Example wallpaper")
-        self.move(self.at_action(example), 0.6)
-        self.click(lambda: (self.popup.close(), w.example_wallpaper()))
-        self.popup = None
-        self.hold(3.5)
-        self.say("Transparency sets the veil of the theme's color over it, and the view changes while you move it.")
-        self.move(self.at(w.wallpaper_pill), 0.6)
-        self.click(lambda: self.open_menu())
-        slider = w.transparency_slider
-        self.move(self.at_slider(slider, slider.value()), 0.5)
-        self.hold(0.6)
-        for target in (85, 40):
-            self.drag(slider, target, 1.2)
-            self.hold(0.5)
-        self.hold(1)
-        self.close_popup()
-        self.say("")
-        self.move(self.at(w.settings_button), 0.6)
-        self.click(w.toggle_settings)
-        self.hold(0.6)
-
+        self.wallpapers()
         self.controller()
-
-        self.move(self.at(w.settings_button), 0.6)
-        self.click(w.toggle_settings)
-        self.hold(0.6)
-        self.say("Portable, Gunmetal, Silver or Warm: each app takes the theme the next time it starts.")
-        self.move(self.at(w.theme_pill))
-        self.click(w._next_theme)
-        self.hold(1.5)
-        last = self.frame()
-        for name in ("silver", "warm"):
-            still = self.still(name)
-            self.wait(last)
-            self.say(THEME_CAPTIONS[name])          # the caption drawn into the still, spoken as it shows
-            self.fade(last, still, 0.5)
-            self.emit(still, round(2.2 * self.fps))
-            last = still
-        self.wait(last)
+        self.themes()
         self.say("")
+        last = self.frame()
         end = self.card("BC250 Windows Suite", ["Everything about each app is in the wiki:",
                                                SUITE_MANUAL_URL.removeprefix("https://").rstrip("/")])
         self.fade(last, end, 0.8)
@@ -304,6 +304,267 @@ class Tour(Recorder):
         self.say(CLOSING)
         self.hold(5)
         self.wait()
+
+    def settings(self) -> None:
+        """The Settings page: what each pill does, the particles off and on again, and the weather's place chosen."""
+        w = self.window
+        self.say("☰ opens the Settings page, as the ☰ button on a controller does.")
+        self.move(self.at(w.settings_button), 0.6)
+        self.click(w.toggle_settings)
+        self.hold(1.4)
+        for pill, text in ((w.icons_box, "Icons on Desktop: one icon per app on the Desktop, or only the portal's."),
+                           (w.sound_box, "Sound: the intro, the welcome and the clicks, on or off."),
+                           (w.music_box, "Music: a quiet track while the portal is in front."),
+                           (w.track_pill, "The music track: the portal's own, or yours."),
+                           (w.theme_pill, "The theme switcher: one look for every app in the suite."),
+                           (w.wallpaper_pill, "A wallpaper of your own behind the portal, seen through the pills."),
+                           (w.clock_pill, "The clock: 12 or 24 hours, the seconds, and the time zone."),
+                           (w.touch_pill, "The touchpad: how fast a controller's touchpad moves the mouse pointer.")):
+            self.say(text)
+            self.move(self.at(pill), 0.6)
+            self.hold(2)
+        self.say("Particles: the small glowing sparks that fall behind the portal. A click turns them off.")
+        self.move(self.at(w.particles_box), 0.6)
+        self.hold(1.2)
+        self.click(lambda: w.particles_box.setChecked(False))
+        self.hold(2)
+        self.say("Another click, and they fall again. They belong to the Gunmetal theme, without a wallpaper.")
+        self.click(lambda: w.particles_box.setChecked(True))
+        self.hold(2.5)
+
+        self.say("Weather: choose a place, and its weather shows at the top.")
+        self.move(self.at(w.weather_pill), 0.6)
+        self.click(lambda: self.open_menu(w.weather_menu(), w.weather_pill))
+        choose = next(a for a in self.popup.actions() if a.text().startswith("Choose a place"))
+        self.move(self.at_action(choose), 0.5)
+        self.click(self.popup.close)
+        self.dialog(w.choose_place, self.place)
+        self.until_true(lambda: w.weather is not None)
+        w.weather_at = WEATHER_AT                   # its tip names the time of the sample clock
+        w._show_weather()
+        self.hold(1)
+        self.say("B, Escape or ☰ again goes back to the apps.")
+        self.move(self.at(w.settings_button), 0.6)
+        self.click(w.toggle_settings)
+        self.hold(1.4)
+
+    def place(self, dialog) -> None:
+        """The weather's place in its window: typed, searched for and used."""
+        self.say("Type a city or town, then press Search.")
+        self.move(self.over(dialog.name, 0.3), 0.5)
+        for end in range(1, len(TOWN) + 1):
+            dialog.name.setText(TOWN[:end])
+            self.stay(3)
+        self.move(self.over(dialog.search_button), 0.5)
+        self.click(dialog.search)
+        self.until_true(lambda: dialog.places)
+        self.hold(0.8)
+        self.say("Pick the right one from the list, then press Use this place.")
+        self.move(self.over(dialog.results, 0.3), 0.5)
+        self.hold(0.8)
+        self.move(self.over(dialog.use_button), 0.5)
+        self.hold(0.3)
+        self.click(dialog.use)
+
+    def weather(self) -> None:
+        """The weather in the header, its tip, and the forecast a click on it opens."""
+        from PyQt6.QtCore import QRectF
+        from PyQt6.QtGui import QColor, QImage, QPainter
+
+        w = self.window
+        weather = w.big.status.weather
+        self.say("The weather now starts the line at the top: its symbol, the place, the temperature and the sky.")
+        self.move(self.at(weather, 0.3))
+        self.hold(3)
+        self.say("Its tip has the wind and the humidity too.")
+        self.show_tip(weather)
+        self.hold(3)
+        self.hide_tip()
+        self.say("A click on it opens the forecast for the next days, in Brave Browser.")
+        self.hold(0.6)
+        self.click()                                # only the ring: the tour opens no browser
+        self.hold(0.5)
+        shown = self.frame()
+        page = None
+        if shown is not None:
+            picture = QImage(str(FORECAST))
+            if picture.isNull():
+                raise FileNotFoundError(FORECAST)
+            page = QImage(shown.size(), shown.format())
+            page.fill(QColor("black"))
+            painter = QPainter(page)
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            width = page.width() * 0.84             # above the captions
+            height = width * picture.height() / picture.width()
+            painter.drawImage(QRectF((page.width() - width) / 2, page.height() * 0.02, width, height), picture)
+            painter.end()
+        self.fade(shown, page, 0.6)
+        self.overlay = page
+        self.hold(1)
+        self.say("It shows the morning, noon, evening and night of three days, on a page without ads.")
+        self.hold(5)
+        self.wait()
+        self.overlay = None
+        self.say("")
+        self.fade(page, self.frame(), 0.6)
+
+    def wallpapers(self) -> None:
+        """The Wallpaper pill: a picture chosen in the picker, its transparency, and no wallpaper again."""
+        w = self.window
+        self.move(self.at(w.settings_button), 0.6)
+        self.click(w.toggle_settings)
+        self.hold(0.6)
+        self.say("The Wallpaper pill: a picture from your wallpaper folder, the portal's example, or none.")
+        self.move(self.at(w.wallpaper_pill))
+        self.click(lambda: self.open_menu(w.wallpaper_menu(), w.wallpaper_pill))
+        self.hold(2.5)
+        choose = next(a for a in self.popup.actions() if a.text().startswith("Choose a wallpaper"))
+        self.say("Choose a wallpaper opens the picker. It shows the pictures of that folder, one at a time.")
+        self.move(self.at_action(choose), 0.6)
+        self.click(self.popup.close)
+        self.dialog(w.choose_wallpaper, self.picker)
+        self.say("The picture fills the screen, under a veil of the theme's color so the text stays readable.")
+        self.hold(4)
+        self.say("Transparency sets that veil, and the view changes while you move it.")
+        self.move(self.at(w.wallpaper_pill), 0.6)
+        self.click(lambda: self.open_menu(w.wallpaper_menu(), w.wallpaper_pill))
+        slider = w.transparency_slider
+        self.move(self.at_slider(slider, slider.value()), 0.5)
+        self.hold(0.3)
+        for target in (85, 30):
+            self.drag(slider, target, 1.2)
+            self.hold(0.5)
+        self.say("No wallpaper takes it away again, and the particles come back.")
+        none = next(a for a in self.popup.actions() if a.text() == "No wallpaper")
+        self.move(self.at_action(none), 0.5)
+        self.click(lambda: (self.popup.close(), w.remove_wallpaper()))
+        self.popup = None
+        self.hold(2.5)
+        self.say("")
+        self.move(self.at(w.settings_button), 0.6)
+        self.click(w.toggle_settings)
+        self.hold(0.6)
+
+    def picker(self, dialog) -> None:
+        """The Wallpaper picker: the next picture, the one before, and a click that applies it."""
+        from PyQt6.QtWidgets import QMessageBox
+
+        self.hold(1.5)
+        self.say("The arrows go to the next picture and back, and so do left and right on a controller.")
+        self.move(self.over(dialog.next_button), 0.6)
+        self.click(lambda: dialog.step(1))
+        self.hold(1.6)
+        self.move(self.over(dialog.back_button), 0.6)
+        self.click(lambda: dialog.step(-1))
+        self.hold(1)
+        self.say("A click on the picture applies it. The portal asks first, and keeps its own copy.")
+        self.move(self.over(dialog.preview), 0.6)
+        self.hold(0.4)
+        self.click()
+
+        def answer(box) -> None:
+            self.hold(1.5)
+            yes = box.button(QMessageBox.StandardButton.Yes)
+            self.move(self.over(yes), 0.6)
+            self.wait()
+            self.click(yes.click)
+
+        self.dialog(dialog.ask, answer)
+        dialog.reject()
+
+    def themes(self) -> None:
+        """The theme switcher through every theme, each shown by the portal itself."""
+        from bc250_core.theme import PORTAL_THEMES, theme_name
+
+        w = self.window
+        self.move(self.at(w.settings_button), 0.6)
+        self.click(w.toggle_settings)
+        self.hold(0.6)
+        self.say("The theme switcher has five looks. The portal shows each one at once, an app when it starts again.")
+        self.move(self.at(w.theme_pill))
+        w.theme_pill.setFocus()                     # its frame has the theme's own color
+        self.hold(2)
+        for _ in range(len(PORTAL_THEMES) - 1):
+            names = list(PORTAL_THEMES)
+            name = names[(names.index(theme_name()) + 1) % len(names)]
+            self.say(THEME_CAPTIONS[name])
+            self.click(w._next_theme)
+            self.hold(6 if PORTAL_THEMES[name].waves is not None else 2.6)
+
+    # --- the portal's own windows ----------------------------------------------------------------------------
+    def dialog(self, run, script) -> None:
+        """*run* opens one of the portal's windows and waits for it, as in the portal; *script* plays in it with the
+        window, which it closes. A window opened from another shows over it."""
+        from PyQt6.QtCore import QTimer
+
+        before, failed = self.popup, []
+
+        def play() -> None:
+            window = self.app.activeModalWidget()
+            self.note("show", "a window opens")
+            window.adjustSize()
+            middle = self.window.rect().center()
+            window.move(middle.x() - window.width() // 2, max(20, middle.y() - window.height() // 2 - 60))
+            if before is not None and before.isVisible():
+                self.below.append(before)
+            self.popup = window
+            self.pump()
+            try:
+                script(window)
+            except BaseException as exc:            # raised below: an error in Qt's own loop would end the process
+                failed.append(exc)
+                window.close()
+
+        QTimer.singleShot(0, play)
+        run()
+        self.popup = before if before in self.below else None
+        if self.popup is not None:
+            self.below.remove(before)
+        else:
+            self.window.activateWindow()            # the focus shows again, as after a window closes in the portal
+        if failed:
+            raise failed[0]
+        self.pump()
+
+    def over(self, widget, fx: float = 0.5, fy: float = 0.5) -> tuple[float, float]:
+        """Where a point of *widget*, in a window over the portal, is in the video."""
+        from PyQt6.QtCore import QPoint
+        point = widget.mapToGlobal(QPoint(round(widget.width() * fx), round(widget.height() * fy))) - self.window.pos()
+        return point.x() * SCALE, point.y() * SCALE
+
+    def until_true(self, ready, seconds: float = 10) -> None:
+        """The portal's own thread gets its answer: no frame passes while it does."""
+        end = time.monotonic() + seconds
+        while not ready():
+            if time.monotonic() > end:
+                raise TimeoutError("The portal did not get its sample answer.")
+            self.app.processEvents()
+            time.sleep(0.01)
+
+    # --- what moves behind the portal ------------------------------------------------------------------------
+    def moving(self) -> bool:
+        big = self.window.big
+        return self.overlay is None and (big.waves.look() is not None or big.particles.look() is not None)
+
+    def stay(self, frames: int) -> None:
+        """Each frame of its own while the waves or the particles move, else the same picture."""
+        if self.ffmpeg is None or not self.moving():
+            super().stay(frames)
+            return
+        for _ in range(frames):
+            self.pump()
+            self.emit(self.frame())
+
+    def frame(self):
+        """The next frame, the waves and the particles a frame further."""
+        if self.ffmpeg is not None and self.moving():
+            for surface in (self.window.big.waves, self.window.big.particles):
+                look = surface.look()
+                if look is not None:
+                    surface.clock += 1 / self.fps
+                    if hasattr(surface, "move"):
+                        surface.move(look, 1 / self.fps)
+        return super().frame()
 
     def intro(self, before) -> None:
         """The intro the portal opens with, frame by frame from the title card (the intro follows the video's
@@ -385,12 +646,13 @@ class Tour(Recorder):
         self.pump()
 
     def top_row_tile(self, installed: bool, key: str | None = None):
-        """A tile of the top row (above the captions) after the first, installed or not; None when there is none.
-        With *key* only that app's tile."""
+        """A tile of the top row (above the captions) after the first, installed or not. With *key* only that app's
+        tile. Without one the tour stops: a caption would name what is not on screen (owner, 15-12-2026: the orange
+        dot)."""
         w = self.window
         shown = sorted((t for t in w.big.tiles.values() if t.isVisible()), key=lambda t: (t.y(), t.x()))
         return next((t for t in shown[1:] if t.y() == shown[0].y() and w.states[t.key].installed == installed
-                     and key in (None, t.key)), None)
+                     and key in (None, t.key)))
 
     def show_tip(self, widget) -> None:
         """*widget*'s tooltip as the portal shows it under the mouse, at the pointer: core's RoundedToolTip, with its
@@ -424,9 +686,9 @@ class Tour(Recorder):
         left = self.until - self.frames
         if left > 0:
             if image is None:
-                self.pump()
-                image = self.frame()
-            self.emit(image, left)
+                self.stay(left)
+            else:
+                self.emit(image, left)
 
     def say(self, text: str) -> None:
         """A new caption, spoken with the voice. It waits until the caption before it is spoken (or read), so no
@@ -443,10 +705,10 @@ class Tour(Recorder):
                 self.until = max(self.until, self.frames + round((seconds + GAP) * self.fps))
         self.note("say", text, until=self.until)
 
-    def open_menu(self) -> None:
+    def open_menu(self, menu, pill) -> None:
+        """*menu* under its *pill*, as a click on the pill opens it."""
         self.note("show", "a menu opens")
-        self.popup = self.window.wallpaper_menu()
-        pill = self.window.wallpaper_pill
+        self.popup = menu
         self.popup.popup(pill.mapToGlobal(pill.rect().bottomLeft()))
         self.pump()
 
@@ -476,36 +738,6 @@ class Tour(Recorder):
             self.pointer = self.at_slider(slider, value)
             self.pump()
             self.emit(self.frame())
-
-    def still(self, theme: str):
-        """The portal in another theme: a fresh process (the theme is read at start) renders one frame."""
-        from PyQt6.QtGui import QImage
-        if self.ffmpeg is None:
-            return None
-        out = self.home / f"still-{theme}.png"
-        size = next(name for name, zoom in tour_frames.SIZES.items() if zoom == tour_frames.ZOOM)
-        subprocess.run([sys.executable, __file__, "--still", theme, str(out), "--size", size], check=True)
-        return QImage(str(out)).convertToFormat(QImage.Format.Format_RGB888)
-
-
-def render_still(theme: str, out: Path) -> None:
-    with tempfile.TemporaryDirectory(prefix="portal-tour-") as folder:
-        home = Path(folder)
-        prepare_home(home)
-        import importlib
-
-        import bc250_core.theme
-        bc250_core.theme.save_theme_name(theme)
-        importlib.reload(bc250_core.theme)              # the theme is read when the module is imported
-        tour = Tour(Path(os.devnull), 1, home)
-        tour.ffmpeg.kill()
-        tour.window.example_wallpaper()
-        tour.window.toggle_settings()                   # as the tour shows the theme: on the Settings page
-        tour.caption = THEME_CAPTIONS.get(theme, theme)
-        tour.overlay = None
-        tour.pointer = (-100, -100)
-        tour.pump()
-        tour.frame().save(str(out))
 
 
 def speech_engine() -> list[str] | None:
@@ -592,6 +824,7 @@ def timeline(args) -> int:
         speaker = (tour_frames.Pace(args.pace) if args.pace is not None
                    else tour_frames.Speaker(engine, home) if engine else None)
         prepare_home(home)
+        start_theme(THEME)
         tour = Tour(None, args.fps, home, speaker)
         try:
             tour.run()
@@ -616,6 +849,8 @@ def main() -> int:
     parser.add_argument("--no-voice", action="store_true",
                         help="no voice reading the captions out (it needs Nexus TTS's speech engine)")
     parser.add_argument("--wiki", action="store_true", help="also write the copy on the wiki's Portal Tour page")
+    parser.add_argument("--wiki-only", action="store_true",
+                        help="write only the wiki's copy and its poster, not OUT: the release's one video")
     parser.add_argument("--check", action="store_true",
                         help="only say whether the portal changed since the wiki's video was recorded (exit 1)")
     parser.add_argument("--stamp", action="store_true",
@@ -628,7 +863,6 @@ def main() -> int:
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--size", choices=tuple(tour_frames.SIZES), default="1080p",
                         help="the video's size: 1080p (the default), 1440p or 2160p (4K, for YouTube)")
-    parser.add_argument("--still", nargs=2, metavar=("THEME", "PNG"), help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.stamp:
         write_stamp()
@@ -637,7 +871,7 @@ def main() -> int:
     if args.check:
         if stale():
             print("The portal changed since the wiki's Portal Tour was recorded: record it again with\n"
-                  "  tools/record-tour.sh --wiki\n"
+                  "  tools/record-tour.sh --wiki-only\n"
                   "or, when the change does not show in the video, python3 tools/portal_tour.py --stamp\n"
                   "When the change is one the wiki describes, its Portal page (docs/portal.md) changes with it.",
                   file=sys.stderr)
@@ -645,9 +879,6 @@ def main() -> int:
         print("The wiki's Portal Tour is current.")
         return 0
     tour_frames.set_size(args.size)
-    if args.still:
-        render_still(args.still[0], Path(args.still[1]))
-        return 0
     if args.timeline:
         # The timeline names the portal's signs, such as ☰. A pipe on Windows takes the code page otherwise.
         sys.stdout.reconfigure(encoding="utf-8")
@@ -663,11 +894,12 @@ def main() -> int:
     if not args.no_voice and engine is None:
         print(NO_ENGINE, file=sys.stderr)
         return 1
-    out = Path(args.out).resolve()
     with tempfile.TemporaryDirectory(prefix="portal-tour-") as folder:
         home = Path(folder)
+        out = home / "portal-tour.mp4" if args.wiki_only else Path(args.out).resolve()
         speaker = tour_frames.Speaker(engine, home) if engine else None     # before the home is the tour's own
         prepare_home(home)
+        start_theme(THEME)
         silent = home / "silent.mp4"
         tour = Tour(silent, args.fps, home, speaker)
         try:
@@ -681,12 +913,15 @@ def main() -> int:
         if code == 0:
             code = tour_frames.mix(silent, out, tour.frames / tour.fps, tour.cues, music, tour.music_at,
                                    VOICE_MUSIC if speaker is not None else 1.0, FADE)
-    if code == 0 and args.wiki:
-        code = wiki_copy(out)
-        if code == 0:
-            write_stamp()
-            print(WIKI_VIDEO.relative_to(SUITE).as_posix(), WIKI_POSTER.relative_to(SUITE).as_posix())
-    print(out if code == 0 else f"ffmpeg failed ({code})")
+        if code == 0 and (args.wiki or args.wiki_only):     # before the temporary folder goes, with --wiki-only
+            code = wiki_copy(out)
+            if code == 0:
+                write_stamp()
+                print(WIKI_VIDEO.relative_to(SUITE).as_posix(), WIKI_POSTER.relative_to(SUITE).as_posix())
+    if code:
+        print(f"ffmpeg failed ({code})")
+    elif not args.wiki_only:                        # with --wiki-only, the wiki's files above are the output
+        print(out)
     return code
 
 

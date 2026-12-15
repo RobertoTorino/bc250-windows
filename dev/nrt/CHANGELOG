@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 20:22:24
+
+Fixed. Record new video now runs tools/record-tour.sh --wiki-only, as in the Bazzite suite: a release makes one video, the wiki's, and none in your Videos folder.
+
 Changelog: 15-12-2026 10:25:37
 
 Added. Remove suite has the box Also remove settings, history and results beside its button, as in the Bazzite suite. Ticked, it runs check-release.ps1 remove --purge, which leaves nothing of the suite: every app's settings, history and results go too, with the SteamGridDB key and the theme, which the apps share. It is not ticked at the start.

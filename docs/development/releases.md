@@ -134,8 +134,8 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
    degraded. Then **Run CI again** starts the failed jobs again on the same commit. Once you press it, it stays off
    for those runs until GitHub shows them running again. When a run fails again, you can start it again.
 5. **Start new release** (**Start release**): when the wiki's Portal Tour is older than the portal, its window or its tiles, an
-   orange banner above the pills says so. The banner's place stays empty while there is none, so the pills never move. It holds **Record new video now** (`tools/record-tour.sh --wiki`). The
-   recording takes a few minutes, and its output is on the Commands tab. The tour's voice needs Nexus TTS's speech
+   orange banner above the pills says so. The banner's place stays empty while there is none, so the pills never move. It holds **Record new video now** (`tools/record-tour.sh --wiki-only`). The
+   recording takes a few minutes, and its output is on the Commands tab. It writes the wiki's copy and its poster, and nothing in your Videos folder. The tour's voice needs Nexus TTS's speech
    engine. This step waits until the video is
    recorded.
 

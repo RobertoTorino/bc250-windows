@@ -4,18 +4,23 @@
 
 # Portal Tour
 
-The Portal Tour is a four-minute video of the portal. A voice reads every caption out. The portal in the video starts
-without a wallpaper and then chooses its example. The video shows:
+The Portal Tour is a video of the portal, about five and a half minutes long. A voice reads every caption out. The portal
+in the video starts in the Gunmetal theme, with its particles on and without a wallpaper. The video shows:
 
 - the intro, with its sound and the welcome
 - the header and its symbols
-- the notice of updates
+- every setting on the Settings page, with the particles turned off and on again
+- the weather: its place, its line at the top and its tip
+- the forecast of the next days, which a click on the weather opens
+- the orange dot on an app with an update, and the notice of updates
 - the tiles with their icons
 - the tip that pops up over a tile, and the tile's menu
-- the categories
+- the categories, and the tip of an app that changes the board
 - the focus as a controller moves it
-- the example wallpaper and its transparency
-- the four themes
+- a wallpaper chosen in the picker, and its transparency
+- the five themes, with the moving lines of Gunmetal Waves
+
+The apps, the loads, the time and the weather in the video are examples.
 
 It also shows two clicks in the header. A click on the play symbol plays this tour in the portal. A click on the
 book beside it opens this wiki.
@@ -25,7 +30,7 @@ book beside it opens this wiki.
   <source src="../videos/portal-tour.mp4" type="video/mp4">
   Your browser cannot play this video. <a href="../videos/portal-tour.mp4">Download it</a> instead.
 </video>
-<figcaption>The portal (4 minutes, with a voice and music)</figcaption>
+<figcaption>The portal (5½ minutes, with a voice and music)</figcaption>
 </figure>
 
 [Portal](portal.md) describes everything in the video. The voice comes from Nexus TTS. The music was made with

@@ -563,7 +563,7 @@ def test_the_settings_page_holds_the_settings(made, monkeypatch):
     """The Settings page behind ☰ (owner, 04-11-2026, as the Windows Portable Suite's portal): the ☰ pill or the
     controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills
     (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad,
-    owner 05-11-2026 and 14-11-2026), in
+    owner 05-11-2026 and 14-11-2026; Particles, owner 14-12-2026), in
     rows of five, work as before; B, Escape or ☰ again go back to the tiles."""
     window, pad = made()
     start(window)
@@ -572,12 +572,12 @@ def test_the_settings_page_holds_the_settings(made, monkeypatch):
     big = window.big
     assert window.setting_pills == [window.icons_box, window.sound_box, window.music_box, window.track_pill,
                                     window.theme_pill, window.wallpaper_pill, window.clock_pill, window.weather_pill,
-                                    window.touch_pill]
+                                    window.touch_pill, window.particles_box]
     assert not any(p in window.header_buttons for p in window.setting_pills)
     assert all(big.settings_page.isAncestorOf(p) for p in window.setting_pills)
     # Rows of five from the left, no line beside them (owner, 04-12-2026): what each does is in its tooltip
     places = [big.settings_grid.getItemPosition(big.settings_grid.indexOf(p))[:2] for p in window.setting_pills]
-    assert places == [(n // 5, n % 5) for n in range(9)]
+    assert places == [(n // 5, n % 5) for n in range(10)]
     assert all(any(p.isAncestorOf(label) for p in window.setting_pills) for label in big.settings_page.findChildren(QLabel))
     assert not big.in_settings() and big.keys.text() == bigpicture.LEGEND
     window.settings_button.click()
@@ -859,6 +859,51 @@ def test_wallpaper_and_veil_reach_the_view(made):
     assert window.big.veil == 75
     window.apply_wallpaper(Path(mw.wallpaper.EXAMPLE))
     assert not window.big.picture.isNull()
+
+
+def test_the_waves_only_without_a_wallpaper(made):
+    """A theme with waves draws them behind the portal's main view, only without a wallpaper (owner, 14-12-2026)."""
+    window, _ = made()
+    assert window.big.picture.isNull() and window.big.waves.shown
+    window.apply_wallpaper(Path(mw.wallpaper.EXAMPLE))
+    assert not window.big.waves.shown
+    window.remove_wallpaper()
+    assert window.big.waves.shown
+
+
+def test_the_particles_pill(made):
+    """The Particles pill (owner, 14-12-2026): off at first and remembered; on, the particles fall behind the main
+    view. It is No and grayed out, saying why, in another theme than Gunmetal or with a wallpaper."""
+    from bc250_core.app import switch_theme
+    before = mw.current_theme()
+    window, _ = made()
+    pill, view = window.particles_box, window.big
+    try:
+        assert mw.current_theme().particles is None             # Portable, the default: not offered
+        assert not pill.isEnabled() and pill.value.text() == "No" and mw.PARTICLES_OFF in pill.toolTip()
+        window._next_theme()                                    # Gunmetal
+        assert mw.current_theme().particles is not None and view.picture.isNull()
+        assert pill.isEnabled() and not pill.isChecked() and pill.value.text() == "No"
+        assert not view.particles.shown
+        pill.click()
+        assert pill.isChecked() and pill.value.text() == "Yes" and view.particles.shown
+        assert window.settings.value(mw.PARTICLES_KEY, type=bool)
+        window.apply_wallpaper(Path(mw.wallpaper.EXAMPLE))
+        assert not pill.isEnabled() and pill.value.text() == "No" and not view.particles.shown
+        assert mw.PARTICLES_OFF in pill.toolTip()
+        window.remove_wallpaper()
+        assert pill.isEnabled() and pill.value.text() == "Yes" and view.particles.shown
+        window._next_theme()                                    # Gunmetal Waves: no particles
+        assert mw.current_theme().particles is None
+        assert not pill.isEnabled() and pill.value.text() == "No" and not view.particles.shown
+        for _ in range(4):                                      # Silver, Warm, Portable, then Gunmetal again
+            window._next_theme()
+        assert pill.isEnabled() and pill.value.text() == "Yes" and view.particles.shown
+        assert window.settings.value(mw.PARTICLES_KEY, type=bool)     # the choice stays through the other themes
+        pill.click()
+        assert not view.particles.shown and not window.settings.value(mw.PARTICLES_KEY, type=bool)
+    finally:
+        switch_theme(before)                                    # the session's QApplication, as it was
 
 
 # ------------------------------------------------------------------------------------- a handheld's 1280 px screen

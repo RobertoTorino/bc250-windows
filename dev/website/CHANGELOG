@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 20:22:24
+
+Fixed. copy.md says the Portal Tour takes five and a half minutes.
+
+Changelog: 15-12-2026 19:45:50
+
+Fixed. copy.md says the portal has five themes.
+
 Changelog: 15-12-2026 10:06:17
 
 Added. install.ps1 makes the checkout's dev venv when there is none (tools\dev-venv.ps1), so the installed app starts. When the venv cannot be made, it installs nothing. Before, it only said that .venv-windows was missing.
