@@ -3,6 +3,7 @@
 
 | Number | App name | Description | Improvements needed | Status |
 |---|---|---|---|---|
+| 0 | BC250 Windows Suite | The suite's portal. In one window, it installs, opens, updates and removes the suite's apps. | | |
 | 1 | Win shadPS4 Manager | Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam. | | |
 | 2 | Win Xenia Manager | Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam. | | |
 | 3 | Win PCSX2 Manager | Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam. | | |
@@ -42,4 +43,3 @@
 | 37 | Nexus Text Check for Windows | Shows what the suite's text check finds, with the files worst first and their problems per check. | | |
 | 38 | Nexus Website for Windows | Writes an article that presents the portal and every app in it. | | |
 | 39 | Nexus Dashboard for Windows: Test local apps | Starts the portal and the apps from the checkout, so you can try them before their release. | | |
-| 40 | BC250 Windows Suite | The suite's portal. In one window, it installs, opens, updates and removes the suite's apps. | | |

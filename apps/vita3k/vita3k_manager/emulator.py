@@ -44,7 +44,7 @@ VERSION = str(BUILD)                    # how the app names it; also the folder 
 SEMVER = "0.2.1"                        # what it calls itself (Vita3K --version: v0.2.1 4464-586891c5)
 COMMIT = "ff6d378eeb354c44ce6bc30e375ef751044c3c00"
 PUBLISHED = "2026-12-05"                # when GitHub published it
-ASSET = f"vita3k-{VERSION}-{COMMIT[:8]}-windows-x86_64.7z"
+ASSET = "vita3k-4527-ff6d378e-windows-x86_64.7z"  # the file name: its short commit grows with the history
 SHA256 = "b75c8ef34db8c3b7d32c7a6f1c0fd81f866702c1d9222eb5b5674eb10a7c981c"
 SIZE = 24871950                         # bytes of the archive
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
@@ -201,7 +201,7 @@ def unchanged(home: Path) -> bool:
     return known is not None and known.sha256.lower() == SHA256 and known.member_size == size
 
 
-_ASSET = re.compile(r"vita3k-(\d+)-[0-9a-f]{8}-windows-x86_64\.7z")
+_ASSET = re.compile(r"vita3k-(\d+)-[0-9a-f]{7,40}-windows-x86_64\.7z")
 
 
 def _pick(release: dict, asset: dict) -> str | None:

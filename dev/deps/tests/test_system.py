@@ -34,7 +34,9 @@ Name                            Id                        Version        Availab
 7-Zip 25.01 (x64)               7zip.7zip                 25.01          26.06           winget
 Notepad++ (64-bit x64)          Notepad++.Notepad++       8.9.8.1        8.9.9.1         winget
 Some Tool                       Vendor.SomeTool           < 2.0          2.1.0           winget
-3 upgrades available.
+foobar2000 v2.25.3 (x64)        PeterPawlowski.foobar2000 2.25.3         2.26.3          winget
+Python Launcher                 Python.Launcher           3.15.2         3.15.3          winget
+5 upgrades available.
 
 The following packages have an upgrade available, but require explicit targeting for upgrade:
 Name                            Id                        Version        Available       Source
@@ -163,21 +165,34 @@ def test_every_source_says_what_update_does(tmp_path):
     assert "Remove-Item -Recurse .venv-windows" in system.VENV_ABOUT
 
 
-def test_winget_lists_its_upgrades_and_upgrades_all(tmp_path):
-    """winget answers in English whatever Windows' language, so its table reads the same everywhere."""
+def test_winget_lists_the_suites_upgrades_and_upgrades_those(tmp_path):
+    """winget answers in English whatever Windows' language, so its table reads the same everywhere. The card keeps
+    what the suite names (the Development chapter's tools here, and Python), not the machine's other programs."""
     run = Machine(winget=WINGET, rustup=RUSTUP, outdated=OUTDATED, installed=INSTALLED, report=REPORT)
     tools = {"winget": WINGET_EXE, "rustup": RUSTUP_EXE}
-    sources = {source.key: source for source in system.read_sources(run, tools.get, checkout(tmp_path))}
+    folder = checkout(tmp_path)
+    (folder / system.DEVELOPMENT).parent.mkdir(parents=True)
+    (folder / system.DEVELOPMENT).write_text("| 7-Zip | `winget install --id 7zip.7zip` |\n"
+                                             "| Some Tool | `winget install --id vendor.sometool --scope user` |\n")
+    sources = {source.key: source for source in system.read_sources(run, tools.get, folder)}
     assert list(sources) == ["winget", "rust", "venv"]
     winget = sources["winget"]
-    assert winget.updates == (Update("7zip.7zip", "25.01", "26.06"), Update("Notepad++.Notepad++", "8.9.8.1", "8.9.9.1"),
-                              Update("Vendor.SomeTool", "< 2.0", "2.1.0"))         # not the pinned one
-    assert winget.step.command == (WINGET_EXE, "upgrade", "--all", "--accept-source-agreements",
-                                   "--accept-package-agreements", "--disable-interactivity")
+    assert winget.updates == (Update("7zip.7zip", "25.01", "26.06"), Update("Vendor.SomeTool", "< 2.0", "2.1.0"),
+                              Update("Python.Launcher", "3.15.2", "3.15.3"))  # not foobar2000, Notepad++ or the pinned one
+    ids = ("7zip.7zip", "Vendor.SomeTool", "Python.Launcher")
+    assert winget.step.command == (WINGET_EXE, "upgrade", "--exact", "--accept-source-agreements",
+                                   "--accept-package-agreements", "--disable-interactivity", *ids)
+    assert winget.step.packages == ids and winget.step.choose(("Python.Launcher",)).command[-1:] == ("Python.Launcher",)
     assert winget.note.startswith("New major version: 7zip.7zip 26.")
     assert "--output-locale" in run.calls[0] and "en-US" in run.calls[0]
     assert "administrator" in winget.about
     assert system.summary((winget,)) == "winget (3)"
+
+
+def test_the_suites_packages_come_from_the_catalog_and_the_development_chapter():
+    known = system.suite_packages()
+    assert {"valve.steam", "gyan.ffmpeg", "git.git", "github.cli", "python.python.3.12"} <= known
+    assert "peterpawlowski.foobar2000" not in known and "nefarius.hidhide" not in known
 
 
 def test_winget_without_upgrades_or_packages(tmp_path):

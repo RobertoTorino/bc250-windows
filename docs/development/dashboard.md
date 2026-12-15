@@ -427,7 +427,7 @@ installed → new.
 
 | Card | Asked with | Update runs |
 |---|---|---|
-| winget | `winget upgrade`, in English whatever the language of Windows | `winget upgrade --all` |
+| winget | `winget upgrade`, in English whatever the language of Windows | `winget upgrade` of the checked packages |
 | Rust | `rustup check` (the toolchains and rustup) | `rustup update` |
 | Python venv (.venv-windows) | `pip list --outdated` and a dry run of `requirements-dev.txt` | `pip install --upgrade` of the outdated packages within `requirements-dev.txt` |
 
@@ -435,8 +435,10 @@ installed → new.
 runs every card's command, with the packages' fixes. A source whose tool is missing has no card. A card
 that could not be checked, for example offline, says why.
 
-The winget card lists each package by its winget ID. Windows asks for an administrator for each package installed
-for all users. A package that winget keeps pinned stays out. `winget pin add --id <id>` keeps one where it is.
+The winget card lists each package by its winget ID. It lists only the programs the suite uses. Those are the tools
+in the catalog with a winget package, the tools of [The development machine](index.md#the-development-machine) and
+Python. The machine's other programs stay out, and `winget upgrade` lists them all. Windows asks for an administrator for
+each package installed for all users. A package that winget keeps pinned stays out. `winget pin add --id <id>` keeps one where it is.
 
 The venv card lists the packages that `requirements-dev.txt` holds back, such as MkDocs below 2. No Update installs
 those. The card also lists the packages missing from the venv. A venv runs the Python it was made with. After a new

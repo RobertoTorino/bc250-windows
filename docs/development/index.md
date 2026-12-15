@@ -462,7 +462,8 @@ that file, with that SHA-256. Win PCSX2 Manager pins one PCSX2 nightly in the sa
 `BUILD`. Win PPSSPP Manager pins one PPSSPP release in the same way, with `TAG`. Win RPCS3 Manager pins one RPCS3
 build in the same way. Its `BUILDS` names the repository of RPCS3's Windows builds, and `TAG` the build's release
 there. Win Vita3K Manager pins one Vita3K build in the same way. Its `BUILDS` names the repository of
-Vita3K's builds, and `VERSION` the build's number, which is its release there. Win shadPS4 Manager installs
+Vita3K's builds, and `VERSION` the build's number, which is its release there. Its `ASSET` is written out in
+full, because the short commit in Vita3K's file names grows over time. Win shadPS4 Manager installs
 shadPS4's newest nightly. Nexus Dependencies checks that the nightly has the Windows SDL zip with a SHA-256, or
 **Install** fails.
 

@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What has a newer version on this machine besides the suite's apps (owner, 09-11-2026: Nexus Dependencies picks up
-every update system wide): what winget can upgrade, the Rust toolchain and the checkout's development venv
-(.venv-windows).
+"""What has a newer version on this machine besides the suite's apps: what winget can upgrade of the programs the suite
+uses, the Rust toolchain and the checkout's development venv (.venv-windows). The winget card leaves out the
+machine's other programs (owner, 15-12-2026: until then it listed every winget upgrade): it keeps the catalog's
+tools, the development machine's tools of the Development chapter and Python.
 
 Each source is asked with its own tool; a source whose tool is not on the machine is left out. A source with updates
-has a Step, which Fix and the source's card run after asking: winget upgrade --all (owner, 07-12-2026: Windows asks
-for an administrator for each package installed for all users), rustup update, and pip for the venv within what
+has a Step, which Fix and the source's card run after asking: winget upgrade of those packages (Windows asks for an
+administrator for each package installed for all users), rustup update, and pip for the venv within what
 requirements-dev.txt allows (it keeps MkDocs below 2 on purpose): what the requirements hold back is shown, not
 updated.
 
@@ -23,8 +24,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import CHECKOUT
-from .dependencies import venv_python
+from . import CATALOG, CHECKOUT
+from .dependencies import load_tools, venv_python
 from .fixes import Step
 
 Run = Callable[..., subprocess.CompletedProcess]
@@ -205,13 +206,18 @@ def check_venv(run: Run, checkout: Path) -> Source:
 # winget answers in English with --output-locale, so its table reads the same on every Windows. Its exit code when
 # nothing is installed that it knows: APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND (0x8A150014).
 WINGET_LIST = ("upgrade", "--output-locale", "en-US", "--accept-source-agreements", "--disable-interactivity")
-WINGET_UPGRADE = ("upgrade", "--all", "--accept-source-agreements", "--accept-package-agreements",
-                  "--disable-interactivity")
+WINGET_UPGRADE = ("upgrade", "--exact", "--accept-source-agreements", "--accept-package-agreements",
+                  "--disable-interactivity")   # then the package IDs
+DEVELOPMENT = Path("docs") / "development" / "index.md"     # in the checkout: The development machine's tools
+WINGET_ID = re.compile(r"winget install --id ([A-Za-z0-9][A-Za-z0-9.+_-]*)")
+PYTHON = re.compile(r"Python\.(?:Python\.3\.\d+|Launcher)", re.IGNORECASE)     # "Python 3.11 or newer, with the py launcher"
 WINGET_NONE = (0x8A150014, 0x8A150014 - (1 << 32))
 WINGET_ROW = re.compile(r"^(?P<name>.+?)\s+(?P<id>\S+)\s+(?P<current>(?:[<>]\s)?\S+)\s+(?P<latest>\S+)\s+(?P<source>\S+)$")
-WINGET_ABOUT = ("<p>The programs winget installed or knows, with a newer version in its sources. <b>Update</b> runs "
-                "<code>winget upgrade --all</code>. Windows asks for an administrator for each program installed "
-                "for all users. A program that is open may ask you to close it first.</p>"
+WINGET_ABOUT = ("<p>The programs the suite uses that winget installed or knows, with a newer version in its sources: "
+                "the tools in the catalog, the tools of the development machine and Python. The machine's other "
+                "programs are left out, and <code>winget upgrade</code> lists them all. <b>Update</b> runs "
+                "<code>winget upgrade</code> for the ones you check. Windows asks for an administrator for each "
+                "program installed for all users. A program that is open may ask you to close it first.</p>"
                 "<p>To keep one program where it is, run <code>winget pin add --id &lt;id&gt;</code>. To go back, "
                 "run <code>winget install --id &lt;id&gt; --version &lt;version&gt; --force</code>.</p>")
 
@@ -231,14 +237,24 @@ def parse_winget(text: str) -> tuple[Update, ...]:
     return tuple(updates)
 
 
-def check_winget(run: Run, winget: str) -> Source:
+def suite_packages(checkout: Path = CHECKOUT, catalog: Path = CATALOG) -> frozenset[str]:
+    """The winget IDs the suite names, in lower case: the catalog's tools and the Development chapter's."""
+    ids = {tool.winget for tool in load_tools(catalog) if tool.winget} if catalog.is_file() else set()
+    development = checkout / DEVELOPMENT
+    if development.is_file():
+        ids.update(WINGET_ID.findall(development.read_text(encoding="utf-8")))
+    return frozenset(i.lower() for i in ids)
+
+
+def check_winget(run: Run, winget: str, known: frozenset[str] = frozenset()) -> Source:
     name = "winget"
     done = run([winget, *WINGET_LIST], capture_output=True, text=True, encoding="utf-8", errors="replace",
                timeout=TIMEOUT)
     if done.returncode not in (0, *WINGET_NONE):
         return Source("winget", name, error=f"winget upgrade failed: {_tail(done)}", about=WINGET_ABOUT)
-    updates = parse_winget(done.stdout)
-    step = Step("winget", f"{len(updates)} winget upgrade(s)", (winget, *WINGET_UPGRADE))
+    updates = tuple(u for u in parse_winget(done.stdout) if u.name.lower() in known or PYTHON.fullmatch(u.name))
+    ids = tuple(update.name for update in updates)
+    step = Step("winget", f"{len(updates)} winget upgrade(s)", (winget, *WINGET_UPGRADE, *ids), ids)
     return Source("winget", name, updates, step=step if updates else None, note=majors(updates), about=WINGET_ABOUT)
 
 
@@ -258,7 +274,8 @@ def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
     """Every source this machine has, asked at the same time; in a fixed order."""
     jobs: list[tuple[str, str, Callable[[], Source]]] = []
     if winget := which("winget"):
-        jobs.append(("winget", "winget", lambda: check_winget(run, winget)))
+        known = suite_packages(checkout)
+        jobs.append(("winget", "winget", lambda: check_winget(run, winget, known)))
     if rustup := which("rustup"):
         jobs.append(("rust", "Rust", lambda: check_rust(run, rustup)))
     if venv_python(checkout / VENV).is_file():

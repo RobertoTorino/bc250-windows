@@ -68,7 +68,7 @@ def test_install_and_remove(tmp_path, pinned):
     assert not catalogue.missing(catalogue.resources(emulator.build_folder(home)))    # its catalog came with it
     assert (home / "current").read_text().strip() == emulator.VERSION           # a file that names the build
     assert emulator.installed_version(home) == emulator.VERSION
-    assert sorted(p.name for p in home.iterdir()) == [emulator.VERSION, "current"]   # no download left behind
+    assert sorted(p.name for p in home.iterdir()) == sorted([emulator.VERSION, "current"])   # no download left behind
     emulator.remove(home)
     assert not home.exists() and emulator.installed_version(home) == "" and emulator.build_folder(home) is None
 

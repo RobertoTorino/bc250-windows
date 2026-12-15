@@ -58,7 +58,7 @@ RPCS3_NAME = re.compile(r"(\d+(?:\.\d+)+)-(\d+)")                   # a build's 
 RPCS3_TAG = re.compile(r"build-([0-9a-f]{40})")
 RPCS3_ASSET = "rpcs3-v{version}-{commit}_win64_msvc.7z"             # as emulator.py's ASSET, which follows the pin
 VITA3K_COMMIT = re.compile(r"github\.com/Vita3K/Vita3K/commit/([0-9a-f]{40})")
-VITA3K_ASSET = "vita3k-{build}-{commit}-windows-x86_64.7z"
+VITA3K_ASSET = r"vita3k-{build}-([0-9a-f]{{7,40}})-windows-x86_64\.7z"   # the short commit grows with the history
 PCSX2_ASSET = "pcsx2-{tag}-windows-x64-Qt.7z"
 KYTY_TAG = re.compile(r"KytyPS5-(\d{4}-\d\d-\d\d-[0-9a-f]{7,})")      # a release's tag: its date and commit
 KYTY_ASSET = "{tag}-Windows-x64.zip"
@@ -167,8 +167,13 @@ def newest_vita3k(pin: dict, get: Fetch = fetch) -> Newest:
     commit = VITA3K_COMMIT.search(str(latest.get("body") or ""))
     if not tag.isdigit() or not commit:
         raise CheckError(f"the latest build is {tag or 'unnamed'}: no build number, or no commit in its notes")
-    sha256, size = _file(latest, VITA3K_ASSET.format(build=tag, commit=commit[1][:8]))
-    return Newest(f"build {tag}", {"BUILD": int(tag), "COMMIT": commit[1], "PUBLISHED": _day(latest),
+    pattern = re.compile(VITA3K_ASSET.format(build=tag))
+    named = [(m[0], m[1]) for a in latest.get("assets", []) if (m := pattern.fullmatch(str(a.get("name", ""))))]
+    asset = next((name for name, short in named if commit[1].startswith(short)), None)
+    if asset is None:
+        raise CheckError(f"{tag} has no Windows x86_64 archive of commit {commit[1][:9]}")
+    sha256, size = _file(latest, asset)
+    return Newest(f"build {tag}", {"BUILD": int(tag), "COMMIT": commit[1], "ASSET": asset, "PUBLISHED": _day(latest),
                                    "SHA256": sha256, "SIZE": size},
                   [f"SEMVER stays {pin['SEMVER']}: read it from Vita3K --version on a board."])
 
@@ -304,7 +309,7 @@ def move(name: str, get: Fetch = fetch, dry_run: bool = False, path: Path | None
     if dry_run:
         return True
     path.write_text(new_text, encoding="utf-8", newline="\n")
-    before = old if old[:1].isalpha() or found.label.split()[0] != "build" else f"build {old}"
+    before = f"build {old}" if found.label.startswith("build ") else old     # a Xenia build may start with a letter
     add_entry(path.parent.parent / "CHANGELOG",
               f"Added. Install puts in {title} {found.label}, where it put in {before}. Not tried on a board yet.",
               stamp or now())

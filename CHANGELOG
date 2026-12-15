@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 01:58:41
+
+Fixed. tools/move_pin.py finds Vita3K's Windows archive whatever the length of the short commit in its name, and writes its name into the pin. It failed on build 4627, whose name carries nine characters. Its CHANGELOG sentence names the old Xenia build as a build again when that build starts with a letter. The emulator tests of Win Xenia, Win PCSX2 and Win KytyPS5 no longer depend on whether the pinned build sorts before the file current.
+
 Changelog: 15-12-2026 00:17:44
 
 Fixed. The release run's portal job failed at "Pin the new app releases" with "win-check-v0.1.0: GitHub has no release of it". On the Windows runner, Python prints a line end as \r\n, and bash's mapfile keeps the \r. So each tag ended in \r, and gh release download found no release of that name. release.yml now strips the \r from the tags it pins and from the required apps it bundles. ci.yml's portal-zip job strips it too. Before, its download failed in the same way, and it built the required apps from the checkout. A run started again also pins the apps that a run before published but did not pin. Before, such a run found nothing to pin, because its plan named only the apps it built itself. tools/suite_release.py plan now gives a fourth line, pin=, with every app apps.toml has no sha256 for yet. The pin step pins that list. Tests in tools/tests/test_suite_release.py check it, and the Releases chapter of the wiki says so.

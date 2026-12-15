@@ -6,6 +6,7 @@ the CHANGELOG entry, the lines that still name the old build, a dry run that wri
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -96,9 +97,15 @@ def test_vita3k_reads_the_commit_from_the_notes_and_leaves_semver():
                "assets": [asset("vita3k-4509-60622f44-windows-x86_64.7z", 24871950),
                           asset("Vita3K-x86_64.AppImage")]}
     found = move_pin.newest_vita3k(pin("vita3k"), github({"/releases/latest": release}))
-    assert found.values == {"BUILD": 4509, "COMMIT": COMMIT, "PUBLISHED": "2026-12-03", "SHA256": SHA,
-                            "SIZE": 24871950}
+    assert found.values == {"BUILD": 4509, "COMMIT": COMMIT, "ASSET": "vita3k-4509-60622f44-windows-x86_64.7z",
+                            "PUBLISHED": "2026-12-03", "SHA256": SHA, "SIZE": 24871950}
     assert found.label == "build 4509" and "SEMVER stays" in found.notes[0]
+    release["assets"] = [asset("vita3k-4509-60622f44f-windows-arm64.7z"), asset("vita3k-4509-60622f44f-windows-x86_64.7z")]
+    found = move_pin.newest_vita3k(pin("vita3k"), github({"/releases/latest": release}))
+    assert found.values["ASSET"] == "vita3k-4509-60622f44f-windows-x86_64.7z"     # the short commit grew a character
+    release["assets"] = [asset("vita3k-4509-0000000a-windows-x86_64.7z")]
+    with pytest.raises(move_pin.CheckError, match="no Windows x86_64 archive"):
+        move_pin.newest_vita3k(pin("vita3k"), github({"/releases/latest": release}))
     release["body"] = "no commit"
     with pytest.raises(move_pin.CheckError, match="no commit in its notes"):
         move_pin.newest_vita3k(pin("vita3k"), github({"/releases/latest": release}))
@@ -149,7 +156,7 @@ def test_rewrite_keeps_the_comments_in_their_column():
 
 NAMES = {"ppsspp": ("VERSION", "PUBLISHED", "SHA256", "SIZE"), "pcsx2": ("VERSION", "PUBLISHED", "SHA256", "SIZE"),
          "rpcs3": ("LANDMARK", "BUILD", "COMMIT", "PUBLISHED", "SHA256", "SIZE"),
-         "vita3k": ("BUILD", "COMMIT", "PUBLISHED", "SHA256", "SIZE"),
+         "vita3k": ("BUILD", "COMMIT", "ASSET", "PUBLISHED", "SHA256", "SIZE"),
          "xenia": ("BUILD", "COMMIT", "PUBLISHED", "SHA256", "SIZE"),
          "shadps4": ("VERSION", "TAG", "ASSET", "SHA256", "SIZE", "NAME", "PUBLISHED"),
          "kytyps5": ("VERSION", "COMMIT", "PUBLISHED", "SHA256", "SIZE")}
@@ -179,7 +186,8 @@ def test_the_file_names_asked_for_are_the_ones_each_app_downloads():
     assert move_pin.PCSX2_ASSET.format(tag=pcsx2["TAG"]) == pcsx2["ASSET"]
     assert move_pin.PPSSPP_ASSET.format(tag=ppsspp["TAG"]) == ppsspp["ASSET"]
     assert move_pin.RPCS3_ASSET.format(version=rpcs3["VERSION"], commit=rpcs3["COMMIT"][:8]) == rpcs3["ASSET"]
-    assert move_pin.VITA3K_ASSET.format(build=vita3k["BUILD"], commit=vita3k["COMMIT"][:8]) == vita3k["ASSET"]
+    short = re.fullmatch(move_pin.VITA3K_ASSET.format(build=vita3k["BUILD"]), vita3k["ASSET"])
+    assert short and vita3k["COMMIT"].startswith(short[1])
     assert move_pin.SHAD_ASSET.fullmatch(pin("shadps4")["ASSET"])
     kytyps5 = module("kytyps5")
     assert move_pin.KYTY_ASSET.format(tag=kytyps5["TAG"]) == kytyps5["ASSET"]

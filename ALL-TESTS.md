@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3598 test functions (3598 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3599 test functions (3599 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -36,7 +36,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
 | [core](#core) | 36 | 316 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
-| [dev/deps](#devdeps) | 6 | 116 |  |
+| [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
@@ -49,7 +49,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
 | [tools](#tools) | 47 | 299 |  |
-| **All** | | **3598** | **0 s** |
+| **All** | | **3599** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2804,7 +2804,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-116 tests in 6 files.
+117 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2878,7 +2878,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_system.py` | `test_the_parsers_keep_to_what_the_tools_print` |  |  | The parsers keep to what the tools print. |
 | `test_system.py` | `test_major_versions_are_named` |  |  | Major versions are named. |
 | `test_system.py` | `test_every_source_says_what_update_does` |  |  | Every source says what update does. |
-| `test_system.py` | `test_winget_lists_its_upgrades_and_upgrades_all` |  |  | winget answers in English whatever Windows' language, so its table reads the same everywhere. |
+| `test_system.py` | `test_winget_lists_the_suites_upgrades_and_upgrades_those` |  |  | winget answers in English whatever Windows' language, so its table reads the same everywhere. |
+| `test_system.py` | `test_the_suites_packages_come_from_the_catalog_and_the_development_chapter` |  |  | The suites packages come from the catalog and the development chapter. |
 | `test_system.py` | `test_winget_without_upgrades_or_packages` |  |  | Nothing to upgrade, or no package winget knows (its own exit code for that): a current card, no step. |
 | `test_system.py` | `test_winget_that_fails_says_why` |  |  | Winget that fails says why. |
 | `test_upstreams.py` | `test_the_catalog_is_in_sync_with_the_apps` |  |  | The apps' names and launchers are the portal's: dev\deps\run.ps1 --sync-upstreams fixes this. |

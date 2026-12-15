@@ -48,8 +48,9 @@ def pinned(monkeypatch):
 def test_the_pin_points_at_the_build():
     """The addresses follow the pinned build, whichever it is: moving the pin changes no test."""
     build = emulator.VERSION
-    assert emulator.URL == (f"https://github.com/Vita3K/Vita3K-builds/releases/download/{build}/"
-                            f"vita3k-{build}-{emulator.COMMIT[:8]}-windows-x86_64.7z")
+    assert emulator.URL == f"https://github.com/Vita3K/Vita3K-builds/releases/download/{build}/{emulator.ASSET}"
+    short = re.fullmatch(rf"vita3k-{build}-([0-9a-f]{{7,40}})-windows-x86_64\.7z", emulator.ASSET)
+    assert short and emulator.COMMIT.startswith(short[1])                       # the file names the pinned commit
     assert build == str(emulator.BUILD) and len(emulator.SHA256) == 64 and re.fullmatch(r"[0-9a-f]{40}", emulator.COMMIT)
     assert emulator.RELEASE_PAGE == f"https://github.com/Vita3K/Vita3K-builds/releases/tag/{build}"
     assert emulator.SIZE_MB == round(emulator.SIZE / (1 << 20)) and emulator.tested().kind == "Release"

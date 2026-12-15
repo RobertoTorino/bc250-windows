@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 01:58:41
+
+Fixed. The winget card lists only the programs the suite uses: the catalog's tools, the development machine's tools of the Development chapter, and Python. Until now it listed every winget upgrade on the machine, such as foobar2000 or Outlook. Update upgrades the checked packages by their ID, no longer everything with winget upgrade --all.
+
 Changelog: 14-12-2026 00:37:53
 
 Fixed. The hourly check opens the window through run.ps1 without PSModulePath, through core's powershell_env(). A Python started from the Microsoft Store's PowerShell 7 had that PowerShell's modules in PSModulePath. Windows PowerShell keeps a Store path, so it loaded PowerShell 7's Utility and Archive modules, and Get-FileHash and Expand-Archive failed.
