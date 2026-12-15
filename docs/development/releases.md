@@ -120,12 +120,9 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
 
     On a yes, it writes the version with its CHANGELOG entry, then commits. A no leaves the commit where it is.
 3. **Push them** (**Push**): first, the commits from GitHub that this checkout lacks come in under your commits
-   (`git pull --rebase --autostash`). An example is the last release's `Pin ...` commit. Then CI's jobs run here
-   first (`tools/ci-local.sh`). GitHub knows nothing of this push yet. While the jobs run, two lines count the jobs
-   done and name a job that failed. These are the step's line and the ticker under the steps' pills. When a job
-   fails, nothing is pushed and the step turns red. It shows the job's name and where its log is. Fix it, then commit
-   and push. When the failure was no fault of the code, push again. The logs are in
-   `%LOCALAPPDATA%\bc250-windows-ci-local\logs`.
+   (`git pull --rebase --autostash`). An example is the last release's `Pin ...` commit. Then `git push` runs.
+   CI's jobs run on GitHub only, in the next step. To run them on this computer first, run `tools/ci-local.sh`
+   yourself before Push.
    Sometimes GitHub's servers fail during the push. Git then shows a line such as
    `! [remote rejected] main -> main (fatal error in commit_refs_rules)`. The step then says the fault is GitHub's.
    [githubstatus.com](https://www.githubstatus.com) may report it only minutes later. Wait a few minutes, then push
@@ -201,8 +198,8 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
     meantime does not end the release. An example is a fix found during the device test. While its draft
     waits, Device test and Publish stay at hand for it.
 8. **Publish** when it works: the draft becomes a release, which makes its portal tag. It becomes GitHub's
-   **Latest** release. The installed portals offer it from then on. The same command fetches the new tag. So the step
-   is done as soon as the command ends, and you press Publish once. A portal that was open during the device test
+   **Latest** release. The installed portals offer it from then on. The same command fetches the new tag and pulls
+   in the release's `Pin ...` commit. So the step is done as soon as the command ends, and you press Publish once. A portal that was open during the device test
    shows its newest release as it was when it looked. **Y Check again** on its Settings page shows the release just
    published. So does the portal's hourly look.
 
@@ -214,10 +211,11 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
 9. **Finishing**: there is nothing to press. The box's caption counts the runs it waits
    for. Publish starts more runs on GitHub, the wiki and the runs on the
    portal's tag. The step waits until they all finished and names the ones still running. **Finished** gets its
-   green edge after that, and **Pull** of the next step stays off until then.
-10. **Bring in the pin commit** (**Pull**): this is the last step. The *Pin ...* commit is on main. The tool knows
-    of it once Publish fetched main, or once GitHub's runs on main show that commit. The step lights when GitHub runs
-    nothing more. After the pull, its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge, and
+   green edge after that.
+10. **Bring in the pin commit** (**Pull**): this is the last step. The *Pin ...* commit is on main, and Publish
+    pulled it in already. So the step is mostly done by itself. It lights only when the commit is still missing here,
+    for example after a release published outside the tool. It lights when GitHub runs nothing more. After the pull,
+    its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge, and
     **Finished** is lit.
 
 In the header, after its pills, three boxes say how long a release takes up to its device test. They are **Previous
@@ -332,7 +330,7 @@ a run because a later run of the same workflow on the same commit took its place
 
 GitHub build looks at these times:
 
-- every 15 seconds while a build runs
+- every 5 seconds while a build runs, so Start new release starts soon after CI passed
 - every 10 seconds after a push, until GitHub has started its runs, a few seconds after the push
 - every 5 minutes otherwise
 

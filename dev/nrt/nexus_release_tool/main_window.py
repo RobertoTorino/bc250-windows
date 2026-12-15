@@ -270,14 +270,15 @@ def desktop_notify(summary: str, body: str) -> bool:
     return tray_notify(summary, body)
 
 
-BUILD_BUSY_MS = 15_000                  # how often to look while a build runs (30 s until 17-11-2026)
+BUILD_BUSY_MS = 5_000                   # how often to look while a build runs (15 s until 15-12-2026, 30 s until
+                                        # 17-11-2026): Start new release starts soon after CI passed
 BUILD_IDLE_MS = 300_000                 # and otherwise (unchanged answers do not count against GitHub's limit)
 BUILD_SOON_MS = 10_000                  # while a pushed HEAD has no run yet: GitHub starts its CI seconds after a push
 BUILD_LOOK = {"running": (BLUE, "Building"), "passed": (GREEN, "Passed"), "failed": (RED, "Failed"),
               "": (GREY, "No builds")}
 
 class BuildIndicator(Pill):
-    """Whether GitHub built the newest push: CI, Release and Manual on its commit. Looks every 15 s while a build
+    """Whether GitHub built the newest push: CI, Release and Manual on its commit. Looks every 5 s while a build
     runs, every 10 s while the pushed HEAD has no run yet, and every 5 minutes otherwise; a run seen running that
     finishes gives a desktop notification. A click opens the run that failed (or still runs), else the Actions page. When GitHub's hourly limit is used up
     it says until when and waits till then. Requests carry the token of a gh login when there is one
@@ -450,8 +451,7 @@ class WorkflowTicker(QFrame):
         self.final: set[str] = set()            # the runs whose jobs were read after they finished
         self.signed_in = False
         self.line = ""
-        self.local = ""                         # CI's jobs here while Push runs them, in place of GitHub's runs
-        self.local_failed = False
+        self.local = ""                         # a pushed HEAD GitHub has no run of yet, in place of GitHub's runs
         self.on_rerun = None                    # the window's: runs a command in the Commands tab
         self.rerun_asked: set[tuple[str, int]] = set()  # the window's: the runs Run again was pressed for
         self.setObjectName("ticker")
@@ -532,22 +532,20 @@ class WorkflowTicker(QFrame):
                 self.final.add(url)
         self.render()
 
-    def show_local(self, line: str, failed: bool = False) -> None:
-        """While Push runs CI's jobs here: where they stand, in place of GitHub's runs, which know nothing of this
-        push yet (owner, 15-11-2026: the line showed the last push as passed while a job here had failed). "" goes
-        back to GitHub's runs."""
-        self.local, self.local_failed = line, failed
+    def show_local(self, line: str) -> None:
+        """A line of this computer's own in place of GitHub's runs, which know nothing of the push yet (owner,
+        15-11-2026: the line showed the last push as passed). "" goes back to GitHub's runs."""
+        self.local = line
         self.render()
 
     def render(self) -> None:
         if self.local:
             self.setVisible(True)
             self.rerun_button.setVisible(False)
-            self.dot.setStyleSheet(f"color:{RED if self.local_failed else BLUE};")
+            self.dot.setStyleSheet(f"color:{BLUE};")
             self.line = self.local
             self.text.setText(self.local)
-            self.setToolTip("tools/ci-local.sh runs CI's jobs here before git push. Nothing is on GitHub yet. The "
-                            "output is on the Commands tab.")
+            self.setToolTip("GitHub has not started its runs of this push yet.")
             return
         now = time.time()
         self.setVisible(bool(self.runs))
@@ -756,7 +754,6 @@ class ReleaseWindow(QMainWindow):
         self.tabs.addTab(self.remove_page, "Remove suite")
         self.commands = CommandLine(root, settings, finished=self.command_finished,   # a commit or push: read it again
                                     log_dir=COMMAND_LOG_DIR if settings is not None else None, terminal=self.launch)
-        self.commands.output_callback = self.release_page.command_output
         # One output tab (owner, 01-11-2026: Logs was mostly empty): Commands is the command line with its output,
         # where what a step wrote (the release, Retract) shows too, under a line
         # that names the step (step_wrote()).

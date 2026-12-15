@@ -236,7 +236,7 @@ def catch_up(root: Path, base: str = "origin/main") -> int | None:
 
 def unpushed_release(root: Path, base: str = "origin/main") -> str:
     """HEAD's subject when HEAD is a release commit Start made that is not pushed yet, right on top of *base* (the
-    push stopped: CI's jobs here found something, or the network); "" otherwise."""
+    push stopped: GitHub refused it, or the network); "" otherwise."""
     subject = (rp.git(root, "log", "-1", "--format=%s") or "").strip()
     parent = (rp.git(root, "rev-parse", "-q", "--verify", "HEAD^") or "").strip()
     pushed = (rp.git(root, "rev-parse", "-q", "--verify", base) or "").strip()
@@ -402,7 +402,7 @@ STEPS = (
     ("pull", "Get up to date", "Bring in what was pushed from the other machine."),
     ("commit", "Commit your changes", "Everything changed here, in one commit, after the version and manifest checks."),
     ("push", "Push them", "Sends your commits to GitHub. First, what GitHub has that this checkout lacks comes in "
-                          "under them (git pull --rebase). Then CI's jobs run here (tools/ci-local.sh)."),
+                          "under them (git pull --rebase)."),
     ("ci", "CI passes", "GitHub's CI on that commit. Nothing to press. Wait until it passes."),
     ("start", "Start new release", "Starts by itself when CI passes while this window is open. Otherwise, check "
                                    "the versions on the Contents tab, then start. It writes the release, commits it, "
@@ -414,8 +414,8 @@ STEPS = (
     # finished while git pull was still to press): the pull is the last thing to do, and nothing says ready before it
     ("ready", "Finishing", "GitHub still runs some jobs after Publish, such as the wiki and the runs on the "
                            "portal's tag. Wait until they all finish."),
-    ("finish", "Bring in the pin commit", "The release wrote a commit Pin ... on main. Pull it. This is the last "
-                                          "step."),
+    ("finish", "Bring in the pin commit", "The release wrote a commit Pin ... on main. Publish pulls it in. Pull "
+                                          "it here only when it is still missing. This is the last step."),
 )
 READY = "The release is out and pulled in. Ready."      # the last step's line once nothing is left to do
 KEYS = tuple(key for key, _title, _what in STEPS)
@@ -438,45 +438,11 @@ class Facts:
     building: tuple[str, ...] = ()      # the runs GitHub has not finished yet, by label ("Wiki on main")
 
 
-_CI_TOTAL = re.compile(r"^(\d+) jobs? from ci\.yml", re.M)
-_CI_JOB = re.compile(r"^\s+(ok|FAIL|skip)\s+(\S+)", re.M)
-CI_WAITING = "waiting until it ends"    # tools/ci-local.sh: another run goes on; this one waits for it
-CI_LOGS = r"%LOCALAPPDATA%\bc250-windows-ci-local\logs"   # where tools/ci_local.py writes each job's log
 # git push: GitHub turned the push down ("! [remote rejected] main -> main (reason"), or its servers failed (owner,
 # 25-11-2026: "fatal error in commit_refs_rules" twice, while githubstatus.com still said all was well)
 _REMOTE_REJECTED = re.compile(r"^\s*! \[remote rejected\] \S+ -> \S+ \(([^)\n]*)", re.M)
 _GITHUB_FAULT = re.compile(r"^(?:remote: .*fatal error|error: RPC failed; HTTP 5\d\d"
                            r"|fatal: unable to access .*error: 5\d\d)", re.M | re.I)
-
-
-@dataclass(frozen=True)
-class LocalCI:
-    """Where tools/ci-local.sh stands, read from its output so far (the Push step runs it before git push; owner,
-    15-11-2026: the push seemed to hang and a failed job went unseen, while the header showed the last push as
-    passed)."""
-    total: int = 0                      # its jobs ("46 jobs from ci.yml"); 0 before it says
-    done: int = 0                       # the jobs that ended: ok, FAIL or skip
-    failed: tuple[str, ...] = ()        # the jobs that failed, by name
-    waiting: bool = False               # another run goes on, this one waits
-
-    @property
-    def started(self) -> bool:
-        return bool(self.total) or self.waiting
-
-    def line(self) -> str:
-        """In words, for the Push step and the header's ticker."""
-        if self.waiting and not self.total:
-            return "Another ci-local.sh run is going on this computer. The push waits until it ends."
-        text = f"CI's jobs here, before the push: {self.done} of {self.total} done"
-        return text + (f"; failed: {', '.join(self.failed)}" if self.failed else "") + "."
-
-
-def local_ci(output: str) -> LocalCI:
-    """tools/ci-local.sh's progress in *output* (the Push command's output so far)."""
-    total = _CI_TOTAL.search(output)
-    jobs = _CI_JOB.findall(output)
-    return LocalCI(total=int(total[1]) if total else 0, done=len(jobs),
-                   failed=tuple(name for state, name in jobs if state == "FAIL"), waiting=CI_WAITING in output)
 
 
 def push_failure(output: str, code: int | None) -> str:
@@ -486,11 +452,6 @@ def push_failure(output: str, code: int | None) -> str:
         return ""
     if code is None or code == 130:
         return "The push was stopped, so nothing was pushed. Push again."
-    failed = local_ci(output).failed
-    if failed:
-        return (f"CI failed here on {', '.join(failed)}, so nothing was pushed. Its output is on the Commands tab. "
-                f"Each job's log is in {CI_LOGS}. Fix it, then Commit and Push. When the code was not at fault, such "
-                "as a crash that does not come again, Push again.")
     rejected = _REMOTE_REJECTED.search(output)
     if _GITHUB_FAULT.search(output) or (rejected and "fatal error" in rejected[1]):
         return ("GitHub's servers failed during the push, so nothing was pushed. The fault is GitHub's, not your "
@@ -679,8 +640,9 @@ def publish_command(tag: str) -> str:
     and GitHub's Latest, so the releases page opens on the portal and not on an app. The new tag is fetched at once,
     so the step sees the release published when the command ends (owner, 06-11-2026: Publish stayed lit until
     GitHub's runs were read again, and was pressed twice), and main with it: the pin commit, which the workflow
-    pushed with its token and so has no run of its own on main, lights Bring in the pin commit (owner, 15-11-2026)."""
-    return f"gh release edit {tag} --draft=false --latest && git fetch origin main tag {tag}"
+    pushed with its token and so has no run of its own on main, is pulled in at once: Bring in the pin commit has
+    nothing left to do then (owner, 15-12-2026: its Pull waited eight minutes for a press)."""
+    return f"gh release edit {tag} --draft=false --latest && git fetch origin main tag {tag} && {rp.pull_command()}"
 
 
 def device_test_line(root: Path, tag: str) -> str:

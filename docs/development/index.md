@@ -170,8 +170,8 @@ administrator, with the path of your own checkout:
 Add-MpPreference -ExclusionPath "$env:LOCALAPPDATA\bc250-windows-ci-local","C:\Projects\bc250-windows"
 ```
 
-The push commands Nexus Release Tool shows run it first (`tools/ci-local.sh && git push`). So nothing is pushed when
-a job fails.
+Nexus Release Tool's Push does not run it: CI's jobs run on GitHub after the push. Run it yourself before Push when
+you want to see a failure before GitHub does.
 
 Before each run, `tools/clean_caches.py` removes what earlier runs and tests left on the computer:
 

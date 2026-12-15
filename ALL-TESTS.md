@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3599 test functions (3599 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
+3598 test functions (3598 cases counting the parametrized ones) in 39 test folders, and 39 installer tests.
 
 ## Summary
 
@@ -41,7 +41,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 139 |  |
+| [dev/nrt](#devnrt) | 5 | 138 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
@@ -49,7 +49,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 19 | 241 |  |
 | [tools](#tools) | 47 | 299 |  |
-| **All** | | **3599** | **0 s** |
+| **All** | | **3598** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3053,7 +3053,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-139 tests in 5 files.
+138 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3109,10 +3109,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_commit_offers_the_portal_bump_when_apps_toml_changed` |  |  | apps.toml changed since the last portal release (an app added): the commit's manifest check would refuse the commit, so Commit offers the portal bump (owner, 02-11-2026) and writes it with its CHANGELOG entry on a yes; on a no nothing is committed and the output says why. |
 | `test_flow.py` | `test_a_commit_that_fails_says_so_and_nrt_keeps_running` |  |  | An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and the Commands tab says the commit failed. |
 | `test_flow.py` | `test_the_step_being_done_says_a_command_runs` |  |  | While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as "push again"), the step to do has a teal edge and says what runs, and its pill rests. |
-| `test_flow.py` | `test_ci_here_is_read_from_its_output` |  |  | The Push step's tools/ci-local.sh (owner, 15-11-2026: the push seemed to hang, a failed job went unseen). |
 | `test_flow.py` | `test_a_run_asked_to_run_again_is_not_asked_twice` |  |  | A run asked to run again is not asked twice. |
 | `test_flow.py` | `test_why_a_push_ended_badly` |  |  | Why a push ended badly. |
-| `test_flow.py` | `test_the_push_shows_ci_here_and_a_failure_stays_on_its_step` |  |  | The push shows ci here and a failure stays on its step. |
+| `test_flow.py` | `test_a_failed_push_stays_on_its_step` |  |  | A failed push stays on its step. |
 | `test_flow.py` | `test_a_push_github_has_no_runs_of_yet_shows_no_old_failure` |  |  | Right after a push, GitHub's newest runs are the commit's before: one that failed showed this push as failed until GitHub had started its runs (owner, 15-11-2026). |
 | `test_flow.py` | `test_the_portal_video_check` |  |  | tools/portal_tour.py --check: "" when the video is current or the suite has none, else why it waits. |
 | `test_flow.py` | `test_githubs_time_of_a_release_is_its_ci_before_start_and_from_its_commit_to_the_end_of_its_run` |  |  | Two releases in the checkout, each a commit on top of the one CI passed on; a failed run and a run on a tag are no releases; what the owner waited between CI and Start is not counted. |

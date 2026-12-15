@@ -143,8 +143,8 @@
             "version": "VERSION"
           },
           "repo": "Vita3K/Vita3K-builds",
-          "pin": "4628",
-          "version": "4628",
+          "pin": "4629",
+          "version": "4629",
           "name": "Win Vita3K Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\app\\Win-Vita3K-Manager.exe"
         }

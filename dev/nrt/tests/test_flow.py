@@ -186,7 +186,8 @@ def test_the_run_is_followed_stopped_and_resumed():
 def test_the_device_test_and_publish_work_on_the_portals_draft(suite):
     assert flow.waiting_portals(suite) == ["win-portal-v1.0.0"]
     assert flow.publish_command("win-portal-v1.1.0") == ("gh release edit win-portal-v1.1.0 --draft=false --latest"
-                                                        " && git fetch origin main tag win-portal-v1.1.0")   # seen at once
+                                                        " && git fetch origin main tag win-portal-v1.1.0"    # seen at once
+                                                        " && git pull --rebase --autostash")  # the pin commit too
     line = flow.device_test_line(suite, "win-portal-v1.1.0")
     assert line == rp.check_line(suite, "draft", "win-portal-v1.1.0")
     assert str(suite / rp.CHECK_SCRIPT) in line and line.endswith(" draft win-portal-v1.1.0")
@@ -670,23 +671,7 @@ def test_the_step_being_done_says_a_command_runs(release_window, monkeypatch):
     monkeypatch.setattr(w.commands, "is_running", lambda: False)
     page.show_state()
     assert page.states[now] == "now"
-    assert "Pushing. CI's jobs run here first" in release_page.RUNNING["push"]
-
-
-CI_OUTPUT = ("Current branch main is up to date.\n46 jobs from ci.yml, 6 at a time, on Python 3.12.16\n"
-             "  ok   versions                                         0.3 s\n"
-             "  FAIL pytest/apps/pcsx2                                2.3 s\n"
-             "  ok   pytest/apps/ppsspp                               7.0 s\n")
-
-
-def test_ci_here_is_read_from_its_output():
-    """The Push step's tools/ci-local.sh (owner, 15-11-2026: the push seemed to hang, a failed job went unseen)."""
-    assert not flow.local_ci("Current branch main is up to date.\n").started
-    progress = flow.local_ci(CI_OUTPUT)
-    assert (progress.total, progress.done, progress.failed) == (46, 3, ("pytest/apps/pcsx2",))
-    assert progress.line() == "CI's jobs here, before the push: 3 of 46 done; failed: pytest/apps/pcsx2."
-    waiting = flow.local_ci("==> Another ci-local.sh run is going on this computer: waiting until it ends\n")
-    assert waiting.started and "The push waits until it ends" in waiting.line()
+    assert release_page.RUNNING["push"].startswith("Pushing. git push runs.")     # no CI's jobs here first
 
 
 def test_a_run_asked_to_run_again_is_not_asked_twice():
@@ -698,13 +683,11 @@ def test_a_run_asked_to_run_again_is_not_asked_twice():
 
 
 def test_why_a_push_ended_badly():
-    assert flow.push_failure(CI_OUTPUT, 0) == ""
-    assert flow.push_failure(CI_OUTPUT + "44 of 45 jobs passed\n", 1).startswith(
-        "CI failed here on pytest/apps/pcsx2, so nothing was pushed.")
+    assert flow.push_failure("To https://github.com/o/r.git\n", 0) == ""
     assert flow.push_failure("", None).startswith("The push was stopped")
     assert "exit code 1" in flow.push_failure("! [rejected] main -> main (fetch first)\n", 1)
     # 25-11-2026: GitHub's own fault, while githubstatus.com still said all was well
-    broken = ("7 of 7 jobs passed; logs in ~/.cache/bc250-windows-ci-local/logs\nremote: fatal error in commit_refs_rules\n"
+    broken = ("remote: fatal error in commit_refs_rules\n"
               "To https://github.com/o/r.git\n ! [remote rejected] main -> main (fatal error in commit_refs_rules\n)\n"
               "error: failed to push some refs to 'https://github.com/o/r.git'\n")
     assert flow.push_failure(broken, 1).startswith("GitHub's servers failed during the push, so nothing was pushed.")
@@ -720,30 +703,22 @@ def test_why_a_push_ended_badly():
     assert flow.step_states(flow.Facts(ahead=1))["push"] == "now"
 
 
-def test_the_push_shows_ci_here_and_a_failure_stays_on_its_step(release_window):
+def test_a_failed_push_stays_on_its_step(release_window):
     w = release_window
     page = w.release_page
     w.base_ref = "HEAD~1"                                           # one commit to push
     w.reload()
     commands = w.commands
-    commands.running = rp.push_command()                            # as while Push runs
-    commands.output_of_run = CI_OUTPUT
-    monkey_running = commands.is_running
-    commands.is_running = lambda: True
-    page.command_output("x")
-    assert w.ticker.isVisibleTo(w) and w.ticker.local.startswith("CI's jobs here, before the push: 3 of 46 done")
-    assert w.ticker.target() == ""                                  # nothing on GitHub to open yet
-    assert page.lines["push"].startswith("CI's jobs here, before the push: 3 of 46 done; failed: ")
-    commands.is_running = monkey_running
+    commands.output_of_run = " ! [remote rejected] main -> main (push declined due to repository rule violations)\n"
     commands.last_command, commands.running, commands.last_code = rp.push_command(), "", 1
     w.command_finished()
-    assert w.ticker.local == ""                                     # back to GitHub's runs
+    assert w.ticker.local == ""                                     # GitHub's runs
     assert flow.step_states(page.facts)["push"] == "failed" and page.states["push"] == "failed"
-    assert page.lines["push"].startswith("CI failed here on pytest/apps/pcsx2")
+    assert page.lines["push"].startswith("GitHub refused the push")
     assert page.push_button.isEnabled()                             # Push again, or a fix first
     commands.last_command, commands.last_code = "git status", 0     # another command: the failure stays
     w.command_finished()
-    assert page.lines["push"].startswith("CI failed here on pytest/apps/pcsx2")
+    assert page.lines["push"].startswith("GitHub refused the push")
     sh(w.root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "fix")
     w.reload()                                                      # a new commit: its push is still to do
     assert flow.step_states(page.facts)["push"] == "now"
@@ -865,7 +840,7 @@ def test_the_clock_counts_the_work_and_not_the_waiting():
     clock = flow.clock_step(clock, "commit", True, none, 3400)                  # Commit runs, 5 s
     assert clock == (1000, 0, 10, 3400) and flow.clock_time(clock, 3403) == 13  # counting while it runs
     clock = flow.clock_step(clock, "push", False, none, 3405)
-    clock = flow.clock_step(clock, "push", True, none, 3500)                    # Push, with CI's jobs here: 300 s
+    clock = flow.clock_step(clock, "push", True, none, 3500)                    # Push: 300 s
     clock = flow.clock_step(clock, "ci", False, building, 3800)                 # GitHub's CI goes on: no gap
     assert clock == (1000, 0, 15, 3500)
     clock = flow.clock_step(clock, "start", False, flow.Facts(ci="passed", something=True), 4400)   # CI passed

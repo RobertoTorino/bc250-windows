@@ -38,7 +38,6 @@ CHECKOUT = Path(__file__).resolve().parents[3]        # dev/nrt/nexus_release_to
 TOOLS = CHECKOUT / "tools"              # the suite's tools (check_versions.py, stage_app.py, suites.py)
 TAG_SCRIPT = "tools/tag-release.sh"     # tags only a pushed HEAD that holds the version: never one before the bump
 ALL_TESTS = "tools/all_tests.py"        # ALL-TESTS.md from the tests, before a commit
-CI_LOCAL = "tools/ci-local.sh"          # CI's jobs here, on Windows as on GitHub: the push only when they pass
 VERSIONS_CHECK = "tools/check_versions.py"
 # The device checks of a portal release (local|release|draft|remove), in PowerShell.
 CHECK_SCRIPT = "tools/check-release.ps1"
@@ -1332,8 +1331,9 @@ def short_count(n: int) -> str:
 
 def push_command() -> str:
     """git push, after what GitHub has that this checkout lacks is brought in under its commits (owner, 31-10-2026:
-    the release's Pin ... commit made the push fail) and CI's jobs passed here (tools/ci-local.sh)."""
-    return f"{pull_command()} && {CI_LOCAL} && git push"
+    the release's Pin ... commit made the push fail). CI's jobs run on GitHub only, no longer here first
+    (tools/ci-local.sh; owner, 15-12-2026: a release took 25 minutes, and GitHub's CI ran the same jobs again)."""
+    return f"{pull_command()} && git push"
 
 
 def pull_command() -> str:

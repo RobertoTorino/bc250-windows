@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 05:11:31
+
+Fixed. A release took more than 25 minutes; three changes take about 7 off it. Push no longer runs tools/ci-local.sh before git push: GitHub's CI runs the same jobs right after, and the jobs here took 5 to 7 minutes. Run tools/ci-local.sh yourself to test here first. Publish now also pulls in the release's Pin ... commit, so Pull (15) no longer waits for a press. The GitHub build pill looks every 5 s instead of 15 s while a build runs, so Start new release starts sooner after CI passed.
+
 Changelog: 15-12-2026 02:58:02
 
 Fixed. Step 12 is now Finishing, lit while GitHub still runs the release's last runs; it read Finished while those ran. A new box, 14. Finished, gets a green edge once every run has ended, and is lit when the release is out and pulled in. Pull is now 15 and Open run 16.
