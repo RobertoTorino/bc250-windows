@@ -640,6 +640,15 @@ def test_commit_offers_the_portal_bump_when_apps_toml_changed(release_window, mo
     assert rp.portal_offer(w.root, "HEAD")[0] == "2.0.0"
 
 
+def test_commit_starts_a_new_log(release_window, monkeypatch):
+    w, done = release_window, []
+    monkeypatch.setattr(w.commands, "clear_logs", lambda: done.append("logs"))
+    monkeypatch.setattr(w.release_page, "offer_portal_bumps", lambda: done.append("bump") or True)
+    monkeypatch.setattr(w, "run_git", lambda command: done.append("commit"))
+    w.release_page.commit()
+    assert done == ["logs", "bump", "commit"]
+
+
 def test_a_commit_that_fails_says_so_and_nrt_keeps_running(release_window, monkeypatch):
     """An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and
     the Commands tab says the commit failed."""
@@ -837,6 +846,24 @@ def test_the_clock_runs_from_the_first_step_to_finished_and_stands_still_at_the_
     assert done == (100, 880, 685, 0) and flow.clock_time(done, 9000) == 685
     assert flow.clock_step(done, "", False, flow.Facts(run=passed.run), 1500) == done
     assert flow.clock_step(done, "commit", True, none, 2000) == (2000, 0, 0, 2000)       # the next release: anew
+
+
+def test_only_a_commit_or_a_push_starts_the_clock(release_window, monkeypatch):
+    """The owner, 15-12-2026: the recording of the portal video started the clock before Commit was pressed."""
+    w, page = release_window, release_window.release_page
+    for command in (rp.commit_command("x", "origin/main"), rp.push_command(), flow.start_command("Release a-v1.0.0")):
+        assert flow.starts_clock(command)
+    for command in (flow.RECORD_VIDEO, "git status", rp.pull_command(), ""):
+        assert not flow.starts_clock(command)
+    monkeypatch.setattr(page, "read_facts", lambda: flow.Facts(dirty=True))
+    monkeypatch.setattr(w.commands, "is_running", lambda: True)
+    w.commands.running = flow.RECORD_VIDEO
+    page.show_state()
+    assert page.clock == flow.NO_CLOCK
+    w.commands.running = rp.commit_command("x", "origin/main")
+    page.show_state()
+    assert page.clock[0] and not page.clock[1]
+    monkeypatch.setattr(w.commands, "is_running", lambda: False)               # the window closes after the test
 
 
 def test_a_push_with_nothing_to_release_ends_the_clock_once_github_is_done():

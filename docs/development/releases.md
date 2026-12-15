@@ -229,7 +229,7 @@ release** and the **Deviation** between the two. A box writes a time short, such
   the `Pin ...` commit is pulled in. The time stands still during the device test only, until you press Publish.
   Every other wait counts, on this computer's clock.
 
-    Until you press a step, it shows a dash. When you close the tool and open it again during a release, the time
+    Until you press a step, it shows a dash. Recording the portal video does not start it. When you close the tool and open it again during a release, the time
     goes on. The tool must be open to see the end. Otherwise, the release ends when you open it again.
 
     A fix after CI failed, or after **Not OK**, stays part of the release. A push can hold nothing to release, such as
@@ -311,7 +311,7 @@ command can change the checkout, such as a commit, a push or a tag. After it, th
 **Refresh** does. Every command is also kept in a file of the day,
 `%LOCALAPPDATA%\bc250-windows-suite\nexus-release-tool\commands\commands-<YYYY-MM-DD>.log`. The file holds the command, its whole output and
 how it ended (its exit code). So you can read again afterward what a step said. You can also send the file along
-when a step went wrong.
+when a step went wrong. **Commit** deletes these files first, so the log starts with the release you are making.
 
 An error in the tool itself does not close it, also not in the middle of a release. A box names the error, and the
 window stays open. The details go to the tool's own log,

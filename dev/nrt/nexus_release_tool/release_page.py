@@ -344,10 +344,10 @@ class ReleasePage(QWidget):
                 continue
         return found
 
-    def run_clock(self, step: str, running: bool, facts: flow.Facts) -> None:
+    def run_clock(self, step: str, running: bool, facts: flow.Facts, starts: bool = True) -> None:
         """The clock after a look at the steps (flow.clock_step), kept in the settings; a release whose run passed
         is written down with its time, for the Previous release box of the next one."""
-        clock = flow.clock_step(self.clock, step, running, facts, time.time())
+        clock = flow.clock_step(self.clock, step, running, facts, time.time(), starts)
         if clock == self.clock:
             return
         if clock[0] != self.clock[0]:           # a new round: the release before is the previous one now
@@ -529,7 +529,7 @@ class ReleasePage(QWidget):
         running = window.commands.is_running()
         if running and now:
             states[now] = "running"
-        self.run_clock(now, running, facts)
+        self.run_clock(now, running, facts, flow.starts_clock(window.commands.running))
         self.states = states
         titles = {}
         for key, title, what in flow.STEPS:
@@ -721,6 +721,7 @@ class ReleasePage(QWidget):
     def commit(self) -> None:
         window = self.release_window
         try:
+            window.commands.clear_logs()        # before the portal's bump, which the new log names
             if not self.offer_portal_bumps():
                 return
             window.run_git(flow.commit_work_command(window.root, DEFAULT_MESSAGE, window.base(),

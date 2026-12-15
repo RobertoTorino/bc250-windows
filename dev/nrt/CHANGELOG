@@ -1,3 +1,11 @@
+Changelog: 15-12-2026 23:32:12
+
+Added. Commit deletes the logs of the commands before it runs, today's too. So the log holds the release you are making and nothing older.
+
+Changelog: 15-12-2026 23:26:05
+
+Fixed. The recording of the portal video no longer starts the Current release box. Only a command that commits or pushes starts it. The recording runs before Commit, so its minutes counted as part of the release.
+
 Changelog: 15-12-2026 21:48:35
 
 Fixed. The Current release box stands still during the device test only. Every other wait counts, from the first step pressed to Finished, also while the tool is closed. Before, no waiting counted. The time of a push with nothing to release ends when GitHub runs nothing more for it, and is not compared with a release.
