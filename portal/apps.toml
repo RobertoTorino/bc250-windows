@@ -114,8 +114,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-rpcs3\\app\\Win-RPC
 [apps.vita3k]
 name = "Win Vita3K Manager"
 summary = "Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam."
-tag = "win-vita3k-v0.1.1"
-sha256 = "25feeeb2d41c01bc926563c60a716aeb9659ebfcabd729ae49a3877559e90ddf"
+tag = "win-vita3k-v0.2.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
