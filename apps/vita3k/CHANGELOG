@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 02:32:17
+
+Release 0.1.1.
+
 Changelog: 15-12-2026 01:58:41
 
 Fixed. The pinned archive's name is written out in full. Vita3K's file names now carry a short commit of nine characters, where the app built the name with eight, so the pin could not move to a newer build. A build list of one's own now finds archives with a short commit of any length.
