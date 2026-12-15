@@ -45,8 +45,8 @@
             "version": "VERSION"
           },
           "repo": "PCSX2/pcsx2",
-          "pin": "2.9.236",
-          "version": "2.9.236",
+          "pin": "2.9.237",
+          "version": "2.9.237",
           "name": "Win PCSX2 Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\app\\Win-PCSX2-Manager.exe"
         }
@@ -120,8 +120,8 @@
             "version": "VERSION"
           },
           "repo": "shadps4-emu/shadPS4",
-          "pin": "2026-12-14",
-          "version": "2026-12-14-e2481d4",
+          "pin": "2026-12-15",
+          "version": "2026-12-15-04d96a9",
           "name": "Win shadPS4 Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-shadPS4-Manager.exe"
         }
@@ -143,8 +143,8 @@
             "version": "VERSION"
           },
           "repo": "Vita3K/Vita3K-builds",
-          "pin": "4629",
-          "version": "4629",
+          "pin": "4648",
+          "version": "4648",
           "name": "Win Vita3K Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\app\\Win-Vita3K-Manager.exe"
         }
