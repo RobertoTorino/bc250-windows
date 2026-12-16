@@ -1,3 +1,7 @@
+Changelog: 16-12-2026 08:28:49
+
+Release 0.10.0. Pins win-check-v0.4.0, win-quickfix-v0.4.0, win-xenia-v0.5.0, win-shadps4-v0.6.0, win-pcsx2-v0.6.0, win-ppsspp-v0.5.0, win-rpcs3-v0.4.0, win-vita3k-v0.7.0, win-sftp-v0.4.0, win-password-v0.4.0, win-quiz-v0.4.0, win-datstation-v0.4.0, win-ssd-v0.4.0, win-overlay-v0.4.0, win-controller-v0.4.0, win-turing-v0.4.0, win-bios-v0.4.0, win-upscaler-v0.4.0, win-clb-v0.4.0, win-acpi-v0.4.0, win-consoles-v0.4.0, win-kytyps5-v0.4.0, win-webcam-v0.4.0, win-cores-v0.4.0, win-driver-v0.3.0.
+
 Changelog: 16-12-2026 07:12:39
 
 Added. A Particles II pill on the Settings page, after Particles, from the Bazzite suite's portal. With it on, glowing orange particles in different sizes drift behind the main view and follow the motion of a DualSense or a DualShock 4. It is off at first, and the portal remembers it (portal/particles_2). It works in Gunmetal alone and without a wallpaper, as Particles. Turning one of the two on turns the other off. It works on a USB cable and over Bluetooth. Over Bluetooth, the portal asks a PlayStation controller for its full reports while Particles II is on, which also gives its touchpad. The controller keeps sending them until it is turned off, and an older DirectInput game may not read it until then. gamepad.py reads the sensor with turning(), from the SDL2.dll that pygame-ce has loaded, and turns it off half a second after the last question.

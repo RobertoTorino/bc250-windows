@@ -6,7 +6,7 @@ APP_NAME = "Win System Overlay"
 APP_ID = "win-system-overlay"
 EXE_NAME = "Win-System-Overlay"       # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 
