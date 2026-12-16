@@ -1,3 +1,8 @@
+Changelog: 16-12-2026 09:02:01
+
+Added. apps/driver/later keeps recovery-later.ps1, the real steps for a later version of Win GPU Driver, with a README that says what it is for. No release ships it.
+Fixed. That README has the badges every README needs. CI failed without them.
+
 Changelog: 16-12-2026 07:12:39
 
 Added. The Portal Tour shows the Particles II pill, its voice says Particles two, and its fingerprint covers core's drift.py. tools/make_design.py lists Gunmetal's drifting particles, and DESIGN.md with them. The wiki's Portal chapter describes the pill and the motion sensor, and what it changes for a PlayStation controller over Bluetooth. The Portal Tour, Architecture and Development pages name them too.
