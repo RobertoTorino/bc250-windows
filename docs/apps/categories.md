@@ -32,7 +32,7 @@ name.
 |---|---|---|
 | ![](../assets/categories/sustainable.webp){ .app-icon } | **Sustainable** | The board itself: test it, tune it, unlock it, cool it, and keep it running well for a long time. |
 | ![](../assets/categories/graphics.webp){ .app-icon } | **Graphics** | Graphics features for games on the board's GPU. |
-| ![](../assets/categories/system.webp){ .app-icon } | **System** | Handy tools around the board. |
+| ![](../assets/categories/system.webp){ .app-icon } | **System** | Handy tools for the board, such as the BIOS settings and small quickfixes. |
 | ![](../assets/categories/management.webp){ .app-icon } | **Management** | Manage what goes with the board. They include the Turing Smart Screen, the PS5 HD Camera as a webcam and the DualSense's firmware. Others cover file transfer and passwords. |
 | ![](../assets/categories/gaming.webp){ .app-icon } | **Gaming** | Apps for playing games. |
 

@@ -10,8 +10,8 @@ its pill lit, and the line that stood beside a step is its pill's tooltip. The l
 step_states); the window (main_window.py) holds the command line the commands run in and the GitHub runs the header
 reads. It also places this page's three time boxes and its info symbol in the header, and its ticker under the
 pills. Above the pills, an orange banner says when the wiki's Portal Tour is older than the portal
-(flow.video_reason), with Record new video now; Start new release waits for it (owner, 15-11-2026: the owner records
-the video)."""
+(flow.video_reason), with Record. Start new release waits for it (owner, 15-11-2026: the owner records the
+video). A second one beside it says when the suite's website is behind (flow.website_reason). It holds nothing."""
 
 from __future__ import annotations
 
@@ -57,6 +57,7 @@ RUNNING = {
 RUNNING_ELSE = "A command runs. Its output is on the Commands tab. The steps go on when it ends."
 REJECTED_KEY = "release/rejected"     # "<run url>|<portal tag>" of each Not OK, the newest 20
 DEFAULT_MESSAGE = "see changelog"      # every commit's message (owner, 11-12-2026: no field for it anymore)
+BANNER_H = 28                         # the video's and the website's banner (owner, 15-12-2026: half the size)
 PILLS_A_ROW = 5                       # the steps' pills: fifteen in three rows
 WAITS = ("ci_box", "ready_box", "finished_box")     # the steps with nothing to press: a box, lit while it is the step
 
@@ -81,6 +82,20 @@ class StepBox(MetricBox):
     def set_colour(self, colour: str) -> None:
         super().set_colour(colour)
         self.setStyleSheet(self.styleSheet() + f"QLabel:disabled {{ color:{muted(current_theme())}; }}")
+
+
+def small_banner() -> tuple[QFrame, QLabel]:
+    """An orange banner BANNER_H high and its line, hidden."""
+    banner = QFrame()
+    banner.setStyleSheet(f"QFrame {{ background:{ORANGE}; border-radius:6px; }}")
+    banner.setFixedHeight(BANNER_H)
+    row = QHBoxLayout(banner)
+    row.setContentsMargins(10, 3, 4, 3)
+    note = QLabel()
+    note.setStyleSheet("QLabel { color:#1b1b1b; font-weight:700; background:transparent; }")
+    row.addWidget(note, 1)
+    banner.hide()
+    return banner, note
 
 
 def short_time(text: str) -> str:
@@ -162,20 +177,23 @@ class ReleasePage(QWidget):
         self.reject_button.clicked.connect(self.reject)
         self.finish_button.clicked.connect(self.pull)
         self.open_button.clicked.connect(self.open_run)
-        # The portal video's banner (owner, 15-11-2026): orange while the wiki's Portal Tour is older than the portal
-        self.video_banner = QFrame()
-        self.video_banner.setStyleSheet(f"QFrame {{ background:{ORANGE}; border-radius:6px; }}")
-        banner = QHBoxLayout(self.video_banner)
-        self.video_note = QLabel()
-        self.video_note.setWordWrap(True)
-        self.video_note.setStyleSheet("color:#1b1b1b; font-weight:700; background:transparent;")
-        self.record_button = QPushButton("Record new video now")
+        # Two small banners side by side (owner, 15-12-2026), each with its reason in its tooltip. The portal video's
+        # (owner, 15-11-2026): orange while the wiki's Portal Tour is older than the portal. The website's: orange
+        # while the suite's website is behind this checkout. It has no button: Nexus Website publishes it.
+        self.video_banner, self.video_note = small_banner()
+        self.record_button = QPushButton("Record")
+        self.record_button.setStyleSheet("QPushButton { background:#1b1b1b; color:white; border:none; "
+                                         "border-radius:4px; padding:2px 14px; font-weight:700; }"
+                                         "QPushButton:disabled { color:#8a8a8a; }")
         self.record_button.setToolTip(f"Record the wiki's Portal Tour from this checkout ({flow.RECORD_VIDEO}). It "
                                       "takes a few minutes, with the voice of Nexus TTS's speech engine. The output is on the Commands tab")
         self.record_button.clicked.connect(self.record_video)
-        banner.addWidget(self.video_note, 1)
-        banner.addWidget(self.record_button)
-        self.video_banner.hide()
+        self.video_banner.layout().addWidget(self.record_button)
+        self.website_banner, self.website_note = small_banner()
+        self.reminders = QHBoxLayout()
+        self.reminders.setSpacing(8)
+        self.reminders.addWidget(self.video_banner, 1)
+        self.reminders.addWidget(self.website_banner, 1)
         self.video_reason = ""                  # why the video must be recorded first; read with the checkout
         # How long the previous release took from its first step to Finished, the one being made and the deviation between
         # the two (owner, 20-11-2026); a deviation over the limit also shows in an orange banner. The window places
@@ -269,11 +287,11 @@ class ReleasePage(QWidget):
         self.banners = QWidget()
         banners = QVBoxLayout(self.banners)
         banners.setContentsMargins(0, 0, 0, 0)
-        banners.addWidget(self.video_banner)
+        banners.addLayout(self.reminders)
         banners.addWidget(self.slow_banner)
         banners.addWidget(self.why_not)
         banners.addStretch(1)
-        self.banners.setMinimumHeight(self.video_banner.sizeHint().height())
+        self.banners.setMinimumHeight(BANNER_H)
         # Never higher than its banners: until GitHub's runs are in, the ticker is hidden, and this place took half
         # of its height, so the pills jumped up when the window opened (owner, 11-12-2026).
         self.banners.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
@@ -465,6 +483,7 @@ class ReleasePage(QWidget):
         self.portal_choice.clear()
         self.portal_choice.addItems(flow.waiting_portals(root))
         self.show_video(flow.video_reason(root))
+        self.show_website(flow.website_reason(root))
 
     def chosen(self) -> list[flow.Pick]:
         for pick, combo, notes in self.rows:
@@ -759,9 +778,16 @@ class ReleasePage(QWidget):
     def show_video(self, reason: str) -> None:
         """The portal video's banner: shown with *reason* while the video must be recorded first."""
         self.video_reason = reason
-        self.video_note.setText(reason)
+        self.video_note.setText("Record new video" if reason == flow.VIDEO_STALE else "Video check failed")
+        self.video_note.setToolTip(reason)
         self.video_banner.setVisible(bool(reason))
         self.show_state()
+
+    def show_website(self, reason: str) -> None:
+        """The website's banner: shown with *reason* in its tooltip while the website is behind. It holds nothing."""
+        self.website_note.setText("Website check failed" if "could not run" in reason else "Release the website")
+        self.website_note.setToolTip(f"{reason}\n\nPublish it with Nexus Website, then Refresh here." if reason else "")
+        self.website_banner.setVisible(bool(reason))
 
     def record_video(self) -> None:
         """Records the wiki's Portal Tour on the Commands tab; when it ends, the checkout is read again and the

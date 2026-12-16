@@ -73,10 +73,15 @@ BANNER_IN = 0.08                # the intro's banner fades in over this part of 
 
 def next_in_direction(current: QRect, others: list[QRect], direction: str) -> int | None:
     """The index of the rectangle nearest *current* in *direction* (up, down, left, right), None when nothing lies
-    that way. A tile in line counts more than one off to the side."""
+    that way. A tile in line counts more than one off to the side. Left and right stay in the row while it has one that
+    way: past a pill that is grayed out, they went up to the row above (owner, 16-12-2026)."""
     best, best_cost = None, 0.0
     cx, cy = current.center().x(), current.center().y()
+    row = [rect.top() <= cy <= rect.bottom() and (rect.center().x() - cx) * (1 if direction == "right" else -1) > 4
+           for rect in others] if direction in ("left", "right") else []
     for i, rect in enumerate(others):
+        if any(row) and not row[i]:
+            continue
         dx, dy = rect.center().x() - cx, rect.center().y() - cy
         ahead, aside = {"right": (dx, dy), "left": (-dx, dy), "down": (dy, dx), "up": (-dy, dx)}[direction]
         if ahead <= 4:

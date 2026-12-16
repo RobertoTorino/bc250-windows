@@ -92,8 +92,8 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
 - The [portal](portal.md) shows the weather in its status only for a place you choose on its Settings page. The
   name you search for goes to Open-Meteo (`geocoding-api.open-meteo.com`, `api.open-meteo.com`). After that, the
   place's coordinates go there every 30 minutes while the portal is not minimized. Open-Meteo needs no account.
-  When you click the weather, Brave Browser opens the place's forecast at `wttr.in`. That sends the place's
-  coordinates to wttr.in.
+  When you click the weather, Brave Browser opens the place's forecast at `www.yr.no`. That sends the place's
+  coordinates to Yr.
 - [Win Screen Manager](apps/turing.md#settings) shows the weather only for a place you choose. The name you search
   for goes to Open-Meteo (`geocoding-api.open-meteo.com`, `api.open-meteo.com`). After that, the place's
   coordinates go there every 30 minutes while the screen shows its Weather tile. Open-Meteo needs no account.

@@ -15,10 +15,10 @@ owner, 02-12-2026). On the right of the symbols
 how many apps are installed (installed / listed), and under it the status, a line each (owner, 12-11-2026): the
 CPU's and the GPU's load and temperature, the date and time (status.py: the loads every 2 s, the clock every
 second) and, with a place chosen, the weather (weather.py, from Open-Meteo every 30 minutes): its symbol, the
-place's name, the temperature and the sky; a click opens its forecast at wttr.in in Brave Browser. ☰ opens the Settings page (owner, 04-11-2026, as the Windows Portable Suite's portal;
+place's name, the temperature and the sky; a click opens its forecast at yr.no in Brave Browser. ☰ opens the Settings page (owner, 04-11-2026, as the Windows Portable Suite's portal;
 the ☰ button on the controller too, B back): the Desktop icons (Yes or No; a click switches), Sound, the theme (a
-click goes to the next one), the wallpaper, the clock (12 or 24 hours, the seconds, the board's time zone, CET or
-UTC), the weather's place, the touchpad's speed and the falling particles, each pill with a short line. Then a category strip (the category of the apps' icons, apps.toml) with the notice of updates beside it, and the tiles of
+click goes to the next one), the wallpaper, the two kinds of particles, the clock (12 or 24 hours, the seconds, the board's time zone, CET or
+UTC), the weather's place, the touchpad's speed and Start at login (autostart.py), each pill with a short line. Then a category strip (the category of the apps' icons, apps.toml) with the notice of updates beside it, and the tiles of
 the open category; check is the first tile on Sustainable (owner, 20-10-2026). The portal always opens on the
 first category (owner, 20-10-2026). Everything is reached with the keyboard, the mouse or a controller
 (gamepad.py).
@@ -109,7 +109,7 @@ from bc250_core.app import switch_theme
 from bc250_core.widgets import Pill, current_theme
 
 from . import audio, batteries, desktop_icons, glyphs, keyboard, music, pointer, shortcuts, status, sysinfo, tour
-from . import changelog, wallpaper, weather
+from . import autostart, changelog, wallpaper, weather
 from .bigpicture import INTRO_BANNER, UPDATE_BANNER, BigPicture, HeaderPill, Intro, SymbolButton
 from .design import PREVIEW_SIZE, SECTION_GAP, STEP_BUTTON, VALUE_PX
 from .gamepad import TOUCH_SPEED, Gamepad
@@ -169,6 +169,9 @@ PLACE_KEY = "portal/weather_place"
 TOUCH_KEY = "portal/touchpad_speed"
 PARTICLES_TIP = ("Small orange particles that fall behind the main view. They move only while the portal is in "
                  "front. Click to switch.")
+DRIFT_KEY = "portal/particles_2"            # the Particles II pill (owner, 16-12-2026)
+DRIFT_TIP = ("Orange particles in different sizes that drift behind the main view. They follow a DualSense or a "
+             "DualShock 4 as you move it, while the portal is in front. It turns Particles off. Click to switch.")
 PARTICLES_OFF = "Only in the Gunmetal theme, without a wallpaper."
 WEBSITE_URL = "https://robertotorino.github.io/bc250-windows-suite/"    # the suite's website (owner, 01-12-2026)
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)    # % of gamepad.TOUCH_SPEED: the Touchpad pill's steps, a click the next
@@ -178,7 +181,7 @@ LAUNCH_ICON_FILES: dict[tuple[str, str], str] = {}  # (key, label): an icon of o
 CATEGORY_HINTS = {
     "sustainable": "The board itself: test it, tune it, unlock it, cool it, and keep it running well for a long time.",
     "graphics": "Graphics features for games on the board's GPU.",
-    "system": "Handy tools around the board.",
+    "system": "Handy tools for the board, such as the BIOS settings and small quickfixes.",
     "management": "Manage what goes with the board. They include the Turing Smart Screen, the PS5 HD Camera as a "
                   "webcam and the DualSense's firmware. Others cover file transfer and passwords.",
     "gaming": "Apps for playing games.",
@@ -768,8 +771,9 @@ class MainWindow(QMainWindow):
         self.apps_button.clicked.connect(self.install_missing)               # 01-11-2026)
         self.updates_button = SymbolButton(glyphs.install_updates)
         self.updates_button.clicked.connect(self.install_all)
-        self.settings_button = SymbolButton(glyphs.menu, "Settings: Desktop icons, sound, music, theme, wallpaper, clock, "
-                                            "weather and touchpad. The ☰ button on the controller opens them too.")
+        self.settings_button = SymbolButton(glyphs.menu, "Settings: Desktop icons, sound, music, theme, wallpaper, particles, "
+                                            "clock, weather, touchpad and start at login. The ☰ button on the controller "
+                                            "opens them too.")
         self.settings_button.clicked.connect(self.toggle_settings)
         self.close_button = SymbolButton(glyphs.close, "Exit: close the portal. B on the controller and Escape close "
                                          "it too.")
@@ -833,12 +837,22 @@ class MainWindow(QMainWindow):
         self.particles_on = self.settings.value(PARTICLES_KEY, False, type=bool)
         self.particles_box = TogglePill("Particles", PARTICLES_TIP, self.particles_on)
         self.particles_box.toggled.connect(self._set_particles)
+        # Particles II (owner, 16-12-2026): they follow the controller's motion; one of the two is on at a time
+        self.drift_on = self.settings.value(DRIFT_KEY, False, type=bool)
+        self.drift_box = TogglePill("Particles II", DRIFT_TIP, self.drift_on)
+        self.drift_box.toggled.connect(self._set_drift)
+        self.big.drift.motion = self.gamepad.turning
         self.clock_pill = HeaderPill("12 h", "Clock")
         self.clock_pill.clicked.connect(self._clock_menu)
         self.weather_pill = HeaderPill("None", "Weather")
         self.weather_pill.clicked.connect(self._weather_menu)
         self.touch_pill = HeaderPill("100 %", "Touchpad")
         self.touch_pill.clicked.connect(self._next_touch_speed)
+        # Start at login (owner, 14-12-2026, as Steam's Big Picture Mode): the Startup shortcut itself is the setting
+        self.login_box = TogglePill(
+            "Start at login", "On: the portal opens fullscreen when you sign in to Windows. Click to switch.",
+            autostart.enabled())
+        self.login_box.toggled.connect(self._set_login)
         # The settings have a page of their own behind ☰ (owner, 04-11-2026, as the Windows Portable Suite's portal);
         # what acts on the apps stays in the header, as big symbols (owner, 05-11-2026), ☰ at the top right, and
         # the close symbol in the corner itself (owner, 12-11-2026), minimize left of it (owner, 25-11-2026).
@@ -867,8 +881,8 @@ class MainWindow(QMainWindow):
         self.weather_job.finished.connect(self._weather_came)
         self.weather_job.failed.connect(self._weather_failed)
         self.setting_pills = [self.icons_box, self.sound_box, self.music_box, self.track_pill, self.theme_pill,
-                              self.wallpaper_pill, self.clock_pill, self.weather_pill, self.touch_pill,
-                              self.particles_box]     # last: grayed out in Portable, it leaves no gap in the row
+                              self.wallpaper_pill, self.particles_box, self.drift_box, self.clock_pill,
+                              self.weather_pill, self.touch_pill, self.login_box]
         self.big.place_settings(self.setting_pills)
 
         self._show_sound()
@@ -1705,7 +1719,7 @@ class MainWindow(QMainWindow):
         if self.weather_error:
             tip += f"\n\n{self.weather_error} Asked again in {weather.INTERVAL_S // 60} minutes."
         self.big.set_weather(name, detail, glyph, now is not None,
-                             tip + "\n\nClick for the forecast at wttr.in in Brave Browser. The Weather pill on the "
+                             tip + "\n\nClick for the forecast at yr.no in Brave Browser. The Weather pill on the "
                              "Settings page updates it or changes the place.")
 
     # ------------------------------------------------------------------------------------------- the touchpad
@@ -1748,6 +1762,17 @@ class MainWindow(QMainWindow):
                 desktop_icons.remove(self.desktop, self.menu, self.kept_shortcuts())
         except OSError as exc:
             QMessageBox.warning(self, APP_NAME, f"The Desktop icons could not be changed:\n\n{exc}")
+
+    def _set_login(self, on: bool) -> None:
+        """Start at login: the shortcut in the Startup folder is written or removed. The pill then shows what is
+        there, so it goes back when Windows refused."""
+        try:
+            autostart.set_enabled(on)
+        except (OSError, RuntimeError) as exc:
+            self.login_box.blockSignals(True)
+            self.login_box.setChecked(autostart.enabled())
+            self.login_box.blockSignals(False)
+            QMessageBox.warning(self, APP_NAME, f"The Startup shortcut could not be changed:\n\n{private(str(exc))}")
 
     # --------------------------------------------------------------------------------- sound and the intro
     def _show_sound(self) -> None:
@@ -1804,20 +1829,32 @@ class MainWindow(QMainWindow):
         self._sync_music()
 
     def _show_particles(self) -> None:
-        """The Particles pill: the user's choice, or No and grayed out in a theme without particles or with a
-        wallpaper, its tooltip saying why. The view's particles follow it."""
-        available = current_theme().particles is not None and wallpaper.shown() is None
-        on = self.particles_on and available
-        self.particles_box.blockSignals(True)
-        self.particles_box.setChecked(on)
-        self.particles_box.blockSignals(False)
-        self.particles_box.set_value("Yes" if on else "No", PARTICLES_TIP if available else PARTICLES_OFF)
-        self.particles_box.setEnabled(available)
-        self.big.set_particles(on)
+        """The Particles and Particles II pills: the user's choice, or No and grayed out in a theme without them or
+        with a wallpaper, the tooltip saying why. The view's particles follow them."""
+        theme, plain = current_theme(), wallpaper.shown() is None
+        for pill, look, chosen, tip, show in (
+                (self.particles_box, theme.particles, self.particles_on, PARTICLES_TIP, self.big.set_particles),
+                (self.drift_box, theme.drift, self.drift_on, DRIFT_TIP, self.big.set_drift)):
+            available = look is not None and plain
+            on = chosen and available
+            pill.blockSignals(True)
+            pill.setChecked(on)
+            pill.blockSignals(False)
+            pill.set_value("Yes" if on else "No", tip if available else PARTICLES_OFF)
+            pill.setEnabled(available)
+            show(on)
 
     def _set_particles(self, on: bool) -> None:
-        self.particles_on = on
-        self.settings.setValue(PARTICLES_KEY, on)
+        self._choose_particles(on, self.drift_on and not on)
+
+    def _set_drift(self, on: bool) -> None:
+        self._choose_particles(self.particles_on and not on, on)
+
+    def _choose_particles(self, particles: bool, drift: bool) -> None:
+        """One kind at a time: turning one on turns the other off (owner, 16-12-2026)."""
+        self.particles_on, self.drift_on = particles, drift
+        self.settings.setValue(PARTICLES_KEY, particles)
+        self.settings.setValue(DRIFT_KEY, drift)
         self._show_particles()
 
     def _track_menu(self) -> None:
@@ -2385,7 +2422,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, APP_NAME, f"{name} could not be started ({start.line()}).")
 
     def open_weather(self) -> None:
-        """A click on the weather: the place's forecast at wttr.in in Brave Browser, or what is needed for it."""
+        """A click on the weather: the place's forecast at yr.no in Brave Browser, or what is needed for it."""
         if self.place is None:
             return
         try:

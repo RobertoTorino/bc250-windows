@@ -764,6 +764,23 @@ def test_the_portal_video_check(tmp_path):
     assert "could not run" in flow.video_reason(tmp_path, str(tmp_path / "no-python"))
 
 
+def test_the_website_check(tmp_path):
+    """Nexus Website's --check: "" when the website is up to date or the suite has no website app, else its lines."""
+    import sys
+    from nexus_release_tool import flow
+    assert flow.website_reason(tmp_path) == ""                                 # no website app in this suite
+    main = tmp_path / "dev" / "website" / "nexus_website" / "__main__.py"
+    main.parent.mkdir(parents=True)
+    main.write_text("import sys\nprint('3 files to publish.')\nsys.exit(1)\n")
+    assert flow.website_reason(tmp_path, sys.executable) == "3 files to publish."
+    main.write_text("import sys\nsys.exit(0)\n")
+    assert flow.website_reason(tmp_path, sys.executable) == ""
+    main.write_text("raise ValueError('no such thing')\n")                     # a crash is not "behind"
+    assert flow.website_reason(tmp_path, sys.executable) == \
+        "The website check could not run (ValueError: no such thing)."
+    assert "could not run" in flow.website_reason(tmp_path, str(tmp_path / "no-python"))
+
+
 # --- how long a release takes ---------------------------------------------------------------------------------------
 
 def _timed(sha, file, started, ended, conclusion="success", ref="main"):
@@ -1106,8 +1123,9 @@ def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release
     assert w.ticker.parent() is page and page.layout().indexOf(w.ticker) > page.layout().indexOf(page.banners)
     # The banners' place is kept while none shows, so the pills stay where they are
     assert page.video_banner.isHidden() and page.slow_banner.isHidden()
-    assert page.banners.minimumHeight() == page.video_banner.sizeHint().height() > 0
-    assert page.video_banner.parent() is page.slow_banner.parent() is page.why_not.parent() is page.banners
+    assert page.banners.minimumHeight() == page.video_banner.height() == page.website_banner.height() == 28
+    assert page.video_banner.parent() is page.website_banner.parent() is page.banners
+    assert page.slow_banner.parent() is page.why_not.parent() is page.banners
     # The pills are at the same height before GitHub's runs are in (the ticker hidden) and after (owner,
     # 11-12-2026: they jumped up when the window opened)
     from PyQt6.QtWidgets import QApplication

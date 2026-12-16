@@ -7,7 +7,7 @@
 The portal is the BC250 Windows Suite's front door. It is one fullscreen view that installs, opens, updates and
 removes the suite's apps. It suits a TV and a controller as much as a desk, as Steam's Big Picture does for Steam. It
 works with the keyboard, the mouse or a controller alike. The [Portal Tour](portal-tour.md) shows it in a video
-of about five and a half minutes.
+of about six minutes.
 
 The portal opens with a short animated intro of about three seconds, with its own sound. The intro shows the suite's
 icon and its name, **BC250 WINDOWS SUITE**, before the view appears. To skip it, press any key, click, or press any
@@ -29,7 +29,7 @@ none.
 
 Under them is the status, one line:
 
-- The weather in the place you chose on the Settings page, after its symbol, as in **Amsterdam 8°C Partly cloudy**
+- The weather in the place you chose on the Settings page, after its symbol, as in **Brăila 8°C Partly cloudy**
 - The CPU's and the GPU's load and temperature, as in **CPU 12% 54°C | GPU 3% 61°C**
 - The date and the time, as in **Thursday 11/5/26 | 07:44 PM CEST**
 
@@ -176,6 +176,15 @@ goes. Like the rest of the controller, the touchpad works while the portal has t
 too. In an app the portal opened, the app's own touchpad mouse takes over, at the same speed. The portal sends the
 moves and the clicks to Windows as mouse input, and adds no device. A controller that Steam Input owns has the
 touchpad of Steam's desktop layout instead.
+
+**The motion sensor.** The particles of **Particles II** on the Settings page follow the controller as you move it.
+The portal reads the motion sensor only while they show and the portal has the focus.
+
+**USB or Bluetooth.** Particles II works with a PlayStation controller on a USB cable and over Bluetooth. Over
+Bluetooth, such a controller first sends only its buttons and sticks. Particles II asks it for everything, and the
+touchpad works from then on too. The controller keeps this until you turn it off. An older game may not see the
+controller in that state. Then turn the controller off and on again. Without Particles II, the portal changes
+nothing, and the touchpad needs the USB cable.
 
 **Handhelds.** The view is made for a TV at 1080 p or 4K as much as for a handheld. Examples are the Steam Deck at
 1280 x 800 and the ROG XBOX Ally X. The Ally X has 1920 x 1080, shown at 1280 x 720 with the desktop's scaling. Below
@@ -328,7 +337,7 @@ that install, the Development tab's tile opens it too.
   comes back. On a desktop without a system tray, the portal goes to the taskbar instead.
 - **☰ Settings** is the symbol at the top right. The ☰ button on the controller opens the page too. That button is
   Start, or Options on a PlayStation controller. The Settings page takes the place of the category strip and the
-  tiles, under the same header. It holds the ten settings below, as pills in rows of five. Hold the pointer over a
+  tiles, under the same header. It holds the twelve settings below, as pills in rows of five. Hold the pointer over a
   pill to read what it does. On a small screen, the page scrolls and follows the focus. Move between the settings
   with the arrow keys, the d-pad or the joystick. Press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
 - **Icons on Desktop**, on the Settings page, says Yes or No. Click it to switch. When it is on, every installed app
@@ -408,6 +417,28 @@ that install, the Development tab's tile opens it too.
     can't. A WebP picture is copied as it is. The portal's `--purge` removes the copy. It leaves your wallpaper
     folder alone.
 
+- **Particles**, on the Settings page, says Yes or No. Click it to switch. With Particles on, small orange
+  particles fall behind the portal's main view. Each one glows and pulls a tail of smoke. They move 20 times a
+  second, only while the portal has the focus. A game takes the focus, so they stand still while you play. The
+  portal remembers the choice. The pill is No and grayed out in another theme than Gunmetal. It is also grayed out
+  while a wallpaper shows. Your choice comes back with Gunmetal and without a wallpaper.
+
+- **Particles II**, on the Settings page, says Yes or No. Click it to switch. With Particles II on, glowing orange
+  particles in different sizes drift behind the portal's main view. They follow the controller as you move it:
+
+    - Turn or tilt it, and the particles go the same way.
+    - Roll it, and they turn around the middle of the view.
+    - Hold it still, and they glide on for a moment, then drift slowly again.
+
+    Big particles move more than small ones. This works with a DualSense, a DualSense Edge, a DualShock 4 and any
+    other controller whose motion sensor SDL can read, on a USB cable or over Bluetooth. Without a motion
+    sensor, the particles only drift. They only drift too when Steam Input owns the controller.
+
+    The particles move 30 times a second, only while the portal has the focus. A game takes the focus, so they
+    stand still while you play. The portal then turns the motion sensor off too. One kind of particles shows at a
+    time, so turning on Particles II turns off Particles, and the other way around. The pill follows the same rules as
+    Particles. It works in the Gunmetal theme alone, without a wallpaper, and the portal remembers your choice.
+
 - **Clock**, on the Settings page, shows **12 h** or **24 h**. It sets how the time in the status reads. Click it
   for its menu:
 
@@ -430,7 +461,7 @@ that install, the Development tab's tile opens it too.
     The status then starts with the weather, before the loads. It shows a symbol, the place's
     name, the temperature and the sky. The symbol is a sun or moon, clouds, fog, rain, snow or thunder. Hover over
     the weather to see the wind and the humidity too. Click the weather to open the forecast for the place at
-    [wttr.in](https://wttr.in/), a page without ads, in Brave Browser. Brave Browser must be installed.
+    [Yr](https://www.yr.no/en) in Brave Browser. Brave Browser must be installed.
     Without it, the portal says so. The portal gets the weather again every 30 minutes while it is
     not minimized. **Update the weather now** asks at once. When Open-Meteo cannot be reached, the last weather
     stays, and its tooltip says why. **No weather** removes it, and nothing goes to Open-Meteo anymore. Until you
@@ -439,11 +470,11 @@ that install, the Development tab's tile opens it too.
 - **Touchpad**, on the Settings page, shows the speed. It sets how fast the touchpad of a DualShock 4 or a DualSense
   moves the mouse pointer. Click it for the next speed. The steps are 50, 75, 100, 125 and 150 %, then 50 again. At
   first, it is 100 %, the normal speed. The new speed applies at once, and the portal remembers it.
-- **Particles**, on the Settings page, says Yes or No. Click it to switch. With Particles on, small orange
-  particles fall behind the portal's main view. Each one glows and pulls a tail of smoke. They move 20 times a
-  second, only while the portal has the focus. A game takes the focus, so they stand still while you play. The
-  portal remembers the choice. The pill is No and grayed out in another theme than Gunmetal. It is also grayed out
-  while a wallpaper shows. Your choice comes back with Gunmetal and without a wallpaper.
+- **Start at login**, on the Settings page, says Yes or No. Click it to switch. When it is on, the portal opens
+  fullscreen with its intro each time you sign in to Windows. The setting is a shortcut in your Startup folder,
+  `BC250 Windows Suite.lnk`. Turning it off removes that shortcut. When the portal already runs, a second start
+  brings it to the front. Windows can turn the shortcut off too, under Startup apps in Task Manager. Then turn it
+  on again there.
 - **Sys info**, a symbol at the top, opens a small window with what the system reports about the board. It lists
   these parts:
 
@@ -481,6 +512,7 @@ What it installs:
 | The portal's settings | `%APPDATA%\bc250-windows-suite\bc250-windows-suite-portal.ini` | A settings file of your own. Nothing goes in the registry |
 | What the apps found outside the suite, one file per app | `%LOCALAPPDATA%\bc250-windows-suite\upstream\` | For **Outside the suite** on the tiles. The apps write it, and the portal reads it |
 | Start-menu entry, Desktop shortcut | The **BC250 Windows Suite** folder in the Start menu, the Desktop | The portal's icon is the one way in. The apps' own icons are optional, with **Icons on Desktop** |
+| `BC250 Windows Suite.lnk`, while **Start at login** is on | Your Startup folder | Windows starts what is there when you sign in. The uninstaller removes it |
 
 To uninstall, run the release's `install.ps1 --uninstall`. [Install](install.md) says where it is. Close the portal
 first. This removes the portal, its shortcuts, Board Test and Quickfix. It keeps the settings and the wallpaper. Add

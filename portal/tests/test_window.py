@@ -1212,8 +1212,9 @@ def test_the_header_is_an_apps_header_with_symbols(window):
     assert " | " in window.big.status.text()
     assert [(p.value.text(), p.caption.text()) for p in window.setting_pills] == [
         ("No", "Icons on Desktop"), (sound, "Sound"), (sound, "Music"), ("Built-in", "Music track"),
-        ("Portable", "Theme switcher"), ("None", "Wallpaper"),
-        ("12 h", "Clock"), ("None", "Weather"), ("100 %", "Touchpad"), ("No", "Particles")]
+        ("Portable", "Theme switcher"), ("None", "Wallpaper"), ("No", "Particles"), ("No", "Particles II"),
+        ("12 h", "Clock"), ("None", "Weather"), ("100 %", "Touchpad"),
+        ("No", "Start at login")]
     assert "verified using checksums" in window.source_text
 
 
@@ -1601,7 +1602,7 @@ def test_the_weather_shows_once_a_place_is_chosen(qapp, home, settings_dir, tmp_
 
 
 def test_a_click_on_the_weather_opens_its_forecast(window, monkeypatch):
-    """The place's forecast at wttr.in in Brave Browser (owner, 24-11-2026); without Brave the portal says so."""
+    """The place's forecast at yr.no in Brave Browser (owner, 02-12-2026); without Brave the portal says so."""
     from PyQt6.QtCore import QPointF, Qt
     from PyQt6.QtGui import QMouseEvent
     from PyQt6.QtWidgets import QApplication
@@ -1621,8 +1622,8 @@ def test_a_click_on_the_weather_opens_its_forecast(window, monkeypatch):
             QApplication.sendEvent(line, QMouseEvent(kind, QPointF(5, 5), QPointF(5, 5), Qt.MouseButton.LeftButton,
                                                      Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
     click()
-    assert started == [["brave.exe", "https://wttr.in/52.3700,4.8900"]] and said == []
-    assert "Click for the forecast at wttr.in in Brave Browser" in line.toolTip()
+    assert started == [["brave.exe", "https://www.yr.no/en/forecast/daily-table/52.3700,4.8900"]] and said == []
+    assert "Click for the forecast at yr.no in Brave Browser" in line.toolTip()
     installed[0] = None                                                     # Brave Browser is not installed
     click()
     assert len(started) == 1 and "Brave Browser is required" in said[-1]

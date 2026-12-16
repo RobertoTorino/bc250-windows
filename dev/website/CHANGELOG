@@ -1,3 +1,15 @@
+Changelog: 16-12-2026 07:12:39
+
+Added. copy.md names the falling particles and the particles that follow a DualSense.
+
+Changelog: 16-12-2026 06:58:21
+
+Fixed. The Portal Tour's text says that the video is six minutes long.
+
+Changelog: 16-12-2026 01:10:55
+
+Added. python -m nexus_website --check says why the website is behind this checkout and exits with 1, or with 0 when it is up to date. Nexus Release Tool's banner uses it.
+
 Changelog: 15-12-2026 23:10:00
 
 Fixed. copy.md's line for Win GPU Driver names the restore points and backups.

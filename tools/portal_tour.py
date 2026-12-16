@@ -31,7 +31,7 @@ poster, docs/images/portal/portal-tour-poster.webp (the title card). --wiki-only
 
 The portal in the video starts in Gunmetal with the Particles pill on (owner, 15-12-2026). Its header shows sample
 values, never those of the computer it is recorded on, and nothing is asked over the network: the weather is a sample
-answer of Open-Meteo, and the forecast the weather opens is a picture of wttr.in's page (FORECAST).
+answer of Open-Meteo, and the forecast the weather opens is a picture of yr.no's page (FORECAST).
 
 The wiki's video must keep up with the portal (owner, 14-11-2026). --wiki also writes tools/portal-tour.stamp: a
 fingerprint of what the video shows (the portal's code and pictures, core's colors and this script). --check says
@@ -74,16 +74,17 @@ BEHIND = "overlay"
 BOARD = "cores"                                     # the tile whose mark the tour points at
 BOARD_TIP = "quickfix"                              # its quickfix that changes the board has a tip that fits
 THEME = "gunmetal"                                  # the theme it starts in: the one with the particles
-LOADS, CLOCK = "CPU 12% 54°C | GPU 3% 61°C", "Tuesday 12/15/26 | 08:05 PM CET"    # not the recording computer's own
-WEATHER_AT = "20:05"                                # CLOCK's time, as the weather's tip writes it
+LOADS, CLOCK = "CPU 12% 54°C | GPU 3% 61°C", "Wednesday 12/16/26 | 07:10 AM CET"    # not this computer's own
+WEATHER_AT = "07:10"                                # CLOCK's time, as the weather's tip writes it
 BATTERY = ("Controller", "DualSense Wireless Controller", 80, False)
-TOWN = "Amsterdam"                                  # the weather's place, and Open-Meteo's sample answers about it
-PLACES = {"results": [
-    {"name": TOWN, "admin1": "North Holland", "country": "The Netherlands", "latitude": 52.37403, "longitude": 4.88969},
-    {"name": TOWN, "admin1": "New York", "country": "United States", "latitude": 42.93869, "longitude": -74.18819}]}
-NOW = {"current": {"temperature_2m": 10, "weather_code": 3, "wind_speed_10m": 19, "relative_humidity_2m": 86,
-                   "is_day": 0}}
-FORECAST = SUITE / "tools" / "tour" / "forecast.webp"    # wttr.in's forecast of TOWN on CLOCK's day
+TOWN = "Braila"                                     # the weather's place as typed (owner, 16-12-2026)
+PLACES = {"results": [                              # Open-Meteo's sample answers about it, with its own spelling
+    {"name": "Brăila", "admin1": "Brăila County", "country": "Romania", "latitude": 45.27152, "longitude": 27.97429},
+    {"name": "Brăila", "admin1": "Ialoveni District", "country": "Moldova", "latitude": 46.91233,
+     "longitude": 28.84293}]}
+NOW = {"current": {"temperature_2m": -3, "weather_code": 2, "wind_speed_10m": 11, "relative_humidity_2m": 97,
+                   "is_day": 1}}
+FORECAST = SUITE / "tools" / "tour" / "forecast.webp"    # yr.no's page about TOWN on CLOCK's day
 MUSIC = tour_frames.MUSIC_DIR / "the_quiet_engine_remix.ogg"
 FADE = 2.0                                          # the music fades out over the video's last seconds
 VOICE_MUSIC = 0.12                                  # the music under the voice (owner, 24-11-2026: 35 % too loud)
@@ -100,10 +101,10 @@ WIKI_VIDEO = SUITE / "docs" / "videos" / "portal-tour.mp4"
 WIKI_POSTER = SUITE / "docs" / "images" / "portal" / "portal-tour-poster.webp"
 STAMP = SUITE / "tools" / "portal-tour.stamp"       # the fingerprint of the portal the wiki's video was recorded from
 # What the video shows, with this script: the portal's code and pictures, and core's colors (owner, 06-12-2026), its
-# waves and its particles
+# waves and its two kinds of particles
 SHOWN = (SUITE / "portal" / "bc250_portal", SUITE / "portal" / "images", SUITE / "core" / "bc250_core" / "theme.py",
-         SUITE / "core" / "bc250_core" / "waves.py", SUITE / "core" / "bc250_core" / "particles.py", FORECAST,
-         SUITE / "tools" / "tour_frames.py")
+         SUITE / "core" / "bc250_core" / "waves.py", SUITE / "core" / "bc250_core" / "particles.py",
+         SUITE / "core" / "bc250_core" / "drift.py", FORECAST, SUITE / "tools" / "tour_frames.py")
 MANIFEST = SUITE / "portal" / "apps.toml"            # its tiles show in the video (tiles())
 
 
@@ -133,7 +134,7 @@ class Tour(Recorder):
 
         from bc250_core.app import create_app
         from bc250_core.theme import PORTAL_THEMES, theme_name
-        from bc250_portal import INFO, LOGO_PATH, MANIFEST, audio, music, state_dir, wallpaper
+        from bc250_portal import INFO, LOGO_PATH, MANIFEST, audio, autostart, music, state_dir, wallpaper
         from bc250_portal.batteries import Device
         from bc250_portal.gamepad import Gamepad
         from bc250_portal.manifest import load
@@ -148,6 +149,7 @@ class Tour(Recorder):
         for fmt in (QSettings.Format.NativeFormat, QSettings.Format.IniFormat):
             QSettings.setPath(fmt, QSettings.Scope.UserScope, str(home / ".config"))
         wallpaper.pictures_home = lambda: home / "Pictures"      # Windows names the Pictures folder itself
+        autostart.startup_folder = lambda: home / "Startup"      # and the Startup folder
         entries = load(MANIFEST)
         records = {}
         for entry in entries:
@@ -186,7 +188,7 @@ class Tour(Recorder):
         window.big.set_status(LOADS, CLOCK)
         window.big.set_batteries([Device(*BATTERY)])
         app.sendPostedEvents(None, QEvent.Type.DeferredDelete)      # the recording computer's own battery goes now
-        for surface in (window.big.waves, window.big.particles):     # they move by the video's frames, not the clock
+        for surface in (window.big.waves, window.big.particles, window.big.drift):   # they move by the video's frames, not the clock
             surface.timer.timeout.disconnect(surface.tick)
         tour_frames.place(window)
         window.show()
@@ -237,6 +239,15 @@ class Tour(Recorder):
         self.say("The symbols: Refresh looks again at which apps are installed.")
         self.move(self.at(w.refresh_button), 0.6)
         self.hold(2.6)
+
+        battery = w.big.batteries[0]
+        self.say("The battery indicator shows the battery level of each connected device, your controllers included.")
+        self.move(self.at(battery), 0.6)
+        self.hold(3)
+        self.say("Its tip names the device, here a DualSense controller.")
+        self.show_tip(battery)
+        self.hold(3)
+        self.hide_tip()
 
         self.settings()
         self.weather()
@@ -320,7 +331,8 @@ class Tour(Recorder):
                            (w.theme_pill, "The theme switcher: one look for every app in the suite."),
                            (w.wallpaper_pill, "A wallpaper of your own behind the portal, seen through the pills."),
                            (w.clock_pill, "The clock: 12 or 24 hours, the seconds, and the time zone."),
-                           (w.touch_pill, "The touchpad: how fast a controller's touchpad moves the mouse pointer.")):
+                           (w.touch_pill, "The touchpad: how fast a controller's touchpad moves the mouse pointer."),
+                           (w.login_box, "Start at login: the portal opens when you sign in to Windows.")):
             self.say(text)
             self.move(self.at(pill), 0.6)
             self.hold(2)
@@ -332,6 +344,14 @@ class Tour(Recorder):
         self.say("Another click, and they fall again. They belong to the Gunmetal theme, without a wallpaper.")
         self.click(lambda: w.particles_box.setChecked(True))
         self.hold(2.5)
+        self.say("Particles II: sparks in many sizes. They follow the motion sensor of a DualSense controller.")
+        self.move(self.at(w.drift_box), 0.6)
+        self.click(lambda: w.drift_box.setChecked(True))
+        self.hold(3)
+        self.say("One kind shows at a time, so a click on Particles brings the falling ones back.")
+        self.move(self.at(w.particles_box), 0.6)
+        self.click(lambda: w.particles_box.setChecked(True))
+        self.hold(2)
 
         self.say("Weather: choose a place, and its weather shows at the top.")
         self.move(self.at(w.weather_pill), 0.6)
@@ -369,7 +389,7 @@ class Tour(Recorder):
 
     def weather(self) -> None:
         """The weather in the header, its tip, and the forecast a click on it opens."""
-        from PyQt6.QtCore import QRectF
+        from PyQt6.QtCore import Qt
         from PyQt6.QtGui import QColor, QImage, QPainter
 
         w = self.window
@@ -394,15 +414,24 @@ class Tour(Recorder):
             page = QImage(shown.size(), shown.format())
             page.fill(QColor("black"))
             painter = QPainter(page)
-            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-            width = page.width() * 0.84             # above the captions
-            height = width * picture.height() / picture.width()
-            painter.drawImage(QRectF((page.width() - width) / 2, page.height() * 0.02, width, height), picture)
+            top = picture.scaledToWidth(page.width(), Qt.TransformationMode.SmoothTransformation)
+            painter.drawImage(0, 0, top)
             painter.end()
         self.fade(shown, page, 0.6)
         self.overlay = page
         self.hold(1)
-        self.say("It shows the morning, noon, evening and night of three days, on a page without ads.")
+        self.say("It shows the weather now, and under it a table of the days to come.")
+        self.hold(1)
+        frames = round(2 * self.fps)
+        for i in range(1, frames + 1):              # the page scrolls down to its table
+            if page is not None:
+                part = i / frames
+                page = page.copy()
+                painter = QPainter(page)
+                painter.drawImage(0, -round((top.height() - page.height()) * part * part * (3 - 2 * part)), top)
+                painter.end()
+                self.overlay = page
+            self.emit(self.frame())
         self.hold(5)
         self.wait()
         self.overlay = None
@@ -451,7 +480,7 @@ class Tour(Recorder):
         from PyQt6.QtWidgets import QMessageBox
 
         self.hold(1.5)
-        self.say("The arrows go to the next picture and back, and so do left and right on a controller.")
+        self.say("The arrows go to the next picture and back. Left and right on a controller do the same.")
         self.move(self.over(dialog.next_button), 0.6)
         self.click(lambda: dialog.step(1))
         self.hold(1.6)
@@ -481,7 +510,7 @@ class Tour(Recorder):
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
         self.hold(0.6)
-        self.say("The theme switcher has five looks. The portal shows each one at once, an app when it starts again.")
+        self.say("The theme switcher has five looks. Each click changes the portal to the next one.")
         self.move(self.at(w.theme_pill))
         w.theme_pill.setFocus()                     # its frame has the theme's own color
         self.hold(2)
@@ -545,7 +574,8 @@ class Tour(Recorder):
     # --- what moves behind the portal ------------------------------------------------------------------------
     def moving(self) -> bool:
         big = self.window.big
-        return self.overlay is None and (big.waves.look() is not None or big.particles.look() is not None)
+        return self.overlay is None and any(
+            surface.look() is not None for surface in (big.waves, big.particles, big.drift))
 
     def stay(self, frames: int) -> None:
         """Each frame of its own while the waves or the particles move, else the same picture."""
@@ -559,7 +589,7 @@ class Tour(Recorder):
     def frame(self):
         """The next frame, the waves and the particles a frame further."""
         if self.ffmpeg is not None and self.moving():
-            for surface in (self.window.big.waves, self.window.big.particles):
+            for surface in (self.window.big.waves, self.window.big.particles, self.window.big.drift):
                 look = surface.look()
                 if look is not None:
                     surface.clock += 1 / self.fps
@@ -607,7 +637,8 @@ class Tour(Recorder):
         pointer, self.pointer = self.pointer, (-100, -100)
         w.big.focus_first()
         self.pump()
-        self.say("The d-pad, the joystick or the arrow keys move the focus; A or Enter opens the app, X its menu, Y updates.")
+        self.say("The d-pad, the joystick or the arrow keys move the focus. A or Enter opens the app. "
+                 "X opens its menu, and Y updates it.")
         self.hold(1.2)
         for direction in ("right", "right", "right", "right", "left", "left"):     # the top row: above the captions
             self.press(lambda: w.big.move_focus(direction))

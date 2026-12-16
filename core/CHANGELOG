@@ -1,3 +1,7 @@
+Changelog: 16-12-2026 07:12:39
+
+Added. Drifting particles for the Gunmetal theme, from the Bazzite suite. theme.py has DriftLook and DRIFT, and Gunmetal alone carries them. The new drift.py has DriftSurface, a ParticleSurface. It draws glowing orange particles in eight sizes, 30 frames a second, which drift slowly and follow the controller's pitch, yaw and roll. Frames come only while the window has the focus. New tests in tests/test_drift.py.
+
 Changelog: 15-12-2026 20:49:29
 
 Version 1.1.0.

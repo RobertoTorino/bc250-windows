@@ -53,9 +53,10 @@ def test_twitch_opens_in_brave():
 
 
 def test_the_weather_opens_its_forecast_in_brave():
-    """A click on the weather (owner, 24-11-2026): the place's forecast at wttr.in, a page without ads, by its
+    """A click on the weather (owner, 02-12-2026): the place's forecast at yr.no, by its
     coordinates, in a window of Brave Browser."""
-    assert shortcuts.weather(52.37, 4.89, found).argv == (str(BRAVE), "https://wttr.in/52.3700,4.8900")
+    assert shortcuts.weather(52.37, 4.89, found).argv == (
+        str(BRAVE), "https://www.yr.no/en/forecast/daily-table/52.3700,4.8900")
     with pytest.raises(shortcuts.Missing, match="Brave Browser is required.*to open the weather"):
         shortcuts.weather(52.37, 4.89, none)
 

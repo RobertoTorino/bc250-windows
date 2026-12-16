@@ -6,8 +6,8 @@ the home folder, Steam's own steam.exe in the folder its registry key names (cor
 YouTube and Twitch each in a maximized window of Brave Browser (which must be installed), GitHub in the browser
 Windows opens an address with, the pages of Windows' Settings by their ms-settings addresses, and Windows' Snipping Tool for the Screenshot symbol
 (owner, 02-12-2026). A click on the
-weather opens the place's forecast at wttr.in in Brave Browser (owner, 24-11-2026: a page without ads). A shortcut
-whose program is missing raises Missing with the line the window shows.
+weather opens the place's forecast at yr.no in Brave Browser (owner, 02-12-2026: wttr.in had no weather data
+anymore). A shortcut whose program is missing raises Missing with the line the window shows.
 
 Brave Browser is found as Windows finds a program by its name: the App Paths entry of brave.exe, the user's own
 first, then the machine's (only read). Snipping Tool is found the same way, else in Windows' System32 folder."""
@@ -29,7 +29,8 @@ YOUTUBE_URL = "https://www.youtube.com/"
 TWITCH_URL = "https://www.twitch.tv/"
 GITHUB_URL = "https://github.com/"
 DISCORD_URL = "https://discord.com/app"
-WEATHER_URL = "https://wttr.in/{latitude:.4f},{longitude:.4f}"      # the forecast of a place, by its coordinates
+# The forecast of a place, by its coordinates
+WEATHER_URL = "https://www.yr.no/en/forecast/daily-table/{latitude:.4f},{longitude:.4f}"
 # The page of Windows' Settings for each shortcut, by its address.
 SETTINGS = {"bluetooth": "ms-settings:bluetooth", "network": "ms-settings:network", "sound": "ms-settings:sound",
             "display": "ms-settings:display"}
@@ -108,7 +109,7 @@ def twitch(find: Find | None = None) -> Start:
 
 
 def weather(latitude: float, longitude: float, find: Find | None = None) -> Start:
-    """The forecast of the place at *latitude*, *longitude* at wttr.in, in a window of Brave Browser."""
+    """The forecast of the place at *latitude*, *longitude* at yr.no, in a window of Brave Browser."""
     return Start((brave("the weather", find), WEATHER_URL.format(latitude=latitude, longitude=longitude)))
 
 

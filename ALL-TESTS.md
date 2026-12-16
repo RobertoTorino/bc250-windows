@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3681 test functions (3681 cases counting the parametrized ones) in 40 test folders, and 40 installer tests.
+3701 test functions (3701 cases counting the parametrized ones) in 40 test folders, and 40 installer tests.
 
 ## Summary
 
@@ -35,22 +35,22 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 39 | 342 |  |
+| [core](#core) | 40 | 349 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 146 |  |
+| [dev/nrt](#devnrt) | 5 | 148 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
-| [dev/website](#devwebsite) | 2 | 31 |  |
-| [portal](#portal) | 19 | 248 |  |
+| [dev/website](#devwebsite) | 2 | 32 |  |
+| [portal](#portal) | 20 | 258 |  |
 | [tools](#tools) | 48 | 321 |  |
-| **All** | | **3681** | **0 s** |
+| **All** | | **3701** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2449,7 +2449,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-342 tests in 39 files.
+349 tests in 40 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2505,6 +2505,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_covers.py` | `test_no_lookup_after_a_refused_key_or_no_network` |  |  | No lookup after a refused key or no network. |
 | `test_covers.py` | `test_a_picture_that_does_not_download_is_asked_for_again` |  |  | A picture that does not download is asked for again. |
 | `test_covers.py` | `test_the_pictures_fitted_to_steams_sizes` |  |  | The pictures fitted to steams sizes. |
+| `test_drift.py` | `test_only_once_shown_and_in_gunmetal_alone` |  |  | Nothing until the pill turns them on, and nothing in another theme. |
+| `test_drift.py` | `test_they_come_in_different_sizes` |  |  | A picture for each size, each wider than the one before; the view shows several of them. |
+| `test_drift.py` | `test_they_drift_without_a_controller` |  |  | Without a motion sensor each goes its own slow way. |
+| `test_drift.py` | `test_they_follow_the_controller` |  |  | Turned right or left, tilted up or down: they all go the same way, a big one further than a small one. |
+| `test_drift.py` | `test_a_roll_turns_them_around_the_middle` |  |  | Rolled counterclockwise: those right of the middle go up, those left of it go down. |
+| `test_drift.py` | `test_the_push_fades_and_they_stay_on_the_view` |  |  | They glide on after the turn, slower and slower; one that leaves comes back at the other side. |
+| `test_drift.py` | `test_a_game_stops_them` |  |  | Frames, and questions to the motion sensor, only while the window has the focus, as the falling ones. |
 | `test_drives.py` | `test_removable_drives_are_the_letters_windows_names_removable` |  |  | A fixed disk (3), a network drive (4) and an optical drive (5) are not; nothing off Windows. |
 | `test_drives.py` | `test_game_folders_are_made_and_found` |  |  | Game folders are made and found. |
 | `test_exit_keys.py` | `test_escape_closes_the_window_from_the_widget_with_the_focus` |  |  | Escape closes the window from the widget with the focus. |
@@ -3108,7 +3115,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-146 tests in 5 files.
+148 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3171,6 +3178,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_a_failed_push_stays_on_its_step` |  |  | A failed push stays on its step. |
 | `test_flow.py` | `test_a_push_github_has_no_runs_of_yet_shows_no_old_failure` |  |  | Right after a push, GitHub's newest runs are the commit's before: one that failed showed this push as failed until GitHub had started its runs (owner, 15-11-2026). |
 | `test_flow.py` | `test_the_portal_video_check` |  |  | tools/portal_tour.py --check: "" when the video is current or the suite has none, else why it waits. |
+| `test_flow.py` | `test_the_website_check` |  |  | Nexus Website's --check: "" when the website is up to date or the suite has no website app, else its lines. |
 | `test_flow.py` | `test_githubs_time_of_a_release_is_its_ci_before_start_and_from_its_commit_to_the_end_of_its_run` |  |  | Two releases in the checkout, each a commit on top of the one CI passed on; a failed run and a run on a tag are no releases; what the owner waited between CI and Start is not counted. |
 | `test_flow.py` | `test_a_release_that_still_runs_counts_the_time_so_far_and_a_first_release_has_no_deviation` |  |  | A release that still runs counts the time so far and a first release has no deviation. |
 | `test_flow.py` | `test_times_and_deviations_in_words` |  |  | Times and deviations in words. |
@@ -3209,7 +3217,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_icons_are_the_nexus_drawing` |  |  | The app's icon and its menu icon are the Nexus drawing at 512 and 128 px, square. |
 | `test_main_window.py` | `test_remove_suite_runs_check_release_remove_on_the_board` |  |  | Remove suite (owner, 15-11-2026): check-release.ps1 remove in a terminal, on this computer. |
 | `test_main_window.py` | `test_remove_suite_with_the_box_ticked_leaves_nothing` |  |  | Remove suite left settings, history and results behind, and only a terminal could purge (owner, 13-12-2026, in the Bazzite suite): the box beside the button runs check-release.ps1 remove --purge. |
-| `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  |  | An orange banner with Record new video now while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
+| `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  |  | An orange banner with Record while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
+| `test_main_window.py` | `test_the_website_banner_holds_no_release` |  |  | An orange banner beside the video's while the website is behind, its reason in the tooltip (owner, 15-12-2026). |
 | `test_plan.py` | `test_a_suites_tags_carry_its_prefix` |  |  | The suite's TAG_PREFIX starts its tags: the apps' and the portal's, never core's; a tag without it is not the suite's. |
 | `test_plan.py` | `test_units` |  |  | Units. |
 | `test_plan.py` | `test_versions` |  |  | Versions. |
@@ -3443,7 +3452,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/website
 
-31 tests in 2 files.
+32 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3478,13 +3487,19 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_only_this_suites_website_and_its_own_settings` |  |  | The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website). |
 | `test_main_window.py` | `test_each_suite_has_its_own_preview_file` |  |  | Both suites' twins have the same app ID, so the preview is named after the suite (owner, 25-11-2026). |
 | `test_main_window.py` | `test_the_pencil_opens_copy_md` |  |  | The pencil beside the line that names copy.md opens the file in the default editor (owner, 26-11-2026). |
+| `test_main_window.py` | `test_check_says_why_the_website_is_behind` |  |  | python -m nexus_website --check, for Nexus Release Tool's banner: a line per reason and exit 1, or exit 0. |
 
 ## portal
 
-248 tests in 19 files.
+258 tests in 20 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_autostart.py` | `test_on_and_off` |  |  | On and off. |
+| `test_autostart.py` | `test_the_program_it_starts` |  |  | The installed portal's own program; from a checkout, run.ps1 in a hidden PowerShell window. |
+| `test_autostart.py` | `test_windows_writes_the_shortcut` |  |  | Windows writes the shortcut. |
+| `test_autostart.py` | `test_the_pill_writes_and_removes_the_shortcut` |  |  | The pill writes and removes the shortcut. |
+| `test_autostart.py` | `test_the_pill_goes_back_when_windows_refuses` |  |  | The pill goes back when windows refuses. |
 | `test_batteries.py` | `test_read_gives_each_device_with_a_battery_in_windows_order` |  |  | Read gives each device with a battery in windows order. |
 | `test_batteries.py` | `test_read_without_a_device_gives_nothing` |  |  | Read without a device gives nothing. |
 | `test_batteries.py` | `test_device_reads_the_kind_from_windows_category` |  |  | Device reads the kind from windows category. |
@@ -3501,6 +3516,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_the_stick_moves_once_per_push_and_a_new_direction_acts_at_once` |  |  | The stick moves once per push and a new direction acts at once. |
 | `test_bigpicture.py` | `test_no_pygame_means_no_controller_and_no_error` |  |  | No pygame means no controller and no error. |
 | `test_bigpicture.py` | `test_nearest_tile_in_a_direction` |  |  | Nearest tile in a direction. |
+| `test_bigpicture.py` | `test_left_and_right_stay_in_the_row_past_a_pill_that_is_grayed_out` |  |  | Right on Wallpaper went up to Sound while Particles beside it was grayed out (owner, 16-12-2026). |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  |  | View has a tile per app and shows each state. |
 | `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name` |  |  | One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026), the suite's name as the title with the stage. |
 | `test_bigpicture.py` | `test_the_play_symbol_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the play symbol beside the book (owner, 04-12-2026: in place of the icon) plays the Portal Tour in the portal (the wiki's video), the book opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
@@ -3518,7 +3534,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  |  | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text. |
 | `test_bigpicture.py` | `test_the_symbols_and_the_pills_work_as_before` |  |  | The symbols and the pills work as before. |
 | `test_bigpicture.py` | `test_the_focus_reaches_the_symbols_and_back_with_the_controller` |  |  | The focus reaches the symbols and back with the controller. |
-| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  |  | The Settings page behind ☰ (owner, 04-11-2026, as the Windows Portable Suite's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026; Particles, owner 14-12-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
+| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  |  | The Settings page behind ☰ (owner, 04-11-2026, as the Windows Portable Suite's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026; Particles and Start at login, owner 14-12-2026; Particles II, owner 16-12-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
 | `test_bigpicture.py` | `test_the_arrow_keys_move_from_a_symbol_and_enter_presses_a_button` |  |  | The arrow keys move from a symbol and enter presses a button. |
 | `test_bigpicture.py` | `test_the_local_build_banner_is_in_the_view` |  |  | The local build banner is in the view. |
 | `test_bigpicture.py` | `test_arrow_keys_move_between_tiles_and_enter_opens` |  |  | Arrow keys move between tiles and enter opens. |
@@ -3534,6 +3550,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_wallpaper_and_veil_reach_the_view` |  |  | Wallpaper and veil reach the view. |
 | `test_bigpicture.py` | `test_the_waves_only_without_a_wallpaper` |  |  | A theme with waves draws them behind the portal's main view, only without a wallpaper (owner, 14-12-2026). |
 | `test_bigpicture.py` | `test_the_particles_pill` |  |  | The Particles pill (owner, 14-12-2026): off at first and remembered; on, the particles fall behind the main view. |
+| `test_bigpicture.py` | `test_the_particles_ii_pill` |  |  | The Particles II pill (owner, 16-12-2026): off at first and remembered, in Gunmetal alone and without a wallpaper, as Particles; turning one of the two on turns the other off. |
+| `test_bigpicture.py` | `test_the_motion_sensor_is_on_only_while_asked` |  |  | turning() passes the controller's turn on; MOTION_REST s after the last question the sensor goes off, as when a game takes the focus. |
+| `test_bigpicture.py` | `test_the_source_asks_sdl_for_the_pads_turn` |  |  | The motion sensor goes on at the first question, for a pad that has one; the pad that turns the most counts; rest() turns it off. |
+| `test_bigpicture.py` | `test_the_sdl_pygame_loaded_is_found` |  |  | The motion sensor is asked from pygame-ce's own SDL; a library that is not loaded gives None. |
 | `test_bigpicture.py` | `test_the_view_scales_down_for_a_handheld_screen` |  |  | The view scales down for a handheld screen. |
 | `test_bigpicture.py` | `test_the_weather_symbol_fits_its_place_at_every_screen_scale` |  |  | The symbol is as large as a line of text at every scale of the screen (owner, 24-11-2026: at 150 % on a 3840 px wide screen it was drawn 1.5 times too large and cut off). |
 | `test_bigpicture.py` | `test_each_category_keeps_its_own_columns` |  |  | Each category keeps its own columns. |
@@ -3604,7 +3624,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_shortcuts.py` | `test_youtube_needs_brave_browser` |  |  | Youtube needs brave browser. |
 | `test_shortcuts.py` | `test_discord_opens_in_brave` |  |  | Discord (owner, 25-11-2026): its web app in a maximized window of Brave Browser, and a message while it is missing. |
 | `test_shortcuts.py` | `test_twitch_opens_in_brave` |  |  | Twitch (owner, 25-11-2026): in a maximized window of Brave Browser, and a message while it is missing. |
-| `test_shortcuts.py` | `test_the_weather_opens_its_forecast_in_brave` |  |  | A click on the weather (owner, 24-11-2026): the place's forecast at wttr.in, a page without ads, by its coordinates, in a window of Brave Browser. |
+| `test_shortcuts.py` | `test_the_weather_opens_its_forecast_in_brave` |  |  | A click on the weather (owner, 02-12-2026): the place's forecast at yr.no, by its coordinates, in a window of Brave Browser. |
 | `test_shortcuts.py` | `test_brave_is_found_as_windows_finds_a_program` |  |  | The App Paths entry of brave.exe (only read); nothing off Windows, and no entry for a name nobody has. |
 | `test_shortcuts.py` | `test_github_opens_in_the_browser_windows_opens_an_address_with` |  |  | Github opens in the browser windows opens an address with. |
 | `test_shortcuts.py` | `test_the_settings_are_pages_of_windows_settings` |  |  | The settings are pages of windows settings. |
@@ -3727,7 +3747,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_clock_pill_sets_the_hours_the_seconds_and_the_zone` |  |  | The clock pill sets the hours the seconds and the zone. |
 | `test_window.py` | `test_the_status_is_one_line` |  |  | One line (owner, 02-12-2026): the weather first with a place chosen (its symbol, the place, the temperature and the sky), then the loads and the date and time; without a place it starts with the loads. |
 | `test_window.py` | `test_the_weather_shows_once_a_place_is_chosen` |  |  | No place: no weather, nothing asked. |
-| `test_window.py` | `test_a_click_on_the_weather_opens_its_forecast` |  |  | The place's forecast at wttr.in in Brave Browser (owner, 24-11-2026); without Brave the portal says so. |
+| `test_window.py` | `test_a_click_on_the_weather_opens_its_forecast` |  |  | The place's forecast at yr.no in Brave Browser (owner, 02-12-2026); without Brave the portal says so. |
 | `test_window.py` | `test_a_long_place_name_ends_in_an_ellipsis_on_its_pill` |  |  | A long place name ends in an ellipsis on its pill. |
 | `test_window.py` | `test_the_touchpad_moves_the_pointer_only_while_the_portal_has_the_focus` |  |  | The touchpad moves the pointer only while the portal has the focus. |
 | `test_window.py` | `test_the_touchpad_pill_steps_through_the_speeds` |  |  | The Touchpad pill (owner, 05-11-2026): a click for the next speed, at once and kept, round to the slowest. |

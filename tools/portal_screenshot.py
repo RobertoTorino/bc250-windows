@@ -33,10 +33,10 @@ CATEGORY = "sustainable"        # the category that is open, once it has an app
 UPDATED = ""                    # the key of the app with an update: none yet, the suite has no apps
 NOT_INSTALLED: set[str] = set()     # gray on the open tab, as an app that is not installed looks
 LOADS, CLOCK = "CPU 12% 54°C | GPU 3% 61°C", "Thursday 11/5/26 | 07:44 PM CEST"   # not the runner's own
-PLACE, WEATHER, SKY = "Amsterdam", "8°C  Partly cloudy", "partly"     # the status' start: nothing is asked
+PLACE, WEATHER, SKY = "Brăila", "8°C  Partly cloudy", "partly"     # the status' start: nothing is asked
 WEBP_QUALITY = 85
 
-sys.path[:0] = [str(SUITE / "portal"), str(ROOT / "core")]
+sys.path[:0] = [str(SUITE / "portal"), str(ROOT / "core"), str(ROOT / "tools")]
 
 
 def older(version: str) -> str:
@@ -108,6 +108,8 @@ def main(argv: list[str]) -> int:
         from bc250_core.theme import PORTAL_THEMES, theme_name
         from bc250_portal import INFO
         app = create_app(INFO, theme=PORTAL_THEMES[theme_name()])     # the portal's own theme, as on a board
+        import tour_frames
+        tour_frames.symbol_fallback()                   # ☰ in the bottom line: offscreen, Qt has no font for it
         image = render(home)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     saved = image.save(str(args.out), "WEBP", WEBP_QUALITY)

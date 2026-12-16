@@ -134,10 +134,15 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
    degraded. Then **Run CI again** starts the failed jobs again on the same commit. Once you press it, it stays off
    for those runs until GitHub shows them running again. When a run fails again, you can start it again.
 5. **Start new release** (**Start release**): when the wiki's Portal Tour is older than the portal, its window or its tiles, an
-   orange banner above the pills says so. The banner's place stays empty while there is none, so the pills never move. It holds **Record new video now** (`tools/record-tour.sh --wiki-only`). The
+   orange banner above the pills says **Record new video**. The banner's place stays empty while there is none, so the pills never move. Its button **Record** runs `tools/record-tour.sh --wiki-only`. The
    recording takes a few minutes, and its output is on the Commands tab. It writes the wiki's copy and its poster, and nothing in your Videos folder. The tour's voice needs Nexus TTS's speech
    engine. This step waits until the video is
    recorded.
+
+    A second orange banner beside it says **Release the website** while the suite's website is behind this checkout.
+    Hover over it to read why. The release does not wait for it. Publish the website with
+    [Nexus Website](dashboard.md#website), then press **Refresh**. The banner counts the files to publish only once
+    you chose the website's folder there.
 
     The release can start by itself, without the pill and its question. It does so when CI passes on the commit
     while the tool's window is open and waits for it. So check the versions on the Contents tab before then. A
@@ -211,7 +216,7 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
 9. **Finishing**: there is nothing to press. The box's caption counts the runs it waits
    for. Publish starts more runs on GitHub, the wiki and the runs on the
    portal's tag. The step waits until they all finished and names the ones still running. **Finished** gets its
-   green edge after that.
+   green edge after that. **Pull** of the next step stays off until then.
 10. **Bring in the pin commit** (**Pull**): this is the last step. The *Pin ...* commit is on main, and Publish
     pulled it in already. So the step is mostly done by itself. It lights only when the commit is still missing here,
     for example after a release published outside the tool. It lights when GitHub runs nothing more. After the pull,

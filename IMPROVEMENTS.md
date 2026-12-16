@@ -23,7 +23,7 @@
 | 17 | Win XB Remote Play | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. | | |
 | 18 | Win Persistent ACPI | Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts. | | |
 | 19 | Win PS Remote Play | Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers. | | |
-| 20 | Win Board Test | Read-only diagnostics of the board. Always installed. | | |
+| 20 | Win Board Test | Read-only diagnostics of the board. Always installed. | Fix design flaws. | |
 | 21 | Win KytyPS5 Manager | Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam. | | |
 | 22 | Win Webcam Manager | The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture. | | |
 | 23 | Nexus Dashboard for Windows | One door to the tools for working on the suite. Its tiles start the development apps of the checkout. | | |

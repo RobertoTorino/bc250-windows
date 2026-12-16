@@ -96,7 +96,7 @@ There is no deviation.
 | ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | the family | A toggle button that is on, and a button that deletes, under the pointer or pressed. |
 | ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | the family | Running. |
 | ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | line tint | The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter. |
-| ![#ffd9b0](design/colors/block-ffd9b0.svg) | `#ffd9b0` | line tint | The hot center of the falling particles in Gunmetal. |
+| ![#ffd9b0](design/colors/block-ffd9b0.svg) | `#ffd9b0` | line tint | The hot center of the particles in Gunmetal. |
 
 ### Green
 
@@ -229,6 +229,18 @@ Background colors:
 | ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | The head's glow around that center. |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The head's outer glow and the start of its tail, the suite's orange. |
 | ![#5a3a2a](design/colors/block-5a3a2a.svg) | `#5a3a2a` | The end of the tail, where the smoke turns gray-brown and fades. |
+
+### Gunmetal's drifting particles
+
+The orange particles in eight sizes that drift behind the portal's main view and follow the controller's motion (owner, 16-12-2026). Their radius goes from 1.6 to 30 px. The **Particles II** pill turns them on, in Gunmetal alone and only without a wallpaper. They are `DRIFT` in `core/bc250_core/theme.py`.
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#ffd9b0](design/colors/block-ffd9b0.svg) | `#ffd9b0` | The hot center of a small particle. |
+| ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | The glow around that center, and the middle of a big particle. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The outer glow of every particle, the suite's orange. |
 
 ### Silver (light)
 

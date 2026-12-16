@@ -26,6 +26,7 @@ function Check($label, [scriptblock]$test) {
 $env:LOCALAPPDATA = Join-Path $T 'local'
 $env:APPDATA = Join-Path $T 'roaming'
 $env:BC250_DESKTOP_DIR = Join-Path $T 'desktop'
+$env:BC250_STARTUP_DIR = Join-Path $T 'startup'
 $env:BC250_ELEVATED = '0'
 $Exe = 'Windows-Suite.exe'
 $SuiteHome = Join-Path $env:LOCALAPPDATA 'bc250-windows-suite'
@@ -36,6 +37,7 @@ $Ini = Join-Path $env:APPDATA 'bc250-windows-suite\bc250-windows-suite-portal.in
 $MenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\BC250 Windows Suite'
 $Menu = Join-Path $MenuDir 'BC250 Windows Suite.lnk'
 $Desk = Join-Path $env:BC250_DESKTOP_DIR 'BC250 Windows Suite.lnk'
+$Startup = Join-Path $env:BC250_STARTUP_DIR 'BC250 Windows Suite.lnk'     # what Start at login writes
 
 # The release folder: the built one, or a stand-in with the same layout: program\ with the exe and _internal\.
 if ($Release) {
@@ -187,9 +189,13 @@ foreach ($key in 'check', 'quickfix', 'overlay') { Install-StandIn $key }
 New-Item -ItemType Directory -Force -Path (Join-Path $Releases 'win-overlay-v0.0.9'), (Join-Path $Releases 'win-gpu-v0.1.0'), (Join-Path $PortalHome 'portal-update') | Out-Null
 Set-Content -LiteralPath (Join-Path $PortalHome 'wallpaper.webp') -Value 'picture' -Encoding ascii
 Add-Shared
+New-Item -ItemType Directory -Force -Path $env:BC250_STARTUP_DIR | Out-Null
+Copy-Item -LiteralPath $Menu -Destination $Startup
+Set-Content -LiteralPath (Join-Path $env:BC250_STARTUP_DIR 'Another app.lnk') -Value 'not ours' -Encoding ascii
 $rc = Run 'log4' @('--uninstall')
 Check 'exit 0' { $rc -eq 0 }
 Check 'portal and shortcuts gone' { -not (Test-Path $A) -and -not (Test-Path $Menu) -and -not (Test-Path $Desk) -and -not (Test-Path $MenuDir) }
+Check "the portal's Startup shortcut gone, another app's kept" { -not (Test-Path $Startup) -and (Test-Path (Join-Path $env:BC250_STARTUP_DIR 'Another app.lnk')) }
 Check 'Board Test and Quickfix uninstalled with their own installers, from their kept releases' { -not (Test-Installed 'check') -and -not (Test-Installed 'quickfix') -and (Ran 'check --uninstall') -and (Ran 'quickfix --uninstall') }
 Check 'nothing asked, the other app kept and named' { (Test-Installed 'overlay') -and -not ((Log 'log4') -match 'Uninstall Win System Overlay\?') -and (Log 'log4') -match 'Still installed: Win System Overlay\.' }
 Check 'its record and release kept, the others dropped' { $r = Get-Content -Raw $Records | ConvertFrom-Json; $r.overlay -eq 'win-overlay-v0.1.0' -and -not $r.check -and -not $r.quickfix -and (Test-Path (Join-Path $Releases 'win-overlay-v0.1.0')) -and -not (Test-Path (Join-Path $Releases 'win-check-v0.1.0')) -and -not (Test-Path (Join-Path $Releases 'win-overlay-v0.0.9')) -and -not (Test-Path (Join-Path $Releases 'win-gpu-v0.1.0')) }

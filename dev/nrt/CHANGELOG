@@ -1,3 +1,7 @@
+Changelog: 16-12-2026 01:10:55
+
+Added. An orange banner, Release the website, while the suite's website is behind this checkout. Its tooltip says why. The release does not wait for it. It asks Nexus Website (python -m nexus_website --check). The portal video's banner is half as high, reads Record new video and has the button Record. Both stand side by side.
+
 Changelog: 15-12-2026 23:32:12
 
 Added. Commit deletes the logs of the commands before it runs, today's too. So the log holds the release you are making and nothing older.

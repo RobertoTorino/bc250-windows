@@ -14,6 +14,7 @@ stopped (gh run rerun --failed); one that should not go on is stopped (gh run ca
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
 import subprocess
@@ -157,6 +158,25 @@ def video_reason(root: Path, python: str = sys.executable) -> str:
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"The portal video check could not run ({exc}). The release waits until it does."
     return "" if done.returncode == 0 else VIDEO_STALE
+
+
+def website_reason(root: Path, python: str = sys.executable) -> str:
+    """Why the suite's website is behind this checkout ("" when it is up to date, or the suite has no website app):
+    what Nexus Website's --check says (dev/website; owner, 15-12-2026). It holds no release: the website is published
+    with Nexus Website."""
+    app = root / "dev" / "website"
+    if not (app / "nexus_website" / "__main__.py").is_file():
+        return ""
+    try:
+        done = subprocess.run([python, "-m", "nexus_website", "--check"], cwd=app, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=60, check=False,
+                              env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"})
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"The website check could not run ({exc})."
+    if done.returncode == 0:
+        return ""
+    said = done.stderr.strip().splitlines()
+    return done.stdout.strip() or f"The website check could not run ({said[-1] if said else done.returncode})."
 
 
 def ready(root: Path, base: str = "origin/main") -> list[str]:
@@ -354,13 +374,13 @@ def starts_clock(command: str) -> bool:
 
 def clock_step(clock: Clock, step: str, running: bool, facts: "Facts", now: float, starts: bool = True) -> Clock:
     """The clock after a look at the steps, every time on this computer's clock: it starts when a command runs for
-    one of the first steps (*starts*: starts_clock of that command) while no release is being timed, stands still at the device test (clock_waits) and ends
-    when nothing is left to do: the release's run passed, GitHub runs nothing more and the pin commit is pulled in,
-    or CI passed on a push that holds nothing to release. Nothing starts it anew before that. Start new release
-    writes and commits the versions, which looks like a Commit: a rule that took that for a new round lost the time
-    before it (owner, 15-12-2026: ten minutes showed as one). When GitHub lists a run it started after Publish only
-    after the clock ended, the clock goes on as if it had not (15-12-2026: a release ended 76 s before its wiki run
-    did)."""
+    one of the first steps (*starts*: starts_clock of that command) while no release is being timed, stands still at
+    the device test (clock_waits) and ends when nothing is left to do: the release's run passed, GitHub runs nothing
+    more and the pin commit is pulled in, or CI passed on a push that holds nothing to release. Nothing starts it
+    anew before that. Start new release writes and commits the versions, which looks like a Commit: a rule that took
+    that for a new round lost the time before it (owner, 15-12-2026: ten minutes showed as one). When GitHub lists a
+    run it started after Publish only after the clock ended, the clock goes on as if it had not (15-12-2026: a release
+    ended 76 s before its wiki run did)."""
     start, end, counted, since = clock
     if running and starts and step in CLOCK_STARTS and (not start or end):
         return now, 0.0, 0.0, now

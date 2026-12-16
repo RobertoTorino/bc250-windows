@@ -1,3 +1,19 @@
+Changelog: 16-12-2026 07:12:39
+
+Added. A Particles II pill on the Settings page, after Particles, from the Bazzite suite's portal. With it on, glowing orange particles in different sizes drift behind the main view and follow the motion of a DualSense or a DualShock 4. It is off at first, and the portal remembers it (portal/particles_2). It works in Gunmetal alone and without a wallpaper, as Particles. Turning one of the two on turns the other off. It works on a USB cable and over Bluetooth. Over Bluetooth, the portal asks a PlayStation controller for its full reports while Particles II is on, which also gives its touchpad. The controller keeps sending them until it is turned off, and an older DirectInput game may not read it until then. gamepad.py reads the sensor with turning(), from the SDL2.dll that pygame-ce has loaded, and turns it off half a second after the last question.
+
+Changelog: 16-12-2026 06:58:21
+
+Fixed. Left and right on a controller or the keyboard stay in the row while it has something that way. On the Settings page, right on Wallpaper went up to Sound while Particles beside it was grayed out. Now it goes to Clock.
+Fixed. The System tab's tooltip reads "Handy tools for the board, such as the BIOS settings and small quickfixes."
+
+Changelog: 16-12-2026 01:10:55
+
+Added. Start at login on the Settings page, from the Bazzite suite's portal. When it is on, the portal opens fullscreen with its intro at each sign-in to Windows. The setting is a shortcut in the user's Startup folder (autostart.py), and turning it off removes it. install.ps1 --uninstall removes it too. New tests in tests/test_autostart.py, and tools/installer-tests/portal.ps1 checks the uninstall.
+Added. The suite has a new icon: the header's links, the window, the intro, the tray, the Start-menu entry, the Desktop shortcut and the portal's tile show it.
+Fixed. Particles stands right after Wallpaper on the Settings page, as in the Bazzite suite's portal.
+Fixed. A click on the weather opens the place's forecast at yr.no, as in the Bazzite suite's portal. The forecast at wttr.in has no weather data anymore.
+
 Changelog: 16-12-2026 00:25:14
 
 Release 0.9.0. Pins win-driver-v0.2.0.

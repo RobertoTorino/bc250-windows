@@ -24,8 +24,8 @@
 # uninstalls it, s skips it, c cancels the whole uninstall before anything is removed. --all asks once for the whole
 # suite instead, and with --purge the apps' own settings go too. Each app goes with its own installer, from the
 # release the portal kept for it. The shared cache of upstream versions goes with the last app.
-# BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
-# tests, BC250_INTERACTIVE for a terminal.
+# BC250_DESKTOP_DIR, BC250_STARTUP_DIR and BC250_ELEVATED stand in for the Desktop and Startup folders and the
+# administrator check in the installer tests, BC250_INTERACTIVE for a terminal.
 $ErrorActionPreference = 'Stop'
 
 $AppName = 'BC250 Windows Suite'
@@ -43,6 +43,8 @@ $MenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$AppNam
 $MenuEntry = Join-Path $MenuDir "$AppName.lnk"
 if ($env:BC250_DESKTOP_DIR) { $DesktopDir = $env:BC250_DESKTOP_DIR } else { $DesktopDir = [Environment]::GetFolderPath('Desktop') }
 $DesktopIcon = Join-Path $DesktopDir "$AppName.lnk"
+if ($env:BC250_STARTUP_DIR) { $StartupDir = $env:BC250_STARTUP_DIR } else { $StartupDir = [Environment]::GetFolderPath('Startup') }
+$StartupEntry = Join-Path $StartupDir "$AppName.lnk"
 $Src = $PSScriptRoot
 
 function Info($text) { Write-Host '==> ' -ForegroundColor Magenta -NoNewline; Write-Host $text }
@@ -430,7 +432,7 @@ if (Elevated) { Die "Run this as your own user, not as administrator: the suite 
 if ($Uninstall) {
     $manifest = Read-Manifest
     # Nothing of the portal, of Board Test, of Quickfix or of another suite app: nothing to uninstall
-    $left = @($MenuEntry, $DesktopIcon, $AppDir)
+    $left = @($MenuEntry, $DesktopIcon, $StartupEntry, $AppDir)
     if ($Purge) { $left += @($Settings, $PortalHome) }
     $required = @($manifest.Values | Where-Object { $_.required -and (Test-Present $_.detect) })
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ }) -and -not $required.Count -and -not @(Get-OtherApps $manifest).Count) {
@@ -446,9 +448,10 @@ if ($Uninstall) {
     # portal's list is still there
     $stay = @(Get-OtherApps $manifest | ForEach-Object { $_.Name })
     if (-not $Purge) { Optimize-State $manifest }
-    Info 'Removing the Start-menu entry, the Desktop shortcut and the portal'
+    Info 'Removing the Start-menu entry, the Desktop shortcut, the Startup shortcut and the portal'
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
+    Remove-IfThere $StartupEntry
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
         Info "Removing the portal's settings and state"

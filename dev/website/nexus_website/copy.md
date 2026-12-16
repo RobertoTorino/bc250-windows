@@ -44,7 +44,8 @@ The portal runs fullscreen. It works as well on a TV with a controller as on a m
 - Shortcuts to Steam, Discord, YouTube, Twitch, GitHub
 - Any app on your Desktop with a right click
 - Live CPU and GPU temperatures, time and weather
-- Five themes, your own wallpaper and your own music
+- Five themes, falling particles, your own wallpaper and your own music
+- Glowing particles that follow your DualSense as you move it
 - Every download checked against its checksum
 
 ## And more
@@ -108,7 +109,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 
 ## Video
 
-The Portal Tour shows the portal in five and a half minutes. A voice reads every caption out.
+The Portal Tour shows the portal in six minutes. A voice reads every caption out.
 
 ## Get it
 

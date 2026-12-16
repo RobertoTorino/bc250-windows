@@ -145,6 +145,13 @@ THEMES = [
      "The small orange particles that fall behind the portal's main view, with a tail of smoke (owner, "
      "14-12-2026). The **Particles** pill turns them on, in Gunmetal alone and only without a wallpaper. They are "
      "`PARTICLES` in `core/bc250_core/theme.py`."),
+    ("Gunmetal's drifting particles", [],
+     [("#ffd9b0", "The hot center of a small particle."),
+      ("#ffb97f", "The glow around that center, and the middle of a big particle."),
+      ("#ef6c00", "The outer glow of every particle, the suite's orange.")],
+     "The orange particles in eight sizes that drift behind the portal's main view and follow the controller's "
+     "motion (owner, 16-12-2026). Their radius goes from 1.6 to 30 px. The **Particles II** pill turns them on, in "
+     "Gunmetal alone and only without a wallpaper. They are `DRIFT` in `core/bc250_core/theme.py`."),
     ("Silver (light)",
      [("#1e2226", "Text on every surface."),
       ("#7a7d81", "Muted text: versions, hints, placeholders and disabled buttons."),
@@ -310,7 +317,7 @@ FAMILIES = [
         ("#f57c00", "family", "A toggle button that is on, and a button that deletes, under the pointer or pressed."),
         ("#fdd835", "family", "Running."),
         ("#ffb97f", "line", "The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter."),
-        ("#ffd9b0", "line", "The hot center of the falling particles in Gunmetal."),
+        ("#ffd9b0", "line", "The hot center of the particles in Gunmetal."),
     ]),
     ("Green", [
         ("#2e7d32", "family", "Ok: passed and valid."),

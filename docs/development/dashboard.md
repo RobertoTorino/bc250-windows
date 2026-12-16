@@ -180,7 +180,7 @@ scale, so the text stays crisp. It takes about four times as long to record. Its
 A recording runs in the background, without a window, and its output shows in the dialog. **Stop** ends it with
 everything it started. **Play** opens the video in your video player.
 
-- **Portal video tour** records the portal's tour, about five and a half minutes long. The video is
+- **Portal video tour** records the portal's tour, about six minutes long. The video is
   `win-portal-tour-v<portal version>.mp4`. The dialog checks **A voice reads the captions out, with Nexus
   TTS's speech engine** at first. Uncheck it for a tour without the voice. [Nexus Dependencies](#deps) shows
   whether the speech engine is set up. Check **Also write the copy on the wiki's
@@ -764,6 +764,10 @@ The pills:
 The globe beside the round **i** opens the website in the browser. Its address comes from the website's folder. A
 `CNAME` file there gives a domain of your own. Without one, the address is GitHub Pages' address of the repository,
 such as `https://robertotorino.github.io/bc250-windows-suite/`. The globe is off until Publish knows the folder.
+
+`python -m nexus_website --check` says why the website is behind this checkout, a line each, and exits with 1. It
+exits with 0 when the website is up to date. [Nexus Release Tool](releases.md) runs it for its orange banner
+**Release the website**.
 
 ## Text Check
 

@@ -1,3 +1,17 @@
+Changelog: 16-12-2026 07:12:39
+
+Added. The Portal Tour shows the Particles II pill, its voice says Particles two, and its fingerprint covers core's drift.py. tools/make_design.py lists Gunmetal's drifting particles, and DESIGN.md with them. The wiki's Portal chapter describes the pill and the motion sensor, and what it changes for a PlayStation controller over Bluetooth. The Portal Tour, Architecture and Development pages name them too.
+
+Changelog: 16-12-2026 06:58:21
+
+Fixed. The Portal Tour has the fixes of the Bazzite suite's tour. It names the battery indicator, which also shows the battery level of the controllers. The weather's place is Brăila in Romania, with the forecast of 16-12-2026 as tools/tour/forecast.webp. The voice says BIOS right. The captions of the wallpaper picker, the controller and the theme switcher are clearer. The tour is about six minutes long, and its video is recorded again. The wiki's Portal Tour, Portal, Categories, Development and Nexus Dashboard pages say so, and the picture on its home page shows Brăila.
+Fixed. tools/portal_screenshot.py draws the ☰ of the portal's bottom line on Windows. It came out as an empty box.
+
+Changelog: 16-12-2026 01:10:55
+
+Added. The wiki's logo and favicon are the suite's new icon. The wiki's Portal chapter describes Start at login.
+Fixed. The wiki's Portal, Portal Tour, Privacy and Development pages name yr.no for the weather's forecast, where they named wttr.in. The Portal Tour shows yr.no's page and names Start at login.
+
 Changelog: 15-12-2026 23:10:00
 
 Added. Win GPU Driver practices restore points, backups, checks and restarts, all as a mock. Its wiki chapter, the README and the portal's text say so. ACTIONS.md row 73 has the commands for the real steps.
