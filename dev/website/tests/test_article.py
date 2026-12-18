@@ -283,3 +283,17 @@ def test_the_specs_row_has_its_numbers_and_their_notes(tmp_path, monkeypatch):
     copy.write_text(plain, encoding="utf-8")
     page = article.build().html
     assert "band--specs" not in page and "spec-notes" not in page
+
+
+def test_the_newest_report_is_linked_from_a_pill_beside_the_suites_name(tmp_path):
+    """The benchmark reports in results/: the newest goes along and a pill beside the suite's name links it (owner,
+    18-12-2026). Without a report there is no pill."""
+    results = tmp_path / "results"
+    results.mkdir()
+    for name in ("benchmark-2026-11.html", "benchmark-2026-12.html", "notes.html"):
+        (results / name).write_text("<!DOCTYPE html>", encoding="utf-8")
+    page = article.build(results=results)
+    assert page.files["results/benchmark-2026-12.html"] == results / "benchmark-2026-12.html"
+    assert "results/benchmark-2026-11.html" not in page.files
+    assert '<a class="hero__stage hero__results" href="results/benchmark-2026-12.html">Benchmark results Dec 2026' in page.html
+    assert "hero__results" not in article.build(results=tmp_path / "none").html

@@ -34,6 +34,7 @@ body:
         - quickfix
         - cores
         - driver
+        - benchmark
     validations:
       required: true
   - type: textarea

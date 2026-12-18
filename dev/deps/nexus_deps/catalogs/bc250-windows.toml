@@ -132,6 +132,10 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\Win-Cor
 name = "Win GPU Driver"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-gpu-driver\\app\\Win-GPU-Driver.exe"]
 
+[app.benchmark]
+name = "Win Game Benchmark"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-game-benchmark\\app\\Win-Game-Benchmark.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -579,6 +583,10 @@ specifier = ">=6.11,<7"
 
 [[dependency.source]]
 owner = "driver"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "benchmark"
 specifier = ">=6.11,<7"
 
 [[dependency]]

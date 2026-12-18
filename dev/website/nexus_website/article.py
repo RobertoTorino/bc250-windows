@@ -11,6 +11,8 @@ What it is made of, so it keeps up with the suite:
   * the portal's pictures: the suite's icon and the apps' tile icons
   * the stills of the portal (tools/portal_shots.py) in images/shots/ of the app folder
   * images/hero.webp in the app folder as the hero's background, when there is one; else a drawn placeholder
+  * the benchmark reports in results/ of the app folder (results/benchmark-YYYY-MM.html): the newest is linked
+    from a pill beside the suite's name (owner, 18-12-2026)
 
 The links go to the latest release (the newest portal), the wiki with a chapter per app, the Portal Tour video
 itself (owner, 26-11-2026: no detour through the wiki), the wiki's Portal Tour page and the repository on GitHub. Only the portal and its apps are in it: the development apps in dev/ never
@@ -37,6 +39,9 @@ COPY = HERE / "copy.md"
 STYLE = HERE / "article.css"
 SHOTS = ROOT / "images" / "shots"                   # the stills of the portal, from tools/portal_shots.py
 HERO = ROOT / "images" / "hero.webp"                # the hero's background; a drawn placeholder without it
+RESULTS = ROOT / "results"                          # the benchmark reports: benchmark-YYYY-MM.html
+REPORT_NAME = re.compile(r"^benchmark-(\d{4})-(\d{2})\.html$")
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 RELEASE_URL = f"{SUITE_REPO_URL}/releases/latest"   # GitHub's Latest release is the newest portal
 TOUR_URL = f"{SUITE_MANUAL_URL}portal-tour/"
 VIDEO_URL = f"{SUITE_MANUAL_URL}videos/portal-tour.mp4"   # the video itself, as the Portal Tour page plays it
@@ -191,12 +196,25 @@ def inline(text: str) -> str:
 
 # --- the page ------------------------------------------------------------------------------------------------------
 
+def newest_report(folder: Path = RESULTS) -> Path | None:
+    """The newest benchmark report in *folder* by the year and month in its name; None when there is none."""
+    found = sorted((path for path in folder.glob("benchmark-*.html") if REPORT_NAME.match(path.name)),
+                   key=lambda path: path.name)
+    return found[-1] if found else None
+
+
+def report_label(report: Path) -> str:
+    """The pill's words for a report: "Benchmark results Dec 2026" for benchmark-2026-12.html."""
+    year, month = REPORT_NAME.match(report.name).groups()
+    return f"Benchmark results {MONTHS[int(month) - 1]} {year}"
+
+
 def shots(folder: Path = SHOTS) -> dict[str, Path]:
     """The stills there are: name (a category or settings): file."""
     return {path.stem: path for path in sorted(folder.glob("*.webp"))}
 
 
-def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO) -> Article:
+def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, results: Path = RESULTS) -> Article:
     words = read_copy(COPY)
     entries = apps(root)
     names = categories(root)
@@ -220,6 +238,13 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO) -
             return ""
         files[f"images/portal-{name}.webp"] = stills[name]
         return f'<img class="shot" src="images/portal-{name}.webp" alt="{escape(alt)}" loading="lazy">'
+
+    report = newest_report(results)
+    results_pill = ""
+    if report:
+        files[f"results/{report.name}"] = report
+        results_pill = (f' <a class="hero__stage hero__results" href="results/{report.name}">'
+                        f'{escape(report_label(report))} &rarr;</a>')
 
     hero_class, hero_style = "hero hero--placeholder", ""
     if hero.is_file():
@@ -245,7 +270,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO) -
     page = [f"""<header class="{hero_class}"{hero_style}>
 <div class="inner">
 <img class="hero__logo" src="images/suite.webp" alt="">
-<span class="hero__stage">{escape(suite)}</span>
+<span class="hero__stage">{escape(suite)}</span>{results_pill}
 <h1>{"<br>".join(inline(line.strip()) for line in words.get("Headline", []))}</h1>
 <p class="hero__claim">{inline(text("Claim"))}</p>
 <div class="buttons">{buttons}</div>
@@ -343,7 +368,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO) -
     return Article(html, files)
 
 
-MIME = {".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".ttf": "font/ttf"}
+MIME = {".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".ttf": "font/ttf", ".html": "text/html"}
 
 
 def single(article: Article) -> str:
@@ -358,7 +383,7 @@ def single(article: Article) -> str:
     style = STYLE.read_text(encoding="utf-8")
     style = re.sub(r'url\("(fonts/[^"]+)"\)', lambda m: f'url("{data(m.group(1))}")', style)
     html = article.html.replace('<link rel="stylesheet" href="article.css">', f"<style>\n{style}</style>")
-    html = re.sub(r'(src|href)="((?:images)/[^"]+)"', lambda m: f'{m.group(1)}="{data(m.group(2))}"', html)
+    html = re.sub(r'(src|href)="((?:images|results)/[^"]+)"', lambda m: f'{m.group(1)}="{data(m.group(2))}"', html)
     return re.sub(r"url\((images/[^)]+)\)", lambda m: f"url({data(m.group(1))})", html)
 
 
@@ -376,7 +401,7 @@ def write(article: Article, folder: Path) -> Path:
 
 # --- the website: a checkout of the repository GitHub Pages serves ------------------------------------------------
 
-MANAGED = ("index.html", "article.css", "images", "fonts")     # what the article owns in the website's folder
+MANAGED = ("index.html", "article.css", "images", "fonts", "results")   # what the article owns in the website's folder
 COMMIT_MESSAGE = "see the changelog"                            # every publish (owner, 25-11-2026)
 
 
@@ -387,7 +412,8 @@ def _wanted(article: Article) -> dict[str, bytes]:
 
 
 def _present(folder: Path) -> set[str]:
-    """The files the article owns in *folder* now: index.html, article.css and everything under images/ and fonts/."""
+    """The files the article owns in *folder* now: index.html, article.css and everything under images/, fonts/ and
+    results/."""
     found = {name for name in MANAGED[:2] if (folder / name).is_file()}
     for sub in MANAGED[2:]:
         found |= {path.relative_to(folder).as_posix() for path in (folder / sub).rglob("*") if path.is_file()}

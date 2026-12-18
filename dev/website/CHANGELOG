@@ -1,3 +1,15 @@
+Changelog: 18-12-2026 14:39:38
+
+Fixed. The benchmark results pill keeps its black words when the pointer is on it. They turned white, which the amber made unreadable.
+
+Changelog: 18-12-2026 14:21:38
+
+Added. The article has a line for Win Game Benchmark, the same as Bazzite's (copy.md).
+
+Changelog: 18-12-2026 13:39:01
+
+Added. A pill beside the suite's name in the hero links the newest benchmark report in results/: "Benchmark results Dec 2026", the comparison of Bazzite and Windows of 18-12-2026 (owner, 18-12-2026). The report goes along to the website.
+
 Changelog: 16-12-2026 07:12:39
 
 Added. copy.md names the falling particles and the particles that follow a DualSense.

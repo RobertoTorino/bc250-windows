@@ -88,6 +88,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | overlay | Live CPU, GPU, memory and temperatures, always on top. |
 | upscaler | HelixSR upscaling in your games. |
 | driver | See whether your GPU runs the suite's own driver, and practice restore points and backups. |
+| benchmark | Bazzite or Windows? It runs a game's own benchmark five times by itself, then compares both boards frame by frame. |
 | bios | Every BIOS setting, hidden menus included, read-only. |
 | quickfix | Small fixes for one job each, always installed. |
 | controller | Battery and firmware updates for the DualSense and DualSense Edge. |

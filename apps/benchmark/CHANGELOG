@@ -1,0 +1,73 @@
+Changelog: 18-12-2026 15:28:58
+
+Added. steps.log says before the keys whether the game's window was minimized, and its size after it came to the
+front.
+
+Changelog: 18-12-2026 12:59:02
+
+Fixed. Cyberpunk 2077 on Windows: after a run, Esc and Enter wait 15 s and Space 30 s, instead of 30, 30 and 50 s.
+
+Changelog: 18-12-2026 12:25:48
+
+Fixed. Cyberpunk 2077 on Windows: from the third run of a game on, the keys press no 3. Settings opens on the tab of
+the last time, so every 3 moved it one tab further, and the third run landed on Language. A profile can now give keys
+for the runs from the third on. The game quits with Esc, Down and Enter, 2 s apart: Bazzite's way, with the pointer,
+ended on a selection screen.
+
+Changelog: 18-12-2026 10:32:36
+
+Removed. Resume and Discard: a series that stops ends there, and Start always begins a new one with its warm-up
+and the first keys. The owner's decision of 18-12-2026: every series starts fresh.
+
+Changelog: 18-12-2026 09:33:57
+
+Added. A series writes every step, with its time, to steps.log in the runs folder: each key and whether Windows took
+it, each wait, each run the game begins and ends, each row's state, and why the series stopped.
+
+Changelog: 18-12-2026 08:47:43
+
+Fixed. Cyberpunk 2077's way to its benchmark on Windows is the owner's, timed on the board: Enter 37 s after the
+press on Start, Space 5 s later, Down 5 s after that, then Up, Enter, 3 three times, Left, Enter and Enter, 1 s apart.
+After a run: Esc, Enter 30 s later, Space 30 s later, Down 50 s after that, then Up, Enter, 3, Up, Up, Enter and Enter, 1 s
+apart: Settings opens on the tab of the last time. Bazzite's way,
+from the pointer in a corner, landed on the version box on Windows. A profile can now give the seconds from the press on
+Start to its first key. The Esc of the entry before is gone again.
+
+Changelog: 18-12-2026 07:19:09
+
+Fixed. Cyberpunk 2077's keys press Esc after its title screen: on Windows it showed a "What's new" screen there,
+and the keys did not reach the benchmark. Esc does nothing on the main menu.
+
+Changelog: 18-12-2026 06:52:43
+
+Added. Run knows Cyberpunk 2077 from Steam too, ported from BC-250 Game Benchmark on Bazzite: the same
+settings, written into its UserSettings.json, the same keys to its benchmark, and its folder per run. Steam starts it
+by its number. Not yet tried on the Windows board.
+
+Changelog: 18-12-2026 04:34:15
+
+Added. Runs show the GPU's power, clock and temperature, from the board's GPU driver tool, read once a second during a
+run. The power is the tool's graphics part: MangoHud's GPU power on Bazzite is the graphics power too (measured
+18-12-2026: 14 W where the whole chip took 41 to 46 W). The temperature is the SMU's graphics temperature, which
+Linux shows as the edge sensor. The readings go beside PresentMon's log of the run. A series stops after the warm-up
+when the tool gave none.
+
+Changelog: 18-12-2026 04:25:39
+
+Added. PresentMon records the game during every run, as MangoHud does on Bazzite (owner, 18-12-2026: both boards run a
+recorder beside the game). Its logs go to the win-game-benchmark-presentmon folder, one of the main menu and one per
+run. A series stops before the first run when PresentMon is missing, may not record, or recorded no frames at the main
+menu. It stops after the warm-up when PresentMon recorded fewer than 100 frames of it. PresentMon writes its log when
+its session ends, and without administrator rights it does not see the game end, so the app ends its session by name.
+
+Changelog: 18-12-2026 01:41:13
+
+Fixed. The keys did not start the benchmark on Windows (owner, 17-12-2026). The game reads the keyboard once a frame, and SendInput sent a key's press and release at once, so the game missed it. keys.py now holds a key for 50 ms before its release.
+
+Changelog: 17-12-2026 22:59:31
+
+Added. Win Game Benchmark: runs Shadow of the Tomb Raider's own benchmark five times on Windows, with the agreed settings written to the game's registry key and the keys sent through SendInput. Compare shows the runs beside the Bazzite runs that Add copies. Ported from BC-250 Game Benchmark; Windows shows no CUs, GPU clock limit or GPU power, clock and temperature, and the window has no Print symbol, because core on Windows has no picture dialog.
+
+Changelog: 17-12-2026 22:51:59
+
+Added. Win Game Benchmark: the first version, written by tools/new_app.py from the architecture chapter.

@@ -70,6 +70,8 @@ them to Steam.
 [Win PlayStation Quiz](apps/quiz.md) is a quiz against the clock, with scores and trophies.
 [Win DatStation](apps/datstation.md) has PlayStation console history, system versions, region codes and user
 guides.
+
+[Win Game Benchmark](apps/benchmark.md): Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's.
 </div>
 </div>
 

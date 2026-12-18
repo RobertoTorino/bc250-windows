@@ -139,3 +139,8 @@ tile = "portal/images/apps/cores.webp"
 category = "graphics"
 icons = ["apps/driver/images/win-gpu-driver"]
 tile = "portal/images/apps/driver.webp"
+
+[benchmark]
+category = "graphics"
+icons = ["apps/benchmark/images/win-game-benchmark"]
+tile = "portal/images/apps/benchmark.webp"

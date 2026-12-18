@@ -73,6 +73,7 @@ nav:
           - Win SSD Check: apps/ssd.md
           - Win System Overlay: apps/overlay.md
       - Graphics:
+          - Win Game Benchmark: apps/benchmark.md
           - Win GPU Driver: apps/driver.md
           - Win Upscaler Manager: apps/upscaler.md
       - System:

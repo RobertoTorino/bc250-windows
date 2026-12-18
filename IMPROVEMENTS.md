@@ -26,7 +26,7 @@
 | 20 | Win Board Test | Read-only diagnostics of the board. Always installed. | Fix design flaws. | |
 | 21 | Win KytyPS5 Manager | Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam. | | |
 | 22 | Win Webcam Manager | The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture. | | |
-| 23 | Nexus Dashboard for Windows | One door to the tools for working on the suite. Its tiles start the development apps of the checkout. | | |
+| 23 | Nexus Dashboard for Windows | One door to the tools for working on the suite. Its tiles start the development apps of the checkout. | Right click on Pill has no menu. | |
 | 24 | Nexus Dashboard for Windows: Portal video tour | Records the portal's video tour from the checkout. It runs about four minutes, with a voice and music, at 1080p or 4K. | | |
 | 25 | Nexus Dashboard for Windows: Apps video tour | Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K. | | |
 | 26 | Nexus Dashboard for Windows: Convert icons | Makes a category's icons from new images, and their copies in the suite's apps. | | |

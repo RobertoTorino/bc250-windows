@@ -60,6 +60,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/cores.webp){ .app-icon } [Win Core Unlock](cores.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Graphics |
+| ![](../assets/apps/benchmark.webp){ .app-icon } [Win Game Benchmark](benchmark.md) | Graphics |
 | ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | System |
 | ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | System |
 | ![](../assets/apps/password.webp){ .app-icon } [Win Password Manager](password.md) | Management |

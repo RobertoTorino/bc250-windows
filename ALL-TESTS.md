@@ -4,13 +4,14 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3701 test functions (3701 cases counting the parametrized ones) in 40 test folders, and 40 installer tests.
+3786 test functions (3786 cases counting the parametrized ones) in 41 test folders, and 41 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
 | [apps/acpi](#appsacpi) | 2 | 36 |  |
+| [apps/benchmark](#appsbenchmark) | 10 | 84 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
 | [apps/check](#appscheck) | 22 | 226 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
@@ -47,10 +48,10 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
-| [dev/website](#devwebsite) | 2 | 32 |  |
+| [dev/website](#devwebsite) | 2 | 33 |  |
 | [portal](#portal) | 20 | 258 |  |
 | [tools](#tools) | 48 | 321 |  |
-| **All** | | **3701** | **0 s** |
+| **All** | | **3786** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -61,6 +62,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | Script | What it checks |
 |---|---|
 | `acpi.ps1` | Exercise apps/acpi/install.ps1. |
+| `benchmark.ps1` | Exercise apps/benchmark/install.ps1. |
 | `bios.ps1` | Exercise apps/bios/install.ps1. |
 | `check.ps1` | Exercise apps/check/install.ps1. |
 | `clb.ps1` | Exercise apps/clb/install.ps1. |
@@ -143,6 +145,97 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_status_that_could_not_be_read_keeps_the_old_one` |  |  | A status that could not be read keeps the old one. |
 | `test_main_window.py` | `test_a_declined_prompt_changes_nothing` |  |  | A declined prompt changes nothing. |
 | `test_main_window.py` | `test_every_question_ends_with_the_administrator_line` |  |  | A dialog asks one question: the question first, one fact per line, the prompt last. |
+
+## apps/benchmark
+
+84 tests in 10 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_cyberpunk.py` | `test_steam_starts_it_by_its_number` |  |  | Steam starts it by its number. |
+| `test_cyberpunk.py` | `test_the_agreed_settings_are_written_with_their_place_in_a_list` |  |  | The agreed settings are written with their place in a list. |
+| `test_cyberpunk.py` | `test_settings_without_an_agreed_value_are_refused` |  |  | Settings without an agreed value are refused. |
+| `test_cyberpunk.py` | `test_a_run_folder_is_counted_when_it_comes_and_when_it_ends` |  |  | A run folder is counted when it comes and when it ends. |
+| `test_cyberpunk.py` | `test_a_series_runs_five_times_and_four_count` |  |  | A series runs five times and four count. |
+| `test_cyberpunk.py` | `test_a_run_with_upscaling_stops_the_series` |  |  | A run with upscaling stops the series. |
+| `test_cyberpunk.py` | `test_a_series_writes_its_steps` |  |  | A series writes its steps. |
+| `test_cyberpunk.py` | `test_after_a_run_the_keys_are_the_owners` |  |  | Settings opens on the tab of the last time: after a run 3 once and Up twice (owner, 18-12-2026). |
+| `test_cyberpunk.py` | `test_from_the_third_run_on_the_keys_press_no_3` |  |  | Settings opens on the tab of the last time: Video from the third run of a game on (owner, 18-12-2026). |
+| `test_cyberpunk.py` | `test_a_series_uses_table_1_then_2_then_3` |  |  | A series uses table 1 then 2 then 3. |
+| `test_cyberpunk.py` | `test_the_game_quits_with_the_owners_keys` |  |  | The game quits with the owners keys. |
+| `test_frames.py` | `test_both_kinds_of_log_give_the_same_numbers` |  |  | Both kinds of log give the same numbers. |
+| `test_frames.py` | `test_a_games_own_log_is_of_the_system_it_is_read_for` |  |  | A games own log is of the system it is read for. |
+| `test_frames.py` | `test_a_log_without_every_frame_is_refused` |  |  | A log without every frame is refused. |
+| `test_frames.py` | `test_other_files_are_refused` |  |  | Other files are refused. |
+| `test_frames.py` | `test_older_mangohud_writes_microseconds` |  |  | Older mangohud writes microseconds. |
+| `test_frames.py` | `test_cut` |  |  | Cut. |
+| `test_frames.py` | `test_difference_is_clear_only_when_the_runs_do_not_overlap` |  |  | Difference is clear only when the runs do not overlap. |
+| `test_frames.py` | `test_middle_run` |  |  | Middle run. |
+| `test_games.py` | `test_the_game_is_installed_in_one_of_steams_libraries` |  |  | The game is installed in one of steams libraries. |
+| `test_games.py` | `test_values_are_written_once` |  |  | Values are written once. |
+| `test_games.py` | `test_a_result_and_its_frame_times` |  |  | A result and its frame times. |
+| `test_games.py` | `test_the_profile_is_found_by_its_title` |  |  | The profile is found by its title. |
+| `test_games.py` | `test_the_board_is_read_without_an_administrator` |  |  | The board is read without an administrator. |
+| `test_games.py` | `test_no_answer_from_windows_is_dashes` |  |  | No answer from windows is dashes. |
+| `test_gpu.py` | `test_the_power_is_the_graphics_part_not_the_whole_chip_and_the_temperature_the_smu_s` |  |  | The power is the graphics part not the whole chip and the temperature the smu s. |
+| `test_gpu.py` | `test_the_means_of_a_run_are_those_inside_it` |  |  | The means of a run are those inside it. |
+| `test_gpu.py` | `test_readings_go_to_a_log_beside_presentmon_s` |  |  | Readings go to a log beside presentmon s. |
+| `test_gpu.py` | `test_without_the_tool_there_are_no_readings` |  |  | Without the tool there are no readings. |
+| `test_keys.py` | `test_every_key_of_a_profile_has_a_code` |  |  | Every key of a profile has a code. |
+| `test_keys.py` | `test_a_press_is_a_down_and_an_up` |  |  | A press is a down and an up. |
+| `test_keys.py` | `test_nothing_is_missing_on_windows` |  |  | Nothing is missing on windows. |
+| `test_keys.py` | `test_a_key_is_held_before_its_release` |  |  | Without the hold, Shadow of the Tomb Raider on Windows missed the Down key (18-12-2026). |
+| `test_logs.py` | `test_the_runs_folders_are_the_suites` |  |  | The runs folders are the suites. |
+| `test_logs.py` | `test_a_games_own_logs_are_of_the_folder_they_are_in` |  |  | A games own logs are of the folder they are in. |
+| `test_logs.py` | `test_add_copies_only_new_bazzite_runs` |  |  | Add copies only new bazzite runs. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_both_systems_side_by_side` |  |  | Both systems side by side. |
+| `test_main_window.py` | `test_a_window_without_logs` |  |  | A window without logs. |
+| `test_main_window.py` | `test_the_pages_are_tabs_and_their_pills_follow_the_game` |  |  | The pages are tabs and their pills follow the game. |
+| `test_main_window.py` | `test_an_unchecked_log_does_not_count` |  |  | An unchecked log does not count. |
+| `test_main_window.py` | `test_view_cuts_the_part_that_counts` |  |  | View cuts the part that counts. |
+| `test_main_window.py` | `test_edit_opens_the_file` |  |  | Edit opens the file. |
+| `test_main_window.py` | `test_delete_asks_what_to_keep` |  |  | Delete asks what to keep. |
+| `test_main_window.py` | `test_add_bazzite_runs` |  |  | Add bazzite runs. |
+| `test_main_window.py` | `test_save_writes_one_page` |  |  | Save writes one page. |
+| `test_main_window.py` | `test_run_starts_a_series_of_the_chosen_game` |  |  | Run starts a series of the chosen game. |
+| `test_main_window.py` | `test_a_board_that_restarted_starts_a_new_series` |  |  | A board that restarted starts a new series. |
+| `test_names.py` | `test_key` |  |  | Key. |
+| `test_names.py` | `test_initials` |  |  | Initials. |
+| `test_names.py` | `test_steams_games_in_every_library` |  |  | Steams games in every library. |
+| `test_names.py` | `test_nothing_is_joined_when_two_games_fit` |  |  | Nothing is joined when two games fit. |
+| `test_names.py` | `test_a_game_that_is_not_installed` |  |  | The two names of the logs come together, and the capitals do not matter. |
+| `test_names.py` | `test_the_logs_of_both_systems_are_one_game` |  |  | The logs of both systems are one game. |
+| `test_presentmon.py` | `test_presentmon_is_found_anywhere_under_the_tools_folder` |  |  | Presentmon is found anywhere under the tools folder. |
+| `test_presentmon.py` | `test_its_command_names_the_game_the_log_and_its_own_session` |  |  | Its command names the game the log and its own session. |
+| `test_presentmon.py` | `test_a_log_is_named_as_mangohud_names_its_logs` |  |  | A log is named as mangohud names its logs. |
+| `test_presentmon.py` | `test_the_frames_of_a_log_are_its_lines_after_the_header` |  |  | The frames of a log are its lines after the header. |
+| `test_presentmon.py` | `test_what_presentmon_said_is_read_in_utf_16` |  |  | What presentmon said is read in utf 16. |
+| `test_presentmon.py` | `test_two_starts_in_one_second_get_two_logs` |  |  | Two starts in one second get two logs. |
+| `test_presentmon.py` | `test_its_session_is_ended_by_name_so_it_writes_its_log` |  |  | Its session is ended by name so it writes its log. |
+| `test_presentmon.py` | `test_a_presentmon_that_does_not_end_is_ended_by_force` |  |  | A presentmon that does not end is ended by force. |
+| `test_run.py` | `test_a_series_runs_five_times_and_four_count` |  |  | A series runs five times and four count. |
+| `test_run.py` | `test_the_agreed_settings_are_written_first` |  |  | The agreed settings are written first. |
+| `test_run.py` | `test_a_run_with_other_settings_stops_the_series` |  |  | A run with other settings stops the series. |
+| `test_run.py` | `test_a_board_that_changes_stops_the_series` |  |  | A board that changes stops the series. |
+| `test_run.py` | `test_a_run_the_keys_do_not_start_is_started_by_hand` |  |  | A run the keys do not start is started by hand. |
+| `test_run.py` | `test_stop_ends_the_series_after_the_run` |  |  | Stop ends the series after the run. |
+| `test_run.py` | `test_the_desktop_must_be_the_agreed_one` |  |  | The desktop must be the agreed one. |
+| `test_run.py` | `test_a_running_game_or_one_never_started_is_refused` |  |  | A running game or one never started is refused. |
+| `test_run.py` | `test_a_game_that_closes_stops_the_series` |  |  | A game that closes stops the series. |
+| `test_run.py` | `test_a_settings_key_the_game_has_not_written_yet` |  |  | A settings key the game has not written yet. |
+| `test_run.py` | `test_a_run_that_hangs_ends_the_game_and_the_series` |  |  | A run that hangs ends the game and the series. |
+| `test_run.py` | `test_a_restart_of_the_board_during_a_series` |  |  | A restart of the board during a series. |
+| `test_run.py` | `test_a_waiting_system_update_stops_the_series_before_it_starts` |  |  | A waiting system update stops the series before it starts. |
+| `test_run.py` | `test_keys_wait_until_the_game_stops_freezing` |  |  | Keys wait until the game stops freezing. |
+| `test_run.py` | `test_stop_in_the_hand_window_ends_the_game` |  |  | Stop in the hand window ends the game. |
+| `test_run.py` | `test_the_pointer_goes_away` |  |  | The pointer goes away. |
+| `test_run.py` | `test_presentmon_records_the_menu_and_every_run` |  |  | Presentmon records the menu and every run. |
+| `test_run.py` | `test_without_presentmon_no_series` |  |  | Without presentmon no series. |
+| `test_run.py` | `test_presentmon_without_the_rights_stops_before_the_first_run` |  |  | Presentmon without the rights stops before the first run. |
+| `test_run.py` | `test_a_warm_up_presentmon_did_not_record_stops_the_series` |  |  | A warm up presentmon did not record stops the series. |
+| `test_run.py` | `test_a_warm_up_without_gpu_values_stops_the_series` |  |  | A warm up without gpu values stops the series. |
 
 ## apps/bios
 
@@ -3452,7 +3545,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/website
 
-32 tests in 2 files.
+33 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3477,6 +3570,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_article.py` | `test_unsent_is_empty_without_git` |  |  | Unsent is empty without git. |
 | `test_article.py` | `test_each_headline_line_in_the_copy_is_a_line_on_the_page` |  |  | copy.md sets where the headline breaks: a line there is a line on the page (owner, 25-11-2026). |
 | `test_article.py` | `test_the_specs_row_has_its_numbers_and_their_notes` |  |  | The board's numbers sit under the hero, a label with asterisks has its note at the bottom (owner, 26-11-2026), and a copy.md without the "Specs" part has no row. |
+| `test_article.py` | `test_the_newest_report_is_linked_from_a_pill_beside_the_suites_name` |  |  | The benchmark reports in results/: the newest goes along and a pill beside the suite's name links it (owner, 18-12-2026). |
 | `test_main_window.py` | `test_a_row_for_every_app` |  |  | A row for every app. |
 | `test_main_window.py` | `test_current_stills_cannot_be_taken_again` |  |  | Current stills cannot be taken again. |
 | `test_main_window.py` | `test_export_never_takes_a_folder_that_is_there` |  |  | Export never takes a folder that is there. |
