@@ -1,3 +1,7 @@
+Changelog: 19-12-2026 21:14:42
+
+Release 0.11.0. Pins win-check-v0.4.1, win-quickfix-v0.4.1, win-xenia-v0.5.1, win-shadps4-v0.6.1, win-pcsx2-v0.6.1, win-ppsspp-v0.5.1, win-rpcs3-v0.4.1, win-vita3k-v0.7.1, win-sftp-v0.4.1, win-password-v0.4.1, win-quiz-v0.4.1, win-datstation-v0.4.1, win-ssd-v0.4.1, win-overlay-v0.4.1, win-controller-v0.4.1, win-turing-v0.4.1, win-bios-v0.4.1, win-upscaler-v0.4.1, win-clb-v0.4.1, win-acpi-v0.4.1, win-consoles-v0.4.1, win-kytyps5-v0.4.1, win-webcam-v0.4.1, win-cores-v0.4.1, win-driver-v0.3.2.
+
 Changelog: 19-12-2026 00:28:17
 
 Fixed. A path in a message shows no user name anymore. The user's folders are written as Windows writes them for anyone, such as %USERPROFILE%.

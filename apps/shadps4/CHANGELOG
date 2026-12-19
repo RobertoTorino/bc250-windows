@@ -1,3 +1,7 @@
+Changelog: 19-12-2026 21:14:42
+
+Release 0.6.1.
+
 Changelog: 19-12-2026 00:28:17
 
 Fixed. A path in a message shows no user name anymore. The user's folders are written as Windows writes them for anyone, such as %USERPROFILE%.
