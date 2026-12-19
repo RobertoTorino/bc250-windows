@@ -54,6 +54,8 @@ from .games import Game, installed, names
 from .saves_page import SavesPage
 from .style import InfoButton
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/vita3k/"
 INSTALL_WATCH_MS = 2000
 INSTALL_WATCH_LIMIT = 300               # checks, so 10 minutes: Vita3K's own window does the installing
@@ -101,7 +103,7 @@ def run_headless(command: list[str], timeout: float = INSTALL_TIMEOUT) -> int:
     ended)."""
     with outside_bundle():
         process = subprocess.Popen(command, env=dict(os.environ), stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
     try:
         return process.wait(timeout)
     except subprocess.TimeoutExpired:

@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# core reads the chosen theme when it is imported, before a fixture runs: not the one chosen on this machine
+os.environ["APPDATA"] = str(Path(__file__).resolve().parent / "no-settings")
 
 SUITE = Path(__file__).resolve().parents[2]      # the suite: the repository
 # A manifest with apps for the tests of the window, the view and the updates: the shipped one has no app yet.

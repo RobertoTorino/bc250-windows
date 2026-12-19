@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QFrame, QGridLayout, QH
 from bc250_core.exit_keys import ExitKeys
 from bc250_core.instance import server_name
 from bc250_core.nexus import checkout_stamp
+from bc250_core.platform import private
 from bc250_core.theme import header_font, muted
 from bc250_core.widgets import InfoButton, Terminal, current_theme
 
@@ -41,7 +42,7 @@ ABOUT = ("<p>One place for the tools for working on the suite.</p>"
          "running when the dashboard closes.</p><ul>"
          "<li>Nexus Release Tool works on a release's versions, CHANGELOG entries, pins and the board checks.</li>"
          "<li>Nexus Dependencies for Windows shows the suite's packages and tools on this machine, and its updates.</li>"
-         "<li>Nexus Improvements for Windows fills in the improvements table, one app at a time.</li>"
+         "<li>Nexus Improvements for Windows keeps the issues of every app: open, done and to copy.</li>"
          "<li>Nexus Installer Tests runs the suite's installer tests one at a time.</li>"
          "<li>Nexus Sound Lab makes short sound effects for the windows from sliders and saves them as WAV.</li>"
          "<li>Nexus TTS speaks an English text in a natural voice and saves it as a sound file.</li>"
@@ -379,7 +380,7 @@ class MainWindow(QMainWindow):
             tile = BigTile(target.name, QPixmap(str(target.icon)) if target.icon else QPixmap(), target,
                            target.version, target.changes_board)
             tile.setToolTip(("\u26a0 Changes how the board runs: it asks first.\n" if target.changes_board else "") +
-                            " ".join(("python -m", target.module, *target.args)) + f" in {target.folder}" +
+                            " ".join(("python -m", target.module, *target.args)) + f" in {private(target.folder)}" +
                             (f"\nopens {target.url}" if target.url else ""))
             tile.clicked.connect(lambda _=False, t=target: self.run_local(t))
             tile.installEventFilter(self)
@@ -416,7 +417,7 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             self.output.appendPlainText(f"{app.name}: could not start ({exc})")
             return
-        self.output.appendPlainText(f"{app.name} started from {app.folder} (log: {app.log})")
+        self.output.appendPlainText(f"{app.name} started from {private(app.folder)} (log: {private(app.log)})")
 
     # --- Test local apps --------------------------------------------------------------------------------------
     def run_local(self, target: local.Launch) -> None:
@@ -424,7 +425,7 @@ class MainWindow(QMainWindow):
                 self, "Local app test",
                 f"Start {target.name}?\n\n{target.name} changes how the board runs. Like every app of the suite, "
                 f"it is software-only and reversible. Started from the checkout, it uses the scripts in "
-                f"{target.folder}.") \
+                f"{private(target.folder)}.") \
                 != QMessageBox.StandardButton.Yes:
             return
         if target.app_id and instance_running(target.app_id):
@@ -451,7 +452,7 @@ class MainWindow(QMainWindow):
         if target.url:
             self.waiting.append(target.url)
         self.timer.start()
-        self.output.appendPlainText(f"{target.label} started from {target.folder} (log: {log})" +
+        self.output.appendPlainText(f"{target.label} started from {private(target.folder)} (log: {private(log)})" +
                                     (f". {target.url} opens once it is up." if target.url else "") +
                                     (f"\n{target.note}" if target.note else ""))
 

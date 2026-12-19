@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBo
                              QMessageBox, QProgressBar, QPushButton, QTextEdit, QVBoxLayout, QWidget)
 
 from bc250_core import window_title
-from bc250_core.platform import app_data
+from bc250_core.platform import app_data, private
 
 from . import APP_ID, LOGO_PATH, style
 from .pkgxtractor.compare import run_compare
@@ -776,7 +776,7 @@ class ExtractDialog(QDialog):
             self.output_note.setText("A game folder of shadPS4. An extracted game shows up in the list.")
         elif self.game_folders:
             self.output_note.setText("Not one of shadPS4's game folders. To see the game in the list, extract into "
-                                     + ", ".join(str(f) for f in self.game_folders) + ".")
+                                     + ", ".join(private(f) for f in self.game_folders) + ".")
         else:
             self.output_note.setText("shadPS4 has no game folder yet, so the game does not show up in the list.")
 
@@ -992,6 +992,7 @@ class ExtractDialog(QDialog):
 
     @pyqtSlot(str)
     def on_log(self, message: str) -> None:
+        message = private(message)                  # no user name in the window or the log
         self.log_output.append(message)
         self._write_log_file(message)
 
@@ -1196,7 +1197,7 @@ class ExtractDialog(QDialog):
             return
         self.on_log(f"Comparison JSON report: {report_path}")
         QMessageBox.information(self, "Compare Extractions",
-                                          f"Comparison completed successfully.\n\nReport:\n{report_path}")
+                                          f"Comparison completed successfully.\n\nReport:\n{private(report_path)}")
 
     # -- rename -------------------------------------------------------------------
 

@@ -34,6 +34,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 CHECKOUT = Path(__file__).resolve().parents[3]        # dev/nrt/nexus_release_tool/plan.py: the checkout, the suite
 TOOLS = CHECKOUT / "tools"              # the suite's tools (check_versions.py, stage_app.py, suites.py)
 TAG_SCRIPT = "tools/tag-release.sh"     # tags only a pushed HEAD that holds the version: never one before the bump
@@ -115,7 +117,7 @@ def git_run(root: Path, *args: str) -> subprocess.CompletedProcess:
     # git status here, which otherwise takes .git/index.lock to refresh the index, and a poll that came while the
     # Commands tab ran git add -A or git commit made that fail ("Unable to create .git/index.lock: File exists").
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+                          errors="replace", env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}, creationflags=NO_WINDOW)
 
 
 def git(root: Path, *args: str) -> str | None:
@@ -225,7 +227,7 @@ class History:
         result = subprocess.run(["git", "cat-file", "--batch-check"], cwd=self.root, capture_output=True,
                                 text=True, encoding="utf-8", errors="replace",
                                 input="".join(f"{spec}\n" for spec in specs),
-                                env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+                                env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}, creationflags=NO_WINDOW)
         at_tag: dict[str, str] = {}
         for spec, line in zip(specs, result.stdout.splitlines()):
             parts = line.split()
@@ -339,7 +341,7 @@ def read_blobs(root: Path, specs: list[str]) -> dict[str, str | None]:
     if not specs:
         return {}
     result = subprocess.run(["git", "cat-file", "--batch"], cwd=root, input="".join(f"{s}\n" for s in specs).encode(),
-                            capture_output=True)
+                            capture_output=True, creationflags=NO_WINDOW)
     out, at, found = result.stdout, 0, {}
     for spec in specs:
         end = out.find(b"\n", at)
@@ -949,7 +951,8 @@ def github_token(run=subprocess.run) -> str:
             gh = shutil.which("gh") or ""
             if not token and gh:
                 try:
-                    out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10)
+                    out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10,
+                              creationflags=NO_WINDOW)
                     token = out.stdout.strip() if out.returncode == 0 else ""
                 except (OSError, subprocess.SubprocessError):
                     token = ""

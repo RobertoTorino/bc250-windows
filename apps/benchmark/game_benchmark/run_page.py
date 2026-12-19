@@ -57,8 +57,8 @@ class RunPage(QWidget):
             (f"{title}'s own benchmark, {runner.RUNS} times. " if title else
              "A game's own benchmark, 5 times. Only a game the app knows can run. ") +
             "The first run builds the shaders and does not count. The agreed settings are written first, and a run "
-            "with other settings stops the series. A run that hangs ends the game. A series that stops ends there: "
-            "Start begins a new one. Keep your hands off the keys while it "
+            "with other settings stops the series. A run that hangs ends the game. Resume goes on with the runs that "
+            "are left, after a new warm-up, also after a restart of the board. Keep your hands off the keys while it "
             "runs. Windows has no source for the GPU's power, clock and temperature yet.")
 
     def reset(self, saved: dict | None = None) -> None:

@@ -282,6 +282,9 @@ other.
   theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in a
   row. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and framed
   in the theme's outline. A toggled-on state is the orange, `#f57c00` under the pointer.
+- **No long text in a window.** A hint under a control is core's `hint_label`, with one or two short lines. A longer
+  explanation goes behind core's `InfoButton`, which opens the text on a click, with a link to the wiki.
+  `tools/text_check.py` lists every hint that is too long.
 - **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
   into the family it belongs to, or it needs a reason here.
 

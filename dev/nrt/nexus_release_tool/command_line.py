@@ -27,6 +27,8 @@ from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, 
 
 from bc250_core.widgets import Terminal
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 HISTORY_KEY = "command_line/history"
 HISTORY_MAX = 200
 OUTPUT_MAX_LINES = 5000
@@ -73,7 +75,8 @@ def find_bash(run=subprocess.run) -> str | None:
     is git's exec path). The bash on PATH is often WSL's launcher (WindowsApps\\bash.exe), which runs a command
     in a Linux system of its own and not in this checkout."""
     try:
-        exec_path = run(["git", "--exec-path"], capture_output=True, text=True, check=True).stdout.strip()
+        exec_path = run(["git", "--exec-path"], capture_output=True, text=True, check=True,
+                        creationflags=NO_WINDOW).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
     if not exec_path:
@@ -358,7 +361,8 @@ class CommandLine(QWidget):
         if self.job is not None:
             self.job.end()
         elif self.pid:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.pid)], capture_output=True, check=False)
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.pid)], capture_output=True, check=False,
+                           creationflags=NO_WINDOW)
 
     def _interrupt(self) -> None:
         """Ctrl+C in the line: stop a running command, else drop what was typed, as a shell does."""

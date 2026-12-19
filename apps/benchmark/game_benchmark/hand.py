@@ -1,64 +1,75 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""When a series needs the owner's hand, a window on top of the game, with a sound (owner, 17-12-2026: the speech
-bubble was behind the full-screen game, and a stopped run looked like a running one)."""
+"""When a series needs the owner's hand: a warning sound and a Windows notification, and no window over the game (owner,
+18-12-2026: the window that was here opened as the game left full screen). Windows holds the notification back while a
+game runs full screen, so the sound repeats until somebody presses a key or a mouse button."""
 
 from __future__ import annotations
 
-import shutil
-import subprocess
+import ctypes
+import os
+from collections.abc import Callable
 from pathlib import Path
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtCore import QObject, QTimer
+from PyQt6.QtWidgets import QApplication
 
-from bc250_core.widgets import ActionPill
+from bc250_core import notify as desktop
 
-SOUNDS = (Path("/usr/share/sounds/ocean/stereo/dialog-warning.oga"),
-          Path("/usr/share/sounds/freedesktop/stereo/dialog-warning.oga"))
+from . import APP_NAME, LOGO_PATH
 
-
-class HandPopup(QDialog):
-    def __init__(self, text: str, parent: QWidget | None = None, stop=None) -> None:
-        super().__init__(parent, Qt.WindowType.Dialog | Qt.WindowType.WindowStaysOnTopHint)
-        self.setWindowTitle("Your hand is needed")
-        self.setModal(False)
-        # On top, but the keys stay with the game (17-12-2026: Esc for the game closed this window and the app).
-        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setWindowFlag(Qt.WindowType.WindowDoesNotAcceptFocus)
-        self.label = QLabel(text)
-        self.label.setWordWrap(True)
-        self.label.setStyleSheet("font-size:20px; font-weight:600;")
-        self.label.setMinimumWidth(420)
-        self.ok_pill = ActionPill("OK", "Close this")
-        self.ok_pill.clicked.connect(self.close)
-        self.stop_pill = ActionPill("Stop", "The series and the game")
-        self.stop_pill.clicked.connect(lambda: (stop and stop(), self.close()))
-        self.stop_pill.setVisible(stop is not None)
-        row = QHBoxLayout()
-        row.addStretch(1)
-        row.addWidget(self.stop_pill)
-        row.addWidget(self.ok_pill)
-        box = QVBoxLayout(self)
-        box.setContentsMargins(24, 20, 24, 20)
-        box.setSpacing(16)
-        box.addWidget(self.label)
-        box.addLayout(row)
-
-    def show_on_top(self) -> None:
-        self.show()
-        self.raise_()
-        ring()
+TITLE = "Your hand is needed"
+REPEAT = 10                             # s from one warning sound to the next
+SOUND = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "Media" / "Windows Exclamation.wav"
 
 
 def ring() -> None:
-    """The warning sound twice: once alone is easily missed over the game."""
-    sound = next((path for path in SOUNDS if path.exists()), None)
-    player = shutil.which("paplay")
-    if sound is None or player is None:
-        QApplication.beep()
-        return
+    """The warning sound, beside the game's own."""
     try:
-        subprocess.Popen(["sh", "-c", '"$0" "$1"; sleep 0.4; "$0" "$1"', player, str(sound)],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    except OSError:
+        import winsound
+        winsound.PlaySound(str(SOUND), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+    except (ImportError, RuntimeError):
         QApplication.beep()
+
+
+def message(text: str) -> None:
+    """The notification. It names no window: core would flash the app's taskbar button, over a full-screen game."""
+    desktop.notify(APP_NAME, TITLE, text, LOGO_PATH)
+
+
+def pressed() -> bool:
+    """Whether a key or a mouse button was pressed since the last call. Windows' time of the last input is no use: with
+    the game open it moved on 16 times a second with nobody there (the Windows board, 18-12-2026)."""
+    try:
+        state = ctypes.windll.user32.GetAsyncKeyState
+        return any([state(key) & 0x8001 for key in range(1, 255)])      # every key, so each one's mark is cleared
+    except (AttributeError, OSError):
+        return False
+
+
+class HandAlert(QObject):
+    """One notification, and the sound every REPEAT seconds until somebody is there or stop()."""
+
+    def __init__(self, parent: QObject | None = None, used: Callable[[], bool] = pressed) -> None:
+        super().__init__(parent)
+        self.used, self.seconds = used, 0
+        self.timer = QTimer(self)
+        self.timer.setInterval(1000)
+        self.timer.timeout.connect(self.tick)
+
+    def start(self, text: str) -> None:
+        self.used()                     # the app's own keys of a moment ago do not count
+        self.seconds = 0
+        message(text)
+        ring()
+        self.timer.start()
+
+    def tick(self) -> None:
+        if self.used():
+            self.stop()                 # somebody is at the board: quiet while they work
+            return
+        self.seconds += 1
+        if self.seconds % REPEAT == 0:
+            ring()
+
+    def stop(self) -> None:
+        self.timer.stop()

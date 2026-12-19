@@ -4,14 +4,14 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3786 test functions (3786 cases counting the parametrized ones) in 41 test folders, and 41 installer tests.
+3831 test functions (3831 cases counting the parametrized ones) in 41 test folders, and 41 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
 | [apps/acpi](#appsacpi) | 2 | 36 |  |
-| [apps/benchmark](#appsbenchmark) | 10 | 84 |  |
+| [apps/benchmark](#appsbenchmark) | 12 | 93 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
 | [apps/check](#appscheck) | 22 | 226 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
@@ -41,7 +41,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
-| [dev/improvements](#devimprovements) | 2 | 12 |  |
+| [dev/improvements](#devimprovements) | 3 | 40 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
 | [dev/nrt](#devnrt) | 5 | 148 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
@@ -50,8 +50,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 33 |  |
 | [portal](#portal) | 20 | 258 |  |
-| [tools](#tools) | 48 | 321 |  |
-| **All** | | **3786** | **0 s** |
+| [tools](#tools) | 51 | 329 |  |
+| **All** | | **3831** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -148,10 +148,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/benchmark
 
-84 tests in 10 files.
+93 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_board.py` | `test_powershell_opens_no_window_over_the_game` |  |  | Its window minimized Cyberpunk 2077 before every run (18-12-2026). |
 | `test_cyberpunk.py` | `test_steam_starts_it_by_its_number` |  |  | Steam starts it by its number. |
 | `test_cyberpunk.py` | `test_the_agreed_settings_are_written_with_their_place_in_a_list` |  |  | The agreed settings are written with their place in a list. |
 | `test_cyberpunk.py` | `test_settings_without_an_agreed_value_are_refused` |  |  | Settings without an agreed value are refused. |
@@ -162,7 +163,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_cyberpunk.py` | `test_after_a_run_the_keys_are_the_owners` |  |  | Settings opens on the tab of the last time: after a run 3 once and Up twice (owner, 18-12-2026). |
 | `test_cyberpunk.py` | `test_from_the_third_run_on_the_keys_press_no_3` |  |  | Settings opens on the tab of the last time: Video from the third run of a game on (owner, 18-12-2026). |
 | `test_cyberpunk.py` | `test_a_series_uses_table_1_then_2_then_3` |  |  | A series uses table 1 then 2 then 3. |
-| `test_cyberpunk.py` | `test_the_game_quits_with_the_owners_keys` |  |  | The game quits with the owners keys. |
+| `test_cyberpunk.py` | `test_a_run_the_second_round_of_keys_starts_needs_no_hand` |  |  | The hand window took the game out of full screen although the second round had started the run (18-12-2026). |
+| `test_cyberpunk.py` | `test_the_game_quits_from_the_main_menu` |  |  | Back to the main menu as after a run, then Mods, Credits and Quit Game, which asks nothing. |
+| `test_cyberpunk.py` | `test_the_first_key_counts_from_the_games_window` |  |  | With Steam closed the window came 10 s later, and keys timed from the press on Start were lost (19-12-2026). |
 | `test_frames.py` | `test_both_kinds_of_log_give_the_same_numbers` |  |  | Both kinds of log give the same numbers. |
 | `test_frames.py` | `test_a_games_own_log_is_of_the_system_it_is_read_for` |  |  | A games own log is of the system it is read for. |
 | `test_frames.py` | `test_a_log_without_every_frame_is_refused` |  |  | A log without every frame is refused. |
@@ -181,6 +184,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_gpu.py` | `test_the_means_of_a_run_are_those_inside_it` |  |  | The means of a run are those inside it. |
 | `test_gpu.py` | `test_readings_go_to_a_log_beside_presentmon_s` |  |  | Readings go to a log beside presentmon s. |
 | `test_gpu.py` | `test_without_the_tool_there_are_no_readings` |  |  | Without the tool there are no readings. |
+| `test_hand.py` | `test_the_sound_repeats_until_somebody_is_there` |  |  | The sound repeats until somebody is there. |
+| `test_hand.py` | `test_the_notification_names_no_window` |  |  | With a window, core flashes its taskbar button, over the game. |
+| `test_hand.py` | `test_nothing_opens_over_the_game_and_stop_ends_it_at_once` |  |  | Nothing opens over the game and stop ends it at once. |
 | `test_keys.py` | `test_every_key_of_a_profile_has_a_code` |  |  | Every key of a profile has a code. |
 | `test_keys.py` | `test_a_press_is_a_down_and_an_up` |  |  | A press is a down and an up. |
 | `test_keys.py` | `test_nothing_is_missing_on_windows` |  |  | Nothing is missing on windows. |
@@ -200,7 +206,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_add_bazzite_runs` |  |  | Add bazzite runs. |
 | `test_main_window.py` | `test_save_writes_one_page` |  |  | Save writes one page. |
 | `test_main_window.py` | `test_run_starts_a_series_of_the_chosen_game` |  |  | Run starts a series of the chosen game. |
-| `test_main_window.py` | `test_a_board_that_restarted_starts_a_new_series` |  |  | A board that restarted starts a new series. |
+| `test_main_window.py` | `test_a_board_that_restarted_offers_resume_and_discard` |  |  | A board that restarted offers resume and discard. |
 | `test_names.py` | `test_key` |  |  | Key. |
 | `test_names.py` | `test_initials` |  |  | Initials. |
 | `test_names.py` | `test_steams_games_in_every_library` |  |  | Steams games in every library. |
@@ -225,11 +231,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run.py` | `test_a_running_game_or_one_never_started_is_refused` |  |  | A running game or one never started is refused. |
 | `test_run.py` | `test_a_game_that_closes_stops_the_series` |  |  | A game that closes stops the series. |
 | `test_run.py` | `test_a_settings_key_the_game_has_not_written_yet` |  |  | A settings key the game has not written yet. |
-| `test_run.py` | `test_a_run_that_hangs_ends_the_game_and_the_series` |  |  | A run that hangs ends the game and the series. |
+| `test_run.py` | `test_a_run_that_hangs_ends_the_game_and_resume_goes_on` |  |  | A run that hangs ends the game and resume goes on. |
+| `test_run.py` | `test_a_stopped_series_goes_on_with_the_runs_that_are_left` |  |  | A stopped series goes on with the runs that are left. |
+| `test_run.py` | `test_resume_needs_the_board_of_the_start` |  |  | Resume needs the board of the start. |
 | `test_run.py` | `test_a_restart_of_the_board_during_a_series` |  |  | A restart of the board during a series. |
 | `test_run.py` | `test_a_waiting_system_update_stops_the_series_before_it_starts` |  |  | A waiting system update stops the series before it starts. |
 | `test_run.py` | `test_keys_wait_until_the_game_stops_freezing` |  |  | Keys wait until the game stops freezing. |
-| `test_run.py` | `test_stop_in_the_hand_window_ends_the_game` |  |  | Stop in the hand window ends the game. |
+| `test_run.py` | `test_a_series_waits_for_a_hand_as_long_as_it_takes` |  |  | A series waits for a hand as long as it takes. |
+| `test_run.py` | `test_stop_while_it_waits_for_a_hand_ends_the_game` |  |  | Stop while it waits for a hand ends the game. |
 | `test_run.py` | `test_the_pointer_goes_away` |  |  | The pointer goes away. |
 | `test_run.py` | `test_presentmon_records_the_menu_and_every_run` |  |  | Presentmon records the menu and every run. |
 | `test_run.py` | `test_without_presentmon_no_series` |  |  | Without presentmon no series. |
@@ -3169,22 +3178,50 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/improvements
 
-12 tests in 2 files.
+40 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_main_window.py` | `test_the_app_reads_the_table_in_the_checkout` |  |  | The app reads the table in the checkout. |
-| `test_main_window.py` | `test_the_window_lists_the_apps_and_shows_the_first` |  |  | The window lists the apps and shows the first. |
-| `test_main_window.py` | `test_save_writes_the_row_and_marks_the_app` |  |  | Save writes the row and marks the app. |
-| `test_main_window.py` | `test_moving_on_with_changes_asks_first` |  |  | Moving on with changes asks first. |
-| `test_main_window.py` | `test_closing_with_changes_can_be_canceled` |  |  | Closing with changes can be canceled. |
-| `test_main_window.py` | `test_without_a_table_the_window_says_so` |  |  | Without a table the window says so. |
-| `test_table.py` | `test_the_rows_are_the_apps_without_the_heading` |  |  | The rows are the apps without the heading. |
-| `test_table.py` | `test_text_becomes_a_cell_on_one_line_and_back` |  |  | Text becomes a cell on one line and back. |
-| `test_table.py` | `test_an_empty_row_is_written_as_the_table_has_it` |  |  | An empty row is written as the table has it. |
-| `test_table.py` | `test_save_changes_only_the_apps_row` |  |  | Save changes only the apps row. |
-| `test_table.py` | `test_save_reads_the_file_again_so_other_changes_stay` |  |  | Save reads the file again so other changes stay. |
-| `test_table.py` | `test_save_of_an_app_without_a_row_changes_nothing` |  |  | Save of an app without a row changes nothing. |
+| `test_formatting.py` | `test_a_format_is_markdown_both_ways` |  |  | A format is markdown both ways. |
+| `test_formatting.py` | `test_a_sign_that_is_only_a_sign_stays` |  |  | A sign that is only a sign stays. |
+| `test_formatting.py` | `test_a_space_at_the_edge_stays_outside_the_signs` |  |  | A space at the edge stays outside the signs. |
+| `test_main_window.py` | `test_the_app_reads_its_own_issues` |  |  | The app reads its own issues. |
+| `test_main_window.py` | `test_the_pills_count_and_the_window_opens_on_the_open_issues` |  |  | The pills count and the window opens on the open issues. |
+| `test_main_window.py` | `test_the_other_lists_have_only_the_apps_with_something_in_them` |  |  | The other lists have only the apps with something in them. |
+| `test_main_window.py` | `test_closing_an_issue_asks_first` |  |  | Closing an issue asks first. |
+| `test_main_window.py` | `test_opening_an_issue_again_does_not_ask` |  |  | Opening an issue again does not ask. |
+| `test_main_window.py` | `test_checking_an_issue_moves_it_to_done_and_unchecking_brings_it_back` |  |  | Checking an issue moves it to done and unchecking brings it back. |
+| `test_main_window.py` | `test_an_empty_list_says_so` |  |  | An empty list says so. |
+| `test_main_window.py` | `test_add_issue_opens_a_window_for_the_chosen_app` |  |  | Add issue opens a window for the chosen app. |
+| `test_main_window.py` | `test_enter_saves_a_new_issue_and_shift_enter_starts_a_line` |  |  | Enter saves a new issue and shift enter starts a line. |
+| `test_main_window.py` | `test_a_new_issue_for_another_app_is_shown_from_every_list` |  |  | A new issue for another app is shown from every list. |
+| `test_main_window.py` | `test_close_adds_nothing` |  |  | Close adds nothing. |
+| `test_main_window.py` | `test_a_new_issue_that_cannot_be_saved_stays_in_its_window` |  |  | A new issue that cannot be saved stays in its window. |
+| `test_main_window.py` | `test_strikethrough_covers_the_whole_issue_or_the_chosen_words` |  |  | Strikethrough covers the whole issue or the chosen words. |
+| `test_main_window.py` | `test_the_menu_formats_and_marks_as_done` |  |  | The menu formats and marks as done. |
+| `test_main_window.py` | `test_the_open_issues_show_their_priority_and_the_other_lists_do_not` |  |  | The open issues show their priority and the other lists do not. |
+| `test_main_window.py` | `test_dragging_an_issue_by_its_dots_changes_its_priority` |  |  | Dragging an issue by its dots changes its priority. |
+| `test_main_window.py` | `test_esc_stops_a_drag` |  |  | Esc stops a drag. |
+| `test_main_window.py` | `test_a_click_on_the_dots_moves_nothing` |  |  | A click on the dots moves nothing. |
+| `test_main_window.py` | `test_the_menu_moves_an_issue` |  |  | The menu moves an issue. |
+| `test_main_window.py` | `test_an_issue_is_edited_in_place` |  |  | An issue is edited in place. |
+| `test_main_window.py` | `test_an_edit_is_saved_when_the_window_goes_on` |  |  | An edit is saved when the window goes on. |
+| `test_main_window.py` | `test_a_note_opens_and_is_changed` |  |  | A note opens and is changed. |
+| `test_main_window.py` | `test_an_issue_without_a_note_opens_to_type_one` |  |  | An issue without a note opens to type one. |
+| `test_main_window.py` | `test_delete_asks_first` |  |  | Delete asks first. |
+| `test_main_window.py` | `test_an_issue_deleted_elsewhere_says_so` |  |  | An issue deleted elsewhere says so. |
+| `test_main_window.py` | `test_a_missing_file_says_so_and_refresh_reads_it_again` |  |  | A missing file says so and refresh reads it again. |
+| `test_main_window.py` | `test_every_row_of_the_suites_own_issues_is_shown` |  |  | Every row of the suites own issues is shown. |
+| `test_store.py` | `test_each_issue_is_in_one_list` |  |  | Each issue is in one list. |
+| `test_store.py` | `test_writing_leaves_the_empty_values_out_and_no_other_file` |  |  | Writing leaves the empty values out and no other file. |
+| `test_store.py` | `test_a_new_issue_takes_the_next_number_and_no_number_comes_back` |  |  | A new issue takes the next number and no number comes back. |
+| `test_store.py` | `test_done_keeps_the_date_and_an_issue_to_copy_opens_as_one_to_copy` |  |  | Done keeps the date and an issue to copy opens as one to copy. |
+| `test_store.py` | `test_moving_an_issue_leaves_the_other_lists_in_their_places` |  |  | Moving an issue leaves the other lists in their places. |
+| `test_store.py` | `test_a_change_made_elsewhere_stays` |  |  | A change made elsewhere stays. |
+| `test_store.py` | `test_an_issue_deleted_elsewhere_is_gone` |  |  | An issue deleted elsewhere is gone. |
+| `test_store.py` | `test_a_file_that_holds_no_issues_is_a_value_error` |  |  | A file that holds no issues is a value error. |
+| `test_store.py` | `test_the_suites_own_issues` |  |  | Each number once and below the next one, each app once, and a text in every issue. |
+| `test_store.py` | `test_the_file_keeps_lf_on_windows` |  |  | The file keeps lf on windows. |
 
 ## dev/itests
 
@@ -3850,7 +3887,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-321 tests in 48 files.
+329 tests in 51 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4070,6 +4107,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_no_core_copies.py` | `test_no_copy_of_a_core_module` |  |  | No copy of a core module. |
 | `test_no_core_copies.py` | `test_no_module_named_as_one_that_was_copied` |  |  | No module named as one that was copied. |
 | `test_no_core_copies.py` | `test_own_modules_are_not_copies` |  |  | Own modules are not copies. |
+| `test_no_window.py` | `test_a_background_command_shows_no_window` |  |  | A background command shows no window. |
+| `test_no_window.py` | `test_what_is_left_out_is_still_there` |  |  | What is left out is still there. |
+| `test_no_window.py` | `test_the_check_sees_each_kind_of_call` |  |  | The check sees each kind of call. |
 | `test_pin_app.py` | `test_pin_changes_only_that_app` |  |  | Pin changes only that app. |
 | `test_pin_app.py` | `test_pin_last_table_and_missing_app` |  |  | Pin last table and missing app. |
 | `test_pin_app.py` | `test_pin_adds_the_sha256_line_a_new_app_lacks` |  |  | A new app is listed with its first tag and no sha256 line until that release exists (apps.toml allows it): the pin adds the line after the tag, in its place, and leaves the rest alone. |
@@ -4081,6 +4121,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_portal_tour_stamp.py` | `test_the_fingerprint_follows_the_portal_but_not_its_version` |  |  | The fingerprint follows the portal but not its version. |
 | `test_portal_tour_stamp.py` | `test_the_fingerprint_follows_the_tiles_but_not_the_pins` |  |  | New tiles need a new video (owner, 15-11-2026); a release, which only moves tags and checksums, does not. |
 | `test_portal_tour_stamp.py` | `test_the_fingerprint_follows_cores_colors` |  |  | The portal draws core's colors (owner, 06-12-2026: red became orange in core's theme.py, and the video that said "a red dot" stayed current). |
+| `test_private.py` | `test_no_user_name_on_the_screen_or_in_a_log` |  |  | No user name on the screen or in a log. |
+| `test_private.py` | `test_what_is_left_out_is_still_there` |  |  | What is left out is still there. |
+| `test_private.py` | `test_the_check_sees_a_path_and_a_log` |  |  | The check sees a path and a log. |
 | `test_publish_release.py` | `test_a_new_release_is_published_with_its_tag_on_the_commit` |  |  | A new release is published with its tag on the commit. |
 | `test_publish_release.py` | `test_an_app_release_is_never_latest` |  |  | An app release is never latest. |
 | `test_publish_release.py` | `test_a_draft_run_makes_a_draft` |  |  | A draft run makes a draft. |
@@ -4140,6 +4183,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tag_release.py` | `test_tags_only_a_commit_ci_passed` |  |  | Tags only a commit ci passed. |
 | `test_tag_release.py` | `test_a_portal_tag_waits_for_the_app_releases_it_pins` |  |  | The portal release that failed: tagged with an app release that was not tagged yet, pinned without sha256. |
 | `test_tag_release.py` | `test_help_and_a_tag_without_the_prefix` |  |  | Help and a tag without the prefix. |
+| `test_text_check.py` | `test_a_long_hint_is_listed_and_a_short_one_is_not` |  |  | A long hint is listed and a short one is not. |
+| `test_text_check.py` | `test_only_python_files_have_hints` |  |  | Only python files have hints. |
 | `test_tour_frames.py` | `test_the_video_size_is_the_layout_times_its_multiple` |  |  | The video size is the layout times its multiple. |
 | `test_tour_frames.py` | `test_the_home_is_a_temp_folder_with_one_screen_of_the_videos_size` |  |  | The home is a temp folder with one screen of the videos size. |
 | `test_tour_frames.py` | `test_on_windows_the_users_folders_are_in_the_home` |  |  | What an app or the portal writes goes to the temporary home: %LOCALAPPDATA%, %APPDATA%, %TEMP% and the profile itself. |

@@ -16,6 +16,7 @@ from PyQt6.QtCore import QElapsedTimer, QEvent, QEventLoop, QMimeData, QPointF, 
 from PyQt6.QtGui import QColor, QContextMenuEvent, QDesktopServices, QDropEvent, QImage, QMouseEvent
 from PyQt6.QtWidgets import QDialog, QFileDialog, QMenu, QMessageBox
 
+from bc250_core.platform import private
 from shadps4_manager import INFO, extract_dialog
 from shadps4_manager.extract_dialog import OUTPUT_FOLDER_KEY, ExtractDialog
 from shadps4_manager.main_window import MainWindow, ShadSettings
@@ -256,7 +257,7 @@ def test_the_output_is_a_game_folder(qapp, state, tmp_path):
     assert dialog.output_input.text() == str(games)
     assert "shows up in the list" in dialog.output_note.text()
     dialog.output_input.setText(str(other))
-    assert "Not one of shadPS4's game folders" in dialog.output_note.text() and str(games) in dialog.output_note.text()
+    assert "Not one of shadPS4's game folders" in dialog.output_note.text() and private(games) in dialog.output_note.text()
     dialog.reject()
     alone = ExtractDialog(ShadSettings(INFO), [])
     alone.output_input.setText(str(other))

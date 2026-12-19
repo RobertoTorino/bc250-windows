@@ -514,7 +514,7 @@ def test_steam_is_found_in_the_folder_its_key_names(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     monkeypatch.setenv("ProgramFiles(x86)", str(tmp_path / "Program Files (x86)"))     # not this machine's Steam
     tool = next(tool for tool in load_tools(CATALOG) if tool.name == "Steam")
-    assert check_tools([tool])[0].path == str(folder / "steam.exe")
+    assert Path(check_tools([tool])[0].path) == folder / "steam.exe"       # Windows may give a path in another case
     monkeypatch.setattr(f"{PREFIX}.registry_value", lambda key, name, machine=True: "")
     assert check_tools([tool])[0].path == ""
     installed = _program(tmp_path / "Program Files (x86)" / "Steam" / "steam.exe")   # the location, without a key

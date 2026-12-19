@@ -70,7 +70,7 @@ Ported to Windows. The order:
 | T1-32 | 🔴 | `dev/itests` | Nexus Installer Tests | Nexus Installer Tests | Nexus Installer Tests | Nexus Installer Tests | Runs the installer tests |
 | T1-36 | 🔴 | `dev/textcheck` | Nexus Text Check for BC-250 | Nexus Text Check for PS5 | Nexus Text Check for Windows | `tools/check_prose.py` | Shows what the text check finds |
 | T1-37 | 🔴 | `dev/website` | Nexus Website for BC-250 | Nexus Website for PS5 | Nexus Website for Windows | - | Writes the article about the suite |
-| T1-31 | 🔴 | `dev/improvements` | Nexus Improvements for BC-250 | Nexus Improvements for PS5 | Nexus Improvements for Windows | - | Fills in `IMPROVEMENTS.md` |
+| T1-31 | 🔴 | `dev/improvements` | Nexus Improvements for BC-250 | Nexus Improvements for PS5 | Nexus Improvements for Windows | - | Keeps the issues of every app in `issues.json` |
 | T1-29 | 🔴 | `dev/flight` | Nexus Flight Recorder | Nexus Flight Recorder | Nexus Flight Recorder for Windows | - | Records what the board does per second |
 | T1-30 | 🔴 | `dev/garbage` | Nexus Garbage Remover | Nexus Garbage Remover | Nexus Garbage Remover for Windows | - | Finds and deletes garbage on the machine |
 | T1-33 | 🔴 | `dev/sounds` | Nexus Sound Lab | Nexus Sound Lab | Nexus Sound Lab | Nexus Sound Lab | Makes short sound effects |

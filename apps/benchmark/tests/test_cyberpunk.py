@@ -91,7 +91,9 @@ def test_after_a_run_the_keys_are_the_owners():
     """Settings opens on the tab of the last time: after a run 3 once and Up twice (owner, 18-12-2026)."""
     assert [name for name, _ in CYBERPUNK.again] == ["esc", "enter", "space", "down", "up", "enter", "3", "up", "up",
                                                      "enter", "enter"]
-    assert [wait for _, wait in CYBERPUNK.again][:3] == [15.0, 15.0, 30.0]
+    # Space only after the loading screen: with 15 s it was lost, and every key after it (19-12-2026)
+    for table in (CYBERPUNK.again, CYBERPUNK.later, CYBERPUNK.quit):
+        assert table[:3] == (("esc", 5.0), ("enter", 35.0), ("space", 8.0))
 
 
 def test_from_the_third_run_on_the_keys_press_no_3():
@@ -112,5 +114,38 @@ def test_a_series_uses_table_1_then_2_then_3(tmp_path, qapp):
     assert tables[:5] == [names[0], names[1], names[2], names[2], names[2]]
 
 
-def test_the_game_quits_with_the_owners_keys():
-    assert CYBERPUNK.quit == (("esc", 2.0), ("down", 2.0), ("enter", 2.0))
+def test_a_run_the_second_round_of_keys_starts_needs_no_hand(tmp_path, qapp):
+    """The hand window took the game out of full screen although the second round had started the run (18-12-2026)."""
+    machine = FakeCyberpunk(tmp_path / "board")
+    started = machine.run
+    rounds = []
+
+    def lost_once():
+        rounds.append(machine.clock)
+        if len(rounds) not in (1, 3):           # the first round of the first two runs starts nothing
+            started()
+
+    machine.run = lost_once
+    found = runner.Series(CYBERPUNK, machine, tmp_path / "runs")
+    asked, done = [], []
+    found.hand.connect(asked.append)
+    found.done.connect(lambda *args: done.append(args))
+    found.start(threaded=False)
+    assert not asked and done == [(True, "4 runs count. Compare shows them.")]
+    assert len(rounds) == 7                     # five runs, two of them with a second round
+
+
+def test_the_game_quits_from_the_main_menu():
+    """Back to the main menu as after a run, then Mods, Credits and Quit Game, which asks nothing."""
+    assert [name for name, _ in CYBERPUNK.quit] == ["esc", "enter", "space", "down", "down", "down", "enter"]
+
+
+def test_the_first_key_counts_from_the_games_window(tmp_path, qapp):
+    """With Steam closed the window came 10 s later, and keys timed from the press on Start were lost (19-12-2026)."""
+    machine = FakeCyberpunk(tmp_path / "board")
+    launch, window = machine.launch, machine.window
+    at = []
+    machine.launch = lambda profile: at.append(machine.clock) or launch(profile)
+    machine.window = lambda title: window(title) if machine.clock >= at[0] + 20 else None
+    runner.Series(CYBERPUNK, machine, tmp_path / "runs").start(threaded=False)
+    assert machine.keys_at[0][0] == "enter" and machine.keys_at[0][1] >= at[0] + 20 + CYBERPUNK.first_key

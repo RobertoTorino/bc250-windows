@@ -47,6 +47,9 @@ other.
   theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in a
   row. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and framed
   in the theme's outline. A toggled-on state is the orange, `#f57c00` under the pointer.
+- **No long text in a window.** A hint under a control is core's `hint_label`, with one or two short lines. A longer
+  explanation goes behind core's `InfoButton`, which opens the text on a click, with a link to the wiki.
+  `tools/text_check.py` lists every hint that is too long.
 - **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
   into the family it belongs to, or it needs a reason here.
 
@@ -804,7 +807,7 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 | Icon | Category | Apps |
 | --- | --- | --- |
 | <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | Win DatStation (`datstation`)<br>Win KytyPS5 Manager (`kytyps5`)<br>Win PCSX2 Manager (`pcsx2`)<br>Win PPSSPP Manager (`ppsspp`)<br>Win PS Remote Play (`consoles`)<br>Win PlayStation Quiz (`quiz`)<br>Win RPCS3 Manager (`rpcs3`)<br>Win Vita3K Manager (`vita3k`)<br>Win XB Remote Play (`clb`)<br>Win Xenia Manager (`xenia`)<br>Win shadPS4 Manager (`shadps4`) |
-| <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | Win GPU Driver (`driver`)<br>Win Upscaler Manager (`upscaler`) |
+| <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | Win GPU Driver (`driver`)<br>Win Game Benchmark (`benchmark`)<br>Win Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | Win Controller Manager (`controller`)<br>Win Password Manager (`password`)<br>Win SFTP Manager (`sftp`)<br>Win Screen Manager (`turing`)<br>Win Webcam Manager (`webcam`) |
 | <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | Win Board Test (`check`)<br>Win Core Unlock (`cores`)<br>Win Persistent ACPI (`acpi`)<br>Win SSD Check (`ssd`)<br>Win System Overlay (`overlay`) |
 | <img src="icons/system/system-128.png" width="64" alt=""> | System | Win BIOS Reader (`bios`)<br>Win Quickfix (`quickfix`) |
@@ -888,7 +891,6 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Portal | ▶ ◀ ● ☰ |
 | Every app on core | ✓ ● ↻ |
 | Nexus Dependencies for Windows | ✓ ✗ |
-| Nexus Improvements for Windows | ● |
 | Nexus Installer Tests | ✓ ✗ |
 | Nexus Release Tool | ● ↓ ↑ |
 | Win BIOS Reader | ▶ ↓ ↑ ← › |
@@ -896,6 +898,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Win Controller Manager | ✓ ✕ › △ ○ □ |
 | Win Core Unlock | ✔ ✖ ▶ ■ |
 | Win DatStation | ← ○ □ ◇ ◆ |
+| Win Game Benchmark | ■ |
 | Win PS Remote Play | ✓ ✗ |
 | Win PlayStation Quiz | ← △ ○ □ ★ |
 | Win Quickfix | ● ○ |

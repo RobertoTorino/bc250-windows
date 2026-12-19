@@ -252,7 +252,7 @@ class FakeCyberpunk(FakeMachine):
                 or self.pressed[-5:] in (["3", "up", "up", "enter", "enter"], ["enter", "up", "up", "enter", "enter"])):
             if self.by_hand_after is None:
                 self.run()
-        if self.pressed[-3:] == ["esc", "down", "enter"]:
+        if self.pressed[-4:] == ["down", "down", "down", "enter"]:
             self.on = False                     # Quit Game
         return True
 

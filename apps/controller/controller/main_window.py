@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QColorDialog, QComboBox
                              QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
 from bc250_core import window_title
+from bc250_core.platform import private
 from bc250_core.settings import restore_geometry, save_geometry
 from bc250_core.symbols import StateSymbol, gamepad
 from bc250_core.theme import GREEN, GREY, ORANGE, STATE_COLORS
@@ -959,7 +960,8 @@ class MainWindow(QWidget):
         try:
             data = path.read_bytes()
         except OSError as exc:
-            QMessageBox.warning(self, window_title("Use a firmware file"), f"{path} could not be read: {_error(exc)}.")
+            QMessageBox.warning(self, window_title("Use a firmware file"),
+                                f"{private(path)} could not be read: {_error(exc)}.")
             return
         problem = firmware.problem(data, found, self.info)
         if problem:
@@ -1081,7 +1083,7 @@ class MainWindow(QWidget):
             profiles.backup(self.profiles, Path(path), found.name,
                             firmware.version_text(self.info.update) if self.info else "")
         except OSError as exc:
-            QMessageBox.warning(self, window_title("Back up the profiles"), f"{path} could not be written: "
+            QMessageBox.warning(self, window_title("Back up the profiles"), f"{private(path)} could not be written: "
                                 f"{_error(exc)}.")
 
     # ------------------------------------------------------------------- quit

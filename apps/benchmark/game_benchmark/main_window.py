@@ -24,7 +24,7 @@ from bc250_core.widgets import ActionPill, AppHeader, InfoButton, RefreshButton,
 
 from . import APP_NAME, INFO, __version__, frames, logs, names, profiles, report, runner
 from .charts import Bars, Lines, heading, legend, without
-from .hand import HandPopup
+from .hand import HandAlert
 from .log_dialog import LogDialog
 from .message import MessageSymbol
 from .run_page import RunPage
@@ -99,7 +99,8 @@ class MainWindow(QMainWindow):
         self.runs_folder = runs or logs.runs_folder()
         self.machine = machine or runner.Machine(self.home)     # what a series does on the board; tests bring their own
         self.series: runner.Series | None = None
-        self.hand_popup: HandPopup | None = None
+        self.hand_alert = HandAlert(self)
+        self.waiting = False                        # the series waits for the benchmark to be started by hand
         self.settings = open_settings(INFO, self)
         self.entries: list[logs.Entry] = []
         self.reader: _Reader | None = None          # kept alive until its thread reports
@@ -126,10 +127,12 @@ class MainWindow(QMainWindow):
         self.tabs.currentChanged.connect(self._tab_shown)
         layout.addWidget(self.tabs, 1)
         self.setCentralWidget(contents)
-        if runner.after_restart(self.runs_folder, self.machine):
-            self.message = "The board restarted during a series. Start begins a new one."
+        self.saved = runner.load(self.runs_folder)      # a series to resume
+        if restarted := runner.after_restart(self.runs_folder, self.machine):
+            self.saved = restarted
+            self.message = "The board restarted during a series. Resume goes on with it."
             self.message_problem = True
-        self.run_page.reset()
+        self.run_page.reset(self.saved)
         self.show_page(0)
         self.refresh()
 
@@ -142,7 +145,8 @@ class MainWindow(QMainWindow):
         self.delete_pill = ActionPill("Delete", "Choose which", "Choose which of the selected logs to delete")
         self.folder_pill = ActionPill("Folder", "Click to open", "Show the log in its folder")
         self.start_pill = ActionPill("Start", f"{runner.RUNS} runs", "Run the game's own benchmark with nobody at the keys")
-        self.stop_pill = ActionPill("Stop", "After this run", "Stop the series when the run that goes on ends")
+        self.stop_pill = ActionPill("Stop", "After this run", "Stop the series when the run that goes on ends. While it "
+                                    "waits for you, it stops at once")
         self.own_pills = ((self.add_pill, self.save_pill),
                           (self.view_pill, self.edit_pill, self.delete_pill, self.folder_pill),
                           (self.start_pill, self.stop_pill))
@@ -317,12 +321,14 @@ class MainWindow(QMainWindow):
     def show_pills(self) -> None:
         running = self.series is not None
         profile = profiles.for_title(self.games.get(self.game, ""))
-        self.start_pill.setText("Start")
-        self.start_pill.caption.setText(f"{runner.RUNS} runs")
-        self.stop_pill.setText("Stop")
-        self.stop_pill.caption.setText("After this run")
+        saved = self.resumable(profile) if profile and not running else None
+        self.start_pill.setText("Resume" if saved else "Start")
+        self.start_pill.caption.setText(f"{runner.left(saved)} runs left" if saved else f"{runner.RUNS} runs")
+        discard = bool(self.saved) and not running
+        self.stop_pill.setText("Discard" if discard else "Stop")
+        self.stop_pill.caption.setText("The saved series" if discard else "Now" if self.waiting else "After this run")
         self.start_pill.setEnabled(not running and profile is not None)
-        self.stop_pill.setEnabled(running and not self.series.stopping)
+        self.stop_pill.setEnabled(discard or running and (self.waiting or not self.series.stopping))
         self.game_pill.setEnabled(bool(self.game) and not running)
         chosen = self.selected()
         self.view_pill.setEnabled(len(chosen) == 1 and chosen[0].log is not None)
@@ -370,18 +376,20 @@ class MainWindow(QMainWindow):
     # --- The series ---------------------------------------------------------------------------------------------
 
     def start_series(self) -> None:
-        """A new series of this game, always from its start (owner, 18-12-2026: no Resume)."""
+        """Start, or Resume a saved series of this game."""
         profile = profiles.for_title(self.games.get(self.game, ""))
         if profile is None or self.series is not None:
             return
-        runner.forget(self.runs_folder)
-        self.run_page.reset()
-        self.series = runner.Series(profile, self.machine, self.runs_folder)
+        saved = self.resumable(profile)
+        if not saved:
+            runner.forget(self.runs_folder)
+        self.run_page.reset(saved)
+        self.series = runner.Series(profile, self.machine, self.runs_folder, saved)
         self.series.hand.connect(self.ask_hand)
         self.series.checked.connect(self.run_page.show_board)
         self.series.ran.connect(self.run_page.show_run)
         self.series.measured.connect(self.run_page.show_measured)
-        self.series.ran.connect(lambda _run, state, *_rest: state != "Waiting" and self.close_hand())
+        self.series.ran.connect(lambda _run, state, *_rest: state != "Waiting" and self.hand_done())
         self.series.said.connect(self.say)
         self.series.done.connect(self._series_done)
         self.exit_keys = False                      # Esc meant for the game never closes the app mid-series
@@ -389,32 +397,43 @@ class MainWindow(QMainWindow):
         self.series.start(self.threaded)
 
     def stop_series(self) -> None:
-        """Stop after this run: its runs that count stay with the logs."""
-        if self.series is not None:
+        """Stop after this run. A series that waits for a hand has no run going on: it ends now, and the game with it.
+        Without a series, Discard the saved one: its runs that count stay with the logs."""
+        if self.series is not None and self.waiting:
+            self.series.abandon()
+            self.say("The series stops now.")
+        elif self.series is not None:
             self.series.stop_after_this_run()
             self.say("The series stops after this run.")
+        elif self.saved:
+            runner.forget(self.runs_folder)
+            self.saved = None
+            self.run_page.reset()
+            self.say("The saved series is discarded. Its runs stay on Logs.")
         self.show_pills()
 
+    def resumable(self, profile: profiles.Profile) -> dict | None:
+        """The saved series when it is this game's and has runs left."""
+        saved = self.saved
+        return saved if saved and saved.get("game") == profile.title and runner.left(saved) else None
+
     def ask_hand(self, text: str) -> None:
-        """A window on top of the game: the speech bubble is behind it."""
-        self.close_hand()
-        self.hand_popup = HandPopup(text, self, stop=self.abandon_series)
-        self.hand_popup.show_on_top()
+        """A sound and a notification; nothing opens over the game (owner, 18-12-2026)."""
+        self.waiting = True
+        self.show_pills()
+        self.hand_alert.start(text)
 
-    def abandon_series(self) -> None:
-        """Stop in the window that asks for a hand: the series ends now, and the game with it."""
-        if self.series is not None:
-            self.series.abandon()
-
-    def close_hand(self) -> None:
-        if self.hand_popup is not None:
-            self.hand_popup.close()
-            self.hand_popup = None
+    def hand_done(self) -> None:
+        self.hand_alert.stop()
+        if self.waiting:
+            self.waiting = False
+            self.show_pills()
 
     def _series_done(self, finished: bool, text: str) -> None:
-        self.close_hand()
+        self.hand_done()
         self.series = None
         self.exit_keys = True
+        self.saved = runner.load(self.runs_folder)
         self.message = text if finished else f"Stopped: {text}"
         self.message_problem = not finished
         self.refresh()                              # its runs, on Compare and Logs
@@ -422,6 +441,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if self.series is not None:
             self.series.cancelled = True            # the game is left as it is
+        self.hand_done()
         super().closeEvent(event)
 
     # --- The comparison ----------------------------------------------------------------------------------------

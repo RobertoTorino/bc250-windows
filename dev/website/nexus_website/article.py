@@ -34,6 +34,8 @@ from bc250_core import SUITE_MANUAL_URL, SUITE_REPO_URL
 
 from . import CHECKOUT, ROOT
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 HERE = Path(__file__).resolve().parent
 COPY = HERE / "copy.md"
 STYLE = HERE / "article.css"
@@ -431,7 +433,7 @@ def changes(article: Article, folder: Path) -> list[str]:
 
 def _git(folder: Path, *args: str) -> str | None:
     """The output of git in *folder*; None when git fails."""
-    done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True)
+    done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, creationflags=NO_WINDOW)
     return done.stdout if done.returncode == 0 else None
 
 

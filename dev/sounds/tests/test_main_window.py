@@ -15,6 +15,7 @@ from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import QFileDialog
 
 from bc250_core.gamepad import Gamepad
+from bc250_core.platform import private
 from sound_lab import APP_NAME, LOGO_PATH, ROOT, main_window, player as player_module
 from sound_lab.main_window import CUSTOM, KEEP_AWAKE_KEY, MainWindow
 from sound_lab.synth import PRESETS, RATE, Sound, render
@@ -172,7 +173,7 @@ def test_save_writes_the_wav_and_remembers_the_folder(qapp, tmp_path, monkeypatc
     assert path == tmp_path / "out" / "blip.wav" and path.is_file()
     with wave.open(str(path), "rb") as sound:
         assert sound.getnframes() == len(w.frames) and sound.getnchannels() == 1
-    assert w.save_dir() == tmp_path / "out" and w.statusBar().currentMessage() == f"Saved {path}"
+    assert w.save_dir() == tmp_path / "out" and w.statusBar().currentMessage() == f"Saved {private(path)}"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: ("", "")))
     assert w.save() is None                                              # canceled
     assert w.save(tmp_path / "direct.wav") == tmp_path / "direct.wav"

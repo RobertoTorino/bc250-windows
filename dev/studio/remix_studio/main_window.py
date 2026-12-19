@@ -31,7 +31,7 @@ from PyQt6.QtWidgets import (
 from bc250_core import SUITE_MANUAL_URL
 from bc250_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
 from bc250_core.widgets import ActionPill, InfoButton, StatusText, hint_label, same_width
-from bc250_core.platform import app_data
+from bc250_core.platform import app_data, private
 
 from . import APP_ID, APP_NAME, CHECKOUT, audio, mix as mixer, pad as synth
 from .audio import FORMATS, OPEN_FILTER, AudioError
@@ -579,7 +579,7 @@ class MainWindow(QMainWindow):
         def write(result: Result) -> None:
             self.statusBar().showMessage(f"Saving {path.name}…")
             self.run(lambda: audio.save(path, result.sound), lambda _none: self.statusBar().showMessage(
-                f"Saved {path}"), "Saving")
+                f"Saved {private(path)}"), "Saving")
         self.with_mix(write, "Making the mix")
         return path
 
@@ -617,7 +617,7 @@ class MainWindow(QMainWindow):
             return None
         voice = self.voice
         self.statusBar().showMessage(f"Saving {path.name}…")
-        self.run(lambda: audio.save(path, voice), lambda _none: self.statusBar().showMessage(f"Saved {path}"),
+        self.run(lambda: audio.save(path, voice), lambda _none: self.statusBar().showMessage(f"Saved {private(path)}"),
                  "Saving")
         return path
 

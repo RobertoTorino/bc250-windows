@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
+from bc250_core.platform import private
 from shadps4_manager import INFO, extract_dialog
 from shadps4_manager.extract_dialog import ExtractDialog
 from shadps4_manager.main_window import ShadSettings
@@ -100,7 +101,7 @@ def test_window_compare_report_delta(qapp, tmp_path: Path, monkeypatch: pytest.M
     assert "[hash_mismatch] fixed=2, new=0" in log
     delta_file = tmp_path / "compare_report_2_delta.txt"
     assert delta_file.is_file()
-    assert f"Delta written to: {delta_file}" in log
+    assert f"Delta written to: {private(delta_file)}" in log
     assert window.compare_btn.menu() is not None and len(window.compare_btn.menu().actions()) == 2
     window.close()
 

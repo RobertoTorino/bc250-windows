@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
 )
 
 from bc250_core import upstream
-from bc250_core.platform import open_path
+from bc250_core.platform import open_path, private
 from bc250_core.theme import OUTLINE
 from bc250_core.widgets import InfoButton, about
 
@@ -284,7 +284,7 @@ class MainWindow(QMainWindow):
         if fresh and QMessageBox.question(
                 self, "Run with HelixSR",
                 "Put HelixSR in place of\n{paths}\n\nThe app keeps the game's file as .original.dll. Remove puts it "
-                "back.".format(paths="\n".join(str(d.path) for d in fresh))) != QMessageBox.StandardButton.Yes:
+                "back.".format(paths="\n".join(private(d.path) for d in fresh))) != QMessageBox.StandardButton.Yes:
             return
         version = backend.payload_status(self.payload_dir).version
         try:
@@ -402,7 +402,7 @@ class MainWindow(QMainWindow):
         if not info.deployed and QMessageBox.question(
                 self, "Deploy HelixSR",
                 "Rename\n{path}\nto {original} and put HelixSR in its place?".format(
-                    path=info.path, original=info.original.name)) \
+                    path=private(info.path), original=info.original.name)) \
                 != QMessageBox.StandardButton.Yes:
             return
         try:
@@ -442,7 +442,7 @@ class MainWindow(QMainWindow):
         if QMessageBox.question(
                 self, "HelixSR Scaler",
                 ("Put HelixSR Scaler into\n{0}\nnext to the game's .exe?\n\nThe app keeps the game's own files it "
-                 "replaces in HelixSR-Scaler-backup. Remove puts them back.").format(game_dir)) \
+                 "replaces in HelixSR-Scaler-backup. Remove puts them back.").format(private(game_dir))) \
                 != QMessageBox.StandardButton.Yes:
             return
         try:
@@ -548,7 +548,7 @@ class MainWindow(QMainWindow):
         if self._setup_worker is not None:
             return
         if dlss_file is not None and not dlss_file.is_file():
-            QMessageBox.warning(self, DLSS_DLL, "{0} does not exist.".format(dlss_file))
+            QMessageBox.warning(self, DLSS_DLL, "{0} does not exist.".format(private(dlss_file)))
             return
         helix = self.updates.get("helixsr")
         release = helix.latest if helix is not None and helix.latest.asset_url else None
@@ -638,4 +638,4 @@ class MainWindow(QMainWindow):
     def _open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         if not open_path(folder):                   # Windows opens a folder in Explorer
-            QMessageBox.warning(self, "Could not open", str(folder))
+            QMessageBox.warning(self, "Could not open", private(folder))

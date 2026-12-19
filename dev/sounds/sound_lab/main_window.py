@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 
 from bc250_core.gamepad import Gamepad
 from bc250_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
+from bc250_core.platform import private
 from bc250_core.widgets import InfoButton, accent_button, hint_label
 
 from . import APP_NAME, CHECKOUT
@@ -330,7 +331,7 @@ class MainWindow(QMainWindow):
             return None
         if self.settings is not None:
             self.settings.setValue(SAVE_DIR_KEY, str(path.parent))
-        self.statusBar().showMessage(f"Saved {path}")
+        self.statusBar().showMessage(f"Saved {private(path)}")
         return path
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)

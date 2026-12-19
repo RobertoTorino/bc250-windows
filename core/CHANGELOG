@@ -1,3 +1,7 @@
+Changelog: 19-12-2026 00:10:07
+
+Fixed. A command the app runs in the background shows no console window anymore.
+
 Changelog: 16-12-2026 08:28:49
 
 Version 1.2.0.

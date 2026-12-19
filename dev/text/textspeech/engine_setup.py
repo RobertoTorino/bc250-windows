@@ -17,6 +17,8 @@ from bc250_core.platform import app_data
 from . import APP_ID, ROOT
 from .engine import missing_files
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 ENGINE_DIR = app_data(APP_ID)
 ENGINE = Path(__file__).with_name("engine.py")
 REQUIREMENTS = ROOT / "engine-requirements.txt"
@@ -58,7 +60,7 @@ def launcher_python(which=shutil.which, run=subprocess.run) -> list[str] | None:
         return None
     for version in PYTHONS:
         try:
-            done = run([py, f"-{version}", "-c", "pass"], capture_output=True, timeout=30)
+            done = run([py, f"-{version}", "-c", "pass"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
         except (OSError, subprocess.SubprocessError):
             continue
         if done.returncode == 0:

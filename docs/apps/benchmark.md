@@ -52,12 +52,25 @@ the keys to the benchmark.
 - **Start** starts the series. Steam must be running, and you must have started the game once.
 - **Stop** ends the series after the run that is going on.
 
-A series that stops ends there. The next Start begins a new one, with its warm-up.
+The app keeps the series after every step. When a series stops, a run hangs or the board restarts, you don't start
+over. **Start** then says **Resume** with the runs that are left. Resume starts the game again, with a new warm-up
+that does not count, and goes on with the runs that are left. The board must be the same as at the start of the series.
+**Discard** forgets the saved series. Its runs that count stay on **Logs**.
 
 The app writes every step of a series to `steps.log`, with its time. The file is in the folder
 `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds each key the app sends and each wait. It also
 holds each run the game begins and ends, and why a series stopped. Before each round of keys, it says whether the
 game's window was minimized and gives the window's size.
+
+When a run does not start within 15 seconds, the app sends its keys once more and waits 30 seconds. If the run still
+does not start, the series pauses and asks for you. The app sends no keys, and nothing opens over the game:
+
+- A warning sound plays every 10 seconds, until you press a key or a mouse button.
+- A Windows notification says what to do. Windows can hold it back while a game runs full screen. You then find it in
+  the notification center, and the same text is behind the speech bubble in the app.
+
+Start the benchmark in the game by hand. The series goes on by itself once it runs. It waits as long as you need.
+**Stop** ends a paused series at once, and the game with it.
 
 The Board table shows what the series runs on:
 

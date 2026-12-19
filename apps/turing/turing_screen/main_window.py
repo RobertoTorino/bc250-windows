@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (QBoxLayout, QCheckBox, QColorDialog, QComboBox, QFi
                              QVBoxLayout, QWidget)
 
 from bc250_core import window_title
+from bc250_core.platform import private
 from bc250_core.sensors import Sensors
 from bc250_core.settings import SettingsStore, restore_geometry, save_geometry
 from bc250_core.symbols import StateSymbol, monitor
@@ -482,7 +483,7 @@ class MainWindow(QWidget):
 
     def set_picture(self, path: str) -> None:
         if path and QImage(path).isNull():
-            QMessageBox.warning(self, window_title("Background"), f"{path} is not a picture the app can read.")
+            QMessageBox.warning(self, window_title("Background"), f"{private(path)} is not a picture the app can read.")
             return
         self.settings.set("picture", path)
         self._load_picture()
@@ -495,10 +496,10 @@ class MainWindow(QWidget):
         if not path:
             self.picture_label.setText("None: the theme's color")
         elif self.picture is None:
-            self.picture_label.setText(f"{path} cannot be read. It may have moved or been removed. The theme's color "
-                                       "shows for now.")
+            self.picture_label.setText(f"{private(path)} cannot be read. It may have moved or been removed. "
+                                       "The theme's color shows for now.")
         else:
-            self.picture_label.setText(path)
+            self.picture_label.setText(private(path))
         self.picture_clear.setEnabled(bool(path))
 
     # ------------------------------------------------------------------ clock
@@ -522,7 +523,7 @@ class MainWindow(QWidget):
         start = Path.home() / "Pictures" / time.strftime("win-turing-screen-%Y%m%d-%H%M%S.png")
         path, _ = QFileDialog.getSaveFileName(self, window_title("Save picture"), str(start), "PNG image (*.png)")
         if path and self.image is not None and not self.image.save(path, "PNG"):
-            QMessageBox.warning(self, window_title("Save picture"), f"{path} could not be written.")
+            QMessageBox.warning(self, window_title("Save picture"), f"{private(path)} could not be written.")
 
     def report_text(self, when: float | None = None) -> str:
         name = self.settings.get("interface")
@@ -539,7 +540,8 @@ class MainWindow(QWidget):
         try:
             Path(path).write_text(text, encoding="utf-8")
         except OSError as exc:
-            QMessageBox.warning(self, window_title("Save report"), f"{path} could not be written: {exc.strerror}.")
+            QMessageBox.warning(self, window_title("Save report"),
+                                f"{private(path)} could not be written: {exc.strerror}.")
 
     # ---------------------------------------------------------------- weather
     def _show_place(self) -> None:

@@ -1,3 +1,34 @@
+Changelog: 19-12-2026 01:14:12
+
+Fixed. Cyberpunk 2077 on Windows: the first round of keys starts every run. After a run, Space waits 35 s for the title
+screen instead of 15: it came while the game still loaded, and every key after it was lost. The first key of a series
+counts 30 s from the game's window instead of 37 s from the press on Start, so a closed Steam no longer makes it late.
+
+Fixed. Cyberpunk 2077 on Windows quits by itself at the end of a series. The app goes back to the main menu first, then
+to Quit Game.
+
+Changelog: 19-12-2026 00:37:21
+
+Added. Resume and Discard are back, as in BC-250 Game Benchmark on Bazzite (owner, 19-12-2026). A series that stopped,
+hung or was cut off by a restart of the board goes on with the runs that are left, after a new warm-up.
+
+Changelog: 19-12-2026 00:08:06
+
+Fixed. No PowerShell window opens anymore when the app reads the board's values, before every run. Started without a
+console, the app had one open over the game, and the game was minimized.
+
+Changelog: 18-12-2026 23:24:02
+
+Added. A series that needs a hand pauses: a warning sound every 10 s until somebody presses a key or a mouse button,
+and a Windows notification that says what to do. It replaces the window over the game. The series waits without an end
+instead of 10 minutes, and goes on once the benchmark runs. Stop ends a paused series at once, and the game with it.
+
+Changelog: 18-12-2026 23:18:21
+
+Fixed. After the second round of keys, a series waits 30 s for the run to start before it asks for a hand. The half
+minute was over before that round ended, so the window that asks for a hand always opened, also when the run had
+started. It came over the game, which then left full screen: a run with other settings (windowMode).
+
 Changelog: 18-12-2026 15:28:58
 
 Added. steps.log says before the keys whether the game's window was minimized, and its size after it came to the

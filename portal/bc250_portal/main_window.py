@@ -1262,7 +1262,7 @@ class MainWindow(QMainWindow):
         except (RuntimeError, OSError) as exc:
             self.portal_stage = ""
             QMessageBox.critical(self, APP_NAME, f"The portal's installer could not be started:\n\n{exc}\n\nRun "
-                                 f"install.ps1 in {folder} by hand instead.")
+                                 f"install.ps1 in {private(folder)} by hand instead.")
             self.refresh()
             return
         self.portal_stage = ""

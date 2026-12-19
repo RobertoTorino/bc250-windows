@@ -26,6 +26,8 @@ from pathlib import Path
 
 from . import plan as rp
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 AUTO = "auto"                           # the portal's version, worked out when Start writes the release
 RELEASE_WORKFLOW = "release.yml"        # the release workflow, started on the release commit (workflow_dispatch)
 WORKFLOW_NAME = "Release"               # its name on GitHub, as the runs list it
@@ -154,7 +156,7 @@ def video_reason(root: Path, python: str = sys.executable) -> str:
         return ""
     try:
         done = subprocess.run([python, str(script), "--check"], cwd=root, capture_output=True, text=True,
-                              timeout=60, check=False)
+                              timeout=60, check=False, creationflags=NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"The portal video check could not run ({exc}). The release waits until it does."
     return "" if done.returncode == 0 else VIDEO_STALE
@@ -170,7 +172,8 @@ def website_reason(root: Path, python: str = sys.executable) -> str:
     try:
         done = subprocess.run([python, "-m", "nexus_website", "--check"], cwd=app, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", timeout=60, check=False,
-                              env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"})
+                              env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"},
+                              creationflags=NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"The website check could not run ({exc})."
     if done.returncode == 0:

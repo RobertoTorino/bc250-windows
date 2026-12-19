@@ -1,3 +1,13 @@
+Changelog: 18-12-2026 23:32:30
+
+Breaking. Nexus Improvements for Windows is the same as Nexus Improvements for BC-250 now (owner, 18-12-2026). It keeps
+single issues in issues.json, beside the package, in place of the table in IMPROVEMENTS.md. Three pills show how many
+issues are open, done and to copy to another suite, and open that list. Add issue opens a window for a new one. The open
+issues have a priority, and the dots at the left drag an issue to another place. Closing an issue asks first. The
+right-click menu has the formats, Edit, Note, the moves, Mark as done and Delete. Every change is saved at once, with LF
+line endings. The issues of IMPROVEMENTS.md are in issues.json, and that file and table.py are gone. Win Quickfix and its
+two quickfixes, Win Core Unlock, Win GPU Driver, Win Game Benchmark and window-manager are in the list too.
+
 Changelog: 15-12-2026 10:06:17
 
 Added. install.ps1 makes the checkout's dev venv when there is none (tools\dev-venv.ps1), so the installed app starts. When the venv cannot be made, it installs nothing. Before, it only said that .venv-windows was missing.

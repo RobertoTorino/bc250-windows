@@ -1,3 +1,7 @@
+Changelog: 19-12-2026 00:10:07
+
+Fixed. A command the app runs in the background shows no console window anymore.
+
 Changelog: 16-12-2026 01:10:55
 
 Added. An orange banner, Release the website, while the suite's website is behind this checkout. Its tooltip says why. The release does not wait for it. It asks Nexus Website (python -m nexus_website --check). The portal video's banner is half as high, reads Record new video and has the button Record. Both stand side by side.

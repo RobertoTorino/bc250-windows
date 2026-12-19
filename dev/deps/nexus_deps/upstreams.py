@@ -45,6 +45,8 @@ from . import CATALOGS, CHECKOUT
 from .fixes import Step
 from .system import Source, Update
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 CATALOG = CATALOGS / "upstreams.json"
 TIMEOUT = 15
 USER_AGENT = "nexus-deps"
@@ -190,7 +192,7 @@ def github_token(run=subprocess.run) -> str:
         gh = shutil.which("gh") or ""
         if not token and gh:
             try:
-                out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10)
+                out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10, creationflags=NO_WINDOW)
                 token = out.stdout.strip() if out.returncode == 0 else ""
             except (OSError, subprocess.SubprocessError):
                 token = ""

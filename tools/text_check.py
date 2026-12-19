@@ -16,7 +16,8 @@ and DESIGN.md, which tools write from the code. Code, commands, paths and link a
 
 Three checks read it:
     rules           .claude/writing.md: a sentence over 30 words, a semicolon or colon that chains facts, a
-                    parenthesis of more than four words, a British spelling, "manual" for the wiki
+                    parenthesis of more than four words, a British spelling, "manual" for the wiki, a hint in a
+                    window that is longer than two short lines
     LanguageTool    spelling, grammar and American English (en-US), in a podman container on this machine (on
                     Windows without podman of its own, the podman in WSL)
     Vale            style and readability (the rule sets write-good, proselint and Readability, in
@@ -61,6 +62,7 @@ WORKERS = 4
 # The rules of .claude/writing.md.
 LONG_WORDS = 30
 ASIDE_WORDS = 4
+HINT_CHARS = 160                        # two short lines under a control (DESIGN.md); more goes behind an InfoButton
 LEAD_WORDS = 4                          # a colon after fewer words ends a name: "Turn on…: ..."
 STRING_WORDS = 4                        # a shorter string in the code is text only when a window shows it as a label
 SKIP_NAMES = {"CHANGELOG", "LICENSE", "CLAUDE.md",
@@ -322,6 +324,26 @@ def check_rules(path: str, line: int, passage: str) -> list[Problem]:
             if not (word == "manual" and _MANUAL_BY_HAND.search(sentence)):
                 found.append(Problem(path, line, "rules", "word", f"Write {WORDS[word]}.", short,
                                      WORDS[word].split()[0]))
+    return found
+
+
+def check_hints(path: str, text: str) -> list[Problem]:
+    """The hints under a control (core's hint_label) that are longer than two short lines."""
+    if not path.endswith(".py"):
+        return []
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    found = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and node.args):
+            continue
+        name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+        hint = " ".join(plain(_string(node.args[0]) or "").split())
+        if name == "hint_label" and len(hint) > HINT_CHARS:
+            found.append(Problem(path, node.lineno, "rules", "long hint", f"{len(hint)} characters, at most {HINT_CHARS}. "
+                                 "Put the explanation behind an InfoButton.", hint[:157] + "..."))
     return found
 
 
@@ -609,6 +631,8 @@ def main(argv: list[str] | None = None) -> int:
             words[path] = sum(len(plain(p).split()) for _, p in found)
     print(f"Checking {len(texts)} files, {sum(words.values())} words...", flush=True)
     problems = [p for path, found in texts.items() for line, passage in found for p in check_rules(path, line, passage)]
+    for path in texts:
+        problems += check_hints(path, (ROOT / path).read_text(encoding="utf-8", errors="replace"))
     problems += check_vale(texts)
     url = shared_server()
     container = None

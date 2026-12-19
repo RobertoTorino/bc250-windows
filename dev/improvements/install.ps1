@@ -71,7 +71,7 @@ function New-Shortcut($link) {
     $shortcut.WorkingDirectory = $App
     $shortcut.WindowStyle = 7                                   # minimized: no console shows while it starts
     $shortcut.IconLocation = "$Icon,0"
-    $shortcut.Description = "Fill in the improvements per app ($Repo)"
+    $shortcut.Description = "The issues of every app of the suite ($Repo)"
     $shortcut.Save()
 }
 

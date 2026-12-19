@@ -1,3 +1,11 @@
+Changelog: 19-12-2026 00:28:17
+
+Added. tools/tests/test_private.py: an app fails when its window can show the user name in a path, or when its log is not masked. tools/text_check.py lists a hint that is longer than two short lines, and DESIGN.md has the rule on hints. CLAUDE.md lost six rules that a test, DESIGN.md or the wiki covers, and is numbered again.
+
+Changelog: 19-12-2026 00:10:07
+
+Added. tools/tests/test_no_window.py: an app fails when a command it runs in the background can show a terminal window. It checks every app, core, the portal and the development apps, each under its own name.
+
 Changelog: 16-12-2026 09:02:01
 
 Added. apps/driver/later keeps recovery-later.ps1, the real steps for a later version of Win GPU Driver, with a README that says what it is for. No release ships it.

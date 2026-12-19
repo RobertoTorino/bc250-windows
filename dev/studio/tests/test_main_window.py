@@ -16,6 +16,7 @@ from PyQt6.QtCore import QObject, QSettings, pyqtSignal
 from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import QApplication, QFileDialog
 
+from bc250_core.platform import private
 from remix_studio import APP_NAME, LOGO_PATH, ROOT, main_window, mix as mixer
 from remix_studio.main_window import CUSTOM, NO_OUTPUT, NO_VOICE, TRY_SECONDS, MainWindow
 from remix_studio.mix import Mix
@@ -208,7 +209,7 @@ def test_save_a_copy_writes_the_voice_alone_as_it_is_now(window, tmp_path, monke
     assert asked == [("Save a copy of the voice", str(tmp_path / "padded-copy.ogg"))]
     sound, rate = soundfile.read(str(tmp_path / "welcome.flac"), dtype="float32")
     assert rate == RATE and np.allclose(sound, window.voice, atol=1e-4)
-    assert window.statusBar().currentMessage() == f"Saved {tmp_path / 'welcome.flac'}"
+    assert window.statusBar().currentMessage() == f"Saved {private(tmp_path / 'welcome.flac')}"
     assert window.result is None and not window.player.played      # the mix was not made for it
 
     assert window.save_voice(path) is None                          # never over the voice's own file
@@ -367,7 +368,7 @@ def test_save_writes_the_mix_that_was_heard_without_making_it_again(window, tmp_
     assert window.save(path) == path
     sound, rate = soundfile.read(str(path), dtype="float32")
     assert rate == RATE and np.allclose(sound, window.result.sound, atol=1e-4)
-    assert window.statusBar().currentMessage() == f"Saved {path}"
+    assert window.statusBar().currentMessage() == f"Saved {private(path)}"
     assert window.settings.value("save_dir") == str(path.parent) and window.settings.value("format") == ".flac"
 
 

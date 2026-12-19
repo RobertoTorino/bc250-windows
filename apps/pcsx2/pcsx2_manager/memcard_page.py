@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bc250_core import window_title
+from bc250_core.platform import private
 from bc250_core.updates import UpdateChecker, failure_text
 from bc250_core.widgets import hint_label
 
@@ -220,8 +221,8 @@ class MemcardPage(QWidget):
         keep = keep or (self.card().name if self.card() else "")
         self.folder = memcards.card_folder(self.pcsx2_home)
         self.slots = memcards.slot_cards(self.pcsx2_home)
-        self.hint.setText(f"The cards in {self.folder}, the folder PCSX2 keeps them in. Before every change, a card "
-                          f"is copied beside it as name.date.bak. The app keeps the newest {memcards.BACKUPS_KEPT}. "
+        self.hint.setText(f"The cards in {private(self.folder)}, the folder PCSX2 keeps them in. Before every change, a "
+                          f"card is copied beside it as name.date.bak. The app keeps the newest {memcards.BACKUPS_KEPT}. "
                           "Nothing is written while PCSX2 runs.")
         if not keep:
             keep = next((name for name, slot in sorted(self.slots.items(), key=lambda s: s[1])), "")
@@ -262,7 +263,7 @@ class MemcardPage(QWidget):
         self.slot_combo.blockSignals(False)
         if card is None:
             self.space.setText("")
-            self.status.setText(f"No memory cards in {self.folder} yet: New card makes one. PCSX2 also makes "
+            self.status.setText(f"No memory cards in {private(self.folder)} yet: New card makes one. PCSX2 also makes "
                                 "its own two when it first starts a game.")
         elif not card.readable:
             self.space.setText("")

@@ -1,0 +1,333 @@
+{
+ "next": 9,
+ "apps": [
+  {
+   "number": 0,
+   "name": "BC250 Windows Suite",
+   "description": "The suite's portal. In one window, it installs, opens, updates and removes the suite's apps.",
+   "issues": [
+    {
+     "id": 4,
+     "text": "New design rule for the symbols: make the portal work as much like a big picture mode as possible, while the system stays in desktop mode.",
+     "note": "Not fully worked out yet (owner, 18-12-2026).\n\nWhy: pills are easy to use with a mouse, a keyboard and a controller, and they stay readable from the couch. The symbols have to be as easy.\n\nTwo options for the symbols:\n\n1. Use pills instead of symbols.\n2. Keep the symbols, on the same row as the pills, always at the right and as high as the pills."
+    }
+   ]
+  },
+  {
+   "number": 1,
+   "name": "Win shadPS4 Manager",
+   "description": "Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam.",
+   "issues": []
+  },
+  {
+   "number": 2,
+   "name": "Win Xenia Manager",
+   "description": "Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam.",
+   "issues": []
+  },
+  {
+   "number": 3,
+   "name": "Win PCSX2 Manager",
+   "description": "Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam.",
+   "issues": []
+  },
+  {
+   "number": 4,
+   "name": "Win PPSSPP Manager",
+   "description": "Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam.",
+   "issues": []
+  },
+  {
+   "number": 5,
+   "name": "Win RPCS3 Manager",
+   "description": "Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, finds your games and adds them to Steam.",
+   "issues": []
+  },
+  {
+   "number": 6,
+   "name": "Win Vita3K Manager",
+   "description": "Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam.",
+   "issues": []
+  },
+  {
+   "number": 7,
+   "name": "Win SFTP Manager",
+   "description": "Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host.",
+   "issues": []
+  },
+  {
+   "number": 8,
+   "name": "Win Password Manager",
+   "description": "Makes a random password of 8 or 15 characters, with a capital letter, a small letter, a number and a special character. It keeps the password nowhere.",
+   "issues": []
+  },
+  {
+   "number": 9,
+   "name": "Win PlayStation Quiz",
+   "description": "Play a PlayStation quiz against the clock, and keep your scores and trophies.",
+   "issues": []
+  },
+  {
+   "number": 10,
+   "name": "Win DatStation",
+   "description": "PlayStation console history, system versions, region codes, user guides and news.",
+   "issues": []
+  },
+  {
+   "number": 11,
+   "name": "Win SSD Check",
+   "description": "The health, power cycles and power-on hours of the NVMe drives.",
+   "issues": []
+  },
+  {
+   "number": 12,
+   "name": "Win System Overlay",
+   "description": "A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk.",
+   "issues": []
+  },
+  {
+   "number": 13,
+   "name": "Win Controller Manager",
+   "description": "The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup.",
+   "issues": []
+  },
+  {
+   "number": 14,
+   "name": "Win Screen Manager",
+   "description": "CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5\"), with the time, the date and the weather, in your own theme and colors.",
+   "issues": []
+  },
+  {
+   "number": 15,
+   "name": "Win BIOS Reader",
+   "description": "The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only.",
+   "issues": []
+  },
+  {
+   "number": 16,
+   "name": "Win Upscaler Manager",
+   "description": "Deploy HelixSR into games. HelixSR is an FSR 3.1 drop-in upscaler with DLSS-style networks.",
+   "issues": []
+  },
+  {
+   "number": 17,
+   "name": "Win XB Remote Play",
+   "description": "Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.",
+   "issues": []
+  },
+  {
+   "number": 18,
+   "name": "Win Persistent ACPI",
+   "description": "Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts.",
+   "issues": []
+  },
+  {
+   "number": 19,
+   "name": "Win PS Remote Play",
+   "description": "Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.",
+   "issues": []
+  },
+  {
+   "number": 20,
+   "name": "Win Board Test",
+   "description": "Read-only diagnostics of the board. Always installed.",
+   "issues": [
+    {
+     "id": 1,
+     "text": "Fix design flaws."
+    }
+   ]
+  },
+  {
+   "number": 21,
+   "name": "Win KytyPS5 Manager",
+   "description": "Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.",
+   "issues": []
+  },
+  {
+   "number": 22,
+   "name": "Win Webcam Manager",
+   "description": "The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.",
+   "issues": []
+  },
+  {
+   "number": 23,
+   "name": "Nexus Dashboard for Windows",
+   "description": "One door to the tools for working on the suite. Its tiles start the development apps of the checkout.",
+   "issues": [
+    {
+     "id": 2,
+     "text": "Right click on Pill has no menu."
+    }
+   ]
+  },
+  {
+   "number": 24,
+   "name": "Nexus Dashboard for Windows: Portal video tour",
+   "description": "Records the portal's video tour from the checkout. It runs about four minutes, with a voice and music, at 1080p or 4K.",
+   "issues": []
+  },
+  {
+   "number": 25,
+   "name": "Nexus Dashboard for Windows: Apps video tour",
+   "description": "Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K.",
+   "issues": []
+  },
+  {
+   "number": 26,
+   "name": "Nexus Dashboard for Windows: Convert icons",
+   "description": "Makes a category's icons from new images, and their copies in the suite's apps.",
+   "issues": []
+  },
+  {
+   "number": 27,
+   "name": "Nexus Dashboard for Windows: Close issues",
+   "description": "Shows the open issues on GitHub and closes the ones you check.",
+   "issues": []
+  },
+  {
+   "number": 28,
+   "name": "Nexus Dependencies for Windows",
+   "description": "Shows the Python packages and external tools of the suite's apps installed on this machine, which apps use them, and what is missing or needs an update.",
+   "issues": []
+  },
+  {
+   "number": 29,
+   "name": "Nexus Flight Recorder for Windows",
+   "description": "Writes down what this machine does, one line per second, so the minutes before a fault are there afterward.",
+   "issues": []
+  },
+  {
+   "number": 30,
+   "name": "Nexus Garbage Remover for Windows",
+   "description": "Finds the garbage on this machine and deletes the places you check.",
+   "issues": []
+  },
+  {
+   "number": 31,
+   "name": "Nexus Improvements for Windows",
+   "description": "Keeps the issues of every app of the suite: the open ones, the done ones and the ones another suite still needs.",
+   "issues": []
+  },
+  {
+   "number": 32,
+   "name": "Nexus Installer Tests",
+   "description": "Runs the suite's installer tests one at a time, with their live output and each one's result.",
+   "issues": []
+  },
+  {
+   "number": 33,
+   "name": "Nexus Release Tool",
+   "description": "The suite's release front end. It writes the versions, CHANGELOG entries, pins and portal bump of a release.",
+   "issues": []
+  },
+  {
+   "number": 34,
+   "name": "Nexus Sound Lab",
+   "description": "Makes and tries short sound effects for the suite's windows.",
+   "issues": []
+  },
+  {
+   "number": 35,
+   "name": "Nexus Remix Studio",
+   "description": "Mixes a voice with a synthesized background and saves the result as a sound file.",
+   "issues": []
+  },
+  {
+   "number": 36,
+   "name": "Nexus TTS",
+   "description": "Speaks an English text in a natural voice and saves the speech as a sound file.",
+   "issues": []
+  },
+  {
+   "number": 37,
+   "name": "Nexus Text Check for Windows",
+   "description": "Shows what the suite's text check finds, with the files worst first and their problems per check.",
+   "issues": []
+  },
+  {
+   "number": 38,
+   "name": "Nexus Website for Windows",
+   "description": "Writes an article that presents the portal and every app in it.",
+   "issues": []
+  },
+  {
+   "number": 39,
+   "name": "Nexus Dashboard for Windows: Test local apps",
+   "description": "Starts the portal and the apps from the checkout, so you can try them before their release.",
+   "issues": []
+  },
+  {
+   "number": 40,
+   "name": "window-manager",
+   "description": "Sets the windows of games and emulators: size, monitor, borderless full screen and display settings per game. A separate app, not in the suite yet.",
+   "issues": [
+    {
+     "id": 3,
+     "text": "Maybe integrate it into the suite in a future iteration, under Gaming or Graphics.",
+     "note": "Use its window and screen logic where an app needs it."
+    }
+   ]
+  },
+  {
+   "number": 41,
+   "name": "Win Quickfix",
+   "description": "Small quickfixes for one job each. They cover Board Test's optional tools and PresentMon's access. Always installed.",
+   "issues": []
+  },
+  {
+   "number": 42,
+   "name": "Win Quickfix: Quickfix",
+   "description": "Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.",
+   "issues": []
+  },
+  {
+   "number": 43,
+   "name": "Win Quickfix: Performance Log Users",
+   "description": "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
+   "issues": []
+  },
+  {
+   "number": 44,
+   "name": "Win Core Unlock",
+   "description": "Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock.",
+   "issues": []
+  },
+  {
+   "number": 45,
+   "name": "Win GPU Driver",
+   "description": "Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts.",
+   "issues": []
+  },
+  {
+   "number": 46,
+   "name": "Win Game Benchmark",
+   "description": "Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's.",
+   "issues": [
+    {
+     "id": 5,
+     "text": "Cyberpunk 2077: the first round of keys does not start the benchmark.",
+     "done": "19-12-2026",
+     "note": "19-12-2026: pictures at every key showed two causes. After a run, Space came while the game still loaded its title screen, so it and every key after it were lost: now 35 s instead of 15. At the start, the first key counted from the press on Start, and with Steam closed the window comes later: now 30 s from the game's window. Tested on the game from a closed Steam: three runs, each started by the first round."
+    },
+    {
+     "id": 6,
+     "text": "Cyberpunk 2077: the keys at the end do not quit the game.",
+     "done": "19-12-2026",
+     "note": "19-12-2026: the keys were for the main menu, but the game was at the results and ended at its title screen. Now it goes back to the main menu first, then to Quit Game, which asks nothing. Tested on the game: it quit by itself."
+    },
+    {
+     "id": 7,
+     "text": "Try Resume and the two window fixes with a real game.",
+     "done": "19-12-2026",
+     "note": "19-12-2026, on the Windows board: a series stopped after two runs went on with Resume, 3 runs left, after a new warm-up. In seven runs the game was never minimized. The pause that asks for a hand was not needed, so it was not tried in a series."
+    },
+    {
+     "id": 8,
+     "text": "Time a series from its start to its end, and compare the time between the systems.",
+     "note": "Idea of the owner, 19-12-2026: a timer starts with the program, ends when it quits, and gives how long it ran. Too much difference between two systems points at a problem.\n\nsteps.log already has the time of every step, but nothing adds up the total, and Compare does not show it. The keys' fixed waits differ per system, so the time per part says more than the total alone: the game's start, each run's loading, each run, and quitting.\n\nBC-250 Game Benchmark on Bazzite needs the same, and the PS5 port too."
+    }
+   ]
+  }
+ ]
+}

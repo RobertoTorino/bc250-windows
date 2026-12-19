@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QCheckBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
     QVBoxLayout, QWidget,
 )
+from bc250_core.platform import private
 
 from . import plain_tooltip
 from .acquire import DLSS_DLL, ReleaseInfo, UpdateStatus
@@ -194,8 +195,9 @@ class SetupPage(QWidget):
         if paths:
             self.dlss_path.setText(str(paths[0]))
             self.use_local.setChecked(True)
-            self.dlss_path.setToolTip(plain_tooltip("\n".join(str(p) for p in paths)))
-            self.append("Found {0} matching {1}: {2}".format(len(paths), DLSS_DLL, ", ".join(str(p) for p in paths)))
+            self.dlss_path.setToolTip(plain_tooltip("\n".join(private(p) for p in paths)))
+            self.append("Found {0} matching {1}: {2}".format(len(paths), DLSS_DLL,
+                                                             ", ".join(private(p) for p in paths)))
         else:
             self.append("No DLSS 310.7.0 {0} found in the Steam libraries. The setup downloads it.".format(DLSS_DLL))
 

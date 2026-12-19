@@ -7,8 +7,8 @@ When the keys do not reach the benchmark, the series waits for it to be started 
 
 The series watches every run (owner, 17-12-2026: a frozen board meant starting all over again). A run that does not
 end in time, or whose game stops using the CPU, hung: the game is ended by force. The series keeps its state in
-series.json in the runs folder after every step, so a restart of the whole board during a series is seen. A series
-that stops ends there: the next Start begins a new one, with its warm-up and the first keys (owner, 18-12-2026)."""
+series.json in the runs folder after every step. After a hang, a stop or a restart of the whole board, Resume starts
+the game again, with a new warm-up, and goes on with the runs that are left (owner, 19-12-2026: back again)."""
 
 from __future__ import annotations
 
@@ -40,7 +40,6 @@ STALL = 60                              # s without CPU time for the game: it hu
 POLL = 1.0                              # s between two looks at the game
 WINDOW_WAIT = 180                       # s for the launcher
 START_WAIT = 30                         # s for a run to start after its keys
-BY_HAND = 600                           # s to start it by hand after that
 RUN_WAIT = 900                          # s for a run to end
 RESULTS_WAIT = 30                       # s for its results file
 SHOWN_WAIT = 60                         # s for the results screen
@@ -207,14 +206,15 @@ class Series(QObject):
     measured = pyqtSignal(int, dict)        # a run's GPU power, clock and temperature, from the GPU driver's tool
     done = pyqtSignal(bool, str)                # all runs done, and what to say
 
-    def __init__(self, profile: Profile, machine: Machine, runs: Path) -> None:
+    def __init__(self, profile: Profile, machine: Machine, runs: Path, saved: dict | None = None) -> None:
         super().__init__()
         self.profile, self.machine, self.runs = profile, machine, runs
         self.stopping = False                   # Stop: no run after this one
         self.cancelled = False                  # the window closes: leave the game as it is
-        self.abandoned = False                  # Stop the series in the window that asks for a hand: end the game
+        self.abandoned = False                  # Stop while the series waits for a hand: end the game
         self.copied: list[Path] = []
-        self.state: dict = {"game": profile.title, "runs": []}
+        self.saved = saved                      # a series to resume
+        self.state: dict = dict(saved) if saved else {"game": profile.title, "runs": []}
         self.seen: tuple[int, int] | None = None   # the runs begun and ended the last time they were counted
         self.said.connect(self._log)
 
@@ -243,12 +243,12 @@ class Series(QObject):
             pass
 
     def work(self) -> None:
-        self._log(f"Start: {self.profile.title}")
+        self._log(f"{'Resume' if self.saved else 'Start'}: {self.profile.title}")
         try:
             counted = self._series()
         except Stopped as error:
             self._log(f"Stopped: {error}")
-            if "board" in self.state:               # a series that began: no longer busy
+            if "board" in self.state:               # a series that began: Resume goes on with it
                 self._save(busy=False)
             self.done.emit(False, str(error))
         else:
@@ -278,7 +278,6 @@ class Series(QObject):
 
     def _series(self) -> int:
         m, profile = self.machine, self.profile
-        started = m.now()                                       # the press on Start: first_key counts from here
         if missing := m.missing():
             raise Stopped(f"Not installed: {', '.join(missing)}")
         if m.running(profile.program):
@@ -287,9 +286,16 @@ class Series(QObject):
         if start.get("Update waiting") not in ("No", board.NONE, None):
             raise Stopped(f"A system update waits for a restart ({start['Update waiting']}). Restart the board first, "
                           "so the series runs on the system it keeps.")
+        now = start
+        if self.saved:
+            start = self.saved.get("board") or start
+            if changed := board.changed(start, now):
+                self.checked.emit(start, now)
+                raise Stopped(f"The board differs from the start of the series: {', '.join(changed)}. "
+                              "Discard it and start a new one.")
         self.state.update(board=start, boot=m.boot())
         self._save(busy=True)
-        self.checked.emit(start, start)
+        self.checked.emit(start, now)
         if not m.installed(profile):
             raise Stopped(f"Install {profile.title} in Steam first.")
         try:
@@ -303,6 +309,7 @@ class Series(QObject):
             raise Stopped("Steam did not open the game. Start Steam first.")
         self._wait(lambda: m.window(profile.window) is not None, WINDOW_WAIT, "Waiting for the game's launcher",
                    "The game's launcher did not open.", game=False)
+        opened = m.now()                                        # the game's window: first_key counts from here
         m.sleep(2)
         self._keys(profile.launcher)
         m.pointer_away()                                        # owner, 17-12-2026: no pointer over the game
@@ -334,16 +341,15 @@ class Series(QObject):
             self._calm(log)
             recording = m.record(profile.program)
             if not step and profile.first_key:
-                self._pause(max(0.0, started + profile.first_key - m.now()))
+                self._pause(max(0.0, opened + profile.first_key - m.now()))
             route = (profile.to_benchmark if step == 0 else          # table 1 after the game's start
                      profile.again if step == 1 or not profile.later else profile.later)
             self._keys(route)
             if not self._started(folder, log, starts, route):
                 self._record(run, "Waiting", "—", "Start the benchmark by hand")
-                self.said.emit("The keys did not start it. Start the benchmark in the game by hand.")
-                self.hand.emit(f"The keys did not start the benchmark. {profile.by_hand or 'Start it in the game by hand.'}")
-                self._wait(lambda: self._counts(folder, log)[0] > starts, BY_HAND,
-                           "Waiting for the benchmark", "The benchmark did not start.")
+                todo = f"The keys did not start the benchmark. {profile.by_hand or 'Start it in the game by hand.'}"
+                self.hand.emit(todo)
+                self._wait(lambda: self._counts(folder, log)[0] > starts, None, todo, "")    # as long as it takes
                 self._record(run, "Running", "—", warm)
             self.said.emit(f"Run {run + 1}")
             span = [m.wall()]
@@ -412,7 +418,7 @@ class Series(QObject):
             now, cpu = m.now(), m.cpu_time(self.profile.program)
             if cpu is None:
                 self._record(run, "Closed", "—", "The game closed")
-                raise Stopped(f"{self.profile.title} closed during run {run + 1}.")
+                raise Stopped(f"{self.profile.title} closed during run {run + 1}. Resume goes on from here.")
             if cpu != used:
                 used, since = cpu, now
             elif now - since >= STALL:
@@ -424,7 +430,7 @@ class Series(QObject):
     def _hung(self, run: int, why: str) -> None:
         self.machine.kill(self.profile)
         self._record(run, "Hung", "—", why[0].upper() + why[1:])
-        raise Stopped(f"Run {run + 1} hung: {why}. The game was ended.")
+        raise Stopped(f"Run {run + 1} hung: {why}. The game was ended. Resume goes on from here.")
 
     def _keys(self, steps) -> None:
         found = self.machine.focus(self.profile.window)
@@ -453,7 +459,9 @@ class Series(QObject):
         return found
 
     def _started(self, folder: Path, log: Path, starts: int, keys) -> bool:
-        """Whether the run started; its keys are pressed once more when it did not start soon."""
+        """Whether the run started; its keys are pressed once more when it did not start soon. The second round gets a
+        full START_WAIT of its own: it lasts longer than the first one's rest, so a run it started was never seen
+        (18-12-2026)."""
         again = self.machine.now() + RETRY
         ends = self.machine.now() + START_WAIT
         while self.machine.now() < ends:
@@ -463,6 +471,7 @@ class Series(QObject):
             if again is not None and self.machine.now() >= again:
                 again = None
                 self._keys(keys)
+                ends = self.machine.now() + START_WAIT
             self.machine.sleep(POLL)
         return False
 
@@ -544,12 +553,12 @@ class Series(QObject):
         if not self.machine.running(self.profile.program):
             raise Stopped(f"{self.profile.title} closed.")
 
-    def _wait(self, ready: Callable[[], bool], seconds: float, doing: str, failed: str, game: bool = True) -> None:
-        """Until *ready*; with *game* the game must run all the while."""
+    def _wait(self, ready: Callable[[], bool], seconds: float | None, doing: str, failed: str, game: bool = True) -> None:
+        """Until *ready*, without an end when *seconds* is None; with *game* the game must run all the while."""
         self.said.emit(doing)
-        ends = self.machine.now() + seconds
+        ends = None if seconds is None else self.machine.now() + seconds
         while not ready():
-            if self.machine.now() >= ends:
+            if ends is not None and self.machine.now() >= ends:
                 raise Stopped(failed)
             if game:
                 self._alive()
@@ -577,6 +586,11 @@ def save(runs: Path, state: dict) -> None:
 
 def forget(runs: Path) -> None:
     (runs / STATE).unlink(missing_ok=True)
+
+
+def left(state: dict) -> int:
+    """The runs that count and are still to do."""
+    return max(0, COUNTED - sum(run.get("counts", False) for run in state["runs"]))
 
 
 def after_restart(runs: Path, machine: Machine) -> dict | None:

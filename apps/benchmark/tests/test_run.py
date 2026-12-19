@@ -16,8 +16,8 @@ def machine(tmp_path):
     return FakeMachine(tmp_path / "board")
 
 
-def series(machine, tmp_path, qapp):
-    found = runner.Series(SOTTR, machine, tmp_path / "runs")
+def series(machine, tmp_path, qapp, saved=None):
+    found = runner.Series(SOTTR, machine, tmp_path / "runs", saved)
     seen = {"ran": [], "done": [], "checked": []}
     found.ran.connect(lambda *args: seen["ran"].append(args))
     found.done.connect(lambda *args: seen["done"].append(args))
@@ -66,7 +66,7 @@ def test_a_board_that_changes_stops_the_series(machine, tmp_path, qapp):
 
 
 def test_a_run_the_keys_do_not_start_is_started_by_hand(machine, tmp_path, qapp):
-    machine.by_hand_after = 120                 # the menu's wait, the keys' half minute, and then a while
+    machine.by_hand_after = 160                 # the menu's wait, both rounds of keys, and then a while
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
     assert ("Waiting", "—", "Start the benchmark by hand") in [args[1:] for args in seen["ran"]]
@@ -112,13 +112,38 @@ def test_a_settings_key_the_game_has_not_written_yet():
         games.write_values(SOTTR, FakeRegistry({}))
 
 
-def test_a_run_that_hangs_ends_the_game_and_the_series(machine, tmp_path, qapp):
+def test_a_run_that_hangs_ends_the_game_and_resume_goes_on(machine, tmp_path, qapp):
     machine.frozen_run = 3                      # the third run stands still
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(False, "Run 3 hung: the game stood still for 60 s. The game was ended.")]
+    assert seen["done"] == [(False, "Run 3 hung: the game stood still for 60 s. The game was ended. "
+                                    "Resume goes on from here.")]
     assert machine.killed == 1 and not machine.on
-    assert [run["state"] for run in runner.load(tmp_path / "runs")["runs"]] == ["Done", "Done", "Hung"]
+    saved = runner.load(tmp_path / "runs")
+    assert [run["state"] for run in saved["runs"]] == ["Done", "Done", "Hung"] and runner.left(saved) == 3
+    machine.frozen_run = None
+    again, seen = series(machine, tmp_path, qapp, saved)
+    again.start(threaded=False)
+    assert seen["done"] == [(True, "3 runs count. Compare shows them.")]
+    assert [args[0] for args in seen["ran"] if args[1] == "Done"] == [3, 4, 5, 6]      # a warm-up, then three
+    assert runner.load(tmp_path / "runs") is None and len(list((tmp_path / "runs").glob("*.txt"))) == 4
+
+
+def test_a_stopped_series_goes_on_with_the_runs_that_are_left(machine, tmp_path, qapp):
+    found, seen = series(machine, tmp_path, qapp)
+    found.ran.connect(lambda run, state, *_: found.stop_after_this_run() if state == "Running" and run == 1 else None)
+    found.start(threaded=False)
+    saved = runner.load(tmp_path / "runs")
+    assert runner.left(saved) == 3 and not saved["busy"]
+
+
+def test_resume_needs_the_board_of_the_start(machine, tmp_path, qapp):
+    saved = {"game": SOTTR.title, "board": {**BOARD, "Memory split": "4096 MB"}, "runs": [], "busy": False}
+    found, seen = series(machine, tmp_path, qapp, saved)
+    found.start(threaded=False)
+    assert seen["done"] == [(False, "The board differs from the start of the series: Memory split. "
+                                    "Discard it and start a new one.")]
+    assert not machine.on and seen["checked"][-1][0]["Memory split"] == "4096 MB"
 
 
 def test_a_restart_of_the_board_during_a_series(machine, tmp_path):
@@ -150,7 +175,14 @@ def test_keys_wait_until_the_game_stops_freezing(machine, tmp_path, qapp):
     assert machine.first_key_at("down") >= 58 + runner.QUIET
 
 
-def test_stop_in_the_hand_window_ends_the_game(machine, tmp_path, qapp):
+def test_a_series_waits_for_a_hand_as_long_as_it_takes(machine, tmp_path, qapp):
+    machine.by_hand_after = 3000                # some 50 minutes: it gave up after 10 before (owner, 18-12-2026)
+    found, seen = series(machine, tmp_path, qapp)
+    found.start(threaded=False)
+    assert seen["done"] == [(True, "4 runs count. Compare shows them.")]
+
+
+def test_stop_while_it_waits_for_a_hand_ends_the_game(machine, tmp_path, qapp):
     machine.by_hand_after = 10_000
     found, seen = series(machine, tmp_path, qapp)
     asked = []

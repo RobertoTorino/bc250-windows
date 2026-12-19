@@ -10,7 +10,7 @@ import json
 import re
 import subprocess
 
-from bc250_core.platform import powershell_argv
+from bc250_core.platform import NO_WINDOW, powershell_argv
 
 NONE = "—"
 # One PowerShell call for all of it: the processor, the GPU, the power plan's limit and a restart Windows Update waits for
@@ -32,9 +32,11 @@ _HEX = re.compile(r"0x([0-9a-fA-F]+)")
 
 
 def query(run=subprocess.run) -> dict:
-    """Windows' answers, or {} when PowerShell gives none."""
+    """Windows' answers, or {} when PowerShell gives none. No console window: without a console of its own, the app had
+    one open over the game before every run, and the game was minimized (18-12-2026)."""
     try:
-        out = run(powershell_argv(_QUERY), capture_output=True, text=True, timeout=60).stdout
+        out = run(powershell_argv(_QUERY), capture_output=True, text=True, timeout=60,
+                  creationflags=NO_WINDOW).stdout
         found = json.loads(out or "")
     except (OSError, subprocess.SubprocessError, ValueError):
         return {}

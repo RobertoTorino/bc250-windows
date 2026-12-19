@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from bc250_core.platform import private
 from bc250_core.theme import GREEN
 from bc250_core.nexus import RED, header as nexus_header
 from bc250_core.widgets import InfoButton, hint_label
@@ -107,7 +108,7 @@ class MainWindow(QMainWindow):
     def load(self) -> None:
         """The suite's tests listed, with a runner for its folder."""
         if not discover_tests(self.tests_dir):
-            self.statusBar().showMessage(f"No installer tests in {self.tests_dir} ({SUFFIX} scripts).")
+            self.statusBar().showMessage(f"No installer tests in {private(self.tests_dir)} ({SUFFIX} scripts).")
             for button in (self.run_selected_button, self.run_all_button):
                 button.setEnabled(False)
             return

@@ -1,3 +1,7 @@
+Changelog: 19-12-2026 00:10:07
+
+Fixed. A command the app runs in the background shows no console window anymore.
+
 Changelog: 18-12-2026 14:39:38
 
 Fixed. The benchmark results pill keeps its black words when the pointer is on it. They turned white, which the amber made unreadable.

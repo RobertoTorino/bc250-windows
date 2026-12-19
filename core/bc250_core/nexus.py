@@ -16,6 +16,8 @@ from pathlib import Path
 
 from .theme import Theme, muted
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 INK = "#010101"                         # the window, the header, the dialogs; every other row
 MAIN = "#0f0f0f"                        # the fields, lists and tables; the top of a sheen
 SILVER = "#c0c0c0"                      # the text
@@ -46,7 +48,7 @@ def checkout_commit(root: Path) -> tuple[str, str]:
     outside a git checkout."""
     try:
         out = subprocess.run(["git", "log", "-1", "--format=%h %ct"], cwd=root, capture_output=True, text=True,
-                             env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}).stdout.split()
+                             env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}, creationflags=NO_WINDOW).stdout.split()
     except OSError:
         return "", ""
     if len(out) != 2 or not out[1].isdigit():

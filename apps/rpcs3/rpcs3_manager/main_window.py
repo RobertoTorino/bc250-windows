@@ -63,6 +63,8 @@ from .rpcn_dialog import RpcnDialog
 from .saves_page import SavesPage
 from .style import InfoButton
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
+
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/rpcs3/"
 STEAM_TIP = "Add the checked games to Steam and take out the others. Steam closes for it and starts again"
 START_TIP = "Start the game chosen under Your games directly, without Steam"
@@ -141,7 +143,7 @@ def run_headless(command: list[str]) -> None:
     meanwhile does not wait for it. OSError when it cannot start."""
     with outside_bundle():
         process = subprocess.Popen(command, env={**os.environ, **emulator.environment()}, stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
     process.wait()
 
 

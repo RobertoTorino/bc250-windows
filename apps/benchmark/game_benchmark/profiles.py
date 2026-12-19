@@ -41,7 +41,7 @@ class Profile:
     frozen: str = ""                    # the log's line after the game stood still: keys in that time are lost
     by_hand: str = ""                   # how to start the benchmark by hand, for the window that asks for it
     settle: float = 0                   # s on the results screen before a key; 0 is the series' own
-    first_key: float = 0                # s from the game's start to the first key of to_benchmark; 0 is none
+    first_key: float = 0                # s from the game's window to the first key of to_benchmark; 0 is none
     later: tuple = ()                   # keys from the third run of a game session on; none: again's
 
 
@@ -290,10 +290,11 @@ CYBERPUNK = Profile(
     results="benchmarkResults",
     menu_wait=0,                                        # its own launcher is skipped: --launcher-skip in Steam's launch options
     settle=8,                                           # the results screen comes with summary.json
-    # The owner's keys and times on the Windows board, 18-12-2026: Enter 37 s after the press on Start, Space 5 s later,
-    # Down 5 s after that, then Up, Enter, 3 three times, Left, Enter and Enter, 1 s apart. No wait of the app's own may push the first
-    # key past its 37 s, so menu_wait is 0.
-    first_key=37,
+    # The owner's keys on the Windows board, 18-12-2026: Enter skips the film, Space 5 s later the title screen, Down 5 s
+    # after that, then Up, Enter, 3 three times, Left, Enter and Enter, 1 s apart. The first key was 37 s after the press on Start,
+    # which was 28 s after the game's window with Steam open. With Steam closed the window came 10 s later, and the keys
+    # were lost (19-12-2026). So the time counts from the window.
+    first_key=30,
     to_benchmark=(("enter", 5.0), ("space", 5.0),
                   ("down", 1.0), ("up", 1.0), ("enter", 1.0),
                   ("3", 1.0), ("3", 1.0), ("3", 1.0),
@@ -301,16 +302,21 @@ CYBERPUNK = Profile(
     # The owner's keys and times after a run on the Windows board, 18-12-2026.
     # Settings opens on the tab of the last time, so after a run 3 once and Up twice reach the benchmark, and Enter
     # twice runs it, as in table 1 (owner, 18-12-2026).
-    again=(("esc", 15.0), ("enter", 15.0), ("space", 30.0),
+    # Esc asks to go back to the main menu, Enter does, and the title screen waits for Space. With 15 s for the loading
+    # screen, Space and every key after it were lost (19-12-2026, seen in pictures).
+    again=(("esc", 5.0), ("enter", 35.0), ("space", 8.0),
            ("down", 1.0), ("up", 1.0), ("enter", 1.0),
            ("3", 1.0), ("up", 1.0), ("up", 1.0), ("enter", 1.0), ("enter", 0.0)),
     # From the third run on, Settings opens on Video, where the second run left it, so no 3 (owner, 18-12-2026).
-    later=(("esc", 15.0), ("enter", 15.0), ("space", 30.0),
+    later=(("esc", 5.0), ("enter", 35.0), ("space", 8.0),
            ("down", 1.0), ("up", 1.0), ("enter", 1.0),
            ("up", 1.0), ("up", 1.0), ("enter", 1.0), ("enter", 0.0)),
     by_hand="Click in the game first. Press Esc until you see the main menu. Choose Settings, then Graphics, and press "
             "B. The series goes on by itself once the benchmark runs.",
-    quit=(("esc", 2.0), ("down", 2.0), ("enter", 2.0)),     # the owner's keys on the Windows board, 18-12-2026
+    # Back to the main menu as after a run; there Down is Mods, then Credits and Quit Game, which quits at
+    # once: a second Enter would land in the window behind it (19-12-2026).
+    quit=(("esc", 5.0), ("enter", 35.0), ("space", 8.0),
+          ("down", 1.0), ("down", 1.0), ("down", 1.0), ("enter", 2.0)),
 )
 
 PROFILES = (SOTTR, CYBERPUNK)

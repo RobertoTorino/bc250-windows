@@ -23,6 +23,9 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from bc250_core.platform import private
+
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
 
 SYNC_ICONS = Path("tools") / "sync_icons.py"           # the suite's tool, from the checkout's root
 SIZES = (1024, 512, 256, 128)
@@ -148,7 +151,7 @@ class IconsDialog(QDialog):
             preview.setPixmap(pixmap.scaled(48, 48, Qt.AspectRatioMode.KeepAspectRatio,
                                             Qt.TransformationMode.SmoothTransformation) if not pixmap.isNull()
                               else pixmap)
-            preview.setToolTip(str(path) if path is not None else "")
+            preview.setToolTip(private(path) if path is not None else "")
         self._update_convert_button()
 
     def _picked(self) -> tuple[Path | None, dict[int, Path]]:
@@ -168,7 +171,8 @@ class IconsDialog(QDialog):
         ok = True
         for command in convert_commands(self.root, self.category.currentText(), whole, sizes):
             try:
-                result = subprocess.run(command, cwd=self.checkout, capture_output=True, text=True, timeout=300)
+                result = subprocess.run(command, cwd=self.checkout, capture_output=True, text=True, timeout=300,
+                                        creationflags=NO_WINDOW)
             except (OSError, subprocess.TimeoutExpired) as exc:
                 log.append(f"Could not run {SYNC_ICONS}: {exc}")
                 ok = False

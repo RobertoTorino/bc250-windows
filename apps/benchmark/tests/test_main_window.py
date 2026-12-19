@@ -155,13 +155,17 @@ def machine_key() -> str:
     return SOTTR.registry
 
 
-def test_a_board_that_restarted_starts_a_new_series(qapp, tmp_path):
+def test_a_board_that_restarted_offers_resume_and_discard(qapp, tmp_path):
     machine = FakeMachine(tmp_path / "board")
     runs = tmp_path / "runs"
     runner.save(runs, {"game": TOMB, "board": {}, "boot": "boot-0", "busy": True,
                        "runs": [{"state": "Done", "average": "71.5", "note": "", "counts": False, "file": ""},
                                 {"state": "Running", "average": "—", "note": "", "counts": False, "file": ""}]})
     window = MainWindow(home=tmp_path, bazzite=tmp_path / "bazzite", threaded=False, runs=runs, machine=machine)
-    assert window.message_symbol.text_ == "The board restarted during a series. Start begins a new one."
-    assert (window.start_pill.text(), window.stop_pill.text()) == ("Start", "Stop") and not window.stop_pill.isEnabled()
+    assert window.message_symbol.text_ == "The board restarted during a series. Resume goes on with it."
+    assert (window.start_pill.text(), window.start_pill.caption.text()) == ("Resume", "4 runs left")
+    assert window.stop_pill.text() == "Discard" and window.stop_pill.isEnabled()
+    assert window.run_page.runs.item(1, 1).text() == "Hung" and window.run_page.runs.rowCount() == 2
+    window.stop_pill.click()
+    assert runner.load(runs) is None and window.start_pill.text() == "Start" and not window.stop_pill.isEnabled()
     window.close()
