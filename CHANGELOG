@@ -1,3 +1,9 @@
+Changelog: 19-12-2026 20:43:32
+
+Fixed. Three tests that failed in CI after the push of 19-12-2026. test_color_words.py knows CD Projekt Red as a name.
+test_spdx.py leaves out the kept files in cu-unlock-preserved-2026-12-16. Win Controller Manager's vibration test notes every
+movement of the drawing, so a slow machine no longer misses one.
+
 Changelog: 19-12-2026 00:28:17
 
 Added. tools/tests/test_private.py: an app fails when its window can show the user name in a path, or when its log is not masked. tools/text_check.py lists a hint that is longer than two short lines, and DESIGN.md has the rule on hints. CLAUDE.md lost six rules that a test, DESIGN.md or the wiki covers, and is numbered again.

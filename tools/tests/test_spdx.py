@@ -41,6 +41,7 @@ LEFT_OUT = {
     "*.sha256": "a checksum file, whose first line the installer of bc250acpi.efi reads",
     "*/tests/fixtures/*": "recorded data, kept as it was read",
     "tools/text_check/styles/*": "Vale's style packages, another project's files",
+    "cu-unlock-preserved-*/*": "a kept copy of the driver's CU unlock, as its files were",
     "*/mymc/*": "the ported mymc++ code, with its authors' own header",
     "apps/quickfix/quickfix/vrm/bc250_vrm_core.c": "bc250-vrm-dkms's file, checked by its checksum",
     "*/pcsx2_defaults.ini": "PCSX2's own file, as PCSX2 writes it",

@@ -495,18 +495,18 @@ def test_the_vibration_test_runs_each_motor_with_the_drawing_shaking(make, tmp_p
     node = plug(tmp_path / "sys")
     window = make()
     assert window.vibrate_button.isEnabled()
+    sides, shake = [], window.view.shake                # every call: a slow machine runs two timers at once
+    monkeypatch.setattr(window.view, "shake", lambda side: (sides.append(side), shake(side)))
     window.vibrate_button.click()
     [rumble] = window.rumbles
     assert (rumble.info.instance, rumble.bus, rumble.v2) == (node, "usb", True)     # the Edge: version 2
     assert not window.vibrate_button.isEnabled()
-    sides = []
     end = time.monotonic() + 2
     while not rumble.closed and time.monotonic() < end:
         qapp.processEvents()
-        sides.append(window.view.shake_side)
         time.sleep(0.005)
     assert rumble.closed and rumble.played == [(100, 0), (0, 0), (0, 100), (0, 0)]
-    assert "left" in sides and "right" in sides and window.view.shake_side == ""
+    assert sides == ["left", "", "right", "", ""] and window.view.shake_side == ""
     assert window.vibrate_button.isEnabled()
 
 

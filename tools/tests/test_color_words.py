@@ -30,6 +30,7 @@ FACTS = {                                           # a file with a red that is 
     "docs/apps/controller.md": "the red the controller's light bar shows, and the battery's ALARM_RED at 10 % or less",
     "docs/apps/overlay.md": "a temperature's ALARM_RED from 90 °C",
     "apps/consoles/consoles_link/controller_test.py": "the light bar's red",
+    "apps/benchmark/game_benchmark/profiles.py": "CD Projekt Red, the maker of Cyberpunk 2077, in the names of its folders",
 }
 
 
