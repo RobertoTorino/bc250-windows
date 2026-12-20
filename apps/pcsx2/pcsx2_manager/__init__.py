@@ -6,7 +6,7 @@ APP_NAME = "Win PCSX2 Manager"
 APP_ID = "win-pcsx2"
 EXE_NAME = "Win-PCSX2-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 from pathlib import Path
 
