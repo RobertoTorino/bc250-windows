@@ -39,12 +39,12 @@ from bc250_core.updates import Fetch, ReleaseInfo, github_fetch, version_tuple
 
 from . import APP_ID, __version__
 
-VERSION = "2.9.237"                     # a nightly (owner, 28-11-2026: the nightly builds)
+VERSION = "2.9.248"                     # a nightly (owner, 28-11-2026: the nightly builds)
 TAG = f"v{VERSION}"
-PUBLISHED = "2026-12-15"                # when GitHub published it
+PUBLISHED = "2026-12-20"                # when GitHub published it
 ASSET = f"pcsx2-{TAG}-windows-x64-Qt.7z"
-SHA256 = "772250a7e5957898c8617949af52b1d79b6195b389dd2a682a9a253f91caf989"
-SIZE = 31920218                         # bytes of the archive
+SHA256 = "14bbcf4b8f93f47225dbc3598a1a1104880731217b6429013987a88c3253b65e"
+SIZE = 31919502                         # bytes of the archive
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "pcsx2-qt.exe"                 # PCSX2's program, the same name in every build
 # A build of one's own is PCSX2's archive: its program needs the Qt DLLs and the resources folder beside it.
