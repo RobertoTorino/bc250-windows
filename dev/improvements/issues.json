@@ -133,7 +133,7 @@
    "issues": [
     {
      "id": 9,
-     "text": "Change the name of the app.",
+     "text": "Change the name of the app to Win EFI Loader",
      "note": "The new name is not chosen yet (owner, 20-12-2026).\n\nWhy: the fix stays on the board, but the ACPI tables are made again in memory at every start. The app's program also does more than ACPI. It unlocks the two extra cores, sets the VRAM split and keeps the start log.\n\nA new name changes the portal, the wiki address, the release tag and the installed app of everyone who has it."
     }
    ]
