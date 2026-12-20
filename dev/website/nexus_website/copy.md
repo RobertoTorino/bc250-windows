@@ -90,6 +90,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | driver | See whether your GPU runs the suite's own driver, and practice restore points and backups. |
 | benchmark | Bazzite or Windows? It runs a game's own benchmark five times by itself, then compares both boards frame by frame. |
 | bios | Every BIOS setting, hidden menus included, read-only. |
+| settings | Turns off the parts of Windows a game does not need, and puts them back with Undo all. |
 | quickfix | Small fixes for one job each, always installed. |
 | controller | Battery and firmware updates for the DualSense and DualSense Edge. |
 | turing | Live system values on a small USB screen, in your own theme. |

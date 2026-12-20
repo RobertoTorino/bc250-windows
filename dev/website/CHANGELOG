@@ -1,3 +1,7 @@
+Changelog: 20-12-2026 22:53:00
+
+Fixed. The article has a line for Win Settings Manager. The website app said that words were missing, and its tests failed.
+
 Changelog: 19-12-2026 22:37:05
 
 Added. The headline has a third line, "Powered by" with the Nagi logo.

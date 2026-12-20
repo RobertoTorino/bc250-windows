@@ -1,5 +1,5 @@
 {
- "next": 18,
+ "next": 20,
  "apps": [
   {
    "number": 0,
@@ -21,6 +21,14 @@
      "text": "Buttons with a risk, that change the board or that need an administrator get a color and a symbol.",
      "copy": true,
      "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nIdea of the owner, 20-12-2026. Such a button has the accent color of its own suite, and a symbol in its lower left corner. A button of more than one kind shows only the highest:\n\n1. Risk, a warning triangle: you can lose something, such as unsaved work or files.\n2. Changes the board, a chip: the change stays after a restart.\n3. Administrator, a shield: the system asks for permission, and nothing changes for good.\n\nWithout anything to do, the button is gray and has no symbol. Win Settings Manager has it. The other apps of this suite follow after the owner has seen the list.\n\nThe blue of bc250-bazzite is dark (#0A55B0), so the symbols are hard to see in it. A lighter blue for the symbol was advised, and is not decided.\n\n**Copy from:** `core/bc250_core/full/marks.py` in bc250-windows, with `ActionButton` in `full/pages.py`, the MARK sizes in `full/design.py`, and `core/tests/test_marks.py`."
+    },
+    {
+     "id": 18,
+     "text": "Design in sync with BC-250 Bazzite design, but not the colors, the colors are ok for the most part."
+    },
+    {
+     "id": 19,
+     "text": "Sort the apps alphabetical in the categories."
     }
    ]
   },
