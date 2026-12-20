@@ -4,7 +4,8 @@ from __future__ import annotations
 import time
 
 from conftest import FakeDevice
-from controller import controller, inputs
+from bc250_core import dualsense as controller
+from controller import inputs
 
 # Read from the owner's Edge at rest on USB (23-10-2026): sticks a hair off the middle, the hat at 8, nothing pressed.
 AT_REST = bytes.fromhex("01807d7f7c00003008000000") + bytes(52)
@@ -16,7 +17,7 @@ def report(buttons=(0x08, 0, 0), sticks=(128, 128, 128, 128), triggers=(0, 0), b
     head = bytes([0x31, 0x00]) if bluetooth else bytes([0x01])
     data = bytearray(head + bytes(sticks) + bytes(triggers) + b"\x00" + bytes(buttons))
     data = data.ljust(78 if bluetooth else 64, b"\0")
-    data[len(head) + inputs.STATUS] = status
+    data[len(head) + controller.STATUS] = status
     return bytes(data)
 
 

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What the board runs with, read before every run of a series: a run counts only on the board the series started on.
 Everything is read without an administrator: the processor and the GPU from Windows' own management data, the memory
-split from the GPU driver's settings, the CPU's limit from the power plan, and a waiting restart from Windows Update.
-The CUs and the GPU's clock limit are the driver's own and Windows shows neither, so they are not read."""
+split from the GPU driver's settings, the CPU's limit from the power plan, and a waiting restart from Windows Update. The
+GPU's clock limit comes from the GPU driver's tool. Neither shows how many CUs run, so the CUs are not read."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import re
 import subprocess
 
 from bc250_core.platform import NO_WINDOW, powershell_argv
+from bc250_core.sensors import DriverTool
 
 NONE = "—"
 # One PowerShell call for all of it: the processor, the GPU, the power plan's limit and a restart Windows Update waits for
@@ -29,6 +30,7 @@ $waiting = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpd
   version=$os.DisplayVersion; waiting=$waiting} | ConvertTo-Json -Compress
 """
 _HEX = re.compile(r"0x([0-9a-fA-F]+)")
+_MAX = re.compile(r"\bdpm\s+\d+ MHz.*\bcap \d+ max (\d+)\b")
 
 
 def query(run=subprocess.run) -> dict:
@@ -68,14 +70,19 @@ def memory_split(found: dict) -> str:
     return f"{value // 2**20} MB" if value else NONE
 
 
-def read(run=subprocess.run) -> dict[str, str]:
+def gpu_clock(lines: list[str]) -> str:
+    """The highest clock the GPU driver goes to, from its tool's dpm answer."""
+    found = next((match for line in lines if (match := _MAX.search(line))), None)
+    return f"{found[1]} MHz" if found else NONE
+
+
+def read(run=subprocess.run, tool: DriverTool | None = None) -> dict[str, str]:
     """The board's values, by their names in the window."""
     found = query(run)
     waiting = found.get("waiting")
     return {
         "Cores": cpu(found),
-        "CUs": NONE,
-        "GPU clock limit": NONE,
+        "GPU clock limit": gpu_clock((tool or DriverTool()).lines("dpm")),
         "Memory split": memory_split(found),
         "CPU clock limit": cpu_clock(found),
         "Windows": f"{found['version']} build {found['build']}" if found.get("build") and found.get("version") else NONE,

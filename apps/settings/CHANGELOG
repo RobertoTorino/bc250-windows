@@ -1,0 +1,6 @@
+Changelog: 20-12-2026 18:30:23
+
+Added. Win Settings Manager, the first version. It turns off five parts of Windows that a game does not need: Widgets,
+the phone link, the Windows AI Components, Location and the Compatibility inventory. Each has a switch, and
+Apply writes them with one question of Windows. Undo all puts back how it was. Restart restarts Windows, and asks first.
+A button that changes the board or has a risk has a color and a symbol. After a restart the app says when one still runs.

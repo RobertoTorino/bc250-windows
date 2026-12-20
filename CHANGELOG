@@ -1,3 +1,29 @@
+Changelog: 20-12-2026 15:16:46
+
+Added. CLAUDE.md names the five boards near its top. It also says that an improvement another suite can use goes under To copy in Nexus Improvements.
+
+Changelog: 20-12-2026 15:09:14
+
+Fixed. The README, the home page and the apps lists say that Win Quickfix also ends a frozen game from the controller.
+Fixed. The portal's chapter names the quickfixes of this suite, and no longer two of Bazzite's.
+
+Changelog: 20-12-2026 06:28:46
+
+Added. The status of install.ps1 lists the restarts that hung before bc250acpi.efi started. It compares the start log with the times Windows closed for a restart.
+Fixed. The notes on the start log said that the number of a start that never reached the program is missing. The numbers show no gap, only the times do.
+
+Changelog: 19-12-2026 22:37:05
+
+Added. The wiki page of Win GPU Driver shows the Nagi logo under the words "Powered by".
+
+Changelog: 19-12-2026 22:27:07
+
+Added. Win Game Loader, a new app. The home page, the apps lists, the bug report, the icons and the dependencies list it.
+
+Changelog: 19-12-2026 21:53:41
+
+Added. tools/new_app.py starts a new app with core's full-screen window. The architecture chapter describes the template and how an app does one step as administrator.
+
 Changelog: 19-12-2026 20:43:32
 
 Fixed. Three tests that failed in CI after the push of 19-12-2026. test_color_words.py knows CD Projekt Red as a name.

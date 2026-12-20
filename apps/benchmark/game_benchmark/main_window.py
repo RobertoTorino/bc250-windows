@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: Compare shows a game's runs on both systems, Logs lists the files they come from, Run runs a game's own
-benchmark. The pages are tabs under the header (owner, 17-12-2026). The header's row holds the game's pill and then the
-open tab's own pills (owner, 16-12-2026). The game counts for all tabs. A text that explains is behind an info symbol. Every log counts until it is unchecked.
-Which logs count and which part of each are the app's settings, so no log file is changed. The logs are read off the GUI
-thread: an hour of play is a file of some 20 MB."""
+"""The window, full screen in the portal's look as Win Game Loader (owner, 20-12-2026), on core's FullWindow. Benchmark runs a
+game's own benchmark, Compare shows a game's runs on both systems, and Logs lists the files they come from. The games are
+in boxes over the pages, and the chosen one counts for all pages. Every log counts until it is unchecked. Which logs count
+and which part of each are the app's settings, so no log file is changed. The logs are read off the GUI thread: an hour of
+play is a file of some 20 MB."""
 
 from __future__ import annotations
 
@@ -12,21 +12,23 @@ import threading
 from pathlib import Path
 
 from PyQt6.QtCore import QBuffer, QIODevice, QObject, Qt, pyqtSignal
-from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QHeaderView, QMainWindow, QMenu, QSizePolicy,
-                             QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
+from PyQt6.QtGui import QIcon, QPixmap
+from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QScrollArea, QStackedWidget,
+                             QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bc250_core import keep
+from bc250_core.full import before, design, glyphs, popups
+from bc250_core.full.view import GameBox, InfoSymbol, PageButton, SymbolButton
+from bc250_core.full.window import FullWindow
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.platform import open_path, private, show_in_folder
-from bc250_core.settings import open_settings
-from bc250_core.theme import header_font
-from bc250_core.widgets import ActionPill, AppHeader, InfoButton, RefreshButton, same_width
+from bc250_core.programs import STEAM
+from bc250_core.widgets import InfoButton, about
 
-from . import APP_NAME, INFO, __version__, frames, logs, names, profiles, report, runner
-from .charts import Bars, Lines, heading, legend, without
+from . import APP_NAME, INFO, LOGO_PATH, __version__, frames, games, logs, names, profiles, report, runner
+from .charts import Bars, Lines, heading, legend, set_heading, without
 from .hand import HandAlert
 from .log_dialog import LogDialog
-from .message import MessageSymbol
 from .run_page import RunPage
 
 WIKI = "https://robertotorino.github.io/bc250-windows/apps/benchmark/"
@@ -36,6 +38,11 @@ ABOUT = ("Runs a game's own benchmark on Windows, and compares it with the same 
          f'overlap, so the difference may be chance.<br><a href="{WIKI}">The wiki</a> says how to record a run.')
 COLUMNS = ("Game", "System", "Recorded", "Seconds", "Average", "Note")
 NO_GAME = "None recorded yet"
+ASK_KEY = "ask_before_game"                     # whether to ask what to close, as Win Game Loader
+PAGES = ("Benchmark", "Compare", "Logs")
+BENCHMARK, COMPARE, LOGS = range(len(PAGES))
+CHART_SIZE, HEADING_FONT, TABLE_FONT, TABLE_ROW = 1.3, 22, 20, 42      # at full size: a chart is so many times as large
+ROWS, ROW_HIGH = 6, 76                          # of the logs to delete, before they scroll
 
 
 class _Reader(QObject):
@@ -54,132 +61,168 @@ class _Reader(QObject):
         self.done.emit(logs.read(self.paths, names.installed(self.home) if self.paths else None, self.bazzite))
 
 
-class GamePill(ActionPill):
-    """The chosen game, as wide as two pills (owner, 17-12-2026: four made the window too wide). In a window too narrow
-    for the row it gives way. A title that does not fit gets smaller letters, and is cut off only below the smallest."""
+class _Checker(QObject):
+    """The board's settings looked at in a thread of its own: Windows takes a second or two. done carries what is wrong."""
 
-    PILLS, LEAST = 2, 200                       # its width in pills, and the least of it in px
-    LETTERS = range(22, 13, -1)                 # px: the title's, a pill's own size first
+    done = pyqtSignal(object)
 
-    def __init__(self) -> None:
-        super().__init__(NO_GAME, "Game")
-        self.title = NO_GAME
-        self.value.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self.setMinimumWidth(self.LEAST)
-        self.value.ensurePolished()
-        self.value.setFixedHeight(self.value.sizeHint().height())       # smaller letters move nothing
+    def __init__(self, machine: runner.Machine) -> None:
+        super().__init__()
+        self.machine = machine
 
-    def fit(self, pill: int, gap: int) -> None:
-        """As wide as two pills of *pill* px and the gap between them."""
-        self.setMaximumWidth(self.PILLS * pill + (self.PILLS - 1) * gap)
+    def start(self) -> None:
+        threading.Thread(target=self.check, daemon=True).start()
 
-    def show_title(self, title: str) -> None:
-        self.title = title
-        room = self.contentsRect().width() - 20
-        for size in self.LETTERS:
-            self.value.setStyleSheet(header_font() + f"font-size:{size}px; font-weight:800;")
-            self.value.ensurePolished()
-            if self.value.fontMetrics().horizontalAdvance(title) <= room:
-                break
-        self.value.setText(self.value.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, room))
-
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        super().resizeEvent(event)
-        self.show_title(self.title)
+    def check(self) -> None:
+        self.done.emit(self.machine.check())
 
 
-class MainWindow(QMainWindow):
+class MainWindow(FullWindow):
+    FULL_WIDTH = 1900                               # the Benchmark page's cards
+
     def __init__(self, home: Path | None = None, bazzite: Path | None = None, threaded: bool = True,
                  runs: Path | None = None, machine: runner.Machine | None = None) -> None:
-        super().__init__()
-        self.setWindowTitle(APP_NAME)
-        self.resize(820, 780)                       # Logs' row with the game's pill at its full width
+        super().__init__(INFO, WIKI)
         self.home, self.bazzite, self.threaded = home or Path.home(), bazzite or logs.bazzite_folder(), threaded
         self.runs_folder = runs or logs.runs_folder()
         self.machine = machine or runner.Machine(self.home)     # what a series does on the board; tests bring their own
         self.series: runner.Series | None = None
         self.hand_alert = HandAlert(self)
+        self.preparing = False                      # the settings are looked at, or programs close, before a series
+        self.checker: _Checker | None = None        # kept alive until its thread reports
+        self.next: profiles.Profile | None = None   # the game whose series starts when the settings are right
+        self.wrong: list[str] = []                  # settings that are not right, and the user starts anyway
         self.waiting = False                        # the series waits for the benchmark to be started by hand
-        self.settings = open_settings(INFO, self)
+        self.leaving = False                        # Exit during a series: the window closes once the game is ended
         self.entries: list[logs.Entry] = []
+        self.shown: list[logs.Entry] = []
+        self.stats: dict[str, list[frames.Stats]] = {}
         self.reader: _Reader | None = None          # kept alive until its thread reports
         self.games: dict[str, str] = {}             # the games of the logs, the newest log's first: key and title
+        self.boxes: dict[str, GameBox] = {}
+        self.ended: dict[str, str] = {}             # what the last series of a game came to, by its key
         self.game = ""                              # the chosen one's key
-        self.message = ""                           # what the speech bubble says after the next reading
-        self.message_problem = False
-        header = AppHeader(APP_NAME, __version__, ABOUT)
-        self.refresh_button = RefreshButton("Read the logs again")
-        self.refresh_button.clicked.connect(lambda: self.refresh())
-        self.message_symbol = MessageSymbol()
-        header.add_action(self.refresh_button)
-        header.add_action(self.message_symbol)
-        self._add_pills(header)
-        contents = QWidget()
-        layout = QVBoxLayout(contents)
-        layout.addLayout(header)
-        self.run_page = RunPage()
-        self.tabs = QTabWidget()
-        self.tabs.addTab(self._compare_page(), "Compare")
-        self.tabs.addTab(self._logs_page(), "Logs")
-        self.tabs.addTab(self.run_page, "Run")
-        self.tabs.setStyleSheet("QTabWidget::pane { border:none; }")      # its pages in line with the header
-        self.tabs.currentChanged.connect(self._tab_shown)
-        layout.addWidget(self.tabs, 1)
-        self.setCentralWidget(contents)
-        self.saved = runner.load(self.runs_folder)      # a series to resume
+        self.page = BENCHMARK
+        self.after_reading = ""                     # what the window says after the next reading
+        self.opened = False                         # the first reading gives the chosen game the focus
+        self._build()
+        self.machine.restore()                                      # what a series that was cut off had changed
+        self.saved = runner.load(self.runs_folder)                  # a series to resume
         if restarted := runner.after_restart(self.runs_folder, self.machine):
             self.saved = restarted
-            self.message = "The board restarted during a series. Resume goes on with it."
-            self.message_problem = True
+            self.after_reading = "The board restarted during a series. Play goes on with it."
         self.run_page.reset(self.saved)
-        self.show_page(0)
+        self.start_looking()
         self.refresh()
+        self.show_page(BENCHMARK)
+        self.tick()
+        self.resize(1280, 800)
 
-    def _add_pills(self, header: AppHeader) -> None:
-        """The game and the open tab's own pills, in one row."""
-        self.add_pill = ActionPill("Add", "Bazzite runs", "Copy the runs of BC-250 Game Benchmark from a folder")
-        self.save_pill = ActionPill("Save", "As a page", "Save the comparison as a page for a browser")
-        self.view_pill = ActionPill("View", "And cut", "Show the log and choose the part that counts")
-        self.edit_pill = ActionPill("Edit", "The file", "Open the log in your text editor")
-        self.delete_pill = ActionPill("Delete", "Choose which", "Choose which of the selected logs to delete")
-        self.folder_pill = ActionPill("Folder", "Click to open", "Show the log in its folder")
-        self.start_pill = ActionPill("Start", f"{runner.RUNS} runs", "Run the game's own benchmark with nobody at the keys")
-        self.stop_pill = ActionPill("Stop", "After this run", "Stop the series when the run that goes on ends. While it "
-                                    "waits for you, it stops at once")
-        self.own_pills = ((self.add_pill, self.save_pill),
-                          (self.view_pill, self.edit_pill, self.delete_pill, self.folder_pill),
-                          (self.start_pill, self.stop_pill))
-        pills = [pill for pills in self.own_pills for pill in pills]
-        actions = (self.add_bazzite, self.save_report, self.view_log, self.edit_log, self.delete_logs, self.open_folder,
-                   self.start_series, self.stop_series)
-        for pill, action in zip(pills, actions):
-            pill.clicked.connect(action)
-            header.add_second(pill)
-        same_width(pills)
-        header.second_row.addStretch(1)
-        self.game_pill = GamePill()
-        self.game_pill.fit(self.add_pill.minimumWidth(), header.second_row.spacing())
-        header.second_row.insertWidget(0, self.game_pill, 100)     # its width before the empty end
-        self.game_menu = QMenu(self)
-        self.game_menu.setStyleSheet("QMenu { font-size:17px; font-weight:700; } QMenu::item { padding:10px 24px; }")
-        self.game_menu.triggered.connect(lambda action: self.choose_game(action.data()))
-        self.game_pill.setMenu(self.game_menu)
+    def _build(self) -> None:
+        self.play_button = SymbolButton(glyphs.play, "Play")                    # its tooltip says which: show_buttons()
+        self.stop_button = SymbolButton(glyphs.stop, "Stop")
+        self.add_button = SymbolButton(glyphs.add, "Add: copy the runs of BC-250 Game Benchmark on Bazzite from a folder")
+        self.refresh_button = SymbolButton(glyphs.refresh, "Refresh: read the logs again")
+        self.info_button = InfoSymbol(about(APP_NAME, __version__, ABOUT))
+        self.log_button = SymbolButton(glyphs.log, "Log: every step of the series, with its time")
+        self.exit_button = SymbolButton(glyphs.leave, "Exit: end the game of a series, and close")
+        self.save_button = SymbolButton(glyphs.save, "Save: the comparison as a page for a browser")
+        self.view_button = SymbolButton(glyphs.view, "View: show the log and choose the part that counts")
+        self.edit_button = SymbolButton(glyphs.edit, "Edit: open the log in your text editor")
+        self.delete_button = SymbolButton(glyphs.delete, "Delete: choose which of the selected logs to delete")
+        self.folder_button = SymbolButton(glyphs.folder, "Folder: show the log in its folder")
+        self.own_buttons = ((), (self.save_button,),
+                            (self.view_button, self.edit_button, self.delete_button, self.folder_button))
+        for button, action in ((self.play_button, self.start_series), (self.stop_button, self.stop_series),
+                               (self.add_button, self.add_bazzite), (self.refresh_button, self.refresh),
+                               (self.log_button, self.open_log),
+                               (self.exit_button, self.exit), (self.save_button, self.save_report),
+                               (self.view_button, self.view_log), (self.edit_button, self.edit_log),
+                               (self.delete_button, self.delete_logs), (self.folder_button, self.open_folder)):
+            button.clicked.connect(lambda _checked=False, action=action: action())
+        row = [self.play_button, self.stop_button, self.add_button, self.refresh_button,
+               self.info_button, self.log_button, self.exit_button]
+        row += [button for buttons in self.own_buttons for button in buttons]
+        self.page_buttons = [PageButton(name) for name in PAGES]
+        for number, button in enumerate(self.page_buttons):
+            button.clicked.connect(lambda _checked=False, number=number: self.show_page(number))
 
-    def say(self, text: str, problem: bool = False) -> None:
-        """What an action did, behind the speech bubble."""
-        self.message_symbol.say(text, problem)
+        self.box_row = QHBoxLayout()
+        self.box_row.setContentsMargins(0, 0, 0, 0)
+        self.box_row.addStretch(1)
+        boxes = QWidget()
+        boxes.setLayout(self.box_row)
+        self.box_area = self._scroll(boxes)
+        self.box_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.run_page = RunPage()
+        self.pages = QStackedWidget()
+        for page in (self._scroll(self.run_page), self._scroll(self._compare_page()), self._logs_page()):
+            self.pages.addWidget(page)
+        contents = QWidget()
+        self.contents = QVBoxLayout(contents)
+        self.contents.setContentsMargins(0, 0, 0, 0)
+        self.contents.addWidget(self.box_area)
+        self.contents.addWidget(self.pages, 1)
+        self.build(row, contents, self.page_buttons)
+
+    @staticmethod
+    def _scroll(widget: QWidget) -> QScrollArea:
+        area = QScrollArea()
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        area.setWidgetResizable(True)
+        area.setWidget(widget)
+        return area
+
+    # --- The window --------------------------------------------------------------------------------------------
+
+    def first(self) -> QWidget:
+        return self.boxes.get(self.game, self.refresh_button)
+
+    def rescale(self, px) -> None:
+        self.contents.setSpacing(px(design.ROW_GAP))
+        self.box_row.setSpacing(px(design.GAP))
+        for box in self.boxes.values():
+            box.set_scale(self.scale)
+        self._fit_boxes()
+        self.run_page.rescale(px)
+        for chart in (self.bars, self.lines):
+            chart.set_size(CHART_SIZE * self.scale)
+        self.lines.setMinimumHeight(px(150))                    # both charts fit a 1080p screen
+        for part in self.headings:
+            set_heading(part, px(HEADING_FONT))
+        self.table.setStyleSheet(f"QTableWidget, QHeaderView::section {{ font-size:{px(TABLE_FONT)}px; }}")
+        self.table.verticalHeader().setDefaultSectionSize(px(TABLE_ROW))
+
+    def _fit_boxes(self) -> None:
+        """Large boxes over the runs, small ones over the charts and the logs, which need the room."""
+        box = design.BOX_MEDIUM if self.page == BENCHMARK else design.BOX_SMALL
+        for game in self.boxes.values():
+            game.set_box(box)
+        scroll = self.box_area.horizontalScrollBar().sizeHint().height()
+        wide = len(self.boxes) * round((box.w + design.GAP) * self.scale) > self.width() - 2 * round(design.MARGIN * self.scale)
+        self.box_area.setFixedHeight(round(box.h * (self.scale or 1.0)) + (scroll if wide else 0))
+
+    def step_page(self, step: int) -> None:
+        """The controller's LB and RB."""
+        self.show_page((self.page + step) % len(PAGES))
+
+    def pad_button(self, name: str) -> None:
+        super().pad_button(name)
+        if name == "y" and self.series is not None:         # never Discard, which the same symbol does without a series
+            self.stop_button.click()
 
     def show_page(self, page: int) -> None:
-        """Compare (0), Logs (1) or Run (2)."""
-        self.tabs.setCurrentIndex(page)
-        self._tab_shown(page)
-
-    def _tab_shown(self, page: int) -> None:
-        """The tab's own pills after the game's."""
-        for number, pills in enumerate(self.own_pills):
-            for pill in pills:
-                pill.setVisible(number == page)
+        """BENCHMARK, COMPARE or LOGS, with the page's own symbols at the end of the row."""
+        self.page = page
+        self.pages.setCurrentIndex(page)
+        for number, button in enumerate(self.page_buttons):
+            button.set_lit(number == page)
+        for number, buttons in enumerate(self.own_buttons):
+            for button in buttons:
+                button.setVisible(number == page)
+        self._fit_boxes()
+        self.show_buttons()
 
     # --- The pages ---------------------------------------------------------------------------------------------
 
@@ -187,17 +230,18 @@ class MainWindow(QMainWindow):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)       # in line with the header
-        self.charts = QWidget()                     # what Save takes
+        self.charts = QWidget()                     # what Save and the camera take
         charts = QVBoxLayout(self.charts)
         charts.setContentsMargins(0, 0, 0, 0)
         self.bars, self.lines = Bars(), Lines()
         self.runs_info = InfoButton("", "What the bars show")
         self.lines_info = InfoButton("The slowest frame of every half second, in each system's middle run. Lower is "
                                      "smoother.", "What the lines show")
-        self.symbols = (self.runs_info, self.lines_info)
-        charts.addWidget(legend("Frames per second", self.runs_info))
+        self.chart_symbols = (self.runs_info, self.lines_info)      # not in a picture
+        self.headings = [legend("Frames per second", self.runs_info), legend("Frame time in ms", self.lines_info)]
+        charts.addWidget(self.headings[0])
         charts.addWidget(self.bars)
-        charts.addWidget(legend("Frame time in ms", self.lines_info))
+        charts.addWidget(self.headings[1])
         charts.addWidget(self.lines, 1)
         layout.addWidget(self.charts, 1)
         return page
@@ -208,7 +252,8 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         self.logs_info = InfoButton("Only checked logs count. A log runs from the game's start, so cut off its menus "
                                     "with View.", "Which logs count")
-        layout.addWidget(heading("Recorded runs", self.logs_info)[0])
+        self.headings.append(heading("Recorded runs", self.logs_info)[0])
+        layout.addWidget(self.headings[-1])
         self.table = QTableWidget(0, len(COLUMNS))
         self.table.setHorizontalHeaderLabels(COLUMNS)
         self.table.verticalHeader().hide()
@@ -217,7 +262,7 @@ class MainWindow(QMainWindow):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.itemSelectionChanged.connect(self.show_pills)
+        self.table.itemSelectionChanged.connect(self.show_buttons)
         self.table.itemChanged.connect(self.checked)
         self.table.itemDoubleClicked.connect(lambda _item: self.view_log())
         layout.addWidget(self.table, 1)
@@ -240,9 +285,11 @@ class MainWindow(QMainWindow):
             return
         self.refresh_button.setEnabled(True)
         self.show_logs(entries)
-        self.say(self.message or ("" if entries else "No runs yet. Start a series on the Run tab."),
-                 self.message_problem)
-        self.message, self.message_problem = "", False
+        self.say(self.after_reading or ("" if entries else "No runs yet. Choose a game and then Play."))
+        self.after_reading = ""
+        if not self.opened:
+            self.opened = True
+            self.first().setFocus()
 
     def part(self, path: Path) -> tuple[float, float]:
         """The part of a log that counts, in seconds; (0, 0) is all of it."""
@@ -261,21 +308,56 @@ class MainWindow(QMainWindow):
         for entry in entries:
             if entry.log:
                 self.games.setdefault(entry.game.lower(), entry.game)
-        for profile in profiles.PROFILES:           # a game the Run tab knows, before its first run too
+        for profile in profiles.PROFILES:           # a game the Benchmark page knows, before its first run too
             self.games.setdefault(profile.title.lower(), profile.title)
-        self.game_menu.clear()
-        for key, game in self.games.items():
-            self.game_menu.addAction(game.replace("&", "&&")).setData(key)
+        self._show_boxes()
         self.choose_game(self.game if self.game in self.games else next(iter(self.games), ""))
 
+    def _show_boxes(self) -> None:
+        if list(self.boxes) == list(self.games):
+            return
+        for box in self.boxes.values():
+            self.box_row.removeWidget(box)
+            box.hide()
+            box.deleteLater()
+        self.boxes = {}
+        for number, (key, title) in enumerate(self.games.items()):
+            profile = profiles.for_title(title)
+            source = games.source(self.home, profile) if profile else "Recorded"
+            box = self.boxes[key] = GameBox(title, source, self._picture(profile))
+            box.set_scale(self.scale or 1.0)
+            box.moved.connect(self.moved)
+            box.chosen.connect(lambda key=key: self.choose_game(key))
+            box.play.connect(lambda key=key: self.play(key))
+            self.box_row.insertWidget(number, box)
+        self._fit_boxes()
+
+    def _picture(self, profile: profiles.Profile | None) -> QIcon:
+        found = games.picture(profile) if profile else None
+        if found and found.suffix == ".ico":                    # GOG's own: every size is in it
+            return QIcon(str(found))
+        picture = QPixmap(str(found)) if found else QPixmap()
+        if picture.height() > picture.width():                  # Steam's portrait: its upper part, as a square
+            picture = picture.copy(0, round(picture.height() * 0.12), picture.width(), picture.width())
+        return QIcon(picture) if not picture.isNull() else QIcon(str(LOGO_PATH))
+
+    def play(self, key: str) -> None:
+        """The chosen game once more: its benchmark, on the page that shows it."""
+        self.choose_game(key)
+        if self.page == BENCHMARK:
+            self.start_series()
+
     def choose_game(self, key: str) -> None:
-        """The game of both pages. A log that cannot be used is listed with every game: whose it is, is not known."""
+        """The game of all pages. A log that cannot be used is listed with every game: whose it is, is not known."""
+        if (self.series is not None or self.preparing) and key != self.game:        # its runs are on the Benchmark page
+            return
         self.game = key
         programs = sorted({entry.log.game for entry in self.entries if entry.log and entry.game.lower() == key})
         title = self.games.get(key, NO_GAME)
-        self.game_pill.show_title(title)
-        self.game_pill.setToolTip(f"{title}. The logs name it {' and '.join(programs)}." if programs else "")
-        self.game_pill.setEnabled(bool(key))
+        for other, box in self.boxes.items():
+            box.set_selected(other == key)
+        if key in self.boxes:
+            self.boxes[key].setToolTip(f"{title}. The logs name it {' and '.join(programs)}." if programs else title)
         self.shown = [entry for entry in self.entries if not entry.log or entry.game.lower() == key]
         self.table.blockSignals(True)
         self.table.clearSelection()
@@ -284,7 +366,7 @@ class MainWindow(QMainWindow):
             self._show_row(row, entry)
         self.table.blockSignals(False)
         self.show_game()
-        self.show_pills()
+        self.show_buttons()
         self.run_page.show_game(title if profiles.for_title(title) else "")
 
     def _show_row(self, row: int, entry: logs.Entry) -> None:
@@ -318,23 +400,32 @@ class MainWindow(QMainWindow):
     def selected(self) -> list[logs.Entry]:
         return [self.shown[index.row()] for index in self.table.selectionModel().selectedRows()]
 
-    def show_pills(self) -> None:
+    def show_buttons(self) -> None:
         running = self.series is not None
         profile = profiles.for_title(self.games.get(self.game, ""))
-        saved = self.resumable(profile) if profile and not running else None
-        self.start_pill.setText("Resume" if saved else "Start")
-        self.start_pill.caption.setText(f"{runner.left(saved)} runs left" if saved else f"{runner.RUNS} runs")
-        discard = bool(self.saved) and not running
-        self.stop_pill.setText("Discard" if discard else "Stop")
-        self.stop_pill.caption.setText("The saved series" if discard else "Now" if self.waiting else "After this run")
-        self.start_pill.setEnabled(not running and profile is not None)
-        self.stop_pill.setEnabled(discard or running and (self.waiting or not self.series.stopping))
-        self.game_pill.setEnabled(bool(self.game) and not running)
+        saved = self.resumable(profile) if profile else None
+        self.play_button.setEnabled(not running and not self.preparing and profile is not None)
+        self.play_button.setToolTip(f"Resume: {runner.left(saved)} runs left" if saved and not running else
+                                    f"Start: run the game's own benchmark {runner.RUNS} times")
+        self.stop_button.setEnabled(running and (self.waiting or not self.series.stopping) or
+                                    not running and not self.preparing and bool(self.saved))
+        self.stop_button.setToolTip("Discard: forget the saved series, its runs stay" if self.saved and not running else
+                                    "Stop: end the series and the game now" if self.waiting else
+                                    "Stop: end the series after this run")
+        self.add_button.setEnabled(not running)
+        self.log_button.setEnabled((self.runs_folder / runner.STEPS).is_file())
+        self.save_button.setEnabled(any(self.stats.values()))
         chosen = self.selected()
-        self.view_pill.setEnabled(len(chosen) == 1 and chosen[0].log is not None)
-        self.edit_pill.setEnabled(len(chosen) == 1)
-        self.folder_pill.setEnabled(len(chosen) == 1)
-        self.delete_pill.setEnabled(bool(chosen))
+        self.view_button.setEnabled(len(chosen) == 1 and chosen[0].log is not None)
+        self.edit_button.setEnabled(len(chosen) == 1)
+        self.folder_button.setEnabled(len(chosen) == 1)
+        self.delete_button.setEnabled(bool(chosen))
+        for key, box in self.boxes.items():
+            own = profiles.for_title(self.games[key])
+            left = self.resumable(own) if own else None
+            goes = running and key == self.game
+            box.set_state("Running" if goes else "Only compared" if own is None else
+                          f"Stopped: {runner.left(left)} runs left" if left else self.ended.get(key, "Ready"), goes)
 
     def view_log(self) -> None:
         chosen = self.selected()
@@ -342,7 +433,8 @@ class MainWindow(QMainWindow):
             return
         path = chosen[0].path
         dialog = LogDialog(chosen[0].log, chosen[0].game, *self.part(path), self)
-        if dialog.exec() != LogDialog.DialogCode.Accepted:
+        dialog.resize(popups.px(1500), popups.px(860))
+        if popups.ask(dialog) != LogDialog.DialogCode.Accepted:
             return
         start, end = dialog.part()
         if start or end:
@@ -361,7 +453,10 @@ class MainWindow(QMainWindow):
 
     def delete_logs(self) -> None:
         items = [keep.Item(str(entry.path), entry.path.name, (entry.path,)) for entry in self.selected()]
-        if not items or KeepDialog("Delete logs", items, self).exec() != KeepDialog.DialogCode.Accepted:
+        if not items:
+            return
+        high = popups.px(ROWS * ROW_HIGH) if len(items) > ROWS else 0
+        if popups.ask(KeepDialog("Delete logs", items, self, high=high)) != KeepDialog.DialogCode.Accepted:
             return
         gone = keep.chosen(items)
         failed = keep.delete([path for item in gone for path in item.paths])
@@ -369,22 +464,82 @@ class MainWindow(QMainWindow):
             if not item.paths[0].exists():
                 self.settings.remove(f"part/{item.label}")
                 self.settings.remove(f"left_out/{item.label}")
-        self.message = f"Not deleted: {private(', '.join(failed))}" if failed else ""
-        self.message_problem = bool(failed)
+        self.after_reading = f"Not deleted: {private(', '.join(failed))}" if failed else ""
         self.refresh()
 
     # --- The series ---------------------------------------------------------------------------------------------
 
     def start_series(self) -> None:
-        """Start, or Resume a saved series of this game."""
+        """Start, or Resume a saved series of this game. First a look at the board's settings (owner, 20-12-2026)."""
         profile = profiles.for_title(self.games.get(self.game, ""))
-        if profile is None or self.series is not None:
+        if profile is None or self.series is not None or self.preparing:
             return
+        self.preparing, self.next = True, profile
+        self.show_buttons()
+        self.say("Looking at the settings and the GPU's speed. After a restart, this takes 10 seconds.")
+        self.checker = _Checker(self.machine)
+        self.checker.done.connect(self._settings_checked)
+        if self.threaded:
+            self.checker.start()
+        else:
+            self.checker.check()
+
+    def _settings_checked(self, wrong: list[str]) -> None:
+        """No series with a wrong setting, unless the user wants it, such as for a test of that setting."""
+        profile, self.next, self.preparing = self.next, None, False
+        if self.closed or profile is None:
+            return
+        self.wrong = wrong
+        self.show_buttons()
+        self.say("")
+        if wrong and not popups.confirm(self, "Not ready for a benchmark", "\n".join(wrong), "Start anyway"):
+            self.say(f"Not started. {wrong[0]}" + (f" And {len(wrong) - 1} more." if len(wrong) > 1 else ""))
+            return
+        self.ask_to_close(profile)
+
+    def ask_to_close(self, profile: profiles.Profile) -> None:
+        """The question what to close and to stop (owner, 20-12-2026). Every row that a fair series needs is checked again
+        each time: a row left out for one test stayed out of the next series unseen (20-12-2026)."""
+        steps = self.machine.steps()
+        if not self.asks():
+            self.run_series(profile, {step.key for step in steps if step.closes})
+            return
+        listed = before.found()
+        if games.gog_game(profile) is None:                     # Steam starts this one, so it stays open
+            listed = [program for program in listed if program.key != STEAM]
+        listed += steps
+        for program in listed:
+            if program.closes:
+                self.settings.remove(before.KEY + program.key)
+        if not any(before.checked(program, self.settings) for program in listed):
+            self.run_series(profile)
+            return
+        dialog = before.CheckDialog(profile.title, listed, self.settings, self, "Start benchmark")
+        if popups.ask(dialog) == before.CLOSE:
+            chosen = dialog.chosen()
+            self.preparing = True
+            self.show_buttons()
+            keys = {program.key for program in chosen if not program.pids}      # the series does these itself
+            before.close(self, [program for program in chosen if program.pids], lambda: self.run_series(profile, keys))
+
+    def asks(self) -> bool:
+        return self.settings.value(ASK_KEY, True, type=bool)
+
+    def set_asks(self, on: bool) -> None:
+        self.settings.setValue(ASK_KEY, on)
+        self.settings.sync()
+
+    def fill_menu(self, menu: popups.Menu) -> None:
+        menu.add(glyphs.ask, "Ask before a benchmark", lambda: self.set_asks(not self.asks()), on=self.asks())
+
+    def run_series(self, profile: profiles.Profile, keys: set[str] | None = None) -> None:
+        self.preparing = False
         saved = self.resumable(profile)
         if not saved:
             runner.forget(self.runs_folder)
         self.run_page.reset(saved)
-        self.series = runner.Series(profile, self.machine, self.runs_folder, saved)
+        self.series = runner.Series(profile, self.machine, self.runs_folder, saved, keys, self.wrong)
+        self.series.starting.connect(self.step_aside)
         self.series.hand.connect(self.ask_hand)
         self.series.checked.connect(self.run_page.show_board)
         self.series.ran.connect(self.run_page.show_run)
@@ -393,7 +548,7 @@ class MainWindow(QMainWindow):
         self.series.said.connect(self.say)
         self.series.done.connect(self._series_done)
         self.exit_keys = False                      # Esc meant for the game never closes the app mid-series
-        self.show_pills()
+        self.show_buttons()
         self.series.start(self.threaded)
 
     def stop_series(self) -> None:
@@ -410,37 +565,56 @@ class MainWindow(QMainWindow):
             self.saved = None
             self.run_page.reset()
             self.say("The saved series is discarded. Its runs stay on Logs.")
-        self.show_pills()
+        self.show_buttons()
 
     def resumable(self, profile: profiles.Profile) -> dict | None:
-        """The saved series when it is this game's and has runs left."""
         saved = self.saved
         return saved if saved and saved.get("game") == profile.title and runner.left(saved) else None
+
+    def open_log(self) -> None:
+        if not open_path(self.runs_folder / runner.STEPS):
+            self.say("Windows did not open the log.")
+
+    def exit(self) -> None:
+        """Ends the game of a series, and closes. Close leaves the game running."""
+        if self.series is None:
+            self.close()
+            return
+        self.leaving = True
+        self.say("The game is being ended.")
+        self.series.abandon()
 
     def ask_hand(self, text: str) -> None:
         """A sound and a notification; nothing opens over the game (owner, 18-12-2026)."""
         self.waiting = True
-        self.show_pills()
+        self.say(text)
+        self.show_buttons()
         self.hand_alert.start(text)
 
     def hand_done(self) -> None:
         self.hand_alert.stop()
         if self.waiting:
             self.waiting = False
-            self.show_pills()
+            self.show_buttons()
 
     def _series_done(self, finished: bool, text: str) -> None:
         self.hand_done()
         self.series = None
         self.exit_keys = True
         self.saved = runner.load(self.runs_folder)
-        self.message = text if finished else f"Stopped: {text}"
-        self.message_problem = not finished
+        if self.leaving:
+            self.close()
+            return
+        self.come_back()
+        self.first().setFocus()                     # it went to the next symbol when Play turned gray
+        self.after_reading = text if finished else f"Stopped: {text}"
+        self.ended[self.game] = text.partition(".")[0] if finished else "Stopped"
         self.refresh()                              # its runs, on Compare and Logs
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if self.series is not None:
             self.series.cancelled = True            # the game is left as it is
+            self.machine.restore()
         self.hand_done()
         super().closeEvent(event)
 
@@ -465,21 +639,21 @@ class MainWindow(QMainWindow):
         few = any(len(found) < 3 for found in runs.values())
         self.runs_info.set_text(f"The median of {counted} runs. The white line runs from the worst run to the best."
                                 + (" Record at least 3 runs on each." if few else ""))
-        self.save_pill.setEnabled(any(self.stats.values()))
+        self.show_buttons()
 
     def add_bazzite(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, "The folder with the Bazzite runs", str(self.home))
         if not folder:
             return
         added = logs.add_bazzite(Path(folder), self.bazzite)
-        self.message = (f"{added} Bazzite {'run' if added == 1 else 'runs'} added." if added else
-                        "No new Bazzite runs in that folder.")
+        self.after_reading = (f"{added} Bazzite {'run' if added == 1 else 'runs'} added." if added else
+                              "No new Bazzite runs in that folder.")
         self.refresh()
 
     def picture(self) -> bytes:
         buffer = QBuffer()
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-        without(self.charts, self.symbols).save(buffer, "WEBP")
+        without(self.charts, self.chart_symbols).save(buffer, "WEBP")
         return bytes(buffer.data())
 
     def save_report(self) -> None:
@@ -493,6 +667,6 @@ class MainWindow(QMainWindow):
         try:
             Path(name).write_text(report.page(game, self.stats, kernels, self.picture()), encoding="utf-8")
         except OSError as error:
-            self.say(f"Not saved: {private(error.strerror or str(error))}", problem=True)
+            self.say(f"Not saved: {private(error.strerror or str(error))}")
             return
         self.say(f"Saved as {private(name)}")

@@ -6,7 +6,8 @@ import json
 import pytest
 
 from conftest import FIRMWARE_REPORT, find, plug
-from controller import controller, firmware
+from bc250_core import dualsense as controller
+from controller import firmware
 
 INFO = controller.parse_info(FIRMWARE_REPORT)
 

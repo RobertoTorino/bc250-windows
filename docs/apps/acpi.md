@@ -108,7 +108,7 @@ app does.
 | Test | uses the fix for the next start only |
 | Keep | keeps the fix for every start |
 | Remove | deletes the boot entries and the fix's files on the EFI partition |
-| Status | reads the boot entries, the files on the EFI partition and this start's status. It also shows the start log of the last 16 starts and lists the picture sizes the firmware offers. It changes nothing. |
+| Status | reads the boot entries, the files on the EFI partition and this start's status. It also shows the start log of the last 16 starts, the restarts that hung before the program, and the picture sizes the firmware offers. It changes nothing. |
 
 The box under the pills shows what the last action printed.
 

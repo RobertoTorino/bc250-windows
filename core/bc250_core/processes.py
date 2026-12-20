@@ -8,12 +8,17 @@ they started. start() starts a game directly, without Steam (owner, 29-11-2026: 
 The list comes from Windows' own snapshot of its processes (CreateToolhelp32Snapshot: each process's number, its
 parent's and its program's name), which any program may take. Ending a process is TerminateProcess, which works on
 the user's own processes without an administrator. Standard library only; the list is a function of its own
-(snapshot), so the rest is tested without Windows."""
+(snapshot), so the rest is tested without Windows.
+
+details() is the fuller list (NtQuerySystemInformation): each process's memory too, and whether it is held. hold()
+holds processes where they are and lets them go on. program() and command_line() say what a process runs."""
 
 from __future__ import annotations
 
+import struct
 import subprocess
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 
 from .platform import outside_bundle
 
@@ -23,6 +28,12 @@ Match = Callable[[str, int], bool]      # (the program's name, the process's num
 
 TH32CS_SNAPPROCESS = 0x00000002
 PROCESS_TERMINATE = 0x0001
+PROCESS_SUSPEND_RESUME = 0x0800
+PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+SYSTEM_PROCESSES = 5                    # NtQuerySystemInformation's class of every process with its threads
+COMMAND_LINE = 60                       # NtQueryInformationProcess's class of a process's command line
+TOO_SMALL = 0xC0000004                  # STATUS_INFO_LENGTH_MISMATCH: the list needs more room
+WAITING, SUSPENDED = 5, 5               # a thread's state, and why it waits
 MAX_PATH = 260
 # A game started without a console and outside the app's own group of processes, so it stays when the app closes.
 DETACHED = getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
@@ -88,6 +99,110 @@ def terminate(pid: int) -> None:
             raise PermissionError(ctypes.get_last_error(), f"Process {pid} cannot be ended.")  # type: ignore[attr-defined]
     finally:
         kernel32.CloseHandle(handle)
+
+
+@dataclass(frozen=True)
+class Detail:
+    pid: int
+    parent: int
+    name: str
+    created: int                        # Windows' time, so a parent that came later is another program's old number
+    memory: int                         # bytes of its own in the memory
+    held: bool                          # every thread of it is held
+
+
+def parse_details(data: bytes, base: int = 0) -> list[Detail]:
+    """Windows' list of every process and its threads (SYSTEM_PROCESS_INFORMATION, 64-bit), read at address *base*."""
+    found, at = [], 0
+    while at + 256 <= len(data):
+        step, threads, memory = struct.unpack_from("<IIq", data, at)
+        created, = struct.unpack_from("<q", data, at + 32)
+        length, _room, name_at = struct.unpack_from("<HH4xQ", data, at + 56)
+        pid, parent = struct.unpack_from("<QQ", data, at + 80)
+        start = name_at - base
+        name = data[start:start + length].decode("utf-16-le", errors="replace") if name_at else ""
+        states = [struct.unpack_from("<II", data, at + 256 + 80 * n + 68) for n in range(threads)]
+        found.append(Detail(pid, parent, name, created, memory,
+                            bool(states) and all(state == (WAITING, SUSPENDED) for state in states)))
+        if not step:
+            break
+        at += step
+    return found
+
+
+def details() -> list[Detail]:
+    """Every process Windows has now, with its memory and whether it is held. Empty when Windows gives no list."""
+    import ctypes
+    try:
+        ntdll = ctypes.WinDLL("ntdll")  # type: ignore[attr-defined]  # Windows only
+    except AttributeError:
+        return []
+    size = 1 << 20
+    for _try in range(6):
+        buffer, needed = ctypes.create_string_buffer(size), ctypes.c_ulong()
+        status = ntdll.NtQuerySystemInformation(SYSTEM_PROCESSES, buffer, size, ctypes.byref(needed)) & 0xFFFFFFFF
+        if status == 0:
+            return parse_details(buffer.raw[:needed.value or size], ctypes.addressof(buffer))
+        if status != TOO_SMALL:
+            break
+        size = max(size * 2, needed.value + (1 << 16))
+    return []
+
+
+def _opened(pid: int, access: int, use: Callable[[object, object], object]) -> object:
+    """What *use* makes of process *pid*, given the kernel and its handle; None when Windows does not open it."""
+    import ctypes
+    from ctypes import wintypes
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]  # Windows only
+    except AttributeError:
+        return None
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel32.OpenProcess(access, False, pid)
+    if not handle:
+        return None
+    try:
+        return use(kernel32, wintypes.HANDLE(handle))
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def program(pid: int) -> str:
+    """The full path of the program process *pid* runs; "" when it is gone or not ours to ask."""
+    import ctypes
+
+    def read(kernel32, handle) -> str:
+        text, size = ctypes.create_unicode_buffer(32768), ctypes.c_ulong(32768)
+        return text.value if kernel32.QueryFullProcessImageNameW(handle, 0, text, ctypes.byref(size)) else ""
+    return str(_opened(pid, PROCESS_QUERY_LIMITED_INFORMATION, read) or "")
+
+
+def command_line(pid: int) -> str:
+    """What process *pid* was started with, as Windows keeps it; "" when it is gone or not ours to ask."""
+    import ctypes
+
+    def read(_kernel32, handle) -> str:
+        data = ctypes.create_string_buffer(1 << 16)
+        if ctypes.WinDLL("ntdll").NtQueryInformationProcess(  # type: ignore[attr-defined]
+                handle, COMMAND_LINE, data, len(data), None):
+            return ""
+        length, _room, address = struct.unpack_from("<HH4xQ", data.raw)
+        return ctypes.wstring_at(address, length // 2) if address else ""
+    return str(_opened(pid, PROCESS_QUERY_LIMITED_INFORMATION, read) or "")
+
+
+def hold(pids: Iterable[int], on: bool) -> None:
+    """Holds each of *pids* where it is, or lets it go on. A held process keeps its memory. Windows counts the holds, so
+    ask held first. One that is gone, or not ours, is passed over."""
+    import ctypes
+
+    def change(_kernel32, handle) -> None:
+        ntdll = ctypes.WinDLL("ntdll")  # type: ignore[attr-defined]
+        (ntdll.NtSuspendProcess if on else ntdll.NtResumeProcess)(handle)
+    for pid in pids:
+        _opened(pid, PROCESS_SUSPEND_RESUME, change)
 
 
 def _listed(take: Snapshot | None) -> list[Process]:

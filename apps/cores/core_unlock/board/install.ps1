@@ -69,7 +69,8 @@ function Get-BcdNext { param($Blocks)       # the entry of the next start only (
 function Find-BcdEntry { param($Blocks, [string]$Description) @($Blocks | Where-Object { $_.First -contains $Description }) }
 
 # The start log that bc250acpi.efi keeps in Bc250StartLog (src/bc250_startlog.h): the last 16 starts, oldest first.
-# A start that crashed shows the last step it reached. A start that never reached the program has no record.
+# A start that crashed shows the last step it reached. A start that never reached the program has no record, and the
+# numbers go on without it: Format-LostRestart finds it by the time.
 function Format-StartLog([byte[]]$b) {
   if (-not $b -or $b.Length -ne 392 -or [Text.Encoding]::ASCII.GetString($b, 0, 4) -ne 'B25L' -or $b[4] -ne 1) {
     'start log: none (bc250acpi.efi before the start log, or no start through it yet)'; return }
@@ -87,6 +88,30 @@ function Format-StartLog([byte[]]$b) {
       [BitConverter]::ToUInt16($b, $o + 6), [BitConverter]::ToUInt16($b, $o + 8), [BitConverter]::ToUInt16($b, $o + 10), $b[$o + 12],
       [int][bool]($flags -band 1), [int][bool]($flags -band 2)
   }
+}
+
+# The restarts that hung before bc250acpi.efi: Windows closed for a restart, and the next start in the log came more than
+# two minutes later (a restart that goes well takes about 15 seconds). $Closed holds the times Windows closed for a
+# restart, $Started the time of this start, both in Windows' clock. The BIOS clock can run in another time zone, so the
+# newest record, which is this start's, gives the difference in quarters of an hour.
+function Format-LostRestart([byte[]]$b, [datetime[]]$Closed, [datetime]$Started) {
+  if (-not $b -or $b.Length -ne 392 -or $b[4] -ne 1 -or -not $b[5]) { return }
+  $starts = @(for ($k = 0; $k -lt $b[5]; $k++) {
+    $o = 8 + 24 * (($b[6] + 16 - $b[5] + $k) % 16)
+    try { [pscustomobject]@{ Seq = [BitConverter]::ToUInt32($b, $o); Time = New-Object datetime ([BitConverter]::ToUInt16($b, $o + 14)), $b[$o + 16], $b[$o + 17], $b[$o + 18], $b[$o + 19], $b[$o + 20] } } catch { }
+  })
+  if (-not $starts.Count) { return }
+  $minutes = ($starts[-1].Time - $Started).TotalMinutes; $zone = 15 * [Math]::Round($minutes / 15)
+  if ([Math]::Abs($minutes - $zone) -gt 2) { "restarts that hung before the program: unknown, this start is not in the start log"; return }
+  $iso = [Globalization.CultureInfo]::InvariantCulture
+  $lost = @(foreach ($c in ($Closed | Sort-Object)) {
+    $at = $c.AddMinutes($zone); if ($at -lt $starts[0].Time) { continue }
+    $next = @($starts | Where-Object { $_.Time -ge $at })[0]
+    if ($next -and ($next.Time - $at).TotalSeconds -gt 120) {
+      "  Windows closed at {0}, the next start was #{1} at {2}" -f $at.ToString('yyyy-MM-dd HH:mm:ss', $iso), $next.Seq, $next.Time.ToString('yyyy-MM-dd HH:mm:ss', $iso) }
+  })
+  if (-not $lost.Count) { "restarts that hung before the program: none since #$($starts[0].Seq)"; return }
+  "restarts that hung before the program, or waited in the BIOS:"; $lost
 }
 
 if ($Action -eq 'selftest-parse') { return }          # test/install_test.ps1 loads the functions above and stops here
@@ -198,7 +223,16 @@ function Get-Status {          # what bc250acpi.efi stored in this start, and th
 }
 
 # The start log as status shows it.
-function Show-StartLog { Format-StartLog ([Bc250Fw]::Get('Bc250StartLog', $Guid)) }
+function Show-StartLog {
+  $b = [Bc250Fw]::Get('Bc250StartLog', $Guid); Format-StartLog $b
+  # Windows' own log: Kernel-Power 109 is Windows closing, with action 5 for a restart. Kernel-Boot 27 is a start.
+  try {
+    $boot = Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Boot'; Id = 27 } -MaxEvents 1 -ErrorAction Stop
+    $closed = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 109 } -MaxEvents 64 -ErrorAction Stop |
+      Where-Object { $_.Properties[0].Value -eq 5 } | ForEach-Object { $_.TimeCreated })
+    Format-LostRestart $b $closed $boot.TimeCreated
+  } catch { "restarts that hung before the program: unknown, Windows' log could not be read" }
+}
 
 # The log of one action: PowerShell's transcript, without its header, which names the user and the machine. The
 # user's name and folder are replaced in every line. A log that cannot be written changes nothing else.

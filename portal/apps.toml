@@ -269,7 +269,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-console-linkb\\app\
 
 [apps.acpi]
 name = "Win Persistent ACPI"
-summary = "Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts."
+summary = "Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts."
 tag = "win-acpi-v0.4.1"
 sha256 = "ee17671070cc7cf7d7f9b30834b1a4b8272f11ce0c509c760cc1fcbf8b8f36de"
 required = false
@@ -322,7 +322,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-We
 
 [apps.quickfix]
 name = "Win Quickfix"
-summary = "Small quickfixes for one job each. They cover Board Test's optional tools and PresentMon's access. Always installed."
+summary = "Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed."
 tag = "win-quickfix-v0.4.1"
 sha256 = "54865858902e3d66d69b012f247fc6e1cc48604ecc8b59ad498b103cd3e960dc"
 required = true
@@ -353,6 +353,20 @@ or the firmware. Turn off removes your account from the group again. It works on
 added.
 """
 
+[[apps.quickfix.quickfixes]]
+key = "rescue"
+name = "Rescue"
+summary = "Hold PS and Create on the controller to end a frozen game or restart the board."
+launch = "%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe rescue"
+changes_board = true
+board_change = """
+Turn on adds a shortcut to your Startup folder and starts a small program as your own user. The program reads the
+DualSense and DualSense Edge controllers, now and after every sign-in. Holding PS and Create ends the running game
+after 5 seconds and restarts the board after 15 seconds. What is not saved is then lost. The program stays across
+restarts and power offs. Nothing is written to the registry, the BIOS or the firmware. Turn off stops the program and
+removes the shortcut.
+"""
+
 [apps.cores]
 name = "Win Core Unlock"
 summary = "Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock."
@@ -369,7 +383,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\W
 
 [apps.driver]
 name = "Win GPU Driver"
-summary = "Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts."
+summary = "Shows whether the GPU runs the suite's driver, turns the driver's logs on and off, and practices its install and the way back."
 tag = "win-driver-v0.3.2"
 sha256 = "8f9780acffecbdd4f2d53f043dc75b11ede0008c01aba2ce8c085bc5c1bc8197"
 required = false
@@ -392,3 +406,30 @@ install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no
 uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
 detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-game-benchmark\\app\\Win-Game-Benchmark.exe"]
 launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-game-benchmark\\app\\Win-Game-Benchmark.exe"]]
+
+[apps.loader]
+name = "Win Game Loader"
+summary = "Starts your GOG and other Windows games directly, without Steam or GOG Galaxy open."
+tag = "win-loader-v0.1.0"
+sha256 = ""
+required = false
+changes_board = false
+category = "gaming"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-loader\\app\\Win-Game-Loader.exe"]
+launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-loader\\app\\Win-Game-Loader.exe"]]
+
+[apps.settings]
+name = "Win Settings Manager"
+summary = "Turns off parts of Windows that a game does not need, and puts them back."
+tag = "win-settings-v0.1.0"
+sha256 = ""
+required = false
+changes_board = true
+board_change = "The app writes the switches that you changed when you choose Apply. Widgets is a package of Windows, which the app removes for your account. Windows keeps its own copy of it on the disk. The Windows AI Components, Location and the Compatibility inventory are services, and the app disables them. The Phone link is a value of your own Windows account. Windows starts its program all the same, so a task of the app, BC250 settings phone, ends that program after you sign in. All but Widgets need an administrator's approval. A change counts after a restart of Windows, and it stays across restarts and power offs. Nothing is written to the BIOS or the firmware. Before a change the app keeps how the setting was. Undo all puts every setting back and removes the task. Uninstalling the app does not put them back, so choose Undo all first."
+category = "system"
+install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut"]
+uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]
+detect = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-settings\\app\\Win-Settings-Manager.exe"]
+launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-settings\\app\\Win-Settings-Manager.exe"]]

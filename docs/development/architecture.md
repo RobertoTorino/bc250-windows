@@ -159,6 +159,70 @@ more = header.add_row()                    # a row under it, when the second hol
 layout.addLayout(header)
 ```
 
+### The full-screen window
+
+A new app's window is the full-screen window, in the portal's look. `PagedWindow` in core's `full/pages.py` is its
+template, and `tools/new_app.py` starts an app with it:
+
+```
+Win Example                                                        (☰) (–) (×)
+CPU 4% 44°C | GPU 1% 46°C | VRAM 1.2 of 8.0 GB | RAM 10.4 GB free | the time
+(●) (■) (↻) (i)                                            [ One ] [ Two ]
+──────────────────────────────────────────────────────────────────────────────
+┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│     box      │ │     box      │ │     box      │ │     box      │
+└──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘
+                              one short line
+               A / Enter Choose   LB / RB Page   ☰ Settings   B / Esc Close
+```
+
+- **A `Page`** has a name, its symbols at the left, its contents and one short line for the bottom.
+- **The page buttons** are there from two pages on. LB and RB go from page to page.
+- **The contents** come from `rows()`. Each row has equal places over the whole width.
+- **`ValueBox`** shows what the app reads. A color becomes its frame.
+- **`ActionButton`** is a button of two lines, a word over what it works on.
+- **`Output`** shows what a step prints.
+- **The footer** is a few words in amber at the bottom right, for whose work the app runs on. With an SVG file as
+  `logo`, the words stand before that logo in the color of the text.
+- **The sizes** are in `full/design.py`. They follow the window's height, so an app sets none of its own.
+- **The colors** are `THEME` of core's `gaming.py`, CU Unlock's black with the suite's amber.
+
+```python
+from bc250_core.full import glyphs
+from bc250_core.full.pages import Page, PagedWindow, ValueBox, rows
+from bc250_core.full.view import InfoSymbol, SymbolButton
+
+class MainWindow(PagedWindow):
+    def __init__(self):
+        super().__init__(INFO, WIKI_URL)
+        self.box = ValueBox("Status")
+        again = SymbolButton(glyphs.refresh, "Read it again")
+        again.clicked.connect(lambda: self.look())
+        self.set_pages(Page("Status", (again, InfoSymbol("What the app does.")), rows([self.box]), "One short line."))
+
+    def look(self):                         # at every look at the board, every 3 seconds
+        ...
+```
+
+The window is light, because a game needs the board. Nothing is animated. It reads the board only while it has the
+focus. An app that has to watch something behind a game says so in `watching()`.
+
+The app starts it with `create_app(INFO, args, theme=THEME)`, `Keys(app)` of `full/keys.py` and `window.open()`.
+
+Menus and questions come from `full/popups.py`, at a size to read from the couch. `Menu` is a menu with symbols,
+`confirm()` asks one question, and `ask()` shows a dialog of core's. The module `full/before.py` asks before a game what to
+close, and closes it.
+
+### One step as administrator
+
+An app runs as its user. For the one step that needs an administrator it starts a second copy of itself through
+Windows' prompt. Core's `elevated.py` does that:
+
+- `command()` gives the app's own command with other arguments.
+- `Runner` starts it and reports its exit code. The window keeps drawing.
+
+The second copy does that one step and opens no window. It accepts only the values the app itself can send.
+
 ### The card
 
 A card is a small window with a few boxes and pills. `CardWindow` in core's `card.py` is its template:
@@ -596,7 +660,7 @@ Some apps do not fit the template. Building one by hand is the owner's decision.
 2. Add the app to `icons/categories.toml` with its category, and run
    `.venv-windows/Scripts/python.exe tools/sync_icons.py`. It writes the icons in `images/` and the portal's tile
    ([Icons](#icons)).
-3. Build the window on the card (`CardWindow`). For a larger window, build it on `AppHeader` and core's widgets.
+3. Build the window on the full-screen template (`PagedWindow`), as in [The full-screen window](#the-full-screen-window).
 4. Write `install.ps1` and `run.ps1` from the copied ones, with the same options.
 5. Write `tests/` and `requirements-dev.txt`, and `tools/installer-tests/<name>.ps1`. CI finds both by itself. It
    takes every folder with `tests/` and every script in `installer-tests/`. Add the app's `requirements-dev.txt`

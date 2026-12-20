@@ -12,7 +12,8 @@ The controller, read with pygame-ce (SDL's game controller layer, which gives ev
 - the d-pad and the left stick move the focus to the nearest control in that direction (a held direction
   repeats); in a list they move through its rows first, in an open menu or list through its entries
 - A presses what has the focus: a button, a pill, a box to check, a list to open, the chosen entry of a menu
-- LB and RB open the tab before and after, in the row of tabs around the focus (a tab that acts is passed over)
+- LB and RB open the tab before and after, in the row of tabs around the focus (a tab that acts is passed over), or
+  the page of a window whose pages are pills (its step_page())
 - B is Escape for whatever has the focus: it closes an open menu, then a dialog, then the window
 - the touchpad of a DualShock 4 or a DualSense moves the mouse pointer, as in the portal: a finger moves it, a
   press of the pad clicks, a press with two fingers on it is a right click, at the speed of the portal's Touchpad
@@ -47,8 +48,10 @@ POLL_MS = 30
 GRACE_S = 0.5                   # the controller counts once the app has had the focus this long (the press that
                                 # closed another)
 # What SDL reads when it starts, gone from the environment again after (the names core's platform.py lists)
+# RAWINPUT and WGI, two of SDL's ways to find controllers on Windows, took 12% of a core all the time, also while nothing
+# read the controller (measured 20-12-2026 with a DualSense Edge). HIDAPI, XInput and DirectInput stay on.
 SDL_VARIABLES = {"SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy", "SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS": "1",
-                 "PYGAME_HIDE_SUPPORT_PROMPT": "1"}
+                 "SDL_JOYSTICK_RAWINPUT": "0", "SDL_JOYSTICK_WGI": "0", "PYGAME_HIDE_SUPPORT_PROMPT": "1"}
 SDL_SET_BY_PYGAME = ("SDL_VIDEO_X11_WMCLASS",)   # what pygame sets itself when it starts: gone again too
 # Windows that are not an app's window: Qt closes a menu on Escape itself, and the others never have the keyboard
 NOT_WINDOWS = (Qt.WindowType.Popup, Qt.WindowType.ToolTip, Qt.WindowType.SplashScreen)
@@ -502,7 +505,8 @@ class ExitKeys(QObject):
 
     def tab(self, step: int) -> None:
         """LB and RB: the tab before or after in the row of tabs around the focus, or else the first row of tabs
-        in the window; a tab that acts goes back to its page by itself, so the one beyond it opens."""
+        in the window; a tab that acts goes back to its page by itself, so the one beyond it opens. A window whose
+        pages are pills has no tabs: its step_page(step) opens the page."""
         window = self.app.activeWindow()
         if window is None:
             return
@@ -515,6 +519,9 @@ class ExitKeys(QObject):
         if tabs is None:
             shown = [t for t in window.findChildren(QTabWidget) if t.isVisible() and t.window() is window]
             tabs = shown[0] if shown else None
+        if tabs is None and hasattr(window, "step_page"):
+            window.step_page(step)
+            return
         if tabs is None or tabs.count() < 2:
             return
         start = tabs.currentIndex()

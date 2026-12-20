@@ -48,6 +48,7 @@ RELEASE_URL = f"{SUITE_REPO_URL}/releases/latest"   # GitHub's Latest release is
 TOUR_URL = f"{SUITE_MANUAL_URL}portal-tour/"
 VIDEO_URL = f"{SUITE_MANUAL_URL}videos/portal-tour.mp4"   # the video itself, as the Portal Tour page plays it
 FONTS = ("Inter-SemiBold.ttf", "Inter-Bold.ttf", "Inter-ExtraBold.ttf", "Inter-LICENSE.txt")
+NAGI_APP, NAGI = "driver", "nagi-lockup-dark"       # the app that runs on Nagi, and the logo in its images folder
 SECTIONS = ("Headline", "Claim", "Portal", "And more", "Safety", "Categories", "Apps", "Video", "Get it", "Closing")
 NOTE_MARK = re.compile(r"\s*(\*+)$")              # a spec's note: one asterisk or more at the end of its label
 
@@ -253,6 +254,14 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
         files["images/hero.webp"] = hero
         hero_class, hero_style = "hero", ' style="background-image:url(images/hero.webp)"'
 
+    # the logo goes along with its license (owner, 19-12-2026)
+    logo = root / "apps" / NAGI_APP / "images" / f"{NAGI}.svg"
+    nagi = any(app.key == NAGI_APP for app in entries) and logo.is_file()
+    headline = [inline(line.strip()) for line in words.get("Headline", [])]
+    if nagi:
+        files |= {f"images/{NAGI}.svg": logo, f"images/{NAGI}-LICENSE.txt": logo.with_name(f"{NAGI}-LICENSE.txt")}
+        headline.append(f'Powered by <img src="images/{NAGI}.svg" alt="Nagi">')
+
     buttons = (f'<a class="button button--primary" href="{RELEASE_URL}">Download the latest release</a>'
                f'<a class="button" href="{VIDEO_URL}">Watch the tour</a>'
                f'<a class="button" href="{SUITE_MANUAL_URL}">Read the wiki</a>'
@@ -273,7 +282,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 <div class="inner">
 <img class="hero__logo" src="images/suite.webp" alt="">
 <span class="hero__stage">{escape(suite)}</span>{results_pill}
-<h1>{"<br>".join(inline(line.strip()) for line in words.get("Headline", []))}</h1>
+<h1>{"<br>".join(headline)}</h1>
 <p class="hero__claim">{inline(text("Claim"))}</p>
 <div class="buttons">{buttons}</div>
 </div>
@@ -296,12 +305,14 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 
     for index, (key, name) in enumerate(names.items()):
         cards = []
-        for app in (app for app in entries if app.category == key):
+        for app in sorted((app for app in entries if app.category == key), key=lambda app: not nagi or app.key != NAGI_APP):
+            powered = nagi and app.key == NAGI_APP          # the first card, two cards high
             mark = '<span class="tag">Changes the board</span>' if app.changes_board else ""
             files[f"images/apps/{app.key}.webp"] = root / "portal" / "images" / "apps" / f"{app.key}.webp"
-            cards.append(f"""<a class="card" href="{SUITE_MANUAL_URL}apps/{app.key}/">
+            cards.append(f"""<a class="card{" card--tall" if powered else ""}" href="{SUITE_MANUAL_URL}apps/{app.key}/">
 <header><img src="images/apps/{app.key}.webp" alt=""><h3>{escape(app.short)}</h3></header>
-<p>{inline(app_lines.get(app.key, ""))}</p>{mark}
+<p>{inline(app_lines.get(app.key, ""))}</p>{mark}{
+                f'<div class="powered"><p>Powered by Nagi</p><img src="images/{NAGI}.svg" alt="Nagi"></div>' if powered else ""}
 </a>""")
         page.append(f"""<section class="category {"dark" if index % 2 == 0 else "glow"}" id="{key}"><div class="inner">
 <p class="kicker">{escape(name)}</p>
@@ -370,7 +381,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     return Article(html, files)
 
 
-MIME = {".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".ttf": "font/ttf", ".html": "text/html"}
+MIME = {".css": "text/css", ".webp": "image/webp", ".svg": "image/svg+xml", ".png": "image/png", ".ttf": "font/ttf", ".html": "text/html"}
 
 
 def single(article: Article) -> str:

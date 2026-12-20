@@ -23,6 +23,8 @@ QUICKFIXES: tuple[Quickfix, ...] = (
     Quickfix("perflog", "Performance Log Users",
              "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
              changes_board=True),
+    Quickfix("rescue", "Rescue", "Hold PS and Create on the controller to end a frozen game or restart the board.",
+             changes_board=True),
 )
 
 BY_KEY = {quickfix.key: quickfix for quickfix in QUICKFIXES}

@@ -15,7 +15,7 @@ from gpu_driver.driver import Gpu
     (None, (driver.NO_BOARD, "")),
     (Gpu("BasicDisplay", "10.0.26100.1"), (driver.NONE, "")),
     (Gpu(), (driver.NONE, "")),
-    (Gpu("BC250KMD", "40.7.216.117", driver.INF_SHA256.upper()), (driver.RIGHT, driver.VERSION)),
+    *((Gpu("BC250KMD", "40.7.216.1", checksum.upper()), (driver.RIGHT, name)) for checksum, name in driver.BUILDS.items()),
     (Gpu("bc250kmd", "40.7.216.117", "00"), (driver.OTHER, "40.7.216.117")),       # the version alone is not enough
     (Gpu("bc250kmd", "40.7.216.117"), (driver.OTHER, "40.7.216.117")),
 ])

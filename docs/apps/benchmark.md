@@ -37,29 +37,96 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-Three tabs sit under the title: Compare, Logs and Run. The Game pill chooses the game of all three tabs.
+The window fills the screen. You can turn that off in the menu behind ☰. A controller and the arrow keys work it as they do
+in [Win Game Loader](loader.md#the-window).
 
-### Run
+Each game has a box. The chosen game counts for all three pages: Benchmark, Compare and Logs. LB and RB switch the page.
 
-Run plays a game's own benchmark five times, with nobody at the keys. The first run warms the game up and does not
+| Symbol | What it does |
+|---|---|
+| Play | Starts a series of the chosen game, or goes on with a saved one |
+| Stop | Ends the series after the run that is going on, or discards a saved one |
+| Add | Copies the Bazzite runs from a folder |
+| Refresh | Reads the runs again |
+| Info | Says what the app does |
+| Log | Opens `steps.log`, with every step of a series |
+| Exit | Ends the game of a series, and closes the app |
+
+Compare and Logs have symbols of their own after these.
+
+### Benchmark
+
+This page plays a game's own benchmark five times, with nobody at the keys. The first run warms the game up and does not
 count. The other four count.
 
-Run knows two games: Shadow of the Tomb Raider and Cyberpunk 2077. Before the series, the app writes the agreed
+The app knows two games: Shadow of the Tomb Raider and Cyberpunk 2077. Before the series, the app writes the agreed
 settings. Shadow of the Tomb Raider's go into the game's key in the registry. Cyberpunk 2077's go into its settings
-file. They are the same values as BC-250 Game Benchmark writes on Bazzite. Steam starts the game, and the app presses
-the keys to the benchmark.
+file. They are the same values as BC-250 Game Benchmark writes on Bazzite.
 
-- **Start** starts the series. Steam must be running, and you must have started the game once.
-- **Stop** ends the series after the run that is going on.
+A GOG game starts directly. GOG Galaxy and Steam stay closed, so they take nothing from the game. Cyberpunk 2077's own
+launcher is skipped. Only a game that GOG has not installed starts through Steam. Start the game once yourself before
+its first series.
+
+Play first looks at the settings of Windows and of the GPU driver. When one is not right, it names it and starts nothing.
+**Start anyway** is for a test of that setting. `steps.log` then keeps which ones were not right.
+
+| Setting | What it should be | How to set it, in a terminal as administrator |
+|---|---|---|
+| Hibernation | Off | `powercfg /hibernate off` |
+| The Windows hypervisor | Off. WSL and virtual machines do not work without it | `bcdedit /set hypervisorlaunchtype off`, then restart |
+| Windows Search | Off | `sc.exe config WSearch start= disabled` and `sc.exe stop WSearch` |
+| Game Bar and its recording | Off | In the Windows settings, under **Gaming** |
+| DS4Windows | Closed | Exit it from its icon beside the clock |
+| The GPU driver's game logs | Off | In [Win GPU Driver](driver.md) |
+| The screen's mode and scale, the Windows build, Defender's real-time protection, the GPU driver and its changed settings | As in the last series | Where you changed it |
+| The GPU's speed, in GFLOPS | Within 3% of the last series | See below |
+| Whether Windows Defender leaves the game's folder alone | As in the game's last series | In Windows Security, under **Exclusions** |
+
+vkpeak measures the GPU's speed, once after each start of Windows, in 8 seconds. [Win Quickfix](quickfix.md) installs it,
+under **Binaries**. The speed is the CUs that work, times 0.128, times the clock in MHz. It falls when a CU is off. The two
+halves of the GPU run in step, so 38 CUs calculate as fast as 36.
+
+Only an administrator sees Defender's exclusions. The app reads them with the question for the services, so you get no
+second question. When they changed, the series stops before the game starts. Play again to go on with the change.
+
+To undo the first three, use `powercfg /hibernate on`, `bcdedit /set hypervisorlaunchtype auto` and
+`sc.exe config WSearch start= delayed-auto`. The app changes none of these settings itself. After the last run, it looks
+again and writes to `steps.log` what changed.
+
+Play then looks at what takes something from the game. It asks what to do about it:
+
+| Row | What happens |
+|---|---|
+| A launcher, a web browser, XDM or a large program | Closes, as in [Win Game Loader](loader.md#before-a-game-starts). Steam is not in the list when it has to start the game. |
+| Nexus Flight Recorder | Stops for the series |
+| WSL | Shuts down, with all that runs in it |
+| The power plan | Changes to High performance |
+| Transparency effects | Go off |
+| Widgets | Closes. Windows can open it again. |
+| Windows telemetry, print spooler, Everything (file search) | The service stops. Windows asks for an administrator once. |
+| The updaters of Brave, Edge, Google and OneDrive | They do not start during the series. The same question of Windows covers them. |
+| Windows Update, in the same row | Its services `UsoSvc` and `wuauserv` stop and cannot start during the series. Until it ends, Windows finds no updates, and Windows Defender may get no new definitions. |
+
+**Start benchmark** does the checked rows. Uncheck a row to leave it as it is for this one series. The next time, every
+row is checked again, except WSL and large programs that may have unsaved work. The series does not start when Windows
+refuses one of the checked steps. After the series, the app puts back the recorder, the power plan, the transparency effects, the services and the updaters. When the app or the
+board stopped halfway, it does that at its next start. The updaters and Windows Update also come back when Windows starts. WSL and the closed programs stay closed.
+
+The app only asks when a row is checked. **Ask before a benchmark** in the ☰ menu turns the question off. The app then
+leaves your programs open, and still does the other checked steps.
+
+The window minimizes when the game starts, and comes back after the series. The app presses the keys to the benchmark.
+Between two runs, it waits until the GPU's load shows that the game has loaded. It waits 35 seconds when the load does
+not show that.
 
 The app keeps the series after every step. When a series stops, a run hangs or the board restarts, you don't start
-over. **Start** then says **Resume** with the runs that are left. Resume starts the game again, with a new warm-up
-that does not count, and goes on with the runs that are left. The board must be the same as at the start of the series.
-**Discard** forgets the saved series. Its runs that count stay on **Logs**.
+over. Play then goes on with the runs that are left, after a new warm-up that does not count. The board must be the same
+as at the start of the series. Stop discards the saved series. Its runs that count stay on **Logs**.
 
 The app writes every step of a series to `steps.log`, with its time. The file is in the folder
 `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds each key the app sends and each wait. It also
-holds each run the game begins and ends, and why a series stopped. Before each round of keys, it says whether the
+holds each run the game begins and ends, and why a series stopped. At the start of a series, it lists the programs of 20
+MB or more and the Windows services that run. It also gives the free memory. Before each round of keys, it says whether the
 game's window was minimized and gives the window's size.
 
 When a run does not start within 15 seconds, the app sends its keys once more and waits 30 seconds. If the run still
@@ -67,44 +134,48 @@ does not start, the series pauses and asks for you. The app sends no keys, and n
 
 - A warning sound plays every 10 seconds, until you press a key or a mouse button.
 - A Windows notification says what to do. Windows can hold it back while a game runs full screen. You then find it in
-  the notification center, and the same text is behind the speech bubble in the app.
+  the notification center, and the same text is at the bottom of the app's window.
 
 Start the benchmark in the game by hand. The series goes on by itself once it runs. It waits as long as you need.
-**Stop** ends a paused series at once, and the game with it.
+Stop ends a paused series at once, and the game with it.
 
-The Board table shows what the series runs on:
+#### The values of a run
 
-| Row | What it shows |
-|---|---|
-| Cores | The processor's cores and threads |
-| CUs | A dash: Windows does not show them |
-| GPU clock limit | A dash: Windows does not show it |
-| Memory split | The memory the GPU driver reports |
-| CPU clock limit | The processor's limit in the power plan, its clock and the plan's name |
-| Windows | The version and build |
-| GPU driver | The driver's version |
-| Update waiting | Whether an update waits for a restart |
+The frame rate comes from the file the game writes itself. **1% low** is the frame rate of the slowest 1% of the frames.
 
-The app checks the board before every run. A series stops when a row changes. It does not start while an update waits
-for a restart.
+The app reads the GPU's values every 5 seconds and the others once a second. No other program records the game. Each value is the mean over the
+benchmark itself, without the loading before it.
 
-PresentMon records the game's frames during every run, as MangoHud does on Bazzite. So both boards run a recorder beside
-the game. Win Quickfix's tools install PresentMon. Win Quickfix's quickfix **Performance Log Users** gives PresentMon the right
-to record without an administrator.
+| Card | Values | Where they come from |
+|---|---|---|
+| GPU | Load, clock, temperature, memory | The GPU driver's tool, `bc250kmd_cli.exe`. Windows gives the memory |
+| CPU | Load, temperature | Windows gives the load, the GPU driver's tool the temperature |
+| Power | The GPU's graphics part, and the whole chip | The GPU driver's tool |
+| Memory | RAM and swap of the whole board | Windows. Swap is its page file |
+| SSD | Read, write, busy, temperature | Windows, for the drive the game is on. The temperature is that of the warmest NVMe drive |
 
-At the game's main menu, PresentMon records for 3 seconds first. A series stops before the first run in these cases:
-
-- PresentMon is not installed.
-- PresentMon may not record. Turn on **Performance Log Users** in Win Quickfix, then sign out and in again.
-- PresentMon recorded no frames of the game.
-
-After the warm-up, a series stops when PresentMon recorded fewer than 100 frames of it. No run counts then.
+After the warm-up, a series stops when there is no power, clock or temperature of the GPU. Each run that counts keeps all
+its readings in a file with `_readings_` in its name.
 
 A run counts only with the agreed settings. The app reads them from the game's results file.
 
-The GPU's power, clock and temperature of each run come from the board's GPU driver tool, `bc250kmd_cli.exe`. The app
-asks it once a second during a run. The power is the graphics part, as MangoHud shows it on Bazzite. The whole chip's
-power is not used. The temperature is the graphics temperature, which Bazzite shows as the edge sensor. After the warm-up, a series stops when the tool gave no power, clock or temperature.
+#### The board
+
+The row under the runs shows what the series runs on:
+
+| Card | What it shows |
+|---|---|
+| Cores | The processor's cores and threads |
+| GPU limit | The highest clock the GPU driver goes to |
+| CPU limit | The processor's limit in the power plan |
+| Memory split | The memory the GPU driver reports |
+| Windows | The version |
+| GPU driver | The driver's version |
+| Update waiting | Whether an update waits for a restart |
+
+The app checks the board before every run. A series stops when a value changes, and that value turns orange. A series
+does not start while an update waits for a restart. Windows does not show how many CUs run. The GPU's speed, measured before the
+series, shows when one is off.
 
 ### Compare
 
@@ -123,8 +194,8 @@ Logs lists every run of both systems. Uncheck a run to leave it out of Compare.
 
 | Where | What |
 |---|---|
-| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\` | The runs of the series |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark\` | The settings of the last series, and what to put back after a series, while it runs |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\` | The runs of the series, and the readings of each run |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-bazzite-logs\` | The Bazzite runs that Add copied |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-presentmon\` | PresentMon's logs, one of the main menu and one per run, and the GPU's readings of each run |
 
 The folders stay when you remove the app.

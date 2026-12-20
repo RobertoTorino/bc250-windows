@@ -264,8 +264,8 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
                  "tests/test_main_window.py"):
         compile((app / name).read_text(), name, "exec")                   # valid Python
     window = (app / "fan_two" / "main_window.py").read_text()
-    assert "class MainWindow(CardWindow):" in window and "A second fan." in window
-    assert 'state=StateInfo("State", check, GREEN, ORANGE)' in window      # no words beside the name
+    assert "class MainWindow(PagedWindow):" in window and "A second fan." in window
+    assert 'SUITE_MANUAL_URL}apps/fan2/"' in window and "window.open()" in (app / "fan_two" / "__main__.py").read_text()
     assert 'EXE_NAME = "Win-Fan-Two"' in init and 'SUITE = "bc250-windows-suite"' in init and "settings_org=SUITE" in init
     # The installer: the standard options, the refusal of an administrator, the suite's own folders only.
     installer = (app / "install.ps1").read_text()

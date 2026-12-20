@@ -1,3 +1,11 @@
+Changelog: 20-12-2026 06:31:11
+
+Fixed. The app's description says that it keeps a log of the last 16 starts.
+
+Changelog: 20-12-2026 06:28:46
+
+Added. Status lists the restarts that hung before bc250acpi.efi started. It compares the start log with the times Windows closed for a restart.
+
 Changelog: 19-12-2026 21:14:41
 
 Release 0.4.1.

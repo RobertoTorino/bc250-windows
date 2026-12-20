@@ -14,7 +14,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Read-only diagnostics of the board. Always installed. |
 | ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | The health, power cycles and power-on hours of the NVMe drives. |
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk. |
-| ![](../assets/apps/acpi.webp){ .app-icon } [Win Persistent ACPI](acpi.md) | Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts. |
+| ![](../assets/apps/acpi.webp){ .app-icon } [Win Persistent ACPI](acpi.md) | Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts. |
 | ![](../assets/apps/cores.webp){ .app-icon } [Win Core Unlock](cores.md) | Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock. |
 
 **Graphics**: graphics features for games.
@@ -22,7 +22,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | App | What it does |
 |---|---|
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games. |
-| ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts. |
+| ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Shows whether the GPU runs the suite's driver, turns the driver's logs on and off, and practices its install and the way back. |
 | ![](../assets/apps/benchmark.webp){ .app-icon } [Win Game Benchmark](benchmark.md) | Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's. |
 
 **System**: handy tools around the board.
@@ -30,7 +30,8 @@ list them. What the icons stand for is in [App categories](categories.md).
 | App | What it does |
 |---|---|
 | ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only. |
-| ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones. |
+| ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed. |
+| ![](../assets/apps/settings.webp){ .app-icon } [Win Settings Manager](settings.md) | Turns off parts of Windows that a game does not need, and puts them back. |
 
 **Management**: managing what goes with the board.
 
@@ -57,6 +58,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. |
 | ![](../assets/apps/consoles.webp){ .app-icon } [Win PS Remote Play](consoles.md) | Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers. |
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [Win KytyPS5 Manager](kytyps5.md) | Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam. |
+| ![](../assets/apps/loader.webp){ .app-icon } [Win Game Loader](loader.md) | Starts your GOG and other Windows games directly, without Steam or GOG Galaxy open. |
 
 The tools for working on the suite run from a checkout of the repository and are not portal tiles. The portal's
 Development tab opens [Nexus Dashboard for Windows](../development/dashboard.md). The dashboard opens them all.

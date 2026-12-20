@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A game's files on Windows: its graphics settings in the registry or in a settings file, its log, and the results
-its own benchmark writes, in the user's Documents folder. Steam starts the game."""
+its own benchmark writes, in the user's Documents folder. A GOG game starts directly, without GOG Galaxy or Steam (owner,
+19-12-2026: the lowest load beside it). A game only Steam has installed starts through Steam."""
 
 from __future__ import annotations
 
@@ -10,9 +11,10 @@ import os
 import re
 import tempfile
 import winreg
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from bc250_core import pc_games
 from bc250_core.steam import windows_steam
 
 from .names import _pairs
@@ -51,9 +53,37 @@ def libraries(home: Path) -> list[Path]:
     return found
 
 
-def installed(home: Path, profile: Profile) -> bool:
-    """Whether Steam has the game installed in one of its libraries."""
-    return any((apps / f"appmanifest_{profile.steam_id}.acf").is_file() for apps in libraries(home))
+def gog_game(profile: Profile) -> pc_games.Game | None:
+    """The game as GOG installed it, with what it starts with in a series; None when GOG has not installed it."""
+    game = next((game for game in pc_games.gog() if game.key == f"gog:{profile.gog}"), None)
+    if game is None:
+        return None
+    more = [argument for argument in profile.arguments if argument not in game.arguments]
+    return replace(game, arguments=game.arguments + more)
+
+
+def steam_library(home: Path, profile: Profile) -> Path | None:
+    """Steam's library that has the game; None when Steam has not installed it."""
+    return next((apps for apps in libraries(home) if (apps / f"appmanifest_{profile.steam_id}.acf").is_file()), None)
+
+
+def place(home: Path, profile: Profile) -> Path | None:
+    """Where the game is installed, for the drive it is on; None when it is not installed."""
+    game = gog_game(profile)
+    return game.root if game else steam_library(home, profile)
+
+
+def source(home: Path, profile: Profile) -> str:
+    return "GOG" if gog_game(profile) else "Steam" if steam_library(home, profile) else "Not installed"
+
+
+def picture(profile: Profile) -> Path | None:
+    """The game's picture: the icon GOG keeps beside it, or Steam's."""
+    if game := gog_game(profile):
+        return game.icon
+    steam = windows_steam()
+    cache = steam / f"appcache/librarycache/{profile.steam_id}" if steam else None
+    return next(iter(sorted(cache.rglob("library_600x900.jpg"))), None) if cache else None
 
 
 def documents_folder(home: Path) -> Path:
@@ -120,7 +150,7 @@ def write_values(profile: Profile, registry=winreg) -> int:
         key = registry.OpenKey(registry.HKEY_CURRENT_USER, profile.registry, 0,
                                registry.KEY_READ | registry.KEY_SET_VALUE)
     except OSError as error:
-        raise GameError("Start the game once from Steam first: its settings are not there yet") from error
+        raise GameError("Start the game once first: its settings are not there yet") from error
     changed = 0
     try:
         for name, value in profile.values.items():
@@ -138,14 +168,19 @@ def write_values(profile: Profile, registry=winreg) -> int:
     return changed
 
 
+_ended: set[str] = set()                            # the folders of runs that ended
+
+
 def run_folders(folder: Path) -> tuple[int, int]:
     """How many runs a game with a folder per run began, and how many ended: the folder comes when a run starts, its
-    summary.json when it ends."""
+    summary.json when it ends. It is asked every second beside the game, so a run that ended is not looked at again."""
     try:
-        found = [path for path in folder.iterdir() if path.is_dir()]
+        with os.scandir(folder) as entries:
+            found = [entry.path for entry in entries if entry.is_dir()]
     except OSError:
         return 0, 0
-    return len(found), sum((path / SUMMARY).is_file() for path in found)
+    _ended.update(path for path in found if path not in _ended and os.path.isfile(os.path.join(path, SUMMARY)))
+    return len(found), sum(path in _ended for path in found)
 
 
 def results(folder: Path, since: float, per_run: bool = False) -> list[Path]:

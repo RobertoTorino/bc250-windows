@@ -39,12 +39,18 @@ def heading(title: str, info: InfoButton) -> tuple[QWidget, QHBoxLayout]:
     row = QHBoxLayout(widget)
     row.setContentsMargins(0, 8, 0, 0)
     label = QLabel(title)
-    label.setStyleSheet("font-size:16px; font-weight:700;")
+    label.setObjectName("title")
+    set_heading(widget, 16)
     row.addWidget(label)
     row.addSpacing(4)
     row.addWidget(info)
     row.addStretch(1)
     return widget, row
+
+
+def set_heading(widget: QWidget, px: int) -> None:
+    """The size of a heading's text, and of a legend's."""
+    widget.setStyleSheet(f"QLabel {{ font-size:{round(px * 0.85)}px; }} QLabel#title {{ font-size:{px}px; font-weight:700; }}")
 
 
 def legend(title: str, info: InfoButton) -> QWidget:
@@ -73,7 +79,12 @@ class Bars(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.stats: dict[str, list[frames.Stats]] = {}
-        self.setFixedHeight(len(NUMBERS) * self.ROW)
+        self.set_size(1.0)
+
+    def set_size(self, size: float) -> None:
+        """Everything in it so many times as large."""
+        self.size_ = size
+        self.setFixedHeight(round(len(NUMBERS) * self.ROW * size))
 
     def show_stats(self, stats: dict[str, list[frames.Stats]]) -> None:
         self.stats = stats
@@ -85,8 +96,10 @@ class Bars(QWidget):
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.scale(self.size_, self.size_)
+        wide = self.width() / self.size_
         top = max((s.avg for runs in self.stats.values() for s in runs), default=1) * 1.04
-        scale = (self.width() - self.LEFT - self.RIGHT) / top
+        scale = (wide - self.LEFT - self.RIGHT) / top
         for n, (name, key) in enumerate(NUMBERS):
             y = n * self.ROW + 6
             painter.setPen(_ink(self))
@@ -96,7 +109,7 @@ class Bars(QWidget):
                 self._bar(painter, y + i * (self.BAR + 4), system, values, scale)
             if text := verdict(self.stats, key):
                 painter.setPen(_ink(self, muted=not text.startswith("Windows")))
-                painter.drawText(QRectF(self.width() - 140, y, 140, 44), _VCENTER | _RIGHT, text)
+                painter.drawText(QRectF(wide - 140, y, 140, 44), _VCENTER | _RIGHT, text)
 
     def _bar(self, painter: QPainter, y: float, system: str, values: list[float], scale: float) -> None:
         if not values:
@@ -138,10 +151,15 @@ class Lines(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        self.setMinimumHeight(200)
+        self.set_size(1.0)
         self.lines: dict[str, list[tuple[float, float]]] = {}
         self.kept: tuple[float, float] | None = None
         self.span, self.top = 1.0, 50.0
+
+    def set_size(self, size: float) -> None:
+        """Everything in it so many times as large."""
+        self.size_ = size
+        self.setMinimumHeight(round(200 * size))
 
     def show_times(self, times: dict[str, list[float]]) -> None:
         self.lines = {system: slowest(values) for system, values in times.items() if values}
@@ -159,7 +177,9 @@ class Lines(QWidget):
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        width, height = self.width() - self.LEFT - self.RIGHT, self.height() - self.TOP - self.BOTTOM
+        painter.scale(self.size_, self.size_)
+        width = self.width() / self.size_ - self.LEFT - self.RIGHT
+        height = self.height() / self.size_ - self.TOP - self.BOTTOM
 
         def x(second: float) -> float:
             return self.LEFT + width * min(second, self.span) / self.span

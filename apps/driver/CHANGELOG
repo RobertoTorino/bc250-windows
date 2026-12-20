@@ -1,3 +1,18 @@
+Changelog: 19-12-2026 22:37:05
+
+Added. The Nagi logo stands at the bottom right, after the words "Powered by". Its license is beside it in the images folder.
+
+Changelog: 19-12-2026 22:27:07
+
+Fixed. The release carries the controller library, so a controller moves through the window.
+
+Changelog: 19-12-2026 21:53:41
+
+Added. Record turns the driver's logs on for 60, 30, 20 or 10 minutes, and Stop turns them off. Windows asks for permission each time. The logs are for the driver's developer. The app deletes none.
+Added. The window is full screen, with the pages Driver and Practice. LB and RB on a controller switch them. The install and the way back are on Practice and are still practice only.
+Added. The line "Powered by Nagi" stands in amber at the bottom right.
+Added. The app knows the driver build 0.7.216.120-bc250.1 too.
+
 Changelog: 19-12-2026 21:14:41
 
 Release 0.3.2.

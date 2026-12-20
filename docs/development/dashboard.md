@@ -728,6 +728,9 @@ The links go to the latest release, the wiki, the Portal Tour and the repository
 and the video's picture play the video itself. Only the footer's link opens the Portal Tour page. Each app's card
 opens its chapter of the wiki. An app that changes the board carries **Changes the board** on its card, in the portal's orange.
 
+Win GPU Driver's card is the first of its category and two cards high. It shows the Nagi logo, and so does the third
+line of the headline. The logo and its license come from `apps/driver/images/`.
+
 The article keeps up with the suite by itself. The apps, their order, their categories and their marks come from
 `portal/apps.toml`. The words come from `dev/website/nexus_website/copy.md`, with a line for each category and
 each app. The window lists every app of the portal with its line. **Apps with a line** turns red when an app has

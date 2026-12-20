@@ -5,7 +5,7 @@
     python3 tools/new_app.py <name> "<App Name>" [--id APP_ID] [--package PACKAGE] [--category CATEGORY]
                              [--summary TEXT] [--no-check]
 
-It writes apps/<name>/ (the package with __main__.py and a window on core's card, images/, tests/, install.ps1, run.ps1,
+It writes apps/<name>/ (the package with __main__.py and core's full-screen window, images/, tests/, install.ps1, run.ps1,
 the requirements, VERSION 0.1.0, CHANGELOG, LICENSE, .gitignore and README.md), the installer test
 tools/installer-tests/<name>.ps1 and the wiki chapter docs/apps/<name>.md, and lists the app wherever
 the suite lists its apps: portal/apps.toml, icons/categories.toml (with the
@@ -180,6 +180,8 @@ import sys
 
 from @CORE@ import __version__ as CORE_VERSION, instance
 from @CORE@.app import create_app, exec_app
+from @CORE@.full.keys import Keys
+from @CORE@.gaming import THEME
 
 from . import APP_NAME, INFO, __version__
 from .main_window import MainWindow
@@ -190,11 +192,13 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     _args, qt_args = parser.parse_known_args()
 
-    app = create_app(INFO, qt_args)
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app)                        # Escape and a controller's B close the window
     if instance.already_running(INFO.app_id):       # a second launch brings the open window to the front
         return 0
     window = MainWindow()
-    window.show()
+    window.moved.connect(keys.move)         # the arrow keys move the focus as the d-pad does
+    window.open()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     return exec_app(app)
 
@@ -204,36 +208,36 @@ if __name__ == "__main__":
 '''
 
 WINDOW_PY = '''# SPDX-License-Identifier: GPL-3.0-or-later
-"""The window, a card (core's card.py): the name, the symbols at the right end (the state, refresh and info), the
-boxes and pills on the row under the title (five on a row at most) and the page below it. The header holds no words
-beside the name: a click on the state's symbol opens them."""
+"""The window, core's full-screen template (full/pages.py): the symbols of a page under the title, its boxes below them
+and one short line at the bottom."""
 
 from __future__ import annotations
 
-from @CORE@.card import CardWindow
-from @CORE@.symbols import StateInfo, check
-from @CORE@.theme import GREEN, GREY, ORANGE
-from @CORE@.widgets import MetricBox, hint_label
+from @CORE@.appinfo import SUITE_MANUAL_URL
+from @CORE@.full import glyphs
+from @CORE@.full.pages import Page, PagedWindow, ValueBox, rows
+from @CORE@.full.view import InfoSymbol, SymbolButton
 
-from . import APP_NAME, __version__
+from . import INFO, __version__
+
+WIKI_URL = f"{SUITE_MANUAL_URL}apps/@NAME@/"
+ABOUT = "@SUMMARY_QUOTED@" + f"<br><br>Version {__version__}. License: GPL-3.0-or-later."
 
 
-class MainWindow(CardWindow):
+class MainWindow(PagedWindow):
     def __init__(self) -> None:
-        # check: core's check mark, until the app has a drawing of its own in core's symbols.py
-        super().__init__(APP_NAME, __version__, "@SUMMARY_QUOTED@",
-                         state=StateInfo("State", check, GREEN, ORANGE))
-        self.status_box = MetricBox("Status")
-        self.set_rows([self.status_box])        # a second list is a second row
-        self.page.addWidget(hint_label("@SUMMARY_QUOTED@"))
-        self.page.addStretch(1)
+        super().__init__(INFO, WIKI_URL)
+        self.status_box = ValueBox("Status")
+        self.refresh_button = SymbolButton(glyphs.refresh, "Read it again")
+        self.refresh_button.clicked.connect(lambda _checked=False: self.refresh())
+        # A second Page gets a button at the right end, and LB and RB go from page to page.
+        self.set_pages(Page("Status", (self.refresh_button, InfoSymbol(ABOUT)), rows([self.status_box]),
+                            "@SUMMARY_QUOTED@"))
         self.refresh()
 
     def refresh(self) -> None:
-        """Reads what the window shows; the state and the status box follow it. The refresh symbol calls it."""
-        self.state.set_status("Ready", "ok")
-        self.status_box.set_value("\\u2014", "Nothing to show yet.")
-        self.status_box.set_colour(GREY)
+        """Reads what the window shows. The refresh symbol calls it."""
+        self.status_box.set_value("Ready", "Nothing to show yet.")
 '''
 
 CONFTEST_PY = '''# SPDX-License-Identifier: GPL-3.0-or-later
@@ -269,7 +273,7 @@ def settings_dir(tmp_path):
 '''
 
 TEST_WINDOW_PY = '''# SPDX-License-Identifier: GPL-3.0-or-later
-"""The window opens offscreen with the suite's header; the version and the icons are where the checks expect them."""
+"""The window opens offscreen; the version and the icons are where the checks expect them."""
 
 from __future__ import annotations
 
@@ -286,17 +290,13 @@ def test_icons_are_beside_the_package():
     assert (ROOT / "images" / f"{APP_ID}-128.png").is_file()
 
 
-def test_window_opens_with_the_suites_header(qapp):
+def test_the_window_opens(qapp):
     window = MainWindow()
+    window.resize(1280, 720)
     window.show()
-    assert window.windowTitle() == APP_NAME
-    assert window.state.text() == "Ready" and window.state.kind == "ok"
-    # No words beside the name: the state is a symbol at the right end, None the stretch.
-    row = [window.header.title_row.itemAt(i).widget() for i in range(window.header.title_row.count())]
-    assert row == [window.header.title, None, window.state, window.refresh_button, window.info]
-    assert window.status_box.caption.text() == "Status"
-    window.refresh_button.click()               # the refresh symbol in the title row
-    assert window.width() == window.card_width(window.status_box.minimumWidth())
+    assert window.windowTitle() == APP_NAME and window.footer.text() == ""
+    window.refresh_button.click()
+    assert (window.status_box.caption, window.status_box.value) == ("Status", "Ready")
     window.close()
 '''
 

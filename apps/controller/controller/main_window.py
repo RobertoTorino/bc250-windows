@@ -22,7 +22,8 @@ from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QColorDialog, QComboBox
                              QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QSizePolicy,
                              QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
-from bc250_core import window_title
+from bc250_core import dualsense as controller, hid, window_title
+from bc250_core.dualsense import Controller, FirmwareInfo
 from bc250_core.platform import private
 from bc250_core.settings import restore_geometry, save_geometry
 from bc250_core.symbols import StateSymbol, gamepad
@@ -30,10 +31,8 @@ from bc250_core.theme import GREEN, GREY, ORANGE, STATE_COLORS
 from bc250_core.updates import UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, RoundSymbol, hint_label, same_width
 
-from . import (APP_NAME, INFO, __version__, bluetooth, controller, feedback, firmware, hid, idle, inputs, profiles,
-               updater)
+from . import (APP_NAME, INFO, __version__, bluetooth, feedback, firmware, idle, inputs, profiles, updater)
 from .battery import BatteryIcon
-from .controller import Controller, FirmwareInfo
 from .drawing import ControllerView
 from .editor import ProfileEditor
 from .pages import Box, ConnectPage, InfoDialog, IntroPage, ProfileCard, Section, SoftPill

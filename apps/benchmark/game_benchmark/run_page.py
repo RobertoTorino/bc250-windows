@@ -1,102 +1,187 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Run tab: the board as a series found it at the start and finds it now, and the series' runs (owner, 17-12-2026).
-Start and Stop are the tab's pills in the header."""
+"""The Benchmark page: the series' runs with what the board did in each, in a card per group, and under them the board as it is
+now (owner, 17-12-2026 and 19-12-2026). A value that differs from the start of the series is orange."""
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import QAbstractItemView, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+import re
+from collections.abc import Sequence
 
-from bc250_core.theme import RED
-from bc250_core.widgets import InfoButton
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+
+from bc250_core.theme import ORANGE, muted, ring
+from bc250_core.widgets import InfoButton, accent, current_theme
 
 from . import board, measures, runner
-from .charts import heading
 
-RUNS = ("Run", "State", "Average", *measures.COLUMNS, "Note")
-NOTE = len(RUNS) - 1
-BOARD = ("Cores", "CUs", "GPU clock limit", "Memory split", "CPU clock limit", "Windows", "GPU driver", "Update waiting")
-CHANGED = QColor(RED)                   # core's orange: there is no red (owner, 05-12-2026)
+FPS = ("Average", runner.LOW)
+GROUPS = (("", ("Run", "State")), ("Frames per second", FPS), *measures.GROUPS)
+BOARD = {"Cores": "Cores", "GPU clock limit": "GPU limit", "CPU clock limit": "CPU limit", "Memory split": "Memory split",
+         "Windows": "Windows", "GPU driver": "GPU driver", "Update waiting": "Update waiting"}      # as the card names each
+GAP, EDGE, RADIUS = 12, 12, 16                  # px at full size, as the fonts
+GROUP_FONT, NAME_FONT, VALUE_FONT = 20, 18, 21
 
 
-def _table(columns: tuple[str, ...], rows: int) -> QTableWidget:
-    table = QTableWidget(rows, len(columns))
-    table.setHorizontalHeaderLabels(columns)
-    table.verticalHeader().hide()
-    table.setShowGrid(False)
-    table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-    table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-    table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-    table.horizontalHeader().setStretchLastSection(True)
-    return table
+def _name(group: str, column: str) -> str:
+    """GPU load in the group GPU is Load, and GPU power in Power is GPU."""
+    short = column.removeprefix(group).removesuffix(" power").strip()
+    return short[:1].upper() + short[1:]
+
+
+def short(name: str, value: str) -> str:
+    """A value as it fits a card; the tooltip has all of it."""
+    if name == "Cores" and (found := re.fullmatch(r"(\d+) cores, (\d+) threads", value)):
+        return f"{found[1]} / {found[2]}"
+    if name == "CPU clock limit" and (found := re.match(r"(\d+)% of (\d+) MHz", value)):
+        return f"{int(found[1]) * int(found[2]) // 100} MHz"
+    return value.partition(" build ")[0]
+
+
+class Card(QFrame):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setObjectName("card")
+
+
+def _label(text: str, part: str) -> QLabel:
+    """*part* is what the page's style sheet knows it by."""
+    label = QLabel(text)
+    label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    label.setProperty("part", part)
+    return label
+
+
+def _show(label: QLabel, text: str, part: str) -> None:
+    label.setText(text)
+    if label.property("part") != part:
+        label.setProperty("part", part)
+        label.style().unpolish(label)
+        label.style().polish(label)
 
 
 class RunPage(QWidget):
     def __init__(self) -> None:
         super().__init__()
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)       # in line with the header
-        self.board_info = InfoButton("Read before every run. A run starts only on the board the series started on. "
-                                     "Windows shows neither the CUs nor the GPU's clock limit.", "The board check")
-        layout.addWidget(heading("Board", self.board_info)[0])
-        self.board = _table(("Setting", "Now", "At the start"), len(BOARD))
-        for row, name in enumerate(BOARD):
-            self.board.setItem(row, 0, QTableWidgetItem(name))
-        layout.addWidget(self.board, 1)
-        self.runs_info = InfoButton("", "Which runs count")
-        layout.addWidget(heading("Runs", self.runs_info)[0])
-        self.runs = _table(RUNS, runner.RUNS)
-        layout.addWidget(self.runs, 1)
+        self.whole = QVBoxLayout(self)
+        self.whole.setContentsMargins(0, 0, 0, 0)
+        self.runs_info = InfoButton("", "Which runs count, and the board check")
+        self.rows: list[dict[str, QLabel]] = []
+        self.grids: list[tuple[QGridLayout, Sequence[str]]] = []
+        self.cards = QHBoxLayout()
+        for group, columns in GROUPS:
+            card, grid = Card(), QGridLayout()
+            card.setLayout(grid)
+            if group:
+                grid.addWidget(_label(group, "group"), 0, 0, 1, len(columns))
+            else:
+                grid.addWidget(self.runs_info, 0, 0, 1, len(columns), Qt.AlignmentFlag.AlignCenter)
+            for number, column in enumerate(columns):
+                grid.addWidget(_label(_name(group, column), "name"), 1, number)
+            self.cards.addWidget(card, len(columns) if group else 0)
+            self.grids.append((grid, columns))
+        self.whole.addLayout(self.cards)
+        self.settings_row = QHBoxLayout()
+        self.board: dict[str, QLabel] = {}
+        self.board_boxes: list[QVBoxLayout] = []
+        for name, title in BOARD.items():
+            card, box = Card(), QVBoxLayout()
+            card.setLayout(box)
+            box.addWidget(_label(title, "name"))
+            self.board[name] = _label(board.NONE, "setting")
+            box.addWidget(self.board[name])
+            self.board_boxes.append(box)
+            self.settings_row.addWidget(card, 1)
+        self.whole.addLayout(self.settings_row)
+        self.whole.addStretch(1)
+        self.rescale(lambda size: size)
         self.show_game("")
         self.reset()
+
+    def rescale(self, px) -> None:
+        theme = current_theme()
+        self.setStyleSheet(
+            f"#card {{ background:{theme.alt}; border:{max(1, px(2))}px solid {ring(theme)}; border-radius:{px(RADIUS)}px; }}"
+            f"#card QLabel {{ background:transparent; border:none; font-size:{px(VALUE_FONT)}px; color:{theme.text}; }}"
+            f'#card QLabel[part="group"] {{ font-size:{px(GROUP_FONT)}px; font-weight:800; color:{accent()}; }}'
+            f'#card QLabel[part="name"] {{ font-size:{px(NAME_FONT)}px; font-weight:700; color:{muted(theme)}; }}'
+            f'#card QLabel[part="fps"], #card QLabel[part="setting"] {{ font-weight:800; }}'
+            f'#card QLabel[part="muted"] {{ color:{muted(theme)}; }}'
+            f'#card QLabel[part="changed"] {{ font-weight:800; color:{ORANGE}; }}')
+        for row in (self.cards, self.settings_row):
+            row.setSpacing(px(GAP))
+        self.whole.setSpacing(px(GAP))
+        for grid, _columns in self.grids:
+            grid.setContentsMargins(px(EDGE), px(EDGE), px(EDGE), px(EDGE))
+            grid.setHorizontalSpacing(px(18))
+            grid.setVerticalSpacing(px(9))
+        for box in self.board_boxes:
+            box.setContentsMargins(px(6), px(8), px(6), px(8))
+            box.setSpacing(px(2))
 
     def show_game(self, title: str) -> None:
         self.runs_info.set_text(
             (f"{title}'s own benchmark, {runner.RUNS} times. " if title else
              "A game's own benchmark, 5 times. Only a game the app knows can run. ") +
             "The first run builds the shaders and does not count. The agreed settings are written first, and a run "
-            "with other settings stops the series. A run that hangs ends the game. Resume goes on with the runs that "
-            "are left, after a new warm-up, also after a restart of the board. Keep your hands off the keys while it "
-            "runs. Windows has no source for the GPU's power, clock and temperature yet.")
+            "with other settings stops the series.<br>Keep your hands off the keys while it runs. The app minimizes "
+            "while the game runs. The values are the means over the run, read once a second, the GPU's every 5 seconds. RAM and swap are those of "
+            "the whole board, and swap is Windows' page file.<br>A run that hangs ends the game. Resume goes on with the runs that are left, after a new "
+            "warm-up, also after a restart of the board.<br>The board is read before every run. A run starts only on the "
+            "board the series started on. Windows does not show how many CUs run, so check them yourself.")
 
     def reset(self, saved: dict | None = None) -> None:
         """A new series' rows; with *saved*, the rows of a series to resume and its board."""
         rows = (saved or {}).get("runs", [])
-        self.runs.setRowCount(0)
+        for row in self.rows:
+            for label in row.values():
+                label.hide()
+                label.deleteLater()
+        self.rows = []
         for row, run in enumerate(rows):
             self.show_run(row, run["state"], run["average"], run["note"])
             if run.get("gpu"):
                 self.show_measured(row, run["gpu"])
         if not rows:
             for row in range(runner.RUNS):
-                self.show_run(row, "Waiting", "—", "")
-        for row in range(len(BOARD)):
-            for column in (1, 2):
-                self.board.setItem(row, column, QTableWidgetItem(board.NONE))
+                self.show_run(row, "Waiting", board.NONE, "")
+        for label in self.board.values():
+            _show(label, board.NONE, "setting")
+            label.setToolTip("")
         if saved and saved.get("board"):
-            self.show_board(saved["board"], {})
+            self.show_board(saved["board"], saved["board"])
 
     def show_board(self, start: dict[str, str], now: dict[str, str]) -> None:
-        for row, name in enumerate(BOARD):
-            now_item = QTableWidgetItem(now.get(name, board.NONE))
-            if now.get(name) != start.get(name):
-                now_item.setForeground(CHANGED)
-            self.board.setItem(row, 1, now_item)
-            self.board.setItem(row, 2, QTableWidgetItem(start.get(name, board.NONE)))
+        for name, label in self.board.items():
+            value, first = now.get(name, board.NONE), start.get(name, board.NONE)
+            _show(label, short(name, value), "setting" if value == first else "changed")
+            label.setToolTip(value if value == first else f"{value}. At the start of the series: {first}")
+
+    def _add_row(self) -> None:
+        row: dict[str, QLabel] = {}
+        for grid, columns in self.grids:
+            for number, column in enumerate(columns):
+                row[column] = _label(board.NONE, "value")
+                grid.addWidget(row[column], len(self.rows) + 2, number)
+        self.rows.append(row)
 
     def show_run(self, run: int, state: str, average: str, note: str) -> None:
-        if note == "" and run < runner.WARM_UP and state in ("Waiting", "Running"):
-            note = "Warm-up, does not count"
-        if run >= self.runs.rowCount():
-            self.runs.setRowCount(run + 1)
-        for column, text in ((0, str(run + 1)), (1, state), (2, average), (NOTE, note)):
-            self.runs.setItem(run, column, QTableWidgetItem(text))
-        for column in range(3, NOTE):
-            if self.runs.item(run, column) is None:
-                self.runs.setItem(run, column, QTableWidgetItem(board.NONE))
+        while run >= len(self.rows):
+            self._add_row()
+        warm = note.startswith("Warm-up") or run < runner.WARM_UP and not note
+        told = "Warm-up" if warm and state in ("Waiting", "Done") else state
+        problem = bool(note) and not warm
+        row = self.rows[run]
+        for column, text in (("Run", str(run + 1)), ("State", told), ("Average", average)):
+            row[column].setText(text)
+        for column, label in row.items():
+            part = "muted" if warm else "fps" if column == "Average" else "value"
+            _show(label, label.text(), "changed" if problem and column == "State" else part)
+        row["State"].setToolTip(note)
 
     def show_measured(self, run: int, values: dict[str, str]) -> None:
-        for column, name in enumerate(measures.COLUMNS, 3):
-            self.runs.setItem(run, column, QTableWidgetItem(values.get(name, board.NONE)))
+        for column in (runner.LOW, *measures.COLUMNS):
+            self.rows[run][column].setText(values.get(column, board.NONE))
+
+    def text(self, run: int, column: str) -> str:
+        return self.rows[run][column].text()

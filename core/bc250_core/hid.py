@@ -75,13 +75,14 @@ def _libraries():
     k.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
     k.WaitForSingleObject.restype = wintypes.DWORD
     for name in ("HidD_GetAttributes", "HidD_GetPreparsedData", "HidD_FreePreparsedData", "HidD_GetFeature",
-                 "HidD_SetFeature"):
+                 "HidD_SetFeature", "HidD_FlushQueue"):
         getattr(hid, name).restype = wintypes.BOOLEAN
     hid.HidD_GetAttributes.argtypes = [wintypes.HANDLE, ctypes.POINTER(_Attributes)]
     hid.HidD_GetPreparsedData.argtypes = [wintypes.HANDLE, ctypes.POINTER(ctypes.c_void_p)]
     hid.HidD_FreePreparsedData.argtypes = [ctypes.c_void_p]
     hid.HidD_GetFeature.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.ULONG]
     hid.HidD_SetFeature.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.ULONG]
+    hid.HidD_FlushQueue.argtypes = [wintypes.HANDLE]
     hid.HidP_GetCaps.argtypes = [ctypes.c_void_p, ctypes.POINTER(_Caps)]
     hid.HidP_GetCaps.restype = ctypes.c_long
     return hid, k, cm
@@ -123,9 +124,9 @@ def _bus(cm, interface: str) -> tuple[str, str]:
     return instance, BUSES.get(name.value.split("\\", 1)[0].upper(), "")
 
 
-def devices() -> list[Info]:
-    """Every HID device interface Windows lists now; one that does not answer is left out."""
-    hid, k, cm = libraries()
+def paths() -> list[str]:
+    """The path of every HID device interface Windows lists now. No device is opened."""
+    hid, _k, cm = libraries()
     guid = (ctypes.c_byte * 16)()
     hid.HidD_GetHidGuid(guid)
     size = wintypes.ULONG()
@@ -134,8 +135,14 @@ def devices() -> list[Info]:
     names = ctypes.create_unicode_buffer(size.value)
     if cm.CM_Get_Device_Interface_ListW(guid, None, names, size.value, 0):
         return []
+    return [name for name in names[:size.value].split("\0") if name]
+
+
+def devices() -> list[Info]:
+    """Every HID device interface Windows lists now; one that does not answer is left out."""
+    hid, k, cm = libraries()
     found = []
-    for path in (name for name in names[:size.value].split("\0") if name):
+    for path in paths():
         handle = k.CreateFileW(path, 0, SHARE_READ_WRITE, None, OPEN_EXISTING, 0, None)
         if _invalid(handle):
             continue
@@ -228,6 +235,12 @@ class Device:
         buffer = ctypes.create_string_buffer(self.info.input_length or 64)
         got = self._io(False, buffer, timeout_ms)
         return buffer.raw[:got]
+
+    def latest(self, timeout_ms: int = 100) -> bytes:
+        """The next input report from now on. The reports that waited are dropped, so a program that looks a few
+        times a second need not read them all."""
+        self.hid.HidD_FlushQueue(self.handle)
+        return self.read(timeout_ms)
 
     def close(self) -> None:
         if self.handle is not None:

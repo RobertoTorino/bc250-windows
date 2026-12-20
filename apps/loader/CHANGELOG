@@ -1,0 +1,14 @@
+Changelog: 20-12-2026 15:09:14
+
+Fixed. The wiki says that a paused game looks frozen, how to go on, and that Rescue ends a game that is really frozen.
+
+Changelog: 20-12-2026 02:58:20
+
+Added. The question before a game can stop Everything (file search) and pause the updaters of Brave, Edge, Google and OneDrive. They come back when the game ends.
+
+Changelog: 19-12-2026 22:27:07
+
+Added. Win Game Loader, the first version, with the look and the working of BC-250 Game Loader. It lists the installed GOG games and the programs you add, and starts them without Steam or GOG Galaxy.
+Added. Play, Pause, Stop and Exit, as on Bazzite. Holding PS and Options on a controller for a second pauses the game without the window. The helper that listens to them takes 0.2% of one thread.
+Added. A question before a game starts: which browsers, launchers and other large programs to close. Nexus Flight Recorder stops for the game and starts again after it. The menu turns the question off.
+Added. A log of each game: what it ran on, how it ended and what Windows' event logs say about that time.

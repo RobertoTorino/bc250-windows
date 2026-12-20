@@ -125,11 +125,22 @@ def test_the_changes_board_mark_follows_apps_toml(tmp_path, monkeypatch):
     for root, manifest in ((CHECKOUT, APPS_TOML.read_text(encoding="utf-8")),
                            (suite_with_apps(tmp_path, monkeypatch)[0], APPS)):
         page = article.build(root).html
-        cards = re.findall(r'<a class="card" href="[^"]*apps/([a-z0-9]+)/">(.*?)</a>', page, flags=re.S)
+        cards = re.findall(r'<a class="card[^"]*" href="[^"]*apps/([a-z0-9]+)/">(.*?)</a>', page, flags=re.S)
         data = tomllib.loads(manifest).get("apps", {})
         for key, card in cards:
             assert ("Changes the board" in card) == bool(data[key].get("changes_board")), key
     assert [key for key, _card in cards] == ["fan", "quickfix"]
+
+
+def test_the_driver_card_comes_first_with_the_nagi_logo(tmp_path, monkeypatch):
+    """Two cards high, with the logo and its license (owner, 19-12-2026). Without the driver there is no logo."""
+    page = article.build()
+    graphics = page.html[page.html.index('id="graphics"'):]
+    assert re.search(r'class="card[^"]*" href="[^"]*apps/([a-z0-9]+)/"', graphics).group(1) == "driver"
+    assert page.html.count('class="card card--tall"') == 1 and page.html.count('alt="Nagi"') == 2
+    license_text = page.files[f"images/{article.NAGI}-LICENSE.txt"].read_text(encoding="utf-8")
+    assert "Required Notice: Copyright (c) 2026 D-Ogi" in license_text
+    assert 'alt="Nagi"' not in article.build(suite_with_apps(tmp_path, monkeypatch)[0]).html
 
 
 def test_stills_and_hero_go_along_when_there_are_some(tmp_path):
@@ -262,7 +273,7 @@ def test_each_headline_line_in_the_copy_is_a_line_on_the_page(tmp_path, monkeypa
     path = tmp_path / "copy.md"
     path.write_text(copy, encoding="utf-8")
     monkeypatch.setattr(article, "COPY", path)
-    assert "<h1>One portal. Every part<br>of your board.</h1>" in article.build().html
+    assert "<h1>One portal. Every part<br>of your board.<br>Powered by " in article.build().html
 
 
 def test_the_specs_row_has_its_numbers_and_their_notes(tmp_path, monkeypatch):

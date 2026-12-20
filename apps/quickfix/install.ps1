@@ -12,9 +12,11 @@
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-quickfix: the log.
 #  * %APPDATA%\bc250-windows-suite\win-quickfix.ini: the settings.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
+#  * Made by the app, when Rescue is turned on: "Win Quickfix Rescue.lnk" in your Startup folder. An update keeps it
+#    and starts Rescue's service again. --uninstall stops the service and removes the shortcut.
 # Nothing goes in the registry.
-# BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
-# tests (tools/installer-tests/quickfix.ps1).
+# BC250_DESKTOP_DIR, BC250_STARTUP_DIR and BC250_ELEVATED stand in for the Desktop and Startup folders and the
+# administrator check in the installer tests (tools/installer-tests/quickfix.ps1).
 $ErrorActionPreference = 'Stop'
 
 $AppId = 'win-quickfix'
@@ -29,6 +31,8 @@ $MenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$SuiteN
 $MenuEntry = Join-Path $MenuDir "$AppName.lnk"
 if ($env:BC250_DESKTOP_DIR) { $DesktopDir = $env:BC250_DESKTOP_DIR } else { $DesktopDir = [Environment]::GetFolderPath('Desktop') }
 $DesktopIcon = Join-Path $DesktopDir "$AppName.lnk"
+if ($env:BC250_STARTUP_DIR) { $StartupDir = $env:BC250_STARTUP_DIR } else { $StartupDir = [Environment]::GetFolderPath('Startup') }
+$RescueLink = Join-Path $StartupDir "$AppName Rescue.lnk"     # rescue.link()
 $Src = $PSScriptRoot
 
 function Info($text) { Write-Host '==> ' -ForegroundColor Magenta -NoNewline; Write-Host $text }
@@ -43,6 +47,18 @@ function Elevated {
 
 function Remove-IfThere($path) {
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+}
+
+# Rescue's service of the installed app that runs now: the program in $AppDir, started with --rescue.
+function Stop-Rescue {
+    if ($env:BC250_STARTUP_DIR) { return }                    # a test: no service of the user's is touched
+    $found = @(Get-CimInstance Win32_Process -Filter "Name='$Exe'" |
+        Where-Object { $_.CommandLine -like '*--rescue*' -and $_.ExecutablePath -and
+            $_.ExecutablePath.StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) })
+    foreach ($process in $found) {
+        Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+        Wait-Process -Id $process.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+    }
 }
 
 function Remove-IfEmpty($folder) {
@@ -145,12 +161,15 @@ if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
 if (Elevated) { Die "Run this as your own user, not as administrator: the app and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
-    $left = @($AppDir, $MenuEntry, $DesktopIcon)
+    $left = @($AppDir, $MenuEntry, $DesktopIcon, $RescueLink)
     if ($Purge) { $left += @($Settings, $AppHome) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
         Info "$AppName is not installed: nothing to remove."
         exit 0
     }
+    if (Test-Path -LiteralPath $RescueLink) { Info 'Stopping Rescue and removing its Startup shortcut' }
+    Stop-Rescue
+    Remove-IfThere $RescueLink
     Info 'Removing the Start-menu entry, the Desktop shortcut and the app'
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
@@ -186,6 +205,7 @@ Copy-Item -Path (Join-Path $Program '*') -Destination $New -Recurse -Force
 foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'MANUAL.md') {
     if (Test-Path -LiteralPath (Join-Path $Src $file)) { Copy-Item -LiteralPath (Join-Path $Src $file) -Destination $New }
 }
+Stop-Rescue                                                   # the service of the release before this one
 Install-Folder $New $AppDir $AppName
 
 # --- Shortcuts ---------------------------------------------------------------------------------
@@ -197,6 +217,10 @@ if ($DesktopShortcut) {
     New-Shortcut $DesktopIcon $Target
 } else {
     Remove-IfThere $DesktopIcon
+}
+if ((Test-Path -LiteralPath $RescueLink) -and -not $env:BC250_STARTUP_DIR) {
+    Info 'Starting Rescue again'
+    Start-Process -FilePath $Target -ArgumentList '--rescue' -WorkingDirectory $AppDir
 }
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
 Remove-Download

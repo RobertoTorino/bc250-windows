@@ -17,7 +17,7 @@ CORE = Path(__file__).resolve().parents[3] / "core"
 if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))           # bc250_core from the checkout, as the installer bundles it
 
-from controller import controller, hid  # noqa: E402
+from bc250_core import dualsense as controller, hid  # noqa: E402
 
 FIRMWARE_REPORT = bytes.fromhex(
     "204a756e203231203230323431393a30393a313703004400160200017800000151c8000000000000000000000002000014000000090002"

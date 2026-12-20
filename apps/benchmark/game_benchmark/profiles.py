@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The games the Run tab can run: how each is started, how its own benchmark is reached with keys, where it writes its
+"""The games the Benchmark page can run: how each is started, how its own benchmark is reached with keys, where it writes its
 results, and the settings agreed for it (owner, 17-12-2026). The values were read from each game after the owner set
 1920 x 1080, the High preset, VSync off, ray tracing off and no upscaling, and DirectX 12 where the game asks. They are
 the same values as BC-250 Game Benchmark's on Bazzite, so both systems run with the same settings (owner, 17-12-2026).
 
-A key step's name is a key of keys.CODES, or POINTER: the pointer to the lower right corner, where it covers nothing
-and where a menu that follows the pointer starts from."""
+A key step's name is a key of keys.CODES, POINTER or LOADED. POINTER is the pointer to the lower right corner, where it
+covers nothing and where a menu that follows the pointer starts from. LOADED waits until the game has loaded, which the
+GPU's load shows; its seconds are the wait when the load does not show it."""
 
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from dataclasses import dataclass, field
 # A step to the benchmark: a key, and the seconds to wait after it
 Step = tuple[str, float]
 POINTER = "pointer"
+LOADED = "loaded"
 
 
 @dataclass(frozen=True)
@@ -21,12 +23,14 @@ class Profile:
     title: str                          # as names.py gives it
     steam_id: int                       # its number in Steam
     program: str                        # the game's own process
-    window: str                         # the title of its windows, the launcher's too
+    window: str                         # the title of its windows, the launcher's too; a pattern
     documents: str                      # its folder in the Documents folder
     log: str                            # its log, in that folder; "" for a game without one
     registry: str                       # the key under HKEY_CURRENT_USER with its graphics settings, or ""
     values: dict[str, object] = field(repr=False)       # written there, or to settings, before a series
     checked: dict[str, str] = field(default_factory=dict, repr=False)    # the results file's, as values gives them
+    gog: str = ""                       # its number at GOG: a game GOG installed starts without a launcher
+    arguments: tuple[str, ...] = ()     # what GOG's starts with, beside GOG's own arguments for it
     settings: str = ""                  # its settings file in the home folder, of "group/name": value; instead of registry
     results: str = ""                   # its folder in documents with a folder per run; instead of the log's lines
     desktop: str = ""                   # what the game's log says of the desktop
@@ -161,6 +165,7 @@ SOTTR = Profile(
     registry=r"Software\Eidos Montreal\Shadow of the Tomb Raider\Graphics",
     values=SOTTR_VALUES,
     checked=SOTTR_CHECKED,
+    gog="1356518037",
     desktop="Resolution: 1920 x 1080, Refresh rate: 60hz",
     launcher=(("enter", 1.0),),                         # Play is chosen when the launcher opens
     menu_wait=45,
@@ -181,7 +186,7 @@ SOTTR = Profile(
     stopped="[Benchmark] Benchmark stopped.",
 )
 
-# Cyberpunk 2077 from Steam. Its settings are the High preset with Resolution Scaling Off, so the game calls them Custom.
+# Cyberpunk 2077 from GOG. Its settings are the High preset with Resolution Scaling Off, so the game calls them Custom.
 # What the game finds out itself (its *_UNSUPPORTED) and the monitor are left out. The Windows board's UserSettings.json
 # held each of these values already on 18-12-2026, and the game is the same build as on Bazzite (Cyberpunk2077.exe 2.51).
 CYBERPUNK_VALUES = {
@@ -280,22 +285,26 @@ CYBERPUNK = Profile(
     title="Cyberpunk 2077",
     steam_id=1091500,
     program="Cyberpunk2077.exe",
-    window="Cyberpunk 2077",
+    window="^Cyberpunk 2077",                           # REDEngineErrorReporter's has it too, further on in its title
     documents="CD Projekt Red/Cyberpunk 2077",
     log="",
     registry="",
     values=CYBERPUNK_VALUES,
     checked=CYBERPUNK_CHECKED,
+    gog="1423049311",
+    arguments=("--launcher-skip",),
     settings="AppData/Local/CD Projekt Red/Cyberpunk 2077/UserSettings.json",
     results="benchmarkResults",
-    menu_wait=0,                                        # its own launcher is skipped: --launcher-skip in Steam's launch options
+    menu_wait=0,                                        # its own launcher is skipped
     settle=8,                                           # the results screen comes with summary.json
     # The owner's keys on the Windows board, 18-12-2026: Enter skips the film, Space 5 s later the title screen, Down 5 s
     # after that, then Up, Enter, 3 three times, Left, Enter and Enter, 1 s apart. The first key was 37 s after the press on Start,
     # which was 28 s after the game's window with Steam open. With Steam closed the window came 10 s later, and the keys
     # were lost (19-12-2026). So the time counts from the window.
+    # One Space was never enough: sent 35, 42 or 50 s after the window it started nothing, and the next round's Space did
+    # (20-12-2026). On Bazzite the first Space skips the film and the second one leaves the title screen, so here too.
     first_key=30,
-    to_benchmark=(("enter", 5.0), ("space", 5.0),
+    to_benchmark=(("enter", 5.0), ("space", 15.0), ("space", 5.0),
                   ("down", 1.0), ("up", 1.0), ("enter", 1.0),
                   ("3", 1.0), ("3", 1.0), ("3", 1.0),
                   ("left", 1.0), ("enter", 1.0), ("enter", 0.0)),
@@ -303,19 +312,19 @@ CYBERPUNK = Profile(
     # Settings opens on the tab of the last time, so after a run 3 once and Up twice reach the benchmark, and Enter
     # twice runs it, as in table 1 (owner, 18-12-2026).
     # Esc asks to go back to the main menu, Enter does, and the title screen waits for Space. With 15 s for the loading
-    # screen, Space and every key after it were lost (19-12-2026, seen in pictures).
-    again=(("esc", 5.0), ("enter", 35.0), ("space", 8.0),
+    # screen, Space and every key after it were lost (19-12-2026, seen in pictures). So LOADED ends it, 35 s at most.
+    again=(("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0),
            ("down", 1.0), ("up", 1.0), ("enter", 1.0),
            ("3", 1.0), ("up", 1.0), ("up", 1.0), ("enter", 1.0), ("enter", 0.0)),
     # From the third run on, Settings opens on Video, where the second run left it, so no 3 (owner, 18-12-2026).
-    later=(("esc", 5.0), ("enter", 35.0), ("space", 8.0),
+    later=(("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0),
            ("down", 1.0), ("up", 1.0), ("enter", 1.0),
            ("up", 1.0), ("up", 1.0), ("enter", 1.0), ("enter", 0.0)),
     by_hand="Click in the game first. Press Esc until you see the main menu. Choose Settings, then Graphics, and press "
             "B. The series goes on by itself once the benchmark runs.",
     # Back to the main menu as after a run; there Down is Mods, then Credits and Quit Game, which quits at
     # once: a second Enter would land in the window behind it (19-12-2026).
-    quit=(("esc", 5.0), ("enter", 35.0), ("space", 8.0),
+    quit=(("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0),
           ("down", 1.0), ("down", 1.0), ("down", 1.0), ("enter", 2.0)),
 )
 

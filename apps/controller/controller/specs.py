@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .controller import EDGE
+from bc250_core.dualsense import EDGE
 
 MANUAL = ("Instruction manual, DualSense Edge (CFI-ZCP1)",
           "https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/accessories/ps5-accessories/"

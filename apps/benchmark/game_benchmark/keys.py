@@ -5,6 +5,7 @@ the keyboard directly gets too. The game's window is found by its title and brou
 from __future__ import annotations
 
 import ctypes
+import re
 import time
 from ctypes import wintypes
 
@@ -81,7 +82,7 @@ class Keys:
 
 
 def _windows(title: str) -> list[int]:
-    """The visible top windows whose title holds *title*, in Windows' order: the front one first."""
+    """The visible top windows whose title fits the pattern *title*, in Windows' order: the front one first."""
     user32 = _user32()
     found: list[int] = []
     callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -91,7 +92,7 @@ def _windows(title: str) -> list[int]:
             size = user32.GetWindowTextLengthW(hwnd)
             text = ctypes.create_unicode_buffer(size + 1)
             user32.GetWindowTextW(hwnd, text, size + 1)
-            if title in text.value:
+            if re.search(title, text.value):
                 found.append(hwnd)
         return True
 

@@ -8,7 +8,20 @@ import pytest
 from fake_game import BOARD, FakeMachine
 
 from game_benchmark import frames, games, runner
-from game_benchmark.profiles import SOTTR
+from game_benchmark.profiles import CYBERPUNK, SOTTR
+
+
+def test_the_games_processes_are_looked_up_only_when_one_is_gone(tmp_path, monkeypatch):
+    """The list of every process is the dear part of a look at the game, and there is one every second."""
+    machine, lists = runner.Machine(tmp_path), []
+    running = {7: 100, 8: 50}
+    monkeypatch.setattr(runner.processes, "find", lambda _match: lists.append(1) or list(running))
+    monkeypatch.setattr(runner, "_cpu_time", running.get)
+    assert machine.cpu_time("Game.exe") == machine.cpu_time("Game.exe") == 150 and len(lists) == 1
+    del running[7]
+    assert machine.cpu_time("Game.exe") == 50 and len(lists) == 2
+    running.clear()
+    assert machine.cpu_time("Game.exe") is None and len(lists) == 3
 
 
 @pytest.fixture
@@ -96,7 +109,7 @@ def test_a_running_game_or_one_never_started_is_refused(machine, tmp_path, qapp)
     machine.has_game = False
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(False, "Install Shadow of the Tomb Raider in Steam first.")]
+    assert seen["done"] == [(False, "Shadow of the Tomb Raider is not installed. Install it from GOG first.")]
 
 
 def test_a_game_that_closes_stops_the_series(machine, tmp_path, qapp):
@@ -198,48 +211,76 @@ def test_the_pointer_goes_away(machine, tmp_path, qapp):
     found.measured.connect(lambda *args: measured.append(args))
     found.start(threaded=False)
     assert machine.pointer == 6                 # after the launcher and before each run
-    assert [row for row, _values in measured] == [0, 1, 2, 3, 4] and measured[1][1]["GPU clock"] == "1500 MHz"
+    assert [row for row, _values in measured] == [0, 1, 2, 3, 4] and measured[1][1]["GPU clock"] == "1800 MHz"
 
 
-def test_presentmon_records_the_menu_and_every_run(machine, tmp_path, qapp):
-    found, seen = series(machine, tmp_path, qapp)
+def test_each_run_has_its_readings_and_its_slowest_frames(machine, tmp_path, qapp):
+    found, _seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(True, "4 runs count. Compare shows them.")]
-    assert [seconds for _log, seconds, _runs in machine.recordings] == [3, 0, 0, 0, 0, 0]
-    runs = runner.load(tmp_path / "runs") or found.state
-    assert [run["frames"] for run in runs["runs"]] == [3800] * 5
-    assert [run["presentmon"] for run in runs["runs"]] == ["1.csv", "2.csv", "3.csv", "4.csv", "5.csv"]
-
-
-def test_without_presentmon_no_series(machine, tmp_path, qapp):
-    machine.presentmon = False
-    found, seen = series(machine, tmp_path, qapp)
-    found.start(threaded=False)
-    assert seen["done"] == [(False, "PresentMon is missing. Install it with Win Quickfix's tools.")]
-    assert machine.runs == 0
-
-
-def test_presentmon_without_the_rights_stops_before_the_first_run(machine, tmp_path, qapp):
-    machine.rights = False
-    found, seen = series(machine, tmp_path, qapp)
-    found.start(threaded=False)
-    assert seen["done"] == [(False, "PresentMon may not record. Turn on Performance Log Users in Win Quickfix, then "
-                                    "sign out and in again.")]
-    assert machine.runs == 0
-
-
-def test_a_warm_up_presentmon_did_not_record_stops_the_series(machine, tmp_path, qapp):
-    machine.recorded = 0
-    found, seen = series(machine, tmp_path, qapp)
-    found.start(threaded=False)
-    assert seen["done"] == [(False, "PresentMon recorded 0 frames of the warm-up. No run counts without its log.")]
-    assert machine.runs == 1 and not found.copied and machine.ended >= 3
+    values = found.state["runs"][1]["gpu"]
+    assert (values["GPU load"], values["Chip power"], values["Swap"], values["SSD write"]) == ("97 %", "95 W", "—", "0.4 MB/s")
+    assert float(values[runner.LOW]) > 0 and not machine.reading_now
+    written = sorted((tmp_path / "runs").glob("*.csv"))
+    assert len(written) == 4 and all(runner.READINGS in path.name for path in written)      # the warm-up has none
+    assert written[0].read_text(encoding="utf-8").startswith("Time (s),GPU load (%),GPU clock (MHz)")
 
 
 def test_a_warm_up_without_gpu_values_stops_the_series(machine, tmp_path, qapp):
     machine.gpu = False
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(False, "The GPU driver's tool measured no GPU power, GPU clock, GPU temp in the warm-up. "
+    assert seen["done"] == [(False, "The board gave no GPU power, GPU clock, GPU temp in the warm-up. "
                                     "No run counts without them.")]
     assert machine.runs == 1 and not found.copied
+
+
+def test_a_game_that_cannot_start_says_why(machine, tmp_path, qapp):
+    machine.problem = "Shadow of the Tomb Raider cannot start. Its program is not there."
+    found, seen = series(machine, tmp_path, qapp)
+    found.start(threaded=False)
+    assert seen["done"] == [(False, machine.problem)]
+
+
+def waited(machine, tmp_path, load) -> float:
+    machine.load = list(load)
+    began = machine.clock
+    runner.Series(SOTTR, machine, tmp_path / "runs")._loaded(35)
+    return machine.clock - began
+
+
+def test_the_loading_screen_ends_when_the_gpu_is_calm_again(machine, tmp_path, qapp):
+    """Space came at 15 s and was lost, with every key after it (19-12-2026)."""
+    assert 20 <= waited(machine, tmp_path, [10.0] * 4 + [85.0] * 36 + [15.0]) <= 23
+    assert waited(machine, tmp_path, [85.0] * 4 + [15.0]) == runner.LOAD_LEAST     # never sooner
+    assert waited(machine, tmp_path, [15.0]) == 35                                # no loading seen: the wait that worked
+    assert waited(machine, tmp_path, [90.0]) == runner.LOAD_WAIT                  # it never calmed down
+
+
+def test_a_gog_game_starts_by_itself(tmp_path, gog, monkeypatch):
+    """No Steam, GOG Galaxy or launcher of its own beside it (owner, 19-12-2026)."""
+    from test_games import gog_cyberpunk
+    program = gog_cyberpunk(tmp_path, gog)
+    started, opened = [], []
+    monkeypatch.setattr(runner.subprocess, "Popen", lambda command, **options: started.append((command, options)))
+    monkeypatch.setattr(runner, "open_path", lambda address: opened.append(address) or True)
+    monkeypatch.setattr(runner, "allow_foreground", lambda: True)
+    machine = runner.Machine(tmp_path)
+    assert machine.launch(CYBERPUNK) == "" and not opened
+    assert started[0][0] == [str(program), "--launcher-skip"] and started[0][1]["creationflags"] == runner.NO_WINDOW
+    assert machine.launch(SOTTR) == "" and opened == ["steam://rungameid/750920"]       # GOG has not installed it
+
+
+def test_the_board_is_made_ready_first_and_put_back_after(machine, tmp_path, qapp):
+    found = runner.Series(SOTTR, machine, tmp_path / "runs", keys={"power-plan"})
+    found.start(threaded=False)
+    lines = (tmp_path / "runs" / runner.STEPS).read_text(encoding="utf-8").splitlines()
+    assert [line.partition("  ")[2] for line in lines[1:7]] == [
+        "Making the board ready", "Power plan: High performance", "Windows Defender's exclusions: read", "Settings: Screen 1920x1080 at 60 Hz",
+        "Programs open: explorer.exe 194 MB", "Services running: 1. RpcSs"]
+    assert machine.ready == [["power-plan"], "restored"]
+
+
+def test_a_series_that_stops_puts_the_board_back_too(machine, tmp_path, qapp):
+    machine.problem = "The game cannot start."
+    runner.Series(SOTTR, machine, tmp_path / "runs", keys={"transparency"}).start(threaded=False)
+    assert machine.ready == [["transparency"], "restored"]

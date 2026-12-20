@@ -99,7 +99,10 @@ img { max-width: 100%; display: block; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  padding-bottom: .14em;            /* the ends of y and g stay inside the gradient */
+  margin-bottom: -.14em;
 }
+.hero h1 img { display: inline-block; height: 1.48em; width: auto; max-width: none; margin: -.5em 0 0 -.02em; vertical-align: -.365em; }   /* on the words' line */
 .hero__claim { max-width: 42rem; margin: 22px 0 34px; color: var(--mist); font-size: 1.2rem; }
 
 /* --- buttons -------------------------------------------------------------------------------------------------- */
@@ -201,6 +204,11 @@ section h2 {
 .card img { width: 44px; height: 44px; border-radius: 10px; }
 .card h3 { margin: 0; color: #fff; font-size: 1.05rem; font-weight: 700; }
 .card p { margin: 0; font-size: .95rem; }
+.card--tall { grid-row: span 2; min-height: 398px; }       /* as high as two cards */
+.cards:has(.card--tall) { grid-template-rows: auto 1fr; }
+.card .powered { margin: auto 0; padding-top: 8px; text-align: center; }
+.card .powered p { margin: 0 0 6px; color: #fff; font-weight: 700; font-size: 1.1rem; }
+.card .powered img { width: 100%; height: auto; border-radius: 0; }
 .tag {
   align-self: flex-start;
   padding: 2px 10px;

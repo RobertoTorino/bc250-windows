@@ -31,11 +31,12 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core.dualsense import SLOTS
+from bc250_core.hid import Device
+
 from . import APP_ID
-from .hid import Device
 
 FIRST_REPORT = 0x70
-SLOTS = ("Triangle", "Square", "Cross", "Circle")      # Fn + this button selects the profile
 EMPTY = 0x10
 CURVES = {0: "Default", 1: "Quick", 2: "Precise", 3: "Steady", 4: "Digital", 5: "Dynamic"}
 INPUTS = ("Up", "Left", "Down", "Right", "Circle", "Cross", "Square", "Triangle", "R1", "R2", "R3", "L1", "L2", "L3",

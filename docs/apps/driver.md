@@ -4,12 +4,16 @@
 
 # Win GPU Driver
 
-Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. It also lets you
-practice a driver install and the way back, with restore points, backups and restarts.
+Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. It turns the
+driver's logs on and off. It also lets you practice a driver install and the way back, with restore points, backups and
+restarts.
 
-!!! note "The steps are a mock"
-    No button changes anything on the board. The app installs no driver, makes no restore point or backup, and never
-    restarts the board. This version of the app cannot do that. Only the driver it shows is real.
+**Powered by**<br>
+[![Nagi](../assets/driver/nagi-lockup-dark.svg){ width="210" }](https://github.com/D-Ogi/amdgpu-wddm)
+
+!!! note "The install is practice"
+    No button on the **Practice** page changes anything on the board. The app installs no driver, makes no restore point
+    or backup, and never restarts the board. Only the **Driver** page is real.
 
 The project [bc250-windows-driver](https://github.com/RobertoTorino/bc250-windows-driver) builds the driver. The app
 does not contain it and downloads nothing.
@@ -37,29 +41,55 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-The chip symbol at the right end of the title's line is green when the GPU runs the suite's driver, and orange
-otherwise. Click it to read the state. The refresh symbol beside it reads the driver again. The **i** shows the
-version and what the app does.
+The window fills the screen. **☰** has the switch between full screen and a window. The line under the title shows what
+the board does now. The app reads that only while its window has the focus.
+
+The buttons **Driver** and **Practice** at the right open the two pages. LB and RB on a controller do the same.
+
+## The Driver page
 
 | Box | What it shows |
 |---|---|
-| GPU driver | **Installed**, **Other**, **None** or **No BC-250**. This is real. |
-| Version | The version of the driver. Hover it for the full name. This is real. |
-| Mock install | How far the practice is: **None**, **Ready**, **Restarted**, **Installed**, **Removed**, or the part of a repair |
-| Mock restore point | How many restore points you made in the practice |
-| Mock backup | How many backups you made in the practice |
+| GPU driver | **Installed**, **Other**, **None** or **No BC-250** |
+| Version | The version of the driver. Hover it for the full name. |
+| Driver logs | **Off**, or **On** with the minutes that are left |
+| Log files | How many logs there are |
 
 | GPU driver | What it means |
 |---|---|
-| Installed | The GPU runs the suite's driver, the build this app knows |
+| Installed | The GPU runs the suite's driver, a build this app knows |
 | Other | The GPU runs another build of the BC-250 driver |
 | None | The GPU runs on another driver, such as Microsoft Basic Display Adapter |
 | No BC-250 | This PC has no BC-250 GPU |
 
-The app reads this from Windows' registry. It compares the checksum of the installed driver's INF file with the one
-of the suite's build. It needs no administrator.
+The app reads this from Windows' registry. It compares the checksum of the installed driver's INF file with those
+of the suite's builds. It needs no administrator.
 
-| Pill | What it practices |
+### The driver's logs
+
+A log says what the driver did in a game. The driver's developer can use it to find a problem or a slow part. These are
+the driver's own logs. The results of a benchmark are in [Win Game Benchmark](benchmark.md).
+
+| Symbol | What it does |
+|---|---|
+| Record | Turns the logs on for 60, 30, 20 or 10 minutes. Choose a time that fits the whole benchmark. |
+| Stop | Turns the logs off. The logs you have stay. |
+| Folder | Opens the folder with the logs |
+| Refresh | Reads the driver again |
+
+1. Press **Record** and choose a time.
+2. Windows asks for your permission. The app needs it for this one setting.
+3. Start the game. Every game you start in that time writes a log.
+
+The logs go off by themselves when the time is over, also in the middle of a game. A restart of Windows does not turn
+them off earlier. One log is 64 MB at most.
+
+The app deletes no log, and it sends none. To share one, open the folder and send the file yourself. Read it first. A
+log can hold the paths of your games, and a path can hold your user name.
+
+## The Practice page
+
+| Button | What it practices |
 |---|---|
 | Install | Putting the driver on the board |
 | Restart | The restart after which the GPU takes the driver |
@@ -67,9 +97,9 @@ of the suite's build. It needs no administrator.
 | Repair | Installing again in three parts, with a restart between them |
 | Remove | Taking the driver off the board |
 
-An install pill is on only when its step is next.
+An install button is on only when its step is next.
 
-| Pill | What it practices |
+| Button | What it practices |
 |---|---|
 | Create, Restore point | Making a restore point |
 | Go back, Restore point | Going back to a restore point. You choose it from a list. Create one first. |
@@ -81,11 +111,13 @@ An install pill is on only when its step is next.
 | Safe Mode, Reboot | A restart into Safe Mode, for one start |
 | On or Off, 24 h limit | Windows makes one restore point in 24 hours at most. This turns that limit off or on. |
 
-Each pill asks first, except Check. The box under the pills shows what the step prints. A line that starts with
-**later** shows the command that the real step will run. The practice starts again when you open the app.
+Each button asks first, except Check. The box under the buttons shows what the step prints. A line that starts with
+**later** shows the command that the real step will run. The refresh symbol starts the practice again.
 
 ## Files
 
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-gpu-driver\app\` | The program, `Win-GPU-Driver.exe` |
+| `%ProgramData%\amdgpu-wddm\logs\games` | The driver's logs. The app makes this folder at the first Record, with access rules for it |
+| `GameLogUntil` in `HKLM\SOFTWARE\amdgpu-wddm\Diagnostics` | The time until which the driver writes logs. Only Record and Stop change it |

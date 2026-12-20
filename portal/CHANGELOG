@@ -1,3 +1,27 @@
+Changelog: 20-12-2026 22:28:24
+
+Release 0.12.0. Pins win-loader-v0.1.0, win-settings-v0.1.0.
+
+Changelog: 20-12-2026 15:09:14
+
+Fixed. The summary of Win Quickfix names Rescue.
+
+Changelog: 20-12-2026 06:54:53
+
+Added. Rescue is a tile in System. It ends a frozen game or restarts the board when you hold PS and Create on the controller.
+
+Changelog: 20-12-2026 06:31:11
+
+Fixed. The tile of Win Persistent ACPI says that the app keeps a log of the last 16 starts.
+
+Changelog: 19-12-2026 22:27:07
+
+Added. A tile for Win Game Loader on the Gaming tab.
+
+Changelog: 19-12-2026 21:53:41
+
+Fixed. The tile of Win GPU Driver says that the app turns the driver's logs on and off.
+
 Changelog: 19-12-2026 21:14:42
 
 Release 0.11.0. Pins win-check-v0.4.1, win-quickfix-v0.4.1, win-xenia-v0.5.1, win-shadps4-v0.6.1, win-pcsx2-v0.6.1, win-ppsspp-v0.5.1, win-rpcs3-v0.4.1, win-vita3k-v0.7.1, win-sftp-v0.4.1, win-password-v0.4.1, win-quiz-v0.4.1, win-datstation-v0.4.1, win-ssd-v0.4.1, win-overlay-v0.4.1, win-controller-v0.4.1, win-turing-v0.4.1, win-bios-v0.4.1, win-upscaler-v0.4.1, win-clb-v0.4.1, win-acpi-v0.4.1, win-consoles-v0.4.1, win-kytyps5-v0.4.1, win-webcam-v0.4.1, win-cores-v0.4.1, win-driver-v0.3.2.

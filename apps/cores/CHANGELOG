@@ -1,3 +1,7 @@
+Changelog: 20-12-2026 06:28:46
+
+Added. The app carries the install script whose status lists the restarts that hung before bc250acpi.efi started.
+
 Changelog: 19-12-2026 21:14:41
 
 Release 0.4.1.

@@ -20,7 +20,7 @@ import struct
 from dataclasses import dataclass
 from typing import Callable
 
-from . import hid
+from bc250_core import hid
 
 SONY = 0x054C
 DUALSHOCK4 = {0x05C4: "DualShock 4 v1 (CUH-ZCT1)", 0x09CC: "DualShock 4 v2 (CUH-ZCT2)",

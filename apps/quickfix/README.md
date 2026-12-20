@@ -7,7 +7,7 @@
 
 # Win Quickfix
 
-Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.
+Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. The portal always installs it.
 
 How to install and use it: [Win Quickfix in the wiki](https://robertotorino.github.io/bc250-windows/apps/quickfix/).
 

@@ -1,3 +1,51 @@
+Changelog: 20-12-2026 20:50:23
+
+Fixed. An open app with controller support used about 12% of a processor core all the time. Two of the ways SDL finds
+controllers, RAWINPUT and WGI, are now off in exit_keys.py.
+
+Changelog: 20-12-2026 17:12:54
+
+Added. `pauses` can run a script of the app first, with the same administrator's question.
+
+Changelog: 20-12-2026 06:54:53
+
+Added. `hid` reads HID devices through Windows' own driver, and `dualsense` finds the DualSense and the DualSense Edge, reads their reports and makes their rumble. Both come from Win Controller Manager. `hid` also gives the list of devices without opening one, and a device's newest report without the ones that waited.
+
+Changelog: 20-12-2026 04:33:28
+
+Added. `sharing` makes copies of logs without the user's name, the PC's name, account numbers, addresses and serial numbers.
+
+Changelog: 20-12-2026 02:58:20
+
+Added. `pauses` stops Windows services and the updaters of Brave, Edge, Google and OneDrive for a game, and puts them back after it.
+
+Changelog: 20-12-2026 01:13:28
+
+Added. `programs`, `flight` and `full.before` came from Win Game Loader: the question before a game, the closing of programs and the pause of Nexus Flight Recorder. Win Game Benchmark uses them too.
+Added. `programs.sizes()` and `programs.services()` list the programs and the Windows services that run.
+Added. The question before a game lists XDM, and an app can add rows of its own.
+Fixed. The box of a game that runs could not draw its state.
+Fixed. A question is as wide as its buttons, so no words in them are cut off.
+
+Changelog: 19-12-2026 22:37:05
+
+Added. The full-screen window can show a logo, an SVG file, after the words at the bottom right.
+
+Changelog: 19-12-2026 22:27:07
+
+Added. `pc_games` finds the installed GOG games and the processes of a game that runs. It holds a game where it is and lets it go on.
+Added. `processes` gives the memory of each process, whether it is held, its program and its command line.
+Added. An app can add its own settings to the menu of the full-screen window. The question mark is a new bold symbol.
+
+Changelog: 19-12-2026 21:53:41
+
+Added. The full-screen window of the Bazzite suite is in this core too, as the module `full`. Its focus and its chosen parts are amber. Its boxes have CU Unlock's black.
+Added. `full.pages` is the template of a new app's window. It has pages with their own symbols, boxes with a value, buttons of two lines, the output of a step and a footer in the accent.
+Added. `elevated` runs one step of an app as administrator through Windows' prompt.
+Added. LB and RB on a controller open the page before and after in a window whose pages are buttons.
+Added. Tooltips and the text of an info symbol can be larger, for a window you read from the couch. Other windows look as before.
+Added. The page that asks what to delete can scroll its rows.
+
 Changelog: 19-12-2026 21:14:42
 
 Version 1.2.1.

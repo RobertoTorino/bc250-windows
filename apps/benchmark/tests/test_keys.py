@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 from game_benchmark import keys
-from game_benchmark.profiles import PROFILES, POINTER
+from game_benchmark.profiles import LOADED, POINTER, PROFILES
 
 
 def test_every_key_of_a_profile_has_a_code():
     used = {name for profile in PROFILES for steps in (profile.launcher, profile.to_benchmark, profile.again,
-                                                        profile.quit) for name, _wait in steps if name != POINTER}
+                                                        profile.later, profile.quit) for name, _wait in steps if name not in (LOADED, POINTER)}
     assert used <= set(keys.CODES)
 
 

@@ -12,6 +12,7 @@ own. The app's Start-menu entry, **Win Quickfix**, lists them all in one window.
 |--------|--------------|-------------------|
 | [Quickfix](#quickfix) | Shows which optional tools Board Test's tests use, which are there, and installs them. | No |
 | [Performance Log Users](#performance-log-users) | Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate. | Yes |
+| [Rescue](#rescue) | Ends a frozen game or restarts the board when you hold PS and Create on the controller. | Yes |
 
 ## Install
 
@@ -42,6 +43,9 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The log |
 | `%APPDATA%\bc250-windows-suite\win-quickfix.ini` | The settings |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Performance Log Users added, for its Turn off |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue.log` | What Rescue did |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue-<date>_<time>.txt` | Windows' last events before a restart by Rescue |
+| `Win Quickfix Rescue` in your Startup folder | Starts Rescue after every sign-in. Turn on adds it, and Turn off removes it |
 
 ## The window
 
@@ -123,3 +127,44 @@ approval once. Sign out and in again afterward. **Turn off** is offered only whe
 The quickfix finds the group by its fixed ID, `S-1-5-32-559`, so it works in every language of Windows. It adds your
 account by its ID too, also when another account approves the prompt. It keeps the file `perflog-added.txt` in
 `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix`, with the ID it added.
+
+## Rescue
+
+!!! warning "Changes the board"
+    Turn on adds a shortcut to your Startup folder and starts a small program as your own user. The program reads the
+    DualSense and DualSense Edge controllers, now and after every sign-in. Holding PS and Create ends the running game
+    after 5 seconds and restarts the board after 15 seconds. What is not saved is then lost. The program stays across
+    restarts and power offs. Nothing is written to the registry, the BIOS or the firmware. Turn off stops the program and
+    removes the shortcut.
+
+**Rescue** gets the board back when a game or the screen freezes, so you don't need the power button.
+
+- Hold **PS** and **Create** on the controller for 5 seconds to end the running game. The controller rumbles once.
+- Hold them for 15 seconds to restart the board. The controller rumbles twice. First, Windows' last events go to a file
+  in `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix`. Your name and the PC's name are left out of it.
+
+It works with a DualSense and a DualSense Edge, on USB or Bluetooth. A controller you connect later works too. Letting
+go of a button for less than a second does not start the count over.
+
+**Create** is the small button to the left of the touchpad. **Options** is the one to the right.
+[Win Game Loader](loader.md) uses **PS** and **Options** for something else: it pauses the game.
+
+Rescue ends every program that runs from a game's folder. It knows the folders of GOG, Epic and Steam games. When no
+such game runs, it ends the program in front that fills the screen. That covers an emulator or a game from elsewhere.
+It leaves these alone:
+
+- Windows' own programs
+- the suite's own apps
+- browsers
+- launchers
+
+When Windows itself stops, no program can read the controller. Then only the power button helps.
+
+The window shows three boxes:
+
+- **Watchdog** shows **None**. Windows uses no hardware watchdog on this board.
+- **Controller service** shows whether Rescue's program runs.
+- **Controllers** shows how many controllers it can read now.
+
+**Turn on** needs no administrator. The program has no window. It looks at the buttons four times a second, so it takes
+almost nothing from a game.

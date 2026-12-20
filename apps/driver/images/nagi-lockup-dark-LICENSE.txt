@@ -1,0 +1,6 @@
+nagi-lockup-dark.svg is the Nagi logo of D-Ogi's amdgpu-wddm, https://github.com/D-Ogi/amdgpu-wddm
+(docs/media/nagi-lockup-dark.svg), unchanged. It is not under this suite's license. D-Ogi allowed its use in this suite
+on 19-12-2026.
+
+Required Notice: Copyright (c) 2026 D-Ogi. Licensed under the PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0).
+Required Notice: Unofficial community project, not affiliated with or endorsed by AMD, ASRock or Microsoft. Genuine releases are published only by D-Ogi, as source code with signed checksums (see SECURITY.md). Tester pre-releases are binary zips published by D-Ogi on the GitHub releases page of D-Ogi/amdgpu-wddm, with their SHA256 in the release notes and in manifest.json. A binary obtained anywhere else does not come from this project.

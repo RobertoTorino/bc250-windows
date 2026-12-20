@@ -5,7 +5,7 @@ complete group cannot be installed again, and the Vulkan SDK's pill opens LunarG
 from __future__ import annotations
 
 from quickfix import state
-from quickfix.windows import ToolsWindow
+from quickfix.windows import RescueWindow, ToolsWindow
 
 
 def _window(tmp_path, launched, opened=None):
@@ -48,4 +48,41 @@ def test_the_vulkan_sdk_opens_its_page(qapp, tmp_path):
     window = _window(tmp_path, [], opened)
     window.sdk_button.click()
     assert opened == [state.VULKAN_SDK_URL]
+    window.close()
+
+
+def test_rescue_turns_on_and_off(qapp):
+    now = {"armed": False, "runs": False}
+
+    def turn(on):
+        def change():
+            now["armed"] = now["runs"] = on
+            return True
+        return change
+    pads: list[object] = []
+    window = RescueWindow(turn(True), turn(False), lambda: now["runs"], lambda: now["armed"], lambda: pads)
+    assert [window.boxes[name].value.text() for name in window.BOXES] == ["None", "Off", "0"]
+    assert window.on_button.isEnabled() and not window.off_button.isEnabled()
+    window.on_button.click()
+    assert window.boxes["Controller service"].value.text() == "Runs" and "Connect" in window.note.text()
+    assert not window.on_button.isEnabled() and window.off_button.isEnabled()
+    pads.append("edge")
+    now["runs"] = False
+    window.refresh()
+    assert window.boxes["Controller service"].value.text() == "Stopped" and window.note.text() == ""
+    assert window.on_button.isEnabled() and window.off_button.isEnabled()
+    window.off_button.click()
+    assert window.boxes["Controller service"].value.text() == "Off"
+    window.close()
+
+
+def test_rescue_says_when_it_did_not_start(qapp):
+    said: list[str] = []
+
+    def refused():
+        raise RuntimeError("Could not write the shortcut")
+    window = RescueWindow(lambda: False, refused, lambda: False, lambda: True, list, said.append)
+    window.on_button.click()
+    window.off_button.click()
+    assert said == ["The controller service did not start.", "Could not write the shortcut"]
     window.close()

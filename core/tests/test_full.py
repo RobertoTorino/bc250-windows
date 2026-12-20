@@ -1,0 +1,204 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The full-screen window: the line under the title, the controller, what opens over it, and the template's pages."""
+
+from __future__ import annotations
+
+import datetime
+
+import pytest
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QWidget
+
+from bc250_core import keep, widgets
+from bc250_core.full import design, glyphs, keys, popups, status
+from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, ValueBox, rows
+from bc250_core.full.view import GameBox, InfoSymbol, SymbolButton
+from bc250_core.keep_dialog import KeepDialog
+from bc250_core.sensors import Reading
+
+
+def test_the_line_leaves_out_what_the_board_does_not_report(monkeypatch):
+    monkeypatch.setattr(status, "clock", lambda: "now")
+    board = Reading(cpu_load=4, cpu_temp=44, vram=(2 * status.GB, 8 * status.GB), ram=(10 * status.GB, 16 * status.GB))
+    assert status.line(board) == "CPU 4% 44°C | VRAM 2.0 of 8.0 GB | RAM 6.0 GB free | now"
+    assert status.line(Reading(vram=(status.GB, None))) == "VRAM 1.0 GB | now" and status.line(Reading()) == "now"
+
+
+def test_the_clock_reads_as_the_portals():
+    zone = datetime.timezone(datetime.timedelta(hours=1), "CET")
+    assert status.clock(datetime.datetime(2026, 12, 19, 14, 7, tzinfo=zone)) == "Saturday 12/19/26 | 02:07 PM CET"
+
+
+def test_the_controller_rests_behind_another_window(qapp):
+    class Source:
+        def events(self):
+            return []
+
+        def close(self):
+            pass
+
+    reader = keys.Keys(qapp, source_factory=Source)
+    reader.source = Source()
+    reader._state_changed(Qt.ApplicationState.ApplicationActive)
+    assert reader.timer.isActive()
+    reader._state_changed(Qt.ApplicationState.ApplicationInactive)
+    assert not reader.timer.isActive()
+    reader.stop()
+    qapp.removeEventFilter(reader)
+
+
+@pytest.fixture
+def full_size(qapp):
+    yield popups.set_scale(1.0)
+    widgets.set_popups(widgets.Popups())
+
+
+def test_an_info_text_is_read_from_the_couch(full_size):
+    button = widgets.InfoButton("What it does. " * 30)
+    button.show()
+    button.show_text()
+    label = button.popup.findChild(QLabel)
+    assert label.font().pixelSize() == design.POPUP_FONT and 380 < label.width() <= design.POPUP_WIDTH
+    button.popup.close()
+
+
+def test_another_app_keeps_its_small_popups(qapp):
+    assert "font-size" not in widgets.Popups().style("red", "1px") and widgets.Popups().width == 380
+
+
+def test_the_menu_shows_what_is_on_and_acts(full_size):
+    window, chosen = QWidget(), []
+    menu = popups.Menu(window)
+    on = menu.add(glyphs.full, "Full screen", lambda: chosen.append("full"), on=True)
+    wiki = menu.add(glyphs.wiki, "The wiki", lambda: chosen.append("wiki"))
+    window.show()
+    menu.open_under(window)
+    assert menu.activeAction() is on and on.isChecked() and not wiki.isCheckable()
+    assert menu.actionGeometry(on).height() >= design.POPUP_ROW
+    menu.grab()
+    wiki.trigger()
+    assert chosen == ["wiki"]
+    menu.close()
+
+
+def test_a_dialog_darkens_its_window_only_while_it_is_open(full_size, monkeypatch):
+    window = QWidget()
+    window.show()
+    items = [keep.Item(str(n), f"log {n}", ()) for n in range(9)]
+    dialog, seen = KeepDialog("Delete logs", items, window, high=300), []
+
+    def look(opened):
+        shade = window.findChild(popups._Shade)
+        seen.append((shade.isVisible(), [label.text() for label in opened.findChildren(QLabel)][:20]))
+        opened.grab()
+        return QDialog.DialogCode.Accepted
+    monkeypatch.setattr(KeepDialog, "exec", look)
+    assert popups.ask(dialog) == QDialog.DialogCode.Accepted
+    assert seen[0][0] and "Delete logs" in seen[0][1]
+    assert dialog.boxes[0].minimumHeight() == design.POPUP_ROW and dialog.boxes[0].font().pixelSize() == design.POPUP_FONT
+    assert not window.findChild(popups._Shade) or not window.findChild(popups._Shade).isVisible()
+    QApplication.processEvents()
+
+
+# --- The template (pages.py) -------------------------------------------------------------------------------------
+
+class Sensors:
+    """Counts how often it is read and whether it is closed."""
+
+    reads = closed = 0
+
+    def read(self):
+        self.reads += 1
+        return Reading(cpu_load=1)
+
+    def close(self):
+        self.closed += 1
+
+
+class App(PagedWindow):
+    def __init__(self, info, pages=2):
+        super().__init__(info, "https://example.org/", "Made by a test")
+        self.opened: list[Sensors] = []
+        self.off, self.go = SymbolButton(glyphs.stop, "Stop"), SymbolButton(glyphs.record, "Record: now")
+        self.off.setEnabled(False)
+        self.box, self.button, self.output = ValueBox("State"), ActionButton("Do", "It"), Output("Nothing yet.")
+        self.set_pages(*(Page("One", (self.off, self.go, InfoSymbol("What it does.")), rows([self.box, ValueBox("B")]),
+                              "First."),
+                         Page("Two", (), rows([self.button], columns=5, rest=self.output), "Second."))[:pages])
+
+    def open_sensors(self):
+        self.opened.append(Sensors())
+        return self.opened[-1]
+
+
+@pytest.fixture
+def app(qapp, full_size, info, settings_dir):
+    made = App(info)
+    made.resize(1280, 720)
+    made.show()
+    yield made
+    made.close()
+
+
+def test_a_page_brings_its_own_symbols_contents_and_hint(app):
+    assert app.go.isVisible() and app.message.text() == "First." and "LB / RB" in app.keys.text()
+    app.page_buttons[1].click()
+    assert not app.go.isVisible() and app.button.isVisible() and app.message.text() == "Second."
+    assert [button.lit for button in app.page_buttons] == [False, True]
+    app.step_page(1)                                            # round to the first
+    assert app.page == 0 and app.go.isVisible()
+
+
+def test_the_focus_starts_on_what_can_be_done_and_follows_the_page(app):
+    assert app.first() is app.go
+    app.go.setFocus()
+    app.open_page(1)
+    assert app.first() is app.menu_button and app.focusWidget() is app.menu_button
+
+
+def test_one_page_has_no_page_buttons(qapp, full_size, info, settings_dir):
+    window = App(info, pages=1)
+    assert window.page_buttons == [] and "LB" not in window.keys.text()
+    window.step_page(1)
+    assert window.page == 0
+    window.close()
+
+
+def test_the_parts_follow_the_windows_height(app):
+    assert app.scale == pytest.approx(0.72)
+    assert app.box.height() == round(design.VALUE_H * 0.72) and app.button.height() == round(design.ACTION_H * 0.72)
+    app.resize(2560, 1440)
+    QApplication.processEvents()
+    assert app.box.height() == design.VALUE_H
+    app.box.set_value("A value that is far too long for its box " * 9, "All of it", "#2e7d32")
+    app.grab()
+
+
+def test_the_board_is_read_only_while_the_window_is_looked_at(app):
+    app.start_looking()
+    app.start_looking()                                         # once is enough
+    app.tick()
+    assert app.status.text().startswith("CPU 1%") and app.opened[0].reads == 1
+    app.set_active(False)
+    app.tick()
+    assert (app.opened[0].closed, app.opened[0].reads, app.sensors) == (1, 1, None) and not app.timer.isActive()
+    app.set_active(True)
+    assert len(app.opened) == 2 and app.timer.isActive()
+    app.close()
+    assert app.opened[1].closed == 1 and not app.timer.isActive()
+
+
+def test_every_symbol_draws(qapp):
+    for name in ("play", "pause", "stop", "record", "add", "remove", "refresh", "info", "log", "leave", "menu", "minimize",
+                 "close", "camera", "save", "view", "edit", "delete", "folder", "full", "wiki", "check"):
+        picture = glyphs.icon(getattr(glyphs, name), "#ffffff").pixmap(64, 64).toImage()
+        assert any(picture.pixelColor(x, y).alpha() for x in range(64) for y in range(64)), name
+
+
+def test_the_box_of_a_running_game_draws_its_state(qapp):
+    box = GameBox("A game", "GOG", QIcon())
+    box.set_scale(1.0)
+    ready = box.grab().toImage()
+    box.set_state("Running", True)
+    assert box.grab().toImage() != ready

@@ -1,3 +1,17 @@
+Changelog: 20-12-2026 15:38:30
+
+Fixed. Rescue leaves the suite's own apps alone when they run from the checkout and fill the screen. It ended Win Game Loader that way.
+Fixed. Rescue's log says at how many seconds each rumble came.
+Fixed. Rescue from the checkout starts without a terminal window.
+
+Changelog: 20-12-2026 15:09:14
+
+Fixed. The wiki says which button Create is, and that PS and Options pauses a game in Win Game Loader.
+
+Changelog: 20-12-2026 06:54:53
+
+Added. Rescue, a new quickfix. Hold PS and Create on a DualSense or DualSense Edge for 5 seconds to end a frozen game, or for 15 seconds to restart the board. Windows' last events are kept in a file before the restart. Turn on starts its program, now and at every sign-in, without an administrator. The installer stops it for an update and starts it again, and --uninstall removes it.
+
 Changelog: 19-12-2026 21:14:42
 
 Release 0.4.1.

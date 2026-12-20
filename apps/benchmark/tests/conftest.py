@@ -45,6 +45,38 @@ def data_dir(tmp_path, monkeypatch):
     return tmp_path / "data"
 
 
+@pytest.fixture(autouse=True)
+def gog(monkeypatch):
+    """GOG's games as its installers list them in the registry: none, until a test fills the list."""
+    from bc250_core import pc_games
+    entries: list[dict[str, str]] = []
+    monkeypatch.setattr(pc_games, "registered", lambda: entries)
+    return entries
+
+
+@pytest.fixture(autouse=True)
+def board_readers(monkeypatch):
+    """The window's line with the board's values asks nothing of the machine the tests run on."""
+    from bc250_core.full import window
+    from bc250_core.sensors import Reading
+
+    class Quiet:
+        def read(self):
+            return Reading()
+
+        def close(self):
+            pass
+    monkeypatch.setattr(window.FullWindow, "open_sensors", lambda _window: Quiet())
+
+
+@pytest.fixture(autouse=True)
+def nothing_open(monkeypatch):
+    """No test sees or closes a program of the machine it runs on."""
+    from bc250_core.full import before
+    monkeypatch.setattr(before, "open_programs", lambda: [])
+    monkeypatch.setattr(before.flight, "runs", lambda: False)
+
+
 @pytest.fixture
 def steam(tmp_path, monkeypatch):
     """Steam's folder in a temp folder, where the tests install their games."""

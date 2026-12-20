@@ -254,6 +254,28 @@ def test_sdls_variables_do_not_stay_in_the_environment(monkeypatch):
         button.close()
 
 
+def test_sdl_starts_without_the_two_readers_that_keep_the_processor_busy(monkeypatch):
+    """RAWINPUT and WGI took 12% of a core in every app with a controller (the owner's board, 20-12-2026). They are
+    off when SDL starts, and gone from the environment after."""
+    pygame = pytest.importorskip("pygame")
+    names = ("SDL_JOYSTICK_RAWINPUT", "SDL_JOYSTICK_WGI")
+    for name in names:
+        monkeypatch.delenv(name, raising=False)
+    seen, start = {}, pygame.display.init
+
+    def init():
+        seen.update({name: os.environ.get(name) for name in names})
+        start()
+
+    monkeypatch.setattr(pygame.display, "init", init)
+    button = BackButton()
+    try:
+        assert seen == dict.fromkeys(names, "0")
+        assert not [name for name in names if name in os.environ]
+    finally:
+        button.close()
+
+
 def test_install_gives_the_app_its_exit_keys(qapp):
     made = exit_keys.install(qapp, controller=False)
     try:
@@ -437,6 +459,17 @@ def test_lb_and_rb_change_the_tab_and_pass_over_a_tab_that_acts(ctl, monkeypatch
     ctl.send(("button", "leftshoulder", True))
     assert tabs.currentIndex() == 3
     window.close()
+
+
+def test_lb_and_rb_step_through_pages_that_are_pills(ctl, monkeypatch):
+    """A window without tabs opens its own pages (full/pages.py)."""
+    window, steps = QWidget(), []
+    window.step_page = steps.append
+    monkeypatch.setattr(ctl.app, "activeWindow", lambda: window)
+    monkeypatch.setattr(ctl.app, "focusWidget", lambda: None)
+    ctl.tab(1)
+    ctl.tab(-1)
+    assert steps == [1, -1]
 
 
 def test_the_touchpad_moves_the_pointer_and_clicks(ctl, monkeypatch):

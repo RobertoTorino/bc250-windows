@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QFontDatabase, QFontInfo, QPainter, QPainterPath, QPen
@@ -58,6 +60,33 @@ def state_colour(kind: str) -> str | None:
     if kind == "neutral":
         return None
     return _theme.red if kind == "bad" and _theme.red else STATE_COLORS.get(kind)
+
+
+class Popups(NamedTuple):
+    """How a tooltip and an info symbol's text look. The defaults are an app window's; a full-screen window, read
+    from the couch, sets its own (full/popups.py)."""
+
+    font: int = 0                       # px; 0 is the app's own font
+    width: int = 380                    # the widest before it wraps
+    tip_padding: str = "6px 8px"
+    info_padding: str = "8px 10px"
+    radius: int = 6
+    background: str = "palette(window)"
+
+    def style(self, border: str, padding: str) -> str:
+        size = f" font-size:{self.font}px;" if self.font else ""
+        return (f"QLabel {{ background:{self.background}; color:palette(window-text); border:1px solid {border}; "
+                f"border-radius:{self.radius}px; padding:{padding};{size} }}")
+
+
+_popups = Popups()
+
+
+def set_popups(popups: Popups) -> None:
+    global _popups
+    _popups = popups
+    if RoundedToolTip._instance is not None and not sip.isdeleted(RoundedToolTip._instance):
+        RoundedToolTip._instance.restyle()
 
 
 class StatusPill(QLabel):
@@ -142,6 +171,13 @@ class MetricBox(QFrame):
     def set_value(self, text: str, tooltip: str = "") -> None:
         self.value.setText(text)
         self.setToolTip(tooltip)
+        if self.peers:
+            _even(self.peers)
+
+    def set_fonts(self, value: int, caption: int) -> None:
+        """Both lines at another size, in px, for a window read from the couch."""
+        self.value.setStyleSheet(header_font() + f"font-size:{value}px; font-weight:800;")
+        self.caption.setStyleSheet(f"font-size:{caption}px; font-weight:600;")
         if self.peers:
             _even(self.peers)
 
@@ -463,7 +499,6 @@ class InfoButton(RoundSymbol):
     in the window). The text is rich text, as hint_label()'s, with its links clickable; it opens below the button
     in the tooltip's style and stays until a click anywhere, so it can be read at leisure."""
 
-    MAX_WIDTH = 380                         # as RoundedToolTip.MAX_WIDTH
     FILLED_STYLE = "font-weight:800; font-family:Georgia, serif; font-style:italic; padding:0;"
 
     def __init__(self, text: str, tooltip: str = "What this does", parent: QWidget | None = None):
@@ -499,10 +534,9 @@ class InfoButton(RoundSymbol):
         label.setWordWrap(True)
         label.setOpenExternalLinks(self.opens is None)
         label.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
-        label.setStyleSheet(
-            f"QLabel {{ background:palette(window); color:palette(window-text); border:1px solid {self.border()}; "
-            "border-radius:6px; padding:8px 10px; }")
-        label.setFixedWidth(min(self.MAX_WIDTH, max(label.sizeHint().width(), 200)))
+        label.setStyleSheet(_popups.style(self.border(), _popups.info_padding))
+        label.ensurePolished()
+        label.setFixedWidth(min(_popups.width, max(label.sizeHint().width(), 200)))
         if self.opens is not None:
             label.linkActivated.connect(self.opens)
         label.linkActivated.connect(lambda _url: self.popup.close())
@@ -583,7 +617,6 @@ class RoundedToolTip(QObject):
     instead. RoundedToolTip.install(app) filters the tooltip events of all widgets, list/table items, header
     sections and tabs; show_tooltip()/hide_tooltip() are for tooltips shown by hand (chart hovers)."""
 
-    MAX_WIDTH = 380
     _instance: RoundedToolTip | None = None
     _HIDE_ON = (QEvent.Type.MouseButtonPress, QEvent.Type.Wheel, QEvent.Type.KeyPress,
                 QEvent.Type.WindowDeactivate)
@@ -615,9 +648,7 @@ class RoundedToolTip(QObject):
     def restyle(self) -> None:
         """The tooltip's border in the theme the widgets draw with now: again after a change of theme."""
         if not sip.isdeleted(self.popup):
-            self.label.setStyleSheet(
-                f"QLabel {{ background:palette(window); color:palette(window-text); border:1px solid {outline()}; "
-                "border-radius:6px; padding:6px 8px; }")
+            self.label.setStyleSheet(_popups.style(outline(), _popups.tip_padding))
 
     @classmethod
     def install(cls, app: QApplication) -> RoundedToolTip:
@@ -656,9 +687,9 @@ class RoundedToolTip(QObject):
         self.label.setWordWrap(False)
         self.label.setMinimumWidth(0)
         self.label.setMaximumWidth(16777215)
-        if self.label.sizeHint().width() > self.MAX_WIDTH:
+        if self.label.sizeHint().width() > _popups.width:
             self.label.setWordWrap(True)
-            self.label.setFixedWidth(self.MAX_WIDTH)
+            self.label.setFixedWidth(_popups.width)
         self.label.adjustSize()
         self.popup.adjustSize()
         self.popup.move(self._place(pos, self.popup.size()))

@@ -1,28 +1,32 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window, a card (core's card.py): the name with the symbols at the right end, the boxes (the GPU's driver, its
-version, and the mock's install, restore points and backups), the steps as pills and what the last step printed.
+"""The window, core's full-screen template (full/pages.py) with two pages.
 
-Two things that never mix. The driver and its version are read from this board (driver.py). Every pill is a mock: the
-install (mock.py) and the way back (recovery.py) have made-up values of their own. No pill can change Windows."""
+Driver: what this board's GPU runs (driver.py), and the switch for the driver's logs (game_logs.py). Both are real.
+Practice: the install (mock.py) and the way back (recovery.py), which have made-up values of their own. No button of
+that page can change Windows."""
 
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QInputDialog, QMessageBox
-
+from bc250_core import elevated
 from bc250_core.appinfo import SUITE_MANUAL_URL
-from bc250_core.card import CardWindow
-from bc250_core.symbols import StateInfo, chip
-from bc250_core.theme import GREEN, GREY, ORANGE, STATE_COLORS
-from bc250_core.widgets import ActionPill, MetricBox, Terminal, hint_label
+from bc250_core.full import glyphs, popups
+from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, ValueBox, rows
+from bc250_core.full.view import InfoSymbol, SymbolButton
+from bc250_core.platform import open_path
+from bc250_core.theme import STATE_COLORS
 
-from . import APP_NAME, __version__, driver, mock, recovery
+from . import INFO, ROOT, __version__, driver, game_logs, mock, recovery
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/driver/"
-ABOUT = ("Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and "
-         "restarts. Every step is a mock and changes nothing on the board. Under a step stands the command the real "
-         f'one will run.<br><br><a href="{WIKI_URL}">More in the wiki</a>.<br><br>'
-         "License: GPL-3.0-or-later.")
-MOCK = "This is a mock. Nothing on the board changes."
+FOOTER, NAGI = "Powered by", ROOT / "images" / "nagi-lockup-dark.svg"    # the logo says the name
+MORE = (f'<br><br><a href="{WIKI_URL}">More in the wiki</a>.<br><br>Version {__version__}. License: GPL-3.0-or-later.')
+ABOUT_DRIVER = ("Shows whether the GPU runs the suite's driver, and turns the driver's logs on and off. A log says "
+                "what the driver did in a game, for the driver's developer." + MORE)
+ABOUT_PRACTICE = ("Practices the driver's install, restore points, backups and restarts. Under a step stands the "
+                  "command the real one will run." + MORE)
+MOCK = "This is practice. Nothing on the board changes."
+LOGS_OFF = "Record the driver's logs for a benchmark or a game with a problem."
+LOGS_ON = "The games you start now write a log. It stops by itself."
 
 # What the GPU runs: the box's word, the state's kind and the hover text.
 DRIVERS = {
@@ -31,23 +35,14 @@ DRIVERS = {
     driver.NONE: ("None", "warn", "The GPU does not run the BC-250 driver."),
     driver.NO_BOARD: ("No BC-250", "neutral", "This PC has no BC-250 GPU."),
 }
-# The mock's state, in words no longer than the version, so the places keep their width.
-STEPS = {
-    mock.ABSENT: ("None", GREY),
-    mock.STAGED: ("Ready", STATE_COLORS["warn"]),
-    mock.STARTED: ("Restarted", STATE_COLORS["warn"]),
-    mock.INSTALLED: ("Installed", STATE_COLORS["ok"]),
-    mock.REMOVED: ("Removed", STATE_COLORS["warn"]),
-}
-# The pills: the action, the word, what it works on, its hover text and the question before it.
-PILLS = (
-    (mock.INSTALL, "Install", "Mock", "Practice putting the driver on the board.", "Practice the install?"),
-    (mock.RESTART, "Restart", "Mock", "Practice the restart. The board does not restart.", "Practice the restart?"),
-    (mock.FINISH, "Finish", "Mock", "Practice the last step, after the restart.", "Practice the finish?"),
-    (mock.REPAIR, "Repair", "Mock", "Practice installing again, in three parts.", "Practice the repair?"),
-    (mock.REMOVE, "Remove", "Mock", "Practice taking the driver off the board.", "Practice the removal?"),
+# The buttons of the practice: the action, the word, what it works on, its hover text and the question before it.
+INSTALL = (
+    (mock.INSTALL, "Install", "Driver", "Practice putting the driver on the board.", "Practice the install?"),
+    (mock.RESTART, "Restart", "Driver", "Practice the restart. The board does not restart.", "Practice the restart?"),
+    (mock.FINISH, "Finish", "Driver", "Practice the last step, after the restart.", "Practice the finish?"),
+    (mock.REPAIR, "Repair", "Driver", "Practice installing again, in three parts.", "Practice the repair?"),
+    (mock.REMOVE, "Remove", "Driver", "Practice taking the driver off the board.", "Practice the removal?"),
 )
-# The way back: the same, in two rows.
 RECOVERY = (
     (recovery.POINT, "Create", "Restore point", "Practice making a restore point.", "Practice making a restore point?"),
     (recovery.GO_BACK, "Go back", "Restore point", "Practice going back to a restore point. Create one first.",
@@ -65,96 +60,155 @@ RESTARTS = (
     (recovery.LIMIT, "On", "24 h limit", "Windows makes one restore point in 24 hours at most. Practice turning that "
      "limit off or on.", "Practice turning the limit {}?"),
 )
+QUESTIONS = {row[0]: row[4] for row in (*INSTALL, *RECOVERY, *RESTARTS)}
 
 
-class MainWindow(CardWindow):
-    def __init__(self, read=driver.read) -> None:
-        super().__init__(APP_NAME, __version__, ABOUT, state=StateInfo("GPU driver", chip, GREEN, ORANGE))
-        self.read = read
-        self.board = mock.MockBoard()
-        self.driver_box = MetricBox("GPU driver")
-        self.version_box = MetricBox("Version")
-        self.mock_box = MetricBox("Mock install")
-        self.way_back = recovery.MockRecovery()
-        self.point_box = MetricBox("Mock restore point")
-        self.backup_box = MetricBox("Mock backup")
-        self.pills: dict[str, ActionPill] = {}
-        for action, word, caption, tip, _question in PILLS:
-            pill = ActionPill(word, caption, tip)
-            pill.clicked.connect(lambda action=action: self.ask(action))
-            self.pills[action] = pill
-        self.recovery_pills: dict[str, ActionPill] = {}
-        for action, word, caption, tip, _question in (*RECOVERY, *RESTARTS):
-            pill = ActionPill(word, caption, tip)
-            pill.clicked.connect(lambda action=action: self.ask_recovery(action))
-            self.recovery_pills[action] = pill
-        self.set_rows([self.driver_box, self.version_box, self.mock_box, self.point_box, self.backup_box],
-                      list(self.pills.values()), [self.recovery_pills[row[0]] for row in RECOVERY],
-                      [self.recovery_pills[row[0]] for row in RESTARTS])
-        self.page.addWidget(hint_label("Only the driver and its version are real. Every button is a mock and changes "
-                                       "nothing."))
-        self.output = Terminal()
-        self.output.setPlaceholderText("What a step prints appears here.")
-        self.page.addWidget(self.output, 1)
-        self.resize(self.width(), 540)          # four rows, and room for what the checks print
+class MainWindow(PagedWindow):
+    def __init__(self, read=driver.read, minutes_left=game_logs.minutes_left, count=game_logs.count,
+                 launch=elevated.ElevatedProcess) -> None:
+        super().__init__(INFO, WIKI_URL, FOOTER, logo=NAGI)
+        self.read, self.minutes_left, self.count = read, minutes_left, count
+        self.board, self.way_back = mock.MockBoard(), recovery.MockRecovery()
+        self.found, self.asked_minutes = driver.NONE, 0
+        self.admin = elevated.Runner(self, launch)
+        self.admin.ended.connect(self.logs_set)
+        self.admin.declined.connect(lambda: self.logs_not_set("Windows asked for permission and got a no."))
+        self.admin.failed.connect(self.logs_not_set)
+        self.set_pages(self._driver_page(), self._practice_page())
         self.refresh()
+        self._show_practice()
+
+    # --- The driver and its logs -------------------------------------------------------------------------------
+
+    def _driver_page(self) -> Page:
+        self.driver_box, self.version_box = ValueBox("GPU driver"), ValueBox("Version")
+        self.logs_box, self.files_box = ValueBox("Driver logs"), ValueBox("Log files")
+        self.record_button = SymbolButton(glyphs.record, "Record: the driver writes a log of each game you start")
+        self.stop_button = SymbolButton(glyphs.stop, "Stop: no more logs. The ones there are stay")
+        self.folder_button = SymbolButton(glyphs.folder, "Open the folder with the logs")
+        refresh = SymbolButton(glyphs.refresh, "Read the driver again")
+        for button, action in ((self.record_button, self.choose_minutes), (self.stop_button, lambda: self.set_logs(0)),
+                               (self.folder_button, self.open_folder), (refresh, self.refresh)):
+            button.clicked.connect(lambda _checked=False, action=action: action())
+        return Page("Driver", (self.record_button, self.stop_button, self.folder_button, refresh,
+                               InfoSymbol(ABOUT_DRIVER)),
+                    rows([self.driver_box, self.version_box, self.logs_box, self.files_box]), LOGS_OFF)
 
     def refresh(self) -> None:
         """Reads the GPU's driver. The refresh symbol calls it."""
         try:
-            found, version = self.read()
-            word, kind, tip = DRIVERS[found]
+            self.found, version = self.read()
+            word, kind, tip = DRIVERS[self.found]
         except OSError:
-            version, word, kind, tip = "", "Unknown", "warn", "Windows did not say which driver the GPU runs."
-        self.state.set_status(word, kind, tip)
-        self.driver_box.set_value(word, tip)
-        self.driver_box.set_colour(STATE_COLORS[kind])
-        self.version_box.set_value(version.split("-")[0] or "\u2014", version or tip)   # the whole name on hover
-        self._show_mock()
+            self.found, version = driver.NONE, ""
+            word, kind, tip = "Unknown", "warn", "Windows did not say which driver the GPU runs."
+        self.driver_box.set_value(word, tip, None if kind == "neutral" else STATE_COLORS[kind])
+        self.version_box.set_value(version.split("-")[0] or "—", version or tip)      # the whole name on hover
+        self.look()
 
-    def _show_mock(self) -> None:
-        word, colour = STEPS[self.board.phase]
-        if self.board.repairing and self.board.phase in (mock.ABSENT, mock.STARTED):
-            word, colour = "Repair 2/3" if self.board.phase == mock.ABSENT else "Repair 3/3", STATE_COLORS["warn"]
-        self.mock_box.set_value(word, MOCK)
-        self.mock_box.set_colour(colour)
-        possible = self.board.possible()
-        for action, pill in self.pills.items():
-            pill.setEnabled(action in possible)
-        for box, made in ((self.point_box, self.way_back.points), (self.backup_box, self.way_back.backups)):
-            box.set_value(f"{len(made)} made" if made else "None", MOCK)
-            box.set_colour(STATE_COLORS["ok"] if made else GREY)
-        possible = self.way_back.possible()
-        for action, pill in self.recovery_pills.items():
-            pill.setEnabled(action in possible)
-        limit = next(row for row in RESTARTS if row[0] == recovery.LIMIT)
-        self.recovery_pills[recovery.LIMIT].set_value("On" if self.way_back.limit else "Off", limit[3])
-        # A longer value widens every place: the card stays as wide as a full row of them.
-        self.resize(self.card_width(self.driver_box.minimumWidth()), self.height())
+    def look(self) -> None:
+        """The logs, at every look at the board: one value of the registry and the number of files."""
+        left, files = self.minutes_left(), self.count()
+        if left:
+            self.logs_box.set_value(f"On, {left} min", "After these minutes the driver stops writing.", STATE_COLORS["ok"])
+        else:
+            self.logs_box.set_value("Off", "The driver writes no logs.")
+        self.files_box.set_value(str(files), "The logs in the folder. The app deletes none.")
+        ours = self.found in (driver.RIGHT, driver.OTHER) and not self.admin.busy
+        self.record_button.setEnabled(ours)
+        self.record_button.set_lit(bool(left))
+        self.stop_button.setEnabled(bool(left) and not self.admin.busy)
+        self.folder_button.setEnabled(game_logs.folder().is_dir())
+        self.driver_hint = LOGS_ON if left else LOGS_OFF
+        if self.page == 0 and self.hint != self.driver_hint:
+            self.hint = self.driver_hint
+            self.show_message()
+
+    def open_page(self, number: int) -> None:
+        super().open_page(number)
+        if number == 0 and hasattr(self, "driver_hint"):
+            self.hint = self.driver_hint
+            self.show_message()
+
+    def choose_minutes(self) -> None:
+        menu = popups.Menu(self)
+        for minutes in game_logs.CHOICES:
+            menu.add(glyphs.record, f"{minutes} minutes", lambda minutes=minutes: self.set_logs(minutes))
+        menu.open_under(self.record_button)
+
+    def set_logs(self, minutes: int) -> None:
+        """Windows asks for an administrator, and a second copy of the app sets the one value."""
+        if self.admin.busy:
+            return
+        self.asked_minutes = minutes
+        self.say("Windows asks for your permission.")
+        self.admin.start(elevated.command("gpu_driver", ROOT, "--game-logs", str(minutes)))
+        self.look()
+
+    def logs_set(self, code: int) -> None:
+        if code == game_logs.DONE:
+            self.say("")
+            self.look()
+        else:
+            self.logs_not_set(game_logs.WORDS.get(code, f"The app's helper ended with code {code}."))
+
+    def logs_not_set(self, why: str) -> None:
+        self.look()
+        self.say(f"The logs were not turned {'on' if self.asked_minutes else 'off'}. {why}")
+
+    def open_folder(self) -> None:
+        if not open_path(game_logs.folder()):
+            self.say("Windows could not open the folder.")
+
+    # --- The practice ------------------------------------------------------------------------------------------
+
+    def _practice_page(self) -> Page:
+        self.buttons: dict[str, ActionButton] = {}
+        lines = []
+        for line, ask in ((INSTALL, self.ask), (RECOVERY, self.ask_recovery), (RESTARTS, self.ask_recovery)):
+            for action, word, caption, tip, _question in line:
+                button = ActionButton(word, caption, tip)
+                button.clicked.connect(lambda _checked=False, ask=ask, action=action: ask(action))
+                self.buttons[action] = button
+            lines.append([self.buttons[row[0]] for row in line])
+        self.output = Output("What a step prints appears here.")
+        again = SymbolButton(glyphs.refresh, "Start the practice again")
+        again.clicked.connect(lambda _checked=False: self.start_again())
+        return Page("Practice", (again, InfoSymbol(ABOUT_PRACTICE)), rows(*lines, rest=self.output),
+                    "Practice only. Nothing here changes the board.")
+
+    def start_again(self) -> None:
+        self.board, self.way_back = mock.MockBoard(), recovery.MockRecovery()
+        self.output.clear()
+        self._show_practice()
+
+    def _show_practice(self) -> None:
+        possible = self.board.possible() | self.way_back.possible()
+        for action, button in self.buttons.items():
+            button.setEnabled(action in possible)
+        self.buttons[recovery.LIMIT].setText("On" if self.way_back.limit else "Off")
 
     def ask(self, action: str) -> None:
-        """The question before a step, then the mock's step."""
-        question = next(row[4] for row in PILLS if row[0] == action)
-        if action not in self.board.possible():
-            return
-        if QMessageBox.question(self, APP_NAME, f"{question}\n\n{MOCK}") == QMessageBox.StandardButton.Yes:
+        """The question before a step of the install, then the mock's step."""
+        if action in self.board.possible() and popups.confirm(self, QUESTIONS[action], MOCK, "Practice"):
             self.output.setPlainText(self.board.do(action))
-            self._show_mock()
+            self._show_practice()
 
     def ask_recovery(self, action: str) -> None:
-        """The question before a step of the way back, and which restore point, then the mock's step."""
+        """The question before a step of the way back, or which restore point, then the mock's step."""
         if action not in self.way_back.possible():
             return
-        question = next(row[4] for row in (*RECOVERY, *RESTARTS) if row[0] == action)
-        question = question.format("off" if self.way_back.limit else "on")
-        choice = ""
         if action == recovery.GO_BACK:
-            choice, chosen = QInputDialog.getItem(self, APP_NAME, "Which restore point?",
-                                                  self.way_back.points[::-1], 0, False)
-            if not chosen:
-                return
-        if question and QMessageBox.question(self, APP_NAME, f"{question}\n\n{MOCK}") \
-                != QMessageBox.StandardButton.Yes:
+            menu = popups.Menu(self)
+            for point in self.way_back.points[::-1]:
+                menu.add(glyphs.refresh, point, lambda point=point: self._do_recovery(action, point))
+            menu.open_under(self.buttons[action])
+        else:
+            self._do_recovery(action)
+
+    def _do_recovery(self, action: str, choice: str = "") -> None:
+        question = QUESTIONS[action].format("off" if self.way_back.limit else "on")
+        if question and not popups.confirm(self, question, MOCK, "Practice"):
             return
         self.output.setPlainText(self.way_back.do(action, choice))
-        self._show_mock()
+        self._show_practice()

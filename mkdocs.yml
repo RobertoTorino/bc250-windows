@@ -79,6 +79,7 @@ nav:
       - System:
           - Win BIOS Reader: apps/bios.md
           - Win Quickfix: apps/quickfix.md
+          - Win Settings Manager: apps/settings.md
       - Management:
           - Win Controller Manager: apps/controller.md
           - Win Password Manager: apps/password.md
@@ -87,6 +88,7 @@ nav:
           - Win Webcam Manager: apps/webcam.md
       - Gaming:
           - Win DatStation: apps/datstation.md
+          - Win Game Loader: apps/loader.md
           - Win KytyPS5 Manager: apps/kytyps5.md
           - Win PCSX2 Manager: apps/pcsx2.md
           - Win PlayStation Quiz: apps/quiz.md

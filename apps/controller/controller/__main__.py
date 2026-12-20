@@ -11,9 +11,9 @@ import argparse
 import sys
 import time
 
-from bc250_core import __version__ as CORE_VERSION, instance
+from bc250_core import __version__ as CORE_VERSION, dualsense as controller, hid, instance
 
-from . import APP_NAME, INFO, __version__, controller, firmware, hid, inputs, profiles
+from . import APP_NAME, INFO, __version__, firmware, inputs, profiles
 
 BATTERY_S = 1.0                     # how long --info waits for an input report with the battery
 

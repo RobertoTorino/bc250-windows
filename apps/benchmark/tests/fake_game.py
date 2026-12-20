@@ -11,10 +11,10 @@ import os
 import time
 from pathlib import Path
 
-from game_benchmark import games
+from game_benchmark import games, measures
 from game_benchmark.profiles import CYBERPUNK, SOTTR
 
-BOARD = {"Cores": "8 cores, 16 threads", "CUs": "—", "GPU clock limit": "—", "Memory split": "8192 MB",
+BOARD = {"Cores": "8 cores, 16 threads", "GPU clock limit": "1800 MHz", "Memory split": "8192 MB",
          "CPU clock limit": "100% of 3200 MHz, High performance", "Windows": "26H2 build 26300.10253",
          "GPU driver": "40.7.216.117", "Update waiting": "No"}
 
@@ -73,18 +73,46 @@ class FakeMachine:
         self.pointer = 0
         self.freezes: list[float] = []          # clock times the game logs a freeze
         self.keys_at: list[tuple[str, float]] = []
-        self.presentmon = True                  # installed
-        self.rights = True                      # the user may trace: Performance Log Users
-        self.recorded = 3800                    # frames PresentMon records of a run
-        self.recordings: list[tuple[Path, int, int]] = []     # log, seconds, the runs before it
-        self.ended = 0
+        self.problem = ""                       # why the game cannot start
         self.gpu = True                         # the GPU driver's tool answers
+        self.reading_now = False
+        self.ready: list[object] = []           # the steps asked for, and "restored"
+        self.open_steps: list = []
+        self.not_right: list[str] = []          # settings of Windows or the GPU driver
+        self.left_undone: list[str] = []        # steps Windows refused
+        self.defender_problem = ""
+        self.load = [10.0]                      # the GPU's load, one a look; the last stays
 
     def missing(self) -> list[str]:
         return []
 
     def board(self) -> dict[str, str]:
         return self.boards.pop(0) if len(self.boards) > 1 else self.boards[0]
+
+    def background(self) -> list[str]:
+        return ["Programs open: explorer.exe 194 MB", "Services running: 1. RpcSs"]
+
+    def check(self, speed: bool = True) -> list[str]:
+        return list(self.not_right)
+
+    def defender(self, profile) -> tuple[str, str]:
+        return self.defender_problem, "Windows Defender's exclusions: read"
+
+    def remember(self) -> list[str]:
+        return ["Settings: Screen 1920x1080 at 60 Hz"]
+
+    def undone(self, keys: set[str]) -> list[str]:
+        return list(self.left_undone) if keys else []
+
+    def steps(self) -> list:
+        return list(self.open_steps)
+
+    def prepare(self, keys: set[str]) -> list[str]:
+        self.ready.append(sorted(keys))
+        return ["Power plan: High performance"]
+
+    def restore(self) -> None:
+        self.ready.append("restored")
 
     def running(self, program: str) -> bool:
         return self.on
@@ -98,11 +126,13 @@ class FakeMachine:
     def write_settings(self, profile) -> None:
         games.write_values(profile, self.registry)
 
-    def launch(self, profile) -> bool:
+    def launch(self, profile) -> str:
+        if self.problem:
+            return self.problem
         self.on = True
         self.log.write_text(f"> [Validate Settings] Desktop settings ({self.desktop}, Multi-monitor: off)\r\n",
                             encoding="utf-8")
-        return True
+        return ""
 
     def window(self, title: str):
         return (790, 444) if self.on else None
@@ -131,31 +161,18 @@ class FakeMachine:
     def pointer_away(self) -> None:
         self.pointer += 1
 
-    def record(self, program: str, seconds: int = 0):
-        if not self.presentmon:
-            return None
-        log = Path("presentmon") / f"{len(self.recordings)}.csv"
-        self.recordings.append((log, seconds, self.runs))
-        return log
+    def gpu_load(self) -> float | None:
+        return self.load.pop(0) if len(self.load) > 1 else self.load[0]
 
-    def end_recording(self, seconds: float = 0) -> str:
-        self.ended += 1
-        return "" if self.rights else ('PresentMon requires either administrative privileges or to be run by a user in '
-                                       'the "Performance Log Users" user group')
+    def start_reading(self, profile) -> None:
+        self.reading_now = True
 
-    def frames(self, log: Path) -> int:
-        _log, seconds, runs = next(entry for entry in self.recordings if entry[0] == log)
-        if not self.rights:
-            return 0
-        return 180 if seconds else self.recorded if self.runs > runs else 0
+    def reading(self) -> measures.Sample:
+        gpu = (97.0, 1800.0, 63.0) if self.gpu else (None, None, None)
+        return (self.clock, *gpu, 5.0, 40.0, 67.0, 43.0 if self.gpu else None, 95.0, 6.5, None, 21.0, 0.4, 3.0, 48.0)
 
-    def measure(self, program: str, start: float, end: float) -> dict[str, str]:
-        if not self.gpu:
-            return {"GPU power": "—", "GPU clock": "—", "GPU temp": "—"}
-        return {"GPU power": "15 W", "GPU clock": "1500 MHz", "GPU temp": "58 °C"}
-
-    def wall(self) -> float:
-        return self.clock
+    def stop_reading(self) -> None:
+        self.reading_now = False
 
     def boot(self) -> str:
         return self.boot_id
@@ -223,7 +240,7 @@ def cyberpunk_settings(**changed: object) -> dict:
 
 
 class FakeCyberpunk(FakeMachine):
-    """Cyberpunk 2077 from Steam: no log, its settings in a JSON file, a folder per run in benchmarkResults."""
+    """Cyberpunk 2077 from GOG: no log, its settings in a JSON file, a folder per run in benchmarkResults."""
 
     def __init__(self, root: Path) -> None:
         FakeMachine.__init__(self, root)
@@ -241,9 +258,9 @@ class FakeCyberpunk(FakeMachine):
     def write_settings(self, profile) -> None:
         games.write_settings(self.settings_file, profile)
 
-    def launch(self, profile) -> bool:
+    def launch(self, profile) -> str:
         self.on = True
-        return True
+        return ""
 
     def press(self, name: str) -> bool:
         self.pressed.append(name)

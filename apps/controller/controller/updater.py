@@ -18,7 +18,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .hid import Device
+from bc250_core.hid import Device
 
 REPORT_COMMAND = 0xF4
 REPORT_STATUS = 0xF5

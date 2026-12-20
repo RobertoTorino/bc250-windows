@@ -17,7 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .controller import Controller, FirmwareInfo
+from bc250_core.dualsense import Controller, FirmwareInfo
 
 INFO_URL = "https://fwupdater.dl.playstation.net/fwupdater/info.json"
 IMAGE_URL = "https://fwupdater.dl.playstation.net/fwupdater/fwupdate{target:04X}/0x{version:04x}/FWUPDATE{target:04X}.bin"

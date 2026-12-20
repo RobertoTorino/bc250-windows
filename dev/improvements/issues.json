@@ -1,5 +1,5 @@
 {
- "next": 9,
+ "next": 18,
  "apps": [
   {
    "number": 0,
@@ -7,9 +7,20 @@
    "description": "The suite's portal. In one window, it installs, opens, updates and removes the suite's apps.",
    "issues": [
     {
+     "id": 10,
+     "text": "One app for all Windows settings that the suite or the owner turns on or off.",
+     "note": "Idea of the owner, 20-12-2026. Top of the list: build it after the work that is not finished yet, Rescue first.\n\nWhy: so many settings were turned on and off that nobody knew anymore what was changed. Then a problem comes back, and the time to fix it is spent twice.\n\nWhat the app shows for each setting: its value now, read from the board itself, the value Windows or the driver starts with, when and why it was changed, and a button to change it back.\n\nEvery setting we change goes into the app it belongs to, or into this new app when no app fits (owner, 20-12-2026). It is added here at the moment we change it.\n\nSettings of the graphics driver go into Win GPU Driver, not into this app: the GPU maximum, KeepLog and Record game logs.\n\nThe first settings: hibernation, Fast Startup, the hypervisor, Windows Search, Game Bar, Windows Defender's exclusions and the boot picture mode. Also a list of what is paused only during a game: the updaters, telemetry, the print spooler and Everything.\n\nAlso for this app:\n\n- Game Bar's three links, ms-gamebar, ms-gamebarservices and ms-gamingoverlay. Since Game Bar was removed from the Windows board, Windows asks for a program to open them with. A command that does nothing stops that question. This is a temporary fix by hand. The app makes it permanent: it shows the setting, sets it and puts it back. Changed on 20-12-2026 under HKCU\\Software\\Classes: each link has the command C:\\Windows\\System32\\systray.exe, and an empty NoOpenWith. Before: ms-gamebar had only an empty URL Protocol, and the other two did not exist. To undo: remove the last two keys, and from ms-gamebar the shell key, NoOpenWith and the default value.\n- Mandatory settings (owner, 20-12-2026): the board is mainly a gaming device, so the settings for smooth games and a stable board are its fixed baseline, not a choice for one test. The app shows each one, warns when one is off its value, and sets it again. The set: hibernation and Fast Startup off, hypervisor off (WSL then does not work), Windows Search off, Game Bar off, power plan High performance, transparency off, and the programs under What starts with Windows off. The GPU maximum and the driver's logs are checked in Win GPU Driver. Paused during a game: telemetry, the print spooler, Everything and the updaters. Not decided until the benchmark tests are done: SysMain and Windows Defender's exclusions.\n- Hibernation turned off on 20-12-2026 with powercfg /hibernate off, which also ends Fast Startup. Before: on, after 60 minutes in all three power plans, Fast Startup 1. Why: the board hibernated by itself, and the HDMI picture was lost. To undo: powercfg /hibernate on.\n- Win Game Benchmark looks at these settings before every series since 20-12-2026 (`apps/benchmark/game_benchmark/baseline.py`), changes none and names what is wrong. This app can use the same list. Also kept as they were in the last series: the screen's mode and scale, the Windows build, the GPU driver, its time limit TdrDelay, and every driver setting that is not its factory value.\n- The power button: Windows has it on Sleep, which this board does not have. The driver's maker advises Shut down. Not changed yet.\n- What starts with Windows, such as DS4Windows, Steam, GOG Galaxy and OneDrive. Off since 20-12-2026 (owner, for a fair benchmark): DS4Windows, GOG Galaxy, Steam, XDM, OneDrive and Microsoft Edge. DS4Windows and GOG Galaxy were turned off at 16:43, the other four were already off in Windows. Where: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved, key StartupFolder for DS4Windows.lnk and key Run for the others (GogGalaxy, Steam, XDM, OneDrive, MicrosoftEdgeAutoLaunch). An odd first byte means off. To undo: turn them on in Task Manager, Startup apps. The programs' own entries are not removed, so another startup program can still show them as on: the app reads StartupApproved. Kept on: Rescue, Win Controller Manager's idle watch, Windows Security, OpenSSH, Everything, and the Brave and Google updaters.\n\nThe name is Win Settings Manager, and the owner approved its window (20-12-2026).\n\nOwner, 20-12-2026: a change to a system's settings is made by our own program, never by hand, and documented with what else stops working and how to undo it. The wiki's table in Win Game Benchmark still tells the user to do it by hand: change it when this app can do it.\n- Not needed, to turn off: Widgets, and Start Experiences App (MicrosoftStartFeedProvider), its news.\n- Stays on: Windows Input Experience (TextInputHost) and the handwriting panel (TabTip), because R3 opens the on-screen keyboard. The Start menu (StartMenuExperienceHost).\n- Not decided: the search window (SearchHost with Edge WebView2), and GameBarPresenceWriter, which Windows starts with every game. First version built 20-12-2026 as Win Settings Manager (apps/settings): Widgets, phone link, Windows AI Components, Location and compatibility inventory, with Apply and Undo all. The other settings follow."
+    },
+    {
      "id": 4,
      "text": "New design rule for the symbols: make the portal work as much like a big picture mode as possible, while the system stays in desktop mode.",
      "note": "Not fully worked out yet (owner, 18-12-2026).\n\nWhy: pills are easy to use with a mouse, a keyboard and a controller, and they stay readable from the couch. The symbols have to be as easy.\n\nTwo options for the symbols:\n\n1. Use pills instead of symbols.\n2. Keep the symbols, on the same row as the pills, always at the right and as high as the pills."
+    },
+    {
+     "id": 17,
+     "text": "Buttons with a risk, that change the board or that need an administrator get a color and a symbol.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nIdea of the owner, 20-12-2026. Such a button has the accent color of its own suite, and a symbol in its lower left corner. A button of more than one kind shows only the highest:\n\n1. Risk, a warning triangle: you can lose something, such as unsaved work or files.\n2. Changes the board, a chip: the change stays after a restart.\n3. Administrator, a shield: the system asks for permission, and nothing changes for good.\n\nWithout anything to do, the button is gray and has no symbol. Win Settings Manager has it. The other apps of this suite follow after the owner has seen the list.\n\nThe blue of bc250-bazzite is dark (#0A55B0), so the symbols are hard to see in it. A lighter blue for the symbol was advised, and is not decided.\n\n**Copy from:** `core/bc250_core/full/marks.py` in bc250-windows, with `ActionButton` in `full/pages.py`, the MARK sizes in `full/design.py`, and `core/tests/test_marks.py`."
     }
    ]
   },
@@ -118,8 +129,14 @@
   {
    "number": 18,
    "name": "Win Persistent ACPI",
-   "description": "Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts.",
-   "issues": []
+   "description": "Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts.",
+   "issues": [
+    {
+     "id": 9,
+     "text": "Change the name of the app.",
+     "note": "The new name is not chosen yet (owner, 20-12-2026).\n\nWhy: the fix stays on the board, but the ACPI tables are made again in memory at every start. The app's program also does more than ACPI. It unlocks the two extra cores, sets the VRAM split and keeps the start log.\n\nA new name changes the portal, the wiki address, the release tag and the installed app of everyone who has it."
+    }
+   ]
   },
   {
    "number": 19,
@@ -272,7 +289,7 @@
   {
    "number": 41,
    "name": "Win Quickfix",
-   "description": "Small quickfixes for one job each. They cover Board Test's optional tools and PresentMon's access. Always installed.",
+   "description": "Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed.",
    "issues": []
   },
   {
@@ -286,6 +303,36 @@
    "name": "Win Quickfix: Performance Log Users",
    "description": "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
    "issues": []
+  },
+  {
+   "number": 47,
+   "name": "Win Quickfix: Rescue",
+   "description": "Hold PS and Create on the controller to end a frozen game or restart the board.",
+   "issues": [
+    {
+     "id": 11,
+     "text": "Restart the board by itself when Windows hangs, with the board's own timer.",
+     "note": "Second step of Rescue. The controller service needs a running Windows, so it does not help when Windows itself hangs.\n\nNot known yet: whether the timer Bazzite uses is there for Windows too. First a test that counts for one start only."
+    },
+    {
+     "id": 12,
+     "text": "Rescue leaves your name and the PC's name out of the lines it keeps before a restart.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Rescue.\n\nOn Windows the kept events go through core's `sharing.mask`. Bazzite's `keep_kernel_lines` writes the kernel's lines as they are. So such a file can be shared without cleaning it first.\n\n**Copy from:** `apps/quickfix/quickfix/rescue.py` in bc250-windows, with its tests and the Rescue part of `docs/apps/quickfix.md`."
+    },
+    {
+     "id": 13,
+     "text": "Rescue also ends a program that fills the screen when no known game runs, such as an emulator.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Rescue.\n\nOn Windows `front()` finds the program in front and `is_game()` leaves the system's own programs, the suite's apps, browsers and launchers alone. Bazzite ends only games under Steam and Windows programs under Wine. On the Windows board it first ended our own Win Game Loader too, which runs as Python from the checkout, so Python is left alone. Not tried yet with an emulator. Bazzite needs a way of its own to find the program in front.\n\n**Copy from:** `apps/quickfix/quickfix/rescue.py` in bc250-windows, with its tests and the Rescue part of `docs/apps/quickfix.md`."
+    },
+    {
+     "id": 14,
+     "text": "The wiki says which button Create is, and that PS and Options pauses a game instead.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Rescue and the Game Loader.\n\nOn 20-12-2026 a game that Win Game Loader had paused looked like a frozen one. Create is left of the touchpad and Options right. Also in `docs/apps/loader.md`.\n\n**Copy from:** `apps/quickfix/quickfix/rescue.py` in bc250-windows, with its tests and the Rescue part of `docs/apps/quickfix.md`."
+    }
+   ]
   },
   {
    "number": 44,
@@ -326,6 +373,24 @@
      "id": 8,
      "text": "Time a series from its start to its end, and compare the time between the systems.",
      "note": "Idea of the owner, 19-12-2026: a timer starts with the program, ends when it quits, and gives how long it ran. Too much difference between two systems points at a problem.\n\nsteps.log already has the time of every step, but nothing adds up the total, and Compare does not show it. The keys' fixed waits differ per system, so the time per part says more than the total alone: the game's start, each run's loading, each run, and quitting.\n\nBC-250 Game Benchmark on Bazzite needs the same, and the PS5 port too."
+    },
+    {
+     "id": 15,
+     "text": "Look at the system's settings before a series, and do not start when one is not right.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Game Benchmark.\n\nOn 20-12-2026 the updaters were left out for one test, and the app remembered it for the next series without a word. Settings also changed between two series, and nobody could remember them all. Now Play looks at them first, names what is not right, and compares the rest with the last series. Every row is checked again each time.\n\nBazzite needs a list of its own: the governor and its GPU limits, the CPU governor and boost, the memory split, MangoHud, the updates' timers, Baloo, and the screen's mode and scale.\n\nSince 20-12-2026 17:13 it also measures the GPU's speed with vkpeak once after each start, so a CU that is off shows. Bazzite can do the same.\n\n**Copy from:** `apps/benchmark/game_benchmark/baseline.py` in bc250-windows, with `tests/test_baseline.py`, `_Checker` and `ask_to_close` in `main_window.py`, `undone` in `ready.py`, and the Benchmark part of `docs/apps/benchmark.md`."
+    }
+   ]
+  },
+  {
+   "number": 48,
+   "name": "Win Game Loader",
+   "description": "Starts your GOG and other Windows games directly, without Steam or GOG Galaxy open.",
+   "issues": [
+    {
+     "id": 16,
+     "text": "Pause Windows Update while a game runs.",
+     "note": "Asked for by the owner, 20-12-2026.\n\nWhy: on Windows on BC-250, Windows Update searched for updates during a run of Cyberpunk 2077. That run was slow for about 10 seconds, and the SSD read about five times as much as in the other runs. It is very likely the cause, but not proven. The same can happen in a normal game.\n\nCore can already do it: `pauses.Pauses(..., windows_update=True)`. Win Game Benchmark uses it, Win Game Loader does not yet. Windows Update then comes back when the game ends, or when Windows starts.\n\nTo decide first: the updaters' row starts unchecked in Win Game Loader, and it asks for an administrator before each game. So Windows Update only pauses when you check that row.\n\nAlso in the change: the tests, and the part Before a game starts of `docs/apps/loader.md`."
     }
    ]
   }

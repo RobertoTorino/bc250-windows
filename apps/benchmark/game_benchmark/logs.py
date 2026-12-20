@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Where the logs are. The Run tab copies the frame times of a game's own benchmark into the runs folder: these are the
+"""Where the logs are. The Benchmark page copies the frame times of a game's own benchmark into the runs folder: these are the
 Windows runs. Add copies the Bazzite runs into a folder of their own: BC-250 Game Benchmark's copies of a game's own
 benchmark, and MangoHud's logs."""
 
@@ -14,7 +14,7 @@ from bc250_core.platform import suite_data
 from . import APP_ID, SUITE, frames, names, profiles
 
 GAME_LOGS = "*_frametimes_*.txt"                    # a game's own benchmark's, as Shadow of the Tomb Raider names them
-COPIED_LOGS = (GAME_LOGS, "*_frametimes_*.csv")     # the Run tab's copies: these, and Cyberpunk 2077's frames.csv
+COPIED_LOGS = (GAME_LOGS, "*_frametimes_*.csv")     # the Benchmark page's copies: these, and Cyberpunk 2077's frames.csv
 
 
 @dataclass
@@ -32,7 +32,7 @@ def bazzite_folder() -> Path:
 
 
 def runs_folder() -> Path:
-    """The Run tab's frame times, beside the app's own folder as the Bazzite logs."""
+    """The Benchmark page's frame times, beside the app's own folder as the Bazzite logs."""
     return suite_data(SUITE) / f"{APP_ID}-runs"
 
 
@@ -55,7 +55,7 @@ def read(paths: list[Path], known: names.Titles | None = None, bazzite: Path | N
         except frames.LogError as error:
             entries.append(Entry(path, None, str(error)))
     known = known or names.Titles()
-    for profile in profiles.PROFILES:               # the Run tab's games, whether installed here or not
+    for profile in profiles.PROFILES:               # the Benchmark page's games, whether installed here or not
         known.programs.setdefault(names.key(profile.program.removesuffix(".exe")), profile.title)
         if profile.title not in known.titles:
             known.titles.append(profile.title)

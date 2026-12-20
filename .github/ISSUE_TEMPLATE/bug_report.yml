@@ -35,6 +35,8 @@ body:
         - cores
         - driver
         - benchmark
+        - loader
+        - settings
     validations:
       required: true
   - type: textarea

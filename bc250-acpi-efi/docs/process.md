@@ -684,11 +684,15 @@ clock and the step the start reached:
 | started Windows | the tables are done and the next boot loader starts |
 
 The program writes the record when a start begins and again after each step. So a start that crashed shows the last
-step it reached. A start that never reached the program has no record, and its number is missing from the log.
+step it reached. A start that never reached the program has no record. The numbers show no gap then, because each start
+counts on from the newest record. Only the times show it.
 
 The record also holds the core unlock's verdict, the core mask before and after, the SMU's answer and the number of
 processor threads the firmware started. Two flags say whether the guard was found and whether it is stored now.
 
-`install.ps1 status` shows the log, oldest start first. `install.ps1 remove` deletes the variable. The program writes
+`install.ps1 status` shows the log, oldest start first. Below it, it lists the restarts that hung before the program. For
+those it compares the log with Windows' own. Windows notes when it closes for a restart, as event 109 of Kernel-Power
+with action 5. When the next start in the log comes more than two minutes later, the restart is listed. A stay in the
+BIOS setup looks the same. The log cannot say what hung: Windows' last step, a driver, the reset or the BIOS. `install.ps1 remove` deletes the variable. The program writes
 the variable three times in a start, and four times in a start that restarts the board. On a machine that is no
 BC-250 it writes nothing.

@@ -25,6 +25,7 @@ LEFT_OUT = {
     "COPYING*": "another project's license text",
     "*/COPYING*": "another project's license text",
     "*-LICENSE.txt": "a font's own license text",
+    "apps/driver/images/nagi-lockup-dark.svg": "the Nagi logo, unchanged, with its license in the text file beside it",
     "tools/licenses/*": "other projects' license texts",
     "VERSION": "one value that the tools read",
     "*/VERSION": "one value that the tools read",

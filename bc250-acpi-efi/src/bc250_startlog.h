@@ -2,7 +2,7 @@
  * The start log of bc250acpi.efi: the last 16 starts, kept in the non-volatile UEFI variable Bc250StartLog, so that a
  * start that crashed before Windows still leaves a record. A start writes its record when it begins and again after
  * each step, so the record of a crashed start shows the last step it reached. A start that never reached the program
- * leaves no record: its number is missing.
+ * leaves no record. The numbers show no gap then: each start counts on from the newest record. Only the times show it.
  *
  * Layout, little-endian, 8 + 16 x 24 bytes:
  *   header   0 magic "B25L"   4 layout 1   5 records in use   6 slot of the next record   7 zero

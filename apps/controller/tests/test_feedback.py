@@ -6,25 +6,26 @@ import zlib
 import pytest
 
 from conftest import FakeDevice
+from bc250_core import dualsense
 from controller import feedback
 
 
 def test_rumble_over_usb_as_hid_playstation_sends_it():
-    report = feedback.rumble_report("usb", 0xC0, 0x10, v2=False)
+    report = dualsense.rumble_report("usb", 0xC0, 0x10, v2=False)
     assert len(report) == 63 and report[0] == 0x02
-    assert report[1] == feedback.HAPTICS_SELECT | feedback.COMPATIBLE_VIBRATION
+    assert report[1] == dualsense.HAPTICS_SELECT | dualsense.COMPATIBLE_VIBRATION
     assert report[3] == 0x10 and report[4] == 0xC0         # the right motor, then the left
-    assert report[1 + feedback.VALID_FLAG2] == 0
+    assert report[1 + dualsense.VALID_FLAG2] == 0
 
 
 def test_rumble_version_2_sets_its_own_flag():
-    report = feedback.rumble_report("usb", 0xC0, 0, v2=True)
-    assert report[1] == feedback.HAPTICS_SELECT
-    assert report[1 + feedback.VALID_FLAG2] == feedback.COMPATIBLE_VIBRATION2
+    report = dualsense.rumble_report("usb", 0xC0, 0, v2=True)
+    assert report[1] == dualsense.HAPTICS_SELECT
+    assert report[1 + dualsense.VALID_FLAG2] == dualsense.COMPATIBLE_VIBRATION2
 
 
 def test_rumble_over_bluetooth_with_its_crc():
-    report = feedback.rumble_report("bluetooth", 0, 0xC0, v2=True, sequence=5)
+    report = dualsense.rumble_report("bluetooth", 0, 0xC0, v2=True, sequence=5)
     assert len(report) == 78 and report[:3] == bytes((0x31, 0x50, 0x10))
     assert report[5] == 0xC0 and report[6] == 0
     assert int.from_bytes(report[-4:], "little") == zlib.crc32(b"\xa2" + report[:-4])

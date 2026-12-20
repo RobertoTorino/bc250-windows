@@ -106,7 +106,7 @@ keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has t
   Then comes **Uninstall**, a bin. Last comes **Shortcut to Desktop**, which puts this one app's icon on the
   Desktop. What you cannot do now is grayed out, such as a shortcut that is on the Desktop already. Board Test and
   the quickfixes have no Uninstall. The portal's own uninstall removes them.
-- **A quickfix** is a tile of its own on System, such as Quickfix, MangoHud Config and Fix GPU Metrics.
+- **A quickfix** is a tile of its own on System, such as Quickfix, Performance Log Users and Rescue.
   An app of quickfixes is an app of small quickfixes, each for one job. Pressing a quickfix's tile
   opens that quickfix's window. A quickfix that changes the board says so under its name and asks first. Reinstall
   in its menu reinstalls the whole app, since every quickfix's tile shows the app's state.

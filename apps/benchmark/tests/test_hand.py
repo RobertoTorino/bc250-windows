@@ -55,12 +55,12 @@ def test_nothing_opens_over_the_game_and_stop_ends_it_at_once(qapp, tmp_path, he
     def asked(text):
         ask(text)
         shown.extend(w for w in QApplication.topLevelWidgets() if w.isVisible() and w is not window)
-        assert window.stop_pill.isEnabled() and window.stop_pill.caption.text() == "Now"
-        window.stop_pill.click()
+        assert window.stop_button.isEnabled() and window.stop_button.toolTip() == "Stop: end the series and the game now"
+        window.stop_button.click()
 
     window.ask_hand = asked
-    window.start_pill.click()
+    window.play_button.click()
     assert not shown and heard["rings"] == 1 and len(heard["messages"]) == 1
-    assert window.message_symbol.text_ == "Stopped: Stopped by hand. The game was ended." and machine.killed == 1
+    assert window.said == "Stopped: Stopped by hand. The game was ended." and machine.killed == 1
     assert not window.waiting and not window.hand_alert.timer.isActive()
     window.close()

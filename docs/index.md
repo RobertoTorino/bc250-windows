@@ -27,7 +27,8 @@ hide:
 #### :material-stethoscope: Diagnostics
 
 [Win Board Test](apps/check.md) checks the board, read-only, and is always installed.
-[Win Quickfix](apps/quickfix.md) installs the optional tools Board Test's tests use.
+[Win Quickfix](apps/quickfix.md) installs the optional tools Board Test's tests use. Its Rescue ends a frozen game
+or restarts the board from the controller.
 [Win BIOS Reader](apps/bios.md) shows the BIOS settings, hidden menus included.
 [Win SSD Check](apps/ssd.md) shows the health of the NVMe drives.
 [Win System Overlay](apps/overlay.md) shows CPU, GPU, memory and temperatures in a window that stays on top.
@@ -39,7 +40,7 @@ hide:
 [Win Persistent ACPI](apps/acpi.md) gives the CPU its frequency steps and idle states.
 [Win Core Unlock](apps/cores.md) tells bad CPU cores apart from an unstable 8-core unlock.
 [Win Upscaler Manager](apps/upscaler.md) puts an FSR 3.1 drop-in upscaler into games.
-[Win GPU Driver](apps/driver.md) shows whether the GPU runs the suite's driver.
+[Win GPU Driver](apps/driver.md) shows whether the GPU runs the suite's driver and turns its logs on and off.
 </div>
 <div class="home-card" markdown>
 #### :material-toolbox-outline: Everyday
@@ -72,6 +73,10 @@ them to Steam.
 guides.
 
 [Win Game Benchmark](apps/benchmark.md): Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's.
+
+[Win Game Loader](apps/loader.md) starts GOG and other Windows games without Steam or GOG Galaxy open.
+
+[Win Settings Manager](apps/settings.md) turns off parts of Windows that a game does not need, and puts them back.
 </div>
 </div>
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from conftest import FIRMWARE_REPORT, machine, plug
-from controller import controller
+from bc250_core import dualsense as controller
 
 
 def test_parse_info_as_hid_playstation_reads_it():

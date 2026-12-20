@@ -98,4 +98,16 @@ Check 'start log: the restart of the unlock' ($lines[2] -match '#41 +2026-12-11 
 Check 'start log: the guard found after it' ($lines[3] -match '#42 .* started Windows .* cores=already .* found=1 guard=0') $true
 Check 'start log: none of ours' @(Format-StartLog ([Text.Encoding]::ASCII.GetBytes('nothing'))).Count 1
 
+# the restarts that hung before the program: #40 at 00:00, #41 at 00:01, #42 at 00:07 is this start
+$now = [datetime]'2026-12-11T00:07:02'
+$lost = @(Format-LostRestart $log @([datetime]'2026-12-11T00:00:45', [datetime]'2026-12-11T00:01:30') $now)
+Check 'lost restart: a heading and one line' $lost.Count 2
+Check 'lost restart: the one that took over two minutes' $lost[1] '  Windows closed at 2026-12-11 00:01:30, the next start was #42 at 2026-12-11 00:07:00'
+Check 'lost restart: a BIOS clock one hour ahead' @(Format-LostRestart $log @([datetime]'2026-12-10T23:01:30') $now.AddHours(-1))[1] $lost[1]
+Check 'lost restart: none' @(Format-LostRestart $log @([datetime]'2026-12-11T00:00:45') $now) 'restarts that hung before the program: none since #40'
+Check 'lost restart: older than the log' @(Format-LostRestart $log @([datetime]'2026-12-10T20:00:00') $now) 'restarts that hung before the program: none since #40'
+Check 'lost restart: no restart in Windows log' @(Format-LostRestart $log @() $now) 'restarts that hung before the program: none since #40'
+Check 'lost restart: this start is not in the log' @(Format-LostRestart $log @([datetime]'2026-12-11T00:01:30') $now.AddMinutes(6)) 'restarts that hung before the program: unknown, this start is not in the start log'
+Check 'lost restart: no start log' @(Format-LostRestart $null @() $now).Count 0
+
 if ($fail) { "$fail FAILED"; exit 1 } else { 'ALL OK' }

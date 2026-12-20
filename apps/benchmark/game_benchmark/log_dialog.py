@@ -7,10 +7,13 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QDoubleSpinBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget)
 
+from bc250_core.full import design, popups
 from bc250_core.widgets import InfoButton, MetricBox, same_width
 
 from . import frames
 from .charts import NUMBERS, Lines
+
+LINES_FONT = 12                                 # px of the chart's text at its own size
 
 
 class LogDialog(QDialog):
@@ -37,6 +40,7 @@ class LogDialog(QDialog):
         row.addWidget(self.info, 0, Qt.AlignmentFlag.AlignTop)
         graphs.addLayout(row)
         self.lines = Lines()
+        self.lines.set_size(popups.px(design.POPUP_CAPTION) / LINES_FONT)
         self.lines.show_times({log.system: log.times})
         graphs.addWidget(self.lines, 1)
         layout.addWidget(self.graphs, 1)

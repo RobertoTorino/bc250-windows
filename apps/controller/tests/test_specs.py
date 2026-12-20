@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
-from controller import controller, specs
+from bc250_core import dualsense as controller
+from controller import specs
 from controller.pages import info_html
 
 

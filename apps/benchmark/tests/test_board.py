@@ -17,5 +17,5 @@ def test_powershell_opens_no_window_over_the_game():
         asked.append(options)
         return SimpleNamespace(stdout='{"cores": 8, "threads": 16}')
 
-    assert board.read(run)["Cores"] == "8 cores, 16 threads"
+    assert board.read(run, SimpleNamespace(lines=lambda *_a: []))["Cores"] == "8 cores, 16 threads"
     assert asked[0]["creationflags"] == NO_WINDOW

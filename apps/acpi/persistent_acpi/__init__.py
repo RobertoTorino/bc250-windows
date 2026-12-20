@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Gives the CPU its frequency steps and idle states, with a small program that runs before Windows starts."""
+"""Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts."""
 
 APP_NAME = "Win Persistent ACPI"
 APP_ID = "win-persistent-acpi"

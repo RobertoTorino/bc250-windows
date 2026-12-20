@@ -2,7 +2,7 @@
 # Exercise apps/quickfix/install.ps1: install from a release folder, an update without the Desktop shortcut, the
 # refusals (administrator, --purge alone, an unknown option, the checkout without a built program), uninstall
 # (settings and log kept) and --purge. The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the
-# Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
+# Desktop (BC250_DESKTOP_DIR) and the Startup folder (BC250_STARTUP_DIR, so no Rescue is started or stopped); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
 # program running from the folder, which is refused with nothing changed, and an install by hand from a download
 # (the download removed on a yes).
 #
@@ -22,6 +22,7 @@ function Check($label, [scriptblock]$test) {
 $env:LOCALAPPDATA = Join-Path $T 'local'
 $env:APPDATA = Join-Path $T 'roaming'
 $env:BC250_DESKTOP_DIR = Join-Path $T 'desktop'
+$env:BC250_STARTUP_DIR = Join-Path $T 'startup'
 $env:BC250_ELEVATED = '0'
 $AppId = 'win-quickfix'
 $Exe = 'Win-Quickfix.exe'
@@ -31,6 +32,7 @@ $Ini = Join-Path $env:APPDATA "bc250-windows-suite\$AppId.ini"
 $MenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\BC250 Windows Suite'
 $Menu = Join-Path $MenuDir 'Win Quickfix.lnk'
 $Desk = Join-Path $env:BC250_DESKTOP_DIR 'Win Quickfix.lnk'
+$Rescue = Join-Path $env:BC250_STARTUP_DIR 'Win Quickfix Rescue.lnk'
 
 # The release folder: the built one, or a stand-in with the same layout (a program\ with the exe and _internal\).
 if ($Release) {
@@ -78,6 +80,12 @@ Check 'refused: close it first' { $rc -ne 0 -and (Log 'log2b') -match 'close .* 
 Check 'the installed program untouched' { (Test-Path (Join-Path $A $Exe)) -and (Test-Path (Join-Path $A 'running.exe')) -and -not (Test-Path "$A.new") }
 Remove-Item -LiteralPath (Join-Path $A 'running.exe') -Force
 
+Check 'no Rescue without Turn on' { -not (Test-Path $Rescue) }
+New-Item -ItemType Directory -Force -Path $env:BC250_STARTUP_DIR | Out-Null
+Set-Content -LiteralPath $Rescue -Value 'made by Turn on' -Encoding ascii
+$rc = Run 'log2c' @('--no-desktop-shortcut')
+Check 'an update keeps the shortcut of Rescue' { $rc -eq 0 -and (Test-Path $Rescue) }
+
 Write-Host '== 3. refusals'
 $env:BC250_ELEVATED = '1'
 $rc = Run 'log3' @()
@@ -99,6 +107,7 @@ Set-Content -LiteralPath $Ini, (Join-Path $AppHome "$AppId.log") -Value 'x' -Enc
 $rc = Run 'log4' @('--uninstall')
 Check 'exit 0' { $rc -eq 0 }
 Check 'app gone' { -not (Test-Path $A) }
+Check 'the Startup shortcut of Rescue gone' { -not (Test-Path $Rescue) }
 Check 'Start-menu entry and its folder gone' { -not (Test-Path $Menu) -and -not (Test-Path $MenuDir) }
 Check 'settings and log kept' { (Test-Path $Ini) -and (Test-Path (Join-Path $AppHome "$AppId.log")) }
 

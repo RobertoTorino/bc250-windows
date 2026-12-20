@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Cyberpunk 2077 from Steam: how Steam starts it, its settings file, its folder per run and its frames.csv, and a
+"""Cyberpunk 2077 from GOG: its settings file, its folder per run and its frames.csv, and a
 series with nobody at the keys."""
 
 from __future__ import annotations
@@ -10,11 +10,7 @@ import pytest
 from fake_game import FakeCyberpunk, cyberpunk_settings
 
 from game_benchmark import frames, games, runner
-from game_benchmark.profiles import CYBERPUNK
-
-
-def test_steam_starts_it_by_its_number():
-    assert games.launch_address(CYBERPUNK) == "steam://rungameid/1091500"
+from game_benchmark.profiles import CYBERPUNK, LOADED
 
 
 def test_the_agreed_settings_are_written_with_their_place_in_a_list(tmp_path):
@@ -58,9 +54,8 @@ def test_a_series_runs_five_times_and_four_count(tmp_path, qapp):
     assert len(found.copied) == 4 and all(games.FRAMETIMES in path.name for path in found.copied)
     log = frames.read(found.copied[0])
     assert log.game == "Cyberpunk2077" and len(log.times) == 400
-    first = ["enter", "space", "down", "up", "enter", "3", "3", "3", "left", "enter", "enter"]
+    first = ["enter", "space", "space", "down", "up", "enter", "3", "3", "3", "left", "enter", "enter"]
     assert machine.pressed[:len(first)] == first and not machine.on
-    assert len(machine.recordings) == 6         # PresentMon: the main menu, then every run
     options = {f"{g['group_name']}/{o['name']}": o["value"]
                for g in json.loads(machine.settings_file.read_text())["data"] for o in g["options"]}
     assert options["/graphics/presets/ResolutionScaling"] == "Off"
@@ -81,7 +76,7 @@ def test_a_series_writes_its_steps(tmp_path, qapp):
     found = runner.Series(CYBERPUNK, machine, tmp_path / "runs")
     found.start(threaded=False)
     steps = (tmp_path / "runs" / runner.STEPS).read_text(encoding="utf-8")
-    assert "Start: Cyberpunk 2077" in steps and "Key enter: sent, then 5 s" in steps
+    assert "Start: Cyberpunk 2077" in steps and "Key space: sent, then 15 s" in steps
     assert "Runs begun 1, ended" in steps and "Done: 4 counted" in steps
     assert "Game window: minimized, restored to 790x444" in steps     # before the keys (owner, 18-12-2026)
     assert "Game window: 790x444, brought to the front" in steps
@@ -89,17 +84,17 @@ def test_a_series_writes_its_steps(tmp_path, qapp):
 
 def test_after_a_run_the_keys_are_the_owners():
     """Settings opens on the tab of the last time: after a run 3 once and Up twice (owner, 18-12-2026)."""
-    assert [name for name, _ in CYBERPUNK.again] == ["esc", "enter", "space", "down", "up", "enter", "3", "up", "up",
-                                                     "enter", "enter"]
+    assert [name for name, _ in CYBERPUNK.again] == ["esc", "enter", LOADED, "space", "down", "up", "enter", "3", "up",
+                                                     "up", "enter", "enter"]
     # Space only after the loading screen: with 15 s it was lost, and every key after it (19-12-2026)
     for table in (CYBERPUNK.again, CYBERPUNK.later, CYBERPUNK.quit):
-        assert table[:3] == (("esc", 5.0), ("enter", 35.0), ("space", 8.0))
+        assert table[:4] == (("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0))
 
 
 def test_from_the_third_run_on_the_keys_press_no_3():
     """Settings opens on the tab of the last time: Video from the third run of a game on (owner, 18-12-2026)."""
-    assert [name for name, _ in CYBERPUNK.later] == ["esc", "enter", "space", "down", "up", "enter", "up", "up", "enter",
-                                                     "enter"]
+    assert [name for name, _ in CYBERPUNK.later] == ["esc", "enter", LOADED, "space", "down", "up", "enter", "up", "up",
+                                                     "enter", "enter"]
 
 
 def test_a_series_uses_table_1_then_2_then_3(tmp_path, qapp):
@@ -110,7 +105,7 @@ def test_a_series_uses_table_1_then_2_then_3(tmp_path, qapp):
         if name == "esc" or not tables:
             tables.append([])
         tables[-1].append(name)
-    names = [[name for name, _ in table] for table in (CYBERPUNK.to_benchmark, CYBERPUNK.again, CYBERPUNK.later)]
+    names = [[name for name, _ in table if name != LOADED] for table in (CYBERPUNK.to_benchmark, CYBERPUNK.again, CYBERPUNK.later)]
     assert tables[:5] == [names[0], names[1], names[2], names[2], names[2]]
 
 
@@ -137,7 +132,7 @@ def test_a_run_the_second_round_of_keys_starts_needs_no_hand(tmp_path, qapp):
 
 def test_the_game_quits_from_the_main_menu():
     """Back to the main menu as after a run, then Mods, Credits and Quit Game, which asks nothing."""
-    assert [name for name, _ in CYBERPUNK.quit] == ["esc", "enter", "space", "down", "down", "down", "enter"]
+    assert [name for name, _ in CYBERPUNK.quit] == ["esc", "enter", LOADED, "space", "down", "down", "down", "enter"]
 
 
 def test_the_first_key_counts_from_the_games_window(tmp_path, qapp):

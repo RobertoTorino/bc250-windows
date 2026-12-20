@@ -1,3 +1,7 @@
+Changelog: 20-12-2026 06:54:53
+
+Fixed. The reading of the controllers comes from core's `hid` and `dualsense` now. Nothing changes in how the app works.
+
 Changelog: 19-12-2026 21:14:41
 
 Release 0.4.1.

@@ -53,6 +53,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Gaming |
 | ![](../assets/apps/consoles.webp){ .app-icon } [Win PS Remote Play](consoles.md) | Gaming |
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [Win KytyPS5 Manager](kytyps5.md) | Gaming |
+| ![](../assets/apps/loader.webp){ .app-icon } [Win Game Loader](loader.md) | Gaming |
 | ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Sustainable |
 | ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | Sustainable |
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | Sustainable |
@@ -63,6 +64,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/benchmark.webp){ .app-icon } [Win Game Benchmark](benchmark.md) | Graphics |
 | ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | System |
 | ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | System |
+| ![](../assets/apps/settings.webp){ .app-icon } [Win Settings Manager](settings.md) | System |
 | ![](../assets/apps/password.webp){ .app-icon } [Win Password Manager](password.md) | Management |
 | ![](../assets/apps/sftp.webp){ .app-icon } [Win SFTP Manager](sftp.md) | Management |
 | ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | Management |

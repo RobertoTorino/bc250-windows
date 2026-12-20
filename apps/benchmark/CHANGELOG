@@ -1,3 +1,57 @@
+Changelog: 20-12-2026 19:33:12
+
+Fixed. Windows Update could search for updates during a run. It now pauses for the series, together with the other updaters, and comes back after it.
+
+Changelog: 20-12-2026 17:12:54
+
+Added. Before a series, vkpeak measures the GPU's speed once after each start of Windows. The app names a speed that differs more than 3% from the last series, such as with a CU that is off.
+Added. The app reads Windows Defender's exclusions with the administrator's question it already asks, and stops a series when they changed for the game.
+
+Changelog: 20-12-2026 16:53:18
+
+Added. Play first looks at the settings of Windows and the GPU driver that a fair series needs. It names each one that is not right and does not start, unless you choose Start anyway. After the last run it looks again.
+Added. The series does not start when Windows refuses to stop a service or to pause the updaters.
+Fixed. A row left out for one series stayed out of the next ones unseen. Now telemetry, the print spooler, Everything, the updaters and the launchers are checked again before every series.
+
+Changelog: 20-12-2026 04:07:57
+
+Fixed. During a run the app did more work beside the game than it needed.
+Fixed. The app asks the GPU driver for its values every 5 seconds instead of every second, so it disturbs the game less.
+
+Changelog: 20-12-2026 03:23:45
+
+Fixed. The first keys of Cyberpunk 2077 left out the one for its title screen.
+Fixed. The app waited longer than needed for the main menu between two runs of Cyberpunk 2077.
+
+Changelog: 20-12-2026 02:58:20
+
+Added. The question before a series can also stop Everything (file search) and pause the updaters of Brave, Edge, Google and OneDrive. They come back after the series.
+
+Changelog: 20-12-2026 01:13:28
+
+Added. Play asks what to close before a series: browsers, launchers, XDM and other large programs. Nexus Flight Recorder stops for the series. The menu turns the question off.
+
+Added. The same question can shut down WSL, choose the High performance power plan, turn off transparency effects, close Widgets, and stop Windows telemetry and the print spooler. After the series, the app puts back the power plan, the effects, the services and the recorder.
+
+Added. The log has the free memory, the programs and the Windows services that run at the start of a series.
+
+Changelog: 20-12-2026 00:32:04
+
+Added. The window fills the screen, in the look of Win Game Loader. The pages are Benchmark, Compare and Logs, with a box
+for each game. It can be turned off in the menu. The window minimizes when the game starts and comes back after the series.
+
+Added. A GOG game starts directly, without GOG Galaxy, Steam or the game's own launcher. Steam starts only a game that GOG
+has not installed.
+
+Added. The app reads what the board does once a second: the GPU's load, clock, temperature, memory and power, the whole
+chip's power, the CPU, the RAM, the page file and the drive. Each run shows the means, and the 1% low beside the average.
+
+Added. The wait between two runs ends when the GPU's load shows that the game has loaded, instead of after 35 seconds.
+
+Added. The board's values show the GPU's clock limit. The CUs are left out, as Windows does not show them.
+
+Fixed. PresentMon no longer runs beside a game. The frame times come from the game's own file, as they did already.
+
 Changelog: 19-12-2026 21:14:41
 
 Release 0.1.0.

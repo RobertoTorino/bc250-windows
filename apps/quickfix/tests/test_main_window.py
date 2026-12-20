@@ -22,7 +22,7 @@ def test_window_lists_every_quickfix_and_opens_it(qapp):
     window = MainWindow()
     window.show()
     assert window.windowTitle() == APP_NAME
-    assert window.state.text() == "2 quickfixes" and list(window.buttons) == [q.key for q in QUICKFIXES]
+    assert window.state.text() == f"{len(QUICKFIXES)} quickfixes" and list(window.buttons) == [q.key for q in QUICKFIXES]
     opened = window.open_quickfix("tools")
     assert opened.windowTitle() == "Quickfix" and window.open_quickfix("tools") is opened   # the same window again
     opened.close()

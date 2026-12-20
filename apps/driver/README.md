@@ -7,8 +7,9 @@
 
 # Win GPU Driver
 
-Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. It also practices
-a driver install, restore points, backups and restarts. Every step is a mock and changes nothing on the board.
+Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. It turns the
+driver's logs on and off. It also practices a driver install, restore points, backups and restarts. The practice
+changes nothing on the board.
 
 How to install and use it: [Win GPU Driver in the wiki](https://robertotorino.github.io/bc250-windows/apps/driver/).
 

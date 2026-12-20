@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Runs beside a game, from its start to its end: the app's own program with --session and the game. It starts the game,
+writes the log, and listens to the controllers. Holding PS and Options for a second holds the game where it is, and
+once more lets it go on, without the window (owner, 19-12-2026). Without a controller library the game runs all the same.
+
+It takes almost nothing from the game: it looks at the buttons four times a second, and at the processes only when the
+program it started has ended. The game goes on when this process is ended."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+from bc250_core import flight, pauses, pc_games
+from bc250_core.gamelog import GameLog
+from bc250_core.pc_games import Game
+from bc250_core.platform import app_data, outside_bundle
+
+from . import APP_ID, run
+
+FLAG = "--session"
+HOLD = {"guide", "start"}               # PS and Options, or Xbox and Menu
+HELD = 1.0                              # s both are down
+POLL = 0.25                             # s between two looks at the buttons
+LIGHT = "SDL_JOYSTICK_WGI"             # one of SDL's ways to find controllers: it took 4% of a thread all the time
+AGAIN = 3.0                             # s between two looks at what a launcher left running
+
+
+def pack(game: Game, recorder: bool, paused: bool = False) -> str:
+    """The game as one argument of a command."""
+    return json.dumps({"title": game.title, "source": game.source, "program": str(game.program),
+                       "arguments": game.arguments, "folder": str(game.starts_in), "root": str(game.root or ""),
+                       "build": game.build, "recorder": recorder, "paused": paused})
+
+
+def unpack(text: str) -> tuple[Game, bool, bool]:
+    data = json.loads(text)
+    return (Game("game", data["title"], data["source"], Path(data["program"]), data["arguments"], Path(data["folder"]),
+                 Path(data["root"]) if data["root"] else None, data["build"]), bool(data["recorder"]),
+            bool(data.get("paused")))
+
+
+class Chord:
+    """Since when both buttons are down. It counts once, until one of them is let go."""
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self.clock, self.down, self.since = clock, set(), 0.0
+
+    def feed(self, events: list[tuple[str, str, float | bool]]) -> None:
+        for kind, name, value in events:
+            if kind == "removed":
+                self.down.clear()
+            elif kind == "button" and name in HOLD:
+                (self.down.add if value else self.down.discard)(name)
+                self.since = self.clock() if value and self.down == HOLD else 0.0
+
+    def held(self) -> bool:
+        if not self.since or self.clock() - self.since < HELD:
+            return False
+        self.since = 0.0
+        return True
+
+
+def toggle(game: Game) -> None:
+    """Holds the game, or lets it go on."""
+    for found in pc_games.running([game]).values():
+        pc_games.pause(found, not pc_games.paused(found))
+
+
+def _start(game: Game) -> subprocess.Popen:
+    with outside_bundle():                  # the game does not see what the app set up for itself
+        return subprocess.Popen(game.command, cwd=game.starts_in, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def _pad():
+    """The controllers, without WGI. The other ways find them too (measured 19-12-2026 with a DualSense Edge)."""
+    os.environ[LIGHT] = "0"
+    try:
+        from bc250_core.gamepad import PygameSource
+        return PygameSource()
+    except Exception:  # noqa: BLE001  (no controller library, or no SDL: the game runs without the two buttons)
+        return None
+    finally:
+        del os.environ[LIGHT]           # the game starts without it
+
+
+def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
+          clock: Callable[[], float] = time.monotonic, running: Callable[[list[Game]], dict] = pc_games.running,
+          change: Callable[[Game], None] = toggle) -> int:
+    """Until the game has ended, also when its program was a launcher that started the game and left. Its exit code."""
+    chord, look = Chord(clock), 0.0
+    while True:
+        if process.poll() is not None and clock() >= look:
+            if not running([game]):
+                return process.returncode
+            look = clock() + AGAIN
+        if pad is not None:
+            chord.feed(pad.events())
+            if chord.held():
+                change(game)
+        sleep(POLL)
+
+
+def main(text: str) -> int:
+    game, recorder, paused = unpack(text)
+    again = flight.stop() if recorder else ""
+    pad = _pad()
+    log = GameLog(run.log_file(), game.title, program=game.program.name, title="",
+                  build=" ".join(part for part in (game.source, game.build) if part))
+    try:
+        log.begin(game.command, pad.names() if pad else None)
+        try:
+            process = _start(game)
+        except OSError as error:
+            log.note("ERROR", f"{game.title} did not start: {error.strerror or error}.")
+            return 1
+        status = watch(game, process, pad)
+        if again:
+            flight.start(again)
+            again = ""
+        log.end(status)
+        return status
+    finally:
+        if pad is not None:
+            pad.close()
+        if again:
+            flight.start(again)
+        if paused:
+            pauses.Pauses(app_data(APP_ID)).back()

@@ -26,7 +26,9 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from . import bluetooth, controller, hid, inputs
+from bc250_core import dualsense as controller, hid
+
+from . import bluetooth, inputs
 
 CHOICES = (0, 10, 30, 60)           # minutes, as a PS5 offers them; 0 is Off
 DEFAULT_MINUTES = 10

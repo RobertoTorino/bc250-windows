@@ -144,3 +144,13 @@ tile = "portal/images/apps/driver.webp"
 category = "graphics"
 icons = ["apps/benchmark/images/win-game-benchmark"]
 tile = "portal/images/apps/benchmark.webp"
+
+[loader]
+category = "gaming"
+icons = ["apps/loader/images/win-loader"]
+tile = "portal/images/apps/loader.webp"
+
+[settings]
+category = "system"
+icons = ["apps/settings/images/win-settings"]
+tile = "portal/images/apps/settings.webp"

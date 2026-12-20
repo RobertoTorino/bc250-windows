@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """One name for a game whose program has another name on each system (owner, 16-12-2026). Shadow of the Tomb Raider is
-ShadowOfTheTombRaider on Linux and SOTTR.exe on Windows. Steam knows the titles of the installed games and
+ShadowOfTheTombRaider on Linux and SOTTR.exe on Windows. GOG and Steam know the titles of the installed games and
 their folders, so a program in such a folder gives the title. Another program matches a title that is spelled the same,
 or whose initials it is. Nothing is joined when two games fit."""
 
@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bc250_core import pc_games
 from bc250_core.steam import windows_steam
 
 DEPTH = 5                       # how deep a game's folder is searched for its programs (Binaries/Win64)
@@ -92,9 +93,9 @@ def _programs(folder: Path) -> set[str]:
 
 
 def installed(home: Path) -> Titles:
-    """The games Steam installed. Read off the GUI thread: it goes through their folders."""
+    """The games GOG and Steam installed. Read off the GUI thread: it goes through their folders."""
     found = Titles()
-    for title, folder in _steam(home):
+    for title, folder in [*((game.title, game.root) for game in pc_games.gog()), *_steam(home)]:
         if title not in found.titles:
             found.titles.append(title)
         for program in _programs(folder):

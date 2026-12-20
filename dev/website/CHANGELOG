@@ -1,3 +1,12 @@
+Changelog: 19-12-2026 22:37:05
+
+Added. The headline has a third line, "Powered by" with the Nagi logo.
+Added. The card of Win GPU Driver is the first of its category and two cards high, with "Powered by Nagi" and the logo.
+
+Changelog: 19-12-2026 22:27:07
+
+Added. The article has a line for Win Game Loader (copy.md).
+
 Changelog: 19-12-2026 00:10:07
 
 Fixed. A command the app runs in the background shows no console window anymore.

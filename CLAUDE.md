@@ -1,13 +1,26 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 # Claude rules
+
+**The boards.** There are five. Name the board in every statement, and never carry a result from one board to another.
+
+- Bazzite on BC-250: in active development, `bc250-bazzite`
+- Bazzite on PS5: in active development, `ps5-bazzite`
+- Windows on BC-250: in active development, `bc250-windows`
+- Windows on PS5: still to be started
+- Windows on ROG XBOX Ally X: paused for the moment
+
+**What another suite can use.** An improvement that another suite can use goes into Nexus Improvements, in the same change as the code. Add it to `dev/improvements/issues.json` of the suite it was made in, with `"copy": true`, so it stands under To copy. Name the suites that need it and the files to copy. This replaces the old `IMPROVEMENTS.md` and `CHANGES.md`.
+
+**System settings.** A change to a system's settings is made by our own program, never by hand. It is documented: what it changes, what else stops working, and how to undo it.
+
 1. Play a nice sound when your work is finished or if you have to stop for a question.
 2. When something I ask for can't be done as asked, say so and give the other ways to reach what I'm actually after: think past the literal question to the goal behind it.
 3. Before a release, check each of these and say in the handover what is done and what is left:
     - the wiki: the app's chapter and every other chapter that names what changed
     - the website: the app's line in Nexus Website's `copy.md`, and the article written into `bc250-suite`
     - the CHANGELOGs: an entry with its kind for each part that changed, the website's included
-    - `CHANGES.md` in the workspace root: what the other suites need to copy
+    - Nexus Improvements (`dev/improvements/issues.json`): under To copy, what the other suites need to copy
     - `portal/apps.toml`: the app's entry, and its `board_change` matching the wiki box
     - the READMEs, the home page and the apps lists
     - the Privacy page and the disclaimer: every app that goes over the network, and every name that belongs to someone else

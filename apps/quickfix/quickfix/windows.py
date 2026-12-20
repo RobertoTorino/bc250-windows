@@ -11,14 +11,14 @@ from pathlib import Path
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QGridLayout, QLabel, QMessageBox
 
-from bc250_core import window_title
+from bc250_core import dualsense, window_title
 from bc250_core.card import CardWindow
 from bc250_core.platform import launch_in_terminal, open_path, private
 from bc250_core.symbols import StateInfo, install
 from bc250_core.theme import GREEN, GREY, ORANGE
 from bc250_core.widgets import ActionPill, MetricBox, hint_label, same_width
 
-from . import __version__, perflog, state
+from . import __version__, perflog, rescue, state
 from .catalog import BY_KEY, Quickfix
 
 
@@ -226,4 +226,68 @@ class PerfLogWindow(QuickfixWindow):
         return said
 
 
-WINDOWS: dict[str, Callable[[], QuickfixWindow]] = {"tools": ToolsWindow, "perflog": PerfLogWindow}
+# ---------------------------------------------------------------------------------------------------- Rescue
+RESCUE_INFO = ("<b>Rescue</b> gets the board back when a game or the screen freezes, without the power button.<br><br>"
+               "Hold <b>PS</b> and <b>Create</b> on the controller for 5 seconds to end the running game by force. The "
+               "controller rumbles once. Hold them for 15 seconds to restart the board. The controller rumbles twice, "
+               "and Windows' last events go to a file first. What is not saved is lost. Letting go for less than a "
+               "second does not start the count over.<br><br>"
+               "It works with a DualSense and a DualSense Edge. When Windows itself stops, nothing can read the "
+               "controller. Then only the power button helps.<br><br>"
+               "Turn on starts a small program without a window, now and after every sign-in. Turn off stops it.")
+
+
+class RescueWindow(QuickfixWindow):
+    BOXES = ("Watchdog", "Controller service", "Controllers")
+
+    def __init__(self, on: Callable[[], bool] = rescue.turn_on, off: Callable[[], bool] = rescue.turn_off,
+                 running: Callable[[], bool] = rescue.running, armed: Callable[[], bool] | None = None,
+                 find: Callable[[], list] = dualsense.find, warn: Callable[[str], None] | None = None) -> None:
+        super().__init__(BY_KEY["rescue"], RESCUE_INFO)
+        self.switch, self.running, self.find = {True: on, False: off}, running, find
+        self.armed = armed or (lambda: rescue.link().is_file())
+        self.warn = warn or (lambda text: QMessageBox.warning(self, window_title("Rescue"), text))
+        self.boxes = {caption: MetricBox(caption) for caption in self.BOXES}
+        self.on_button = ActionPill("Turn on", "Click to apply")
+        self.on_button.clicked.connect(lambda: self.turn(True))
+        self.off_button = ActionPill("Turn off", "Click to undo")
+        self.off_button.clicked.connect(lambda: self.turn(False))
+        self.set_rows([*self.boxes.values(), self.on_button, self.off_button])
+        self.page.addWidget(hint_label("Hold PS and Create: 5 seconds ends the game, 15 seconds restarts the board."))
+        self.note = hint_label("")
+        self.page.addWidget(self.note)
+        self.page.addStretch(1)
+        self.resize(900, 320)
+        self.refresh()
+
+    def _box(self, caption: str, value: str, tooltip: str, good: bool | None) -> None:
+        box = self.boxes[caption]
+        box.set_value(value, tooltip)
+        box.set_colour(GREY if good is None else GREEN if good else ORANGE)
+
+    def refresh(self) -> None:
+        armed, runs, found = self.armed(), self.running(), self.find()
+        self._box("Watchdog", "None", "Windows uses no hardware watchdog on this board", None)
+        self._box("Controller service", "Runs" if runs else "Stopped" if armed else "Off",
+                  "Started at every sign-in" if armed else "Not started at sign-in", runs if armed or runs else None)
+        self._box("Controllers", str(len(found)), "DualSense and DualSense Edge, on USB or Bluetooth",
+                  True if found else None)
+        self.on_button.setEnabled(not (armed and runs))
+        self.off_button.setEnabled(armed or runs)
+        self.state.set_status("On" if armed and runs else "Stopped" if armed else "Off",
+                              "ok" if armed and runs else "warn" if armed or runs else "info")
+        self.note.setText("Connect a controller to use the buttons." if armed and not found else "")
+
+    def turn(self, on: bool) -> None:
+        try:
+            said = "" if self.switch[on]() else ("The controller service did not start." if on else
+                                                 "The controller service still runs.")
+        except (OSError, RuntimeError) as error:
+            said = str(error)
+        if said:
+            self.warn(said)
+        self.refresh()
+
+
+WINDOWS: dict[str, Callable[[], QuickfixWindow]] = {"tools": ToolsWindow, "perflog": PerfLogWindow,
+                                                    "rescue": RescueWindow}
