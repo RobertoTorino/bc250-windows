@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A Windows board with Shadow of the Tomb Raider on it, for the series: the game answers the keys as the real one did on
-Bazzite on 17-12-2026. R starts a run that ends at once and writes the results, as the game does at its results screen.
-The registry is a dictionary of its own, so no test writes to Windows' registry. Cyberpunk 2077 is the other game: B and
-Enter run its benchmark, which writes a folder per run."""
+Bazzite on 17-12-2026, from the screens it showed on 21-12-2026. R starts a run that ends at once and writes the results, as the game does at its results screen.
+The registry is a dictionary of its own, so no test writes to Windows' registry. Cyberpunk 2077 is the other game: it
+shows its screens as the real one did, B and Enter run its benchmark, which writes a folder per run."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import os
 import time
 from pathlib import Path
 
-from game_benchmark import games, measures
+from game_benchmark import games, measures, screen
 from game_benchmark.profiles import CYBERPUNK, SOTTR
 
 BOARD = {"Cores": "8 cores, 16 threads", "GPU clock limit": "1800 MHz", "Memory split": "8192 MB",
@@ -71,7 +71,11 @@ class FakeMachine:
         self.killed = 0
         self.boot_id = "boot-1"
         self.pointer = 0
-        self.freezes: list[float] = []          # clock times the game logs a freeze
+        self.page = "off"                       # the screen Shadow of the Tomb Raider shows
+        self.row = 0                            # the chosen row of its main menu: Options is 2, Quit Game 4
+        self.first_row = 0                      # the row that is chosen when the main menu comes
+        self.thanks = False                     # the thanks of a first start lie over the menu
+        self.lost_until = 0.0                   # the game stands still until then, and loses its keys
         self.keys_at: list[tuple[str, float]] = []
         self.problem = ""                       # why the game cannot start
         self.gpu = True                         # the GPU driver's tool answers
@@ -81,7 +85,6 @@ class FakeMachine:
         self.not_right: list[str] = []          # settings of Windows or the GPU driver
         self.left_undone: list[str] = []        # steps Windows refused
         self.defender_problem = ""
-        self.load = [10.0]                      # the GPU's load, one a look; the last stays
 
     def missing(self) -> list[str]:
         return []
@@ -129,7 +132,7 @@ class FakeMachine:
     def launch(self, profile) -> str:
         if self.problem:
             return self.problem
-        self.on = True
+        self.on, self.page = True, "launcher"
         self.log.write_text(f"> [Validate Settings] Desktop settings ({self.desktop}, Multi-monitor: off)\r\n",
                             encoding="utf-8")
         return ""
@@ -161,8 +164,33 @@ class FakeMachine:
     def pointer_away(self) -> None:
         self.pointer += 1
 
-    def gpu_load(self) -> float | None:
-        return self.load.pop(0) if len(self.load) > 1 else self.load[0]
+    def there(self) -> set[screen.Mark]:
+        """The marks on the screen now."""
+        rows = {screen.SOTTR_CREDITS: 3, screen.SOTTR_QUIT: 4}      # a chosen row looks different
+        return {"menu": {mark for mark, row in rows.items() if row != self.row}
+                | ({screen.SOTTR_THANKS} if self.thanks else set())
+                | ({screen.SOTTR_OPTIONS} if self.row == 2 else set()),
+                "options": {screen.SOTTR_LIST}, "display": {screen.SOTTR_BENCHMARK},
+                "results": {screen.SOTTR_BENCHMARK, screen.SOTTR_RESULTS}}.get(self.page, set())
+
+    def look(self, marks) -> dict[screen.Mark, float]:
+        there = self.there()
+        return {mark: 1.0 if mark in there else 0.3 for mark in marks}
+
+    def _menu_key(self, name: str) -> None:
+        """What a key does on the game's own screens, before the benchmark."""
+        if self.page == "launcher" and name == "enter":
+            self.page, self.row = "menu", self.first_row
+        elif self.page == "menu" and self.thanks:
+            self.thanks = name != "enter"
+        elif self.page == "menu" and name in ("up", "down"):
+            self.row = (self.row + (1 if name == "down" else -1)) % 5
+        elif self.page == "menu" and name == "enter" and self.row == 2:
+            self.page, self.row = "options", 0
+        elif self.page == "options" and name == "down":
+            self.row += 1
+        elif self.page == "options" and name == "enter" and self.row == 3:
+            self.page = "display"
 
     def start_reading(self, profile) -> None:
         self.reading_now = True
@@ -186,7 +214,10 @@ class FakeMachine:
     def press(self, name: str) -> bool:
         self.pressed.append(name)
         self.keys_at.append((name, self.clock))
-        if name == "r" and self.by_hand_after is None:
+        if self.clock < self.lost_until:
+            return True
+        self._menu_key(name)
+        if name == "r" and self.page in ("display", "results") and self.by_hand_after is None:
             if self.frozen_run == self.runs + 1:
                 self.runs += 1                  # it starts, and never ends
                 with self.log.open("a", encoding="utf-8") as fh:
@@ -199,6 +230,7 @@ class FakeMachine:
 
     def run(self) -> None:
         self.runs += 1
+        self.page = "results"
         stamp = f"2026-12-17_11.{20 + self.runs:02d}.00"
         with self.log.open("a", encoding="utf-8") as fh:
             fh.write(f"> {SOTTR.started}\r\n> {SOTTR.stopped}\r\n> {SOTTR.shown} Monitor #0\r\n")
@@ -215,10 +247,6 @@ class FakeMachine:
     def sleep(self, seconds: float) -> None:
         self.clock += seconds
         self.waits += 1
-        while self.freezes and self.freezes[0] <= self.clock:
-            self.freezes.pop(0)
-            with self.log.open("a", encoding="utf-8") as fh:
-                fh.write(f"> [Epic] LogEOS: {SOTTR.frozen} 23.2671\r\n")
         if self.by_hand_after is not None and self.waits >= self.by_hand_after:
             self.by_hand_after = None
             self.run()                          # started by hand
@@ -239,11 +267,26 @@ def cyberpunk_settings(**changed: object) -> dict:
     return {"version": 154, "data": [{"group_name": group, "options": options} for group, options in groups.items()]}
 
 
+# The screens on which each mark shows
+SHOWS = {screen.CYBERPUNK_INTRO: {"intro"}, screen.CYBERPUNK_TITLE: {"title"}, screen.CYBERPUNK_MENU: {"menu"},
+         screen.CYBERPUNK_SETTINGS: {"settings", "graphics"}, screen.CYBERPUNK_GRAPHICS: {"graphics"},
+         screen.CYBERPUNK_QUESTION: {"question"}}
+
+
 class FakeCyberpunk(FakeMachine):
-    """Cyberpunk 2077 from GOG: no log, its settings in a JSON file, a folder per run in benchmarkResults."""
+    """Cyberpunk 2077 from GOG: no log, its settings in a JSON file, a folder per run in benchmarkResults. Its intro
+    video ends by itself after *intro* s, and a key comes in only once its screen is fully there: the title screen
+    builds for *late* s, the main menu for 5 s after Space, the title comes back 16 s after Enter on the results."""
 
     def __init__(self, root: Path) -> None:
         FakeMachine.__init__(self, root)
+        self.screen = "off"
+        self.since = 0.0                        # when the screen came
+        self.intro = 40.0
+        self.late = 0.0
+        self.tab = 0                            # Settings opens on Sound, and on the last page after that; 3 is Graphics
+        self.looks = 0
+        self.hidden = False                     # the screenshots show none of the marks
         self.folder = root / "Documents" / CYBERPUNK.documents / CYBERPUNK.results
         self.folder.mkdir(parents=True)
         self.settings_file = root / CYBERPUNK.settings
@@ -260,17 +303,46 @@ class FakeCyberpunk(FakeMachine):
 
     def launch(self, profile) -> str:
         self.on = True
+        self._show("intro")
         return ""
+
+    def _show(self, name: str, building: float = 0.0) -> None:
+        self.screen, self.since = name, self.clock + building
+
+    def _now(self) -> str:
+        """The screen, after what changes by itself."""
+        if self.screen == "intro" and self.clock - self.since >= self.intro:
+            self._show("title", self.late)
+        return self.screen if self.clock >= self.since else "building"
+
+    def there(self) -> set[screen.Mark]:
+        self.looks += 1
+        shown = self._now()
+        return set() if self.hidden else {mark for mark, screens in SHOWS.items() if shown in screens}
 
     def press(self, name: str) -> bool:
         self.pressed.append(name)
         self.keys_at.append((name, self.clock))
-        if (self.pressed[-2:] == ["b", "enter"] or self.pressed[-3:] == ["left", "enter", "enter"]
-                or self.pressed[-5:] in (["3", "up", "up", "enter", "enter"], ["enter", "up", "up", "enter", "enter"])):
-            if self.by_hand_after is None:
-                self.run()
-        if self.pressed[-4:] == ["down", "down", "down", "enter"]:
+        shown = self._now()
+        if shown == "intro" and name == "space":
+            self._show("title", self.late)
+        elif shown == "title" and name == "space":
+            self._show("menu", 5.0)
+        elif shown == "menu" and name == "enter" and self.pressed[-3:-1] == ["down", "up"]:
+            self._show("graphics" if self.tab == 3 else "settings", 1.0)
+        elif shown == "menu" and name == "enter" and self.pressed[-4:-1] == ["down"] * 3:
             self.on = False                     # Quit Game
+        elif shown == "settings" and name == "3":
+            self.tab += 1
+            self.screen = "graphics" if self.tab == 3 else "settings"
+        elif shown == "graphics" and name == "b":
+            self._show("question")
+        elif shown == "question" and name == "enter" and self.by_hand_after is None:
+            self.run()
+        elif shown == "results" and name == "esc":
+            self._show("leave")
+        elif shown == "leave" and name == "enter":
+            self._show("title", 16.0)
         return True
 
     def run(self) -> None:
@@ -292,3 +364,4 @@ class FakeCyberpunk(FakeMachine):
                                          encoding="utf-8")
         for path in (run / games.FRAMES, run / games.SUMMARY):
             os.utime(path, (self.clock, self.clock))
+        self._show("results")

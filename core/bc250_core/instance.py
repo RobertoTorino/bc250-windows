@@ -18,6 +18,10 @@ An app that opens what it is given on the command line (a file from the menu ent
 already_running(APP_ID, args) sends them after the show request, and serve(APP_ID, window, on_args) hands them to
 on_args in the running instance. Without arguments the request is the plain show request it always was, and an
 instance that has no on_args only shows its window.
+
+Another app may ask whether the instance is busy and ask it to close (owner, 20-12-2026: Win Game Benchmark closes the
+portal before a series): ask(APP_ID, BUSY) answers "yes" or "no", ask(APP_ID, QUIT) answers "yes" when it closes and "no"
+while it is busy. An instance served without *on_quit* answers neither, and ask() gives "".
 Every app takes it from core; tools/tests/test_no_core_copies.py fails on a copy."""
 
 from __future__ import annotations
@@ -27,7 +31,7 @@ import os
 import time
 from collections.abc import Callable, Sequence
 
-from PyQt6.QtCore import QDir, QLockFile, QObject, pyqtSignal
+from PyQt6.QtCore import QDir, QLockFile, QObject, QTimer, pyqtSignal
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import QWidget
 
@@ -35,6 +39,10 @@ CONNECT_MS = 500
 STARTUP_WAIT_S = 10                     # how long a launch waits for an instance that is still starting
 SHOW = "show"
 ARGS = "args"                           # a launch's own arguments, as a JSON list, after SHOW
+BUSY = "busy"                           # another app asks: busy now? "yes" or "no"
+QUIT = "quit"                           # another app asks the instance to close: "yes", or "no" while it is busy
+ANSWER_S = 2                            # how long ask() waits for the answer
+QUIT_MS = 200                           # the answer leaves before the instance closes
 _locks: dict[str, QLockFile] = {}       # held for the life of the process
 
 
@@ -59,6 +67,36 @@ def forward(message: str, name: str) -> bool:
     return True
 
 
+def ask(app_id: str, message: str) -> str | None:
+    """*message* to the running instance of *app_id*, and its one-line answer: None when none listens, "" when it does
+    not answer."""
+    socket = QLocalSocket()
+    socket.connectToServer(server_name(app_id))
+    if not socket.waitForConnected(CONNECT_MS):
+        return None
+    answer = ""
+    if socket.write((message + "\n").encode("utf-8")) != -1 and socket.waitForBytesWritten(CONNECT_MS):
+        end = time.monotonic() + ANSWER_S
+        while not socket.canReadLine() and time.monotonic() < end:
+            socket.waitForReadyRead(100)
+        if socket.canReadLine():
+            answer = bytes(socket.readLine()).decode("utf-8", errors="replace").strip()
+    socket.abort()
+    return answer
+
+
+def answer(message: str, busy: Callable[[], bool], on_quit: Callable[[], None]) -> str | None:
+    """The answer to BUSY or QUIT (None to any other message); QUIT calls *on_quit* when the instance is not busy."""
+    if message == BUSY:
+        return "yes" if busy() else "no"
+    if message == QUIT:
+        if busy():
+            return "no"
+        on_quit()
+        return "yes"
+    return None
+
+
 class InstanceServer(QObject):
     received = pyqtSignal(str)
 
@@ -67,6 +105,7 @@ class InstanceServer(QObject):
         self.name = name
         self._server = QLocalServer(self)
         self._sockets: set[QLocalSocket] = set()
+        self.answer: Callable[[str], str | None] | None = None      # replies on the same socket, such as to BUSY
         self._server.newConnection.connect(self._accept)
 
     def listen(self) -> bool:
@@ -96,7 +135,11 @@ class InstanceServer(QObject):
     def _read(self, socket: QLocalSocket) -> None:
         while socket.canReadLine():
             line = bytes(socket.readLine()).decode("utf-8", errors="replace").strip()
-            if line:
+            reply = self.answer(line) if line and self.answer is not None else None
+            if reply is not None:
+                socket.write((reply + "\n").encode("utf-8"))
+                socket.flush()
+            elif line:
                 self.received.emit(line)
 
 
@@ -135,11 +178,13 @@ def already_running(app_id: str, args: Sequence[str] = ()) -> bool:
     return True                         # it holds the lock but does not answer: still no second window
 
 
-def serve(app_id: str, window: QWidget,
-          on_args: Callable[[list[str]], None] | None = None) -> InstanceServer:
+def serve(app_id: str, window: QWidget, on_args: Callable[[list[str]], None] | None = None,
+          busy: Callable[[], bool] | None = None, on_quit: Callable[[], None] | None = None) -> InstanceServer:
     """Listen for later launches of *app_id*; each one brings *window* to the front, and the arguments of a launch
-    that has them go to *on_args*."""
+    that has them go to *on_args*. With *busy* and *on_quit*, another app may ask it to close."""
     server = InstanceServer(window, server_name(app_id))
+    if busy is not None and on_quit is not None:
+        server.answer = lambda message: answer(message, busy, lambda: QTimer.singleShot(QUIT_MS, on_quit))
 
     def on_message(message: str) -> None:
         command, _, rest = message.partition(" ")

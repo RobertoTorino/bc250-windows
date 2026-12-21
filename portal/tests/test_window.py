@@ -644,6 +644,14 @@ def test_the_exit_asks_nothing(window, monkeypatch):
     window._job = None
 
 
+def test_another_app_can_ask_the_portal_to_close(window, monkeypatch):
+    """Win Game Benchmark before a series: no question, since core asks only while nothing runs."""
+    monkeypatch.setattr(window, "confirm_exit", lambda: pytest.fail("asked"))
+    window.show()
+    window.quit_when_asked()
+    assert not window.isVisible() and window.exit_confirmed
+
+
 def test_the_desktops_close_asks_only_while_something_runs(window, monkeypatch):
     from PyQt6.QtGui import QCloseEvent
     asked = []

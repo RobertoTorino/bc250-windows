@@ -1,3 +1,12 @@
+Changelog: 21-12-2026 16:43:01
+
+Added. The benchmark report has Shadow of the Tomb Raider's new results: both boards on 21-12-2026, both at 1800 MHz and after a restart. They replace those of 18-12-2026. The conditions list the kernel, the Windows build and the GPU drivers. Its header is larger, has "Powered by" with the Nagi logo for Windows, and Red Dead Redemption 2 is gone from it. The page has a new design: the runs drawn as a landscape of light, the frame rates as rings and beams, stronger colors, the font Saira and the slogan at the top (owner, 21-12-2026).
+Fixed. The wiki's part on Nexus Website names the pill to the newest benchmark report.
+
+Changelog: 21-12-2026 12:32:04
+
+Added. The benchmark report has Cyberpunk 2077's new results: Bazzite of 21-12-2026 and Windows of 20-12-2026, both at 1800 MHz. They replace those of 18-12-2026. Shadow of the Tomb Raider's stay (owner, 21-12-2026).
+
 Changelog: 20-12-2026 22:53:00
 
 Fixed. The article has a line for Win Settings Manager. The website app said that words were missing, and its tests failed.

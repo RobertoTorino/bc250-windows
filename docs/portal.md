@@ -156,6 +156,9 @@ download stops. An installer finishes in its PowerShell window, but the portal d
 there. To exit, move to **Yes** with the arrow keys, the d-pad or the joystick, and press Enter or A. B or Escape
 answers No.
 
+Win Game Benchmark may ask the portal to close before a series. The portal then closes as **✕** does, without a
+question. While a download or an install runs, it stays open.
+
 **Questions.** A question has buttons such as Yes and No, or Install and Cancel. The arrow keys, the d-pad and the
 joystick move between the buttons. Press Enter or A for the button with the focus.
 

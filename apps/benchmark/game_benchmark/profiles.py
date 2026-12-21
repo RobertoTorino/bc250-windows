@@ -4,18 +4,38 @@ results, and the settings agreed for it (owner, 17-12-2026). The values were rea
 1920 x 1080, the High preset, VSync off, ray tracing off and no upscaling, and DirectX 12 where the game asks. They are
 the same values as BC-250 Game Benchmark's on Bazzite, so both systems run with the same settings (owner, 17-12-2026).
 
-A key step's name is a key of keys.CODES, POINTER or LOADED. POINTER is the pointer to the lower right corner, where it
-covers nothing and where a menu that follows the pointer starts from. LOADED waits until the game has loaded, which the
-GPU's load shows; its seconds are the wait when the load does not show it."""
+A key step's name is a key of keys.CODES or POINTER. POINTER is the pointer to the lower right corner, where it covers
+nothing and where a menu that follows the pointer starts from. A See step waits until a mark of screen.py is on screen,
+so the next key goes in when the game takes it (owner, 21-12-2026)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-# A step to the benchmark: a key, and the seconds to wait after it
-Step = tuple[str, float]
+from .screen import (CYBERPUNK_GRAPHICS, CYBERPUNK_INTRO, CYBERPUNK_MENU, CYBERPUNK_QUESTION, CYBERPUNK_SETTINGS,
+                     CYBERPUNK_TITLE, SOTTR_BENCHMARK, SOTTR_CREDITS, SOTTR_LIST, SOTTR_OPTIONS, SOTTR_QUIT,
+                     SOTTR_RESULTS, SOTTR_THANKS, Mark)
+
 POINTER = "pointer"
-LOADED = "loaded"
+
+
+@dataclass(frozen=True)
+class See:
+    """Until *mark* is on screen, *wait* s at most, and *then* s more before the next key: a screen that has just come
+    can let a key pass. While it is not there, *press* is pressed after each look, and a screen with *skip* gets
+    *skip_key*, also when that screen lies over the mark's. *other* counts as the mark too: a chosen row of a menu looks
+    different, so a menu has a mark on two rows (21-12-2026: it came up with Quit Game chosen, and was not seen)."""
+    mark: Mark
+    wait: float
+    then: float = 1.0
+    press: str = ""
+    skip: Mark | None = None
+    skip_key: str = "space"
+    other: Mark | None = None
+
+
+# A step to the benchmark: a key and the seconds to wait after it, or a See
+Step = tuple[str, float] | See
 
 
 @dataclass(frozen=True)
@@ -42,12 +62,12 @@ class Profile:
     started: str = ""                   # the log's line when a run starts
     stopped: str = ""                   # and when it ends
     shown: str = ""                     # its first line once the results are on screen: keys before it are lost
-    frozen: str = ""                    # the log's line after the game stood still: keys in that time are lost
-    by_hand: str = ""                   # how to start the benchmark by hand, for the window that asks for it
+    by_hand: tuple[str, ...] = ()       # how to start the first run by hand, a step each; <b> on what to press or choose
+    by_hand_again: tuple[str, ...] = () # and a later run: the game stands on the results of the one before
     settle: float = 0                   # s on the results screen before a key; 0 is the series' own
-    first_key: float = 0                # s from the game's window to the first key of to_benchmark; 0 is none
-    later: tuple = ()                   # keys from the third run of a game session on; none: again's
 
+
+_CLICK = "Click once on an empty spot in the game."       # the keys go to it, and no row of a menu is chosen
 
 SOTTR_VALUES = {
     "AA": 2,
@@ -168,17 +188,22 @@ SOTTR = Profile(
     gog="1356518037",
     desktop="Resolution: 1920 x 1080, Refresh rate: 60hz",
     launcher=(("enter", 1.0),),                         # Play is chosen when the launcher opens
-    menu_wait=45,
-    # The main menu wraps and starts on its top item. A save adds Continue and Load Game at the top
-    # (17-12-2026), so the keys count from the bottom: Quit Game, Credits, Options.
-    to_benchmark=(("up", 0.6), ("up", 0.6), ("up", 0.6), ("enter", 3.0),        # Options
-                  ("down", 0.6), ("down", 0.6), ("down", 0.6), ("enter", 3.0),  # Display and Graphics
-                  ("r", 1.0)),                                                  # Run benchmark
-    again=(("r", 1.0),),                                # the results screen has Run benchmark too
+    menu_wait=20,                                       # its intro; the menu came 25 s after the launcher, 21-12-2026
+    # Every screen is waited for (21-12-2026: on timers the first key came 50 s after the menu could take it). Up goes on
+    # until Options is the chosen row, so a key that is lost while the game stands still does no harm: after a Mesa
+    # update it did so for 23 s at the main menu (17-12-2026). The menu wraps, and a save adds rows at its top.
+    to_benchmark=(See(SOTTR_CREDITS, 180, skip=SOTTR_THANKS, skip_key="enter", other=SOTTR_QUIT),
+                  See(SOTTR_OPTIONS, 60, press="up"),
+                  ("enter", 0.5), See(SOTTR_LIST, 15),
+                  ("down", 0.6), ("down", 0.6), ("down", 0.6), ("enter", 0.5),  # Display and Graphics
+                  See(SOTTR_BENCHMARK, 30, then=2.0), ("r", 1.0)),
+    again=(See(SOTTR_RESULTS, 30), ("r", 1.0)),         # the results screen has Run benchmark too
     shown="[Validate Settings]",                        # 14 s after the stop on the Bazzite board, 17-12-2026
-    frozen="Large tick time detected",                  # 23 s at the main menu after a Mesa update, 17-12-2026
-    by_hand="Click in the game first. Press Esc until you see the main menu. Choose Options, then Display and Graphics, and press R. The "
-            "series goes on by itself once the benchmark runs.",
+    by_hand=(_CLICK, "Press <b>Esc</b> until the main menu shows.",
+             "Choose <b>Options</b>, then <b>Display and Graphics</b>, and press <b>R</b>."),
+    by_hand_again=(_CLICK, "Do you see <b>Results</b> at the top right? Press <b>R</b>. You are done.",
+                   "Something else? Press <b>Esc</b> until the main menu shows. Choose <b>Options</b>, then "
+                   "<b>Display and Graphics</b>, and press <b>R</b>."),
     quit=(("esc", 2.5), ("esc", 2.5), ("esc", 2.5),     # the results, Display and Graphics, Options
           ("down", 0.6), ("down", 0.6), ("enter", 2.5),  # Options stays chosen, Quit Game is two down
           ("enter", 1.0)),                              # Yes
@@ -255,6 +280,10 @@ CYBERPUNK_VALUES = {
     "/graphics/basic/LensFlares": True,
     "/graphics/basic/MotionBlur": "High",
     "/graphics/basic/Vignette": True,
+    # English, so the app knows the game's screens by their words (20-12-2026: its subtitles had become Turkish unseen)
+    "/language/VoiceOver": "en-us",
+    "/language/Subtitles": "en-us",
+    "/language/OnScreen": "en-us",
 }
 
 # What its summary.json says of the values that matter for the speed, as the owner's run said it on 17-12-2026
@@ -277,9 +306,19 @@ CYBERPUNK_CHECKED = {
     "rayTracedPathTracingEnabled": "false",
 }
 
-# Settings opens on Sound after a start and on the tab of the last time after that; 3 is the tab to the right, 1 the
-# one to the left: Sound, Controls, Gameplay, Graphics, Video, Language, Interface, Key Bindings, Accessibility,
-# Utilities (owner, 18-12-2026).
+# The main menu starts from the pointer in the corner: Down is Mods, and Up from there Settings (owner, 18-12-2026).
+# Settings opens on Sound after a start and on the tab of the last time after that; 3 is the tab to the right: Sound,
+# Controls, Gameplay, Graphics, Video, Language, Interface, Key Bindings, Accessibility, Utilities. B on Graphics runs the
+# benchmark, Enter confirms. Every screen on the way is waited for (21-12-2026): on timers the first keys were lost, sent
+# 35, 42 and 50 s after the window (20-12-2026), and so was Space while the game still loaded (19-12-2026).
+_MENU = See(CYBERPUNK_MENU, 30)
+_TO_SETTINGS = (("down", 1.0), ("up", 1.0), ("enter", 0.5), See(CYBERPUNK_SETTINGS, 15),
+                See(CYBERPUNK_GRAPHICS, 15, press="3"))
+_RUN = (("b", 0.5), See(CYBERPUNK_QUESTION, 10), ("enter", 3.0))
+# The intro video plays by itself up to the title screen, about 40 s; Space skips it
+_TO_MENU = (See(CYBERPUNK_TITLE, 180, skip=CYBERPUNK_INTRO), ("space", 0.5), _MENU)
+# Between two runs: the results are on screen with summary.json; Esc asks whether to leave, Enter leaves for the title
+_BACK = (("esc", 2.0), ("enter", 1.0), See(CYBERPUNK_TITLE, 90), ("space", 0.5), _MENU)
 
 CYBERPUNK = Profile(
     title="Cyberpunk 2077",
@@ -297,35 +336,16 @@ CYBERPUNK = Profile(
     results="benchmarkResults",
     menu_wait=0,                                        # its own launcher is skipped
     settle=8,                                           # the results screen comes with summary.json
-    # The owner's keys on the Windows board, 18-12-2026: Enter skips the film, Space 5 s later the title screen, Down 5 s
-    # after that, then Up, Enter, 3 three times, Left, Enter and Enter, 1 s apart. The first key was 37 s after the press on Start,
-    # which was 28 s after the game's window with Steam open. With Steam closed the window came 10 s later, and the keys
-    # were lost (19-12-2026). So the time counts from the window.
-    # One Space was never enough: sent 35, 42 or 50 s after the window it started nothing, and the next round's Space did
-    # (20-12-2026). On Bazzite the first Space skips the film and the second one leaves the title screen, so here too.
-    first_key=30,
-    to_benchmark=(("enter", 5.0), ("space", 15.0), ("space", 5.0),
-                  ("down", 1.0), ("up", 1.0), ("enter", 1.0),
-                  ("3", 1.0), ("3", 1.0), ("3", 1.0),
-                  ("left", 1.0), ("enter", 1.0), ("enter", 0.0)),
-    # The owner's keys and times after a run on the Windows board, 18-12-2026.
-    # Settings opens on the tab of the last time, so after a run 3 once and Up twice reach the benchmark, and Enter
-    # twice runs it, as in table 1 (owner, 18-12-2026).
-    # Esc asks to go back to the main menu, Enter does, and the title screen waits for Space. With 15 s for the loading
-    # screen, Space and every key after it were lost (19-12-2026, seen in pictures). So LOADED ends it, 35 s at most.
-    again=(("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0),
-           ("down", 1.0), ("up", 1.0), ("enter", 1.0),
-           ("3", 1.0), ("up", 1.0), ("up", 1.0), ("enter", 1.0), ("enter", 0.0)),
-    # From the third run on, Settings opens on Video, where the second run left it, so no 3 (owner, 18-12-2026).
-    later=(("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0),
-           ("down", 1.0), ("up", 1.0), ("enter", 1.0),
-           ("up", 1.0), ("up", 1.0), ("enter", 1.0), ("enter", 0.0)),
-    by_hand="Click in the game first. Press Esc until you see the main menu. Choose Settings, then Graphics, and press "
-            "B. The series goes on by itself once the benchmark runs.",
-    # Back to the main menu as after a run; there Down is Mods, then Credits and Quit Game, which quits at
-    # once: a second Enter would land in the window behind it (19-12-2026).
-    quit=(("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0),
-          ("down", 1.0), ("down", 1.0), ("down", 1.0), ("enter", 2.0)),
+    to_benchmark=(*_TO_MENU, *_TO_SETTINGS, *_RUN),
+    again=(*_BACK, *_TO_SETTINGS, *_RUN),
+    by_hand=(_CLICK, "Do you see the title screen? Press <b>Space</b>.",
+             "In the main menu, choose <b>Settings</b>, then <b>Graphics</b>. Press <b>B</b>, then <b>Enter</b>."),
+    by_hand_again=(_CLICK, "Do you see the results of a run? Press <b>Esc</b>, then <b>Enter</b>.",
+                   "Do you see the title screen? Press <b>Space</b>.",
+                   "In the main menu, choose <b>Settings</b>, then <b>Graphics</b>. Press <b>B</b>, then <b>Enter</b>."),
+    # From the main menu Down is Mods, then Credits and Quit Game, which quits at once: a second Enter would land in the
+    # window behind it (19-12-2026).
+    quit=(*_BACK, ("down", 1.0), ("down", 1.0), ("down", 1.0), ("enter", 2.0)),
 )
 
 PROFILES = (SOTTR, CYBERPUNK)

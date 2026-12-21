@@ -14,9 +14,9 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from bc250_core import flight, pauses, processes, programs
+from bc250_core import flight, instance, pauses, processes, programs
 from bc250_core.full.before import RECORDER
-from bc250_core.platform import NO_WINDOW
+from bc250_core.platform import NO_WINDOW, SUITE
 from bc250_core.programs import Program
 
 WSL, PLAN, TRANSPARENCY, WIDGETS = "wsl", "power-plan", "transparency", "widgets"
@@ -24,6 +24,8 @@ HIGH = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"           # Windows' own High perf
 THEME = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 WIDGET_PROGRAMS = ("widgets.exe", "widgetboard.exe", "widgetservice.exe")
 WSL_PROGRAMS = ("vmmemwsl", "vmmemwsl.exe")
+# The portal closes on request, and an app that was opened from it stays (owner, 20-12-2026)
+PORTAL, PORTAL_NAME, PORTAL_PROGRAM = SUITE, "BC250 Windows Suite", "windows-suite.exe"
 STATE = "ready.json"                                    # in the app's folder
 BACK = "Back after the series"
 EXCLUSIONS, END = "defender.txt", "end"                 # in the app's folder: what Defender leaves alone, and its last line
@@ -71,9 +73,10 @@ class Ready:
                  services: Callable[[], list[str]] = programs.services,
                  updaters: Callable[[], list[str]] = pauses.makers,
                  listed: Callable[[], list[processes.Detail]] = processes.details,
-                 end: Callable[[list[int]], object] = processes.end) -> None:
+                 end: Callable[[list[int]], object] = processes.end,
+                 ask: Callable[[str, str], str | None] = instance.ask) -> None:
         self.folder, self.run, self.effects, self.set_effects = folder, run, effects, set_effects
-        self.listed, self.end = listed, end
+        self.listed, self.end, self.ask = listed, end, ask
         self.pauses = pauses.Pauses(folder, administrator, services, updaters, windows_update=True)
 
     def plan(self) -> str:
@@ -84,8 +87,13 @@ class Ready:
         return [detail.pid for detail in self.listed() if detail.name.lower() in names]
 
     def rows(self) -> list[Program]:
-        """The steps that are open. One with closes is checked at every series: without it the series does not compare."""
+        """The steps that are open. One with closes is checked at every series: without it the series does not compare.
+        The portal is not checked while it is busy, and stays open then."""
         found = []
+        busy = {"yes": True, "no": False}.get(self.ask(PORTAL, instance.BUSY) or "")
+        if busy is not None:
+            found.append(Program(PORTAL, f"Close {PORTAL_NAME}", not busy,
+                                 note="Busy with an install or a download" if busy else "Open it again after the series"))
         if self._pids(WSL_PROGRAMS):
             found.append(Program(WSL, "Shut down WSL (Linux)", False, note="What runs in it stops"))
         if self.plan() not in ("", HIGH):
@@ -97,10 +105,11 @@ class Ready:
         return found + [replace(row, closes=True) for row in self.pauses.rows(f"Asks for an administrator. {BACK}")]
 
     def undone(self, keys: set[str]) -> list[str]:
-        """The steps of *keys* that prepare() could not do. Widgets may open again by itself. Nobody but an administrator
+        """The steps of *keys* that prepare() could not do. Widgets may open again by itself, and the portal
+        may take a moment to close. Nobody but an administrator
         sees the updaters' tasks, so they count as paused when Windows let the app ask for it. Windows Update it does see."""
         asked = (self.folder / pauses.WAITING).is_file()
-        return [row.name for row in self.rows() if row.key in keys and row.key != WIDGETS
+        return [row.name for row in self.rows() if row.key in keys and row.key not in (WIDGETS, PORTAL)
                 and not (row.key == pauses.UPDATERS and asked and not self.pauses.updating())]
 
     # --- Before and after a series -------------------------------------------------------------------------------
@@ -123,6 +132,9 @@ class Ready:
     def prepare(self, keys: set[str]) -> list[str]:
         """Does the steps of *keys*, and gives a line for the log of each. What to put back is kept before it changes."""
         state, lines = self._state(), []
+        if PORTAL in keys:
+            lines.append(f"{PORTAL_NAME} closed" if self.ask(PORTAL, instance.QUIT) == "yes" else
+                         f"{PORTAL_NAME} is busy, so it stays open")
         if RECORDER in keys and (again := flight.stop()):
             state["recorder"] = again
             self._keep(state)

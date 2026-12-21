@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QApplication
 from bc250_core import notify as desktop
 from game_benchmark import hand
 from game_benchmark.main_window import MainWindow
+from game_benchmark.profiles import PROFILES
 
 
 @pytest.fixture
@@ -64,3 +65,10 @@ def test_nothing_opens_over_the_game_and_stop_ends_it_at_once(qapp, tmp_path, he
     assert window.said == "Stopped: Stopped by hand. The game was ended." and machine.killed == 1
     assert not window.waiting and not window.hand_alert.timer.isActive()
     window.close()
+
+
+def test_a_notification_shows_all_the_steps():
+    for profile in PROFILES:
+        for steps in (profile.by_hand, profile.by_hand_again):
+            text = hand.todo(10, 10, steps)
+            assert steps and len(text) <= 255 and "<" not in text and text.count("\n") == len(steps)

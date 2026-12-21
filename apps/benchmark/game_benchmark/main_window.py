@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window, full screen in the portal's look as Win Game Loader (owner, 20-12-2026), on core's FullWindow. Benchmark runs a
-game's own benchmark, Compare shows a game's runs on both systems, and Logs lists the files they come from. The games are
+game's own benchmark, Previous shows its earlier series, Runs lists every run that counts, Compare shows a game's runs on both
+systems, and Logs lists the files they come from. The games are
 in boxes over the pages, and the chosen one counts for all pages. Every log counts until it is unchecked. Which logs count
 and which part of each are the app's settings, so no log file is changed. The logs are read off the GUI thread: an hour of
 play is a file of some 20 MB."""
@@ -25,11 +26,13 @@ from bc250_core.platform import open_path, private, show_in_folder
 from bc250_core.programs import STEAM
 from bc250_core.widgets import InfoButton, about
 
-from . import APP_NAME, INFO, LOGO_PATH, __version__, frames, games, logs, names, profiles, report, runner
+from . import (APP_NAME, INFO, LOGO_PATH, __version__, board, frames, games, history, logs, measures, names, profiles,
+               ready, report, runner)
 from .charts import Bars, Lines, heading, legend, set_heading, without
 from .hand import HandAlert
 from .log_dialog import LogDialog
 from .run_page import RunPage
+from .tables import PreviousPage, RunsPage, Shown
 
 WIKI = "https://robertotorino.github.io/bc250-windows/apps/benchmark/"
 ABOUT = ("Runs a game's own benchmark on Windows, and compares it with the same game on Bazzite. The Bazzite runs come "
@@ -39,8 +42,8 @@ ABOUT = ("Runs a game's own benchmark on Windows, and compares it with the same 
 COLUMNS = ("Game", "System", "Recorded", "Seconds", "Average", "Note")
 NO_GAME = "None recorded yet"
 ASK_KEY = "ask_before_game"                     # whether to ask what to close, as Win Game Loader
-PAGES = ("Benchmark", "Compare", "Logs")
-BENCHMARK, COMPARE, LOGS = range(len(PAGES))
+PAGES = ("Benchmark", "Previous", "Runs", "Compare", "Logs")
+BENCHMARK, PREVIOUS, RUNS, COMPARE, LOGS = range(len(PAGES))
 CHART_SIZE, HEADING_FONT, TABLE_FONT, TABLE_ROW = 1.3, 22, 20, 42      # at full size: a chart is so many times as large
 ROWS, ROW_HIGH = 6, 76                          # of the logs to delete, before they scroll
 
@@ -96,6 +99,7 @@ class MainWindow(FullWindow):
         self.leaving = False                        # Exit during a series: the window closes once the game is ended
         self.entries: list[logs.Entry] = []
         self.shown: list[logs.Entry] = []
+        self.shown_runs: list[Shown] = []           # the runs that count, as Runs shows them
         self.stats: dict[str, list[frames.Stats]] = {}
         self.reader: _Reader | None = None          # kept alive until its thread reports
         self.games: dict[str, str] = {}             # the games of the logs, the newest log's first: key and title
@@ -131,7 +135,7 @@ class MainWindow(FullWindow):
         self.edit_button = SymbolButton(glyphs.edit, "Edit: open the log in your text editor")
         self.delete_button = SymbolButton(glyphs.delete, "Delete: choose which of the selected logs to delete")
         self.folder_button = SymbolButton(glyphs.folder, "Folder: show the log in its folder")
-        self.own_buttons = ((), (self.save_button,),
+        self.own_buttons = ((), (), (), (self.save_button,),
                             (self.view_button, self.edit_button, self.delete_button, self.folder_button))
         for button, action in ((self.play_button, self.start_series), (self.stop_button, self.stop_series),
                                (self.add_button, self.add_bazzite), (self.refresh_button, self.refresh),
@@ -154,10 +158,13 @@ class MainWindow(FullWindow):
         boxes.setLayout(self.box_row)
         self.box_area = self._scroll(boxes)
         self.box_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.run_page = RunPage()
+        self.run_page, self.previous_page, self.runs_page = RunPage(), PreviousPage(), RunsPage()
         self.pages = QStackedWidget()
-        for page in (self._scroll(self.run_page), self._scroll(self._compare_page()), self._logs_page()):
+        for page in (self._scroll(self.run_page), self._scroll(self.previous_page), self.runs_page,
+                     self._scroll(self._compare_page()), self._logs_page()):
             self.pages.addWidget(page)
+        self.headings += [self.previous_page.heading, self.runs_page.heading]
+        self.tables = (self.previous_page.table, self.runs_page.table, self.table)
         contents = QWidget()
         self.contents = QVBoxLayout(contents)
         self.contents.setContentsMargins(0, 0, 0, 0)
@@ -186,13 +193,15 @@ class MainWindow(FullWindow):
             box.set_scale(self.scale)
         self._fit_boxes()
         self.run_page.rescale(px)
+        self.previous_page.rescale(px)
         for chart in (self.bars, self.lines):
             chart.set_size(CHART_SIZE * self.scale)
         self.lines.setMinimumHeight(px(150))                    # both charts fit a 1080p screen
         for part in self.headings:
             set_heading(part, px(HEADING_FONT))
-        self.table.setStyleSheet(f"QTableWidget, QHeaderView::section {{ font-size:{px(TABLE_FONT)}px; }}")
-        self.table.verticalHeader().setDefaultSectionSize(px(TABLE_ROW))
+        for table in self.tables:
+            table.setStyleSheet(f"QTableWidget, QHeaderView::section {{ font-size:{px(TABLE_FONT)}px; }}")
+            table.verticalHeader().setDefaultSectionSize(px(TABLE_ROW))
 
     def _fit_boxes(self) -> None:
         """Large boxes over the runs, small ones over the charts and the logs, which need the room."""
@@ -213,7 +222,7 @@ class MainWindow(FullWindow):
             self.stop_button.click()
 
     def show_page(self, page: int) -> None:
-        """BENCHMARK, COMPARE or LOGS, with the page's own symbols at the end of the row."""
+        """One of PAGES, by its number, with the page's own symbols at the end of the row."""
         self.page = page
         self.pages.setCurrentIndex(page)
         for number, button in enumerate(self.page_buttons):
@@ -507,6 +516,8 @@ class MainWindow(FullWindow):
         listed = before.found()
         if games.gog_game(profile) is None:                     # Steam starts this one, so it stays open
             listed = [program for program in listed if program.key != STEAM]
+        if any(step.key == ready.PORTAL for step in steps):     # the portal has a row of its own
+            listed = [program for program in listed if program.key != ready.PORTAL_PROGRAM]
         listed += steps
         for program in listed:
             if program.closes:
@@ -623,16 +634,47 @@ class MainWindow(FullWindow):
     def runs(self) -> dict[str, list[list[float]]]:
         """The chosen game's frame times, by system: the logs that count, each cut to its part."""
         found: dict[str, list[list[float]]] = {system: [] for system in frames.SYSTEMS}
+        for entry, times in self.counted():
+            found[entry.log.system].append(times)
+        return found
+
+    def counted(self) -> list[tuple[logs.Entry, list[float]]]:
+        found = []
         for entry in self.entries:
             if entry.log and entry.game.lower() == self.game and self.counts(entry.path):
                 times = frames.cut(entry.log.times, *self.part(entry.path))
                 if len(times) >= frames.MIN_FRAMES:
-                    found[entry.log.system].append(times)
+                    found.append((entry, times))
         return found
+
+    def show_history(self) -> None:
+        """Previous and Runs: the game's series, and its runs that count with the board of their series."""
+        mine = [entry for entry in self.entries if entry.log and entry.game.lower() == self.game and entry.path.exists()]
+        series = [found for found in history.load(self.runs_folder) if found.game.lower() == self.game]
+        known = {run["file"] for found in series for run in found.runs}
+        alone = []
+        for entry in mine:
+            if measures.FRAMETIMES in entry.path.name and entry.path.name not in known:
+                found = frames.stats(entry.log.times)
+                alone.append(history.Run(entry.path.name, entry.game, entry.log.system, entry.path.stat().st_mtime,
+                                         f"{found.avg:.1f}", {**entry.values, history.LOW: f"{found.low1:.1f}"}))
+        series += history.put_together(alone)
+        places = {run["file"]: (number, found.board) for found in series
+                  for number, run in enumerate(found.runs, 1) if run["file"]}
+        self.shown_runs = []
+        for entry, times in self.counted():
+            number, values = places.get(entry.path.name, (None, {}))
+            self.shown_runs.append(Shown(
+                entry.path, entry.log.system, entry.path.stat().st_mtime if entry.path.exists() else 0.0,
+                frames.stats(times), entry.values, number,
+                entry.log.kernel or history.kernel(values), history.driver(values)))
+        self.previous_page.show_all(series, {run.path.name: run.stats for run in self.shown_runs})
+        self.runs_page.show_runs(self.shown_runs)
 
     def show_game(self) -> None:
         runs = self.runs()
-        self.stats = {system: [frames.stats(times) for times in found] for system, found in runs.items()}
+        self.show_history()
+        self.stats = {system: [run.stats for run in self.shown_runs if run.system == system] for system in frames.SYSTEMS}
         self.bars.show_stats(self.stats)
         self.lines.show_times({system: frames.middle(found) for system, found in runs.items()})
         counted = " and ".join(f"{len(found)} {system}" for system, found in runs.items())
@@ -646,7 +688,9 @@ class MainWindow(FullWindow):
         if not folder:
             return
         added = logs.add_bazzite(Path(folder), self.bazzite)
+        series = logs.add_history(Path(folder), self.runs_folder)
         self.after_reading = (f"{added} Bazzite {'run' if added == 1 else 'runs'} added." if added else
+                              f"The board's settings of {series} Bazzite series added." if series else
                               "No new Bazzite runs in that folder.")
         self.refresh()
 
@@ -662,10 +706,11 @@ class MainWindow(FullWindow):
                                                     "Page (*.html)")
         if not name:
             return
-        kernels = sorted({e.log.kernel for e in self.entries if e.log and e.log.kernel and self.counts(e.path)
-                          and e.game.lower() == self.game})
+        ran_on = {system: [sorted({value for run in self.shown_runs if run.system == system
+                                   and (value := getattr(run, part)) != board.NONE}) for part in ("kernel", "driver")]
+                  for system in frames.SYSTEMS}
         try:
-            Path(name).write_text(report.page(game, self.stats, kernels, self.picture()), encoding="utf-8")
+            Path(name).write_text(report.page(game, self.stats, ran_on, self.picture()), encoding="utf-8")
         except OSError as error:
             self.say(f"Not saved: {private(error.strerror or str(error))}")
             return

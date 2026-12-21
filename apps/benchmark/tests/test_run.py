@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 from fake_game import BOARD, FakeMachine
 
-from game_benchmark import frames, games, runner
+from game_benchmark import frames, games, hand, measures, runner
 from game_benchmark.profiles import CYBERPUNK, SOTTR
 
 
@@ -47,7 +47,7 @@ def test_a_series_runs_five_times_and_four_count(machine, tmp_path, qapp):
     assert [args[2] for args in done] == ["71.5", "72.5", "73.5", "74.5", "75.5"]
     assert sorted(path.name for path in (tmp_path / "runs").glob("*.txt")) == [path.name for path in found.copied]
     assert len(found.copied) == 4 and frames.read(found.copied[0]).game == "SOTTR"
-    # From the bottom of the wrapping main menu: with or without a save, three times up is Options (17-12-2026)
+    # The launcher, up until Options is the chosen row, and three down in its list to Display and Graphics
     assert machine.pressed[:10] == ["enter", "up", "up", "up", "enter", "down", "down", "down", "enter", "r"]
     assert machine.pressed.count("r") == 5 and not machine.on          # and the game quit
     assert len(seen["checked"]) == 5
@@ -180,12 +180,55 @@ def test_a_waiting_system_update_stops_the_series_before_it_starts(machine, tmp_
     assert not machine.on
 
 
-def test_keys_wait_until_the_game_stops_freezing(machine, tmp_path, qapp):
-    machine.freezes = [50, 58]                  # clock times the game logs a freeze, during the menu's wait and after
+def test_keys_lost_while_the_game_stands_still_do_no_harm(machine, tmp_path, qapp):
+    found, seen = series(machine, tmp_path, qapp)
+    found.starting.connect(lambda: setattr(machine, "lost_until", machine.clock + 45))
+    launch = machine.launch
+    machine.launch = lambda profile: (launch(profile), setattr(machine, "page", "menu"))[0]     # the launcher's key came in
+    found.start(threaded=False)
+    assert seen["done"][0][0] is True and "Waiting" not in [args[1] for args in seen["ran"]]
+    assert machine.pressed.count("up") > 3 and machine.runs == 5
+
+
+def test_the_thanks_of_a_first_start_are_closed(machine, tmp_path, qapp):
+    machine.thanks = True
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"][0][0] is True
-    assert machine.first_key_at("down") >= 58 + runner.QUIET
+    assert seen["done"][0][0] is True and machine.pressed[:3] == ["enter", "enter", "up"]
+
+
+@pytest.mark.parametrize("row", range(5))
+def test_the_menu_is_seen_whichever_row_is_chosen(machine, tmp_path, qapp, row):
+    machine.first_row = row                     # 21-12-2026: Quit Game was, and the app waited for a menu that was there
+    found, seen = series(machine, tmp_path, qapp)
+    found.start(threaded=False)
+    assert seen["done"][0][0] is True and machine.runs == 5
+
+
+def test_the_steps_for_a_hand_fit_the_screen_the_game_shows(machine, tmp_path, qapp):
+    found, seen = series(machine, tmp_path, qapp)
+    asked = []
+    found.hand.connect(lambda text: (asked.append(text), setattr(machine, "by_hand_after", machine.waits + 5)))
+    found.ran.connect(lambda run, state, average, _note: setattr(machine, "by_hand_after", 10**9)
+                      if run == 3 and state == "Done" else None)
+    machine.by_hand_after = 10**9
+    found.start(threaded=False)                 # 21-12-2026: round 5 stood on its results, the text began at the menu
+    assert asked == [hand.todo(1, 5, SOTTR.by_hand), hand.todo(5, 5, SOTTR.by_hand_again)]
+    assert "Results" not in asked[0] and "Results" in asked[1] and seen["done"][0][0] is True
+
+
+def test_the_next_run_starts_as_soon_as_the_results_show(machine, tmp_path, qapp):
+    found, _seen = series(machine, tmp_path, qapp)
+    found.start(threaded=False)
+    times = [at for key, at in machine.keys_at if key == "r"]       # the fake game logs its results before the wait for them
+    assert len(times) == 5 and all(later - at < runner.SHOWN_WAIT + 10 for at, later in zip(times, times[1:]))
+
+
+def test_the_log_says_which_screens_came(machine, tmp_path, qapp):
+    found, _seen = series(machine, tmp_path, qapp)
+    found.start(threaded=False)
+    steps = (tmp_path / "runs" / runner.STEPS).read_text(encoding="utf-8")
+    assert "Screen sottr-credits: seen after" in steps and "Key up: sent, until sottr-options" in steps
 
 
 def test_a_series_waits_for_a_hand_as_long_as_it_takes(machine, tmp_path, qapp):
@@ -201,7 +244,7 @@ def test_stop_while_it_waits_for_a_hand_ends_the_game(machine, tmp_path, qapp):
     asked = []
     found.hand.connect(lambda text: (asked.append(text), found.abandon()))
     found.start(threaded=False)
-    assert asked == [f"The keys did not start the benchmark. {SOTTR.by_hand}"]
+    assert asked == [hand.todo(1, 5, SOTTR.by_hand)]
     assert seen["done"] == [(False, "Stopped by hand. The game was ended.")] and machine.killed == 1
 
 
@@ -221,7 +264,7 @@ def test_each_run_has_its_readings_and_its_slowest_frames(machine, tmp_path, qap
     assert (values["GPU load"], values["Chip power"], values["Swap"], values["SSD write"]) == ("97 %", "95 W", "—", "0.4 MB/s")
     assert float(values[runner.LOW]) > 0 and not machine.reading_now
     written = sorted((tmp_path / "runs").glob("*.csv"))
-    assert len(written) == 4 and all(runner.READINGS in path.name for path in written)      # the warm-up has none
+    assert len(written) == 4 and all(measures.READINGS in path.name for path in written)      # the warm-up has none
     assert written[0].read_text(encoding="utf-8").startswith("Time (s),GPU load (%),GPU clock (MHz)")
 
 
@@ -239,21 +282,6 @@ def test_a_game_that_cannot_start_says_why(machine, tmp_path, qapp):
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
     assert seen["done"] == [(False, machine.problem)]
-
-
-def waited(machine, tmp_path, load) -> float:
-    machine.load = list(load)
-    began = machine.clock
-    runner.Series(SOTTR, machine, tmp_path / "runs")._loaded(35)
-    return machine.clock - began
-
-
-def test_the_loading_screen_ends_when_the_gpu_is_calm_again(machine, tmp_path, qapp):
-    """Space came at 15 s and was lost, with every key after it (19-12-2026)."""
-    assert 20 <= waited(machine, tmp_path, [10.0] * 4 + [85.0] * 36 + [15.0]) <= 23
-    assert waited(machine, tmp_path, [85.0] * 4 + [15.0]) == runner.LOAD_LEAST     # never sooner
-    assert waited(machine, tmp_path, [15.0]) == 35                                # no loading seen: the wait that worked
-    assert waited(machine, tmp_path, [90.0]) == runner.LOAD_WAIT                  # it never calmed down
 
 
 def test_a_gog_game_starts_by_itself(tmp_path, gog, monkeypatch):

@@ -21,8 +21,10 @@ class Windows:
         self.running = ["DiagTrack", "RpcSs", "Spooler"]
         self.open = [Detail(5, 1, "vmmemWSL", 5, 0, False), Detail(6, 1, "WidgetBoard.exe", 6, 0, False)]
         self.asked: list[str] = []
+        self.portal: str | None = None                      # its answer when it is asked: busy, or None when it is closed
         self.ready = ready.Ready(folder, self.run, lambda: self.effects, lambda value: setattr(self, "effects", value),
-                                 self.administrator, lambda: list(self.running), list, lambda: list(self.open), self.end)
+                                 self.administrator, lambda: list(self.running), list, lambda: list(self.open), self.end,
+                                 self.ask)
 
     def run(self, *command: str) -> str:
         if command[:2] == ("powercfg", "/setactive"):
@@ -36,6 +38,13 @@ class Windows:
             raise Declined()
         self.asked.append(arguments)
         self.running = ["RpcSs"]
+
+    def ask(self, app_id: str, message: str) -> str | None:
+        assert app_id == "bc250-windows-suite"
+        if message == "quit" and self.portal == "no":
+            self.portal = None
+            return "yes"
+        return "no" if message == "quit" else self.portal
 
     def end(self, pids: list[int]) -> None:
         self.open = [detail for detail in self.open if detail.pid not in pids]
@@ -102,3 +111,19 @@ def test_defender_is_read_with_the_same_question(windows, tmp_path):
     assert windows.ready.exclusions(0) == ["C:\\Games"] and not path.exists()
     script = ready._EXCLUSIONS
     assert '"' not in script and "%" not in script      # both mean something to cmd.exe
+
+
+def test_the_open_portal_is_asked_to_close(windows):
+    windows.portal = "no"                               # not busy
+    row = windows.ready.rows()[0]
+    assert (row.key, row.name, row.closes) == (ready.PORTAL, "Close BC250 Windows Suite", True)
+    assert windows.ready.prepare({ready.PORTAL}) == ["BC250 Windows Suite closed"]
+    assert ready.PORTAL not in [row.key for row in windows.ready.rows()]
+
+
+def test_a_busy_portal_stays_open(windows):
+    windows.portal = "yes"
+    row = windows.ready.rows()[0]
+    assert (row.key, row.closes, row.note) == (ready.PORTAL, False, "Busy with an install or a download")
+    assert windows.ready.prepare({ready.PORTAL}) == ["BC250 Windows Suite is busy, so it stays open"]
+    assert windows.ready.undone({ready.PORTAL}) == []

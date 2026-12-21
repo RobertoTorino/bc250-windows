@@ -40,13 +40,13 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 The window fills the screen. You can turn that off in the menu behind ☰. A controller and the arrow keys work it as they do
 in [Win Game Loader](loader.md#the-window).
 
-Each game has a box. The chosen game counts for all three pages: Benchmark, Compare and Logs. LB and RB switch the page.
+Each game has a box. The chosen game counts for all five pages: Benchmark, Previous, Runs, Compare and Logs. LB and RB switch the page.
 
 | Symbol | What it does |
 |---|---|
 | Play | Starts a series of the chosen game, or goes on with a saved one |
 | Stop | Ends the series after the run that is going on, or discards a saved one |
-| Add | Copies the Bazzite runs from a folder |
+| Add | Copies the Bazzite runs and their series from a folder |
 | Refresh | Reads the runs again |
 | Info | Says what the app does |
 | Log | Opens `steps.log`, with every step of a series |
@@ -61,7 +61,8 @@ count. The other four count.
 
 The app knows two games: Shadow of the Tomb Raider and Cyberpunk 2077. Before the series, the app writes the agreed
 settings. Shadow of the Tomb Raider's go into the game's key in the registry. Cyberpunk 2077's go into its settings
-file. They are the same values as BC-250 Game Benchmark writes on Bazzite.
+file. They are the same values as BC-250 Game Benchmark writes on Bazzite. For Cyberpunk 2077 they include English voices,
+subtitles and screen texts.
 
 A GOG game starts directly. GOG Galaxy and Steam stay closed, so they take nothing from the game. Cyberpunk 2077's own
 launcher is skipped. Only a game that GOG has not installed starts through Steam. Start the game once yourself before
@@ -78,7 +79,8 @@ Play first looks at the settings of Windows and of the GPU driver. When one is n
 | Game Bar and its recording | Off | In the Windows settings, under **Gaming** |
 | DS4Windows | Closed | Exit it from its icon beside the clock |
 | The GPU driver's game logs | Off | In [Win GPU Driver](driver.md) |
-| The screen's mode and scale, the Windows build, Defender's real-time protection, the GPU driver and its changed settings | As in the last series | Where you changed it |
+| The desktop | 1920 x 1080 at 100%, also at a first series | In the Windows settings, under **System**, **Display** |
+| The screen's refresh rate, the Windows build, Defender's real-time protection, the GPU driver and its changed settings | As in the last series | Where you changed it |
 | The GPU's speed, in GFLOPS | Within 3% of the last series | See below |
 | Whether Windows Defender leaves the game's folder alone | As in the game's last series | In Windows Security, under **Exclusions** |
 
@@ -98,6 +100,7 @@ Play then looks at what takes something from the game. It asks what to do about 
 | Row | What happens |
 |---|---|
 | A launcher, a web browser, XDM or a large program | Closes, as in [Win Game Loader](loader.md#before-a-game-starts). Steam is not in the list when it has to start the game. |
+| BC250 Windows Suite, the portal | Closes, when it is open. Open it again after the series. While it installs or downloads, the row is unchecked and it stays open. |
 | Nexus Flight Recorder | Stops for the series |
 | WSL | Shuts down, with all that runs in it |
 | The power plan | Changes to High performance |
@@ -116,28 +119,52 @@ The app only asks when a row is checked. **Ask before a benchmark** in the ☰ m
 leaves your programs open, and still does the other checked steps.
 
 The window minimizes when the game starts, and comes back after the series. The app presses the keys to the benchmark.
-Between two runs, it waits until the GPU's load shows that the game has loaded. It waits 35 seconds when the load does
-not show that.
+It presses each key once its screen has come. It looks at the screen about once a second.
+
+For Shadow of the Tomb Raider it waits for these screens:
+
+- the main menu, where **Enter** closes the thanks of a first start
+- the main menu with **Options** chosen, which **Up** reaches
+- the list of **Options**
+- **Display and Graphics** with **Run benchmark**
+- the results of a run
+
+For Cyberpunk 2077 it waits for these screens:
+
+- the intro video, which **Space** skips
+- the title screen
+- the main menu
+- a page of **Settings**, and then the **Graphics** page
+- the question **Run Benchmark**
+
+The app knows each screen by a spot that looks the same every time, such as a menu or a button. The pictures of these
+spots come from a screen of 1920 x 1080. The app looks only between runs, never during one. It keeps no picture of your
+screen.
 
 The app keeps the series after every step. When a series stops, a run hangs or the board restarts, you don't start
 over. Play then goes on with the runs that are left, after a new warm-up that does not count. The board must be the same
 as at the start of the series. Stop discards the saved series. Its runs that count stay on **Logs**.
 
 The app writes every step of a series to `steps.log`, with its time. The file is in the folder
-`%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds each key the app sends and each wait. It also
+`%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds each key the app sends, each wait and each screen it saw or missed. It also
 holds each run the game begins and ends, and why a series stopped. At the start of a series, it lists the programs of 20
 MB or more and the Windows services that run. It also gives the free memory. Before each round of keys, it says whether the
 game's window was minimized and gives the window's size.
 
-When a run does not start within 15 seconds, the app sends its keys once more and waits 30 seconds. If the run still
-does not start, the series pauses and asks for you. The app sends no keys, and nothing opens over the game:
+When a screen does not come in time, or a run does not start within 30 seconds, the series pauses and asks for you. The app sends no keys, and nothing opens over the game:
 
 - A warning sound plays every 10 seconds, until you press a key or a mouse button.
 - A Windows notification says what to do. Windows can hold it back while a game runs full screen. You then find it in
   the notification center, and the same text is at the bottom of the app's window.
 
-Start the benchmark in the game by hand. The series goes on by itself once it runs. It waits as long as you need.
-Stop ends a paused series at once, and the game with it.
+The text names the run and says what to press, step by step. After a run, the game usually stands on its results:
+
+- In Shadow of the Tomb Raider, press **R** on the results.
+- In Cyberpunk 2077, press **Esc** and **Enter** on the results, and **Space** on the title screen. Choose
+  **Settings**, then **Graphics**, and press **B** and **Enter**.
+
+Click on an empty spot in the game first, so no row of a menu is chosen. The series goes on by itself once the benchmark
+runs. It waits as long as you need. Stop ends a paused series at once, and the game with it.
 
 #### The values of a run
 
@@ -177,11 +204,36 @@ The app checks the board before every run. A series stops when a value changes, 
 does not start while an update waits for a restart. Windows does not show how many CUs run. The GPU's speed, measured before the
 series, shows when one is off.
 
+### Previous
+
+**Previous** lists every series of the chosen game, of both systems. Choose a series to see its runs and its board below,
+as **Benchmark** showed them.
+
+| Column | What it means |
+|---|---|
+| Runs that count | The runs of the series whose logs are checked on **Logs** |
+| Average, 1% low | The median of those runs |
+| GPU limit | The GPU's highest clock at the start of the series |
+| Kernel or build | The build on Windows, or the kernel on Bazzite |
+| Driver | The GPU driver on Windows, or Mesa on Bazzite |
+
+The app saves the board's settings with every series. A dash means that a value was not saved. The app puts older series
+together from the times of their runs.
+
+### Runs
+
+**Runs** lists every run that counts, of both systems. Each run has its frame rates, what the board did, the build and the
+driver.
+
+Click a column to sort on it. Click it again to turn the order around. A dash always comes last. **Previous** sorts the
+same way.
+
 ### Compare
 
 Compare shows the runs of both systems side by side. The Windows runs are the series' own. **Add** copies the Bazzite
-runs from a folder, such as a USB stick with BC-250 Game Benchmark's runs. **Save** writes the comparison as one web
-page.
+runs from a folder, such as a USB stick with BC-250 Game Benchmark's runs. Copy its whole folder, so the board's readings
+and the kernel of each series come along. **Save** writes the comparison as one web page. It also names the kernels and
+the drivers of the runs.
 
 ### Logs
 
@@ -196,6 +248,7 @@ Logs lists every run of both systems. Uncheck a run to leave it out of Compare.
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark\` | The settings of the last series, and what to put back after a series, while it runs |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\` | The runs of the series, and the readings of each run |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-bazzite-logs\` | The Bazzite runs that Add copied |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\history.db` | Every series, with its board and its runs |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-bazzite-logs\` | The Bazzite runs that Add copied, with their readings |
 
 The folders stay when you remove the app.

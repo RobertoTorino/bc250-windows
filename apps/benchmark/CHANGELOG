@@ -1,3 +1,16 @@
+Changelog: 21-12-2026 16:33:15
+
+Fixed. When a run does not start, the notification names the run and says what to press on each screen, in numbered steps. It only told the way from the main menu, also when the game stood on the results of a run.
+
+Changelog: 21-12-2026 14:10:30
+
+Added. Previous lists every series of a game and shows its runs and its board again. Runs lists every run that counts, and a click on a column sorts on it. The app now keeps the Windows build, the GPU driver and the board of every series.
+Added. Add also copies the readings and the series of BC-250 Game Benchmark, with their kernel and Mesa. Save names the kernels and the drivers of the runs.
+Added. Before a series, the app asks the open portal to close. It stays open while it installs or downloads.
+Added. The desktop must be 1920 x 1080 at 100%, also at a first series.
+Fixed. The app now waits for the game's screen before each key, instead of a fixed time. The first keys came too early or too late. It knows the main menu of Shadow of the Tomb Raider whichever row is chosen.
+Fixed. Cyberpunk 2077 now runs with English subtitles, so the app knows its screens.
+
 Changelog: 20-12-2026 22:36:00
 
 Release 0.2.0.

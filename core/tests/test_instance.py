@@ -152,3 +152,33 @@ def test_launch_during_startup_waits_instead_of_opening_a_second_window(qapp, mo
     server.close()
     dispose(server)
     starting.unlock()
+
+
+def test_another_app_asks_whether_it_is_busy_and_asks_it_to_close(qapp):
+    app_id = f"bc250-test-ask-{os.getpid()}"
+    busy, quits = [True], []
+    window = QWidget()
+    server = instance.serve(app_id, window, busy=lambda: busy[0], on_quit=lambda: quits.append(1))
+    answers = []
+
+    def ask(message):
+        answers.append(in_thread(lambda: instance.ask(app_id, message)))
+
+    ask(instance.BUSY)
+    ask(instance.QUIT)                              # busy: it stays
+    busy[0] = False
+    ask(instance.BUSY)
+    ask(instance.QUIT)
+    assert answers == ["yes", "no", "no", "yes"] and pump_until(lambda: quits == [1])
+    assert instance.ask(f"bc250-test-nobody-{os.getpid()}", instance.BUSY) is None
+    server.close()
+    dispose(server, window)
+
+
+def test_an_instance_without_a_quit_does_not_answer(qapp):
+    assert instance.answer("show", lambda: False, lambda: None) is None
+    window = QWidget()
+    server = instance.serve(f"bc250-test-mute-{os.getpid()}", window)
+    assert server.answer is None
+    server.close()
+    dispose(server, window)

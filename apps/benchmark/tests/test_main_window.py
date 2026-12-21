@@ -71,15 +71,15 @@ def test_a_window_without_logs(qapp, tmp_path):
 
 def test_each_page_has_its_own_symbols(window):
     window.show()
-    assert [button.text() for button in window.page_buttons] == ["Benchmark", "Compare", "Logs"]
+    assert [button.text() for button in window.page_buttons] == ["Benchmark", "Previous", "Runs", "Compare", "Logs"]
 
     def seen():
         return [number for number, buttons in enumerate(window.own_buttons) if any(b.isVisible() for b in buttons)]
     assert window.page == main_window.BENCHMARK and seen() == []
-    window.page_buttons[1].click()
-    assert window.page == main_window.COMPARE and seen() == [1]
+    window.page_buttons[3].click()
+    assert window.page == main_window.COMPARE and seen() == [3]
     window.step_page(1)                                 # the controller's RB
-    assert window.page == main_window.LOGS and seen() == [2] and window.page_buttons[2].lit
+    assert window.page == main_window.LOGS and seen() == [4] and window.page_buttons[4].lit
     window.step_page(1)
     assert window.page == main_window.BENCHMARK
 

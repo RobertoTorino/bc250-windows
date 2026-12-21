@@ -103,7 +103,8 @@ INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH
 1. `create_app()` sets the names, style, fonts and icon. It also makes the mouse wheel change a list, a number
    field or a slider only after a click on it.
 2. `instance.already_running()` brings an open window to the front instead of opening a second one.
-3. `exec_app()` runs the event loop and handles SIGTERM.
+3. `exec_app()` runs the event loop and handles SIGTERM. It hides the terminal that `run.ps1` runs in, and shows it again
+   when the app ends.
 
 ```python
 def main() -> int:
@@ -121,6 +122,13 @@ Some apps open what they are given on the command line, such as a file, or a hos
 - `instance.already_running(INFO.app_id, args)` sends them along.
 - `instance.serve(INFO.app_id, window, on_args=...)` gives them to the running window.
 - The window opens them as it would at start-up. Win shadPS4 Manager, for example, opens the package in Extract PKG.
+
+Another app may ask an open app to close, as Win Game Benchmark does with the portal before a series:
+
+- `instance.serve(INFO.app_id, window, busy=..., on_quit=...)` lets it answer.
+- `instance.ask(app_id, instance.BUSY)` answers "yes" or "no". `instance.ask(app_id, instance.QUIT)` answers "yes"
+  when the app closes, and "no" while it is busy.
+- An app served without these answers neither.
 
 `--version` prints the app's version and the core it runs on.
 

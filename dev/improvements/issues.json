@@ -1,5 +1,5 @@
 {
- "next": 20,
+ "next": 21,
  "apps": [
   {
    "number": 0,
@@ -386,7 +386,15 @@
      "id": 15,
      "text": "Look at the system's settings before a series, and do not start when one is not right.",
      "copy": true,
-     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Game Benchmark.\n\nOn 20-12-2026 the updaters were left out for one test, and the app remembered it for the next series without a word. Settings also changed between two series, and nobody could remember them all. Now Play looks at them first, names what is not right, and compares the rest with the last series. Every row is checked again each time.\n\nBazzite needs a list of its own: the governor and its GPU limits, the CPU governor and boost, the memory split, MangoHud, the updates' timers, Baloo, and the screen's mode and scale.\n\nSince 20-12-2026 17:13 it also measures the GPU's speed with vkpeak once after each start, so a CU that is off shows. Bazzite can do the same.\n\n**Copy from:** `apps/benchmark/game_benchmark/baseline.py` in bc250-windows, with `tests/test_baseline.py`, `_Checker` and `ask_to_close` in `main_window.py`, `undone` in `ready.py`, and the Benchmark part of `docs/apps/benchmark.md`."
+     "done": "20-12-2026",
+     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Game Benchmark.\n\nOn 20-12-2026 the updaters were left out for one test, and the app remembered it for the next series without a word. Settings also changed between two series, and nobody could remember them all. Now Play looks at them first, names what is not right, and compares the rest with the last series. Every row is checked again each time.\n\nBazzite needs a list of its own: the governor and its GPU limits, the CPU governor and boost, the memory split, MangoHud, the updates' timers, Baloo, and the screen's mode and scale.\n\nSince 20-12-2026 17:13 it also measures the GPU's speed with vkpeak once after each start, so a CU that is off shows. Bazzite can do the same.\n\nBC-250 Game Benchmark on Bazzite has it too, with a list of its own. ps5-bazzite has no Game Benchmark yet.\n\n**Copy from:** `apps/benchmark/game_benchmark/baseline.py` in bc250-windows, with `tests/test_baseline.py`, `_Checker` and `ask_to_close` in `main_window.py`, `undone` in `ready.py`, and the Benchmark part of `docs/apps/benchmark.md`."
+    },
+    {
+     "id": 20,
+     "text": "Shadow of the Tomb Raider: the main menu is known whichever row is chosen.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Game Benchmark.\n\nSeen on Windows on BC-250 on 21-12-2026: the menu came up with Quit Game chosen. The mark was a picture of Credits and Quit Game, both not chosen, so the app waited for a menu that was there (0.60). Now each row is a mark of its own and one of the two is enough (See has other). Why Quit Game was chosen is not known.\n\n**Copy from:** apps/benchmark/game_benchmark/marks/sottr-credits.webp, sottr-quit.webp, screen.py, profiles.py and _see in runner.py, with fake_game.py, test_run.py and test_screen.py.\n\nBuilt in BC-250 Game Benchmark on Bazzite too on 21-12-2026, uncommitted. ps5-bazzite has no Game Benchmark yet.",
+     "done": "21-12-2026"
     }
    ]
   },

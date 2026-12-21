@@ -21,7 +21,7 @@ from PyQt6.QtCore import QSettings, QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QWidget
 
-from . import appinfo
+from . import appinfo, console
 
 from .appinfo import AppInfo
 from .theme import Theme, apply_theme
@@ -76,13 +76,18 @@ def switch_theme(theme: Theme, stylesheet: str = "") -> None:
 
 
 def exec_app(app: QApplication) -> int:
-    """app.exec(), but logout or SIGTERM/SIGINT quit the app cleanly instead of killing it mid-event."""
+    """app.exec(), but logout or SIGTERM/SIGINT quit the app cleanly instead of killing it mid-event. The terminal the app
+    was started from is hidden meanwhile."""
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: app.quit())
     tick = QTimer()
     tick.timeout.connect(lambda: None)      # lets Python handle signals while Qt's event loop runs
     tick.start(500)
-    return app.exec()
+    show_terminal = console.hide()
+    try:
+        return app.exec()
+    finally:
+        show_terminal()
 
 
 def run_app(info: AppInfo, window_factory: Callable[[], QWidget], qt_args: Sequence[str] = (),

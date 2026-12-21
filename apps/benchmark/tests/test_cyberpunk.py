@@ -7,10 +7,10 @@ from __future__ import annotations
 import json
 
 import pytest
-from fake_game import FakeCyberpunk, cyberpunk_settings
+from fake_game import FakeCyberpunk, FakeMachine, cyberpunk_settings
 
-from game_benchmark import frames, games, runner
-from game_benchmark.profiles import CYBERPUNK, LOADED
+from game_benchmark import frames, games, hand, runner
+from game_benchmark.profiles import CYBERPUNK, SOTTR
 
 
 def test_the_agreed_settings_are_written_with_their_place_in_a_list(tmp_path):
@@ -54,8 +54,8 @@ def test_a_series_runs_five_times_and_four_count(tmp_path, qapp):
     assert len(found.copied) == 4 and all(games.FRAMETIMES in path.name for path in found.copied)
     log = frames.read(found.copied[0])
     assert log.game == "Cyberpunk2077" and len(log.times) == 400
-    first = ["enter", "space", "space", "down", "up", "enter", "3", "3", "3", "left", "enter", "enter"]
-    assert machine.pressed[:len(first)] == first and not machine.on
+    first = ["space", "space", "down", "up", "enter", "3", "3", "3", "b", "enter"]
+    assert machine.pressed[:len(first)] == first and machine.pressed.count("b") == 5 and not machine.on
     options = {f"{g['group_name']}/{o['name']}": o["value"]
                for g in json.loads(machine.settings_file.read_text())["data"] for o in g["options"]}
     assert options["/graphics/presets/ResolutionScaling"] == "Off"
@@ -76,71 +76,57 @@ def test_a_series_writes_its_steps(tmp_path, qapp):
     found = runner.Series(CYBERPUNK, machine, tmp_path / "runs")
     found.start(threaded=False)
     steps = (tmp_path / "runs" / runner.STEPS).read_text(encoding="utf-8")
-    assert "Start: Cyberpunk 2077" in steps and "Key space: sent, then 15 s" in steps
+    assert "Start: Cyberpunk 2077" in steps and "Key space: sent, on cyberpunk-intro, 1.00" in steps
     assert "Runs begun 1, ended" in steps and "Done: 4 counted" in steps
     assert "Game window: minimized, restored to 790x444" in steps     # before the keys (owner, 18-12-2026)
     assert "Game window: 790x444, brought to the front" in steps
 
 
-def test_after_a_run_the_keys_are_the_owners():
-    """Settings opens on the tab of the last time: after a run 3 once and Up twice (owner, 18-12-2026)."""
-    assert [name for name, _ in CYBERPUNK.again] == ["esc", "enter", LOADED, "space", "down", "up", "enter", "3", "up",
-                                                     "up", "enter", "enter"]
-    # Space only after the loading screen: with 15 s it was lost, and every key after it (19-12-2026)
-    for table in (CYBERPUNK.again, CYBERPUNK.later, CYBERPUNK.quit):
-        assert table[:4] == (("esc", 5.0), ("enter", 1.0), (LOADED, 35.0), ("space", 5.0))
-
-
-def test_from_the_third_run_on_the_keys_press_no_3():
-    """Settings opens on the tab of the last time: Video from the third run of a game on (owner, 18-12-2026)."""
-    assert [name for name, _ in CYBERPUNK.later] == ["esc", "enter", LOADED, "space", "down", "up", "enter", "up", "up",
-                                                     "enter", "enter"]
-
-
-def test_a_series_uses_table_1_then_2_then_3(tmp_path, qapp):
+@pytest.mark.parametrize("intro, late", [(40.0, 0.0), (0.0, 12.0), (90.0, 3.0)])
+def test_each_key_waits_for_its_screen_and_none_is_lost(tmp_path, qapp, intro, late):
+    """21-12-2026: on timers the first Space came 40 s after the title screen could take it, and the keys for Settings
+    came while the main menu was still building. The video skipped, a video that is over with a slow title screen, a
+    long video skipped."""
     machine = FakeCyberpunk(tmp_path / "board")
-    runner.Series(CYBERPUNK, machine, tmp_path / "runs").start(threaded=False)
-    tables = []
-    for name in machine.pressed:
-        if name == "esc" or not tables:
-            tables.append([])
-        tables[-1].append(name)
-    names = [[name for name, _ in table if name != LOADED] for table in (CYBERPUNK.to_benchmark, CYBERPUNK.again, CYBERPUNK.later)]
-    assert tables[:5] == [names[0], names[1], names[2], names[2], names[2]]
-
-
-def test_a_run_the_second_round_of_keys_starts_needs_no_hand(tmp_path, qapp):
-    """The hand window took the game out of full screen although the second round had started the run (18-12-2026)."""
-    machine = FakeCyberpunk(tmp_path / "board")
-    started = machine.run
-    rounds = []
-
-    def lost_once():
-        rounds.append(machine.clock)
-        if len(rounds) not in (1, 3):           # the first round of the first two runs starts nothing
-            started()
-
-    machine.run = lost_once
+    machine.intro, machine.late = intro, late
     found = runner.Series(CYBERPUNK, machine, tmp_path / "runs")
-    asked, done = [], []
-    found.hand.connect(asked.append)
-    found.done.connect(lambda *args: done.append(args))
-    found.start(threaded=False)
-    assert not asked and done == [(True, "4 runs count. Compare shows them.")]
-    assert len(rounds) == 7                     # five runs, two of them with a second round
+    machine.launch(CYBERPUNK)
+    started = machine.clock
+    assert found._keys(CYBERPUNK.to_benchmark) and machine.runs == 1
+    first = ["space", "space", "down", "up", "enter", "3", "3", "3", "b", "enter"]
+    skipped = intro > 0                                 # Space skips the video; without one there is nothing to skip
+    assert machine.pressed == (first if skipped else first[1:])
+    title_key = machine.keys_at[1 if skipped else 0][1]
+    assert 0 <= title_key - (started + late) <= 2.5     # Space as soon as the title screen takes it
+    assert machine.first_key_at("down") - title_key >= 5.0      # the menu's keys only once it is built
 
 
-def test_the_game_quits_from_the_main_menu():
-    """Back to the main menu as after a run, then Mods, Credits and Quit Game, which asks nothing."""
-    assert [name for name, _ in CYBERPUNK.quit] == ["esc", "enter", LOADED, "space", "down", "down", "down", "enter"]
-
-
-def test_the_first_key_counts_from_the_games_window(tmp_path, qapp):
-    """With Steam closed the window came 10 s later, and keys timed from the press on Start were lost (19-12-2026)."""
+def test_the_keys_stop_where_a_screen_does_not_come(tmp_path, qapp):
     machine = FakeCyberpunk(tmp_path / "board")
-    launch, window = machine.launch, machine.window
-    at = []
-    machine.launch = lambda profile: at.append(machine.clock) or launch(profile)
-    machine.window = lambda title: window(title) if machine.clock >= at[0] + 20 else None
-    runner.Series(CYBERPUNK, machine, tmp_path / "runs").start(threaded=False)
-    assert machine.keys_at[0][0] == "enter" and machine.keys_at[0][1] >= at[0] + 20 + CYBERPUNK.first_key
+    machine.hidden = True
+    found = runner.Series(CYBERPUNK, machine, tmp_path / "runs")
+    machine.launch(CYBERPUNK)
+    started = machine.clock
+    assert not found._keys(CYBERPUNK.to_benchmark)
+    assert machine.pressed == [] and machine.clock - started >= 180
+    assert "Screen cyberpunk-title: NOT seen in 180 s, 0.30 at most" in (tmp_path / "runs" / runner.STEPS).read_text(encoding="utf-8")
+
+
+def test_a_run_that_starts_by_the_last_of_the_keys_pressed_again_counts(tmp_path, qapp):
+    """21-12-2026: the keys pressed once more took 39 s, and the 30 s for the start ended while they were pressed."""
+    machine = FakeMachine(tmp_path / "board")
+    machine.on, machine.page = True, "display"
+    found = runner.Series(SOTTR, machine, tmp_path / "runs")
+    keys = (("enter", 20.0), ("r", 3.0))                # enter starts nothing in the fake game, R starts a run
+    assert found._started(machine.folder, machine.log, 0, keys)
+    assert machine.pressed == ["enter", "r"]
+
+
+def test_a_screen_that_does_not_come_asks_for_a_hand(tmp_path, qapp):
+    machine = FakeCyberpunk(tmp_path / "board")
+    machine.hidden, machine.by_hand_after = True, 400
+    found = runner.Series(CYBERPUNK, machine, tmp_path / "runs")
+    asked = []
+    found.hand.connect(lambda text: (asked.append(text), setattr(machine, "hidden", False)))
+    found.start(threaded=False)
+    assert asked == [hand.todo(1, 5, CYBERPUNK.by_hand)] and machine.runs == 5

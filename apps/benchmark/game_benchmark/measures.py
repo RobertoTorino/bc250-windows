@@ -27,6 +27,7 @@ COLUMNS = {"GPU load": "%", "GPU clock": "MHz", "GPU temp": "°C", "GPU memory":
 GROUPS = (("GPU", ("GPU load", "GPU clock", "GPU temp", "GPU memory")), ("CPU", ("CPU load", "CPU temp")),
           ("Power", ("GPU power", "Chip power")), ("Memory", ("RAM", "Swap")),
           ("SSD", ("SSD read", "SSD write", "SSD busy", "SSD temp")))
+READINGS, FRAMETIMES = "_readings_", "_frametimes_"      # in the name of a run's readings, and of its frame times
 GB = 1024 ** 3
 PAGE = 4096                                         # bytes in a page of Windows on this processor
 GPU_EVERY = 5                                       # s between two questions to the driver's tool, which Windows starts each time
@@ -144,6 +145,35 @@ def means(samples: list[Sample]) -> dict[str, str]:
         digits = 1 if unit == "GB" or mean < 10 and name.startswith("SSD") else 0
         found[name] = f"{mean:.{digits}f} {unit}" if values else board.NONE
     return found
+
+
+def beside(frametimes: Path) -> Path:
+    """The readings' file of a run, beside its frame times."""
+    return frametimes.with_name(frametimes.stem.replace(FRAMETIMES, READINGS) + ".csv")
+
+
+def read(path: Path) -> list[Sample]:
+    """The readings write() left, or [] without them. A column the file does not have gives no value."""
+    try:
+        with path.open(newline="", encoding="utf-8", errors="replace") as fh:
+            rows = list(csv.reader(fh))
+    except (OSError, csv.Error):
+        return []
+    names = [name.partition(" (")[0] for name in rows[0]] if rows else []
+    places = [names.index(name) if name in names else None for name in ("Time", *COLUMNS)]
+    samples = []
+    for row in rows[1:]:
+        values = [_float(row[at]) if at is not None and at < len(row) else None for at in places]
+        if values[0] is not None:
+            samples.append(tuple(values))
+    return samples
+
+
+def _float(text: str) -> float | None:
+    try:
+        return float(text)
+    except ValueError:
+        return None
 
 
 def write(path: Path, samples: list[Sample]) -> None:

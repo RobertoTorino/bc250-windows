@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The settings of Windows and of the GPU driver that a fair series needs, looked at when Play is pressed (owner, 20-12-2026:
-they are the fixed base of a board for games, and nobody has to remember them). FIXED ones have one right value. The
-others, such as the screen's mode and every setting of the GPU driver that is not its factory value, must be as they were
+they are the fixed base of a board for games, and nobody has to remember them). FIXED ones have one right value, and so
+have the desktop's size and scale. The others, such as the screen's refresh rate and every setting of the GPU driver that is not its factory value, must be as they were
 at the last series, so two series compare. So must the GPU's speed, which vkpeak measures once after each start of Windows:
 it falls when a CU is off. The app changes none of them. Read without an administrator, but for Defender's exclusions."""
 
@@ -19,6 +19,7 @@ from bc250_core.platform import NO_WINDOW, SUITE, outside_bundle, powershell_arg
 from bc250_core.sensors import DriverTool
 
 STATE = "last-settings.json"                            # in the app's folder: what the last series ran with
+DESKTOP, SCALE = "1920x1080", "100%"                    # as on Bazzite (owner, 21-12-2026)
 DRIVER = "GPU driver setting "                          # before its name, among the ones to remember
 SPEED, SPEED_STATE = "GPU speed", "gpu-speed.json"      # GFLOPS, and the start of Windows it was measured in
 SPEED_OFF = 0.03                                        # two CUs are 5%, and two runs of vkpeak differ by 0.1%
@@ -72,6 +73,17 @@ def query(run=subprocess.run) -> dict:
     return found if isinstance(found, dict) else {}
 
 
+def desktop(mode: str, scale: str) -> dict[str, str]:
+    """A line for the screen's size and one for its scale, by their names, when they are not the ones of a series. What
+    Windows does not say is left to the comparison with the last series."""
+    wrong = {}
+    if re.match(r"\d+x\d+ ", mode) and mode.partition(" at ")[0] != DESKTOP:
+        wrong["Screen"] = f"Screen is {mode}. It must be {DESKTOP}."
+    if re.fullmatch(r"[1-9]\d*%", scale) and scale != SCALE:
+        wrong["Display scale"] = f"Display scale is {scale}. It must be {SCALE}."
+    return wrong
+
+
 def driver(lines: list[str]) -> dict[str, str] | None:
     """The settings of the GPU driver that somebody changed, from its tool's snapshot; None when there is none."""
     try:
@@ -122,7 +134,10 @@ class Baseline:
             return [UNREAD]
         wrong = [text for key, text in FIXED.items() if found.get(key) is not True]
         self.now, last = {name: str(value) for name, value in kept.items()}, _read(self.file)
-        names = [name for name in self.now if name in last]     # one that a newer app looks at has nothing to compare
+        desk = desktop(self.now.get("Screen", ""), self.now.get("Display scale", ""))
+        wrong += desk.values()
+        # One that a newer app looks at has nothing to compare, and the desktop is named once
+        names = [name for name in self.now if name in last and name not in desk]
         if changed is None:
             wrong.append(UNREAD_DRIVER)
         else:

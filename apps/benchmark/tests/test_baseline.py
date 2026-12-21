@@ -56,13 +56,25 @@ def test_what_changed_since_the_last_series(board):
     board.look.remember()
     board.found["keep"]["Display scale"] = "125%"
     board.tool.answer = snapshot(KeepLogs=1)
-    wrong = ["Display scale is 125%. In the last series: 100%.",
+    wrong = ["Display scale is 125%. It must be 100%.",
              "GPU driver setting DpmMaxMHz is factory value. In the last series: 1800.",
              "GPU driver setting KeepLogs is 1. In the last series: factory value."]
     assert board.look.check() == wrong
     assert board.look.check() == wrong                  # until a series starts with it
     board.look.remember()
-    assert board.look.check() == []
+    assert board.look.check() == wrong[:1]              # one right value, whatever the last series had
+
+
+def test_the_desktop_must_be_1920_x_1080_at_100(board):
+    board.found["keep"].update({"Screen": "3840x2160 at 120 Hz", "Display scale": "200%"})
+    lines = ["Screen is 3840x2160 at 120 Hz. It must be 1920x1080.", "Display scale is 200%. It must be 100%."]
+    assert board.look.check() == lines                  # a first series too
+    board.found["keep"].update(KEEP)
+    board.look.check()
+    board.look.remember()
+    board.found["keep"]["Screen"] = "1920x1080 at 120 Hz"
+    assert board.look.check() == ["Screen is 1920x1080 at 120 Hz. In the last series: 1920x1080 at 60 Hz."]
+    assert baseline.desktop("x at  Hz", "0%") == {}     # Windows did not say
 
 
 def test_no_answer_is_not_right(board):

@@ -4,14 +4,14 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3991 test functions (3991 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4016 test functions (4016 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
 | [apps/acpi](#appsacpi) | 2 | 36 |  |
-| [apps/benchmark](#appsbenchmark) | 13 | 115 |  |
+| [apps/benchmark](#appsbenchmark) | 15 | 134 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
 | [apps/check](#appscheck) | 22 | 226 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
@@ -38,7 +38,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 48 | 408 |  |
+| [core](#core) | 49 | 413 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -51,9 +51,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 34 |  |
-| [portal](#portal) | 20 | 258 |  |
+| [portal](#portal) | 20 | 259 |  |
 | [tools](#tools) | 51 | 329 |  |
-| **All** | | **3991** | **0 s** |
+| **All** | | **4016** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -152,13 +152,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/benchmark
 
-115 tests in 13 files.
+134 tests in 15 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_baseline.py` | `test_a_right_board_is_remembered` |  |  | A right board is remembered. |
 | `test_baseline.py` | `test_each_fixed_setting_is_named` |  |  | Each fixed setting is named. |
 | `test_baseline.py` | `test_what_changed_since_the_last_series` |  |  | What changed since the last series. |
+| `test_baseline.py` | `test_the_desktop_must_be_1920_x_1080_at_100` |  |  | The desktop must be 1920 x 1080 at 100. |
 | `test_baseline.py` | `test_no_answer_is_not_right` |  |  | No answer is not right. |
 | `test_baseline.py` | `test_powershell_opens_no_window` |  |  | Powershell opens no window. |
 | `test_baseline.py` | `test_the_speed_is_measured_once_after_each_start` |  |  | The speed is measured once after each start. |
@@ -173,12 +174,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_cyberpunk.py` | `test_a_series_runs_five_times_and_four_count` |  |  | A series runs five times and four count. |
 | `test_cyberpunk.py` | `test_a_run_with_upscaling_stops_the_series` |  |  | A run with upscaling stops the series. |
 | `test_cyberpunk.py` | `test_a_series_writes_its_steps` |  |  | A series writes its steps. |
-| `test_cyberpunk.py` | `test_after_a_run_the_keys_are_the_owners` |  |  | Settings opens on the tab of the last time: after a run 3 once and Up twice (owner, 18-12-2026). |
-| `test_cyberpunk.py` | `test_from_the_third_run_on_the_keys_press_no_3` |  |  | Settings opens on the tab of the last time: Video from the third run of a game on (owner, 18-12-2026). |
-| `test_cyberpunk.py` | `test_a_series_uses_table_1_then_2_then_3` |  |  | A series uses table 1 then 2 then 3. |
-| `test_cyberpunk.py` | `test_a_run_the_second_round_of_keys_starts_needs_no_hand` |  |  | The hand window took the game out of full screen although the second round had started the run (18-12-2026). |
-| `test_cyberpunk.py` | `test_the_game_quits_from_the_main_menu` |  |  | Back to the main menu as after a run, then Mods, Credits and Quit Game, which asks nothing. |
-| `test_cyberpunk.py` | `test_the_first_key_counts_from_the_games_window` |  |  | With Steam closed the window came 10 s later, and keys timed from the press on Start were lost (19-12-2026). |
+| `test_cyberpunk.py` | `test_each_key_waits_for_its_screen_and_none_is_lost` |  |  | 21-12-2026: on timers the first Space came 40 s after the title screen could take it, and the keys for Settings came while the main menu was still building. |
+| `test_cyberpunk.py` | `test_the_keys_stop_where_a_screen_does_not_come` |  |  | The keys stop where a screen does not come. |
+| `test_cyberpunk.py` | `test_a_run_that_starts_by_the_last_of_the_keys_pressed_again_counts` |  |  | 21-12-2026: the keys pressed once more took 39 s, and the 30 s for the start ended while they were pressed. |
+| `test_cyberpunk.py` | `test_a_screen_that_does_not_come_asks_for_a_hand` |  |  | A screen that does not come asks for a hand. |
 | `test_frames.py` | `test_both_kinds_of_log_give_the_same_numbers` |  |  | Both kinds of log give the same numbers. |
 | `test_frames.py` | `test_a_games_own_log_is_of_the_system_it_is_read_for` |  |  | A games own log is of the system it is read for. |
 | `test_frames.py` | `test_a_log_without_every_frame_is_refused` |  |  | A log without every frame is refused. |
@@ -197,6 +196,18 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_hand.py` | `test_the_sound_repeats_until_somebody_is_there` |  |  | The sound repeats until somebody is there. |
 | `test_hand.py` | `test_the_notification_names_no_window` |  |  | With a window, core flashes its taskbar button, over the game. |
 | `test_hand.py` | `test_nothing_opens_over_the_game_and_stop_ends_it_at_once` |  |  | Nothing opens over the game and stop ends it at once. |
+| `test_hand.py` | `test_a_notification_shows_all_the_steps` |  |  | A notification shows all the steps. |
+| `test_history.py` | `test_a_series_is_kept_with_its_board_and_every_run` |  |  | A series is kept with its board and every run. |
+| `test_history.py` | `test_a_resumed_series_stays_one` |  |  | A resumed series stays one. |
+| `test_history.py` | `test_a_history_that_cannot_be_saved_stops_no_series` |  |  | A history that cannot be saved stops no series. |
+| `test_history.py` | `test_only_bazzite_series_are_added_and_only_once` |  |  | Only bazzite series are added and only once. |
+| `test_history.py` | `test_runs_without_a_history_are_put_together` |  |  | Runs without a history are put together. |
+| `test_history.py` | `test_the_readings_come_with_a_bazzite_run` |  |  | The readings come with a bazzite run. |
+| `test_history.py` | `test_previous_shows_the_chosen_series` |  |  | Previous shows the chosen series. |
+| `test_history.py` | `test_a_click_on_a_column_sorts_the_runs` |  |  | A click on a column sorts the runs. |
+| `test_history.py` | `test_a_mangohud_log_brings_its_own_kernel` |  |  | A mangohud log brings its own kernel. |
+| `test_history.py` | `test_a_run_of_the_warm_up_count_is_the_same_everywhere` |  |  | A run of the warm up count is the same everywhere. |
+| `test_history.py` | `test_a_board_that_is_no_table_is_no_error` |  |  | A board that is no table is no error. |
 | `test_keys.py` | `test_every_key_of_a_profile_has_a_code` |  |  | Every key of a profile has a code. |
 | `test_keys.py` | `test_a_press_is_a_down_and_an_up` |  |  | A press is a down and an up. |
 | `test_keys.py` | `test_nothing_is_missing_on_windows` |  |  | Nothing is missing on windows. |
@@ -244,6 +255,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ready.py` | `test_a_declined_prompt_leaves_the_services` |  |  | A declined prompt leaves the services. |
 | `test_ready.py` | `test_the_updaters_count_as_paused_once_windows_let_the_app_ask` |  |  | The updaters count as paused once windows let the app ask. |
 | `test_ready.py` | `test_defender_is_read_with_the_same_question` |  |  | Defender is read with the same question. |
+| `test_ready.py` | `test_the_open_portal_is_asked_to_close` |  |  | The open portal is asked to close. |
+| `test_ready.py` | `test_a_busy_portal_stays_open` |  |  | A busy portal stays open. |
 | `test_run.py` | `test_the_games_processes_are_looked_up_only_when_one_is_gone` |  |  | The list of every process is the dear part of a look at the game, and there is one every second. |
 | `test_run.py` | `test_a_series_runs_five_times_and_four_count` |  |  | A series runs five times and four count. |
 | `test_run.py` | `test_the_agreed_settings_are_written_first` |  |  | The agreed settings are written first. |
@@ -260,17 +273,23 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run.py` | `test_resume_needs_the_board_of_the_start` |  |  | Resume needs the board of the start. |
 | `test_run.py` | `test_a_restart_of_the_board_during_a_series` |  |  | A restart of the board during a series. |
 | `test_run.py` | `test_a_waiting_system_update_stops_the_series_before_it_starts` |  |  | A waiting system update stops the series before it starts. |
-| `test_run.py` | `test_keys_wait_until_the_game_stops_freezing` |  |  | Keys wait until the game stops freezing. |
+| `test_run.py` | `test_keys_lost_while_the_game_stands_still_do_no_harm` |  |  | Keys lost while the game stands still do no harm. |
+| `test_run.py` | `test_the_thanks_of_a_first_start_are_closed` |  |  | The thanks of a first start are closed. |
+| `test_run.py` | `test_the_menu_is_seen_whichever_row_is_chosen` |  |  | The menu is seen whichever row is chosen. |
+| `test_run.py` | `test_the_steps_for_a_hand_fit_the_screen_the_game_shows` |  |  | The steps for a hand fit the screen the game shows. |
+| `test_run.py` | `test_the_next_run_starts_as_soon_as_the_results_show` |  |  | The next run starts as soon as the results show. |
+| `test_run.py` | `test_the_log_says_which_screens_came` |  |  | The log says which screens came. |
 | `test_run.py` | `test_a_series_waits_for_a_hand_as_long_as_it_takes` |  |  | A series waits for a hand as long as it takes. |
 | `test_run.py` | `test_stop_while_it_waits_for_a_hand_ends_the_game` |  |  | Stop while it waits for a hand ends the game. |
 | `test_run.py` | `test_the_pointer_goes_away` |  |  | The pointer goes away. |
 | `test_run.py` | `test_each_run_has_its_readings_and_its_slowest_frames` |  |  | Each run has its readings and its slowest frames. |
 | `test_run.py` | `test_a_warm_up_without_gpu_values_stops_the_series` |  |  | A warm up without gpu values stops the series. |
 | `test_run.py` | `test_a_game_that_cannot_start_says_why` |  |  | A game that cannot start says why. |
-| `test_run.py` | `test_the_loading_screen_ends_when_the_gpu_is_calm_again` |  |  | Space came at 15 s and was lost, with every key after it (19-12-2026). |
 | `test_run.py` | `test_a_gog_game_starts_by_itself` |  |  | No Steam, GOG Galaxy or launcher of its own beside it (owner, 19-12-2026). |
 | `test_run.py` | `test_the_board_is_made_ready_first_and_put_back_after` |  |  | The board is made ready first and put back after. |
 | `test_run.py` | `test_a_series_that_stops_puts_the_board_back_too` |  |  | A series that stops puts the board back too. |
+| `test_screen.py` | `test_every_mark_has_its_picture_and_is_only_seen_where_it_is` |  |  | Every mark has its picture and is only seen where it is. |
+| `test_screen.py` | `test_a_menu_that_sways_is_seen_too` |  |  | A menu that sways is seen too. |
 
 ## apps/bios
 
@@ -2669,7 +2688,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-408 tests in 48 files.
+413 tests in 49 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2713,6 +2732,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_card.py` | `test_card_has_the_symbols_in_the_title_row_and_no_pill_there` |  |  | Card has the symbols in the title row and no pill there. |
 | `test_card.py` | `test_card_rows_hold_five_even_places_and_give_the_width` |  |  | Card rows hold five even places and give the width. |
 | `test_card.py` | `test_card_takes_a_symbol_for_its_state` |  |  | A card whose state is a symbol has no words beside its name (owner, 08-12-2026). |
+| `test_console.py` | `test_the_terminal_hides_and_comes_back` |  |  | The terminal hides and comes back. |
+| `test_console.py` | `test_a_console_window_of_its_own_hides_too` |  |  | A console window of its own hides too. |
+| `test_console.py` | `test_nothing_happens_without_a_terminal_on_screen` |  |  | Nothing happens without a terminal on screen. |
 | `test_covers.py` | `test_the_key_and_the_pictures_on_windows` |  |  | The key and the pictures on windows. |
 | `test_covers.py` | `test_the_key_for_the_whole_suite` |  |  | The key for the whole suite. |
 | `test_covers.py` | `test_the_key_dialog` |  |  | The key dialog. |
@@ -2820,6 +2842,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_instance.py` | `test_arguments_without_a_handler_or_malformed_only_show` |  |  | Arguments without a handler or malformed only show. |
 | `test_instance.py` | `test_first_launch_takes_the_lock` |  |  | First launch takes the lock. |
 | `test_instance.py` | `test_launch_during_startup_waits_instead_of_opening_a_second_window` |  |  | Launch during startup waits instead of opening a second window. |
+| `test_instance.py` | `test_another_app_asks_whether_it_is_busy_and_asks_it_to_close` |  |  | Another app asks whether it is busy and asks it to close. |
+| `test_instance.py` | `test_an_instance_without_a_quit_does_not_answer` |  |  | An instance without a quit does not answer. |
 | `test_keep.py` | `test_every_row_starts_as_delete_and_a_turns_it_to_keep_and_back` |  |  | Every row starts as delete and a turns it to keep and back. |
 | `test_keep.py` | `test_rows_say_the_mark_what_it_is_and_the_size` |  |  | Rows say the mark what it is and the size. |
 | `test_keep.py` | `test_sizes_read_as_a_person_reads_them` |  |  | Sizes read as a person reads them. |
@@ -3800,7 +3824,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-258 tests in 20 files.
+259 tests in 20 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4013,6 +4037,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_a_new_build_of_this_version_is_offered` |  |  | A release built again under the portal's own version (owner, 03-11-2026): offered when its zip's sha256 differs from the build this portal came from; not from a checkout, not for the same build. |
 | `test_window.py` | `test_a_download_counts_its_megabytes` |  |  | The tile says how far a download is (owner, 03-11-2026: Downloading… for a 90 MB release looked like a hang): the part file's size, read every PROGRESS_MS while the job runs. |
 | `test_window.py` | `test_the_exit_asks_nothing` |  |  | Escape (B) and the close symbol close the portal without a question (owner, 12-11-2026). |
+| `test_window.py` | `test_another_app_can_ask_the_portal_to_close` |  |  | Win Game Benchmark before a series: no question, since core asks only while nothing runs. |
 | `test_window.py` | `test_the_desktops_close_asks_only_while_something_runs` |  |  | The desktops close asks only while something runs. |
 | `test_window.py` | `test_a_shortcut_starts_its_program` |  |  | The header's shortcuts (owner, 12-11-2026): the file manager, Steam, Discord, YouTube and Twitch in Brave Browser, GitHub, Windows' Bluetooth, network, sound and display settings, and Snipping Tool (owner, 02-12-2026). |
 | `test_window.py` | `test_a_key_for_each_controller_action` |  |  | Steam's desktop layout turns a pad's buttons into keys (owner, 05-11-2026): U, S, K and M do what Y, ☰, R3 and X do, for the buttons it gives no key of their own. |

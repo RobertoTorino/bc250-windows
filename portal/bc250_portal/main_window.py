@@ -1317,6 +1317,13 @@ class MainWindow(QMainWindow):
             self.close()
             QCoreApplication.quit()
 
+    def quit_when_asked(self) -> None:
+        """Another app asked the portal to close (owner, 20-12-2026: Win Game Benchmark before a series): as Exit in the
+        tray's menu, without its question, since core's instance server asks only while nothing runs."""
+        self.exit_confirmed = True
+        self.close()
+        QCoreApplication.quit()
+
     def _tray_activated(self, reason) -> None:
         if reason in (QSystemTrayIcon.ActivationReason.Trigger, QSystemTrayIcon.ActivationReason.DoubleClick):
             self.show_from_tray()

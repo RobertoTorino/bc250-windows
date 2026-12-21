@@ -17,10 +17,10 @@ from pathlib import Path
 from bc250_core import pc_games
 from bc250_core.steam import windows_steam
 
+from .measures import FRAMETIMES            # in the name of the results file's twin with every frame
 from .names import _pairs
 from .profiles import Profile
 
-FRAMETIMES = "_frametimes_"                 # the results file's twin with every frame
 SUMMARY, FRAMES = "summary.json", "frames.csv"     # in a folder per run
 _AVERAGE = re.compile(r"^\s*Average FPS:\s*([\d.]+)", re.M)
 _FRAMES = re.compile(r"^\s*Num Frames:\s*(\d+)", re.M)
