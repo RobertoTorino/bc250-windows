@@ -36,8 +36,8 @@
 [apps.check]
 name = "Win Board Test"
 summary = "Read-only diagnostics of the board. Always installed."
-tag = "win-check-v0.5.0"
-sha256 = "b0ff2446c72b97adbea507aac62a887aa4ef8dd8d19f7851b5e2de691ca6d023"
+tag = "win-check-v0.6.0"
+sha256 = ""
 required = true
 changes_board = false
 category = "sustainable"
@@ -49,8 +49,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-check\\app\\Win-Boa
 [apps.xenia]
 name = "Win Xenia Manager"
 summary = "Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam."
-tag = "win-xenia-v0.7.0"
-sha256 = "a3a38b1b44d075bea8bc9ca5304b45149234f8dafa2196e6f3f6599928f5a615"
+tag = "win-xenia-v0.8.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -62,8 +62,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xen
 [apps.shadps4]
 name = "Win shadPS4 Manager"
 summary = "Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam."
-tag = "win-shadps4-v0.8.0"
-sha256 = "5acd80363d18eb37a8cd1e24748f134bb4c65bbcf23f80d74792843aef7776f4"
+tag = "win-shadps4-v0.9.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -75,8 +75,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-s
 [apps.pcsx2]
 name = "Win PCSX2 Manager"
 summary = "Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam."
-tag = "win-pcsx2-v0.8.0"
-sha256 = "d27972950a8df472b504c2c232430d52c4e95e41458045b66c27db8b47fc178d"
+tag = "win-pcsx2-v0.9.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -88,8 +88,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\app\\Win-PCS
 [apps.ppsspp]
 name = "Win PPSSPP Manager"
 summary = "Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam."
-tag = "win-ppsspp-v0.7.0"
-sha256 = "f1a111f81b1c8843f3522767d3d125d3acc91b6b3b758e41ac1ae7a8a3cf254e"
+tag = "win-ppsspp-v0.8.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -101,8 +101,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-ppsspp\\app\\Win-PP
 [apps.rpcs3]
 name = "Win RPCS3 Manager"
 summary = "Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, finds your games and adds them to Steam."
-tag = "win-rpcs3-v0.5.0"
-sha256 = "5d82353a865bf35185bd2f50fcec8181395a7b735259efeeca1ce6a59055ad12"
+tag = "win-rpcs3-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -114,8 +114,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-rpcs3\\app\\Win-RPC
 [apps.vita3k]
 name = "Win Vita3K Manager"
 summary = "Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam."
-tag = "win-vita3k-v0.9.0"
-sha256 = "b251a48bfae0df8c373cd577d6f81144b51cb483da23fda3e03eaadd79d6b35b"
+tag = "win-vita3k-v0.10.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -127,8 +127,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\app\\Win-Vi
 [apps.sftp]
 name = "Win SFTP Manager"
 summary = "Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host."
-tag = "win-sftp-v0.5.0"
-sha256 = "a3cd06f656a56bca42d44e142d8574896928d05b731e21d03984d37d392877c7"
+tag = "win-sftp-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "management"
@@ -140,8 +140,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-sftp\\app\\Win-SFTP
 [apps.password]
 name = "Win Password Manager"
 summary = "Makes a random password of 8 or 15 characters, with a capital letter, a small letter, a number and a special character. It keeps the password nowhere."
-tag = "win-password-v0.5.0"
-sha256 = "79ab1b10bd0f75bae8b6a459a1cd0a6239d3aaf1464908de833d10fef62c0f24"
+tag = "win-password-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "management"
@@ -153,8 +153,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-password\\app\\Win-
 [apps.quiz]
 name = "Win PlayStation Quiz"
 summary = "Play a PlayStation quiz against the clock, and keep your scores and trophies."
-tag = "win-quiz-v0.5.0"
-sha256 = "3921bc376dfb7b6baad5460feb6588c2a4b9a9c6ededef1b4a328d85615c3517"
+tag = "win-quiz-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -166,8 +166,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-playstation-quiz\\a
 [apps.datstation]
 name = "Win DatStation"
 summary = "PlayStation console history, system versions, region codes, user guides and news."
-tag = "win-datstation-v0.5.0"
-sha256 = "75283e610223d29d786efc9d4ec3887bdd238d071b11e8e4ec010ed8aa92d8e9"
+tag = "win-datstation-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -179,8 +179,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-datstation\\app\\Wi
 [apps.ssd]
 name = "Win SSD Check"
 summary = "The health, power cycles and power-on hours of the NVMe drives."
-tag = "win-ssd-v0.5.0"
-sha256 = "0a85400b582a309c7606d534cb81dac2225dec16a2d28c0129649a3f12ad7213"
+tag = "win-ssd-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "sustainable"
@@ -192,8 +192,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-ssd-check\\app\\Win
 [apps.overlay]
 name = "Win System Overlay"
 summary = "A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk."
-tag = "win-overlay-v0.5.0"
-sha256 = "7a347da122d6019fe9bef4d95b77e26aa2a725b340ec098920c2459730f2c24f"
+tag = "win-overlay-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "sustainable"
@@ -205,8 +205,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-system-overlay\\app
 [apps.controller]
 name = "Win Controller Manager"
 summary = "The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup."
-tag = "win-controller-v0.5.0"
-sha256 = "2c2e3a58a53ae15c62f1106a09ca86d32fd3e522124f66063d41e007036d492c"
+tag = "win-controller-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "management"
@@ -218,8 +218,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-controller\\app\\Wi
 [apps.turing]
 name = "Win Screen Manager"
 summary = "CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5\"), with the time, the date and the weather, in your own theme and colors."
-tag = "win-turing-v0.5.0"
-sha256 = "df9b9b3058c75e370eb79d3383d51754de6210ee5294bf92da8a1f9c65032224"
+tag = "win-turing-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "management"
@@ -231,8 +231,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-turing-screen\\app\
 [apps.bios]
 name = "Win BIOS Reader"
 summary = "The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only."
-tag = "win-bios-v0.5.0"
-sha256 = "4b758c6a120ea4e9f730cdfaac994862f71232cbd68a022e5af1fffd13308c24"
+tag = "win-bios-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "system"
@@ -244,8 +244,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-bios-reader\\app\\W
 [apps.upscaler]
 name = "Win Upscaler Manager"
 summary = "Deploy HelixSR into games. HelixSR is an FSR 3.1 drop-in upscaler with DLSS-style networks."
-tag = "win-upscaler-v0.5.0"
-sha256 = "822e5faedc13ec0f9c5aa1ab2fd1605f60b41e68582b146d9f2e18458a2eccc5"
+tag = "win-upscaler-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "graphics"
@@ -257,8 +257,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-upscaler\\app\\Win-
 [apps.clb]
 name = "Win XB Remote Play"
 summary = "Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account."
-tag = "win-clb-v0.5.0"
-sha256 = "76b2dc838aa4911282973a0b63a42fab3f0429a4ccd1a0a24a076e116439e32c"
+tag = "win-clb-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -270,8 +270,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-console-linkb\\app\
 [apps.acpi]
 name = "Win Persistent ACPI"
 summary = "Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts."
-tag = "win-acpi-v0.5.0"
-sha256 = "6155c2a51a9882a096abceb4851e080a1b3d0347025296a81c216b012bac21d8"
+tag = "win-acpi-v0.6.0"
+sha256 = ""
 required = false
 changes_board = true
 board_change = "The app copies bc250acpi.efi to the folder \\EFI\\bc250 on the EFI partition. It adds a boot entry for it to the firmware's boot entries. Test uses that entry for the next start only. Keep puts the entry first in the boot order, so every start goes through it. Keep also turns on Windows' boot option highestmode when it is off. With it the boot programs use the largest picture mode the firmware offers. The file, the entry, the boot order and the boot option stay across restarts and power offs. The program builds the CPU's ACPI tables in memory at every start. Nothing is written to the BIOS or the CMOS. Before a change the app saves the boot configuration to C:\\bc250\\backup. Remove deletes the entries and the app's own files in that folder. Files of other programs there stay. It turns highestmode off again when Keep turned it on. After the next restart the board runs on the BIOS's own tables again."
@@ -284,8 +284,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-persistent-acpi\\ap
 [apps.consoles]
 name = "Win PS Remote Play"
 summary = "Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers."
-tag = "win-consoles-v0.5.0"
-sha256 = "8ca0ccf5f94624c816367e1bffaae0caa3aab589775ae08bf854e59535a6aab4"
+tag = "win-consoles-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -297,8 +297,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-console-link\\app\\
 [apps.kytyps5]
 name = "Win KytyPS5 Manager"
 summary = "Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam."
-tag = "win-kytyps5-v0.5.0"
-sha256 = "4d2d6dddf336545141425f410650e8dd402dce50f4f629a00f12964504e6b790"
+tag = "win-kytyps5-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -310,8 +310,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-kytyps5\\app\\Win-K
 [apps.webcam]
 name = "Win Webcam Manager"
 summary = "The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture."
-tag = "win-webcam-v0.5.0"
-sha256 = "cea9f668b20a2bccf4cff666e952ebdc2d35775bd939d84e8c4a58f9e5600fa7"
+tag = "win-webcam-v0.6.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "management"
@@ -323,8 +323,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-We
 [apps.quickfix]
 name = "Win Quickfix"
 summary = "Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed."
-tag = "win-quickfix-v0.5.0"
-sha256 = "4893ffc9c176fa6c7146f242274a68b9e2455193168df1a6c6db33169eabb3ad"
+tag = "win-quickfix-v0.6.0"
+sha256 = ""
 required = true
 changes_board = false
 category = "system"
@@ -370,8 +370,8 @@ removes the shortcut.
 [apps.cores]
 name = "Win Core Unlock"
 summary = "Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock."
-tag = "win-cores-v0.5.0"
-sha256 = "360d0a7ab593930298b07dfeff214c57517b767bb2e431cebf0550eba78be7cd"
+tag = "win-cores-v0.6.0"
+sha256 = ""
 required = false
 changes_board = true
 board_change = "The app creates or deletes the file cores.on in the folder \\EFI\\bc250 on the EFI partition. It writes nothing else there. Win Persistent ACPI's program, bc250acpi.efi, reads that file at every start. When the file is there, the program asks the CPU to switch on the two cores the BIOS leaves off. While the cores are not unlocked, a start restarts the board once by itself. For that restart the program stores one byte in the firmware's variables, the guard, and removes it when the cores are up. If they don't come up, the guard stays and the board starts with 6 cores. During the test the app deletes the file again after the next sign-in, so a power off brings back 6 cores. Install keeps the file, and then the cores come on at every start. Nothing is written to the BIOS or the CMOS. Uninstall deletes the file. The two cores then stay on until the board has been without power. The app restarts the board after the unlock, and between the test's attempts when Same boot is off. It counts down 15 seconds first, and Pause stops it."
@@ -384,8 +384,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-core-unlock\\app\\W
 [apps.driver]
 name = "Win GPU Driver"
 summary = "Shows whether the GPU runs the suite's driver, turns the driver's logs on and off, and practices its install and the way back."
-tag = "win-driver-v0.4.0"
-sha256 = "8b21740dce4993cc695ae39093c7327861c193f70b552a00b45a9b457f7433da"
+tag = "win-driver-v0.5.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "graphics"
@@ -397,8 +397,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-gpu-driver\\app\\Wi
 [apps.benchmark]
 name = "Win Game Benchmark"
 summary = "Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's."
-tag = "win-benchmark-v0.2.0"
-sha256 = "be50f744fec84760e366fde456b5f70044b06efc4dc95519426afcb0b3358d66"
+tag = "win-benchmark-v0.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "graphics"
@@ -410,8 +410,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-game-benchmark\\app
 [apps.loader]
 name = "Win Game Loader"
 summary = "Starts your GOG and other Windows games directly, without Steam or GOG Galaxy open."
-tag = "win-loader-v0.1.0"
-sha256 = "4fa9022a922b2c793bf2fb858ca1a1311cc2fef0ba9f0e920d9eff737397a879"
+tag = "win-loader-v0.2.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -423,8 +423,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-loader\\app\\Win-Ga
 [apps.settings]
 name = "Win Settings Manager"
 summary = "Turns off parts of Windows that a game does not need, and puts them back."
-tag = "win-settings-v0.1.0"
-sha256 = "274fc09be5190ea2f905efc2f9e1e253b88d19747fdde13fa1d3186ce4968dd9"
+tag = "win-settings-v0.2.0"
+sha256 = ""
 required = false
 changes_board = true
 board_change = "The app writes the switches that you changed when you choose Apply. Widgets is a package of Windows, which the app removes for your account. Windows keeps its own copy of it on the disk. The Windows AI Components, Location and the Compatibility inventory are services, and the app disables them. The Phone link is a value of your own Windows account. Windows starts its program all the same, so a task of the app, BC250 settings phone, ends that program after you sign in. All but Widgets need an administrator's approval. A change counts after a restart of Windows, and it stays across restarts and power offs. Nothing is written to the BIOS or the firmware. Before a change the app keeps how the setting was. Undo all puts every setting back and removes the task. Uninstalling the app does not put them back, so choose Undo all first."

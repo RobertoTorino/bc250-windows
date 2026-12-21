@@ -1,3 +1,7 @@
+Changelog: 21-12-2026 18:23:19
+
+Release 0.3.0.
+
 Changelog: 21-12-2026 16:33:15
 
 Fixed. When a run does not start, the notification names the run and says what to press on each screen, in numbered steps. It only told the way from the main menu, also when the game stood on the results of a run.
