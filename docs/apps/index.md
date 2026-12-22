@@ -14,7 +14,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Read-only diagnostics of the board. Always installed. |
 | ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | The health, power cycles and power-on hours of the NVMe drives. |
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk. |
-| ![](../assets/apps/acpi.webp){ .app-icon } [Win Persistent ACPI](acpi.md) | Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts. |
+| ![](../assets/apps/bootloader.webp){ .app-icon } [EFI Bootloader](bootloader.md) | Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts. |
 | ![](../assets/apps/cores.webp){ .app-icon } [Win Core Unlock](cores.md) | Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock. |
 
 **Graphics**: graphics features for games.

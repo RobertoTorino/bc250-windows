@@ -104,9 +104,9 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-bios-reader\\app\\Win-BIO
 name = "Win Upscaler Manager"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-upscaler\\app\\Win-Upscaler-Manager.exe"]
 
-[app.acpi]
-name = "Win Persistent ACPI"
-launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-persistent-acpi\\app\\Win-Persistent-ACPI.exe"]
+[app.bootloader]
+name = "EFI Bootloader"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-efi-bootloader\\app\\EFI-Bootloader.exe"]
 
 [app.consoles]
 name = "Win PS Remote Play"
@@ -195,7 +195,7 @@ need = "required"
 usage = "Runs the apps' installers in a PowerShell window, and reads the system information."
 
 [[tool.source]]
-owner = "acpi"
+owner = "bootloader"
 need = "required"
 usage = "Runs the script that tests, keeps and removes the ACPI fix."
 
@@ -206,7 +206,7 @@ executables = ["bcdedit.exe", "bcdedit"]
 locations = ["%SystemRoot%/System32/bcdedit.exe"]
 
 [[tool.source]]
-owner = "acpi"
+owner = "bootloader"
 need = "required"
 usage = "Makes, orders and deletes the boot entries of the ACPI fix, and saves the boot configuration first."
 
@@ -217,7 +217,7 @@ executables = ["mountvol.exe", "mountvol"]
 locations = ["%SystemRoot%/System32/mountvol.exe"]
 
 [[tool.source]]
-owner = "acpi"
+owner = "bootloader"
 need = "required"
 usage = "Gives the EFI partition a drive letter while the fix's files are copied or deleted."
 
@@ -566,7 +566,7 @@ owner = "clb"
 specifier = ">=6.11,<7"
 
 [[dependency.source]]
-owner = "acpi"
+owner = "bootloader"
 specifier = ">=6.11,<7"
 
 [[dependency.source]]

@@ -37,7 +37,7 @@ or restarts the board from the controller.
 <div class="home-card" markdown>
 #### :material-speedometer: Tuning
 
-[Win Persistent ACPI](apps/acpi.md) gives the CPU its frequency steps and idle states.
+[EFI Bootloader](apps/bootloader.md) gives the CPU its frequency steps and idle states.
 [Win Core Unlock](apps/cores.md) tells bad CPU cores apart from an unstable 8-core unlock.
 [Win Upscaler Manager](apps/upscaler.md) puts an FSR 3.1 drop-in upscaler into games.
 [Win GPU Driver](apps/driver.md) shows whether the GPU runs the suite's driver and turns its logs on and off.

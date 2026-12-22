@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Turns the 8-core unlock on or off. Win Persistent ACPI's program sends it before Windows starts."""
+"""Turns the 8-core unlock on or off. EFI Bootloader's program sends it before Windows starts."""
 
 APP_NAME = "Win Core Unlock"
 APP_ID = "win-core-unlock"

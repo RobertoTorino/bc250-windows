@@ -67,7 +67,7 @@ def clipboard(painter: QPainter, colour: QColor) -> None:
 
 
 def chip(painter: QPainter, colour: QColor) -> None:
-    """A chip: a square with two pins on each side (Win Persistent ACPI's CPU)."""
+    """A chip: a square with two pins on each side (EFI Bootloader's CPU)."""
     painter.drawRoundedRect(QRectF(18, 18, 28, 28), 4, 4)
     for at in (26, 38):
         _line(painter, (at, 8), (at, 18))

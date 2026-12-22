@@ -4,7 +4,7 @@
 APP_NAME = "BC250 Windows Suite"
 APP_ID = "bc250-windows-suite"
 EXE_NAME = "Windows-Suite"                              # the program's file name in a release (owner, 02-12-2026)
-__version__ = "0.17.0"
+__version__ = "1.0.0"
 # The suite's stage, shown beside the version in the header and in a portal release's notes; "" when it leaves
 # active development. The README's badge and the wiki's home page say the same (tools/tests/test_stage.py).
 STAGE = "Beta"

@@ -67,9 +67,9 @@ nav:
       - Covers from SteamGridDB: apps/covers.md
       - Recording and screenshots: apps/recording.md
       - Sustainable:
+          - EFI Bootloader: apps/bootloader.md
           - Win Board Test: apps/check.md
           - Win Core Unlock: apps/cores.md
-          - Win Persistent ACPI: apps/acpi.md
           - Win SSD Check: apps/ssd.md
           - Win System Overlay: apps/overlay.md
       - Graphics:

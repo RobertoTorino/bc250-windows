@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The engine: board/install.ps1, a copy of bc250-acpi-efi's script, with its actions cores-on, cores-off and status.
 
-The unlock itself is bc250acpi.efi's, Win Persistent ACPI's program: at a start that goes through it, it sends the
+The unlock itself is bc250acpi.efi's, EFI Bootloader's program: at a start that goes through it, it sends the
 unlock when \\EFI\\bc250\\cores.on exists (bc250-acpi-efi/docs/process.md, section 11). This app only creates and
 deletes that file and reads what the program reported.
 
 Every action of the script needs an administrator (mountvol for the EFI partition, the firmware's variables), so
 each one runs through Windows' prompt, once per action. An elevated program gives its output to no one: the elevated
 program is a copy of this app (--engine), which runs the script and writes its output to a file. The window's copy
-waits for it and reads the file. Win Persistent ACPI's engine, with this app's actions.
+waits for it and reads the file. EFI Bootloader's engine, with this app's actions.
 
 The window uses them for the scan (status: the core presence mask), the unlock and Install (cores-on), the removal
 of the switch after the unlock's start and Uninstall (cores-off), and Status. The core test itself needs no
@@ -34,7 +34,7 @@ from .elevated import Declined, ElevatedProcess
 
 BOARD = Path(__file__).resolve().parent / "board"
 SCRIPT = BOARD / "install.ps1"
-ACTIONS = ("status", "cores-on", "cores-off")           # install.ps1's; the others are Win Persistent ACPI's
+ACTIONS = ("status", "cores-on", "cores-off")           # install.ps1's; the others are EFI Bootloader's
 LABEL = "BC-250 ACPI fix"                                # install.ps1's boot entry of bc250acpi.efi
 PROGRAM = "bc250acpi.efi"
 SWITCH = "cores.on"                                     # the switch in \EFI\bc250

@@ -1,3 +1,11 @@
+Changelog: 22-12-2026 20:08:15
+
+Release 1.0.0. Pins win-bootloader-v0.1.0.
+
+Changelog: 22-12-2026 19:40:58
+
+Breaking. Win Persistent ACPI is gone from the portal. EFI Bootloader takes its place as a new app (owner, 22-12-2026). Installing it uninstalls Win Persistent ACPI. What that app put on the board stays.
+
 Changelog: 22-12-2026 19:33:07
 
 Release 0.17.0. Pins win-check-v0.8.0, win-quickfix-v0.8.0.

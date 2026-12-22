@@ -6,13 +6,13 @@ from __future__ import annotations
 import datetime
 
 import pytest
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtGui import QIcon, QKeyEvent
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QWidget
 
 from bc250_core import keep, widgets
 from bc250_core.full import design, glyphs, keys, popups, status
-from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, ValueBox, rows
+from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, Table, ValueBox, rows
 from bc250_core.full.view import GameBox, InfoSymbol, SymbolButton
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.sensors import Reading
@@ -173,6 +173,20 @@ def test_the_parts_follow_the_windows_height(app):
     assert app.box.height() == design.VALUE_H
     app.box.set_value("A value that is far too long for its box " * 9, "All of it", "#2e7d32")
     app.grab()
+
+
+def test_a_table_follows_the_scale_and_lets_the_focus_leave_at_its_sides(qapp, full_size, info, settings_dir):
+    window, moved = PagedWindow(info, "https://example.org/"), []
+    table = Table(("One", "Two"), wide=1)
+    window.set_pages(Page("One", (), rows([ValueBox("A")], rest=table)))
+    window.moved.connect(moved.append)
+    window.resize(1280, 720)
+    window.show()
+    assert table.verticalHeader().defaultSectionSize() == round(48 * 0.72)
+    for key in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+        QApplication.sendEvent(table, QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier))
+    assert moved == ["left", "right"]                           # once each
+    window.close()
 
 
 def test_the_board_is_read_only_while_the_window_is_looked_at(app):

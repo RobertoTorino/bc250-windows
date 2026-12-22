@@ -1,0 +1,8 @@
+Changelog: 22-12-2026 19:40:58
+
+Added. EFI Bootloader, a new app in the place of Win Persistent ACPI (owner, 22-12-2026). It has its own folder, program, settings and release tag. The changes of Win Persistent ACPI are in Git, in apps/acpi/CHANGELOG.
+Added. The installer uninstalls Win Persistent ACPI: its program, its Start-menu entry and its Desktop shortcut. It stops first while that app is open. What that app put on the board stays, and this app works with it.
+Added. The new design: one full-screen window with the pages ACPI fix and Start log. It works with a controller.
+Added. The page Start log lists the last 16 starts: the time, the last step each one reached and whether all cores were on. Before, they were only text in the output of Status.
+Added. The box Idle states.
+Added. The line at the bottom names the next step, and says what an action did.

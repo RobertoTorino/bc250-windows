@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 19:40:58
+
+Fixed. The catalog lists EFI Bootloader in the place of Win Persistent ACPI.
+
 Changelog: 19-12-2026 00:10:07
 
 Fixed. A command the app runs in the background shows no console window anymore.

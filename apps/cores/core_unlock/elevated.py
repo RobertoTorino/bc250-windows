@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A program started as administrator through Windows' prompt (ShellExecuteExW with "runas"), one prompt per run
 (owner, 08-12-2026). The elevated program gives its output to no one, so the elevated copy of this app writes the
-engine's output to a file (engine.py). A copy of Win Persistent ACPI's module, which is Win Board Test's."""
+engine's output to a file (engine.py). A copy of EFI Bootloader's module, which is Win Board Test's."""
 
 from __future__ import annotations
 

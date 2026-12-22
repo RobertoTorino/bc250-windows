@@ -87,7 +87,7 @@ def elevated_command(action: str, output: Path) -> list[str]:
         return [sys.executable, "--engine", action, str(output)]
     import bc250_core
     paths = [str(Path(bc250_core.__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[1])]
-    boot = f"import sys; sys.path[:0] = {paths!r}; from persistent_acpi.__main__ import main; sys.exit(main())"
+    boot = f"import sys; sys.path[:0] = {paths!r}; from efi_bootloader.__main__ import main; sys.exit(main())"
     program = Path(sys.executable)
     windowless = program.with_name("pythonw.exe")
     return [str(windowless if windowless.is_file() else program), "-c", boot, "--engine", action, str(output)]
@@ -182,6 +182,25 @@ class EngineRunner(QObject):
 
 # --- What the script's status says ---------------------------------------------------------------------------
 
+@dataclass(frozen=True)
+class Start:
+    """One start in the log bc250acpi.efi keeps: a line of install.ps1's Format-StartLog."""
+    number: str
+    time: str                                           # the BIOS clock's, "2026-12-11 01:20:00"
+    reached: str                                        # the last step it reached: "started Windows"
+    cores: str                                          # the core unlock's word: "already", "off", "applied", ...
+    line: str                                           # the whole line
+
+    @property
+    def windows(self) -> bool:
+        return self.reached == "started Windows"
+
+    @property
+    def stuck(self) -> bool:
+        """It went no further than a step before Windows. A restart of the program's own is no such start."""
+        return not self.windows and not self.reached.startswith("restarted the board itself")
+
+
 @dataclass
 class Status:
     """install.ps1 status, read: the boot order, the files on the EFI partition and this start."""
@@ -191,6 +210,8 @@ class Status:
     entry: str = ""                                     # the boot entry this start went through
     line: str = ""                                      # bc250acpi.efi's status line of this start, "" without one
     fields: dict[str, str] = field(default_factory=dict)  # the status line's name=value pairs
+    starts: list[Start] = field(default_factory=list)   # the start log, the oldest first
+    hung: list[str] | None = None                       # the restarts that hung before the program, None when unknown
 
     @property
     def kept(self) -> bool:
@@ -217,6 +238,16 @@ class Status:
         """The number of frequency steps bc250acpi.efi published at this start, "" when it did not run."""
         return self.fields.get("pstates", "")
 
+    @property
+    def idle_states(self) -> str:
+        """The number of idle states bc250acpi.efi published at this start: C1, and C2 when it has a port for it."""
+        if not self.steps or "c2" not in self.fields:
+            return ""
+        try:
+            return "2" if int(self.fields["c2"], 16) else "1"
+        except ValueError:
+            return ""
+
     def same_program(self, name: str) -> bool | None:
         """Whether *name* on the EFI partition is the bundled bc250acpi.efi; None when either is unknown."""
         ours, theirs = program_hash(), self.files.get(name, "")
@@ -228,6 +259,7 @@ def _is_entry(line: str, label: str) -> bool:
     return label in (part.strip() for part in re.split(r"\s{2,}", line.strip()))
 
 
+_START = re.compile(r"^\s+#(\d+)\s+(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\s+(.+?)\s+cores=(\S+)\s")
 _FILE = re.compile(r"^\s+(\S+)\s+\d+\s+([0-9a-f]{64})\s*$")
 
 
@@ -253,6 +285,17 @@ def parse_status(text: str) -> Status | None:
             if not value.startswith("none"):
                 status.line = value
                 status.fields = dict(pair.split("=", 1) for pair in value.split() if "=" in pair)
+        elif raw.startswith("start log, "):
+            section = "log"
+        elif raw.startswith("restarts that hung before the program, "):
+            section, status.hung = "hung", []
+        elif raw.startswith("restarts that hung before the program: "):
+            section = ""
+            status.hung = [] if raw.split(": ", 1)[1].startswith("none") else None
+        elif section == "log" and (found := _START.match(raw)):
+            status.starts.append(Start(*found.groups(), raw.strip()))
+        elif section == "hung" and raw.startswith("  "):
+            status.hung.append(raw.strip())
         elif section == "order" and raw.startswith("  ") and raw.strip():
             status.order.append(raw.strip())
         elif section == "files" and (found := _FILE.match(raw)):

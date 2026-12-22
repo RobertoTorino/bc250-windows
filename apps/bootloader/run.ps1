@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Starts Win Persistent ACPI from the checkout, with the checkout's Windows venv and bc250_core from core\.
+# Starts EFI Bootloader from the checkout, with the checkout's Windows venv and bc250_core from core\.
 #
-#   powershell -ExecutionPolicy Bypass -File apps\acpi\run.ps1
+#   powershell -ExecutionPolicy Bypass -File apps\bootloader\run.ps1
 $ErrorActionPreference = 'Stop'
 $app = $PSScriptRoot
 $repo = (Resolve-Path (Join-Path $app '..\..')).Path
@@ -12,5 +12,5 @@ if (-not (Test-Path -LiteralPath $python)) {
     exit 1
 }
 $env:PYTHONPATH = (Join-Path $repo 'core') + ';' + $app
-& $python -m persistent_acpi @args
+& $python -m efi_bootloader @args
 exit $LASTEXITCODE

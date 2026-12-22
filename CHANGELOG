@@ -1,3 +1,8 @@
+Changelog: 22-12-2026 19:40:58
+
+Breaking. EFI Bootloader, apps/bootloader, takes the place of Win Persistent ACPI, apps/acpi, as a new app (owner, 22-12-2026). The wiki's chapter has the address apps/bootloader/. The portal, the wiki, the README, the bug report form, the icons and Nexus Dependencies' catalog list it.
+Added. The architecture chapter names core's Table.
+
 Changelog: 22-12-2026 19:15:33
 
 Fixed. The wiki's Board Test, Quickfix and script chapters describe Win Board Test's new window.

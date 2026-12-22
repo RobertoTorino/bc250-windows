@@ -123,7 +123,7 @@ def test_the_elevated_copy_runs_the_script_and_writes_its_output(tmp_path):
                                           ("status; whoami", engine.OUTPUT), ("status", "other.txt"),
                                           ("", engine.OUTPUT)])
 def test_the_elevated_copy_takes_only_its_own_actions_and_file(tmp_path, action, name):
-    """Win Persistent ACPI's actions are not this app's: it never changes a boot entry."""
+    """EFI Bootloader's actions are not this app's: it never changes a boot entry."""
     def run(*args, **kwargs):
         raise AssertionError("the script must not run")
 

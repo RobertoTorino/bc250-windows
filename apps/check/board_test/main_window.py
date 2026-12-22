@@ -114,8 +114,6 @@ class MainWindow(PagedWindow):
             Page("Result", self._run_symbols("Run the same tests again", lambda: self._again()), self.result.contents),
             Page("History", self._read_symbols("Read the history again", self.history_page.reload), self.history_page),
             Page("Games", self._read_symbols("Read the sessions again", self.ingame.reload), self.ingame))
-        for table in (self.history_page.table, self.ingame.table):
-            table.moved.connect(self.moved)
         self.prefs.changed.connect(self._on_setting_changed)
 
         r = self.runner
@@ -191,11 +189,6 @@ class MainWindow(PagedWindow):
         if self.page == RESULT:
             return self.run_line or "Nothing has run yet. Play runs every test that only reads."
         return self.history_page.note() if self.page == HISTORY else self.ingame.note()
-
-    def rescale(self, px: Callable[[int], int]) -> None:
-        super().rescale(px)
-        for table in (self.history_page.table, self.ingame.table):
-            table.set_scale(self.scale)
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt override)
         """Escape and B go from a category's tests back to the categories first."""

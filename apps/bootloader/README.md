@@ -5,12 +5,12 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 ![Platform: BC-250 · Windows](https://img.shields.io/badge/platform-BC--250%20%C2%B7%20Windows-f5a524)
 
-# Win Persistent ACPI
+# EFI Bootloader
 
-Win Persistent ACPI gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. It
+EFI Bootloader gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. It
 installs a small program that runs before Windows starts. Nothing is written to the BIOS.
 
-How to install and use it: [Win Persistent ACPI in the wiki](https://robertotorino.github.io/bc250-windows/apps/acpi/).
+How to install and use it: [EFI Bootloader in the wiki](https://robertotorino.github.io/bc250-windows/apps/bootloader/).
 
 ## License
 

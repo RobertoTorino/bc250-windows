@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (
 )
 
 from bc250_core.full import glyphs, popups
-from bc250_core.full.pages import ActionButton, rows
+from bc250_core.full.pages import ActionButton, Table, rows
 from bc250_core.theme import ORANGE, muted
 from bc250_core.widgets import current_theme
 
@@ -21,7 +21,7 @@ from . import dialogs
 from .catalog import CATEGORIES, CATEGORY_OF, TESTS
 from .history import History, RunSummary
 from .runner import ERROR, INFO, SUCCESS, WARNING
-from .widgets import LINE_COLORS, STATE_LABEL, Table
+from .widgets import LINE_COLORS, STATE_LABEL
 
 BETTER, WORSE = LINE_COLORS[SUCCESS], LINE_COLORS[WARNING]
 SEVERITY = {SUCCESS: 0, INFO: 0, WARNING: 1, ERROR: 2}

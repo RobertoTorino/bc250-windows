@@ -57,7 +57,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/check.webp){ .app-icon } [Win Board Test](check.md) | Sustainable |
 | ![](../assets/apps/ssd.webp){ .app-icon } [Win SSD Check](ssd.md) | Sustainable |
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | Sustainable |
-| ![](../assets/apps/acpi.webp){ .app-icon } [Win Persistent ACPI](acpi.md) | Sustainable |
+| ![](../assets/apps/bootloader.webp){ .app-icon } [EFI Bootloader](bootloader.md) | Sustainable |
 | ![](../assets/apps/cores.webp){ .app-icon } [Win Core Unlock](cores.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Graphics |

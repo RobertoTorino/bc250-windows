@@ -19,13 +19,12 @@ from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QTableWidgetItem, QVBoxLayout, QWidget
 
 from bc250_core.full import glyphs, popups
-from bc250_core.full.pages import ActionButton, ValueBox, rows
+from bc250_core.full.pages import ActionButton, Table, ValueBox, rows
 from bc250_core.platform import open_path, private
 from bc250_core.steam import find_steam
 from bc250_core.theme import BLUE, GREEN, GREY, ORANGE
 
 from . import ROOT, dialogs, gamecfg, gamecheck, gamemon, steamlines
-from .widgets import Table
 
 COLUMNS = ("Game", "Session", "Length", "Average FPS", "1% low FPS", "GPU load")
 INTERVALS = (1, 2, 5, 10, 30, 60)

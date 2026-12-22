@@ -475,7 +475,7 @@ def test_the_suites_catalog_lists_windows_programs():
                           "vulkaninfo", "bc250kmd_cli"}
     assert tool_need(tools["stress-ng"], {"cores"}) == tool_need(tools["Prime95"], {"cores"}) == "optional"
     assert tool_need(tools["Visual C++ runtime"], {"shadps4"}) == "required"
-    assert tool_need(tools["bcdedit"], {"acpi"}) == tool_need(tools["mountvol"], {"acpi"}) == "required"
+    assert tool_need(tools["bcdedit"], {"bootloader"}) == tool_need(tools["mountvol"], {"bootloader"}) == "required"
     assert tool_need(tools["tar"], {"xenia"}) == "required" and tool_need(tools["FFmpeg"], {"xenia"}) == ""
     assert tools["Steam"].probe == "steam" and tools["Brave Browser"].probe == "app-paths"
     assert tool_need(tools["PowerShell"], {"portal"}) == "required"

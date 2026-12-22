@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Installs Win Persistent ACPI from the extracted release (win-acpi-v<x.y.z>.zip):
+# Installs EFI Bootloader from the extracted release (win-bootloader-v<x.y.z>.zip):
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1                          # install or update
 #   powershell -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut    # Start-menu entry only
@@ -7,19 +7,22 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings and log
 #
 # Run it as your own user, not as administrator: everything goes in your own folders.
-#  * %LOCALAPPDATA%\bc250-windows-suite\win-persistent-acpi\app: the program (Win-Persistent-ACPI.exe with the Python, Qt and bc250_core it was
+#  * %LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader\app: the program (EFI-Bootloader.exe with the Python, Qt and bc250_core it was
 #    tested with), its LICENSE and THIRD-PARTY-NOTICES.txt.
-#  * %LOCALAPPDATA%\bc250-windows-suite\win-persistent-acpi: the log.
-#  * %APPDATA%\bc250-windows-suite\win-persistent-acpi.ini: the settings.
+#  * %LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader: the log.
+#  * %APPDATA%\bc250-windows-suite\win-efi-bootloader.ini: the settings.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
 # Nothing goes in the registry.
+# EFI Bootloader took the place of Win Persistent ACPI (owner, 22-12-2026). An installed copy of that app is uninstalled
+# here: its program, its Start-menu entry and its Desktop shortcut. What it put on the board stays, this app reads it.
+# --uninstall --purge also removes that app's settings and log.
 # BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
-# tests (tools/installer-tests/acpi.ps1).
+# tests (tools/installer-tests/bootloader.ps1).
 $ErrorActionPreference = 'Stop'
 
-$AppId = 'win-persistent-acpi'
-$AppName = 'Win Persistent ACPI'
-$Exe = 'Win-Persistent-ACPI.exe'
+$AppId = 'win-efi-bootloader'
+$AppName = 'EFI Bootloader'
+$Exe = 'EFI-Bootloader.exe'
 $Suite = 'bc250-windows-suite'
 $SuiteName = 'BC250 Windows Suite'
 $AppHome = Join-Path $env:LOCALAPPDATA "$Suite\$AppId"
@@ -30,6 +33,11 @@ $MenuEntry = Join-Path $MenuDir "$AppName.lnk"
 if ($env:BC250_DESKTOP_DIR) { $DesktopDir = $env:BC250_DESKTOP_DIR } else { $DesktopDir = [Environment]::GetFolderPath('Desktop') }
 $DesktopIcon = Join-Path $DesktopDir "$AppName.lnk"
 $Src = $PSScriptRoot
+$OldName = 'Win Persistent ACPI'
+$OldHome = Join-Path $env:LOCALAPPDATA "$Suite\win-persistent-acpi"
+$OldApp = Join-Path $OldHome 'app'
+$OldSettings = Join-Path $env:APPDATA "$Suite\win-persistent-acpi.ini"
+$OldLinks = @((Join-Path $MenuDir "$OldName.lnk"), (Join-Path $DesktopDir "$OldName.lnk"))
 
 function Info($text) { Write-Host '==> ' -ForegroundColor Magenta -NoNewline; Write-Host $text }
 function Die($text) { Write-Host "ERROR: $text" -ForegroundColor Red; exit 1 }
@@ -118,6 +126,21 @@ function Remove-Download {
     }
 }
 
+function Stop-IfOldRuns {
+    # Asked before anything is installed, so a refusal changes nothing.
+    $running = Get-Process -ErrorAction SilentlyContinue |
+        Where-Object { ([string]$_.Path).StartsWith("$OldApp\", [StringComparison]::OrdinalIgnoreCase) }
+    if ($running) { Die "$OldName is open. Close $OldName first: $AppName takes its place." }
+}
+
+function Uninstall-Old {
+    if (-not (@($OldApp) + $OldLinks | Where-Object { Test-Path -LiteralPath $_ })) { return }
+    Info "Uninstalling $OldName, which $AppName replaces"
+    foreach ($link in $OldLinks) { Remove-IfThere $link }
+    try { Remove-IfThere $OldApp } catch { Die "$OldApp could not be removed: close $OldName first. ($_)" }
+    Remove-IfEmpty $OldHome
+}
+
 function New-Shortcut($link, $target) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $link) | Out-Null
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
@@ -146,7 +169,7 @@ if (Elevated) { Die "Run this as your own user, not as administrator: the app an
 
 if ($Uninstall) {
     $left = @($AppDir, $MenuEntry, $DesktopIcon)
-    if ($Purge) { $left += @($Settings, $AppHome) }
+    if ($Purge) { $left += @($Settings, $AppHome, $OldSettings, $OldHome) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
         Info "$AppName is not installed: nothing to remove."
         exit 0
@@ -160,6 +183,8 @@ if ($Uninstall) {
         Info 'Removing the settings and the log'
         Remove-IfThere $Settings
         Remove-IfThere $AppHome
+        Remove-IfThere $OldSettings
+        Remove-IfThere $OldHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
         Info "Keeping your settings in $Settings and the log in $AppHome"
@@ -173,9 +198,11 @@ if ($Uninstall) {
 # --- Checks ------------------------------------------------------------------------------------
 $Program = Join-Path $Src 'program'
 if (-not (Test-Path -LiteralPath (Join-Path $Program $Exe))) {
-    Die ("No program\$Exe beside install.ps1: this installs a release (win-acpi-v<x.y.z>.zip, unpacked). From the " +
+    Die ("No program\$Exe beside install.ps1: this installs a release (win-bootloader-v<x.y.z>.zip, unpacked). From the " +
          'checkout, start the app with run.ps1, or build a release with tools/build_release.py.')
 }
+
+Stop-IfOldRuns
 
 # --- The app -----------------------------------------------------------------------------------
 Info "Installing $AppName in $AppDir"
@@ -198,5 +225,6 @@ if ($DesktopShortcut) {
 } else {
     Remove-IfThere $DesktopIcon
 }
+Uninstall-Old
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
 Remove-Download

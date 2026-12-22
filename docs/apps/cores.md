@@ -6,7 +6,7 @@
 
 !!! warning "Changes the board"
     The app creates or deletes the file cores.on in the folder \EFI\bc250 on the EFI partition. It writes nothing
-    else there. Win Persistent ACPI's program, bc250acpi.efi, reads that file at every start. When the file is there,
+    else there. EFI Bootloader's program, bc250acpi.efi, reads that file at every start. When the file is there,
     the program asks the CPU to switch on the two cores the BIOS leaves off. While the cores are not unlocked, a start
     restarts the board once by itself. For that restart the program stores one byte in the firmware's variables, the
     guard, and removes it when the cores are up. If they don't come up, the guard stays and the board starts with 6
@@ -22,7 +22,7 @@ Win Core Unlock tells **bad CPU cores** apart from an **unstable core unlock** o
 The BC-250 ships with 6 of its 8 Zen 2 cores on. Its core presence mask is `0x77`. Core 3 of each CCX (core
 complex) is switched off, the same in both.
 
-The unlock itself is done by `bc250acpi.efi`, the program [Win Persistent ACPI](acpi.md) installs. It runs before
+The unlock itself is done by `bc250acpi.efi`, the program [EFI Bootloader](bootloader.md) installs. It runs before
 Windows starts. When the file `cores.on` is on the EFI partition, it sends the unlock and restarts the board once.
 
 **The catch:** that unlock is all-or-nothing. Unlike a GPU CU unlock there is no mask per core, so you can't leave
@@ -100,10 +100,10 @@ The test plan:
 
 ## Before you start
 
-- [Win Persistent ACPI](acpi.md) with its program **kept**. Its boot entry is then first, so every start goes
+- [EFI Bootloader](bootloader.md) with its program **kept**. Its boot entry is then first, so every start goes
   through it.
 - A `bc250acpi.efi` that reads the core presence mask also while `cores.on` is off. The scan says when yours
-  doesn't. Win Persistent ACPI installs the program.
+  doesn't. EFI Bootloader installs the program.
 - `stress-ng`, the load. [Win Quickfix](quickfix.md) installs it. Prime95 is optional, and Win Quickfix installs it
   too.
 - An account that can approve Windows' administrator prompt. The scan, the unlock, Install and Uninstall each ask

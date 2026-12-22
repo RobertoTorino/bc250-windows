@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window's own parts, built on core's full/pages.py: a value that opens what is behind it, a button framed in its
-test's state, the run's output and hints, a table to read from the couch, and the reports dialog."""
+test's state, the run's output and hints, and the reports dialog."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from pathlib import Path
 from PyQt6.QtCore import QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QFontDatabase, QPainter, QPen, QSyntaxHighlighter, QTextCharFormat, QTextCursor
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QDialog, QHBoxLayout, QHeaderView, QLabel, QListWidget, QListWidgetItem, QPlainTextEdit,
-    QPushButton, QSplitter, QTableWidget, QVBoxLayout, QWidget,
+    QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QSplitter, QVBoxLayout,
+    QWidget,
 )
 
 from bc250_core.full import design
@@ -165,62 +165,6 @@ def _line_html(text: str, level: str) -> str:
     if not color:
         return safe
     return f'<span style="color:{color};{"font-weight:600;" if level == "header" else ""}">{safe}</span>'
-
-
-def _mix(a: str, b: str, share: float) -> str:
-    first, second = QColor(a), QColor(b)
-    return QColor(*(round(x + (y - x) * share) for x, y in ((first.red(), second.red()), (first.green(), second.green()),
-                                                            (first.blue(), second.blue())))).name()
-
-
-class Table(QTableWidget):
-    """Rows to choose from with the mouse, the arrow keys or a controller. At its edges the focus leaves it."""
-
-    moved = pyqtSignal(str)
-
-    def __init__(self, columns: Sequence[str], wide: int, several: bool = False) -> None:
-        """Column *wide* takes the width that is left. *several*: more than one row can be chosen."""
-        super().__init__(0, len(columns))
-        self.setHorizontalHeaderLabels(list(columns))
-        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        mode = QAbstractItemView.SelectionMode
-        self.setSelectionMode(mode.ExtendedSelection if several else mode.SingleSelection)
-        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.setShowGrid(False)
-        self.setTabKeyNavigation(False)
-        self.verticalHeader().hide()
-        header = self.horizontalHeader()
-        header.setHighlightSections(False)
-        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(wide, QHeaderView.ResizeMode.Stretch)
-        self.set_scale(1.0)
-
-    def set_scale(self, scale: float) -> None:
-        theme, font = current_theme(), round(design.OUTPUT_FONT * scale)
-        dim = _mix(theme.base, accent(), 0.35)          # a third of the accent, so the theme's text stays readable
-        self.setStyleSheet(
-            f"QTableWidget {{ outline:0; font-size:{font}px; background:{theme.button_low}; color:{theme.text}; "
-            f"border:2px solid {ring(theme)}; border-radius:{round(design.SYMBOL_RADIUS * scale)}px; }}"
-            f"QTableWidget:focus {{ border-color:{accent()}; }}"
-            f"QTableWidget::item {{ padding:0 {round(12 * scale)}px; }}"
-            f"QTableWidget::item:selected {{ background:{dim}; color:{theme.text}; }}"
-            f"QHeaderView {{ background:transparent; border:none; font-size:{font}px; font-weight:700; }}"
-            f"QHeaderView::section {{ background:transparent; color:{muted(theme)}; border:none; "
-            f"font-size:{font}px; font-weight:700; padding:0 {round(12 * scale)}px; }}")
-        self.horizontalHeader().setFixedHeight(round(48 * scale))
-        self.verticalHeader().setDefaultSectionSize(round(48 * scale))
-
-    def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        key, row = event.key(), self.currentRow()
-        if key in (Qt.Key.Key_Left, Qt.Key.Key_Right):
-            self.moved.emit("left" if key == Qt.Key.Key_Left else "right")
-        elif key == Qt.Key.Key_Up and row <= 0 and event.spontaneous():
-            self.moved.emit("up")
-        elif key == Qt.Key.Key_Down and row >= self.rowCount() - 1 and event.spontaneous():
-            self.moved.emit("down")
-        else:
-            super().keyPressEvent(event)
 
 
 class Terminal(QPlainTextEdit):

@@ -27,7 +27,7 @@ body:
         - bios
         - upscaler
         - clb
-        - acpi
+        - bootloader
         - consoles
         - kytyps5
         - webcam

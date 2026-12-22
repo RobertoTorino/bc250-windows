@@ -190,6 +190,7 @@ CPU 4% 44°C | GPU 1% 46°C | VRAM 1.2 of 8.0 GB | RAM 10.4 GB free | the time
 - **`ValueBox`** shows what the app reads. A color becomes its frame.
 - **`ActionButton`** is a button of two lines, a word over what it works on.
 - **`Output`** shows what a step prints.
+- **`Table`** shows rows to read. The arrow keys and a controller go through them, and leave the table at its edges.
 - **The footer** is a few words in amber at the bottom right, for whose work the app runs on. With an SVG file as
   `logo`, the words stand before that logo in the color of the text.
 - **The sizes** are in `full/design.py`. They follow the window's height, so an app sets none of its own.

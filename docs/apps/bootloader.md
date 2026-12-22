@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![Win Persistent ACPI](../assets/acpi/win-persistent-acpi.webp){ .app-logo }
+![EFI Bootloader](../assets/bootloader/win-efi-bootloader.webp){ .app-logo }
 
-# Win Persistent ACPI
+# EFI Bootloader
 
 !!! warning "Changes the board"
     The app copies bc250acpi.efi to the folder \EFI\bc250 on the EFI partition. It adds a boot entry for it to the
@@ -15,7 +15,7 @@
     there stay. It turns highestmode off again when Keep turned it on. After the next restart the board runs on the
     BIOS's own tables again.
 
-Win Persistent ACPI gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. The
+EFI Bootloader gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. The
 frequency scales from 800 MHz to 3.2 GHz in 8 steps. The fix is **persistent**, so it stays across restarts. You
 don't flash the BIOS for it.
 
@@ -46,10 +46,14 @@ Install it from the portal, on the **Sustainable** tab. The portal also updates 
 To start it from a checkout of the repository, run this in PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File apps\acpi\run.ps1
+powershell -ExecutionPolicy Bypass -File apps\bootloader\run.ps1
 ```
 
-A release of the app is `win-acpi-v<version>.zip`. Unpack it and run its `install.ps1` as your own user, not as
+EFI Bootloader takes the place of Win Persistent ACPI. When that app is installed, the installer uninstalls it.
+The program, the Start-menu entry and the Desktop shortcut go. Close it first. What it put on the board stays, and EFI
+Bootloader works with it. You don't have to test or keep the fix again.
+
+A release of the app is `win-bootloader-v<version>.zip`. Unpack it and run its `install.ps1` as your own user, not as
 administrator.
 
 ```powershell
@@ -61,22 +65,21 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 
 It installs:
 
-- `%LOCALAPPDATA%\bc250-windows-suite\win-persistent-acpi\app`: the program, `Win-Persistent-ACPI.exe`.
-- A Start-menu entry named Win Persistent ACPI, in the BC250 Windows Suite folder, and a Desktop shortcut.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader\app`: the program, `EFI-Bootloader.exe`.
+- A Start-menu entry named EFI Bootloader, in the BC250 Windows Suite folder, and a Desktop shortcut.
 
 Installing the app changes nothing on the board. Removing the app leaves the fix on the board. Use **Remove** in
 the window first when you want the fix gone.
 
 ## Using it
 
-Open **Win Persistent ACPI** and go through these steps.
+Open **EFI Bootloader** and go through these steps.
 
 1. **Test.** The app copies the program to the EFI partition as a test file. It adds a boot entry that is used
    for the next start only. The boot order stays as it is.
 2. **Restart the board.** Use Restart, not Shut down. If the board hangs, switch it off and on. Windows should
    then start the normal way. If it doesn't, choose Windows Boot Manager in the BIOS boot menu.
-3. **Status.** Open the app again. The chip symbol in the title's line is green. Click **Status** to read how this
-   start went.
+3. **Status.** Open the app again and choose **Status**. The line at the bottom says whether the test start worked.
 4. **Keep.** The app copies the program to its final place and puts its boot entry first in the boot order. It
    removes the test entry and the test file. Every start now goes through the fix. When Windows' boot option
    `highestmode` is off, Keep turns it on. From the next start the desktop can use the larger picture sizes of
@@ -93,24 +96,39 @@ three more things, and changes nothing when one fails:
 
 ### The window
 
-The chip symbol at the right end of the title's line shows the state. It is green when Windows loaded the fix's
-tables at this start, and orange otherwise. Click it to read the state. The refresh symbol beside it reads it again. The **i** beside it shows the version and what the
-app does.
+The window fills the screen and works with a mouse, the keyboard and a controller. **LB** and **RB** go from page to
+page. The line at the bottom names the next step, and what the last action did. The refresh symbol reads again whether
+the fix is active. The **i** shows the version and what the app does.
+
+The page **ACPI fix**:
 
 | Box | What it shows |
 |---|---|
 | ACPI fix | **Active** or **Not active** at this start. Hover it for the names of the tables. |
 | Boot entry | **Kept**, **Test**, **Incomplete** or **None**, after **Status** read it |
 | Frequency steps | the number of steps the program published at this start, after **Status** read it. Hover it for the program's status line. |
+| Idle states | the number of idle states the program published at this start, after **Status** read it |
 
-| Pill | What it does |
+| Button | What it does |
 |---|---|
 | Test | uses the fix for the next start only |
 | Keep | keeps the fix for every start |
 | Remove | deletes the boot entries and the fix's files on the EFI partition |
-| Status | reads the boot entries, the files on the EFI partition and this start's status. It also shows the start log of the last 16 starts, the restarts that hung before the program, and the picture sizes the firmware offers. It changes nothing. |
+| Status | reads the boot entries, the files on the EFI partition, this start's status and the start log. It changes nothing. |
 
-The box under the pills shows what the last action printed.
+A chip on a button means that it changes the board. A shield means that it only needs an administrator. The box under
+the buttons shows what the last action printed.
+
+The page **Start log** shows the last 16 starts that went through the fix, the newest first, after **Status** read
+them. The time is the BIOS clock's.
+
+| Box or column | What it shows |
+|---|---|
+| Starts in the log | how many starts the log holds |
+| Reached Windows | how many of them started Windows. The frame is orange when a start went no further than a step before it. |
+| Hung before the fix | the restarts after which the program started late or not at all. Hover it for their times. |
+| Reached | the last step of that start |
+| Cores unlocked | whether all 8 cores were on at that start. [Win Core Unlock](cores.md) turns them on. |
 
 ## Remove
 
@@ -139,11 +157,11 @@ The saved boot configurations in `C:\bc250\backup` and the logs in `C:\bc250\log
 | Windows' boot configuration | the boot option `highestmode`, after **Keep** |
 | `C:\bc250\backup` | the boot configuration, saved before every change |
 | `C:\bc250\logs` | a log of every action, with its errors, readable after the restart |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-persistent-acpi` | the output of a running action, removed when it ends |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader` | the output of a running action, removed when it ends |
 
 ## From a terminal
 
-The window runs the `install.ps1` it carries. In a checkout that is `apps\acpi\persistent_acpi\board\install.ps1`,
+The window runs the `install.ps1` it carries. In a checkout that is `apps\bootloader\efi_bootloader\board\install.ps1`,
 a copy of the script of `bc250-acpi-efi`. The same steps by hand, in an administrator PowerShell in that folder:
 
 ```powershell

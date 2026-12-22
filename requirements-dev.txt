@@ -5,7 +5,7 @@
 -r core/requirements-dev.txt
 -r portal/requirements-dev.txt
 -r tools/requirements-dev.txt
--r apps/acpi/requirements-dev.txt
+-r apps/bootloader/requirements-dev.txt
 -r apps/benchmark/requirements-dev.txt
 -r apps/bios/requirements-dev.txt
 -r apps/check/requirements-dev.txt

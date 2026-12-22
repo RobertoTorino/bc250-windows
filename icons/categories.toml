@@ -105,10 +105,10 @@ category = "system"
 icons = ["apps/bios/images/win-bios-reader"]
 tile = "portal/images/apps/bios.webp"
 
-[acpi]
+[bootloader]
 category = "sustainable"
-icons = ["apps/acpi/images/win-persistent-acpi"]
-tile = "portal/images/apps/acpi.webp"
+icons = ["apps/bootloader/images/win-efi-bootloader"]
+tile = "portal/images/apps/bootloader.webp"
 
 [consoles]
 category = "gaming"

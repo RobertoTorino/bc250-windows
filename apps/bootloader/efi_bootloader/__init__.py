@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts."""
 
-APP_NAME = "Win Persistent ACPI"
-APP_ID = "win-persistent-acpi"
-EXE_NAME = "Win-Persistent-ACPI"   # the program's file name in a release
+APP_NAME = "EFI Bootloader"
+APP_ID = "win-efi-bootloader"
+EXE_NAME = "EFI-Bootloader"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.7.0"
+__version__ = "0.1.0"
 
 from pathlib import Path
 
@@ -14,8 +14,8 @@ from bc250_core import AppInfo
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 
-# Settings in %APPDATA%\bc250-windows-suite\win-persistent-acpi.ini, the log in %LOCALAPPDATA%\bc250-windows-suite\win-persistent-acpi
-INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH, tag_prefix="win-acpi-v",
+# Settings in %APPDATA%\bc250-windows-suite\win-efi-bootloader.ini, the log in %LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader
+INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH, tag_prefix="win-bootloader-v",
                settings_org=SUITE, settings_ini=True)
 
 __all__ = ["APP_ID", "APP_NAME", "EXE_NAME", "INFO", "LOGO_PATH", "ROOT", "SUITE", "__version__"]

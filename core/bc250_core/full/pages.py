@@ -4,7 +4,7 @@ symbols at the left, its own contents and its own hint. With more than one page 
 the symbols' line, and LB and RB go from page to page.
 
 A page's contents are its boxes: ValueBox for what the app reads, ActionButton for what it does, Output for what a step
-prints. rows() lays them out over the whole width and at the window's scale.
+prints, Table for rows to read. rows() lays them out over the whole width and at the window's scale.
 
 The app passes gaming.THEME to create_app(): CU Unlock's black with the suite's amber."""
 
@@ -17,8 +17,8 @@ from pathlib import Path
 from PyQt6.QtCore import QRect, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtSvg import QSvgRenderer
-from PyQt6.QtWidgets import (QAbstractButton, QBoxLayout, QGridLayout, QHBoxLayout, QLabel, QSizePolicy, QStackedWidget,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QBoxLayout, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
+                             QSizePolicy, QStackedWidget, QTableWidget, QVBoxLayout, QWidget)
 
 from ..appinfo import AppInfo
 from ..theme import muted, ring
@@ -138,6 +138,62 @@ class Output(Terminal):
                            f"border-radius:{round(design.SYMBOL_RADIUS * scale)}px; padding:{round(12 * scale)}px; }}")
 
 
+def _mix(a: str, b: str, share: float) -> str:
+    first, second = QColor(a), QColor(b)
+    return QColor(*(round(x + (y - x) * share) for x, y in ((first.red(), second.red()), (first.green(), second.green()),
+                                                            (first.blue(), second.blue())))).name()
+
+
+class Table(QTableWidget):
+    """Rows to choose from with the mouse, the arrow keys or a controller. At its edges the focus leaves it."""
+
+    moved = pyqtSignal(str)
+
+    def __init__(self, columns: Sequence[str], wide: int, several: bool = False) -> None:
+        """Column *wide* takes the width that is left. *several*: more than one row can be chosen."""
+        super().__init__(0, len(columns))
+        self.setHorizontalHeaderLabels(list(columns))
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        mode = QAbstractItemView.SelectionMode
+        self.setSelectionMode(mode.ExtendedSelection if several else mode.SingleSelection)
+        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.setShowGrid(False)
+        self.setTabKeyNavigation(False)
+        self.verticalHeader().hide()
+        header = self.horizontalHeader()
+        header.setHighlightSections(False)
+        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(wide, QHeaderView.ResizeMode.Stretch)
+        self.set_scale(1.0)
+
+    def set_scale(self, scale: float) -> None:
+        theme, font = current_theme(), round(design.OUTPUT_FONT * scale)
+        dim = _mix(theme.base, accent(), 0.35)          # a third of the accent, so the theme's text stays readable
+        self.setStyleSheet(
+            f"QTableWidget {{ outline:0; font-size:{font}px; background:{theme.button_low}; color:{theme.text}; "
+            f"border:2px solid {ring(theme)}; border-radius:{round(design.SYMBOL_RADIUS * scale)}px; }}"
+            f"QTableWidget:focus {{ border-color:{accent()}; }}"
+            f"QTableWidget::item {{ padding:0 {round(12 * scale)}px; }}"
+            f"QTableWidget::item:selected {{ background:{dim}; color:{theme.text}; }}"
+            f"QHeaderView {{ background:transparent; border:none; font-size:{font}px; font-weight:700; }}"
+            f"QHeaderView::section {{ background:transparent; color:{muted(theme)}; border:none; "
+            f"font-size:{font}px; font-weight:700; padding:0 {round(12 * scale)}px; }}")
+        self.horizontalHeader().setFixedHeight(round(48 * scale))
+        self.verticalHeader().setDefaultSectionSize(round(48 * scale))
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        key, row = event.key(), self.currentRow()
+        if key in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+            self.moved.emit("left" if key == Qt.Key.Key_Left else "right")
+        elif key == Qt.Key.Key_Up and row <= 0 and event.spontaneous():
+            self.moved.emit("up")
+        elif key == Qt.Key.Key_Down and row >= self.rowCount() - 1 and event.spontaneous():
+            self.moved.emit("down")
+        else:
+            super().keyPressEvent(event)
+
+
 def rows(*lines: Sequence[QWidget], columns: int = 0, rest: QWidget | None = None) -> QWidget:
     """The contents of a page: each of *lines* as a row of equal places over the whole width. Every row has the places
     of the longest one, or *columns*. *rest* gets the height that is left."""
@@ -206,8 +262,8 @@ class PagedWindow(FullWindow):
             button.clicked.connect(lambda _checked=False, number=number: self.open_page(number))
         for page in pages:
             self.stack.addWidget(page.contents)
-            for button in page.contents.findChildren(ActionButton):
-                button.moved.connect(self.moved)
+            for widget in (*page.contents.findChildren(ActionButton), *page.contents.findChildren(Table)):
+                widget.moved.connect(self.moved)
         self.build([symbol for page in pages for symbol in page.symbols], self.stack, self.page_buttons)
         # The footer shares the keys' line: as much room at its left keeps the keys in the middle.
         self.whole.removeWidget(self.keys)
@@ -245,7 +301,7 @@ class PagedWindow(FullWindow):
     def rescale(self, px: Callable[[int], int]) -> None:
         for page in self.pages:
             for widget in page.contents.findChildren(QWidget):
-                if isinstance(widget, ValueBox | ActionButton | Output):
+                if isinstance(widget, ValueBox | ActionButton | Output | Table):
                     widget.set_scale(self.scale)
             for layout in (page.contents.layout(), *page.contents.findChildren(QGridLayout)):
                 if isinstance(layout, QBoxLayout | QGridLayout):

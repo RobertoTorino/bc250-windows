@@ -881,9 +881,9 @@ class MainWindow(QWidget):
         if status is None:
             return "bc250acpi.efi's status was not read. Scan again and approve Windows' administrator prompt."
         if not status.line:
-            return ("This start did not go through bc250acpi.efi, so nothing read the mask. Win Persistent ACPI "
+            return ("This start did not go through bc250acpi.efi, so nothing read the mask. EFI Bootloader "
                     "installs it.")
-        return ("This bc250acpi.efi doesn't read the mask while cores.on is off. Win Persistent ACPI installs a "
+        return ("This bc250acpi.efi doesn't read the mask while cores.on is off. EFI Bootloader installs a "
                 "newer one.")
 
     def _page_control(self) -> tuple:

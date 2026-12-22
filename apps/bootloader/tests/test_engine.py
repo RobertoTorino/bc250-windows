@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from persistent_acpi import engine
-from persistent_acpi.elevated import Declined
+from efi_bootloader import engine
+from efi_bootloader.elevated import Declined
 
 SUITE = Path(__file__).resolve().parents[3]
 HASH = "e8b7e3b2ae4f046d7c65d38d3183a8d06c2a31db22274f8ac6f1ba80927719f6"
@@ -31,6 +31,18 @@ status of this start: version=0.2.1 bc250=1 already=0 pm=1 stub=1 dropped=1 psta
 core unlock guard: not set
 start log, oldest first (the time is the BIOS clock's):
   #1     2026-12-11 01:20:00  started Windows                      cores=off mask=0x77>0x100 smu=0x100 threads=0 found=0 guard=0
+picture sizes the firmware offers: not recorded (bc250acpi.efi 0.2.1 and later)
+"""
+
+# The same board with more in its start log: a start that got stuck, one the program restarted itself, and a restart that
+# hung before the program.
+HUNG = KEPT[:KEPT.index("start log, ")] + """start log, oldest first (the time is the BIOS clock's):
+  #1     2026-12-11 01:20:00  started Windows                      cores=off mask=0x77>0x100 smu=0x100 threads=0 found=0 guard=0
+  #2     2026-12-11 02:00:00  began, went no further               cores=off mask=0x77>0x100 smu=0x100 threads=0 found=0 guard=0
+  #3     2026-12-12 09:09:40  restarted the board itself (core unlock) cores=applied mask=0x77>0xFF smu=0x1 threads=12 found=1 guard=1
+  #4     2026-12-12 09:10:05  started Windows                      cores=already mask=0xFF>0x100 smu=0x100 threads=16 found=1 guard=0
+restarts that hung before the program, or waited in the BIOS:
+  Windows closed at 2026-12-12 09:00:00, the next start was #3 at 2026-12-12 09:09:40
 picture sizes the firmware offers: not recorded (bc250acpi.efi 0.2.1 and later)
 """
 
@@ -112,7 +124,7 @@ def test_the_elevated_copy_takes_only_its_own_actions_and_file(tmp_path, action,
 def test_the_elevated_command_from_a_checkout(tmp_path):
     command = engine.elevated_command("test", tmp_path / engine.OUTPUT)
     assert Path(command[0]).parent == Path(sys.executable).parent
-    assert command[1] == "-c" and "persistent_acpi.__main__" in command[2]
+    assert command[1] == "-c" and "efi_bootloader.__main__" in command[2]
     assert command[3:] == ["--engine", "test", str(tmp_path / engine.OUTPUT)]
 
 
@@ -253,3 +265,36 @@ def test_the_boards_gpu_among_windows_devices():
 def test_the_registry_reads_work_on_this_machine():
     """Read only, whatever the machine is: lists of names, no error."""
     assert isinstance(engine.fix_tables(), list) and isinstance(engine.has_bc250_gpu(), bool)
+
+
+# --- The start log and the idle states -----------------------------------------------------------------------
+
+def test_the_start_log_is_read_with_what_each_start_reached():
+    status = engine.parse_status(HUNG)
+    assert [(start.number, start.windows, start.stuck, start.cores) for start in status.starts] == [
+        ("1", True, False, "off"), ("2", False, True, "off"), ("3", False, False, "applied"), ("4", True, False, "already")]
+    assert status.starts[2].reached == "restarted the board itself (core unlock)"
+    assert status.hung == ["Windows closed at 2026-12-12 09:00:00, the next start was #3 at 2026-12-12 09:09:40"]
+    assert status.kept and status.entry == engine.LABEL
+
+
+def test_the_hung_restarts_are_none_or_unknown():
+    line = "restarts that hung before the program: "
+    assert engine.parse_status(KEPT + line + "none since #1\n").hung == []
+    assert engine.parse_status(KEPT + line + "unknown, this start is not in the start log\n").hung is None
+    assert engine.parse_status(KEPT).hung is None and engine.parse_status(PLAIN).starts == []
+
+
+def test_the_app_reads_the_lines_the_script_writes():
+    """The words parse_status looks for are the script's own."""
+    script = engine.SCRIPT.read_text(encoding="utf-8")
+    for words in ("start log, oldest first", "restarts that hung before the program, or waited in the BIOS:",
+                  "restarts that hung before the program: none", "'started Windows'", "'restarted the board itself'"):
+        assert words in script, words
+
+
+def test_the_idle_states_follow_the_port_of_c2():
+    assert engine.parse_status(KEPT).idle_states == "2"
+    assert engine.parse_status(KEPT.replace("c2=0x414", "c2=0x0")).idle_states == "1"
+    assert engine.parse_status(KEPT.replace("c2=0x414", "c2=?")).idle_states == ""
+    assert engine.parse_status(PLAIN).idle_states == ""

@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Exercise apps/acpi/install.ps1: install from a release folder, an update without the Desktop shortcut, the
+# Exercise apps/bootloader/install.ps1: install from a release folder, an update without the Desktop shortcut, the
 # refusals (administrator, --purge alone, an unknown option, the checkout without a built program), uninstall
 # (settings and log kept) and --purge. The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the
 # Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
 # program running from the folder, which is refused with nothing changed, and an install by hand from a download
-# (the download removed on a yes).
+# (the download removed on a yes). And an installed Win Persistent ACPI, the app this one replaces: uninstalled by the
+# install, refused with nothing changed while it is open, its settings kept until --purge.
 #
-#   powershell -ExecutionPolicy Bypass -File tools\installer-tests\acpi.ps1
-#   ... acpi.ps1 -Release dist\win-acpi-v0.1.0.zip     # the built release instead of a stand-in program
+#   powershell -ExecutionPolicy Bypass -File tools\installer-tests\bootloader.ps1
+#   ... bootloader.ps1 -Release dist\win-bootloader-v0.1.0.zip     # the built release instead of a stand-in program
 param([string]$Release = '')
 $ErrorActionPreference = 'Stop'
 $Suite = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$T = Join-Path ([IO.Path]::GetTempPath()) 'win-persistent-acpi-installer'
+$T = Join-Path ([IO.Path]::GetTempPath()) 'win-efi-bootloader-installer'
 if (Test-Path -LiteralPath $T) { Remove-Item -LiteralPath $T -Recurse -Force }
 New-Item -ItemType Directory -Path $T | Out-Null
 $script:fail = 0
@@ -23,25 +24,25 @@ $env:LOCALAPPDATA = Join-Path $T 'local'
 $env:APPDATA = Join-Path $T 'roaming'
 $env:BC250_DESKTOP_DIR = Join-Path $T 'desktop'
 $env:BC250_ELEVATED = '0'
-$AppId = 'win-persistent-acpi'
-$Exe = 'Win-Persistent-ACPI.exe'
+$AppId = 'win-efi-bootloader'
+$Exe = 'EFI-Bootloader.exe'
 $AppHome = Join-Path $env:LOCALAPPDATA "bc250-windows-suite\$AppId"
 $A = Join-Path $AppHome 'app'
 $Ini = Join-Path $env:APPDATA "bc250-windows-suite\$AppId.ini"
 $MenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\BC250 Windows Suite'
-$Menu = Join-Path $MenuDir 'Win Persistent ACPI.lnk'
-$Desk = Join-Path $env:BC250_DESKTOP_DIR 'Win Persistent ACPI.lnk'
+$Menu = Join-Path $MenuDir 'EFI Bootloader.lnk'
+$Desk = Join-Path $env:BC250_DESKTOP_DIR 'EFI Bootloader.lnk'
 
 # The release folder: the built one, or a stand-in with the same layout (a program\ with the exe and _internal\).
 if ($Release) {
     Expand-Archive -LiteralPath $Release -DestinationPath (Join-Path $T 'release')
     $R = (Get-ChildItem -LiteralPath (Join-Path $T 'release') -Directory | Select-Object -First 1).FullName
 } else {
-    $R = Join-Path $T 'release\win-acpi-v0.0.0'
+    $R = Join-Path $T 'release\win-bootloader-v0.0.0'
     New-Item -ItemType Directory -Force -Path (Join-Path $R 'program\_internal') | Out-Null
     Set-Content -LiteralPath (Join-Path $R "program\$Exe") -Value 'stand-in' -Encoding ascii
     Set-Content -LiteralPath (Join-Path $R 'program\_internal\marker.txt') -Value 'marker' -Encoding ascii
-    Copy-Item -LiteralPath (Join-Path $Suite 'apps\acpi\install.ps1'), (Join-Path $Suite 'apps\acpi\LICENSE') -Destination $R
+    Copy-Item -LiteralPath (Join-Path $Suite 'apps\bootloader\install.ps1'), (Join-Path $Suite 'apps\bootloader\LICENSE') -Destination $R
 }
 $Installer = Join-Path $R 'install.ps1'
 
@@ -87,10 +88,10 @@ $rc = Run 'log3' @('--purge')
 Check '--purge alone refused' { $rc -ne 0 -and (Log 'log3') -match 'only goes with --uninstall' }
 $rc = Run 'log3' @('--bogus')
 Check 'unknown option refused' { $rc -ne 0 -and (Log 'log3') -match 'Unknown option: --bogus' }
-$rc = Run 'log3' @() (Join-Path $Suite 'apps\acpi\install.ps1')
+$rc = Run 'log3' @() (Join-Path $Suite 'apps\bootloader\install.ps1')
 Check 'the checkout has no program to install' { $rc -ne 0 -and (Log 'log3') -match 'No program' }
 $rc = Run 'log3' @('--help')
-Check '--help shows the usage' { $rc -eq 0 -and (Log 'log3') -match '(?m)^Installs Win Persistent ACPI' -and (Log 'log3') -match '--uninstall --purge' }
+Check '--help shows the usage' { $rc -eq 0 -and (Log 'log3') -match '(?m)^Installs EFI Bootloader' -and (Log 'log3') -match '--uninstall --purge' }
 Check 'the installed app untouched' { Test-Path (Join-Path $A $Exe) }
 
 Write-Host '== 4. uninstall keeps the settings and the log'
@@ -125,6 +126,32 @@ $rc = Run 'log6b' @() (Join-Path $Dl "$Tag\install.ps1")
 $env:BC250_REMOVE_DOWNLOAD = ''
 Check 'exit 0, installed' { $rc -eq 0 -and (Test-Path (Join-Path $A $Exe)) }
 Check 'the zip, its SHA256SUMS and the unpacked folder removed' { -not (Test-Path (Join-Path $Dl "$Tag.zip")) -and -not (Test-Path (Join-Path $Dl 'SHA256SUMS')) -and -not (Test-Path (Join-Path $Dl $Tag)) }
+
+Write-Host '== 7. an installed Win Persistent ACPI is uninstalled'
+$OldHome = Join-Path $env:LOCALAPPDATA 'bc250-windows-suite\win-persistent-acpi'
+$OldApp = Join-Path $OldHome 'app'
+$OldIni = Join-Path $env:APPDATA 'bc250-windows-suite\win-persistent-acpi.ini'
+$OldMenu = Join-Path $MenuDir 'Win Persistent ACPI.lnk'
+$OldDesk = Join-Path $env:BC250_DESKTOP_DIR 'Win Persistent ACPI.lnk'
+$rc = Run 'log7' @('--uninstall')
+New-Item -ItemType Directory -Force -Path $OldApp, $MenuDir, $env:BC250_DESKTOP_DIR, (Split-Path -Parent $OldIni) | Out-Null
+Copy-Item -LiteralPath (Join-Path $env:WINDIR 'System32\PING.EXE') -Destination (Join-Path $OldApp 'Win-Persistent-ACPI.exe')
+Set-Content -LiteralPath $OldIni, $OldMenu, $OldDesk -Value 'x' -Encoding ascii
+$running = Start-Process (Join-Path $OldApp 'Win-Persistent-ACPI.exe') -ArgumentList '-n', '60', '127.0.0.1' -WindowStyle Hidden -PassThru
+Start-Sleep -Milliseconds 800
+$rc = Run 'log7' @()
+Stop-Process -Id $running.Id -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 500
+Check 'refused while the old app is open' { $rc -ne 0 -and (Log 'log7') -match 'Close Win Persistent ACPI first' }
+Check 'nothing changed by the refusal' { (Test-Path $OldApp) -and (Test-Path $OldMenu) -and (Test-Path $OldDesk) -and -not (Test-Path $A) }
+$rc = Run 'log7b' @()
+Check 'exit 0, the new app installed' { $rc -eq 0 -and (Test-Path (Join-Path $A $Exe)) -and (Test-Path $Menu) }
+Check 'the old program and its shortcuts gone' { -not (Test-Path $OldHome) -and -not (Test-Path $OldMenu) -and -not (Test-Path $OldDesk) }
+Check 'the old settings kept' { Test-Path $OldIni }
+$rc = Run 'log7c' @()
+Check 'an update says nothing of the old app' { $rc -eq 0 -and (Log 'log7c') -notmatch 'Persistent' }
+$rc = Run 'log7d' @('--uninstall', '--purge')
+Check '--purge removes the old settings too' { $rc -eq 0 -and -not (Test-Path $OldIni) }
 
 if ($script:fail -eq 0) {
     Write-Host 'ALL OK'

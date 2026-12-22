@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 20:03:04
+
+Fixed. The article has a line for EFI Bootloader in the place of Win Persistent ACPI. The website app said that words were missing, and its tests failed.
+
 Changelog: 22-12-2026 02:43:00
 
 Added. The website has three pages with one menu bar: Home, Driver trend and Bazzite vs Windows, the newest benchmark report. The trend page reads results/trend.json and shows each game and the average of all games against the baseline at 100%, with the baseline and the 10 newest versions. Its first data is Windows on BC-250: 39v8 as the baseline, Cyberpunk 2077 and Shadow of the Tomb Raider, and 39v9 in both games. Home and the trend page have the report's look: near-black, the font Saira, orange and blue. Home shows short slogans, the headline in three lines with the Nagi logo under it, the report's run lines under the buttons and a card each for the newest report and the trend (owner, 22-12-2026).
