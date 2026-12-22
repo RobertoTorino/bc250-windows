@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 03:11:19
+
+Added. Sleep on the power button: off sets the power button to Shut down in the active power plan, with powercfg. The BC-250 cannot sleep, so the button did nothing. It counts at once, without a restart. Undo all puts back the action it had (owner, 22-12-2026).
+
 Changelog: 21-12-2026 18:23:21
 
 Release 0.2.0.

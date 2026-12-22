@@ -9,7 +9,7 @@ import uuid
 import pytest
 
 from settings_manager import board as b
-from settings_manager.catalog import BY_KEY, DISABLED, SETTINGS
+from settings_manager.catalog import BY_KEY, DISABLED, SETTINGS, SHUT_DOWN, SLEEP
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="the registry")
 
@@ -91,10 +91,10 @@ ALL_OFF = {setting.key: False for setting in SETTINGS}
 
 def test_all_off_and_back_leaves_what_windows_had(pc):
     before = {setting.key: pc.registry.read(setting) for setting in SETTINGS}
-    assert before == {"widgets": 1, "phone": 1, "ai": 2, "location": 3, "inventory": 2}
+    assert before == {"widgets": 1, "phone": 1, "ai": 2, "location": 3, "inventory": 2, "powerbutton": SLEEP}
     assert pc.change(ALL_OFF) == []
     assert {setting.key: pc.registry.read(setting) for setting in SETTINGS} == {
-        "widgets": 0, "phone": 0, "ai": DISABLED, "location": DISABLED, "inventory": DISABLED}
+        "widgets": 0, "phone": 0, "ai": DISABLED, "location": DISABLED, "inventory": DISABLED, "powerbutton": SHUT_DOWN}
     assert pc.registry.tasks == {"phone"}
     assert pc.change({key: True for key in pc.board().before}) == []
     assert {setting.key: pc.registry.read(setting) for setting in SETTINGS} == before
@@ -119,7 +119,8 @@ def test_a_change_counts_after_a_restart(pc):
     assert set(pc.board().states().values()) == {b.ON}
     pc.change(ALL_OFF)
     pc.start += 30                                  # Windows set its clock
-    assert set(pc.board().states().values()) == {b.OFF_LATER}
+    states = pc.board().states()
+    assert states.pop("powerbutton") == b.OFF and set(states.values()) == {b.OFF_LATER}     # the power plan's at once
     pc.start += 5000
     pc.runs = {"crossdeviceresume.exe"}
     assert pc.board().states() == {key: b.STAYS if key == "phone" else b.OFF for key in BY_KEY}
@@ -173,7 +174,7 @@ def test_one_refusal_does_not_hold_back_the_others(pc, monkeypatch):
     assert b.elevated_main(words, pc.registry) == 1
     board.write_own(changes)
     assert board.finish(changes) == ["Windows AI Components"]
-    assert set(board.before) == {"widgets", "phone", "location", "inventory"}
+    assert set(board.before) == {"widgets", "phone", "location", "inventory", "powerbutton"}
 
 
 def test_a_missing_task_comes_with_the_next_change(pc):
@@ -236,3 +237,23 @@ def test_this_pc_is_read_without_an_error(tmp_path):
     """Reads Windows itself, and changes nothing."""
     assert set(b.Board(tmp_path).states()) == set(BY_KEY)
     assert b.started() > 0
+
+
+def test_the_power_button_counts_at_once(pc, registry):
+    """A value of the power plan needs no restart: the box says Off at once, and Undo all puts Sleep back."""
+    assert pc.change({"powerbutton": False}) == []
+    board = pc.board()
+    assert registry.read(BY_KEY["powerbutton"]) == SHUT_DOWN and board.states()["powerbutton"] == b.OFF
+    assert pc.change({"powerbutton": True}) == []
+    assert registry.read(BY_KEY["powerbutton"]) == SLEEP and pc.board().states()["powerbutton"] == b.ON
+
+
+def test_powercfgs_answer_is_read():
+    answer = ("    Power Setting GUID: 7648efa3-dd9c-4e3e-b566-50f929386280  (Power button action)\n"
+              "    Current AC Power Setting Index: 0x00000003\n    Current DC Power Setting Index: 0x00000001\n")
+    assert b.power_value(answer) == SHUT_DOWN and b.power_value("") is None
+
+
+def test_the_power_button_is_read_off_this_pc():
+    """The real power plan, read only: one of the five actions Windows has."""
+    assert b.Registry().read(BY_KEY["powerbutton"]) in BY_KEY["powerbutton"].allowed

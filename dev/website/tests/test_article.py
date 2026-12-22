@@ -4,6 +4,7 @@ stills, the license and the disclaimer from the README, and only the portal's ap
 
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -175,7 +176,7 @@ def test_the_preview_is_one_file_with_nothing_beside_it():
     page = article.single(article.build())
     assert '<link rel="stylesheet"' not in page and "<style>" in page
     assert not re.findall(r'(?:src|href)="(?!https?:|data:|#)[^"]+"', page)
-    assert not re.findall(r'url\("?(?!data:)[^)"]+"?\)', page)
+    assert not re.findall(r'url\("?(?!data:|#)[^)"]+"?\)', page)      # url(#id) is a gradient in the page
 
 
 def test_the_quickfix_card_has_only_its_line_from_the_copy(tmp_path, monkeypatch):
@@ -268,12 +269,14 @@ def test_unsent_is_empty_without_git(tmp_path):
 
 def test_each_headline_line_in_the_copy_is_a_line_on_the_page(tmp_path, monkeypatch):
     """copy.md sets where the headline breaks: a line there is a line on the page (owner, 25-11-2026)."""
-    copy = re.sub(r"(## Headline\n\n).*?\n\n", r"\1One portal. Every part\nof your board.\n\n",
+    copy = re.sub(r"(## Headline\n\n(?:<!--.*?-->\n\n)?).*?\n\n", r"\1One portal. Every part\nof your board.\n\n",
                   article.COPY.read_text(encoding="utf-8"), count=1, flags=re.S)
     path = tmp_path / "copy.md"
     path.write_text(copy, encoding="utf-8")
     monkeypatch.setattr(article, "COPY", path)
-    assert "<h1>One portal. Every part<br>of your board.<br>Powered by " in article.build().html
+    html = article.build().html
+    assert "<h1>One portal. Every part<br>of your board.</h1>" in html
+    assert '<p class="hero__powered">Powered by <img' in html               # the Nagi logo under the headline
 
 
 def test_the_specs_row_has_its_numbers_and_their_notes(tmp_path, monkeypatch):
@@ -296,15 +299,59 @@ def test_the_specs_row_has_its_numbers_and_their_notes(tmp_path, monkeypatch):
     assert "band--specs" not in page and "spec-notes" not in page
 
 
-def test_the_newest_report_is_linked_from_a_pill_beside_the_suites_name(tmp_path):
-    """The benchmark reports in results/: the newest goes along and a pill beside the suite's name links it (owner,
-    18-12-2026). Without a report there is no pill."""
+def test_the_newest_report_is_the_third_page_with_the_menu_bar(tmp_path):
+    """The benchmark reports in results/: the newest is the site's third page, with the menu bar on top, and the
+    article links it (owner, 22-12-2026). Without a report there is no third page."""
     results = tmp_path / "results"
     results.mkdir()
     for name in ("benchmark-2026-11.html", "benchmark-2026-12.html", "notes.html"):
-        (results / name).write_text("<!DOCTYPE html>", encoding="utf-8")
+        (results / name).write_text("<!DOCTYPE html><html><head></head><body><p>report</p></body></html>",
+                                    encoding="utf-8")
     page = article.build(results=results)
-    assert page.files["results/benchmark-2026-12.html"] == results / "benchmark-2026-12.html"
-    assert "results/benchmark-2026-11.html" not in page.files
-    assert '<a class="hero__stage hero__results" href="results/benchmark-2026-12.html">Benchmark results Dec 2026' in page.html
-    assert "hero__results" not in article.build(results=tmp_path / "none").html
+    third = page.pages["results/benchmark-2026-12.html"]
+    assert '<nav class="site">' in third and third.index('<nav class="site">') < third.index("<p>report</p>")
+    assert 'class="on" href="../results/benchmark-2026-12.html"' in third
+    assert "results/benchmark-2026-11.html" not in page.pages and "results/benchmark-2026-11.html" not in page.files
+    assert 'href="results/benchmark-2026-12.html"' in page.html
+    assert "results/" not in "".join(article.build(results=tmp_path / "none").pages)
+
+
+def test_every_page_has_the_same_menu_bar():
+    built = article.build()
+    for html in (built.html, *built.pages.values()):
+        nav = re.search(r'<nav class="site">.*?</nav>', html, flags=re.S).group(0)
+        assert re.sub(r'(class="on" |\.\./)', "", nav) == re.sub(r'(class="on" |\.\./)', "", re.search(
+            r'<nav class="site">.*?</nav>', built.html, flags=re.S).group(0))
+
+
+def test_the_trend_shows_each_game_against_its_baseline_and_the_average_when_all_are_measured(tmp_path):
+    """One line per game, each against its own baseline, and the average of all games only for a version measured
+    in every game (owner, 22-12-2026)."""
+    data = {"title": "Driver trend", "system": "Windows", "board": "Windows on BC-250", "settings": "1080p High",
+            "versions": [{"name": "39v8", "date": "22-12-2026", "games": {"A": {"fps": 50.0}, "B": {"fps": 80.0}}},
+                         {"name": "39v9", "date": "23-12-2026", "games": {"A": {"fps": 51.0}}}]}
+    path = tmp_path / "trend.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    trend = article.load_trend(path)
+    assert trend.percent(trend.versions[1], "A") == 102.0 and trend.percent(trend.versions[1], "B") is None
+    assert trend.average(trend.versions[0]) == 100.0 and trend.average(trend.versions[1]) is None
+    html = article.build(trend_file=path).pages["trend.html"]
+    assert "waits for B" in html and "not measured yet" in html and "102.0%" in html
+    data["versions"][1]["games"]["B"] = {"fps": 84.0}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert article.load_trend(path).average(article.load_trend(path).versions[1]) == 103.5
+
+
+def test_the_trend_keeps_the_baseline_and_the_ten_newest(tmp_path):
+    versions = [{"name": f"v{i}", "games": {"A": {"fps": 50.0 + i}}} for i in range(15)]
+    path = tmp_path / "trend.json"
+    path.write_text(json.dumps({"title": "T", "system": "Bazzite", "board": "b", "versions": versions}), encoding="utf-8")
+    shown = [v["name"] for v in article.load_trend(path).shown()]
+    assert shown == ["v0", *(f"v{i}" for i in range(5, 15))]
+
+
+def test_without_versions_the_trend_says_the_baseline_is_still_to_be_measured(tmp_path):
+    path = tmp_path / "trend.json"
+    path.write_text(json.dumps({"title": "Kernel & Mesa trend", "system": "Bazzite", "board": "b", "versions": []}),
+                    encoding="utf-8")
+    assert "The baseline is still to be measured." in article.build(trend_file=path).pages["trend.html"]

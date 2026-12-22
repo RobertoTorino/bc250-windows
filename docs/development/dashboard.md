@@ -707,11 +707,19 @@ The recorder uses about 2 percent of one thread. Its log is `recorder.log` in it
 
 ## Website
 
-**Nexus Website for Windows** (`dev/website/`) writes an article that presents the portal and every app in it.
-The article is a web page to share, in the suite's own design. It covers the portal and its apps only, never the
-development apps. It has these parts:
+**Nexus Website for Windows** (`dev/website/`) writes the suite's website. It has three pages with one menu bar:
 
-- a hero with the headline, the buttons and a pill to the newest benchmark report in `dev/website/results/`
+- **Home**, `index.html`: the article that presents the portal and every app in it
+- **Driver trend**, `trend.html`: how the benchmark games run on each newer GPU driver
+- **Bazzite vs Windows**: the newest benchmark report in `dev/website/results/`, with the menu bar on top
+
+The menu bar also links the wiki and GitHub. All three pages have the look of the benchmark report. That is
+near-black with the font Saira, Bazzite's orange and Windows' blue. The article covers the portal and its apps only,
+never the development apps. It has these parts:
+
+- a hero with the short lines of **Slogan**, the headline, the Nagi logo and the buttons
+- the run lines of the newest benchmark report under the buttons, with its caption and a link to it
+- a card with the newest report's frame rates and a card with the trend, each linking its page
 - the board's numbers, when `copy.md` has them
 - the number of apps, categories and quickfixes
 - the portal, with a picture of its Settings page
@@ -719,6 +727,9 @@ development apps. It has these parts:
 - **And more...**, the small touches of the portal and the apps
 - the Portal Tour, the four steps to get it, and the links
 - the license and the disclaimer from the suite's README, then the notes on the board's numbers
+
+In **Headline**, each line in `copy.md` is a line on the page. Words between `**` show in Bazzite's
+orange, words between single `*` in Windows' blue. In **Slogan**, `{apps}` becomes the number of apps.
 
 The board's numbers come from the **Specs** part of `copy.md`. Each line is a number, a space and its label.
 A label that ends in `*` or `**` gets a small mark. Its note under **Spec notes** starts with the same mark.
@@ -728,8 +739,8 @@ The links go to the latest release, the wiki, the Portal Tour and the repository
 and the video's picture play the video itself. Only the footer's link opens the Portal Tour page. Each app's card
 opens its chapter of the wiki. An app that changes the board carries **Changes the board** on its card, in the portal's orange.
 
-Win GPU Driver's card is the first of its category and two cards high. It shows the Nagi logo, and so does the third
-line of the headline. The logo and its license come from `apps/driver/images/`.
+Win GPU Driver's card is the first of its category and two cards high. It shows the Nagi logo, and so does the line under
+the headline. The logo and its license come from `apps/driver/images/`.
 
 The article keeps up with the suite by itself. The apps, their order, their categories and their marks come from
 `portal/apps.toml`. The words come from `dev/website/nexus_website/copy.md`, with a line for each category and
@@ -741,14 +752,25 @@ The pictures of the portal are stills of the real portal from this checkout, in 
 `tools/portal_shots.py` takes them offscreen, the way `tools/portal_tour.py` records the Portal Tour. **Screenshots** shows whether they
 are **Current**. It says **Out of date** when the portal changed since. Then the **Screenshots** pill takes them
 again. For the hero's background, put a picture named `hero.webp` in the app's `images` folder. Without one, the
-article draws a purple placeholder.
+hero has the report's blue glow.
+
+The trend page reads `dev/website/results/trend.json`. The oldest version comes first in `versions`. The first is
+the baseline, at 100% in each game. Each version has a name, a date and per game its `fps` and `low`, the 1% low.
+
+- a line per game shows its frame rate as a percentage of its own baseline
+- the thick line is the average of all games, only for the versions measured in every game
+- a bar per game sets the newest version against the baseline
+- the page shows the baseline and the 10 newest versions after it
+
+Older versions stay in the benchmark apps, never on the website. Without versions, the page says the baseline is
+still to be measured.
 
 The pills:
 
 - **Preview** opens the article in the browser. It is one file with the pictures and fonts inside, so a browser
-  in a Flatpak shows it whole.
-- **Export** writes the article to a new folder in the folder you choose. The folder holds `index.html` with its
-  pictures and fonts. An export never writes over a folder that is there already.
+  in a Flatpak shows it whole. Its menu bar opens the report from inside the file.
+- **Export** writes the website to a new folder in the folder you choose. The folder holds the three pages with
+  their pictures and fonts. An export never writes over a folder that is there already.
   A git checkout, such as the website's folder, is the exception. There, Export writes the files straight into it,
   over the old ones. It removes nothing. Publish then commits and pushes them.
 - **Screenshots** takes the stills of the portal again. While they are out of date, the pill has an orange edge.

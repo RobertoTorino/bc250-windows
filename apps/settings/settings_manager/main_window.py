@@ -25,11 +25,12 @@ from .catalog import BY_KEY, SETTINGS
 
 WIKI = f"{SUITE_MANUAL_URL}apps/settings/"
 ABOUT = ("Turns off parts of Windows that a game does not need.<br>Set the switches, then choose Apply. Windows asks for an "
-         "administrator once. The change counts after a restart.<br>Undo all puts back what this app turned off."
+         "administrator once. The change counts after a restart, the power button's at once.<br>Undo all puts back what this app turned off."
          f'<br><a href="{WIKI}">The wiki</a> says what each setting does.')
 LEGEND = "A / Enter  On or off    X  Apply    Y  Undo all    ☰  Settings    B / Esc  Close"
 ACTION_W = 400
 DONE = "Done. Restart Windows to finish."
+DONE_NOW = "Done."                          # a power plan's value counts at once
 WAITS = {ON_LATER, OFF_LATER}
 
 
@@ -147,8 +148,9 @@ class MainWindow(FullWindow):
         return {box.setting.key: box.isChecked() for box in self.boxes if box.waits()}
 
     def show_buttons(self) -> None:
-        count, free = len(self.wanted()), not self.changes
-        caption = f"{count} change{'s' * (count != 1)}, then a restart" if count else "Nothing to change"
+        wanted, free = self.wanted(), not self.changes
+        count, later = len(wanted), any(not BY_KEY[key].power[0] for key in wanted)
+        caption = (f"{count} change{'s' * (count != 1)}{', then a restart' * later}" if count else "Nothing to change")
         if caption != self.apply_button.caption:
             self.apply_button.caption = caption
             self.apply_button.setAccessibleName(f"Apply, {caption}")
@@ -208,7 +210,8 @@ class MainWindow(FullWindow):
             self.log.info("%s: %s", name, "Windows refused it" if name in wrong else
                           "on" if self.board.is_on(BY_KEY[key]) else "off")
         self.show_states(keep=False)
-        self.say(f"Windows did not take: {', '.join(wrong)}." if wrong else DONE)
+        later = any(not BY_KEY[key].power[0] for key in changes)
+        self.say(f"Windows did not take: {', '.join(wrong)}." if wrong else DONE if later else DONE_NOW)
 
     def refused(self, why: str) -> None:
         """Nothing was written. The switches stay as the user set them."""

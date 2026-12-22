@@ -6,9 +6,22 @@ Run tools/text_check.py --details on this file to check it. -->
 
 # Nexus Website copy
 
+## Slogan
+
+<!-- The short lines above the headline, as the benchmark report has them. {apps} becomes the number of apps. -->
+
+- Real Hardware!
+- {apps} Apps!
+- One Portal!
+- Open Source!
+
 ## Headline
 
-One portal. Every part of your AMD BC-250.
+<!-- One line each. **Words** show in Bazzite's orange, *words* in Windows' blue. -->
+
+One portal.
+**Every part** of your
+AMD *BC-250.*
 
 ## Claim
 

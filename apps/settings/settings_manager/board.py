@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 from collections.abc import Callable, Iterable
@@ -54,6 +55,22 @@ def change_package(family: str, there: bool) -> None:
         raise OSError(str(error)) from error
 
 
+def powercfg(*words: str) -> str:
+    """powercfg's answer. OSError when it fails."""
+    system = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
+    done = subprocess.run([os.path.join(system, "powercfg.exe"), *words], capture_output=True, text=True,
+                          stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
+    if done.returncode:
+        raise OSError(done.returncode, "powercfg")
+    return done.stdout
+
+
+def power_value(answer: str) -> int | None:
+    """The plugged-in value in powercfg's answer to /qh: "Current AC Power Setting Index: 0x00000001"."""
+    found = re.search(r"Current AC Power Setting Index:\s*0x([0-9a-fA-F]+)", answer)
+    return int(found.group(1), 16) if found else None
+
+
 def task_command(setting: Setting, on: bool) -> list[str]:
     """The task that ends the setting's program once after every sign-in, as Windows' own account: no window shows."""
     system = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
@@ -74,12 +91,18 @@ class Registry:
     def _place(self, setting: Setting) -> tuple[int, str]:
         import winreg
         if self.root:
-            return winreg.HKEY_CURRENT_USER, rf"{self.root}\{setting.path}"
+            return winreg.HKEY_CURRENT_USER, rf"{self.root}\{setting.path or 'power'}"
         return (winreg.HKEY_CURRENT_USER if setting.user else winreg.HKEY_LOCAL_MACHINE), setting.path
+
+    def _power(self, setting: Setting) -> bool:
+        """A value of the power plan, through powercfg. In the tests it is a value under *root*."""
+        return bool(setting.power[0]) and not self.root
 
     def there(self, setting: Setting) -> bool:
         """A service or a package can be missing. The key of another value is made when it is needed."""
         import winreg
+        if self._power(setting):
+            return self.read(setting) is not None
         if setting.package:
             return bool(self.read(setting)) or _has_package(winreg.HKEY_LOCAL_MACHINE, APPX, setting.package)
         if not setting.service:
@@ -94,6 +117,11 @@ class Registry:
         import winreg
         if setting.package:
             return int(_has_package(winreg.HKEY_CURRENT_USER, OWN_APPX, setting.package))
+        if self._power(setting):                # /qh: Windows hides the power button's setting from /q
+            try:
+                return power_value(powercfg("/qh", "SCHEME_CURRENT", *setting.power))
+            except OSError:
+                return None
         try:
             with winreg.OpenKey(*self._place(setting)) as key:
                 found = winreg.QueryValueEx(key, setting.value)[0]
@@ -123,6 +151,13 @@ class Registry:
         import winreg
         if setting.package:
             change_package(setting.package, bool(value))
+            return
+        if self._power(setting):                # plugged in and on battery alike, then the plan reads them again
+            if value is None:
+                return
+            for which in ("/setacvalueindex", "/setdcvalueindex"):
+                powercfg(which, "SCHEME_CURRENT", *setting.power, str(value))
+            powercfg("/setactive", "SCHEME_CURRENT")
             return
         place, path = self._place(setting)
         if value is not None:
@@ -274,8 +309,10 @@ class Board:
         for key, value in changes.items():
             setting = BY_KEY[key]
             if self.registry.read(setting) == value:
-                # Put back in the same start: nothing is left to wait for
-                if self.is_on(setting) and abs(self.changed.get(key, 0) - start) < SAME_START:
+                # A power plan's value counts at once. Put back in the same start: nothing is left to wait for
+                if setting.power[0]:
+                    self.changed.pop(key, None)
+                elif self.is_on(setting) and abs(self.changed.get(key, 0) - start) < SAME_START:
                     del self.changed[key]
                 else:
                     self.changed[key] = start

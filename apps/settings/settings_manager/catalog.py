@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The settings the app knows. Each is one value of the registry, or a package of Windows that is there (1) or not (0).
+"""The settings the app knows. Each is one value of the registry, a package of Windows that is there (1) or not (0), or
+a value of the active power plan.
 A setting is off when the value is *off*, and on with any other. To add one, add it here and in the wiki's table, with what else stops working."""
 
 from __future__ import annotations
@@ -8,6 +9,9 @@ from dataclasses import dataclass
 
 SERVICES = r"SYSTEM\CurrentControlSet\Services"
 DISABLED = 4                            # a service's Start: 2 starts with Windows, 3 when something asks for it
+BUTTONS = "4f971e89-eebd-4455-a8de-9e59040e7347"    # the power plan's part "Power buttons and lid"
+POWER_BUTTON = "7648efa3-dd9c-4e3e-b566-50f929386280"   # its "Power button action"
+SLEEP, SHUT_DOWN = 1, 3                 # two of its actions: 0 nothing, 1 sleep, 2 hibernate, 3 shut down, 4 display off
 
 
 @dataclass(frozen=True)
@@ -25,6 +29,7 @@ class Setting:
     programs: tuple[str, ...] = ()      # the programs that should be gone after a restart
     package: str = ""                   # the package's family name: off removes it for this user
     ends: str = ""                      # a program that Windows starts all the same: a task ends it after the sign-in
+    power: tuple[str, str] = ("", "")   # a value of the active power plan: its part and its setting. It counts at once
 
 
 def _service(key: str, name: str, loss: str, service: str, normal: int) -> Setting:
@@ -43,6 +48,10 @@ SETTINGS = (
     _service("ai", "Windows AI Components", "no Recall, Click to Do or other AI of Windows", "WSAIFabricSvc", 2),
     _service("location", "Location", "no place for apps, automatic time zone or Find my device", "lfsvc", 3),
     _service("inventory", "Compatibility inventory", "Windows makes no list of your programs", "InventorySvc", 2),
+    # The board cannot sleep: its firmware has no sleep state, and the button then does nothing (22-12-2026). Windows'
+    # settings page offers Shut down for the power button, not for the sleep button.
+    Setting("powerbutton", "Sleep on the power button", "the button shuts the board down", "", POWER_BUTTON, SHUT_DOWN, SLEEP,
+            (0, SLEEP, 2, SHUT_DOWN, 4), power=(BUTTONS, POWER_BUTTON)),
     # Not SysMain: without it Windows does not compress memory. A series of Cyberpunk 2077 on Windows on BC-250 was not
     # faster, and used 0.8 GB more memory and more of the swap file (20-12-2026).
 )

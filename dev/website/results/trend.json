@@ -1,0 +1,29 @@
+{
+ "title": "Driver trend",
+ "system": "Windows",
+ "board": "Windows on BC-250",
+ "settings": "1080p High",
+ "versions": [
+  {
+   "name": "39v8",
+   "date": "22-12-2026",
+   "games": {
+    "Cyberpunk 2077": {
+     "fps": 65.9
+    },
+    "Shadow of the Tomb Raider": {
+     "fps": 87.9
+    }
+   }
+  },
+  {
+   "name": "39v9",
+   "date": "21-12-2026",
+   "games": {
+    "Cyberpunk 2077": {
+     "fps": 67
+    }
+   }
+  }
+ ]
+}

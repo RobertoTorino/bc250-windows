@@ -5,14 +5,15 @@
 # Win Settings Manager
 
 !!! warning "Changes the board"
-    The app writes the switches that you changed when you choose Apply. Widgets is a package of Windows, which the
-    app removes for your account. Windows keeps its own copy of it on the disk. The Windows AI Components, Location
-    and the Compatibility inventory are services, and the app disables them. The Phone link is a value of your own
-    Windows account. Windows starts its program all the same, so a task of the app, BC250 settings phone, ends that
-    program after you sign in. All but Widgets need an administrator's approval. A change counts after a restart of
-    Windows, and it stays across restarts and power offs. Nothing is written to the BIOS or the firmware. Before a
-    change the app keeps how the setting was. Undo all puts every setting back and removes the task. Uninstalling
-    the app does not put them back, so choose Undo all first.
+    The app writes the switches that you changed when you choose Apply. Widgets is a package of Windows, which the app
+    removes for your account. Windows keeps its own copy of it on the disk. The Windows AI Components, Location and the
+    Compatibility inventory are services, and the app disables them. The Phone link is a value of your own Windows
+    account. Windows starts its program all the same, so a task of the app, BC250 settings phone, ends that program
+    after you sign in. The power button's action is a value of the active power plan, which the app sets with powercfg.
+    All but Widgets need an administrator's approval. The power button's change counts at once, the others after a
+    restart of Windows. Every change stays across restarts and power offs. Nothing is written to the BIOS or the
+    firmware. Before a change the app keeps how the setting was. Undo all puts every setting back and removes the task.
+    Uninstalling the app does not put them back, so choose Undo all first.
 
 Turns off parts of Windows that a game does not need, and puts them back. Windows then has less to do while you play.
 
@@ -54,6 +55,8 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 3. Choose **Restart**. It asks first: **Yes** restarts Windows now, **No** closes the app so that you can restart later,
    and **Cancel** goes back. Until the restart the box says **Off after a restart**.
 
+**Sleep on the power button** needs no restart. Its box says **Off** right after Apply.
+
 After the restart the app looks whether the program or service is really gone. When it is not, the box says
 **Off, but it still runs**.
 
@@ -73,12 +76,17 @@ A setting that you turned off yourself, outside this app, stays off with **Undo 
 | **Windows AI Components** | The service `WSAIFabricSvc` is disabled | The AI features that run on the PC itself, such as Recall and Click to Do |
 | **Location** | The service `lfsvc` is disabled | Apps do not know where you are. The automatic time zone and Find my device stop too |
 | **Compatibility inventory** | The service `InventorySvc` is disabled | Windows makes no list of your programs to check them against its next version |
+| **Sleep on the power button** | The power button's action in the active power plan becomes Shut down, with `powercfg`. Undo all puts back the action it had | The power button no longer puts the PC to sleep. It shuts Windows down |
 
 Microsoft also has a policy that turns Widgets off. Windows guards that policy on a PC such as this one, so the app does
 not use it.
 
 Leave the service `SysMain` on. The app does not turn it off, because Windows then stops compressing memory. On Windows
 on BC-250, Cyberpunk 2077 did not run faster without it. The board used 0.8 GB more memory and more of the swap file.
+
+The BC-250 cannot sleep. Its firmware has no sleep state, so a power button set to Sleep does nothing there. Windows'
+settings page offers Shut down for the power button. The sleep button gets no such choice, and the app leaves it alone.
+The setting belongs to the active power plan. After a switch to another plan, the box shows that plan's action.
 
 A large update of Windows can turn a setting on again. The app then shows it as **On**.
 

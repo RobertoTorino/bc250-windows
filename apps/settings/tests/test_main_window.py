@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QApplication
 from settings_manager import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__
 from settings_manager import board as b
 from settings_manager.catalog import BY_KEY, SETTINGS
-from settings_manager.main_window import DONE, MainWindow
+from settings_manager.main_window import DONE, DONE_NOW, MainWindow
 
 
 class Registry:
@@ -113,7 +113,8 @@ def test_apply_asks_once_and_undo_all_puts_it_back(window):
     window.runner.yes()
     settle(window)
     assert len(window.runner.commands) == 1 and window.said == DONE
-    assert {one.words() for one in window.boxes} == {"Off after a restart"}
+    assert {one.words() for one in window.boxes if one.setting.key != "powerbutton"} == {"Off after a restart"}
+    assert box(window, "powerbutton").words() == "Off"             # the power plan's value counts at once
     window.pad_button("y")
     window.runner.yes()
     settle(window)
@@ -196,3 +197,13 @@ def test_every_text_fits_its_box(window):
         wide = look.W - 2 * look.EDGE
         used = QFontMetrics(font).boundingRect(QRect(0, 0, wide, 500), int(Qt.TextFlag.TextWordWrap), f"Off: {setting.loss}")
         assert used.height() <= 64 and used.width() <= wide, setting.name
+
+
+def test_the_power_button_alone_needs_no_restart(window):
+    box(window, "powerbutton").click()
+    assert window.apply_button.caption == "1 change"
+    window.pad_button("x")
+    window.runner.yes()
+    settle(window)
+    assert window.said == DONE_NOW and box(window, "powerbutton").words() == "Off"
+    assert not window.restart_button.isEnabled()
