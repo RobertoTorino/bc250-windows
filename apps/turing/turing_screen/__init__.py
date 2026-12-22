@@ -6,7 +6,7 @@ APP_NAME = "Win Screen Manager"
 APP_ID = "win-turing-screen"
 EXE_NAME = "Win-Screen-Manager"     # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 

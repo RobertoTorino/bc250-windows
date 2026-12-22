@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 20:14:37
+
+Release 0.1.0.
+
 Changelog: 22-12-2026 19:40:58
 
 Added. EFI Bootloader, a new app in the place of Win Persistent ACPI (owner, 22-12-2026). It has its own folder, program, settings and release tag. The changes of Win Persistent ACPI are in Git, in apps/acpi/CHANGELOG.
