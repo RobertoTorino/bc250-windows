@@ -9,7 +9,7 @@ import tomllib
 
 from quickfix import ROOT, state
 from quickfix.catalog import QUICKFIXES
-from quickfix.windows import WINDOWS
+from quickfix.pages import PAGES
 
 SUITE = ROOT.parents[1]
 EXE = r"%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\app\Win-Quickfix.exe"
@@ -20,7 +20,7 @@ def test_the_portal_lists_every_quickfix():
     listed = [(h["key"], h["name"], h["summary"], h.get("changes_board", False), h["launch"]) for h in app["quickfixes"]]
     assert listed == [(h.key, h.name, h.summary, h.changes_board, f"{EXE} {h.key}") for h in QUICKFIXES]
     assert app["required"] is True and not app.get("changes_board", False)
-    assert list(WINDOWS) == [h.key for h in QUICKFIXES]
+    assert list(PAGES) == [h.key for h in QUICKFIXES]
 
 
 def test_the_groups_are_the_installers():

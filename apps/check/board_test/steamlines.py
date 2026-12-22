@@ -2,7 +2,7 @@
 """Steam's launch options that start the game monitor (gamemon) from a place that is no longer there, and the games
 in Steam's libraries. Only reads Steam's files.
 
-The Game details page hands out a launch line that names the app's program (a release) or a python with the app's
+The Games page hands out a launch line that names the app's program (a release) or a python with the app's
 and core's folders (a checkout). When the program or a folder goes, Steam's start of the game fails at once and the
 game never starts, with nothing pointing to the cause. Steam keeps the launch options per user in
 userdata\\<user>\\config\\localconfig.vdf, under apps\\<appid>\\LaunchOptions, in its text key-value format. Steam's

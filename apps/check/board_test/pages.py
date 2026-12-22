@@ -1,21 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The pages beside the navigation: Overview runs every test, a category page runs its own tests one by one or
-together. Each page shows what its runs printed and their hints. Tests 41 to 44 load the board, write a file or use
-the network, so they have options and run only on their own: test 41 also with Run all when that is checked."""
+"""The pages a run is started from and shown on: Overview, Tests and Result. Tests 41 to 44 load the board, write a
+file or use the network, so they have options and ask before they start: test 41 also with Run all when that is checked."""
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QObject, QSettings, Qt, pyqtSignal
-from PyQt6.QtWidgets import (
-    QCheckBox, QGridLayout, QHBoxLayout, QLabel, QSpinBox, QSplitter, QVBoxLayout, QWidget,
-)
+from PyQt6.QtCore import QObject, QSettings, pyqtSignal
+from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
-from bc250_core.widgets import ActionPill, hint_label
+from bc250_core.full.pages import ActionButton, ValueBox, rows
+from bc250_core.theme import GREEN, ORANGE, YELLOW
 
 from . import APP_ID, SUITE
-from .catalog import Category
-from .graph import graph_pill
-from .widgets import HintsPanel, Terminal, TestButton
+from .catalog import CATEGORIES, TESTS, Category
+from .dialogs import Choice
+from .graph import GRAPHS
+from .runner import ERROR, IDLE, INFO, RUNNING, SUCCESS, WARNING
+from .widgets import CategoryButton, Hints, RunOutput, StateButton, TestButton, ValueButton
 
 STRESS_TEST_ID, BENCH_TEST_ID, DISK_TEST_ID, SPEEDTEST_TEST_ID = "41", "42", "43", "44"
 OPT_IN = (STRESS_TEST_ID, BENCH_TEST_ID, DISK_TEST_ID, SPEEDTEST_TEST_ID)
@@ -43,158 +43,173 @@ class Options(QObject):
         self.changed.emit()
 
 
-def _spin(low: int, high: int, step: int, value: int, on_change) -> QSpinBox:
-    spin = QSpinBox()
-    spin.setRange(low, high)
-    spin.setSingleStep(step)
-    spin.setValue(value)
-    spin.valueChanged.connect(on_change)
-    return spin
+def option_widgets(options: Options, test_id: str) -> tuple[list[QCheckBox], list[Choice]]:
+    """The options of one opt-in test, for the question before it starts. A change is kept at once."""
+    o = options
+
+    def box(text: str, key: str) -> QCheckBox:
+        made = QCheckBox(text)
+        made.setChecked(getattr(o, key))
+        made.toggled.connect(lambda on: o.set(**{key: on}))
+        return made
+
+    def choice(caption: str, unit: str, values: tuple[int, ...], key: str) -> Choice:
+        return Choice(caption, unit, values, getattr(o, key), lambda value: o.set(**{key: value}))
+
+    if test_id == STRESS_TEST_ID:
+        return ([box("Also when Play runs all tests", "stress_in_run_all")],
+                [choice("Load time", "s", (30, 60, 120, 300, 600, 1800, 3600), "stress_seconds"),
+                 choice("Between two samples", "s", (1, 2, 5, 10, 30), "stress_interval")])
+    if test_id == BENCH_TEST_ID:
+        return ([box("Save as baseline (stock board only)", "save_baseline")],
+                [choice("CPU time per phase", "s", (5, 10, 20, 30, 60, 120), "bench_seconds")])
+    if test_id == DISK_TEST_ID:
+        return ([box("Also test writes", "disk_write")],
+                [choice("Write size", "GiB", (1, 4, 8, 16, 32, 64, 128, 256), "disk_write_gib")])
+    return [], []
 
 
-class OptionsRow(QWidget):
-    """The options of one opt-in test, on one row, with the test's number in front."""
+class OverviewPage:
+    """The counts of the newest results, the scores, and the tests that only run when they are started."""
 
-    def __init__(self, options: Options, test_id: str, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.options = options
-        row = QHBoxLayout(self)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(QLabel(f"<b>{test_id}</b>"))
-        self.widgets: list[QWidget] = []
-        o = options
-        if test_id == STRESS_TEST_ID:
-            self.include = QCheckBox("Also with Run all")
-            self.include.setChecked(o.stress_in_run_all)
-            self.include.toggled.connect(lambda on: o.set(stress_in_run_all=on))
-            self.seconds = _spin(10, 3600, 30, o.stress_seconds, lambda v: o.set(stress_seconds=v))
-            self.interval = _spin(1, 60, 1, o.stress_interval, lambda v: o.set(stress_interval=v))
-            self._add(row, self.include, QLabel("Load time (s)"), self.seconds, QLabel("Sample interval (s)"),
-                      self.interval)
-        elif test_id == BENCH_TEST_ID:
-            self.seconds = _spin(5, 300, 5, o.bench_seconds, lambda v: o.set(bench_seconds=v))
-            self.baseline = QCheckBox("Save as baseline (stock board only)")
-            self.baseline.toggled.connect(lambda on: o.set(save_baseline=on))
-            o.changed.connect(lambda: self._sync(self.baseline, o.save_baseline))
-            self._add(row, QLabel("CPU time per phase (s)"), self.seconds, self.baseline)
-        elif test_id == DISK_TEST_ID:
-            self.write = QCheckBox("Also test writes")
-            self.write.setChecked(o.disk_write)
-            self.write.toggled.connect(lambda on: o.set(disk_write=on))
-            self.gib = _spin(1, 256, 1, o.disk_write_gib, lambda v: o.set(disk_write_gib=v))
-            self._add(row, self.write, QLabel("Write size (GiB)"), self.gib)
-        else:
-            self._add(row, QLabel("Uses about 1 GB of data, with Ookla's speedtest"))
-        row.addStretch(1)
-
-    def _add(self, row: QHBoxLayout, *widgets: QWidget) -> None:
-        for widget in widgets:
-            row.addWidget(widget)
-            self.widgets.append(widget)
-
-    @staticmethod
-    def _sync(box: QCheckBox, on: bool) -> None:
-        box.blockSignals(True)
-        box.setChecked(on)
-        box.blockSignals(False)
+    def __init__(self) -> None:
+        self.passed, self.unrun = ValueBox("Passed"), ValueBox("Not run")
+        self.warnings, self.errors, self.hints = (ValueButton(name) for name in ("Warnings", "Errors", "Hints"))
+        self.health, self.cpu, self.gpu = (ValueBox(name) for name in ("Health score", "CPU score", "GPU score"))
+        self.base = ValueButton("Base System")
+        self.extended = ValueButton("Extended System")
+        self.starts = {
+            STRESS_TEST_ID: ActionButton("Stress", "Loads the CPU and GPU", "Test 41. It asks for its options first."),
+            BENCH_TEST_ID: ActionButton("Benchmark", "CPU and GPU score", "Test 42. It asks for its options first."),
+            DISK_TEST_ID: ActionButton("Disk speed", "Reads the drive", "Test 43. It asks for its options first."),
+            SPEEDTEST_TEST_ID: ActionButton("Internet speed", "Uses about 1 GB", "Test 44. It asks first.")}
+        self.reports = ActionButton("Reports", "Earlier runs", "Read the reports of earlier runs.")
+        self.contents = rows([self.passed, self.warnings, self.errors, self.hints, self.unrun],
+                             [self.health, self.cpu, self.gpu, self.base, self.extended],
+                             [*self.starts.values(), self.reports])
 
     def set_running(self, running: bool) -> None:
-        for widget in self.widgets:
-            widget.setEnabled(not running)
-
-
-class OutputPage(QWidget):
-    """What every page has: its title with its run pill, the page's own part, then the output and the hints."""
-
-    def __init__(self, title: str, scope: str, run_text: str, run_caption: str, run_tip: str,
-                 parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.scope = scope
-        self.log_scopes: list[str] | None = [scope]     # the reports that belong on this page
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        head = QHBoxLayout()
-        label = QLabel(title)
-        label.setStyleSheet("font-size:20px; font-weight:700;")
-        head.addWidget(label)
-        head.addStretch(1)
-        self.run_text, self.run_caption = run_text, run_caption
-        self.run = ActionPill(run_text, run_caption, run_tip)
-        head.addWidget(self.run)
-        layout.addLayout(head)
-        self.body = QVBoxLayout()
-        layout.addLayout(self.body)
-        self.split = QSplitter(Qt.Orientation.Horizontal)
-        self.terminal = Terminal()
-        self.hints = HintsPanel()
-        hints_box = QWidget()
-        column = QVBoxLayout(hints_box)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.addWidget(QLabel("Hints"))
-        column.addWidget(self.hints)
-        self.split.addWidget(self.terminal)
-        self.split.addWidget(hints_box)
-        self.split.setSizes([640, 300])
-        layout.addWidget(self.split, 1)
-
-    def set_running(self, running: bool) -> None:
-        self.run.setEnabled(not running)
-        if not running:
-            self.run.set_value(self.run_text, self.run.toolTip())
-            self.run.caption.setText(self.run_caption)
-
-    def set_progress(self, text: str) -> None:
-        """How far a run started from this page is, on its run pill."""
-        self.run.caption.setText(text)
-
-
-class OverviewPage(OutputPage):
-    def __init__(self, options: Options, total: int, parent: QWidget | None = None) -> None:
-        super().__init__("Overview", "all", "Run all", f"{total} tests",
-                         "Run every test that only reads. Tests 42, 43 and 44 run on their own pages.", parent)
-        self.body.addWidget(hint_label("Run every test here, or pick a category on the left."))
-        self.stress = OptionsRow(options, STRESS_TEST_ID)
-        self.body.addWidget(self.stress)
-
-    def set_running(self, running: bool) -> None:
-        super().set_running(running)
-        self.stress.set_running(running)
-
-
-class CategoryPage(OutputPage):
-    run_tests_requested = pyqtSignal(list, str)     # test ids, scope
-
-    def __init__(self, category: Category, options: Options, parent: QWidget | None = None) -> None:
-        plain = [t for t in category.test_ids if t not in OPT_IN]
-        super().__init__(category.title, category.key, "Run", f"{len(plain)} tests" if len(plain) != 1 else "1 test",
-                         f"Run the {category.title.lower()} tests that only read.", parent)
-        self.category = category
-        self.log_scopes = [category.key, *(f"test-{t.id}" for t in category.tests), "all"]
-        self.run.clicked.connect(lambda: self.run_tests_requested.emit(category.test_ids, category.key))
-        self.run.setVisible(bool(plain))
-        grid = QGridLayout()
-        self.buttons: dict[str, TestButton] = {}
-        for i, test in enumerate(category.tests):
-            button = TestButton(test)
-            button.run_requested.connect(lambda tid: self.run_tests_requested.emit([tid], f"test-{tid}"))
-            grid.addWidget(button, i // 2, i % 2)
-            self.buttons[test.id] = button
-        self.body.addLayout(grid)
-        self.option_rows = [OptionsRow(options, tid) for tid in OPT_IN if tid in self.buttons]
-        for row in self.option_rows:
-            self.body.addWidget(row)
-        # The graphs of what tests 41 to 44 wrote (graph.py)
-        self.graph_pills = {tid: graph_pill(tid) for tid in OPT_IN if tid in self.buttons}
-        if self.graph_pills:
-            pills = QHBoxLayout()
-            for pill in self.graph_pills.values():
-                pills.addWidget(pill)
-            pills.addStretch(1)
-            self.body.addLayout(pills)
-
-    def set_running(self, running: bool) -> None:
-        super().set_running(running)
-        for button in self.buttons.values():
+        for button in self.starts.values():
             button.setEnabled(not running)
-        for row in self.option_rows:
-            row.set_running(running)
+
+
+class CategoryPage:
+    """A category's tests. After them Back, and the graphs of its opt-in test."""
+
+    COLUMNS = 3
+
+    def __init__(self, category: Category) -> None:
+        self.category = category
+        self.buttons = {test.id: TestButton(test) for test in category.tests}
+        self.back = StateButton("Back", "All categories")
+        self.back.HIGH = TestButton.HIGH
+        self.back.set_scale(1.0)
+        self.graphs: dict[str, StateButton] = {}
+        for test_id in OPT_IN:
+            if test_id in self.buttons:
+                button = StateButton("Graphs", GRAPHS[test_id][1], GRAPHS[test_id][2])
+                button.HIGH = TestButton.HIGH
+                button.set_scale(1.0)
+                self.graphs[test_id] = button
+        shown, step = list(self.buttons.values()), self.COLUMNS
+        self.contents = rows(*(shown[i:i + step] for i in range(0, len(shown), step)),
+                             [self.back, *self.graphs.values()], columns=step)
+
+
+class TestsPage(QWidget):
+    """The categories, and in the same place the tests of the one that is open."""
+
+    run_requested = pyqtSignal(str)             # a test's number
+    graph_requested = pyqtSignal(str)
+    turned = pyqtSignal()                       # another category, or all of them
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.opened: str | None = None
+        self.tiles: dict[str, CategoryButton] = {}
+        self.categories: dict[str, CategoryPage] = {}
+        self.stack = QStackedWidget()
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.stack)
+        for category in CATEGORIES:
+            tile = CategoryButton(category.title, "")
+            tile.clicked.connect(lambda _checked=False, key=category.key: self.open(key))
+            page = CategoryPage(category)
+            page.back.clicked.connect(lambda _checked=False: self.close_category())
+            for button in page.buttons.values():
+                button.run_requested.connect(self.run_requested)
+            for test_id, button in page.graphs.items():
+                button.clicked.connect(lambda _checked=False, test_id=test_id: self.graph_requested.emit(test_id))
+            self.tiles[category.key], self.categories[category.key] = tile, page
+        tiles = list(self.tiles.values())
+        self.stack.addWidget(rows(*(tiles[i:i + 4] for i in range(0, len(tiles), 4)), columns=4))
+        for page in self.categories.values():
+            self.stack.addWidget(page.contents)
+        self.follow()
+
+    def button(self, test_id: str) -> TestButton:
+        return next(page.buttons[test_id] for page in self.categories.values() if test_id in page.buttons)
+
+    def open(self, key: str, test_id: str = "") -> None:
+        page = self.categories[key]
+        self.opened = key
+        self.stack.setCurrentWidget(page.contents)
+        target = page.buttons[test_id] if test_id else next(iter(page.buttons.values()))
+        (target if target.isEnabled() else page.back).setFocus()
+        self.turned.emit()
+
+    def close_category(self) -> None:
+        if self.opened is not None:
+            tile, self.opened = self.tiles[self.opened], None
+            self.stack.setCurrentIndex(0)
+            tile.setFocus()
+            self.turned.emit()
+
+    def set_running(self, running: bool) -> None:
+        for page in self.categories.values():
+            for button in page.buttons.values():
+                button.setEnabled(not running)
+
+    def follow(self) -> None:
+        """Each category's caption and frame, from the states of its tests."""
+        for key, page in self.categories.items():
+            states = [button.state for button in page.buttons.values()]
+            passed, warned, failed = (sum(s in kinds for s in states) for kinds in ((SUCCESS, INFO), (WARNING,), (ERROR,)))
+            if all(state == IDLE for state in states):
+                caption, color = f"{len(states)} tests", None
+            else:
+                parts = [f"{passed} of {len(states)} passed"]
+                parts += [f"{n} {word}{'s' if n > 1 else ''}" for n, word in ((warned, "warning"), (failed, "error")) if n]
+                caption, color = ", ".join(parts), ORANGE if warned or failed else GREEN
+            self.tiles[key].show_state(caption, YELLOW if RUNNING in states else color)
+
+
+class ResultPage:
+    """What a run prints, with its hints beside it."""
+
+    def __init__(self) -> None:
+        self.test, self.time = ValueBox("Test"), ValueBox("Time")
+        self.warnings, self.errors = ValueBox("Warnings"), ValueBox("Errors")
+        self.output, self.hints = RunOutput("What a run prints appears here."), Hints()
+        both = QWidget()
+        line = QHBoxLayout(both)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(20)
+        line.addWidget(self.output, 5)
+        line.addWidget(self.hints, 3)
+        self.contents = rows([self.test, self.time, self.warnings, self.errors], rest=both)
+
+    def clear(self) -> None:
+        self.output.clear()
+        self.hints.clear()
+
+    def show_run(self, number: int, total: int, seconds: float, warnings: int, errors: int) -> None:
+        self.test.set_value(f"{number} of {total}", "The tests of this run.")
+        self.time.set_value(f"{int(seconds) // 60}:{int(seconds) % 60:02d}", "How long this run takes so far.")
+        for box, count in ((self.warnings, warnings), (self.errors, errors)):
+            box.set_value(str(count), "In this run.", ORANGE if count else None)
+
+
+def plain_tests(test_ids: list[str] | None = None) -> list[str]:
+    """The tests that only read, of *test_ids* or of all."""
+    return [test_id for test_id in (TESTS if test_ids is None else test_ids) if test_id not in OPT_IN]

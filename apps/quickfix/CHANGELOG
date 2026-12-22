@@ -1,3 +1,13 @@
+Changelog: 22-12-2026 19:15:33
+
+Fixed. The texts name Board Test's Games page, the new name of Game details.
+
+Changelog: 22-12-2026 18:45:11
+
+Added. Win Quickfix has the new design: one full-screen window with the pages Tools, Frame rate and Rescue, in place of a list and three small windows (owner, 22-12-2026). It works with a controller. A quickfix's tile in the portal opens the window on its page, also when it is open already.
+Added. The Tools page has a box for each tool, which says Installed or Missing. The pages read again when the window has the focus again.
+Fixed. A step that fails says so in the window, not in a window of its own.
+
 Changelog: 22-12-2026 18:32:06
 
 Release 0.7.0.

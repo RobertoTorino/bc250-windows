@@ -1,3 +1,11 @@
+Changelog: 22-12-2026 19:15:33
+
+Fixed. The wiki's Board Test, Quickfix and script chapters describe Win Board Test's new window.
+
+Changelog: 22-12-2026 18:45:11
+
+Fixed. The wiki's portal, architecture and Board Test chapters describe Win Quickfix's new window.
+
 Changelog: 22-12-2026 18:03:11
 
 Fixed. tools/check-release.ps1, and the installer that tools/new_app.py writes for a new app, read the path of a running program once. They read it twice, and a program that ended in between stopped them with an error, as in the installer tests of CI run 51087905626.

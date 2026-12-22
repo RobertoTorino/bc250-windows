@@ -155,7 +155,7 @@ class FindingsDialog(QDialog):
         self.resize(820, 600)
         layout = QVBoxLayout(self)
         body, count = render(kind, items)
-        self.head = QLabel(f"<b>{title}</b> in {_tests(count)}")
+        self.head = QLabel(f"In {_tests(count)}")
         layout.addWidget(self.head)
         layout.addWidget(hint_label("From the newest result of each test. A test's name opens its page."))
         self.view = QTextBrowser()

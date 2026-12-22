@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The engine's integrity check: a release refuses an engine without its recorded SHA-256, a checkout runs it with a
-banner."""
+"""The engine's integrity check: a release refuses an engine without its recorded SHA-256, a checkout runs it and
+says so."""
 
 from __future__ import annotations
 
 import hashlib
 
 from board_test import integrity
-from board_test.integrity import BLOCKED, DEVELOPMENT, IntegrityBanner, blocked_message, check_engine
+from board_test.integrity import BLOCKED, DEVELOPMENT, blocked_message, check_engine, warning
 
 
 def _engine(tmp_path, text: bytes = b"Write-Output 'test'\n"):
@@ -43,7 +43,7 @@ def test_a_missing_or_odd_engine_is_refused(tmp_path):
     assert "unexpectedly large" in check_engine(path, digest).problems[0]
 
 
-def test_the_checkout_runs_with_a_banner(tmp_path, monkeypatch):
+def test_the_checkout_runs_its_engine(tmp_path, monkeypatch):
     monkeypatch.setattr(integrity, "ENGINE_SHA256", {})
     path, _digest = _engine(tmp_path)
     verdict = check_engine(path)
@@ -67,15 +67,10 @@ def test_no_user_folder_in_the_problems(tmp_path, monkeypatch):
     assert str(tmp_path) not in verdict.problems[0] and "%LOCALAPPDATA%" in verdict.problems[0]
 
 
-def test_the_banner_shows_the_verdict(qapp, tmp_path):
+def test_the_line_of_the_verdict(tmp_path):
     path, digest = _engine(tmp_path)
-    banner = IntegrityBanner()
-    banner.show_verdict(check_engine(path, ""))
-    assert not banner.isHidden() and DEVELOPMENT in banner.text()
+    assert warning(check_engine(path, "")) == DEVELOPMENT
     path.write_bytes(b"changed\n")
     verdict = check_engine(path, digest)
-    banner.show_verdict(verdict)
-    assert BLOCKED in banner.text() and "does not match" in banner.toolTip()
-    assert blocked_message(verdict).endswith("Reinstall the app to restore it.")
-    banner.show_verdict(check_engine(path, hashlib.sha256(b"changed\n").hexdigest()))
-    assert banner.isHidden()
+    assert warning(verdict) == BLOCKED and blocked_message(verdict).endswith("Reinstall the app to restore it.")
+    assert warning(check_engine(path, hashlib.sha256(b"changed\n").hexdigest())) == ""

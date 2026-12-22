@@ -22,10 +22,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
-from PyQt6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+)
 
+from bc250_core.full import popups
 from bc250_core.text import plain_tooltip, window_title
-from bc250_core.theme import ACCENT, SILVER_TEXT, THEME, YELLOW, header_font, muted
+from bc250_core.theme import ACCENT, SILVER_TEXT, THEME, YELLOW, muted
 
 from . import APP_NAME, hardware
 from .logstore import RECENT, list_logs
@@ -465,7 +468,7 @@ class _Bar(QWidget):
     def __init__(self, share: float, extra: float, color: str, scale: float):
         super().__init__()
         self.share, self.extra, self.color, self.scale = share, extra, color, scale
-        self.setFixedSize(140, 8)
+        self.setFixedSize(popups.px(260), popups.px(12))
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
         p = QPainter(self)
@@ -489,6 +492,9 @@ def _dialog_text() -> str:
     return THEME.text if THEME.dark else SILVER_TEXT
 
 
+ROW_FONT = 22
+
+
 class SystemScoreDialog(QDialog):
     def __init__(self, result: SystemScore, extended: bool, parent: QWidget | None = None):
         super().__init__(parent)
@@ -501,8 +507,12 @@ class SystemScoreDialog(QDialog):
                            f"QLabel {{ color:{_dialog_text()}; background:transparent; }}")
         base = result.base
         score = result.extended if extended else base
-        col = QVBoxLayout(self)
-        col.setContentsMargins(24, 20, 24, 16)
+        whole, area, body = QVBoxLayout(self), QScrollArea(), QWidget()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setWidget(body)
+        whole.addWidget(area, 1)
+        col = QVBoxLayout(body)
         col.setSpacing(16)
 
         head = QHBoxLayout()
@@ -510,15 +520,12 @@ class SystemScoreDialog(QDialog):
         caption = f"base {base} + {score - base}" if extended else "out of 100"
         head.addWidget(ScoreRing(score, score_color(min(score, 100)), caption))
         text = QVBoxLayout()
-        title = QLabel(name)
-        title.setStyleSheet(header_font() + "font-size:22px; font-weight:800;")
         sub = QLabel("The Base score plus what upgrades add.\nA stock board scores its Base score here." if extended
                      else "A stock BC-250 on BIOS 5.00, set up as recommended, scores 100.\n"
                           "Upgrades count in the Extended score.")
         sub.setWordWrap(True)
-        sub.setStyleSheet(f"color:{muted()};")
+        sub.setStyleSheet(f"color:{muted()}; font-size:{popups.px(24)}px;")
         text.addStretch(1)
-        text.addWidget(title)
         text.addWidget(sub)
         text.addStretch(1)
         head.addLayout(text, 1)
@@ -529,7 +536,7 @@ class SystemScoreDialog(QDialog):
         grid.setVerticalSpacing(8)
         for c, h in enumerate(("Item", "Your board", "Default", "Points", "")):
             lbl = QLabel(h)
-            lbl.setStyleSheet(f"color:{muted()}; font-size:11px; font-weight:600;")
+            lbl.setStyleSheet(f"color:{muted()}; font-size:{popups.px(20)}px; font-weight:600;")
             grid.addWidget(lbl, 0, c)
         r = 0
         for group in (HARDWARE, CONFIGURATION):
@@ -537,7 +544,7 @@ class SystemScoreDialog(QDialog):
             r += 1
             got = sum(f.extended if extended else f.base for f in factors)
             section = QLabel(f"{group}  ·  {got:.1f} / {sum(f.weight for f in factors)}")
-            section.setStyleSheet(f"color:{ACCENT}; font-size:12px; font-weight:800; padding-top:6px;")
+            section.setStyleSheet(f"color:{ACCENT}; font-size:{popups.px(22)}px; font-weight:800; padding-top:6px;")
             grid.addWidget(section, r, 0, 1, 5)
             for f in factors:
                 r += 1
@@ -547,14 +554,14 @@ class SystemScoreDialog(QDialog):
         if result.warnings:
             warn = QLabel("⚠\ufe0e " + "\n⚠\ufe0e ".join(result.warnings))
             warn.setWordWrap(True)
-            warn.setStyleSheet(f"color:{TEXT_ORANGE}; font-weight:700;")
+            warn.setStyleSheet(f"color:{TEXT_ORANGE}; font-weight:700; font-size:{popups.px(22)}px;")
             col.addWidget(warn)
 
         if result.missing:
             miss = QLabel("Not measured yet, 0 points each:<br>" + "<br>".join(
                 f"<b>{f.label}</b>&nbsp;&nbsp;{f.note}" for f in result.missing))
             miss.setWordWrap(True)
-            miss.setStyleSheet(f"color:{muted()}; font-size:11px;")
+            miss.setStyleSheet(f"color:{muted()}; font-size:{popups.px(20)}px;")
             col.addWidget(miss)
 
         row = QHBoxLayout()
@@ -562,7 +569,7 @@ class SystemScoreDialog(QDialog):
         close = QPushButton("Close")
         close.clicked.connect(self.accept)
         row.addWidget(close)
-        col.addLayout(row)
+        whole.addLayout(row)
 
     @staticmethod
     def _add_row(grid: QGridLayout, r: int, f: Factor, extended: bool) -> None:
@@ -574,13 +581,15 @@ class SystemScoreDialog(QDialog):
             pts = f"{f.base:.1f} / {f.weight}"
         # U+FE0E keeps the sign a text glyph, so it takes the color instead of rendering as an emoji.
         name_lbl = QLabel(f.label + (f" <span style='color:{YELLOW};'>⚠\ufe0e</span>" if f.warning else ""))
-        name_lbl.setStyleSheet("font-weight:700;")
+        name_lbl.setStyleSheet(f"font-weight:700; font-size:{popups.px(ROW_FONT)}px;")
         name_lbl.setToolTip(plain_tooltip("\n".join(filter(None, (f.note, f.warning)))))
         value_lbl = QLabel(f.value)
-        value_lbl.setStyleSheet(f"color:{TEXT_ORANGE if f.warning else tone};")
+        value_lbl.setStyleSheet(f"color:{TEXT_ORANGE if f.warning else tone}; font-size:{popups.px(ROW_FONT)}px;")
         value_lbl.setToolTip(plain_tooltip(f.note))
         pts_lbl = QLabel(pts)
-        pts_lbl.setStyleSheet(f"color:{ACCENT if bonus > 0.05 else tone}; font-weight:700;")
+        pts_lbl.setStyleSheet(f"color:{ACCENT if bonus > 0.05 else tone}; font-weight:700; font-size:{popups.px(ROW_FONT)}px;")
         bar = _Bar(f.base / f.weight, max(0.0, bonus) / f.weight, tone, 2.0 if extended else 1.0)
-        for c, w in enumerate((name_lbl, value_lbl, QLabel(f.default), pts_lbl, bar)):
+        default_lbl = QLabel(f.default)
+        default_lbl.setStyleSheet(f"font-size:{popups.px(ROW_FONT)}px;")
+        for c, w in enumerate((name_lbl, value_lbl, default_lbl, pts_lbl, bar)):
             grid.addWidget(w, r, c, Qt.AlignmentFlag.AlignVCenter)

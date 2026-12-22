@@ -848,8 +848,7 @@ Icons the apps take from the desktop's style or icon theme, so they look differe
 
 | Name | Used by |
 | --- | --- |
-| `SP_MessageBoxInformation` | Win Board Test, Nexus Dependencies for Windows |
-| `SP_MessageBoxWarning` | Win Board Test |
+| `SP_MessageBoxInformation` | Nexus Dependencies for Windows |
 
 ### Material Design icons in the wiki
 
@@ -892,7 +891,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Installer Tests | ✓ ✗ |
 | Nexus Release Tool | ● ↓ ↑ |
 | Win BIOS Reader | ▶ ↓ ↑ ← › |
-| Win Board Test | ✔ ✖ ⚠ ↓ ↑ |
+| Win Board Test | ✔ ✖ ⚠ |
 | Win Controller Manager | ✓ ✕ › △ ○ □ |
 | Win Core Unlock | ✔ ✖ ▶ ■ |
 | Win DatStation | ← ○ □ ◇ ◆ |
@@ -900,7 +899,6 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Win Game Loader | ☰ |
 | Win PS Remote Play | ✓ ✗ |
 | Win PlayStation Quiz | ← △ ○ □ ★ |
-| Win Quickfix | ● ○ |
 | Win SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |
 | Win Screen Manager | ↓ ↑ |
 | Win Settings Manager | ☰ |

@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from quickfix import perflog
-from quickfix.windows import PerfLogWindow
+from quickfix.pages import FrameRatePage
 
 USER = "S-1-5-21-1111111111-2222222222-3333333333-1001"
 
@@ -34,12 +34,14 @@ class Group:
         return self.code
 
 
-def _window(tmp_path, group, answer=True):
-    return PerfLogWindow(folder=tmp_path, read=group.read, run=group.run, ask=lambda title, text: answer)
+def _page(tmp_path, group, answer=True):
+    page = FrameRatePage(folder=tmp_path, read=group.read, run=group.run, ask=lambda question, facts, yes: answer)
+    page.refresh()
+    return page
 
 
-def _shown(window):
-    return {caption: box.value.text() for caption, box in window.boxes.items()}
+def _shown(page):
+    return {caption: box.value for caption, box in page.boxes.items()}
 
 
 def test_the_command_names_the_group_and_the_user_by_sid():
@@ -53,46 +55,41 @@ def test_the_command_names_the_group_and_the_user_by_sid():
 
 
 def test_not_a_member_offers_turn_on_only(qapp, tmp_path):
-    window = _window(tmp_path, Group())
-    assert _shown(window) == {"Group": "Not a member", "This sign-in": "—", "Added by": "—"}
-    assert window.on_button.isEnabled() and not window.off_button.isEnabled()
-    window.close()
+    page = _page(tmp_path, Group())
+    assert _shown(page) == {"Performance Log Users": "Not a member", "This sign-in": "—", "Added by": "—"}
+    assert page.on_button.isEnabled() and not page.off_button.isEnabled()
 
 
 def test_turn_on_adds_the_user_and_asks_for_a_new_sign_in(qapp, tmp_path):
     group = Group()
-    window = _window(tmp_path, group)
-    assert window.turn(True) == ""
+    page = _page(tmp_path, group)
+    assert page.turn(True) == ""
     assert group.members == [USER] and perflog.marker(tmp_path).read_text(encoding="utf-8").strip() == USER
-    assert _shown(window) == {"Group": "Member", "This sign-in": "Next sign-in", "Added by": "This quickfix"}
-    assert not window.on_button.isEnabled() and window.off_button.isEnabled()
-    assert "Sign out and in again" in window.note.text()
-    window.close()
+    assert _shown(page) == {"Performance Log Users": "Member", "This sign-in": "Next sign-in", "Added by": "This app"}
+    assert not page.on_button.isEnabled() and page.off_button.isEnabled()
+    assert "Sign out and in again" in page.hint
 
 
 def test_turn_off_removes_only_what_this_quickfix_added(qapp, tmp_path):
     group = Group(members=[USER], in_token=True)
-    window = _window(tmp_path, group)
-    assert _shown(window)["Added by"] == "Someone else" and not window.off_button.isEnabled()
+    page = _page(tmp_path, group)
+    assert _shown(page)["Added by"] == "Someone else" and not page.off_button.isEnabled()
     perflog.marker(tmp_path).write_text(USER + "\n", encoding="utf-8")
-    window.refresh()
-    assert _shown(window) == {"Group": "Member", "This sign-in": "Active", "Added by": "This quickfix"}
-    assert window.turn(False) == ""
+    page.refresh()
+    assert _shown(page) == {"Performance Log Users": "Member", "This sign-in": "Active", "Added by": "This app"}
+    assert page.turn(False) == ""
     assert group.members == [] and not perflog.marker(tmp_path).exists()
-    window.close()
 
 
-def test_a_declined_question_or_prompt_changes_nothing(qapp, tmp_path, monkeypatch):
+def test_a_declined_question_or_prompt_changes_nothing(qapp, tmp_path):
     group = Group()
-    assert _window(tmp_path, group, answer=False).turn(True) == "asked" and group.commands == []
-    monkeypatch.setattr("quickfix.windows.QMessageBox.warning", lambda *args: None)
+    assert _page(tmp_path, group, answer=False).turn(True) == "asked" and group.commands == []
     group = Group(code=perflog.ERROR_CANCELLED)
-    window = _window(tmp_path, group)
-    assert window.turn(True) == "Windows' prompt was declined. Nothing changed."
+    page = _page(tmp_path, group)
+    assert page.turn(True) == "Windows' prompt was declined. Nothing changed."
     assert group.members == [] and not perflog.marker(tmp_path).exists()
     group.code = 1
-    assert "code 1" in window.turn(True)
-    window.close()
+    assert "code 1" in page.turn(True)
 
 
 def test_the_real_reading_needs_no_administrator():

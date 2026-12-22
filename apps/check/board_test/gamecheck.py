@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The verdicts of a recorded game session, for the Game details page.
+"""The verdicts of a recorded game session, for the Games page.
 
 The game monitor (gamemon) records a CSV of samples and, when the game ends, a small JSON beside it with what only
 makes sense once per session: the memory budget, the frame times from PresentMon's log and what Windows' event logs
@@ -251,7 +251,7 @@ def _event_check(summary: dict) -> Check | None:
 
 
 def session_checks(rows: list[dict[str, str]], summary: dict) -> list[Check]:
-    """The verdicts on the Game details page, in reading order."""
+    """The verdicts on the Games page, in reading order."""
     if not rows:
         return [Check("info", "No samples", "This session has no samples.")]
     budget = summary.get("budget") or {}

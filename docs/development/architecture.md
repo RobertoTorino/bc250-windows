@@ -266,7 +266,6 @@ class Window(CardWindow):
 ```
 
 A card that needs another layout or width is an exception, and the owner's decision.
-Quickfix's Tools window is one. Its pills stand on the left with the text beside them.
 
 An app that builds the same layout in its own code uses the same sizes:
 

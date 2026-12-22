@@ -35,7 +35,7 @@ GROUPS: tuple[Group, ...] = (
     Group("-Bins", "Binaries", "The latest releases from their GitHub projects, checked against GitHub's SHA-256.", (
         Tool("memtest_vulkan", "memtest_vulkan", "41 (GPU load and a VRAM error check)"),
         Tool("vkpeak", "vkpeak", "42 (GPU score), 41 (GPU load, when memtest_vulkan is missing)"),
-        Tool("PresentMon", "PresentMon", "Game details (a game's frame rate)"),
+        Tool("PresentMon", "PresentMon", "Games (a game's frame rate)"),
     )),
     Group("-SpeedTest", "Speed test", "Ookla's CLI. Running it accepts Ookla's license and privacy terms.", (
         Tool("speedtest", "Ookla speedtest", "44 (Internet Speed)"),

@@ -108,7 +108,7 @@ keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has t
   the quickfixes have no Uninstall. The portal's own uninstall removes them.
 - **A quickfix** is a tile of its own on System, such as Quickfix, Performance Log Users and Rescue.
   An app of quickfixes is an app of small quickfixes, each for one job. Pressing a quickfix's tile
-  opens that quickfix's window. A quickfix that changes the board has the orange triangle and asks first. Reinstall
+  opens the app on that quickfix's page. A quickfix that changes the board has the orange triangle and asks first. Reinstall
   in its menu reinstalls the whole app, since every quickfix's tile shows the app's state.
 - **The marks** in the icon's lower corners are all orange. A tile has no text for them. Hover over the tile to read
   what its mark means.

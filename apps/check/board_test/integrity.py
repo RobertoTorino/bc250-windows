@@ -7,7 +7,7 @@ run the engine must be a plain file with the SHA-256 recorded when the release w
 _build_info.ENGINE_SHA256).
 
 * Release build (a checksum recorded): a failed check blocks the run.
-* Development (no checksum, the checkout): a banner says so, and the run goes ahead.
+* Development (no checksum, the checkout): a line on the Overview says so, and the run goes ahead.
 
 The folder's rights stay as Windows gives them: the user, the administrators and SYSTEM may change it. The check
 finds a damaged or changed engine. A program with the user's rights could also change the app itself, its checksum
@@ -21,11 +21,7 @@ import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PyQt6.QtWidgets import QLabel, QWidget
-
-from bc250_core import plain_tooltip
 from bc250_core.platform import private
-from bc250_core.theme import BLUE, ORANGE
 
 try:
     from ._build_info import ENGINE_SHA256      # written by tools/stage_app.py when the release is built
@@ -100,22 +96,8 @@ def blocked_message(verdict: Verdict) -> str:
             f"{problems}\n\nReinstall the app to restore it.")
 
 
-class IntegrityBanner(QLabel):
-    """The line above the pages while the engine is not a release's checked engine: orange when runs are blocked,
-    blue in development. Hidden while all is well."""
-
-    def __init__(self, parent: QWidget | None = None):
-        super().__init__(parent)
-        self.setWordWrap(True)
-        self.hide()
-
-    def show_verdict(self, verdict: Verdict) -> None:
-        if verdict.ok:
-            self.hide()
-            return
-        text, colour = (BLOCKED, ORANGE) if verdict.blocked else (DEVELOPMENT, BLUE)
-        self.setText(f"⚠  {text}  (hover for details)")
-        self.setToolTip(plain_tooltip("\n".join(f"• {p}" for p in verdict.problems)))
-        self.setStyleSheet(f"background:{colour}; color:white; font-weight:600; padding:6px 10px;"
-                           " border-radius:6px;")
-        self.show()
+def warning(verdict: Verdict) -> str:
+    """The line at the bottom of the Overview while the engine is not a release's checked engine, else nothing."""
+    if verdict.ok:
+        return ""
+    return BLOCKED if verdict.blocked else DEVELOPMENT

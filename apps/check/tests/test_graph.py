@@ -53,7 +53,7 @@ def folders(tmp_path, monkeypatch):
 def no_dialogs(monkeypatch):
     """What would have opened: the message boxes' texts and the graph windows' files."""
     shown: list[str] = []
-    monkeypatch.setattr(graph.QMessageBox, "information", lambda _p, _t, text: shown.append(text))
+    monkeypatch.setattr(graph.dialogs, "tell", lambda _p, _t, text: shown.append(text))
     monkeypatch.setattr(graph.GraphDialog, "exec", lambda self: shown.append(self.path.name))
     return shown
 
@@ -197,19 +197,17 @@ def test_nice_range():
     assert graph.nice_range(5, 5) == pytest.approx((5, 6, 0.2))
 
 
-def test_graph_pills(qapp, folders, no_dialogs):
+def test_the_graphs_of_each_test(qapp, folders, no_dialogs):
     reports, _desktop = folders
-    pills = {tid: graph.graph_pill(tid) for tid in ("41", "42", "43", "44")}
-    assert {tid: p.caption.text() for tid, p in pills.items()} == {
+    assert {tid: texts[1] for tid, texts in graph.GRAPHS.items()} == {
         "41": "Stress runs", "42": "Benchmark runs", "43": "Disk writes", "44": "Speed tests"}
-    assert all(p.text() == "Graphs" for p in pills.values())
-    pills["43"].click()
+    graph.show_test_graph(None, "43")
     assert no_dialogs == [graph.GRAPHS["43"][3]]
     for name in ("bc250-disk-20261209-180000.csv", "bc250-disk-20261210-180000.csv"):
         (reports / name).write_text(DISK, encoding="ascii")
     (reports / graph.HISTORY_NAME).write_text(HISTORY, encoding="ascii")
-    pills["43"].click()
-    pills["42"].click()
+    graph.show_test_graph(None, "43")
+    graph.show_test_graph(None, "42")
     assert no_dialogs[1:] == ["bc250-disk-20261210-180000.csv", graph.HISTORY_NAME]
 
 

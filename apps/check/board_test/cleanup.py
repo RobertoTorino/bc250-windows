@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Clean up logs (Settings > Logs & history), as Bazzite's: the reports older than N days, whose results stay in the
+"""Clean up logs, from the window's menu, as Bazzite's: the reports older than N days, whose results stay in the
 test history, or every report and the history for a fresh start. The main window empties the history
 (History.clear) or marks the runs whose report went (History.mark_logs_removed) with the Outcome.
 
@@ -30,6 +30,7 @@ from bc250_core.keep_dialog import KeepDialog
 from bc250_core.text import window_title
 from bc250_core.widgets import hint_label
 
+from . import dialogs
 from .runner import reports_dir
 
 DESKTOP_NAME = "bc250-board-test"           # the engine's copies, in this folder on the Desktop
@@ -206,12 +207,12 @@ def clean_up(parent: QWidget | None = None, reports: Path | None = None, desktop
     reports = reports or reports_dir()
     desktop = desktop or desktop_dir()
     choice = CleanupDialog([reports, desktop], parent)
-    if choice.exec() != QDialog.DialogCode.Accepted:
+    if dialogs.show(choice, large=False) != QDialog.DialogCode.Accepted:
         return None
     rows = items(choice.files, desktop)
     if rows:
         page = KeepDialog(window_title(TITLE), rows, parent)
-        if page.exec() != QDialog.DialogCode.Accepted:
+        if dialogs.show(page) != QDialog.DialogCode.Accepted:
             return None
     elif not choice.remove_all:
         return None

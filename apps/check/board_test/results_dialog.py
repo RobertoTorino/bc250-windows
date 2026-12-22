@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Print results (Settings > Print results), as Bazzite's: the results card in a preview first, then Save (a PNG
+"""Print results, from the window's menu, as Bazzite's: the results card in a preview first, then Save (a PNG
 where you choose), Copy (the picture on the clipboard, to paste in a chat or a forum post) or Show in folder. Show in
 folder stands in for Bazzite's Share menu, which is KDE's: it writes the card to SHARE_NAME in *folder*, overwritten
 each time, and opens Explorer with the card selected, where Windows' own Share is on its right-click menu."""
@@ -11,12 +11,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QPixmap
-from PyQt6.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from bc250_core import platform
 from bc250_core.platform import private
 from bc250_core.text import window_title
-from bc250_core.widgets import ActionPill
+
+from . import dialogs
 
 SHARE_NAME = "results-card.png"
 PREVIEW = QSize(720, 560)       # the card scaled down to fit in this, never up
@@ -42,18 +43,20 @@ class ResultsCardDialog(QDialog):
         self.picture.setPixmap(shown)
         layout.addWidget(self.picture, 1)
         row = QHBoxLayout()
-        self.save_button = ActionPill("Save", "As a PNG", "Save the card as a PNG where you choose.")
-        self.copy_button = ActionPill("Copy", "To the clipboard", "Put the card on the clipboard, to paste it in a "
+        self.save_button = dialogs.button("Save", "As a PNG", "Save the card as a PNG where you choose.")
+        self.copy_button = dialogs.button("Copy", "To the clipboard", "Put the card on the clipboard, to paste it in a "
                                       "chat or a forum post.")
-        self.folder_button = ActionPill("Show in folder", "In Explorer", "Save the card and show it in Explorer. "
+        self.folder_button = dialogs.button("Show in folder", "In Explorer", "Save the card and show it in Explorer. "
                                         "Its right-click menu can share it.")
         self.save_button.clicked.connect(self._save)
         self.copy_button.clicked.connect(self.copy)
         self.folder_button.clicked.connect(self.show_in_folder)
-        for pill in (self.save_button, self.copy_button, self.folder_button):
-            row.addWidget(pill)
-        row.addStretch(1)
+        for button in (self.save_button, self.copy_button, self.folder_button):
+            row.addWidget(button)
         layout.addLayout(row)
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.accept)
+        layout.addWidget(close)
 
     def _save(self) -> None:
         self.save_card(self.card)
@@ -82,6 +85,6 @@ class ResultsCardDialog(QDialog):
 
     def _say(self, text: str, error: bool = False) -> str:
         if error:
-            QMessageBox.warning(self, "Results card", text)
+            dialogs.tell(self, "Results card", text)
         self.shared.emit(text)
         return text

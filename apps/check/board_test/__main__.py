@@ -16,6 +16,8 @@ def main() -> int:
         return gamemon_main(sys.argv[2:])
     from bc250_core import __version__ as CORE_VERSION, instance
     from bc250_core.app import create_app, exec_app
+    from bc250_core.full.keys import Keys
+    from bc250_core.gaming import THEME
 
     from .main_window import MainWindow, engine_script
     from .runner import TestRunner
@@ -25,11 +27,13 @@ def main() -> int:
                         help="run the engine with this app's rights, without Windows' prompt (for development)")
     args, qt_args = parser.parse_known_args()
 
-    app = create_app(INFO, qt_args)
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app)                                # Escape and a controller's B close the window
     if instance.already_running(INFO.app_id):       # a second launch brings the open window to the front
         return 0
     window = MainWindow(TestRunner(str(engine_script()), elevate=not args.no_admin))
-    window.show()
+    window.moved.connect(keys.move)                 # the arrow keys move the focus as the d-pad does
+    window.open()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     return exec_app(app)
 

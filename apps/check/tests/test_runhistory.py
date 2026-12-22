@@ -6,7 +6,10 @@ from __future__ import annotations
 from datetime import datetime
 
 import pytest
+from PyQt6.QtCore import QDate, QUrl
 
+from bc250_core.full import popups
+from board_test import runhistory
 from board_test.history import History, RunInfo
 from board_test.runhistory import COLUMNS, HistoryPage, render_compare, render_run, scope_text
 from board_test.runner import ERROR, INFO, SUCCESS, WARNING
@@ -51,48 +54,89 @@ def test_what_ran(history):
     assert scope_text(older) == "Imported report"
 
 
+def choose(page, *numbers) -> None:
+    page.table.clearSelection()
+    page._choose(list(numbers))
+
+
+@pytest.fixture
+def shown(monkeypatch):
+    """The text of each dialog the page opens."""
+    texts: list[str] = []
+    monkeypatch.setattr(runhistory.dialogs, "show", lambda dialog: texts.append(dialog.view.toPlainText()))
+    return texts
+
+
 def test_the_runs_newest_first(page):
     assert page.table.rowCount() == 2
     assert [page.table.horizontalHeaderItem(c).text() for c in range(page.table.columnCount())] == COLUMNS
     row = [page.table.item(0, c).text() for c in range(len(COLUMNS))]
     assert row == ["2026-12-09 10:00", "Performance (canceled)", "4", "3", "0", "1", "2", "24", "6C/12T"]
-    assert page.count.text() == "2 runs"
-    assert not page.report.isEnabled() and "Select a run" in page.view.toPlainText()
+    assert page.dates.caption == "All dates, 2 runs" and page.note().startswith("Choose a run")
+    assert [run.started[:10] for run in page.chosen()] == ["2026-12-09"]       # the newest one, ready to read
 
 
 def test_the_dates_pick_the_runs(page):
-    from PyQt6.QtCore import QDate
-    page.until.setDate(QDate(2026, 12, 8))
+    day = QDate(2026, 12, 8)
+    page.set_dates(day, day)
     assert page.table.rowCount() == 1 and page.table.item(0, 1).text() == "All tests"
-    page.all_dates.click()
+    assert page.dates.caption == "2026-12-08 to 2026-12-08, 1 run" and not page.compare.isEnabled()
+    page.set_dates(QDate(2026, 12, 9), day)                 # the wrong way round
+    assert page.table.rowCount() == 2
+    page.set_dates(QDate(2020, 1, 1), QDate(2020, 1, 2))
+    assert page.table.rowCount() == 0 and page.note() == "No runs between these dates."
+    page.set_dates(None, None)
     assert page.table.rowCount() == 2
 
 
-def test_one_run_with_its_results_and_numbers(page, history):
-    page.table.selectRow(1)
-    text = page.view.toPlainText()
+def test_the_menu_of_the_dates(page, monkeypatch):
+    offered = []
+    monkeypatch.setattr(popups.Menu, "popup", lambda self, _place: offered.extend(self.actions()))
+    page.dates.click()
+    assert [a.text() for a in offered] == ["All dates", "The last 7 days", "The last 30 days", "The last 90 days",
+                                           "From and to"]
+    offered[1].trigger()
+    today = QDate.currentDate()
+    assert (page.since, page.until) == (today.addDays(-6).toString("yyyy-MM-dd"), today.toString("yyyy-MM-dd"))
+
+
+def test_one_run_with_its_results_and_numbers(page, shown):
+    choose(page, 1)
+    page.read()
+    text = shown[0]
     assert "2026-12-08 10:00 — All tests" in text
     assert "Windows build" in text and "26300" in text and "40.7.216.112" in text and "P5.00" in text
     assert "[24] CPU Mitigations" in text and "error" in text
     assert "GPU FP32 compute" in text and "8,000.0 GFLOPS" in text
     assert "bench.cores" not in text                    # shown with the configuration
-    assert page.report.isEnabled() and not page.only_diff.isVisibleTo(page)
+    assert page.report.isEnabled()
 
 
-def test_two_runs_compared(page):
-    page.table.selectRow(0)
-    page.table.selectionModel().select(page.table.model().index(1, 0),
-                                       page.table.selectionModel().SelectionFlag.Select
-                                       | page.table.selectionModel().SelectionFlag.Rows)
-    text = page.view.toPlainText()
+def test_two_runs_compared(page, shown):
+    choose(page, 0, 1)
+    assert not page.report.isEnabled() and page.compare.isEnabled()
+    page.compare.click()
+    text = shown[0]
     assert "Comparison" in text and "Tests with a different result" in text
     assert "[02] Failed Units" in text and "better" in text
     assert "[17] GPU Driver" in text and "worse" in text
     assert "[00]" not in text                           # the same in both
     assert "+1,000.0 GFLOPS (+12%)" in text and "same" in text      # 10.0 to 10.1 ms is within 2 %
-    assert not page.report.isEnabled() and page.only_diff.isVisibleTo(page)
-    page.only_diff.setChecked(False)
-    assert "[00] Platform Identification" in page.view.toPlainText()
+    page.differences.click()
+    assert page.differences.caption == "Every test"
+    page.read()
+    assert "[00] Platform Identification" in shown[1]
+
+
+def test_compare_offers_the_other_runs(page, shown, monkeypatch):
+    """With a controller one run is chosen at a time: Compare asks for the second."""
+    offered = []
+    monkeypatch.setattr(popups.Menu, "popup", lambda self, _place: offered.extend(self.actions()))
+    choose(page, 1)
+    page.compare.click()
+    assert [a.text() for a in offered] == ["2026-12-09 10:00  Performance"]
+    offered[0].trigger()
+    assert "Comparison" in shown[0] and "[17] GPU Driver" in shown[0]
 
 
 def test_render_compare_reads_from_older_to_newer(history):
@@ -120,11 +164,9 @@ def test_the_report_of_the_selected_run(page, tmp_path):
 
 
 def test_a_test_link_opens_its_page(page):
-    from PyQt6.QtCore import QUrl
     opened = []
     page.open_test.connect(opened.append)
-    page._link(QUrl("test:17"))
-    page._link(QUrl("test:99"))
+    assert page._link(QUrl("test:17")) and not page._link(QUrl("test:99"))
     assert opened == ["17"]
 
 
@@ -137,14 +179,15 @@ def test_a_new_run_shows_after_reload(page, history):
 
 def test_without_a_history(qapp):
     p = HistoryPage(lambda: None)
-    assert p.table.rowCount() == 0 and not p.table.isEnabled() and not p.report.isEnabled()
-    assert "could not be opened" in p.view.toPlainText()
+    assert p.table.rowCount() == 0
+    assert not any(button.isEnabled() for button in (p.dates, p.report, p.compare))
+    assert "no test history" in p.note()
     p.deleteLater()
 
 
 def test_an_empty_history(qapp, tmp_path):
     h = History(tmp_path / "empty.db")
     p = HistoryPage(lambda: h)
-    assert p.table.rowCount() == 0 and p.count.text() == "No runs yet"
+    assert p.table.rowCount() == 0 and p.note() == "No runs yet."
     p.deleteLater()
     h.close()

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The settings of each game the game monitor (gamemon) has seen, shared by the monitor and the Game details page.
+"""The settings of each game the game monitor (gamemon) has seen, shared by the monitor and the Games page.
 
 One .ini file, games.ini in the app's folder (platform.app_data()), one section per game, beside the sessions in
 game-logs. A Steam game's key is "steam-<appid>", any other game's a slug of its program's name, so the monitor and

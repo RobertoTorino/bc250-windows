@@ -1,5 +1,5 @@
 {
- "next": 249,
+ "next": 251,
  "apps": [
   {
    "number": 0,
@@ -8,7 +8,8 @@
    "issues": [
     {
      "id": 18,
-     "text": "Design in sync with BC-250 Bazzite design, but not the colors, the colors are ok for the most part."
+     "text": "Design in sync with BC-250 Bazzite design, but not the colors, the colors are ok for the most part.",
+     "note": "Decided by the owner, 22-12-2026: every app gets the new design, core's `full/pages.py`, as Win Game Benchmark and Win Game Loader have it. Each app comes as a picture first.\n\nBuilt: Win Quickfix and Win Board Test, 22-12-2026."
     },
     {
      "id": 167,
@@ -895,6 +896,12 @@
      "id": 194,
      "text": "Add a Wi-Fi Adapter test: the adapters on the board and whether each has a driver.",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `core/bc250_core/wifi.py` reads the Wi-Fi adapters and whether the running kernel has a driver for them. BC-250 Board Test runs it as its Wi-Fi Adapter test, in `apps/check/test-board.sh`.\n\nbc250-windows: `wifi.py` was removed on 07-12-2026, since it only worked on Linux. `apps/check/board-test.ps1` names Wi-Fi only in its speed test.\n\nWrite a Windows test in `board-test.ps1`. Nothing of the reader in `wifi.py` goes over. `board-test.ps1` already uses `Get-NetAdapter`, with `NdisPhysicalMedium` 9 for Wi-Fi. The levels and words of the report can follow `wifi.report()` of bc250-bazzite: no adapter, no driver, blocked, connected.\n\nNeeds the board: record the answers of a Wi-Fi adapter on Windows on BC-250 for the test.\n\nChanges what a person sees: show a picture first."
+    },
+    {
+     "id": 250,
+     "text": "The new full-screen window of Board Test, which works with a controller.",
+     "copy": true,
+     "note": "Built in Win Board Test on 22-12-2026, on core's `full/pages.py`: the pages Overview, Tests, Result, History and Games, and a menu with Settings, System overview, Print results, Clean up logs and Help.\n\nAlso useful outside the app: a dialog that takes most of the window with text to read from the couch, a number chosen from a menu with a controller, a table that lets the focus leave it at its edges, and charts whose text follows the size of the window.\n\nNot tried yet on the board's own screen or with a controller.\n\n**For:** bc250-bazzite and ps5-bazzite, BC-250 Board Test and its PS5 twin.\n\n**Copy from:** `apps/check/board_test/main_window.py`, `pages.py`, `widgets.py`, `dialogs.py`, `runhistory.py`, `ingame.py`, `settings.py`, `sysoverview.py`, `graph.py` and their tests."
     }
    ]
   },
@@ -1217,6 +1224,12 @@
      "id": 140,
      "text": "Try a file over Bluetooth between a phone and the board, and decide whether Windows needs a quickfix for it.",
      "note": "Why: Bluetooth ERTM On on Bazzite sets an argument of the Linux kernel, for files over Bluetooth. Windows has its own file transfer, `fsquirt.exe`, which Microsoft documents. COMPARISON.md: not tried with a phone.\n\nFrom the code, 22-12-2026: Win Core Unlock's share window starts `fsquirt.exe` for Send via Bluetooth (`apps/cores/core_unlock/share.py`). No quickfix for it exists.\n\nNeeds the board: a phone and Windows on BC-250, one file each way.\n\nSource: COMPARISON.md row T3-15.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 249,
+     "text": "BC-250 Quickfix gets the new design: one full-screen window with a page per quickfix.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first. BC-250 Quickfix has twelve quickfixes, more than the page buttons have room for, so its layout needs a picture of its own.\n\n**Copy from:** `core/bc250_core/full/pages.py`, `core/bc250_core/full/marks.py`, `apps/quickfix/quickfix/main_window.py`, `apps/quickfix/quickfix/pages.py`, `apps/quickfix/quickfix/__main__.py`, `apps/quickfix/tests/test_main_window.py`, `apps/quickfix/tests/test_pages.py`"
     }
    ]
   },

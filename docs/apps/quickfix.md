@@ -4,9 +4,10 @@
 
 # Win Quickfix
 
-Win Quickfix gives you quickfixes, small windows for one job each. They come with the suite. The portal installs them
+Win Quickfix gives you quickfixes, for one job each. They come with the suite. The portal installs them
 together with itself and Board Test, and keeps them. In the portal's **System** tab, each quickfix is a tile of its
-own. The app's Start-menu entry, **Win Quickfix**, lists them all in one window.
+own. The app is one window with a page for each quickfix. A tile opens it on its own page. The app's Start-menu entry,
+**Win Quickfix**, opens the first page.
 
 | Quickfix | What it does | Changes the board |
 |--------|--------------|-------------------|
@@ -49,10 +50,20 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-Every quickfix's window has the suite's header with the quickfix's name. The symbol at the right end of the title's
-line shows its state. The symbol shows green when all is well, and orange otherwise. Click it to read the state. The
-refresh symbol beside it reads again. The small round **i** says what the quickfix contains and does.
+The window fills the screen and works with a controller, a keyboard and a mouse. It has three pages:
 
+| Page | Quickfix |
+|---|---|
+| **Tools** | [Quickfix](#quickfix) |
+| **Frame rate** | [Performance Log Users](#performance-log-users) |
+| **Rescue** | [Rescue](#rescue) |
+
+The buttons at the right open a page. **LB** and **RB** on the controller do too. The refresh symbol reads the page again.
+The page also reads again when you come back to the window. The **i** says what the page does.
+
+The large boxes show what the app reads. A green frame is good, and an orange one needs your attention. The buttons under
+them do the work. A chip symbol marks a button that changes the board. The line above the keys says when something
+did not work.
 
 ## Quickfix
 
@@ -60,16 +71,16 @@ refresh symbol beside it reads again. The small round **i** says what the quickf
 without them. A test whose tool is missing says so. It also installs the two load tools of
 [Win Core Unlock](cores.md#before-you-start).
 
-The window lists the tools with the tests that use them. A filled dot marks each tool that is there. The **Tools
-found** box counts them. The window looks where the tests look:
+The page has a box for each tool, which says **Installed** or **Missing**. Point at a box to see which tests use the tool
+and where it is. The page looks where the tests look:
 
 - on the `PATH`
 - anywhere under `%LOCALAPPDATA%\bc250-windows-suite\tools`
 - for `vulkaninfo.exe`, also in the GPU driver's tools folder
 
-Each group's heading is a pill. Click it (**Install**) to run `install-tools.ps1` for that group in a terminal. The
+Each group has a button. **Install** runs `install-tools.ps1` for that group in a terminal. The
 script comes with Win Quickfix. It puts each tool in a folder of its own there, and skips what is there already. It
-needs no administrator. When everything in the group is there, the pill reads **Installed** and is off. **Install
+needs no administrator. When everything in the group is there, the button reads **Installed** and is off. **Install
 all** installs every group.
 
 | Group | Tools | Where they come from |
@@ -78,7 +89,7 @@ all** installs every group.
 | Speed test | `speedtest.exe` of Ookla | Ookla's CLI. Running it accepts Ookla's license and privacy terms |
 | stress-ng | `stress-ng.exe` | Cygwin's build, only its 12 files, checked against the SHA-512 Cygwin lists |
 | Prime95 | `prime95.exe` | The latest release from mersenne.org, checked against the SHA-256 listed there |
-| Vulkan SDK | `vkcube.exe` | LunarG's Vulkan SDK. Its pill opens LunarG's download page |
+| Vulkan SDK | `vkcube.exe` | LunarG's Vulkan SDK. **Open page** opens LunarG's download page |
 | With the driver | `vulkaninfo.exe` | The GPU driver's package |
 
 The Vulkan SDK has an installer and a license of its own, so Win Quickfix does not install it.
@@ -87,13 +98,13 @@ The Vulkan SDK has an installer and a license of its own, so Win Quickfix does n
 The groups **stress-ng** and **Prime95** hold no test's tools. [Win Core Unlock](cores.md#before-you-start) runs them
 as its load. Prime95's torture test is its [longer burn-in](cores.md#longer-burn-in-prime95).
 
-`stress-ng` is Cygwin's build. The pill reads Cygwin's package list, `setup.ini`, from the mirror
+`stress-ng` is Cygwin's build. The button reads Cygwin's package list, `setup.ini`, from the mirror
 `mirrors.kernel.org`. It downloads the packages of `stress-ng` and of the 11 libraries it loads. It compares each
 download with the SHA-512 listed there. It takes one file from each package, 12 files in all, into
 `%LOCALAPPDATA%\bc250-windows-suite\tools\stress-ng`. `stress-ng` must then start from that folder, or the folder is
 removed again.
 
-The Prime95 pill installs the release that mersenne.org's download page lists at that moment. It compares the
+The Prime95 button installs the release that mersenne.org's download page lists at that moment. It compares the
 download with the SHA-256 listed there. When the page can't be read, it uses the release the script knows. It unpacks
 Prime95 into `%LOCALAPPDATA%\bc250-windows-suite\tools\prime95`.
 
@@ -112,14 +123,14 @@ A `stress-ng.exe` or `prime95.exe` on the `PATH` was not installed by the script
 
 **Performance Log Users** lets PresentMon record a game's frame rate without an administrator. PresentMon records a
 game's frames with an event trace. Windows lets only administrators and members of this group start one. Without
-either, PresentMon stops with "access denied". Then Board Test's [Game details](check.md#game-details) records a
+either, PresentMon stops with "access denied". Then Board Test's [Games](check.md#games) page records a
 game without its frame rate.
 
 The boxes show three things:
 
-- **Group** shows whether your account is in the group.
+- **Performance Log Users** shows whether your account is in the group.
 - **This sign-in** shows whether the group counts now. Windows reads your groups when you sign in.
-- **Added by** shows whether this quickfix added you.
+- **Added by** shows whether this app added you.
 
 **Turn on** is offered only when you are not in the group. It asks first. Windows then asks for an administrator's
 approval once. Sign out and in again afterward. **Turn off** is offered only when this quickfix added you.
@@ -160,7 +171,7 @@ It leaves these alone:
 
 When Windows itself stops, no program can read the controller. Then only the power button helps.
 
-The window shows three boxes:
+The page shows three boxes:
 
 - **Watchdog** shows **None**. Windows uses no hardware watchdog on this board.
 - **Controller service** shows whether Rescue's program runs.

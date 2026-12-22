@@ -100,7 +100,7 @@ def test_the_report_is_shown_without_the_user_name(qapp, monkeypatch, tmp_path):
 
 def test_the_dialog_opens_a_test_and_its_report(qapp, stored):
     dialog = FindingsDialog("warnings", [Entry("02", WARNING, 1, None, [stored])])
-    assert dialog.head.text() == "<b>Warnings</b> in 1 test"
+    assert dialog.head.text() == "In 1 test"
     opened, logs = [], []
     dialog.open_test.connect(opened.append)
     dialog.open_log.connect(lambda path, tid: logs.append((Path(path), tid)))

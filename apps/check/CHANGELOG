@@ -1,3 +1,13 @@
+Changelog: 22-12-2026 19:15:33
+
+Added. Win Board Test has the new design: one full-screen window with the pages Overview, Tests, Result, History and Games, in place of a list with a page per category (owner, 22-12-2026). It works with a controller.
+Added. The Result page shows every run: the test that runs, the time, the warnings, the errors, the output and the advice. A run opens it.
+Added. The tests that load the board start from the Overview. The question before each one holds its options.
+Added. The Games page lists the sessions of all games, with their frame rate and GPU load.
+Added. The menu holds Settings, System overview, Print results, Clean up logs and Help.
+Removed. The status bar with the network traffic and the refresh rate, and its Live switch. The line under the title shows the CPU, the GPU and the memory.
+Fixed. A graph's text follows the size of the window.
+
 Changelog: 22-12-2026 18:32:06
 
 Release 0.7.0.

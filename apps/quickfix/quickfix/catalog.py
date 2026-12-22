@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The quickfixes: one small window each, for one job. The portal shows each as a tile of its own in System, from
+"""The quickfixes: a page of the window each, for one job. The portal shows each as a tile of its own in System, from
 the [[apps.quickfix.quickfixes]] tables of its apps.toml, which name the same keys, names and summaries
 (tests/test_catalog.py keeps the two the same)."""
 
@@ -10,20 +10,22 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Quickfix:
-    key: str                    # "tools": Win-Quickfix.exe tools opens it
+    key: str                    # "tools": Win-Quickfix.exe tools opens its page
     name: str                   # "Quickfix"
-    summary: str                # one line, on its tile and in the list
+    page: str                   # "Tools": the word on its page's button in the window
+    summary: str                # one line, on its tile
     changes_board: bool = False
 
 
 QUICKFIXES: tuple[Quickfix, ...] = (
-    Quickfix("tools", "Quickfix",
+    Quickfix("tools", "Quickfix", "Tools",
              "Shows the optional tools Board Test's tests use and which of them are there. "
              "It installs the missing ones."),
-    Quickfix("perflog", "Performance Log Users",
+    Quickfix("perflog", "Performance Log Users", "Frame rate",
              "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
              changes_board=True),
-    Quickfix("rescue", "Rescue", "Hold PS and Create on the controller to end a frozen game or restart the board.",
+    Quickfix("rescue", "Rescue", "Rescue",
+             "Hold PS and Create on the controller to end a frozen game or restart the board.",
              changes_board=True),
 )
 

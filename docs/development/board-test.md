@@ -94,7 +94,7 @@ Test 41's CSV has these columns:
 ## Requirements
 
 The engine never installs anything. It finds a tool on the `PATH` or anywhere under
-`%LOCALAPPDATA%\bc250-windows-suite\tools`. Win Quickfix's **Quickfix** window shows which tools are there and installs
+`%LOCALAPPDATA%\bc250-windows-suite\tools`. Win Quickfix's **Tools** page shows which tools are there and installs
 the missing ones into that folder. Its script also runs by itself:
 
 ```powershell
@@ -118,7 +118,7 @@ stress-ng or Prime95. [Win Quickfix](../apps/quickfix.md#quickfix) says where th
 | `speedtest.exe` or `speedtest-cli.exe` | Test 44 | Test 44 warns and is skipped |
 | `vkcube.exe` | Test 60 | Test 60 says vkcube is missing |
 | `vulkaninfo.exe` | Test 47 | Test 47 warns |
-| `PresentMon.exe` | Game details, a game's frame rate | The session is recorded without a frame rate |
+| `PresentMon.exe` | Games, a game's frame rate | The session is recorded without a frame rate |
 
 `bc250kmd_cli.exe` and `vulkaninfo.exe` come with the GPU driver, in `C:\Program Files\amdgpu-wddm\tools`. vkcube
 comes with LunarG's Vulkan SDK.

@@ -2,7 +2,7 @@
 """The game monitor: the wrapper in a game's Steam launch options, as `<program> %command%`.
 
 In a release the line is "<app folder>\\Win-Board-Test.exe" --gamemon %command%; in a checkout a python runs main()
-with the app's and core's folders on its path (launch_line()). The Game details page shows the line with a Copy
+with the app's and core's folders on its path (launch_line()). The Games page shows the line with a Copy
 pill.
 
 It starts the game unchanged and, while the game or a process it started runs, samples into a CSV per session in

@@ -42,31 +42,41 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-The board symbol at the right end of the title's line shows the app's state. The symbol shows green when all is well,
-and orange otherwise. Click it to read the state. The refresh symbol beside it reads the stored reports again.
+The window fills the screen and works with a controller, the keyboard and the mouse. The line under the title shows
+the load and the temperature of the CPU and the GPU, and the free memory. The buttons at the right open the pages:
 
-The list on the left holds these pages:
+| Page | What it holds |
+|---|---|
+| **Overview** | The counts, the scores and the tests that load the board |
+| **Tests** | A box per category. Choose one to see its tests |
+| **Result** | What a run prints, with its advice |
+| **History** | The earlier runs |
+| **Games** | The games you recorded |
 
-- **Overview** and one page per test category
-- **History**, the earlier runs
-- **Game details**, the games you recorded
-- **Help**, this chapter
-- **Settings**, which opens over the window
+The symbols at the left run the tests, stop them and read the stored reports again. The **i** says what the app does.
 
-**Run all** on the Overview runs every test that only reads. A category's **Run** runs that category's tests. A
-test's button runs that test alone. The button's edge shows its newest result. Its tip says what it checks and when
-it last ran.
+- On **Overview** and on the categories, **Play** runs every test that only reads.
+- In a category, **Play** runs the tests of that category.
+- On **Result**, **Play** runs the same tests again.
+- A test's button runs that test alone.
 
-A page shows what its runs print, with the advice on its right. The reports are kept in
-`%LOCALAPPDATA%\bc250-windows-suite\win-check\reports`.
+The edge of a button shows the newest result. Green is passed, orange is a warning or an error. Its tip says what the
+test checks and when it last ran. **Back**, B or Esc goes from a category to all categories.
 
-Tests 41 to 44 have their options on their page. They run only from their own button, and ask first. Test 41 also
-runs with **Run all** when **Also with Run all** is checked. Its load time sits beside that box on the Overview.
-**Save as baseline** of test 42 holds for one run. The other options are kept.
+A run opens the **Result** page. It shows the test that runs, the time, the warnings and the errors. Under them are
+the output and, at the right, the advice. **Stop** ends a run before its next test. Tests 41 and 43 also stop between
+samples.
+
+Tests 41 to 44 are the buttons **Stress**, **Benchmark**, **Disk speed** and **Internet speed** on the Overview. They
+are in their category as well. Each one asks first, and shows its options in that question. Test 41 also runs with
+every other test when **Also when Play runs all tests** is checked. **Save as baseline** of test 42 holds for one run. The other
+options are kept.
+
+**Reports** on the Overview shows the report of every earlier run, colored as the output.
 
 ### The boxes
 
-The first row of boxes counts each test's newest result in the stored reports:
+The first row of the Overview counts each test's newest result in the stored reports:
 
 | Box | What it counts |
 |---|---|
@@ -76,18 +86,15 @@ The first row of boxes counts each test's newest result in the stored reports:
 | **Hints** | The advice in those results |
 | **Not run** | Tests without a stored result. A test that was skipped counts here |
 
-Click **Warnings**, **Errors** or **Hints** to see what is behind the number. The list shows the lines and hints of
-each test it counts. Click a test's name to open its page.
+Choose **Warnings**, **Errors** or **Hints** to see what is behind the number. The list shows the lines and hints of
+each test it counts. Choose a test's name to go to that test.
 
 The second row holds the scores:
 
 - **Health score** counts a passed test and an information as 100%, a warning as 50% and an error as 0%. It is the
   average over the tests that ran. It shows green from 90%.
 - **CPU score** and **GPU score** show the newest benchmark, test 42. 100 is the baseline.
-- **Base System** and **Extended System** rate the hardware and its setup. Click either one for the breakdown.
-
-**Stop** ends a run before its next test. Tests 41 and 43 also stop between samples. **Reports** shows the report of
-every earlier run, colored as the output.
+- **Base System** and **Extended System** rate the hardware and its setup. Choose either one for the breakdown.
 
 ### System score
 
@@ -139,11 +146,13 @@ Every run goes into a small database, `history.db`. It holds the date and the sc
 result and the numbers worth comparing. Those are the benchmark scores, the stress clocks, temperatures and power,
 and the disk and internet speeds. The paths in it name no user.
 
-On the **History** page, **From** and **to** pick the dates. Click **All dates** to see every run again.
+The **History** page lists the runs, the newest first.
 
-- **One run selected** shows its results and its numbers. **Report** reads its report.
-- **Two runs selected**, with Ctrl-click or Shift-click, are compared side by side. The older run is on the left.
-- Uncheck **Only differences** to see every test.
+- Choose a run and press Enter or A to see its results and its numbers. **Report** reads its report.
+- **Compare** puts another run beside the chosen one. The older run is on the left. With the mouse you can also choose
+  two runs, with Ctrl-click or Shift-click.
+- **Differences** sets whether a comparison shows every test or only what differs.
+- **Dates** shows the runs of the last 7, 30 or 90 days, between two dates, or all of them.
 
 A typical use is to run all tests and the benchmark, then change something. Run them again and compare the two runs.
 
@@ -155,15 +164,15 @@ The tests run as administrator, from the app's folder. Your own programs can cha
 So before every run the app checks the test engine, `board-test.ps1`. It must be the file that came with this
 version.
 
-When the check fails, no tests run. An orange bar above the pages says so. Hover it for the details, and reinstall
-the app.
+When the check fails, no tests run. A message and the line at the bottom of the Overview say so. Reinstall the app
+then.
 
 The check finds a damaged or changed engine. A program with your rights could also change the app itself, so it is
 no guard against such a program.
 
 ### Graphs
 
-The pages of tests 41 to 44 have a **Graphs** pill:
+A category with one of the tests 41 to 44 has a **Graphs** button:
 
 | Test | Graphs |
 |---|---|
@@ -176,11 +185,11 @@ A clock that drops while the temperature climbs is thermal throttling. A line th
 froze. **Save as PNG…** saves all panels as one picture. **Open CSV** opens the file in the program Windows has for
 CSV files.
 
-### Game details
+### Games
 
-**Game details** records a game while you play.
+The **Games** page shows what the app recorded while you played. To record a game:
 
-1. Click **Copy** to copy the launch line.
+1. Choose **Copy** to copy the launch line.
 2. In Steam, open the game's **Properties** and paste the line under **Launch options**.
 3. Play the game.
 
@@ -197,12 +206,19 @@ A session records:
 
 [Win Quickfix](quickfix.md) installs PresentMon with its binaries. Without it the session is recorded without a
 frame rate. PresentMon also needs an administrator, or you in Windows' Performance Log Users group. Win Quickfix's
-[Performance Log Users](quickfix.md#performance-log-users) adds you to that group. **Graph** shows the chosen session as graphs.
+[Performance Log Users](quickfix.md#performance-log-users) adds you to that group.
 
-Per game, **Record this game** turns the recording on or off. **Sample every** sets the seconds between samples,
-from 1 to 60. The default is 2.
+The list holds every session, the newest first. The boxes show the numbers of the chosen one. These buttons work on it:
 
-When the game ends, the page shows the checks of the newest session:
+| Button | What it does |
+|---|---|
+| **Record** | Turns the recording of that game on or off |
+| **Every 2 s** | Sets the time between two samples of that game, from 1 to 60 seconds |
+| **Graph** | Shows the session as graphs |
+| **Checks** | Shows what the session says about the board |
+| **Folder** | Opens the folder of the sessions |
+
+The checks say:
 
 - whether the frame times are even, from the 1% low
 - whether the game was held back by the GPU
@@ -210,49 +226,40 @@ When the game ends, the page shows the checks of the newest session:
 - whether the GPU ran hot or its clock dropped over the session
 - what Windows' event logs recorded while the game ran
 
-A launch line in Steam whose program or folder is gone stops the game from starting. The page lists such a game,
-with the current line to put in its place. Copy the launch line from the installed app. A line from a checkout stops
+A launch line in Steam whose program or folder is gone stops the game from starting. The line at the bottom of the page
+says so, and **Copy** then also offers the fixed line. Copy the launch line from the installed app. A line from a checkout stops
 working when the checkout moves.
 
-### The status bar
+### The menu
 
-The status bar shows live values every 2 seconds:
+The menu symbol at the top right holds:
 
-- **CPU** and **GPU**, the load as Task Manager shows it
-- **↓** and **↑**, the network traffic right now
-- **Hz**, the refresh rate of the display the window is on
+| Entry | What it does |
+|---|---|
+| **Settings** | The app's own settings |
+| **System overview** | The BIOS version, the CUs, cores and threads, the speed test, the drive, the free space and the installed programs. Choose a box for its details |
+| **Print results** | The results card |
+| **Clean up logs** | Removes old reports |
+| **Help** | This chapter |
 
-Uncheck **Live** to stop the sampling. It also pauses while the window is minimized. A sample takes a few
-milliseconds and needs no administrator's rights. When sampling gets slow, it samples less often.
-
-### Help
-
-**Help** shows this chapter. **Back** returns to the page before, after you followed a link. **Wiki** opens the
-page in your browser. A release reads the chapter from `MANUAL.md` beside the program, so Help works without a
-network.
+In **Help**, **Back** returns to the page before, after you followed a link. **Wiki** opens the page in your browser. A
+release reads the chapter from `MANUAL.md` beside the program, so Help works without a network.
 
 ### Settings
 
-**Settings** opens a panel over the window. Close it with ✕, Esc or a click outside. It has these pages:
-
-| Page | What it holds |
-|---|---|
-| **Privacy** | **Keep a test history**, **Store the Windows build, driver, BIOS and CPU mitigation state in the history**, **Mask personal data in the saved reports** and **Run the tests as administrator** |
-| **General** | **Notify me when a long run finishes** and the copy of the reports to the Desktop |
-| **System overview** | The BIOS version, the CUs, cores and threads, the speed test, the drive, the free space and the installed programs |
-| **Logs & history** | **Clean up**, to remove old reports |
-| **Print results** | The results card |
-
-These are the defaults:
+A change is kept at once.
 
 | Setting | Default |
 |---|---|
-| Keep a test history | On |
-| Store the Windows build, driver, BIOS and CPU mitigation state | Off |
-| Mask personal data in the saved reports | On |
-| Run the tests as administrator | On |
-| Notify me when a long run finishes | On |
-| Copy the reports to the Desktop | Off |
+| **Keep a test history** | On |
+| **Run the tests as administrator** | On |
+| **Store system details in the history** | Off |
+| **Notify me after a long run** | On |
+| **Mask personal data in the saved reports** | On |
+| **Copy the reports to the Desktop** | Off |
+
+**Store system details** keeps the Windows build, the driver, the BIOS and the state of the CPU mitigations with each
+run. Off, it also removes them from earlier runs. **Privacy** says what the app keeps and which tests use the internet.
 
 **Run the tests as administrator** asks Windows for approval once per run. Off, it asks nothing, and some tests read
 less. The app started with `--no-admin` keeps it off.
@@ -271,11 +278,11 @@ A notice comes when a run of a minute or more finishes while you are in another 
 The Desktop copy goes to the folder `bc250-board-test` on your Desktop. It holds the report and the CSV and JSON
 files of the run's tests.
 
-**Clean up** removes the reports older than the days you choose, 30 by default. Their results stay in the history.
+**Clean up logs** removes the reports older than the days you choose, 30 by default. Their results stay in the history.
 **Remove all logs and the test history** removes every report and empties the history. A list shows each day's files with their size, all marked Delete.
 A row turned to Keep stays. `bench-baseline.json` and the benchmark and speed test history CSVs always stay.
 
-A click on **Print results** brings up the results card, with the boxes and the scores. **Save** saves it as a PNG
+**Print results** brings up the results card, with the boxes and the scores. **Save** saves it as a PNG
 where you choose. **Copy** puts it on the clipboard. **Show in folder** saves the card and shows it in Explorer. There, Windows' own
 **Share** is on its right-click menu.
 
@@ -452,7 +459,7 @@ programs from elsewhere:
 | `memtest_vulkan.exe` | 41, the GPU load | [memtest_vulkan releases](https://github.com/GpuZelenograd/memtest_vulkan/releases) |
 | `vkpeak.exe` | 41 without memtest_vulkan, and 42 | [vkpeak releases](https://github.com/nihui/vkpeak/releases) |
 | `vkcube.exe` | 60, and 41 as a light load | The Vulkan SDK |
-| `PresentMon.exe` | Game details, a game's frame rate | [PresentMon releases](https://github.com/GameTechDev/PresentMon/releases) |
+| `PresentMon.exe` | Games, a game's frame rate | [PresentMon releases](https://github.com/GameTechDev/PresentMon/releases) |
 | `speedtest.exe` | 44 | [Ookla Speedtest CLI](https://www.speedtest.net/apps/cli) |
 | `vulkaninfo.exe` | 47 | The GPU driver's package, in `C:\Program Files\amdgpu-wddm\tools` |
 
@@ -473,11 +480,11 @@ configuration, which counts as 100. A score of 132 means 32% faster than stock.
 The report also gives the theoretical FP32 peak for the CUs and the clock. A result far below it means unlocked CUs
 do no work, or the clock dropped. `vkpeak`'s copy-d2d result, the memory bandwidth, is recorded too.
 
-1. Put the board in its stock configuration, with 24 CUs. Close games, check **Save as baseline (stock board
-   only)** and run test 42 once.
-2. Unlock more CUs or cores and run test 42 again, with that box unchecked. The **CPU score** and **GPU score** boxes show
-   the result.
-3. Compare the runs with the **Graphs** pill of test 42, or on the **History** page.
+1. Put the board in its stock configuration, with 24 CUs. Close games, start **Benchmark** on the Overview and
+   check **Save as baseline (stock board only)** in its question.
+2. Unlock more CUs or cores and run **Benchmark** again, with that box unchecked. The **CPU score** and **GPU score**
+   boxes show the result.
+3. Compare the runs with **Graphs** in the category **Performance**, or on the **History** page.
 
 Keep the CPU time per phase the same between runs you compare.
 
@@ -486,9 +493,9 @@ Keep the CPU time per phase the same between runs you compare.
 A board that freezes under load leaves little behind. Test 41 writes each sample to its CSV the moment it takes it.
 So after a freeze, the CSV's last row is the board's final operating point.
 
-1. On the **Stability and thermals** page, set **Sample interval (s)** of test 41 to 1 and run the test.
-2. After the restart, open the **Graphs** of test 41 and look where the lines stop.
-3. Run the **Crash forensics** page. Test 34 lists the starts without a clean shutdown. Test 35 lists the driver
+1. Start **Stress** on the Overview, with 1 second between two samples.
+2. After the restart, open **Graphs** in the category **Stability and thermals** and look where the lines stop.
+3. Run the category **Crash forensics**. Test 34 lists the starts without a clean shutdown. Test 35 lists the driver
    resets, and test 36 the stop errors and their dumps.
 
 ## Privacy
@@ -503,5 +510,5 @@ These tests go over the network:
 - Test 44, when you ask for it, runs Ookla's speed test against Ookla's servers. By running it you accept Ookla's
   license and privacy terms. It uses about 1 GB of data on a fast connection.
 
-Nothing else goes over the network. The app has no telemetry, no account and no update check. Game details, the
+Nothing else goes over the network. The app has no telemetry, no account and no update check. The recorded games, the
 history and the scores stay on this computer.

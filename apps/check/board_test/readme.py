@@ -14,11 +14,11 @@ from pathlib import Path
 
 from PyQt6.QtCore import QPoint, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QPalette, QTextCursor, QTextDocument
-from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 
 from bc250_core import SUITE_MANUAL_URL
 from bc250_core.theme import THEME
-from bc250_core.widgets import ActionPill, fixed_family, same_width
+from bc250_core.widgets import fixed_family
 
 from . import LOGO_PATH, ROOT
 
@@ -58,11 +58,11 @@ def online_url(link: str) -> str:
     return SUITE_MANUAL_URL + page + (f"#{fragment}" if fragment else "")
 
 
-def _css() -> str:
+def _css(zoom: float = 1.0) -> str:
     """Qt's Markdown import gives tables no borders and code no background; this restyles the HTML it produces in
     the theme's colors. A readable page: larger type, room between lines and above headings, plain bullets."""
     fixed = fixed_family()
-    return f"""
+    css = f"""
 p, li {{ line-height: 130%; }}
 p {{ margin-bottom: 10px; }}
 h1 {{ font-size: 30px; margin: 0 0 6px 0; }}
@@ -76,6 +76,7 @@ code {{ background: {THEME.base}; font-family: '{fixed}'; font-size: 14px; }}
 ul {{ list-style-type: disc; }}
 ul ul {{ list-style-type: disc; }}
 """
+    return re.sub(r"(font-size: )(\d+)px", lambda m: f"{m[1]}{round(int(m[2]) * zoom)}px", css)
 
 
 FONT_PX = 16                                # the text's size
@@ -106,14 +107,16 @@ class ReadmeView(QWidget):
     """The chapter as a readable page: a contents list on the left, a search field, Back and Wiki, and the text in a
     column of about 90 characters."""
 
-    def __init__(self, path: Path | None = None, parent: QWidget | None = None):
+    def __init__(self, path: Path | None = None, parent: QWidget | None = None, zoom: float = 1.0):
+        """*zoom*: how much larger than on a desk the page is, to read it from the couch."""
         super().__init__(parent)
+        self.zoom = zoom
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
         self.contents = QListWidget()
-        self.contents.setFixedWidth(260)
+        self.contents.setFixedWidth(round(300 * zoom))
         self.contents.setWordWrap(True)
         self.contents.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.contents.setStyleSheet("QListWidget { border: none; padding: 12px 6px; font-size: 14px; }"
@@ -128,15 +131,16 @@ class ReadmeView(QWidget):
         self.find.setPlaceholderText("Find in the help")
         self.find.setClearButtonEnabled(True)
         self.find.setMinimumHeight(40)
-        self.find.setMaximumWidth(360)
+        self.find.setMaximumWidth(round(360 * zoom))
         self.find.returnPressed.connect(self.find_next)
         bar.addWidget(self.find)
         bar.addStretch(1)
-        self.back = ActionPill("Back", "The page before", "Back to the page before, after you followed a link")
+        self.back = QPushButton("Back")
+        self.back.setToolTip("Back to the page before, after you followed a link")
         self.back.clicked.connect(self._go_back)
-        self.wiki = ActionPill("Wiki", "Open it in the browser", "This page in the wiki, in your browser")
+        self.wiki = QPushButton("Wiki")
+        self.wiki.setToolTip("This page in the wiki, in your browser")
         self.wiki.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.wiki_url())))
-        same_width([self.back, self.wiki])
         bar.addWidget(self.back)
         bar.addWidget(self.wiki)
         right.addLayout(bar)
@@ -173,7 +177,7 @@ class ReadmeView(QWidget):
         doc.setBaseUrl(QUrl.fromLocalFile(str(path.parent) + "/"))
         doc.setDocumentMargin(24)
         font = self.browser.font()
-        font.setPixelSize(FONT_PX)
+        font.setPixelSize(round(FONT_PX * self.zoom))
         doc.setDefaultFont(font)
         logo = ""
         if path == self._manual:
@@ -184,12 +188,13 @@ class ReadmeView(QWidget):
         html = doc.toHtml()
         if logo:
             html = html.replace("<h1", logo + "<h1", 1)
-        doc.setDefaultStyleSheet(_css())
+        doc.setDefaultStyleSheet(_css(self.zoom))
         doc.setHtml(html)
         self.browser.setDocument(doc)
         self.contents.clear()
         for level, title in headings(text):
             self.contents.addItem(title)
+            self.contents.item(self.contents.count() - 1).setToolTip(title)
             if level == 1:
                 item = self.contents.item(self.contents.count() - 1)
                 bold = item.font()
@@ -227,7 +232,7 @@ class ReadmeView(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().resizeEvent(event)
-        spare = max(0, self.browser.width() - COLUMN) // 2
+        spare = max(0, self.browser.width() - round(COLUMN * self.zoom)) // 2
         self.browser.setViewportMargins(spare, 0, spare, 0)
 
     def _follow(self, url: QUrl) -> None:

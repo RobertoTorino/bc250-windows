@@ -1,32 +1,34 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Game details page: the launch line for Steam with a Copy pill, each game's settings and its recorded
-sessions, with the verdicts of the newest one (gamecheck) and a session's samples as graphs.
+"""The Games page: the recorded sessions of every game with the chosen one's numbers, its graphs and its verdicts
+(gamecheck), each game's settings, and the launch line for Steam.
 
-The game monitor (gamemon) records a CSV per session and lists the games it has seen in games.ini (gamecfg). The
-page opens a session's graphs with the open_graph it is given (the window passes graph.py's). Launch lines already in
-Steam whose monitor is gone are listed with the current line in their place (steamlines)."""
+The game monitor (gamemon) records a CSV per session and lists the games it has seen in games.ini (gamecfg). The page
+opens a session's graphs with the open_graph it is given (the window passes graph.py's). Launch lines already in Steam
+whose monitor is gone are named with the current line in their place (steamlines)."""
 
 from __future__ import annotations
 
 import html
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QObject, Qt
-from PyQt6.QtGui import QGuiApplication, QShowEvent
-from PyQt6.QtWidgets import (
-    QCheckBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QSplitter,
-    QVBoxLayout, QWidget,
-)
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtGui import QGuiApplication
+from PyQt6.QtWidgets import QTableWidgetItem, QVBoxLayout, QWidget
 
+from bc250_core.full import glyphs, popups
+from bc250_core.full.pages import ActionButton, ValueBox, rows
 from bc250_core.platform import open_path, private
 from bc250_core.steam import find_steam
-from bc250_core.theme import BLUE, GREEN, GREY, ORANGE, surface_style
-from bc250_core.widgets import ActionPill, MetricBox, hint_label, same_width
+from bc250_core.theme import BLUE, GREEN, GREY, ORANGE
 
-from . import ROOT, gamecfg, gamecheck, gamemon, steamlines
+from . import ROOT, dialogs, gamecfg, gamecheck, gamemon, steamlines
+from .widgets import Table
 
+COLUMNS = ("Game", "Session", "Length", "Average FPS", "1% low FPS", "GPU load")
+INTERVALS = (1, 2, 5, 10, 30, 60)
 # A verdict's color and mark
 CHECK_COLORS = {"ok": GREEN, "info": BLUE, "warn": ORANGE, "error": ORANGE}
 CHECK_MARKS = {"ok": "✔", "info": "•", "warn": "!", "error": "✖"}
@@ -77,288 +79,210 @@ def session_stats(rows: list[dict[str, str]], summary: dict) -> dict[str, float]
     return found
 
 
+@dataclass(frozen=True)
+class Session:
+    """A row of the table: a recorded session, or a game without one."""
+
+    key: str
+    title: str
+    path: Path | None = None
+    started: float = 0.0
+    length: float | None = None
+    stats: dict[str, float] | None = None
+
+
 class InGamePage(QWidget):
     """*open_graph*: shows a session's CSV as graphs. *steam*: Steam's folder, or None (core's find_steam)."""
+
+    said = pyqtSignal(str)                  # a line for the window
+    noted = pyqtSignal()                    # note() says something else
 
     def __init__(self, open_graph: Callable[[Path], None], parent: QWidget | None = None,
                  steam: Callable[[], Path | None] = find_steam,
                  presentmon: Callable[[], Path | None] = gamemon.find_presentmon) -> None:
         super().__init__(parent)
-        self.open_graph = open_graph
-        self.steam = steam
-        self.presentmon = presentmon
-        self._loading = False
+        self.open_graph, self.steam, self.presentmon = open_graph, steam, presentmon
+        self.sessions: list[Session] = []
+        self.stale: list = []
+        self.checks: list[gamecheck.Check] = []
+        self._read: dict[Path, tuple[int, float | None, dict[str, float]]] = {}      # by the file's time in ns
+        self.box_sessions, self.box_fps, self.box_low, self.box_stutter, self.box_gpu, self.box_temp, self.box_power = (
+            ValueBox(name) for name in ("Sessions", "Average FPS", "1% low FPS", "Stutter", "GPU load",
+                                        "GPU temperature", "GPU power"))
+        self.record = ActionButton("Record", "This game: on", "Whether the sessions of the chosen game are recorded.")
+        self.every = ActionButton("Every 2 s", "Sample", "The time between two samples of the chosen game.")
+        self.graph = ActionButton("Graph", "The chosen session", "Show the chosen session as graphs.")
+        self.verdict = ActionButton("Checks", "The chosen session", "What the chosen session says about the board.")
+        self.copy = ActionButton("Copy", "Steam launch line", "Copy the launch line for Steam.")
+        self.folder = ActionButton("Folder", "Sessions", "Open the folder of the recorded sessions.")
+        for button, action in ((self.record, self.turn_record), (self.every, self.choose_interval),
+                               (self.graph, self._graph), (self.verdict, self.show_checks), (self.copy, self.copy_line),
+                               (self.folder, self._open_folder)):
+            button.clicked.connect(lambda _checked=False, action=action: action())
+        self.table = Table(COLUMNS, wide=0)
+        self.table.itemSelectionChanged.connect(self._show_chosen)
+        self.table.activated.connect(lambda _index: self._graph())
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        head = QHBoxLayout()
-        title = QLabel("Game details")
-        title.setStyleSheet("font-size:20px; font-weight:700;")
-        head.addWidget(title)
-        head.addStretch(1)
-        self.copy_pill = ActionPill("Copy", "Launch line", "Copy the launch line for Steam.")
-        self.copy_pill.clicked.connect(lambda: QGuiApplication.clipboard().setText(self.cmd.text()))
-        self.folder_pill = ActionPill("Folder", "Sessions", "Open the folder of the recorded sessions.")
-        self.folder_pill.clicked.connect(self._open_folder)
-        head.addWidget(self.copy_pill)
-        head.addWidget(self.folder_pill)
-        layout.addLayout(head)
-
-        layout.addWidget(hint_label("Put this line in a game's Properties in Steam, under Launch options."))
-        self.cmd = QLineEdit(gamemon.launch_line())
-        self.cmd.setReadOnly(True)
-        self.cmd.setToolTip("The game starts unchanged. Each session is recorded while it runs.")
-        layout.addWidget(self.cmd)
-        if steamlines.from_checkout(ROOT):
-            layout.addWidget(hint_label("This line names the checkout. It stops working when the checkout moves."))
-        self.fps_note = hint_label("")
-        layout.addWidget(self.fps_note)
-        # Launch lines in Steam whose monitor cannot start: their game never starts
-        self.stale_box = QVBoxLayout()
-        self.stale_box.setSpacing(4)
-        layout.addLayout(self.stale_box)
-
-        split = QSplitter(Qt.Orientation.Horizontal)
-        left = QWidget()
-        column = QVBoxLayout(left)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.addWidget(QLabel("Games"))
-        self.games = QListWidget()
-        self.games.currentItemChanged.connect(lambda *_: self._show_game())
-        column.addWidget(self.games, 1)
-        split.addWidget(left)
-
-        right = QWidget()
-        body = QVBoxLayout(right)
-        body.setContentsMargins(8, 0, 0, 0)
-        body.setSpacing(8)
-        self.game_title = QLabel()
-        self.game_title.setStyleSheet("font-size:20px; font-weight:700;")
-        self.game_title.setWordWrap(True)
-        body.addWidget(self.game_title)
-        self.playtime = hint_label("")
-        body.addWidget(self.playtime)
-        settings = QHBoxLayout()
-        self.enabled = QCheckBox("Record this game")
-        self.enabled.toggled.connect(self._save)
-        settings.addWidget(self.enabled)
-        settings.addSpacing(16)
-        settings.addWidget(QLabel("Sample every"))
-        self.interval = QDoubleSpinBox()
-        self.interval.setRange(gamecfg.MIN_INTERVAL_S, gamecfg.MAX_INTERVAL_S)
-        self.interval.setDecimals(0)
-        self.interval.setSuffix(" s")
-        self.interval.valueChanged.connect(self._save)
-        settings.addWidget(self.interval)
-        settings.addStretch(1)
-        body.addLayout(settings)
-
-        boxes = QHBoxLayout()
-        self.box_sessions = MetricBox("Sessions")
-        self.box_fps = MetricBox("Average FPS")
-        self.box_low = MetricBox("1% low FPS")
-        self.box_stutter = MetricBox("Stutter")
-        self.box_gpu = MetricBox("GPU load")
-        self.box_temp = MetricBox("GPU temperature")
-        self.box_power = MetricBox("GPU power")
-        self.boxes = [self.box_sessions, self.box_fps, self.box_low, self.box_stutter, self.box_gpu, self.box_temp,
-                      self.box_power]
-        for box in self.boxes:
-            boxes.addWidget(box)
-        boxes.addStretch(1)
-        same_width(self.boxes)
-        body.addLayout(boxes)
-
-        # The verdicts of the newest session (gamecheck)
-        self.checks_frame = QFrame()
-        self.checks_frame.setStyleSheet(surface_style(None) + "QLabel { background:transparent; border:none; }")
-        self.checks_box = QVBoxLayout(self.checks_frame)
-        self.checks_box.setContentsMargins(12, 8, 12, 10)
-        self.checks_box.setSpacing(3)
-        self.checks_frame.installEventFilter(self)
-        body.addWidget(self.checks_frame)
-
-        sessions_head = QHBoxLayout()
-        sessions_head.addWidget(QLabel("Sessions, newest first"))
-        sessions_head.addStretch(1)
-        self.graph_pill = ActionPill("Graph", "Session", "Show the chosen session as graphs.")
-        self.graph_pill.clicked.connect(self._graph)
-        sessions_head.addWidget(self.graph_pill)
-        body.addLayout(sessions_head)
-        self.sessions = QListWidget()
-        self.sessions.itemDoubleClicked.connect(lambda _item: self._graph())
-        body.addWidget(self.sessions, 1)
-        split.addWidget(right)
-        split.setSizes([230, 700])
-        layout.addWidget(split, 1)
-
-        self.empty = hint_label("No games recorded yet. Put the line in a game's launch options and play it.")
-        layout.addWidget(self.empty)
-        self.reload()
-
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802 (Qt override)
-        # The verdicts wrap: the frame asks for the height its lines need at its width, which its layout does not do
-        if watched is self.checks_frame and event.type() in (QEvent.Type.Resize, QEvent.Type.LayoutRequest):
-            need = self.checks_box.totalHeightForWidth(self.checks_frame.width())
-            if need > 0 and need != self.checks_frame.minimumHeight():
-                self.checks_frame.setMinimumHeight(need)
-        return super().eventFilter(watched, event)
-
-    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 (Qt override)
-        super().showEvent(event)
-        self.reload()
+        layout.addWidget(rows([self.box_sessions, self.box_fps, self.box_low, self.box_stutter, self.box_gpu,
+                               self.box_temp, self.box_power]))
+        layout.addWidget(rows([self.record, self.every, self.graph, self.verdict, self.copy, self.folder]))
+        layout.addWidget(self.table, 1)
+        self._show_chosen()
 
     # --- What the page shows ----------------------------------------------------------------------------------
 
     def reload(self) -> None:
-        """Reads games.ini, the sessions and Steam's launch options again."""
-        self._show_fps_note()
-        self._show_stale()
-        current = self._current_key()
-        self.games.blockSignals(True)
-        self.games.clear()
-        for cfg in sorted(gamecfg.load_all(), key=lambda c: (c.title or c.key).lower()):
-            item = QListWidgetItem(cfg.title or cfg.key)
-            item.setData(Qt.ItemDataRole.UserRole, cfg.key)
-            self.games.addItem(item)
-            if cfg.key == current:
-                self.games.setCurrentItem(item)
-        self.games.blockSignals(False)
-        has_games = self.games.count() > 0
-        self.empty.setVisible(not has_games)
-        if has_games and self.games.currentRow() < 0:
-            self.games.setCurrentRow(0)
-        self._show_game()
+        """Reads games.ini, the sessions and Steam's launch options again. The window calls it when the page opens."""
+        self.stale = steamlines.stale_lines(self.steam(), gamemon.gamemon_prefix())
+        before = self.chosen()
+        self.sessions = []
+        for cfg in gamecfg.load_all():
+            title = cfg.title or cfg.key
+            found = [self._session(cfg.key, title, path) for path in gamecfg.session_files(cfg.key)]
+            self.sessions += found or [Session(cfg.key, title)]
+        self.sessions.sort(key=lambda session: (-session.started, session.title.lower()))
+        self.table.blockSignals(True)
+        self.table.setRowCount(len(self.sessions))
+        for y, session in enumerate(self.sessions):
+            stats = session.stats or {}
+            cells = [session.title,
+                     time.strftime("%Y-%m-%d %H:%M", time.localtime(session.started)) if session.path else "None yet",
+                     fmt_duration(session.length) if session.length else "—",
+                     _number(stats, "fps", "{:.0f}"), _number(stats, "fps_low", "{:.0f}"), _number(stats, "gpu_pct", "{:.0f}%")]
+            for x, text in enumerate(cells):
+                self.table.setItem(y, x, QTableWidgetItem(text))
+        same = [y for y, session in enumerate(self.sessions)
+                if before is not None and (session.key, session.path) == (before.key, before.path)]
+        if self.sessions:
+            self.table.selectRow(same[0] if same else 0)
+        self.table.blockSignals(False)
+        self._show_chosen()
 
-    def _current_key(self) -> str | None:
-        item = self.games.currentItem()
-        return item.data(Qt.ItemDataRole.UserRole) if item else None
+    def _session(self, key: str, title: str, path: Path) -> Session:
+        """A session's numbers, read from its files once."""
+        try:
+            changed = path.stat().st_mtime_ns
+        except OSError:
+            return Session(key, title, path)
+        known = self._read.get(path)
+        if known is None or known[0] != changed:
+            known = (changed, session_duration(path),
+                     session_stats(gamecheck.read_rows(path), gamecheck.load_summary(path)))
+            self._read[path] = known
+        return Session(key, title, path, changed / 1e9, known[1], known[2])
 
-    def _show_fps_note(self) -> None:
-        exe = self.presentmon()
-        self.fps_note.setText("FPS comes from PresentMon." if exe else
-                              "PresentMon is not installed, so no FPS is recorded. Win Quickfix installs it.")
-        self.fps_note.setToolTip(private(exe) if exe else "")
+    def chosen(self) -> Session | None:
+        found = self.table.selectionModel().selectedRows()
+        return self.sessions[found[0].row()] if found and found[0].row() < len(self.sessions) else None
 
-    def _show_game(self) -> None:
-        key = self._current_key()
-        for widget in (self.enabled, self.interval, self.sessions, self.graph_pill):
-            widget.setEnabled(key is not None)
-        self.sessions.clear()
-        if key is None:
-            self.game_title.setText("")
-            self.playtime.setText("")
-            self._set_boxes(0, {})
-            self._set_checks([])
-            return
-        cfg = gamecfg.load(key)
-        self._loading = True
-        self.game_title.setText(html.escape(cfg.title or key))
-        self.enabled.setChecked(cfg.enabled)
-        self.interval.setValue(cfg.interval_s)
-        self._loading = False
-        files = gamecfg.session_files(key)
-        for path in files:
-            try:
-                stamp = time.strftime("%Y-%m-%d %H:%M", time.localtime(path.stat().st_mtime))
-            except OSError:
-                stamp = path.stem
-            length = session_duration(path)
-            item = QListWidgetItem(f"{stamp}, {fmt_duration(length)}" if length else stamp)
-            item.setData(Qt.ItemDataRole.UserRole, str(path))
-            item.setToolTip(private(path))
-            self.sessions.addItem(item)
-        if self.sessions.count():
-            self.sessions.setCurrentRow(0)
-        played = [f"Played {fmt_duration(cfg.total_runtime_s)}"] if cfg.total_runtime_s > 0 else []
-        if cfg.last_runtime_s > 0:
-            played.append(f"the last session {fmt_duration(cfg.last_runtime_s)}")
-        self.playtime.setText(", ".join(played) + "." if played else "")
-        self.playtime.setVisible(bool(played))
-        rows = gamecheck.read_rows(files[0]) if files else []
-        summary = gamecheck.load_summary(files[0]) if files else {}
-        self._set_boxes(len(files), session_stats(rows, summary))
-        self._set_checks(gamecheck.session_checks(rows, summary) if files else [])
+    def _show_chosen(self) -> None:
+        session = self.chosen()
+        path = session.path if session else None
+        for button in (self.record, self.every):
+            button.setEnabled(session is not None)
+        self.graph.setEnabled(path is not None)
+        self.checks = gamecheck.session_checks(gamecheck.read_rows(path), gamecheck.load_summary(path)) if path else []
+        self.verdict.setEnabled(bool(self.checks or self.stale))
+        count = sum(1 for other in self.sessions if session and other.key == session.key and other.path)
+        cfg = gamecfg.load(session.key) if session else gamecfg.GameConfig("")
+        played = f"\nPlayed {fmt_duration(cfg.total_runtime_s)} in all." if cfg.total_runtime_s > 0 else ""
+        self.box_sessions.set_value(str(count) if count else "—", f"Recorded sessions of this game.{played}")
+        stats = (session.stats if session else None) or {}
+        for box, key, form, tip in (
+                (self.box_fps, "fps", "{:.0f}", "The session's average frame rate, from PresentMon."),
+                (self.box_low, "fps_low", "{:.0f}", "The average of the slowest 1% of frames."),
+                (self.box_stutter, "stutter_pct", "{:.1f}%", "Frames that took over twice the median."),
+                (self.box_gpu, "gpu_pct", "{:.0f}%", "The session's average GPU load."),
+                (self.box_temp, "gpu_temp_c", "{:.0f} °C", "The session's average GPU temperature."),
+                (self.box_power, "gpu_power_w", "{:.0f} W", "The session's average GPU power.")):
+            box.set_value(_number(stats, key, form), tip)
+        self._show_settings(cfg)
+        self.noted.emit()
 
-    def _set_boxes(self, count: int, stats: dict[str, float]) -> None:
-        def num(key: str, form: str) -> str:
-            return form.format(stats[key]) if key in stats else "—"
-        self.box_sessions.set_value(str(count) if count else "—", "Recorded sessions of this game.")
-        self.box_fps.set_value(num("fps", "{:.0f}"), "The newest session's average frame rate, from PresentMon.")
-        self.box_low.set_value(num("fps_low", "{:.0f}"), "The average of the slowest 1% of frames.")
-        self.box_stutter.set_value(num("stutter_pct", "{:.1f}%"), "Frames that took over twice the median.")
-        self.box_gpu.set_value(num("gpu_pct", "{:.0f}%"), "The newest session's average GPU load.")
-        self.box_temp.set_value(num("gpu_temp_c", "{:.0f} °C"), "The newest session's average GPU temperature.")
-        self.box_power.set_value(num("gpu_power_w", "{:.0f} W"), "The newest session's average GPU power.")
+    def _show_settings(self, cfg: gamecfg.GameConfig) -> None:
+        self.record.caption = f"This game: {'on' if cfg.enabled else 'off'}"
+        self.record.update()
+        self.every.setText(f"Every {cfg.interval_s:.0f} s")
 
-    def _set_checks(self, checks: list[gamecheck.Check]) -> None:
-        while (item := self.checks_box.takeAt(0)) is not None:
-            if (widget := item.widget()) is not None:
-                widget.hide()                       # gone at once: deleteLater waits for the event loop
-                widget.deleteLater()
-        self.checks_box.addWidget(QLabel("<b>The newest session</b>"))
-        if not checks:
-            self.checks_box.addWidget(hint_label(NO_SESSION))
-            return
-        for check in checks:
-            color = CHECK_COLORS.get(check.level, GREY)
-            label = QLabel(f"<span style='color:{color}; font-weight:700;'>{CHECK_MARKS.get(check.level, '•')}"
-                           f"</span> <b>{html.escape(check.title, quote=False)}</b>. "
-                           f"{html.escape(check.text, quote=False)}")
-            label.setWordWrap(True)
-            label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            self.checks_box.addWidget(label)
+    def note(self) -> str:
+        """The page's hint: what needs doing first, else what the chosen session says."""
+        if self.stale:
+            games = f"{len(self.stale)} game{'s' if len(self.stale) != 1 else ''}"
+            return f"{games} in Steam will not start: the monitor in the launch line is gone. Copy has the fixed line."
+        if not self.sessions:
+            return "No games recorded yet. Copy the line into a game's launch options in Steam and play it."
+        if self.presentmon() is None:
+            return "PresentMon is not installed, so no FPS is recorded. Win Quickfix installs it."
+        if not self.checks:
+            return NO_SESSION
+        found = [check.title for check in self.checks if check.level in ("warn", "error")]
+        return f"The chosen session: {', '.join(found)}." if found else "The chosen session: no problems found."
 
-    def _clear_stale(self) -> None:
-        while (item := self.stale_box.takeAt(0)) is not None:
-            if (widget := item.widget()) is not None:
-                widget.deleteLater()
-            elif (row := item.layout()) is not None:
-                while (inner := row.takeAt(0)) is not None:
-                    if (widget := inner.widget()) is not None:
-                        widget.deleteLater()
-                row.deleteLater()
-
-    def _show_stale(self) -> None:
-        self._clear_stale()
-        stale = steamlines.stale_lines(self.steam(), gamemon.gamemon_prefix())
-        if not stale:
-            return
-        count = f"{len(stale)} game{'s' if len(stale) != 1 else ''}"
-        head = QLabel(f"<span style='color:{ORANGE}'>{CHECK_MARKS['error']}</span> <b>{count} in Steam will not "
-                      "start.</b> Their launch line names a monitor that is gone. Copy the line below into them.")
-        head.setWordWrap(True)
-        self.stale_box.addWidget(head)
-        for line in stale:
-            label = QLabel(f"<b>{html.escape(line.name)}</b>: {html.escape(private(line.reason))}")
-            label.setWordWrap(True)
-            label.setToolTip(private(f"Now in Steam: {line.line}"))
-            self.stale_box.addWidget(label)
-            row = QHBoxLayout()
-            field = QLineEdit(line.fixed)
-            field.setReadOnly(True)
-            copy = ActionPill("Copy", "Fixed line", f"Copy the fixed line for {line.name}.")
-            copy.clicked.connect(lambda f=field: QGuiApplication.clipboard().setText(f.text()))
-            row.addWidget(field, 1)
-            row.addWidget(copy)
-            self.stale_box.addLayout(row)
+    def checks_html(self) -> str:
+        """The launch lines that will not start, and every verdict of the chosen session."""
+        parts = [f"<p><span style='color:{ORANGE}; font-weight:700;'>{CHECK_MARKS['error']}</span> "
+                 f"<b>{html.escape(line.name)}</b> will not start. {html.escape(private(line.reason))}</p>"
+                 for line in self.stale]
+        for check in self.checks:
+            parts.append(f"<p><span style='color:{CHECK_COLORS.get(check.level, GREY)}; font-weight:700;'>"
+                         f"{CHECK_MARKS.get(check.level, '•')}</span> <b>{html.escape(check.title, quote=False)}</b>. "
+                         f"{html.escape(check.text, quote=False)}</p>")
+        return "".join(parts)
 
     # --- Actions ----------------------------------------------------------------------------------------------
 
-    def _save(self) -> None:
-        key = self._current_key()
-        if key is None or self._loading:
+    def turn_record(self) -> None:
+        self._save(lambda cfg: setattr(cfg, "enabled", not cfg.enabled))
+
+    def set_interval(self, seconds: int) -> None:
+        self._save(lambda cfg: setattr(cfg, "interval_s", float(seconds)))
+
+    def _save(self, change: Callable[[gamecfg.GameConfig], None]) -> None:
+        session = self.chosen()
+        if session is not None:
+            cfg = gamecfg.load(session.key)
+            change(cfg)
+            gamecfg.save(cfg)
+            self._show_settings(cfg)
+
+    def choose_interval(self) -> None:
+        session = self.chosen()
+        if session is None:
             return
-        cfg = gamecfg.load(key)
-        cfg.enabled = self.enabled.isChecked()
-        cfg.interval_s = self.interval.value()
-        gamecfg.save(cfg)
+        now, menu = round(gamecfg.load(session.key).interval_s), popups.Menu(self.window())
+        for seconds in sorted({*INTERVALS, now}):
+            menu.add(glyphs.edit, f"Every {seconds} s", lambda seconds=seconds: self.set_interval(seconds), on=seconds == now)
+        menu.open_under(self.every)
+
+    def show_checks(self) -> None:
+        dialogs.show(dialogs.TextDialog("Checks", self.checks_html(), self.window()))
+
+    def copy_line(self) -> None:
+        """The launch line, or first which one when a game in Steam needs a fixed line."""
+        if not self.stale:
+            self.copy_text(gamemon.launch_line())
+            return
+        menu = popups.Menu(self.window())
+        for line in self.stale:
+            menu.add(glyphs.edit, f"The fixed line for {line.name}", lambda line=line: self.copy_text(line.fixed))
+        menu.add(glyphs.add, "The line for another game", lambda: self.copy_text(gamemon.launch_line()))
+        menu.open_under(self.copy)
+
+    def copy_text(self, line: str) -> None:
+        QGuiApplication.clipboard().setText(line)
+        moving = " It names the checkout, so it stops working when the checkout moves." if steamlines.from_checkout(ROOT) else ""
+        self.said.emit(f"Copied. Paste it in the game's Properties in Steam, under Launch options.{moving}")
 
     def _open_folder(self) -> None:
         gamecfg.LOG_DIR.mkdir(parents=True, exist_ok=True)
-        open_path(gamecfg.LOG_DIR)
+        if not open_path(gamecfg.LOG_DIR):
+            self.said.emit("Windows could not open the folder.")
 
     def _graph(self) -> None:
-        item = self.sessions.currentItem()
-        if item is not None:
-            self.open_graph(Path(item.data(Qt.ItemDataRole.UserRole)))
+        session = self.chosen()
+        if session is not None and session.path is not None:
+            self.open_graph(session.path)
+
+
+def _number(stats: dict[str, float], key: str, form: str) -> str:
+    return form.format(stats[key]) if key in stats else "—"

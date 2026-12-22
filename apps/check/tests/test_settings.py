@@ -1,21 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The settings, as Bazzite's: kept in the app's .ini beside the test options, never the registry; the panel over
-the window with its sections; the System overview from what Windows gives any user; the results card's Save, Copy
+"""The settings, as Bazzite's: kept in the app's .ini beside the test options, never the registry; the dialog
+with its check boxes; the System overview from what Windows gives any user; the results card's Save, Copy
 and Show in folder; and the notice after a long run."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-from PyQt6.QtCore import QEvent, Qt
-from PyQt6.QtGui import QKeyEvent, QPixmap
-from PyQt6.QtWidgets import QApplication, QMessageBox, QWidget
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtWidgets import QApplication, QLabel, QWidget
 
 from board_test import APP_ID, SUITE, hardware, notify, sysoverview
 from board_test.pages import Options
 from board_test.results_dialog import PREVIEW, SHARE_NAME, ResultsCardDialog
-from board_test.settings import AppSettings, SettingsOverlay
+from board_test import settings as settings_module
+from board_test.settings import LOCKED, ROWS, AppSettings, SettingsDialog
 from bc250_core.theme import GREY, ORANGE
 
 
@@ -34,61 +33,39 @@ def test_settings_share_the_test_options_ini(settings_dir):
     assert AppSettings().copy_to_desktop and Options().stress_seconds == 300
 
 
-@pytest.fixture
-def overlay(qapp, tmp_path, monkeypatch):
-    monkeypatch.setattr(sysoverview, "collect", lambda _history, **_kw: {key: sysoverview.Item("1", GREY, "tip")
-                                                                         for key, _label in sysoverview.BOXES})
-    window = QWidget()
-    window.resize(1000, 700)
-    window.show()
-    panel = SettingsOverlay(AppSettings(), window, reports=tmp_path)
-    yield panel
-    window.close()
-
-
-def test_the_panel_opens_over_the_window(overlay):
-    assert overlay.isHidden()
-    assert [overlay.sections.item(i).text() for i in range(overlay.sections.count())] == list(overlay.SECTIONS)
-    overlay.open("System overview")
-    assert overlay.isVisible() and overlay.pages.currentIndex() == 2
-    assert overlay.overview.boxes["bios"].value.text() == "1"            # read when the page is shown
-    assert overlay.geometry() == overlay.parentWidget().rect()
-    QApplication.sendEvent(overlay, QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier))
-    assert overlay.isHidden()
-    overlay.open()
-    overlay.close_button.click()
-    assert overlay.isHidden()
-
-
-def test_a_check_box_is_its_setting(overlay):
-    overlay.privacy.mask_logs.setChecked(False)
-    overlay.general.copy_desktop.setChecked(True)
-    assert not AppSettings().mask_logs and AppSettings().copy_to_desktop
-    assert overlay.privacy.run_as_admin.isEnabled() and overlay.privacy.run_as_admin.isChecked()
-    overlay.privacy.system_details.setChecked(True)
-    assert AppSettings().store_system_details
+def test_a_check_box_is_its_setting(qapp):
+    dialog = SettingsDialog(AppSettings())
+    assert list(dialog.boxes) == [key for key, _text, _facts in ROWS] and set(dialog.boxes) == set(AppSettings.DEFAULTS)
+    dialog.boxes["privacy/mask_logs"].setChecked(False)
+    dialog.boxes["run/copy_to_desktop"].setChecked(True)
+    dialog.boxes["privacy/store_system_details"].setChecked(True)
+    kept = AppSettings()
+    assert not kept.mask_logs and kept.copy_to_desktop and kept.store_system_details
+    assert dialog.boxes["privacy/run_as_admin"].isEnabled() and dialog.boxes["privacy/run_as_admin"].isChecked()
 
 
 def test_without_admin_the_setting_is_off_for_the_session(qapp):
-    window = QWidget()
-    panel = SettingsOverlay(AppSettings(), window, admin_locked=True)
-    assert not panel.privacy.run_as_admin.isEnabled() and "--no-admin" in panel.privacy.admin_hint.text()
-    assert not panel.privacy.run_as_admin.isChecked() and AppSettings().run_as_admin    # the stored setting stays
+    dialog = SettingsDialog(AppSettings(), admin_locked=True)
+    box = dialog.boxes["privacy/run_as_admin"]
+    assert not box.isEnabled() and not box.isChecked() and AppSettings().run_as_admin       # the stored setting stays
+    assert LOCKED in [label.text() for label in dialog.findChildren(QLabel)]
 
 
-def test_the_pages_ask_the_window(overlay):
-    asked = []
-    overlay.cleanup_requested.connect(lambda: asked.append("cleanup"))
-    overlay.print_results_requested.connect(lambda: asked.append("print"))
-    overlay.logs.button.click()
-    overlay.print_page.button.click()
-    assert asked == ["cleanup", "print"]
-    overlay.set_running(True)
-    assert not overlay.logs.button.isEnabled() and not overlay.logs.busy.isHidden()
-    overlay.logs.button.click()
-    assert asked == ["cleanup", "print"]                             # no cleanup while tests run
-    overlay.set_running(False)
-    assert overlay.logs.button.isEnabled()
+def test_privacy_says_what_goes_over_the_network(qapp, monkeypatch):
+    shown = []
+    monkeypatch.setattr(settings_module.dialogs, "show", lambda dialog: shown.append(dialog.view.toPlainText()))
+    SettingsDialog(AppSettings()).privacy.click()
+    assert "Nothing is sent anywhere by this app." in shown[0] and "Test 44 uses Ookla's servers" in shown[0]
+
+
+def test_the_system_overview_shows_its_boxes(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr(sysoverview, "collect", lambda _history, **_kw: {key: sysoverview.Item("1", GREY, "tip")
+                                                                         for key, _label in sysoverview.BOXES})
+    page = sysoverview.SystemOverviewPage(reports=tmp_path)
+    page.refresh()
+    assert [box.value for box in page.boxes.values()] == ["1"] * len(sysoverview.BOXES)
+    page.boxes["bios"].click()
+    assert page.facts.text() == "tip"                       # a controller has no pointer to hover with
 
 
 def test_the_overview_from_what_windows_gives(tmp_path):
@@ -163,7 +140,7 @@ def test_the_results_card_saves_copies_and_shows(qapp, tmp_path, monkeypatch):
     assert shown == [tmp_path / "cards" / SHARE_NAME] and shown[0].is_file()
     assert said[-1].startswith("Explorer shows the card")
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
+    monkeypatch.setattr(settings_module.dialogs, "tell", lambda _window, _title, text: warned.append(text))
     dialog.reveal = lambda path: False
     assert dialog.show_in_folder().startswith("Explorer did not open") and warned
 

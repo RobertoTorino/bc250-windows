@@ -14,16 +14,17 @@ from pathlib import Path
 from PyQt6.QtCore import QPoint, QPointF, QRect, QRectF, QStandardPaths, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QMouseEvent, QPainter, QPaintEvent, QPen
 from PyQt6.QtWidgets import (
-    QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
+    QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
     QVBoxLayout, QWidget,
 )
 
+from bc250_core.full import popups
 from bc250_core.platform import open_path, private
 from bc250_core.text import plain_tooltip, window_title
 from bc250_core.theme import muted
-from bc250_core.widgets import ActionPill, current_theme, hide_tooltip, show_tooltip
+from bc250_core.widgets import current_theme, hide_tooltip, show_tooltip
 
-from . import APP_NAME
+from . import APP_NAME, dialogs
 from .bench import current_baseline, scores_for
 from .runner import reports_dir
 from .widgets import LINE_COLORS
@@ -182,13 +183,15 @@ class Chart(QWidget):
     """A chart on the theme's card: its title, a value axis on the left, the plot and a legend under it."""
 
     LEFT, RIGHT, TOP = 58, 16, 30
+    FONT = 12                   # the text's size on a desk, in pixels; every place around the plot follows it
 
     def __init__(self, title: str, unit: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.title = title
         self.unit = unit
         self.series: list[tuple[str, str]] = []         # (label, color), for the legend
-        self.setMinimumHeight(280)
+        self.k = popups.px(20) / self.FONT              # to read from the couch
+        self.setMinimumHeight(round(200 * self.k))
         self.setMouseTracking(True)
 
     def heading(self) -> str:
@@ -198,12 +201,17 @@ class Chart(QWidget):
         """(label, color, dashed) per legend entry; a chart of one series has none."""
         return [(label, color, False) for label, color in self.series] if len(self.series) > 1 else []
 
+    def z(self, size: float) -> int:
+        """A size on a desk at the scale of the text."""
+        return round(size * self.k)
+
     def bottom(self) -> int:
-        return 30 + (22 if self.legend() else 0)
+        return self.z(30 + (22 if self.legend() else 0))
 
     def plot_rect(self) -> QRect:
-        return QRect(self.LEFT, self.TOP, max(1, self.width() - self.LEFT - self.RIGHT),
-                     max(1, self.height() - self.TOP - self.bottom()))
+        left, top = self.z(self.LEFT), self.z(self.TOP)
+        return QRect(left, top, max(1, self.width() - left - self.z(self.RIGHT)),
+                     max(1, self.height() - top - self.bottom()))
 
     def paintEvent(self, _event: QPaintEvent) -> None:  # noqa: N802 (Qt override)
         theme = current_theme()
@@ -213,10 +221,11 @@ class Chart(QWidget):
         p.setBrush(QColor(theme.base))
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
         font = p.font()
+        font.setPixelSize(self.z(self.FONT))
         font.setBold(True)
         p.setFont(font)
         p.setPen(QColor(theme.text))
-        p.drawText(QRect(0, 6, self.width(), 20), Qt.AlignmentFlag.AlignHCenter, self.heading())
+        p.drawText(QRect(0, self.z(6), self.width(), self.z(20)), Qt.AlignmentFlag.AlignHCenter, self.heading())
         font.setBold(False)
         p.setFont(font)
         self.draw(p)
@@ -236,7 +245,7 @@ class Chart(QWidget):
             p.setPen(QPen(QColor(theme.edge), 1))
             p.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
             p.setPen(QColor(muted(theme)))
-            p.drawText(QRectF(0, y - 9, self.LEFT - 6, 18),
+            p.drawText(QRectF(0, y - self.z(9), self.z(self.LEFT - 6), self.z(18)),
                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, _label(v, step))
             v += step
 
@@ -247,17 +256,18 @@ class Chart(QWidget):
     def _legend(self, p: QPainter) -> None:
         metrics = QFontMetrics(p.font())
         entries = self.legend()
-        widths = [16 + metrics.horizontalAdvance(label) + 14 for label, _c, _d in entries]
+        z = self.z
+        widths = [z(16) + metrics.horizontalAdvance(label) + z(14) for label, _c, _d in entries]
         x = max(4, (self.width() - sum(widths)) // 2)
-        y = self.height() - 22
+        y = self.height() - z(22)
         for (label, color, dashed), w in zip(entries, widths):
             if dashed:
                 p.setPen(QPen(QColor(color), 1.5, Qt.PenStyle.DashLine))
-                p.drawLine(x, y + 10, x + 10, y + 10)
+                p.drawLine(x, y + z(10), x + z(10), y + z(10))
             else:
-                p.fillRect(QRect(x, y + 5, 10, 10), QColor(color))
+                p.fillRect(QRect(x, y + z(5), z(10), z(10)), QColor(color))
             p.setPen(QColor(current_theme().text))
-            p.drawText(QRect(x + 16, y, w - 16, 20), Qt.AlignmentFlag.AlignVCenter, label)
+            p.drawText(QRect(x + z(16), y, w - z(16), z(20)), Qt.AlignmentFlag.AlignVCenter, label)
             x += w
 
 
@@ -275,7 +285,7 @@ class LineChart(Chart):
         self._band: QRect | None = None
 
     def bottom(self) -> int:
-        return super().bottom() + 20
+        return super().bottom() + self.z(20)
 
     def add_line(self, label: str, color: str, points: list[tuple[float, float]]) -> None:
         self.lines.append((label, color, points))
@@ -322,9 +332,9 @@ class LineChart(Chart):
         while v <= hi + step / 2:
             if x0 - step / 1000 <= v <= x1 + step / 1000:
                 x = self.to_pixel(v, y0).x()
-                p.drawText(QRectF(x - 40, plot.bottom() + 4, 80, 16), Qt.AlignmentFlag.AlignHCenter, _label(v, step))
+                p.drawText(QRectF(x - self.z(40), plot.bottom() + self.z(4), self.z(80), self.z(16)), Qt.AlignmentFlag.AlignHCenter, _label(v, step))
             v += step
-        p.drawText(QRect(plot.left(), plot.bottom() + 20, plot.width(), 16), Qt.AlignmentFlag.AlignHCenter,
+        p.drawText(QRect(plot.left(), plot.bottom() + self.z(20), plot.width(), self.z(16)), Qt.AlignmentFlag.AlignHCenter,
                    self.x_label)
         p.save()
         p.setClipRect(plot.adjusted(-1, -1, 1, 1))
@@ -391,7 +401,7 @@ class BarChart(Chart):
         self.reference: tuple[float, str] | None = None
 
     def bottom(self) -> int:
-        return super().bottom() + (16 if any("\n" in c for c in self.categories) else 0)
+        return super().bottom() + self.z(16 if any("\n" in c for c in self.categories) else 0)
 
     def legend(self) -> list[tuple[str, str, bool]]:
         entries = [(label, color, False) for label, color in self.series]
@@ -429,7 +439,7 @@ class BarChart(Chart):
                 text = f"{value:.{self.decimals}f}"
                 if value and metrics.horizontalAdvance(text) <= rect.width() + 8:
                     p.setPen(QColor(theme.text))
-                    p.drawText(QRectF(rect.center().x() - 40, rect.top() - 16, 80, 15),
+                    p.drawText(QRectF(rect.center().x() - self.z(40), rect.top() - self.z(16), self.z(80), self.z(15)),
                                Qt.AlignmentFlag.AlignHCenter, text)
         if self.reference is not None:
             y = self.y_pixel(self.reference[0], 0.0, y1)
@@ -441,7 +451,8 @@ class BarChart(Chart):
         p.setPen(QColor(muted(theme)))
         for i, category in enumerate(self.categories):
             if i % every == 0:
-                p.drawText(QRectF(plot.left() + i * group + group / 2 - 60, plot.bottom() + 3, 120, 32),
+                p.drawText(QRectF(plot.left() + i * group + group / 2 - self.z(60), plot.bottom() + self.z(3),
+                                  self.z(120), self.z(32)),
                            Qt.AlignmentFlag.AlignHCenter, category)
 
     def bar_at(self, pos: QPoint) -> tuple[int, int] | None:
@@ -643,31 +654,31 @@ class GraphDialog(QDialog):
 def show_graph(parent: QWidget, path: Path | None, siblings: list[Path] | None = None,
                missing: str = "No CSV file found yet.") -> None:
     if path is None:
-        QMessageBox.information(parent, "Show graph", missing)
+        dialogs.tell(parent, "No graph yet", missing)
         return
-    GraphDialog(path, siblings, parent).exec()
+    dialogs.show(GraphDialog(path, siblings, parent))
 
 
 def open_csv(parent: QWidget, path: Path | None, missing: str = "No CSV file found yet.") -> None:
     """Open a CSV in the program Windows has for it (Excel or LibreOffice Calc, for example)."""
     if path is None:
-        QMessageBox.information(parent, "Open CSV", missing)
+        dialogs.tell(parent, "Open CSV", missing)
         return
     if not open_path(path):
-        QMessageBox.information(parent, "Open CSV", "Windows has no program for CSV files.\n\n"
+        dialogs.tell(parent, "Open CSV", "Windows has no program for CSV files.\n\n"
                                 f"Open this file yourself: {private(path)}")
 
 
 # ------------------------------------------------------------------------------------------------------ tests 41-44
 
-# Per test: the files, newest first, or the history; the pill's caption; its tooltip; the text when there is none.
+# Per test: the files, newest first, or the history; the button's caption; its tooltip; the text when there is none.
 GRAPHS: dict[str, tuple[str, str, str, str]] = {
     "41": (STRESS_GLOB, "Stress runs", "Plot the readings of the newest stress run. Pick older runs in the window.",
            "No stress run yet. Run test 41 first."),
     "42": (HISTORY_NAME, "Benchmark runs", "Compare every benchmark run in bar charts.",
            "No benchmark run yet. Run test 42 first."),
     "43": (DISK_GLOB, "Disk writes", "Plot the write speed and drive temperature of the newest write test.",
-           "No write test yet. Check \"Also test writes\" and run test 43."),
+           "No write test yet. Run test 43 with \"Also test writes\" checked."),
     "44": (SPEEDTEST_HISTORY_NAME, "Speed tests", "Compare every speed test in bar charts.",
            "No speed test yet. Run test 44 first."),
 }
@@ -682,11 +693,3 @@ def show_test_graph(parent: QWidget, test_id: str) -> None:
     """The graph window of test 41, 42, 43 or 44, with its newest file."""
     files = graph_files(test_id)
     show_graph(parent, files[0] if files else None, files, GRAPHS[test_id][3])
-
-
-def graph_pill(test_id: str) -> ActionPill:
-    """A Graphs pill for the page of test 41, 42, 43 or 44."""
-    _pattern, caption, tooltip, _missing = GRAPHS[test_id]
-    pill = ActionPill("Graphs", caption, tooltip)
-    pill.clicked.connect(lambda: show_test_graph(pill.window(), test_id))
-    return pill

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Settings > System overview: the board's configuration and latest measurements as boxes, as Bazzite's.
+"""System overview, from the window's menu: the board's configuration and latest measurements as boxes, as Bazzite's.
 
-Everything is read when the page is opened, never in the background, and only from what Windows gives any user
+Everything is read when it is opened, never in the background, and only from what Windows gives any user
 (hardware.py), and the test history: the firmware's BIOS version, the CUs of the newest run that counted them, the
 cores and threads Windows runs on, the newest speed test, the drive Windows runs from and its free space, and the
 programs test 45 counted. Bazzite's NVMe box is the drive Windows runs from here, NVMe or not."""
@@ -15,14 +15,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QGridLayout, QLabel, QVBoxLayout, QWidget
 
+from bc250_core.full import design, popups
 from bc250_core.text import plain_tooltip
 from bc250_core.theme import GREY, ORANGE
-from bc250_core.widgets import MetricBox, hint_label
 
 from . import hardware
 from .runner import reports_dir
+from .widgets import ValueButton
 
 if TYPE_CHECKING:
     from .history import History
@@ -174,23 +176,29 @@ class SystemOverviewPage(QWidget):
         self._history = history_provider
         self.reports = reports
         layout = QVBoxLayout(self)
-        title = QLabel("System overview")
-        title.setStyleSheet("font-size:16px; font-weight:700;")
-        layout.addWidget(title)
-        layout.addWidget(hint_label("The board's configuration and the latest measurements. Hover a box for "
-                                    "details."))
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(popups.px(design.ROW_GAP))
+        self.facts = QLabel("Choose a box for its details.")
+        self.facts.setWordWrap(True)
         grid = QGridLayout()
-        grid.setSpacing(10)
-        self.boxes: dict[str, MetricBox] = {}
+        grid.setSpacing(popups.px(design.ROW_GAP))
+        self.boxes: dict[str, ValueButton] = {}
         for i, (key, label) in enumerate(BOXES):
-            box = MetricBox(label)
+            box = ValueButton(label)
+            box.set_scale(popups.px(1000) / 1000)
+            box.setMinimumWidth(popups.px(400))
+            box.clicked.connect(lambda _checked=False, key=key: self.facts.setText(self.tips.get(key, "")))
             self.boxes[key] = box
             grid.addWidget(box, i // 3, i % 3)
         layout.addLayout(grid)
-        layout.addStretch(1)
+        self.facts.ensurePolished()
+        self.facts.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        self.facts.setMinimumHeight(popups.px(4 * design.POPUP_FONT * 7 // 5))      # room for the longest details
+        layout.addWidget(self.facts)
+        self.tips: dict[str, str] = {}
 
     def refresh(self) -> None:
         for key, item in collect(self._history(), reports=self.reports).items():
             box = self.boxes[key]
-            box.set_value(item.value, plain_tooltip(item.tip))
-            box.set_colour(item.color)
+            self.tips[key] = item.tip
+            box.set_value(item.value, plain_tooltip(item.tip), None if item.color == GREY else item.color)

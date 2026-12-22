@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4041 test functions (4041 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4053 test functions (4053 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -13,7 +13,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/acpi](#appsacpi) | 2 | 36 |  |
 | [apps/benchmark](#appsbenchmark) | 15 | 134 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
-| [apps/check](#appscheck) | 22 | 226 |  |
+| [apps/check](#appscheck) | 21 | 234 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
 | [apps/consoles](#appsconsoles) | 24 | 229 |  |
 | [apps/controller](#appscontroller) | 13 | 161 |  |
@@ -26,7 +26,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
-| [apps/quickfix](#appsquickfix) | 6 | 38 |  |
+| [apps/quickfix](#appsquickfix) | 6 | 42 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
 | [apps/settings](#appssettings) | 2 | 32 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 38 |  |
 | [portal](#portal) | 20 | 262 |  |
 | [tools](#tools) | 51 | 336 |  |
-| **All** | | **4041** | **0 s** |
+| **All** | | **4053** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -360,7 +360,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/check
 
-226 tests in 22 files.
+234 tests in 21 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -449,7 +449,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_graph.py` | `test_line_chart_zoom_and_hover` |  |  | Line chart zoom and hover. |
 | `test_graph.py` | `test_bar_chart_hit` |  |  | Bar chart hit. |
 | `test_graph.py` | `test_nice_range` |  |  | Nice range. |
-| `test_graph.py` | `test_graph_pills` |  |  | Graph pills. |
+| `test_graph.py` | `test_the_graphs_of_each_test` |  |  | The graphs of each test. |
 | `test_graph.py` | `test_open_csv_without_a_program` |  |  | Open csv without a program. |
 | `test_history.py` | `test_the_board_and_windows_from_the_identity_tests` |  |  | The board and windows from the identity tests. |
 | `test_history.py` | `test_the_driver_of_the_first_adapter_without_a_bc250_gpu` |  |  | The driver of the first adapter without a bc250 gpu. |
@@ -474,40 +474,46 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_history.py` | `test_a_history_that_cannot_be_opened_is_none` |  |  | A history that cannot be opened is none. |
 | `test_ingame.py` | `test_helpers` |  |  | Helpers. |
 | `test_ingame.py` | `test_empty_page` |  |  | Empty page. |
-| `test_ingame.py` | `test_a_game_with_sessions` |  |  | A game with sessions. |
+| `test_ingame.py` | `test_the_sessions_of_every_game` |  |  | The sessions of every game. |
+| `test_ingame.py` | `test_a_session_is_read_once` |  |  | A session is read once. |
+| `test_ingame.py` | `test_without_presentmon_it_says_so` |  |  | Without presentmon it says so. |
 | `test_ingame.py` | `test_settings_are_saved` |  |  | Settings are saved. |
-| `test_ingame.py` | `test_page_lists_the_games_that_will_not_start` |  |  | Page lists the games that will not start. |
+| `test_ingame.py` | `test_copy_gives_the_launch_line` |  |  | Copy gives the launch line. |
+| `test_ingame.py` | `test_the_games_that_will_not_start` |  |  | The games that will not start. |
 | `test_integrity.py` | `test_a_release_runs_its_own_engine` |  |  | A release runs its own engine. |
 | `test_integrity.py` | `test_a_release_refuses_a_changed_engine` |  |  | A release refuses a changed engine. |
 | `test_integrity.py` | `test_a_release_without_a_checksum_is_blocked` |  |  | A release without a checksum is blocked. |
 | `test_integrity.py` | `test_a_missing_or_odd_engine_is_refused` |  |  | A missing or odd engine is refused. |
-| `test_integrity.py` | `test_the_checkout_runs_with_a_banner` |  |  | The checkout runs with a banner. |
+| `test_integrity.py` | `test_the_checkout_runs_its_engine` |  |  | The checkout runs its engine. |
 | `test_integrity.py` | `test_the_recorded_checksum_is_the_engines_own` |  |  | The recorded checksum is the engines own. |
 | `test_integrity.py` | `test_the_checkout_has_no_recorded_checksum` |  |  | tools/stage_app.py writes _build_info.py into the release tree only, never into the checkout. |
 | `test_integrity.py` | `test_no_user_folder_in_the_problems` |  |  | No user folder in the problems. |
-| `test_integrity.py` | `test_the_banner_shows_the_verdict` |  |  | The banner shows the verdict. |
-| `test_livestatus.py` | `test_a_sample_reads_task_managers_values` |  |  | A sample reads task managers values. |
-| `test_livestatus.py` | `test_no_counters_give_dashes` |  |  | No counters give dashes. |
-| `test_livestatus.py` | `test_the_line_shows_the_values` |  |  | The line shows the values. |
-| `test_livestatus.py` | `test_the_refresh_rate_is_the_windows_screens` |  |  | The refresh rate is the windows screens. |
-| `test_livestatus.py` | `test_it_pauses_while_the_window_is_minimized` |  |  | It pauses while the window is minimized. |
-| `test_livestatus.py` | `test_off_windows_it_stays_off` |  |  | Off windows it stays off. |
-| `test_livestatus.py` | `test_a_slow_sample_slows_the_timer` |  |  | A slow sample slows the timer. |
-| `test_livestatus.py` | `test_the_real_counters_need_no_administrator` |  |  | On Windows the sampler reads Windows' own counters, without administrator rights. |
+| `test_integrity.py` | `test_the_line_of_the_verdict` |  |  | The line of the verdict. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_engine_is_beside_the_package` |  |  | The engine is beside the package. |
-| `test_main_window.py` | `test_window_opens_with_the_suites_header` |  |  | Window opens with the suites header. |
+| `test_main_window.py` | `test_the_window_has_five_pages` |  |  | The window has five pages. |
+| `test_main_window.py` | `test_the_menu_holds_the_rest` |  |  | The menu holds the rest. |
 | `test_main_window.py` | `test_boxes_count_the_newest_stored_results` |  |  | Boxes count the newest stored results. |
+| `test_main_window.py` | `test_a_category_shows_what_its_tests_found` |  |  | A category shows what its tests found. |
+| `test_main_window.py` | `test_a_category_opens_and_escape_goes_back` |  |  | A category opens and escape goes back. |
+| `test_main_window.py` | `test_every_test_has_a_button` |  |  | Every test has a button. |
 | `test_main_window.py` | `test_a_skipped_test_is_not_run` |  |  | A skipped test is not run. |
-| `test_main_window.py` | `test_run_all_leaves_out_the_tests_that_load_the_board` |  |  | Run all leaves out the tests that load the board. |
-| `test_main_window.py` | `test_a_category_runs_its_plain_tests` |  |  | A category runs its plain tests. |
+| `test_main_window.py` | `test_play_leaves_out_the_tests_that_load_the_board` |  |  | Play leaves out the tests that load the board. |
+| `test_main_window.py` | `test_the_question_can_take_stress_out_of_run_all` |  |  | The question can take stress out of run all. |
+| `test_main_window.py` | `test_play_runs_the_open_category` |  |  | Play runs the open category. |
 | `test_main_window.py` | `test_opt_in_tests_carry_their_options` |  |  | Opt in tests carry their options. |
 | `test_main_window.py` | `test_the_engine_words_its_lines_for_the_window` |  |  | The engine words its lines for the window. |
 | `test_main_window.py` | `test_a_declined_question_runs_nothing` |  |  | A declined question runs nothing. |
 | `test_main_window.py` | `test_each_question_asks_first_and_names_the_prompt_last` |  |  | Each question asks first and names the prompt last. |
+| `test_main_window.py` | `test_the_question_holds_the_options` |  |  | The question holds the options. |
 | `test_main_window.py` | `test_the_options_are_kept_but_the_baseline_is_not` |  |  | The options are kept but the baseline is not. |
 | `test_main_window.py` | `test_a_run_shows_its_lines_and_results` |  |  | A run shows its lines and results. |
+| `test_main_window.py` | `test_a_declined_prompt_says_so` |  |  | A declined prompt says so. |
+| `test_main_window.py` | `test_the_line_of_a_checkout` |  |  | The line of a checkout. |
+| `test_main_window.py` | `test_a_blocked_engine_runs_nothing` |  |  | A blocked engine runs nothing. |
+| `test_main_window.py` | `test_closing_during_a_run_asks` |  |  | Closing during a run asks. |
+| `test_main_window.py` | `test_every_page_fits` |  |  | No row of a page goes under the line at the bottom. |
 | `test_privacy.py` | `test_names_are_masked_as_whole_words` |  |  | Names are masked as whole words. |
 | `test_privacy.py` | `test_folders_are_written_for_anyone` |  |  | Folders are written for anyone. |
 | `test_privacy.py` | `test_machine_values_and_patterns` |  |  | Machine values and patterns. |
@@ -530,8 +536,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_runhistory.py` | `test_what_ran` |  |  | What ran. |
 | `test_runhistory.py` | `test_the_runs_newest_first` |  |  | The runs newest first. |
 | `test_runhistory.py` | `test_the_dates_pick_the_runs` |  |  | The dates pick the runs. |
+| `test_runhistory.py` | `test_the_menu_of_the_dates` |  |  | The menu of the dates. |
 | `test_runhistory.py` | `test_one_run_with_its_results_and_numbers` |  |  | One run with its results and numbers. |
 | `test_runhistory.py` | `test_two_runs_compared` |  |  | Two runs compared. |
+| `test_runhistory.py` | `test_compare_offers_the_other_runs` |  |  | With a controller one run is chosen at a time: Compare asks for the second. |
 | `test_runhistory.py` | `test_render_compare_reads_from_older_to_newer` |  |  | Render compare reads from older to newer. |
 | `test_runhistory.py` | `test_render_run_shows_the_report_without_the_user_name` |  |  | Render run shows the report without the user name. |
 | `test_runhistory.py` | `test_the_report_of_the_selected_run` |  |  | The report of the selected run. |
@@ -552,10 +560,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_scores.py` | `test_card_tiles_before_any_run` |  |  | Card tiles before any run. |
 | `test_scores.py` | `test_results_card_draws_offscreen` |  |  | Results card draws offscreen. |
 | `test_settings.py` | `test_settings_share_the_test_options_ini` |  |  | Settings share the test options ini. |
-| `test_settings.py` | `test_the_panel_opens_over_the_window` |  |  | The panel opens over the window. |
 | `test_settings.py` | `test_a_check_box_is_its_setting` |  |  | A check box is its setting. |
 | `test_settings.py` | `test_without_admin_the_setting_is_off_for_the_session` |  |  | Without admin the setting is off for the session. |
-| `test_settings.py` | `test_the_pages_ask_the_window` |  |  | The pages ask the window. |
+| `test_settings.py` | `test_privacy_says_what_goes_over_the_network` |  |  | Privacy says what goes over the network. |
+| `test_settings.py` | `test_the_system_overview_shows_its_boxes` |  |  | The system overview shows its boxes. |
 | `test_settings.py` | `test_the_overview_from_what_windows_gives` |  |  | The overview from what windows gives. |
 | `test_settings.py` | `test_the_overview_reads_the_test_history` |  |  | The overview reads the test history. |
 | `test_settings.py` | `test_the_bios_is_rated_as_test_00_does` |  |  | The bios is rated as test 00 does. |
@@ -1697,7 +1705,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quickfix
 
-38 tests in 6 files.
+42 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1707,7 +1715,16 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_catalog.py` | `test_stress_ng_and_prime95_are_checked_where_core_unlock_looks` |  |  | Cygwin's SHA-512 and mersenne.org's SHA-256 are compared before a download is unpacked, stress-ng takes only its 12 files and must start from them, and Win Core Unlock looks in the tools folder they go to. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
-| `test_main_window.py` | `test_window_lists_every_quickfix_and_opens_it` |  |  | Window lists every quickfix and opens it. |
+| `test_main_window.py` | `test_the_window_is_the_suites_template_with_a_page_per_quickfix` |  |  | The window is the suites template with a page per quickfix. |
+| `test_main_window.py` | `test_a_quickfixs_key_opens_its_page` |  |  | A quickfixs key opens its page. |
+| `test_main_window.py` | `test_only_the_open_page_reads_and_never_on_the_timer` |  |  | Only the open page reads and never on the timer. |
+| `test_pages.py` | `test_nothing_found_and_every_group_installs` |  |  | Nothing found and every group installs. |
+| `test_pages.py` | `test_a_complete_group_is_installed` |  |  | A complete group is installed. |
+| `test_pages.py` | `test_without_the_script_nothing_installs` |  |  | Without the script nothing installs. |
+| `test_pages.py` | `test_a_terminal_that_does_not_open_is_said` |  |  | A terminal that does not open is said. |
+| `test_pages.py` | `test_the_vulkan_sdk_opens_its_page` |  |  | The vulkan sdk opens its page. |
+| `test_pages.py` | `test_rescue_turns_on_and_off` |  |  | Rescue turns on and off. |
+| `test_pages.py` | `test_rescue_says_when_it_did_not_start` |  |  | Rescue says when it did not start. |
 | `test_perflog.py` | `test_the_command_names_the_group_and_the_user_by_sid` |  |  | The command names the group and the user by sid. |
 | `test_perflog.py` | `test_not_a_member_offers_turn_on_only` |  |  | Not a member offers turn on only. |
 | `test_perflog.py` | `test_turn_on_adds_the_user_and_asks_for_a_new_sign_in` |  |  | Turn on adds the user and asks for a new sign in. |
@@ -1734,11 +1751,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_state.py` | `test_a_tool_in_a_subfolder_of_the_tools_folder` |  |  | A tool in a subfolder of the tools folder. |
 | `test_state.py` | `test_vulkaninfo_also_in_the_drivers_folder` |  |  | Vulkaninfo also in the drivers folder. |
 | `test_state.py` | `test_the_script_beside_the_package_and_in_a_given_folder` |  |  | The script beside the package and in a given folder. |
-| `test_windows.py` | `test_nothing_found_and_every_group_installs` |  |  | Nothing found and every group installs. |
-| `test_windows.py` | `test_a_complete_group_is_installed` |  |  | A complete group is installed. |
-| `test_windows.py` | `test_the_vulkan_sdk_opens_its_page` |  |  | The vulkan sdk opens its page. |
-| `test_windows.py` | `test_rescue_turns_on_and_off` |  |  | Rescue turns on and off. |
-| `test_windows.py` | `test_rescue_says_when_it_did_not_start` |  |  | Rescue says when it did not start. |
 
 ## apps/quiz
 

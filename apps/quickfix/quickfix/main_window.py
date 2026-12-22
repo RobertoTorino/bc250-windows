@@ -1,52 +1,58 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window of the Start-menu entry, as BC-250 Quickfix has it: the suite's header (the name with the version, the
-state, the info symbol), then every quickfix, a pill with its summary beside it; a click opens the quickfix's own
-window. In the portal each quickfix is a tile of its own, which opens it straight away (Win-Quickfix.exe <key>)."""
+"""The window, core's full-screen template (full/pages.py) with a page per quickfix (pages.py). In the portal each
+quickfix is a tile of its own, which opens the window on its page (Win-Quickfix.exe <key>)."""
 
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QGridLayout
+from collections.abc import Sequence
 
-from bc250_core.card import CardWindow
-from bc250_core.symbols import StateInfo, gear
-from bc250_core.theme import GREEN, ORANGE
-from bc250_core.widgets import ActionPill, hint_label, same_width
+from bc250_core.full.pages import Page, PagedWindow
 
-from . import APP_NAME, __version__
-from .catalog import QUICKFIXES
-from .windows import WINDOWS, QuickfixWindow
-
-ABOUT = ("<b>Win Quickfix</b> gives you small windows for one job each, which come with the suite. In the portal "
-         "each one is a tile of its own in System. Here they are all in one list.")
+from . import INFO
+from .catalog import BY_KEY
+from .pages import PAGES, WIKI_URL, QuickfixPage
 
 
-class MainWindow(CardWindow):
-    def __init__(self) -> None:
-        super().__init__(APP_NAME, __version__, ABOUT, state=StateInfo("Quickfixes", gear, GREEN, ORANGE))
-        grid = QGridLayout()
-        grid.setColumnStretch(1, 1)
-        self.buttons: dict[str, ActionPill] = {}
-        for row, quickfix in enumerate(QUICKFIXES):
-            button = ActionPill(quickfix.name, "Click to open")
-            button.clicked.connect(lambda _=False, k=quickfix.key: self.open_quickfix(k))
-            self.buttons[quickfix.key] = button
-            grid.addWidget(button, row, 0)
-            board = f" <span style='color:{ORANGE};'>Changes the board.</span>" if quickfix.changes_board else ""
-            grid.addWidget(hint_label(quickfix.summary + board), row, 1)
-        same_width(list(self.buttons.values()))
-        self.page.addLayout(grid)
-        self.page.addStretch(1)
-        self.open: dict[str, QuickfixWindow] = {}
-        self.refresh()
+class MainWindow(PagedWindow):
+    def __init__(self, quickfix: str = "", pages: Sequence[QuickfixPage] | None = None) -> None:
+        """Opens on the page of *quickfix*, a key of the catalog, else on the first one."""
+        super().__init__(INFO, WIKI_URL)
+        self.quickfixes = list(pages) if pages is not None else [make() for make in PAGES.values()]
+        for page in self.quickfixes:
+            page.say = self.say
+            page.refresh_button.clicked.connect(lambda _checked=False: self.refresh())
+        self.set_pages(*(Page(page.quickfix.page, page.symbols, page.contents) for page in self.quickfixes))
+        if quickfix:
+            self.open_quickfix(quickfix)
+
+    def say(self, text: str) -> None:
+        """What a page did can change its hint too."""
+        self.hint = self.quickfixes[self.page].hint
+        super().say(text)
+
+    def read(self) -> None:
+        """Reads the open page. What the last step said stays."""
+        page = self.quickfixes[self.page]
+        page.refresh()
+        self.hint = page.hint
+        self.show_message()
 
     def refresh(self) -> None:
-        self.state.set_status(f"{len(QUICKFIXES)} quickfix" + ("es" if len(QUICKFIXES) != 1 else ""), "ok")
+        self.say("")
+        self.read()
 
-    def open_quickfix(self, key: str) -> QuickfixWindow:
-        window = self.open.get(key)
-        if window is None or not window.isVisible():
-            window = self.open[key] = WINDOWS[key]()
-        window.show()
-        window.raise_()
-        window.activateWindow()
-        return window
+    def open_page(self, number: int) -> None:
+        super().open_page(number)
+        self.read()
+
+    def open_quickfix(self, key: str) -> None:
+        """A tile of the portal, also while the window is open."""
+        if key in BY_KEY:
+            self.open_page([page.quickfix.key for page in self.quickfixes].index(key))
+
+    def set_active(self, active: bool) -> None:
+        """Back from the terminal that installed a tool, the page reads again."""
+        back = active and not self.active
+        super().set_active(active)
+        if back:
+            self.read()

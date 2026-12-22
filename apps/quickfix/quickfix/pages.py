@@ -1,0 +1,219 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The pages of the window, one per quickfix, from the boxes and buttons of core's template (full/pages.py). A page
+reads when it opens, when the window has the focus again and with the refresh symbol, never on a timer."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+from PyQt6.QtWidgets import QVBoxLayout, QWidget
+
+from bc250_core import dualsense
+from bc250_core.appinfo import SUITE_MANUAL_URL
+from bc250_core.full import glyphs, marks, popups
+from bc250_core.full.pages import ActionButton, ValueBox, rows
+from bc250_core.full.view import InfoSymbol, SymbolButton
+from bc250_core.platform import launch_in_terminal, open_path, private
+from bc250_core.theme import STATE_COLORS
+from bc250_core.widgets import about
+
+from . import APP_NAME, __version__, perflog, rescue, state
+from .catalog import BY_KEY
+
+WIKI_URL = f"{SUITE_MANUAL_URL}apps/quickfix/"
+OK, WARN = STATE_COLORS["ok"], STATE_COLORS["warn"]
+
+
+class QuickfixPage:
+    """One quickfix's symbols, contents and hint. The window gives it say(), the line over the keys."""
+
+    contents: QWidget
+
+    def __init__(self, key: str, info: str) -> None:
+        self.quickfix = BY_KEY[key]
+        self.hint = ""
+        self.say: Callable[[str], None] = lambda _text: None
+        self.refresh_button = SymbolButton(glyphs.refresh, "Refresh: read everything on this page again")
+        self.symbols = (self.refresh_button, InfoSymbol(about(
+            APP_NAME, __version__, f'{info}<br><br><a href="{WIKI_URL}#{key_anchor(key)}">More in the wiki</a>.')))
+
+    def refresh(self) -> None:
+        """Reads what the page shows."""
+
+
+def key_anchor(key: str) -> str:
+    """The section of a quickfix in the app's wiki chapter."""
+    return BY_KEY[key].name.lower().replace(" ", "-")
+
+
+# ---------------------------------------------------------------------------------------------------- Tools
+TOOLS_INFO = ("Shows the optional tools Win Board Test's tests use. Board Test runs without them. Point at a box to see "
+              "which tests use the tool.<br><br>"
+              "<b>Install</b> gets a group's tools in a terminal, without an administrator. They come from their makers, "
+              "and each download is checked. Running Ookla's speedtest accepts Ookla's license and privacy terms.<br><br>"
+              "<b>stress-ng</b> and <b>Prime95</b> are Win Core Unlock's load tools. The Vulkan SDK has an installer of its "
+              "own, so its button opens LunarG's page.")
+TOOLS_HINT = "The tools Board Test and Core Unlock use. Board Test runs without them."
+
+
+class ToolsPage(QuickfixPage):
+    def __init__(self, launch: Callable[[str], None] = launch_in_terminal, script: Path | None = None,
+                 folder: Path | None = None, opener: Callable[[str], bool] = open_path) -> None:
+        super().__init__("tools", TOOLS_INFO)
+        self.launch, self.script, self.folder, self.opener = launch, script, folder, opener
+        self.tools = [*(tool for group in state.GROUPS for tool in group.tools), state.VULKAN_SDK, *state.BUILT_IN]
+        self.boxes = {tool.command: ValueBox(tool.command) for tool in self.tools}
+        self.all_button = ActionButton("Install all", "Every missing tool", "Installs every group, in a terminal")
+        self.all_button.clicked.connect(lambda _checked=False: self.install("-All"))
+        self.buttons: dict[str, ActionButton] = {}
+        for group in state.GROUPS:
+            button = ActionButton("Install", group.name, group.what)
+            button.clicked.connect(lambda _checked=False, option=group.option: self.install(option))
+            self.buttons[group.option] = button
+        self.sdk_button = ActionButton("Open page", "Vulkan SDK", state.VULKAN_SDK_URL)
+        self.sdk_button.clicked.connect(lambda _checked=False: self.opener(state.VULKAN_SDK_URL))
+        boxes = list(self.boxes.values())
+        self.contents = QWidget()
+        whole = QVBoxLayout(self.contents)
+        whole.addWidget(rows(boxes[:4], boxes[4:]))
+        whole.addWidget(rows([self.all_button, *self.buttons.values(), self.sdk_button]))
+        whole.addStretch(1)
+
+    def refresh(self) -> None:
+        found = {tool.command: state.find_tool(tool.command, self.folder) for tool in self.tools}
+        for tool in self.tools:
+            where = found[tool.command]
+            used = f"Tests {tool.used_by}" if tool.used_by[0].isdigit() else tool.used_by
+            self.boxes[tool.command].set_value("Installed" if where else "Missing",
+                                               f"{used}\n{private(where) if where else 'Not found'}", OK if where else WARN)
+        script, missing = self.script or state.script(), False
+        for group in state.GROUPS:
+            complete = all(found[tool.command] for tool in group.tools)
+            missing = missing or not complete
+            self.buttons[group.option].setText("Installed" if complete else "Install")
+            self.buttons[group.option].setEnabled(script is not None and not complete)
+        self.all_button.setEnabled(script is not None and missing)
+        self.hint = TOOLS_HINT if script is not None else f"{state.SCRIPT} is not beside the program, so nothing can be installed."
+
+    def install(self, option: str) -> None:
+        script = self.script or state.script()
+        if script is None:
+            return
+        try:
+            self.launch(f"& '{str(script).replace(chr(39), chr(39) * 2)}' {option}")
+        except (OSError, RuntimeError) as exc:
+            self.say(str(exc))
+
+
+# ----------------------------------------------------------------------------------------------- Frame rate
+PERFLOG_INFO = ("<b>Performance Log Users</b> is a group of Windows. PresentMon records a game's frame rate without an "
+                "administrator when you are in it. Board Test's Games page then shows the frame rate.<br><br>"
+                "<b>Turn on</b> adds your account to the group. <b>Turn off</b> removes it again, only when this app added "
+                "it. Each asks Windows for an administrator once. A change counts from your next sign-in.")
+PERFLOG_HINT = "Lets PresentMon record a game's frame rate. A change counts from your next sign-in."
+
+
+class FrameRatePage(QuickfixPage):
+    BOXES = ("Performance Log Users", "This sign-in", "Added by")
+
+    def __init__(self, folder: Path | None = None, read: Callable[..., perflog.Access] = perflog.read,
+                 run: Callable[[list[str]], int] = perflog.run_elevated,
+                 ask: Callable[[str, str, str], bool] | None = None) -> None:
+        super().__init__("perflog", PERFLOG_INFO)
+        self.folder, self.reader, self.run, self.ask = folder, read, run, ask or self._ask
+        self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
+        self.on_button = ActionButton("Turn on", "Performance Log Users", "Adds your account to the group", (marks.BOARD,))
+        self.off_button = ActionButton("Turn off", "Performance Log Users", "Removes your account from the group")
+        self.on_button.clicked.connect(lambda _checked=False: self.turn(True))
+        self.off_button.clicked.connect(lambda _checked=False: self.turn(False))
+        self.contents = rows(list(self.boxes.values()), [self.on_button, self.off_button])
+
+    def refresh(self) -> None:
+        a = self.access = self.reader(self.folder)
+        group, now, by = (self.boxes[caption] for caption in self.BOXES)
+        group.set_value("Member" if a.member else "Not a member", "Whether your account is in the group",
+                        OK if a.member else None)
+        now.set_value("Active" if a.active else "Next sign-in" if a.member else "—",
+                      "PresentMon can record now" if a.active else "Sign out and in again" if a.member
+                      else "Not in the group", OK if a.active else WARN if a.member else None)
+        by.set_value("This app" if a.ours else "Someone else" if a.member else "—",
+                     "Turn off removes it" if a.ours else "Turn off leaves it" if a.member else "",
+                     OK if a.member else None)
+        self.on_button.setEnabled(bool(a.user) and not a.member)
+        self.off_button.setEnabled(a.ours and a.member)
+        self.hint = ("Your account could not be read, so nothing can change here." if not a.user
+                     else "Sign out and in again. Then PresentMon can record frames." if a.member and not a.active
+                     else PERFLOG_HINT)
+
+    def _ask(self, question: str, facts: str, yes: str) -> bool:
+        return popups.confirm(self.contents.window(), question, facts, yes)
+
+    def turn(self, on: bool) -> str:
+        """Turn on or Turn off after the question; "" when it went through, else what the window said."""
+        question = ("Add your account to Performance Log Users?" if on
+                    else "Remove your account from Performance Log Users?")
+        facts = (("PresentMon can then record a game's frame rate." if on
+                  else "PresentMon then needs an administrator to record frames.")
+                 + "\nThe change counts from your next sign-in.\nWindows asks for an administrator's approval.")
+        if not self.ask(question, facts, "Turn on" if on else "Turn off"):
+            return "asked"
+        try:
+            said = perflog.change(on, self.access.user, self.folder, self.run)
+        except (OSError, ValueError) as exc:
+            said = str(exc)
+        self.refresh()
+        self.say(said)
+        return said
+
+
+# --------------------------------------------------------------------------------------------------- Rescue
+RESCUE_INFO = ("<b>Rescue</b> gets the board back when a game or the screen freezes, without the power button.<br><br>"
+               "Hold <b>PS</b> and <b>Create</b> on the controller for 5 seconds to end the running game by force. The "
+               "controller rumbles once. Hold them for 15 seconds to restart the board. The controller rumbles twice. "
+               "What is not saved is lost.<br><br>"
+               "It works with a DualSense and a DualSense Edge. When Windows itself stops, only the power button "
+               "helps.<br><br>"
+               "Turn on starts a small program without a window, now and after every sign-in. Turn off stops it.")
+RESCUE_HINT = "Hold PS and Create: 5 seconds ends the game, 15 seconds restarts the board."
+
+
+class RescuePage(QuickfixPage):
+    BOXES = ("Watchdog", "Controller service", "Controllers")
+
+    def __init__(self, on: Callable[[], bool] = rescue.turn_on, off: Callable[[], bool] = rescue.turn_off,
+                 running: Callable[[], bool] = rescue.running, armed: Callable[[], bool] | None = None,
+                 find: Callable[[], list] = dualsense.find) -> None:
+        super().__init__("rescue", RESCUE_INFO)
+        self.switch, self.running, self.find = {True: on, False: off}, running, find
+        self.armed = armed or (lambda: rescue.link().is_file())
+        self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
+        self.on_button = ActionButton("Turn on", "Rescue", "Starts Rescue, now and after every sign-in", (marks.BOARD,))
+        self.off_button = ActionButton("Turn off", "Rescue", "Stops Rescue, and it no longer starts by itself")
+        self.on_button.clicked.connect(lambda _checked=False: self.turn(True))
+        self.off_button.clicked.connect(lambda _checked=False: self.turn(False))
+        self.contents = rows(list(self.boxes.values()), [self.on_button, self.off_button])
+
+    def refresh(self) -> None:
+        armed, runs, found = self.armed(), self.running(), self.find()
+        watchdog, service, pads = (self.boxes[caption] for caption in self.BOXES)
+        watchdog.set_value("None", "Windows uses no hardware watchdog on this board")
+        service.set_value("Runs" if runs else "Stopped" if armed else "Off",
+                          "Started at every sign-in" if armed else "Not started at sign-in",
+                          OK if runs else WARN if armed else None)
+        pads.set_value(str(len(found)), "DualSense and DualSense Edge, on USB or Bluetooth", OK if found else None)
+        self.on_button.setEnabled(not (armed and runs))
+        self.off_button.setEnabled(armed or runs)
+        self.hint = "Connect a controller to use the buttons." if armed and not found else RESCUE_HINT
+
+    def turn(self, on: bool) -> None:
+        try:
+            said = "" if self.switch[on]() else ("The controller service did not start." if on else
+                                                 "The controller service still runs.")
+        except (OSError, RuntimeError) as error:
+            said = str(error)
+        self.refresh()
+        self.say(said)
+
+
+PAGES: dict[str, Callable[[], QuickfixPage]] = {"tools": ToolsPage, "perflog": FrameRatePage, "rescue": RescuePage}

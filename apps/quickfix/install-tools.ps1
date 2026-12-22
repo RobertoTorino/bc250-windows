@@ -164,7 +164,7 @@ if (-not ($Bins -or $SpeedTest -or $StressNg -or $Prime95)) {
   Say "Binaries: memtest_vulkan, vkpeak and PresentMon, the latest GitHub releases, into $ToolsDir"
   Write-Host '    memtest_vulkan: GPU load and a VRAM error check in test 41'
   Write-Host '    vkpeak: GPU score in test 42, GPU load in test 41 when memtest_vulkan is missing'
-  Write-Host '    PresentMon: the frame rate of a game, on Board Test''s Game details page'
+  Write-Host '    PresentMon: the frame rate of a game, on Board Test''s Games page'
   $Bins = Ask 'Install memtest_vulkan, vkpeak and PresentMon?'
   Say "Speed test: Ookla's speedtest CLI $SpeedtestVersion, into $ToolsDir"
   Write-Host "    speedtest: test 44 (Internet Speed). Running it accepts Ookla's license and privacy terms."
