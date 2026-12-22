@@ -32,6 +32,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background comman
 HISTORY_KEY = "command_line/history"
 HISTORY_MAX = 200
 OUTPUT_MAX_LINES = 5000
+STOP_GRACE_MS = 3000                    # the window closes: this long for the stopped command to end, then killed
 # What git would otherwise wait for: a password prompt, an editor, a pager. Their input is closed here.
 NO_PROMPTS = {
     "GIT_TERMINAL_PROMPT": "0",

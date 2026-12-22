@@ -97,7 +97,7 @@ def test_checks_every_tag_before_tagging_any(repo):
     git(repo, "add", "-A")
     dirty = tag(repo, "win-governor-v0.1.1")
     assert dirty.returncode != 0 and "not committed" in dirty.stderr
-    assert tag(repo, "bc250-governor-0.1.1").returncode != 0               # not <name>-v<x.y.z>
+    assert tag(repo, "win-governor-0.1.1").returncode != 0                 # not <name>-v<x.y.z>
 
 
 def test_tags_only_a_commit_ci_passed(repo):

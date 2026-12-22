@@ -4,9 +4,8 @@ added, updated and removed beside others, several in one write, closing Steam fo
 
 from __future__ import annotations
 
-import sys
-
 import struct
+import sys
 import zlib
 from pathlib import Path
 

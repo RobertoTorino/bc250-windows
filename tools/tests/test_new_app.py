@@ -341,6 +341,19 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     assert (checkout / ".github" / "workflows" / "ci.yml").read_text() == CI
 
 
+def test_the_new_apps_own_tests_pass_with_core(checkout):
+    """The template compiled but its window did not open, after core's card lost its icon: run the app's tests."""
+    pytest.importorskip("PyQt6.QtWidgets", reason="the window's PyQt6 is not installed here")   # as in CI's tools job
+    assert na.main(["fan2", "Win Fan Two", "--summary", "A second fan.", "--no-check", "--root",
+                    str(checkout)]) == 0
+    shutil.rmtree(checkout / "core")
+    shutil.copytree(ROOT / "core", checkout / "core", ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+    app = checkout / "apps" / "fan2"
+    result = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests"], cwd=app, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (app / ".gitignore").read_text().startswith("# SPDX-License-Identifier: GPL-3.0-or-later\n")
+
+
 def test_names_are_the_owners(checkout):
     assert na.main(["cam", "USB Cam Thing", "--id", "win-usb-cam", "--package", "usb_cam", "--category",
                     "system", "--no-check", "--root", str(checkout)]) == 0

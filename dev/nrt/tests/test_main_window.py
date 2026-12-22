@@ -243,8 +243,8 @@ def test_github_status_is_a_pill_that_opens_the_status_page(window, monkeypatch)
     """Green while GitHub is up, red while githubstatus.com reports a problem, gray while not known; a click opens
     https://www.githubstatus.com/ (owner, 19-10-2026). A pill, as the apps' status boxes (owner, 20-10-2026)."""
     from PyQt6.QtGui import QDesktopServices
-    from bc250_core.theme import GREEN, GREY
     from bc250_core.nexus import RED                                 # Nexus keeps its red
+    from bc250_core.theme import GREEN, GREY
     from nexus_release_tool import main_window
     from nexus_release_tool import plan as rp
     w, _app = window
@@ -402,7 +402,6 @@ def test_remove_suite_runs_check_release_remove_on_the_board(window, monkeypatch
     assert "sudo" not in said
 
 
-
 def test_remove_suite_with_the_box_ticked_leaves_nothing(window):
     """Remove suite left settings, history and results behind, and only a terminal could purge (owner, 13-12-2026,
     in the Bazzite suite): the box beside the button runs check-release.ps1 remove --purge. It is not ticked at the
@@ -416,6 +415,7 @@ def test_remove_suite_with_the_box_ticked_leaves_nothing(window):
     page.remove_button.click()
     assert launched and launched[0].endswith("check-release.ps1' remove --purge")
     assert "with their settings, history and results" in page.output.toPlainText()
+
 
 def test_an_old_portal_video_holds_the_release(window, monkeypatch):
     """An orange banner with Record while the wiki's Portal Tour is older than the portal, and Start

@@ -3,7 +3,7 @@
 
 The org/app pair comes from AppInfo (settings_org/settings_app, default app_id). With settings_ini, as every app of
 the suite has it, the settings are %APPDATA%\\<org>\\<app>.ini. Without it Qt's native format would write to the
-registry, which the suite never does (workspace rule 53)."""
+registry, which the suite never does."""
 
 from __future__ import annotations
 

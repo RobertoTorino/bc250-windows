@@ -1,3 +1,15 @@
+Changelog: 22-12-2026 14:14:48
+
+Added. Reading.fan gives the fastest spinning fan, or None when no fan spins.
+Added. platform.notify() hands on to notify.notify(), so code copied from bc250-bazzite that calls platform.notify works.
+Added. Tests from bc250-bazzite: the question before a game and before a benchmark, end() of no processes, and the portal's box colors.
+Fixed. The question before a benchmark has play_button set to None, so asking for it no longer fails.
+Fixed. An error report as KytyPS5-Native prints it is ERROR as a whole in the emulator log.
+Fixed. A start without an end line is no longer reported as ended from outside while the emulator's program still runs from that start.
+Fixed. The tests import QtNetwork, QtSvg and QtTest before a widget exists, as bc250-bazzite's tests do.
+Fixed. Comments, docstrings and the order of code follow bc250-bazzite again in app.py, settings.py, gaming.py, instance.py, programs.py, recorder.py, recording.py, symbols.py, widgets.py and the full package. Nothing works differently.
+All from the check of issue 178 of Nexus Improvements against bc250-bazzite.
+
 Changelog: 21-12-2026 18:23:22
 
 Version 1.4.0.

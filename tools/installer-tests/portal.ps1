@@ -4,11 +4,11 @@
 # directory, a program running from it (refused, nothing changed), the refusals (administrator, --purge alone, an
 # unknown option, the checkout without a built program), uninstall (Board Test and Quickfix with the portal, the
 # other apps kept and named without a terminal, the state of apps that are gone dropped), the questions per app
-# (cancel, skip, uninstall, an app an earlier portal installed) with --purge, --uninstall --all, and the required
-# apps bundled in the release (each through its own installer, kept in releases\ and named in installed.json; one
-# that fails stops the install). The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the Desktop
-# (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one, and
-# BC250_INTERACTIVE for a terminal, with the answers piped in.
+# (cancel, skip, uninstall, an app an earlier portal installed, a Nexus app from the checkout never asked about)
+# with --purge, --uninstall --all, and the required apps bundled in the release (each through its own installer,
+# kept in releases\ and named in installed.json; one that fails stops the install). The user's folders are a temp
+# folder's: LOCALAPPDATA, APPDATA and the Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the
+# administrator check, since CI's runner is one, and BC250_INTERACTIVE for a terminal, with the answers piped in.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\installer-tests\portal.ps1
 #   ... portal.ps1 -Release dist\win-portal-v0.1.0.zip   # the built release instead of a stand-in
@@ -207,17 +207,30 @@ Remove-Item -LiteralPath $Uninstalled
 $rc = Run 'log5' @()
 Set-Manifest
 foreach ($key in 'check', 'quickfix', 'bios', 'datstation') { Install-StandIn $key }
+# Nexus Installer Tests (dev\itests, a Nexus app), installed from the checkout, is not the portal's: the portal's
+# uninstall leaves it.
+$ITests = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Nexus Installer Tests.lnk'
+$env:PYTHON = 'python'            # the interpreter is the test's own: tools\dev-venv.ps1 makes no venv
+$rc = Run 'log5i' @('--no-desktop-shortcut') (Join-Path $Suite 'dev\itests\install.ps1')
+Remove-Item Env:PYTHON
+Check 'Installer Tests is installed from the checkout' { $rc -eq 0 -and (Test-Path $ITests) }
 $rc = Answer 'log5a' "y`nc" @('--uninstall')
 Check 'cancel: exit 1, says so, nothing removed' { $rc -eq 1 -and (Log 'log5a') -match 'Canceled: nothing was uninstalled\.' -and -not (Test-Path $Uninstalled) -and (Test-Path (Join-Path $A $Exe)) }
 $rc = Answer 'log5b' "x`ns`ny`ny" @('--uninstall', '--purge')
 Check 'exit 0' { $rc -eq 0 }
 Check 'asked about overlay twice (an unknown answer), BIOS Reader and the dropped DatStation once each' { ([regex]::Matches((Log 'log5b'), 'Uninstall Win System Overlay\?')).Count -eq 2 -and ([regex]::Matches((Log 'log5b'), 'Uninstall Win BIOS Reader\?')).Count -eq 1 -and ([regex]::Matches((Log 'log5b'), 'Uninstall Win DatStation\?')).Count -eq 1 }
+Check 'Installer Tests never asked about' {
+    -not ((Log 'log5a') -match 'Uninstall Nexus Installer Tests') -and
+    -not ((Log 'log5b') -match 'Uninstall Nexus Installer Tests')
+}
 Check 'the skipped app stays' { Test-Installed 'overlay' }
+Check 'Installer Tests stays: the checkout''s, not the portal''s' { Test-Path $ITests }
 Check 'the chosen app and the one an earlier portal installed gone, without their own --purge' { -not (Test-Installed 'bios') -and -not (Test-Installed 'datstation') -and (Ran 'bios --uninstall') -and (Ran 'datstation --uninstall') }
 Check '--purge goes to Board Test and Quickfix' { (Ran 'check --uninstall --purge') -and (Ran 'quickfix --uninstall --purge') }
 Check 'says the chosen apps keep their settings' { (Log 'log5b') -match 'Their own settings stay' }
 Check 'settings and state removed, the shared cache kept for the app that stays' { -not (Test-Path $Ini) -and -not (Test-Path $PortalHome) -and (Test-Path (Join-Path $Shared 'pcsx2.json')) }
 Remove-Item -LiteralPath (Join-Path $SuiteHome 'win-system-overlay') -Recurse -Force
+Run 'log5j' @('--uninstall') (Join-Path $Suite 'dev\itests\install.ps1') | Out-Null
 
 Write-Host '== 6. --uninstall --all: one question for the whole suite, and with --purge the apps'' settings too'
 Remove-Item -LiteralPath $Uninstalled

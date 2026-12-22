@@ -177,6 +177,17 @@ def test_stop_interrupts_the_command_and_what_it_started(app, tmp_path):
 
 
 @needs_bash
+def test_closing_the_window_ends_a_running_command(app, tmp_path):
+    """shutdown() with a command still running: nothing raises, and the command has ended."""
+    pane = CommandLine(tmp_path)
+    pane.line.setText("sleep 30")
+    pane.submit()
+    assert pane.is_running()
+    pane.shutdown()
+    assert not pane.is_running()
+
+
+@needs_bash
 def test_clear_empties_the_output(app, tmp_path):
     pane = CommandLine(tmp_path)
     type_and_run(pane, "echo hi")

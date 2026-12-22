@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4024 test functions (4024 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4041 test functions (4041 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -38,22 +38,22 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 81 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 49 | 413 |  |
+| [core](#core) | 50 | 419 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 148 |  |
+| [dev/nrt](#devnrt) | 5 | 149 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 38 |  |
-| [portal](#portal) | 20 | 259 |  |
-| [tools](#tools) | 51 | 329 |  |
-| **All** | | **4024** | **0 s** |
+| [portal](#portal) | 20 | 262 |  |
+| [tools](#tools) | 51 | 336 |  |
+| **All** | | **4041** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2692,7 +2692,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-413 tests in 49 files.
+419 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2713,6 +2713,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_applog.py` | `test_without_a_folder_the_log_goes_to_stderr` |  |  | Without a folder the log goes to stderr. |
 | `test_applog.py` | `test_a_private_log_masks_the_users_folders` |  |  | private=True (owner, 29-10-2026): no user name in a line. |
 | `test_applog.py` | `test_clear_empties_the_log_and_the_older_ones` |  |  | Clear logs (owner, 18-11-2026): the file emptied while it stays the app's log, the older ones removed. |
+| `test_before.py` | `test_before_a_game` |  |  | Before a game. |
+| `test_before.py` | `test_before_a_benchmark_every_row_says_what_happens` |  |  | Before a benchmark every row says what happens. |
 | `test_builds.py` | `test_builds_side_by_side` |  |  | Builds side by side. |
 | `test_builds.py` | `test_a_build_older_than_build_json` |  |  | A folder an earlier version of a manager installed, without build.json: a build all the same. |
 | `test_builds.py` | `test_a_different_file_changes_nothing` |  |  | A different file changes nothing. |
@@ -2816,6 +2818,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_gamelog.py` | `test_the_last_games_own_log_is_left_out` |  |  | The last games own log is left out. |
 | `test_gamelog.py` | `test_of_the_files_it_may_write_the_one_of_this_run_is_copied` |  |  | shadPS4 with a log per game: <the game's ID>.log, not the last game's shad_log.txt. |
 | `test_gamelog.py` | `test_a_start_without_an_end_line_is_said_first` |  |  | A start without an end line is said first. |
+| `test_gamelog.py` | `test_a_start_without_an_end_line_is_not_said_while_that_game_still_runs` |  |  | The emulator of this start, and what it started, are not the game before. |
+| `test_gamelog.py` | `test_an_error_report_is_an_error_as_a_whole` |  |  | KytyPS5-Native's error report: its "--- Error ---" line, the error and the source line that ends it are ERROR; the build before it and the lines after it keep their own level. |
 | `test_gamelog.py` | `test_the_log_turns_over_at_1_mb` |  |  | The log turns over at 1 mb. |
 | `test_gamelog.py` | `test_the_event_logs_query_and_their_lines` |  |  | The event logs query and their lines. |
 | `test_gamelog.py` | `test_memory_left_without_an_answer` |  |  | Memory left without an answer. |
@@ -2896,6 +2900,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_platform.py` | `test_an_apps_folder_is_in_the_suites` |  |  | Workspace rule 53: an app writes only into the suite's folders. |
 | `test_platform.py` | `test_a_long_user_name_stays_within_the_path_budget` |  |  | Windows' 260 characters (long paths are off on most machines): the suite folder under a 20-character user name, with a venv holding PyQt6's deepest file, stays under PATH_BUDGET. |
 | `test_platform.py` | `test_open_path_on_windows` |  |  | Open path on windows. |
+| `test_platform.py` | `test_notify_hands_on_to_cores_notification` |  |  | platform.notify is the place the Bazzite suite has it: here it shows the notification of core's notify.py. |
 | `test_platform.py` | `test_show_in_folder` |  |  | A saved screenshot shows itself (owner, 06-11-2026): Explorer with the file selected, else the folder. |
 | `test_platform.py` | `test_powershell_command` |  |  | Powershell command. |
 | `test_platform.py` | `test_powershell_argv_carries_the_script_encoded` |  |  | Powershell argv carries the script encoded. |
@@ -2931,6 +2936,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_processes.py` | `test_tree_survives_the_process_that_is_its_own_parent` |  |  | Windows' idle process (0) names itself as its parent. |
 | `test_processes.py` | `test_end_ends_the_program_and_what_it_started` |  |  | End ends the program and what it started. |
 | `test_processes.py` | `test_end_passes_over_a_process_that_is_gone_or_not_ours` |  |  | End passes over a process that is gone or not ours. |
+| `test_processes.py` | `test_end_of_nothing_sends_nothing` |  |  | End of nothing sends nothing. |
 | `test_processes.py` | `test_start_starts_the_game_by_itself_without_input_or_console` |  |  | Start starts the game by itself without input or console. |
 | `test_processes.py` | `test_start_starts_in_the_folder_given` |  |  | Start starts in the folder given. |
 | `test_processes.py` | `test_the_list_is_windows_own` |  |  | Off Windows there is no snapshot: OSError, which find() turns into no processes. |
@@ -3450,7 +3456,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-148 tests in 5 files.
+149 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3463,6 +3469,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_command_line.py` | `test_cd_carries_over_and_a_failure_shows_its_code` |  |  | Cd carries over and a failure shows its code. |
 | `test_command_line.py` | `test_nothing_waits_for_input` |  |  | Input is closed and git asks nothing: a read ends at once, git commit without -m names the way out. |
 | `test_command_line.py` | `test_stop_interrupts_the_command_and_what_it_started` |  |  | Ctrl+C ends the command; a job it started in the background (which ignores Ctrl+C in a script) ends too. |
+| `test_command_line.py` | `test_closing_the_window_ends_a_running_command` |  |  | shutdown() with a command still running: nothing raises, and the command has ended. |
 | `test_command_line.py` | `test_clear_empties_the_output` |  |  | Clear empties the output. |
 | `test_command_line.py` | `test_history_with_up_and_down_kept_in_the_settings` |  |  | History with up and down kept in the settings. |
 | `test_command_line.py` | `test_run_now_runs_a_button_command` |  |  | The window's git buttons: their command runs as if typed (in the history too), not while another runs; how it ended is kept, so a commit's message goes only when it passed. |
@@ -3832,7 +3839,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-259 tests in 20 files.
+262 tests in 20 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3859,6 +3866,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_nearest_tile_in_a_direction` |  |  | Nearest tile in a direction. |
 | `test_bigpicture.py` | `test_left_and_right_stay_in_the_row_past_a_pill_that_is_grayed_out` |  |  | Right on Wallpaper went up to Sound while Particles beside it was grayed out (owner, 16-12-2026). |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  |  | View has a tile per app and shows each state. |
+| `test_bigpicture.py` | `test_every_mark_is_drawn_in_the_icons_lower_corners` |  |  | The triangle at the left, the dot, the circle or a symbol at the right, all in the orange. |
 | `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name` |  |  | One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026), the suite's name as the title with the stage. |
 | `test_bigpicture.py` | `test_the_play_symbol_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the play symbol beside the book (owner, 04-12-2026: in place of the icon) plays the Portal Tour in the portal (the wiki's video), the book opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_bigpicture.py` | `test_the_portal_opens_with_the_intro_and_its_sound` |  |  | The intro plays before the portal shows itself (owner, 01-11-2026): dark from its first frame, the suite's name in capitals; its sound plays; when it ends the focus is on the first tile and the controller listens. |
@@ -3993,7 +4001,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_status.py` | `test_the_loads_without_the_clock` |  |  | The window samples the loads every 2 s and draws the clock every second: loads() is the line's first part. |
 | `test_sysinfo.py` | `test_the_owners_board` |  |  | The owners board. |
 | `test_sysinfo.py` | `test_two_gpus_a_sata_drive_and_a_usb_stick` |  |  | Two gpus a sata drive and a usb stick. |
+| `test_sysinfo.py` | `test_the_screens_in_use` |  |  | The screens the desktop shows now get a row each, with the mode in use. |
 | `test_sysinfo.py` | `test_nothing_reported_leaves_the_sections_out` |  |  | Nothing reported leaves the sections out. |
+| `test_sysinfo.py` | `test_as_text` |  |  | As text. |
 | `test_sysinfo.py` | `test_the_question_goes_to_powershell_and_a_failure_is_an_empty_answer` |  |  | The question goes to powershell and a failure is an empty answer. |
 | `test_sysinfo.py` | `test_nothing_of_one_device_or_one_user_is_asked` |  |  | No serial number, no MAC or IP address, no host or user name in the question; a device's ID is cut down to its vendor and product numbers inside PowerShell. |
 | `test_sysinfo.py` | `test_this_machine_answers` |  |  | On Windows the machine itself is asked once; elsewhere nothing is started and the answer is empty. |
@@ -4020,7 +4030,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_short_names_drop_the_suite_prefix` |  |  | Short names drop the suite prefix. |
 | `test_window.py` | `test_a_tile_opens_only_an_installed_program` |  |  | A tile opens only an installed program. |
 | `test_window.py` | `test_icon_is_greyed_until_installed` |  |  | Icon is greyed until installed. |
-| `test_window.py` | `test_board_warning_under_the_icon` |  |  | Board warning under the icon. |
+| `test_window.py` | `test_an_app_that_changes_the_board_has_a_triangle` |  |  | An app that changes the board has a triangle. |
 | `test_window.py` | `test_states_follow_detection_and_records` |  |  | States follow detection and records. |
 | `test_window.py` | `test_board_test_has_only_reinstall` |  |  | With the arrow into a tray, as every app (owner, 14-10-2026), and the version it reinstalls. |
 | `test_window.py` | `test_board_change_needs_confirmation` |  |  | Board change needs confirmation. |
@@ -4036,7 +4046,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_stop_waiting_ends_the_batch` |  |  | Stop waiting ends the batch. |
 | `test_window.py` | `test_install_all_apps_is_a_symbol_that_fills_the_open_category` |  |  | Install all apps (owner, 26-10-2026; in the header since the tabs went, 01-11-2026, a big symbol since 05-11-2026, the number of apps of the open category not installed yet in its tooltip). |
 | `test_window.py` | `test_no_updates_no_batch` |  |  | No updates no batch. |
-| `test_window.py` | `test_updates_outside_the_suite` |  |  | On the app's tile, in orange (owner, 02-12-2026: the orange notice beside the category strip is gone). |
+| `test_window.py` | `test_updates_outside_the_suite` |  |  | The update's dot on the app's tile, and its name on hover (owner, 16-12-2026: no text on a tile). |
 | `test_window.py` | `test_circular_arrow_and_count_for_reinstalls` |  |  | Circular arrow and count for reinstalls. |
 | `test_window.py` | `test_not_installed_and_withdrawn_need_no_reinstall` |  |  | Not installed and withdrawn need no reinstall. |
 | `test_window.py` | `test_local_build_banner` |  |  | Local build banner. |
@@ -4098,7 +4108,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-329 tests in 51 files.
+336 tests in 51 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4167,6 +4177,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_check_release_ps1.py` | `test_local_on_a_computer_without_the_suite_leaves_nothing` |  |  | Local on a computer without the suite leaves nothing. |
 | `test_check_release_ps1.py` | `test_local_over_your_own_install_puts_it_back` |  |  | Local over your own install puts it back. |
 | `test_check_release_ps1.py` | `test_local_keep_keeps_what_the_portal_installed` |  |  | Local keep keeps what the portal installed. |
+| `test_check_release_ps1.py` | `test_a_draft_is_downloaded_with_gh_verified_and_installed` |  |  | The device test of a release: without a tag, the draft of the portal\VERSION names. |
+| `test_check_release_ps1.py` | `test_a_draft_that_is_not_there_is_reported` |  |  | A draft that is not there is reported. |
+| `test_check_release_ps1.py` | `test_a_release_github_has_not_built_yet_is_reported` |  |  | No zip at the address and no draft either: the tag is not pushed, or the release workflow still runs. |
+| `test_check_release_ps1.py` | `test_the_tag_defaults_to_the_version_of_the_portal` |  |  | The tag defaults to the version of the portal. |
+| `test_check_release_ps1.py` | `test_an_unknown_mode_prints_the_usage` |  |  | An unknown mode prints the usage. |
 | `test_check_versions.py` | `test_cargo_lock_entry_of_the_crate_itself` |  |  | Cargo lock entry of the crate itself. |
 | `test_check_versions.py` | `test_copies_with_a_comment_are_read_and_odd_ones_reported` |  |  | Copies with a comment are read and odd ones reported. |
 | `test_check_versions.py` | `test_the_suite_passes` |  |  | The suite passes. |
@@ -4178,6 +4193,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_check_wiki.py` | `test_a_comment_in_a_code_block_is_no_heading` |  |  | A comment in a code block is no heading. |
 | `test_ci_local.py` | `test_every_job_of_ci_yml_and_every_matrix_entry` |  |  | Every job of ci yml and every matrix entry. |
 | `test_ci_local.py` | `test_the_free_memory_limits_the_jobs_at_a_time` |  |  | Half the cores, fewer when the memory is short, never under two; a system that names no memory gets half. |
+| `test_ci_local.py` | `test_a_job_that_compiles_runs_alone` |  |  | The native job starts a compiler per core; beside five other jobs one of them crashed for lack of memory. |
 | `test_ci_local.py` | `test_the_installer_tests_run_in_a_copy_of_their_own` |  |  | The installers copy an app's folder, which went wrong when the app's tests wrote in it beside them (28-11-2026). |
 | `test_ci_local.py` | `test_a_matrix_from_a_plan_job_is_read_by_running_it` |  |  | ci.yml's pytest matrix is the plan job's output (tools/ci_matrix.py, fromJSON): the plan job's steps run here and their $GITHUB_OUTPUT lines give the entries; the plan job itself is a job too. |
 | `test_ci_local.py` | `test_a_job_the_plan_leaves_out_is_not_run_and_its_outputs_reach_the_steps` |  |  | ci.yml's plan job names what a push runs (tools/ci_matrix.py plan): a job whose if compares one of its outputs is skipped when it is false, as on GitHub, and a step reads an output as its text. |
@@ -4185,15 +4201,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_local.py` | `test_requirement_files_follow_includes` |  |  | Requirement files follow includes. |
 | `test_ci_local.py` | `test_ci_runs_for_every_branch_push_and_no_tag` |  |  | A push to a branch runs CI, a tag does not (tag-release.sh tags only a commit CI passed). |
 | `test_ci_local.py` | `test_only_the_workflows_a_push_starts` |  |  | Without job names, the workflows GitHub starts for the push: ci.yml has no paths filter, so every push. |
-| `test_ci_local.py` | `test_each_job_is_named_as_it_ends` |  |  | A job's line comes when the job ends, not after the jobs before it in the list (owner, 28-11-2026: a long job held back the lines of the jobs after it, and they came at once). |
 | `test_ci_local.py` | `test_each_step_runs_in_the_shell_it_names` |  |  | As on GitHub's Windows runner: bash is Git's bash (not WSL's bash.exe on PATH), powershell is Windows PowerShell with errors that stop the step, and a step without a shell gets the job's default. |
 | `test_ci_local.py` | `test_a_job_gets_the_module_path_of_a_new_session` |  |  | Started from the Microsoft Store's pwsh, ci_local.py had that pwsh's modules in PSModulePath, and Windows PowerShell loaded PowerShell 7's Utility: Get-FileHash was missing. |
 | `test_ci_local.py` | `test_jobs_that_share_a_venv_run_pip_in_it_one_at_a_time` |  |  | Two jobs with the same requirements share a venv. |
 | `test_ci_local.py` | `test_a_jobs_venv_is_made_from_the_python_its_setup_names` |  |  | CI's jobs run on Python 3.12: the job's venv is made from that version, found by the py launcher, and a missing one says how to install it. |
 | `test_ci_local.py` | `test_one_run_at_a_time` |  |  | A second run waits while the first holds the lock (owner, 15-11-2026: two runs broke each other). |
-| `test_ci_local.py` | `test_a_job_that_compiles_runs_alone` |  |  | The native job starts a compiler per core; beside five other jobs one of them crashed for lack of memory. |
 | `test_ci_local.py` | `test_a_cache_is_a_hit_only_under_its_key` |  |  | A step that fills a cache (if: cache-hit != 'true') is skipped only when the folder was filled under the same key: when a file its hashFiles names changes, the step runs again, as on GitHub (owner, 20-11-2026: the native job found the FFmpeg of the build.sh before its version changed, and failed). |
 | `test_ci_local.py` | `test_a_cached_folder_in_the_checkout_is_kept_between_runs` |  |  | A folder in the checkout that an actions/cache step names (native/target) outlives the copy, which every run makes new, while the key stays the same; another key starts it empty, as on GitHub (owner, 28-11-2026: cargo built every crate again in every run). |
+| `test_ci_local.py` | `test_each_job_is_named_as_it_ends` |  |  | A job's line comes when the job ends, not after the jobs before it in the list (owner, 28-11-2026: a long job held back the lines of the jobs after it, and they came at once). |
 | `test_ci_matrix.py` | `test_the_pytest_matrix_is_every_folder_with_tests` |  |  | The pytest matrix is every folder with tests. |
 | `test_ci_matrix.py` | `test_the_suite_matches_its_workflow_and_the_layout_rule` |  |  | ci.yml reads its matrix from this tool, and the list is what tools/tests/test_layout.py wants: every folder with tests/, core, tools and dev/ among them. |
 | `test_ci_matrix.py` | `test_every_test_of_nrt_runs_in_one_of_its_two_jobs` |  |  | Owner, 15-12-2026: dev/nrt's tests took five minutes in one job. |
@@ -4244,7 +4259,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_icons.py` | `test_icon_copies_match_their_category` |  |  | Every copy in icons/categories.toml is its category's icon: run ../tools/sync_icons.py after changing icons/. |
 | `test_icons.py` | `test_category_has_every_size` |  |  | WebP for Qt and the wiki; the 128 px one PNG, for menu entries, Steam and notifications. |
 | `test_icons.py` | `test_every_app_icon_comes_from_a_category` |  |  | No app icon, portal tile or Big Picture category icon outside icons/categories.toml: one left there keeps an old icon. |
-| `test_icons.py` | `test_portal_tabs_follow_the_icon_categories` |  |  | An app's tab in the portal (category in portal/apps.toml) is the category of its icon, and the portal knows every category of icons/ (owner, 27-10-2026: no Development tab; its development icon went with BC-250 Installer Tests to dev/itests on 02-11-2026, where it takes Nexus's). |
+| `test_icons.py` | `test_portal_tabs_follow_the_icon_categories` |  |  | An app's tab in the portal (category in portal/apps.toml) is the category of its icon, and the portal knows every category of icons/ (owner, 27-10-2026: no development category; its development icon went with BC-250 Installer Tests to dev/itests on 02-11-2026, where it takes Nexus's). |
 | `test_installer_tests.py` | `test_every_app_has_an_installer_test` |  |  | Every app has an installer test. |
 | `test_installer_tests.py` | `test_every_portal_entry_and_checkout_tool_has_an_installer_test` |  |  | Every portal entry and checkout tool has an installer test. |
 | `test_installer_tests.py` | `test_the_development_apps_with_a_start_menu_entry_have_an_installer` |  |  | Every development app has its installer: a Start-menu entry and a Desktop shortcut that start its run.ps1 in the checkout. |
@@ -4258,7 +4273,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_layout.py` | `test_every_app_has_an_installer_at_its_root` |  |  | Every app has an installer at its root. |
 | `test_layout.py` | `test_installers_take_the_standard_options_and_refuse_an_administrator` |  |  | --no-desktop-shortcut, --uninstall, --uninstall --purge, --help; run as your own user, not as administrator. |
 | `test_layout.py` | `test_the_suite_names_its_system` |  |  | The suite names its system. |
-| `test_layout.py` | `test_the_tags_start_with_the_suites_prefix` |  |  | The suite's release tags are win-<app>-v<x.y.z> and win-portal-v<x.y.z> (owner, 15-11-2026): TAG_PREFIX says bc250-, every pin in apps.toml has it, and no app's key starts with it, so a tag names one app. |
+| `test_layout.py` | `test_the_tags_start_with_the_suites_prefix` |  |  | The suite's release tags are win-<app>-v<x.y.z> and win-portal-v<x.y.z> (owner, 15-11-2026): TAG_PREFIX says win-, every pin in apps.toml has it, and no app's key starts with it, so a tag names one app. |
 | `test_layout.py` | `test_every_app_has_tests_and_ci_runs_them` |  |  | Every app has tests and ci runs them. |
 | `test_layout.py` | `test_the_dev_venv_installs_every_test_folders_requirements` |  |  | requirements-dev.txt at the root, the one venv of ./test.sh and the wiki, takes in the requirements-dev.txt of every folder with tests/. |
 | `test_make_design.py` | `test_design_is_up_to_date` |  |  | Design is up to date. |
@@ -4306,6 +4321,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_move_requirement.py` | `test_pypi_latest_skips_pre_releases_and_yanked_files` |  |  | Pypi latest skips pre releases and yanked files. |
 | `test_new_app.py` | `test_defaults` |  |  | Defaults. |
 | `test_new_app.py` | `test_writes_the_app_and_lists_it_everywhere` |  |  | Writes the app and lists it everywhere. |
+| `test_new_app.py` | `test_the_new_apps_own_tests_pass_with_core` |  |  | The template compiled but its window did not open, after core's card lost its icon: run the app's tests. |
 | `test_new_app.py` | `test_names_are_the_owners` |  |  | Names are the owners. |
 | `test_new_app.py` | `test_refusals` |  |  | Refusals. |
 | `test_new_app.py` | `test_a_folder_without_a_portal_is_refused` |  |  | A folder without a portal is refused. |
@@ -4418,6 +4434,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tour_sync.py` | `test_a_part_without_a_caption_takes_its_time` |  |  | A part without a caption takes its time. |
 | `test_tour_sync.py` | `test_the_pace_takes_its_time_by_the_word` |  |  | The pace takes its time by the word. |
 | `test_tour_sync.py` | `test_the_portal_tour_is_in_sync_at_a_fast_and_a_slow_voice` |  |  | The real tour, run without recording. |
+| `test_tour_sync.py` | `test_the_portal_tours_header_shows_the_sample_values` |  |  | The recording computer's load, time and batteries are not in the video (owner, 15-12-2026), also after a second, when the portal would read them again. |
 | `test_wiki_apps.py` | `test_every_app_has_a_chapter_and_no_chapter_is_left_over` |  |  | Every app has a chapter and no chapter is left over. |
 | `test_wiki_apps.py` | `test_the_overviews_list_exactly_the_apps` |  |  | The app overviews by each app's name; the home page links every app, by a name of its own. |
 | `test_wiki_apps.py` | `test_the_navigation_and_the_readme_name_every_app` |  |  | The navigation and the readme name every app. |

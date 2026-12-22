@@ -80,7 +80,7 @@ def tag_exists(tag: str) -> bool:
 def check_entries(entries, require_tags: bool) -> list[str]:
     errors = []
     apps = {
-        p.name for p in SUITE.glob("apps/*")
+        p.name for p in (SUITE / "apps").iterdir()
         if p.is_dir() and not (p / STANDALONE_MARKER).is_file()
     }
     listed = {e.key for e in entries}

@@ -1,3 +1,11 @@
+Changelog: 22-12-2026 14:14:48
+
+Fixed. Closing the window while a command runs raised a NameError, because STOP_GRACE_MS was gone from command_line.py. The constant is back.
+Fixed. The tests import QtNetwork and QtTest before a widget exists, as bc250-bazzite's tests do.
+Fixed. Docstrings, comments, the layout of the imports and the order of two checks in show_state() follow bc250-bazzite again. Nothing changes in the window.
+Added. Two tests: closing the window while a command runs, and the Finished box that is off while the pull is the step to do.
+All from the check of issue 178 of Nexus Improvements against bc250-bazzite.
+
 Changelog: 19-12-2026 00:10:07
 
 Fixed. A command the app runs in the background shows no console window anymore.

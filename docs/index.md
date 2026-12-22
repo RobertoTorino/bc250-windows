@@ -91,8 +91,8 @@ guides.
 
 The portal installs, opens, updates and removes the apps. It runs fullscreen, and you use it with the keyboard,
 the mouse or a controller. Each app is a tile. Press a tile to open its app. The tile's menu installs or removes the
-app. An orange dot shows an update. The portal marks the apps that **change the board**. It asks before it installs or
-opens them.
+app. An orange dot shows an update. An orange triangle marks an app that **changes the board**. The portal asks
+before it installs or opens such an app.
 
 [About the portal](portal.md){ .md-button }
 </div>
@@ -118,7 +118,7 @@ It is the latest release on GitHub.
 
 ### Do the apps change my board?
 
-Only the apps marked **changes the board** do. These changes are all software-only, and you can undo them. The
+Only the apps with an orange triangle on their tile do. These changes are all software-only, and you can undo them. The
 portal asks before it installs or opens such an app. The chapter of each such app opens with a **Changes the board**
 box. It says what the app touches and what stays after a restart or a power off. It says what the app never touches,
 such as the BIOS or the firmware. It also says how you undo the change. The portal shows the same text when you

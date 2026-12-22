@@ -43,7 +43,7 @@ def pictures() -> dict[str, Path]:
     found.update({f"assets/portal/{p.name}": p for p in sorted(portal.glob("*")) if p.is_file()})
     for category in sorted(p for p in (SUITE / "icons").iterdir() if p.is_dir()):
         found[f"assets/categories/{category.name}.webp"] = category / f"{category.name}-256.webp"
-    apps = {app.name: app for app in sorted(SUITE.glob("apps/*"))}
+    apps = {app.name: app for app in sorted((SUITE / "apps").iterdir())}
     for name, app in apps.items():
         for p in sorted((app / "images").glob("*")) if (app / "images").is_dir() else []:
             found[f"assets/{name}/{p.name}"] = p

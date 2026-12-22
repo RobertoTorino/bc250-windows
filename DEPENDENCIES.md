@@ -17,7 +17,7 @@ An app's Python and the packages in its own environment come with the app and ar
 | Basis | Meaning |
 |---|---|
 | Our code | This repository's code does it this way on Windows already |
-| `ACTIONS.md` n | Row n of `ACTIONS.md` decides it or keeps it open |
+| Issue n | Issue n of Nexus Improvements decides it or keeps it open |
 | Notes | `notes/` records it from the test board |
 | Windows Portable | Windows Portable does it this way. It is a comparison, not a decision |
 | Windows 11 | It is part of Windows 11. It is not tried on the board for this use |
@@ -51,7 +51,7 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 Board Test | `vkmark` | no | Not chosen. Its project names no Windows build | no | Open |
 | BC-250 Board Test | `glmark2` | no | Not chosen. Its project names no Windows build | no | Open |
 | BC-250 Board Test | `vkcube` | no | `vkcube.exe` of the Vulkan SDK for Windows | no | Lead |
-| BC-250 Board Test | `sensors` | no | Upstream's driver reads the temperatures and the fan (`bc250kmd_cli fan`, `telemetry`). A module of our own goes between, as `ACTIONS.md` 8a says | no | Notes |
+| BC-250 Board Test | `sensors` | no | Upstream's driver reads the temperatures and the fan (`bc250kmd_cli fan`, `telemetry`). A module of our own goes between | no | Notes |
 | BC-250 Board Test | `vulkaninfo` | no | `vulkaninfo.exe` of the Vulkan SDK for Windows | no | Lead |
 | BC-250 Board Test | `glxinfo` | no | Not chosen | no | Open |
 | BC-250 Board Test | `vainfo` | no | Not chosen. Windows decodes video through Direct3D 11, as Windows Portable's Remote Play does | no | Windows Portable |
@@ -98,14 +98,14 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 GPU Manager | `cyan-skillfish-governor-smu` | yes | Upstream's driver controls the GPU's clock. `bc250kmd_cli` reads it and has commands that set it. The setting commands are not run yet | yes | Notes |
 | BC-250 GPU Manager | `busctl` | yes | `bc250kmd_cli`, the tool of upstream's driver | yes | Notes |
 | BC-250 GPU Manager | `radeontop` | no | Not chosen. Windows has GPU load counters (`Get-Counter`). Upstream's driver has `bc250kmd_cli telemetry` | no | Open |
-| BC-250 GPU Manager | `rpm` | no | Not chosen. It follows the GPU Manager for Windows | no | `ACTIONS.md` 10 |
+| BC-250 GPU Manager | `rpm` | no | Not chosen. It follows the GPU Manager for Windows | no | Issue 111 |
 | BC-250 GPU Manager | `rpm-ostree` | no | None. Windows has no deployments | no | Not needed |
 | BC-250 GPU Manager | `lscpu` | no | `Win32_Processor` (`Get-CimInstance`) | no | Our code |
 | BC-250 GPU Manager | `findmnt` | no | None. Windows has no `gpu_metrics` file | no | Not needed |
 | BC-250 GPU Manager | `free` | no | `Win32_OperatingSystem` (`Get-CimInstance`) | no | Our code |
 | BC-250 GPU Manager | `systemd-inhibit` | no | Windows' `SetThreadExecutionState` | no | Windows 11 |
 | BC-250 Upscaler Manager | `xdg-open` | no | Windows' default program for a file, folder or link (`os.startfile`) | no | Our code |
-| BC-250 CU Unlock | `umr` | yes | Upstream's driver switches the compute units on (`bc250kmd_cli state set CuMode`). It ran on the test board with 38 units. The suite's own logic is `ACTIONS.md` 11 | yes | Notes |
+| BC-250 CU Unlock | `umr` | yes | Upstream's driver switches the compute units on (`bc250kmd_cli state set CuMode`). It ran on the test board with 38 units. The suite's own logic is issue 134 of Nexus Improvements | yes | Notes |
 | BC-250 CU Unlock | `memtest_vulkan` | no | memtest_vulkan's Windows build (`memtest_vulkan-<version>.exe`) | no | Lead |
 | BC-250 CU Unlock | `vkpeak` | no | vkpeak's Windows build (`vkpeak-<date>-windows.zip`) | no | Lead |
 | BC-250 CU Unlock | `vkmark` | no | Not chosen. Its project names no Windows build | no | Open |
@@ -114,17 +114,17 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 CU Unlock | `systemctl` | yes | None. Upstream's driver applies the setting at its own start | no | Notes |
 | BC-250 CU Unlock | `journalctl` | yes | Windows' event log (`Get-WinEvent`) | yes | Our code |
 | BC-250 CU Unlock | `systemd-inhibit` | no | Windows' `SetThreadExecutionState` | no | Windows 11 |
-| BC-250 Core Unlock | `stress-ng` | yes | stress-ng from Cygwin, as 12 files: `stress-ng.exe` and the Cygwin libraries it needs. Win Quickfix installs them | yes | `ACTIONS.md` 12 |
-| BC-250 Core Unlock | `setpci` | yes | `bc250acpi.efi` unlocks the cores before Windows starts. The app makes and deletes `cores.on` | yes | `ACTIONS.md` 12 |
-| BC-250 Core Unlock | `lspci` | yes | None. `bc250acpi.efi` does the unlock | no | `ACTIONS.md` 12 |
+| BC-250 Core Unlock | `stress-ng` | yes | stress-ng from Cygwin, as 12 files: `stress-ng.exe` and the Cygwin libraries it needs. Win Quickfix installs them | yes | Issue 141 |
+| BC-250 Core Unlock | `setpci` | yes | `bc250acpi.efi` unlocks the cores before Windows starts. The app makes and deletes `cores.on` | yes | Issue 141 |
+| BC-250 Core Unlock | `lspci` | yes | None. `bc250acpi.efi` does the unlock | no | Issue 141 |
 | BC-250 Core Unlock | `taskset` | yes | Windows' processor affinity of a process, set before it runs, with its children in a job object | yes | Our code |
-| BC-250 Core Unlock | `mprime` | no | Prime95 for Windows (`p95v<version>.win64.zip`). Win Quickfix installs it | no | `ACTIONS.md` 12 |
+| BC-250 Core Unlock | `mprime` | no | Prime95 for Windows (`p95v<version>.win64.zip`). Win Quickfix installs it | no | Issue 141 |
 | BC-250 Core Unlock | `ras-mc-ctl` | no | Windows' hardware error events (WHEA) in the System log, read with `wevtutil` | no | Our code |
 | BC-250 Core Unlock | `sudo` | yes | Windows' administrator prompt, once for the scan, the unlock, Install and Uninstall each | yes | Our code |
-| BC-250 Core Unlock | `systemctl` | yes | The boot entry of `bc250acpi.efi` (`bcdedit`) | yes | `ACTIONS.md` 3 |
+| BC-250 Core Unlock | `systemctl` | yes | The boot entry of `bc250acpi.efi` (`bcdedit`) | yes | Our code |
 | BC-250 Core Unlock | `journalctl` | yes | Windows' event log (`wevtutil`) | yes | Our code |
 | BC-250 Core Unlock | `systemd-inhibit` | no | Windows' `SetThreadExecutionState` | no | Our code |
-| BC-250 Persistent ACPI | `sudo` | yes | Windows' administrator prompt, for the boot entry of `bc250acpi.efi` (`bcdedit`) | yes | `ACTIONS.md` 3 |
+| BC-250 Persistent ACPI | `sudo` | yes | Windows' administrator prompt, for the boot entry of `bc250acpi.efi` (`bcdedit`) | yes | Our code |
 | BC-250 Persistent ACPI | `ujust` | no | None. `ujust` is Bazzite's own | no | Not needed |
 | BC-250 Persistent ACPI | `grub2-mkconfig` | no | None. Windows has no GRUB | no | Not needed |
 | BC-250 System Overlay | None | no | None | no | Not needed |
@@ -149,7 +149,7 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 Mesh Shaders | `curl` | yes | Not chosen. Upstream's driver brings its own RADV for Vulkan. A patched build of it is not looked at | yes | Notes |
 | BC-250 Mesh Shaders | `podman` | yes | Not chosen. Upstream's driver brings its own RADV for Vulkan. A patched build of it is not looked at | yes | Notes |
 | BC-250 Mesh Shaders | `restorecon` | no | None. Windows has no SELinux | no | Not needed |
-| BC-250 Memory Manager | `pkexec` | yes | Not chosen. No ordinary program may reach the CMOS ports. `bc250acpi.efi` writes the split before Windows starts | yes | `ACTIONS.md` 13 |
+| BC-250 Memory Manager | `pkexec` | yes | Not chosen. No ordinary program may reach the CMOS ports. `bc250acpi.efi` writes the split before Windows starts | yes | Issue 135 |
 | BC-250 Memory Manager | `btrfs` | no | None. Windows manages its own page file | no | Not needed |
 | BC-250 Memory Manager | `fallocate` | no | None. Windows manages its own page file | no | Not needed |
 | BC-250 Memory Manager | `mkswap` | no | None. Windows manages its own page file | no | Not needed |
@@ -157,7 +157,7 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 Memory Manager | `semanage` | no | None. Windows has no SELinux | no | Not needed |
 | BC-250 Memory Manager | `chcon` | no | None. Windows has no SELinux | no | Not needed |
 | BC-250 Fan Control | `pkexec` | yes | Windows' administrator prompt, one per action | yes | Windows Portable |
-| BC-250 Fan Control | `systemctl` | yes | A Windows service for the thermal guard | yes | `ACTIONS.md` 8 |
+| BC-250 Fan Control | `systemctl` | yes | A Windows service for the thermal guard | yes | Issue 110 |
 | BC-250 Fan Control | `busctl` | no | `bc250kmd_cli`, the tool of upstream's driver | no | Notes |
 | BC-250 Fan Control | `notify-send` | no | A Windows notification | no | Windows 11 |
 | BC-250 Fan Control | `restorecon` | no | None. Windows has no SELinux | no | Not needed |

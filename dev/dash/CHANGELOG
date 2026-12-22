@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 15:10:33
+
+Fixed. The dashboard's tile keeps its height and its line under the name, now that the portal's tile is lower. The test no longer asks for the portal's tile height and state sizes.
+
 Changelog: 19-12-2026 00:28:17
 
 Fixed. A path in a message shows no user name anymore. The user's folders are written as Windows writes them for anyone, such as %USERPROFILE%.

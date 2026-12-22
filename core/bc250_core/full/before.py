@@ -86,6 +86,7 @@ class CheckDialog(QDialog):
         role = QDialogButtonBox.ButtonRole.ActionRole
         self.close_button = self.buttons.addButton(start or "Close and play", role)
         self.close_button.clicked.connect(self.close_and_play)
+        self.play_button = None
         if not start:
             self.play_button = self.buttons.addButton("Just play", role)
             self.play_button.clicked.connect(lambda: self.done(PLAY))

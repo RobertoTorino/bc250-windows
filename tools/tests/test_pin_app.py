@@ -17,40 +17,13 @@ spec.loader.exec_module(pin_app)
 SHA = "ab" * 32
 
 
-# A manifest as the suite's is written: comments, an app before and one after, a text of several lines.
-MANIFEST = '''# The apps of this portal release.
-
-[apps.check]
-name = "Win Board Test"
-tag = "win-check-v5.2.0"
-sha256 = "966fb6e03369fde73f4ae32b6ce44b885c8ea36ed7c492297e0833a1f6a8d430"
-required = true
-
-[apps.fan]
-name = "Win Fan Control"
-summary = "Temperatures and fan speeds."     # shown on the pill
-tag = "win-fan-v1.4.2"
-sha256 = "77935d7af0c20ab5acd54d254ee2ddfd2ff284dd917cdc7ea46ff0b576c41aa8"
-changes_board = true
-board_change = """
-The app starts a service.
-Undo: Remove.
-"""
-
-[apps.sftp]
-name = "Win SFTP Manager"
-tag = "win-sftp-v3.1.0"
-sha256 = ""
-'''
-
-
 def test_pin_changes_only_that_app():
-    text = MANIFEST
-    block = text[text.index("[apps.fan]"):]
+    text = (TOOLS.parent / "portal" / "apps.toml").read_text(encoding="utf-8")
+    block = text[text.index("[apps.check]"):]
     old_tag, old_sha = (re.search(rf'^{f} = "(.*)"$', block, re.M)[1] for f in ("tag", "sha256"))
-    new = pin_app.pin(text, "fan", "win-fan-v9.9.9", SHA)
+    new = pin_app.pin(text, "check", "win-check-v9.9.9", SHA)
     changed = [(a, b) for a, b in zip(text.splitlines(), new.splitlines()) if a != b]
-    assert changed == [(f'tag = "{old_tag}"', 'tag = "win-fan-v9.9.9"'),
+    assert changed == [(f'tag = "{old_tag}"', 'tag = "win-check-v9.9.9"'),
                        (f'sha256 = "{old_sha}"', f'sha256 = "{SHA}"')]
     assert len(new.splitlines()) == len(text.splitlines())
 

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Every app takes core's modules from bc250_core, bundled at release (owner, 04-12-2026: one template for every app).
-No app carries a copy: a file of an app that has the code of a core module fails, and so does a file named as one of
-those four. An app's own module of such a name, with code of its own, is named in OWN."""
+Until then five apps of bc250-bazzite carried copies of core's instance.py, upstream.py, theme.py and exit_keys.py. No
+app carries a copy again: a file of an app that has the code of a core module fails, and so does a file named as one
+of those four. An app's own module of such a name, with code of its own, is named in OWN."""
 
 from __future__ import annotations
 

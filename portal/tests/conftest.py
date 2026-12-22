@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import sys
 from pathlib import Path
@@ -10,11 +11,19 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# The PyQt6 modules the portal and its tests import later, imported before a widget exists: Python crashed when
+# the garbage collector destroyed a leftover widget inside such an import (tools/tests/test_qt_imports.py).
+for module in ("QtMultimedia", "QtMultimediaWidgets", "QtNetwork", "QtTest"):
+    try:
+        importlib.import_module(f"PyQt6.{module}")
+    except ImportError:                 # not in this environment: the code that imports it says so
+        pass
 # core reads the chosen theme when it is imported, before a fixture runs: not the one chosen on this machine
 os.environ["APPDATA"] = str(Path(__file__).resolve().parent / "no-settings")
 
 SUITE = Path(__file__).resolve().parents[2]      # the suite: the repository
-# A manifest with apps for the tests of the window, the view and the updates: the shipped one has no app yet.
+# A manifest with apps for the tests of the window, the view and the updates. They need apps with keys and fields that
+# the shipped manifest does not have.
 SAMPLE = Path(__file__).resolve().parent / "fixtures" / "apps.toml"
 sys.path.insert(0, str(SUITE / "core"))         # the release bundles core; in the checkout it is at the root
 

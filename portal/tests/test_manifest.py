@@ -155,6 +155,7 @@ def test_no_app_in_the_development_tab():
 def test_shipped_manifest_has_a_category_for_every_app():
     entries = load(MANIFEST)
     assert all(e.category in CATEGORIES for e in entries)
+    assert "sftp" in {e.key for e in entries if e.category == "management"}
     assert "[checkout." not in MANIFEST.read_text(encoding="utf-8")           # only released apps
 
 
@@ -181,6 +182,8 @@ def test_bad_sha_and_toml():
 def test_shipped_manifest_lists_every_app_with_board_test_first():
     entries = load(MANIFEST)
     assert not entries or (entries[0].key == "check" and entries[0].required)
+    # Board Test and the quickfixes come with the portal (owner, 15-11-2026); every other app is optional.
+    assert [e.key for e in entries if e.required] == ["check", "quickfix"]
     apps = SUITE / "apps"
     listed = {p.name for p in apps.iterdir() if p.is_dir() and not (p / ".standalone").is_file()} if apps.is_dir() \
         else set()

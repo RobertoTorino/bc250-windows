@@ -42,6 +42,7 @@ if ($Release) {
     Set-Content -LiteralPath (Join-Path $R "program\$Exe") -Value 'stand-in' -Encoding ascii
     Set-Content -LiteralPath (Join-Path $R 'program\_internal\marker.txt') -Value 'marker' -Encoding ascii
     Copy-Item -LiteralPath (Join-Path $Suite 'apps\datstation\install.ps1'), (Join-Path $Suite 'apps\datstation\LICENSE') -Destination $R
+    Set-Content -LiteralPath (Join-Path $R 'MANUAL.md') -Value 'the manual' -Encoding ascii
 }
 $Installer = Join-Path $R 'install.ps1'
 
@@ -56,7 +57,10 @@ Write-Host '== 1. install from the release folder'
 $rc = Run 'log1' @()
 Check 'exit 0' { $rc -eq 0 }
 Check 'program copied with its _internal folder' { (Test-Path (Join-Path $A $Exe)) -and (Test-Path (Join-Path $A '_internal')) }
-Check 'LICENSE copied, install.ps1 not' { (Test-Path (Join-Path $A 'LICENSE')) -and -not (Test-Path (Join-Path $A 'install.ps1')) }
+Check 'LICENSE and MANUAL.md copied, install.ps1 not' {
+    (Test-Path (Join-Path $A 'LICENSE')) -and (Test-Path (Join-Path $A 'MANUAL.md')) -and
+    -not (Test-Path (Join-Path $A 'install.ps1'))
+}
 Check 'Start-menu entry starts the installed exe' { (Test-Path $Menu) -and ((Target $Menu) -eq (Join-Path $A $Exe)) }
 Check 'the way into Steam named' { (Log 'log1') -match 'choose Add to Steam' }
 Check 'Desktop shortcut' { (Test-Path $Desk) -and ((Target $Desk) -eq (Join-Path $A $Exe)) }

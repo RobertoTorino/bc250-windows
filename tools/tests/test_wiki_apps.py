@@ -10,7 +10,7 @@ import tomllib
 from pathlib import Path
 
 SUITE = Path(__file__).resolve().parents[2]
-APPS = tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8")).get("apps", {})
+APPS = tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8"))["apps"]
 _ICONS = tomllib.loads((SUITE / "icons" / "categories.toml").read_text(encoding="utf-8"))
 for _marker in sorted(SUITE.glob("apps/*/.standalone")):
     _init = next(_marker.parent.glob("*/__init__.py")).read_text(encoding="utf-8")

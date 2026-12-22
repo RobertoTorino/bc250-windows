@@ -351,10 +351,10 @@ def families() -> str:
            "- *the family* is the suite's state color",
            "- *text tint* is its lighter tint for text on a dark surface",
            "- *line tint* is its lighter tint for the bright middle of a glowing line or particle",
-           "- *brand or icon* is a color that belongs to something else, such as a ported tool or an icon",
+           "- *brand or icon* is a color that belongs to something else, such as PlayStation, a ported tool or an icon",
            "- *hardware* is a color the device shows",
            "- *deviation* is a second color for a job the family already has a color for", "",
-           "There is no deviation.", ""]
+           "There is no deviation. The last ones were unified on 26-10-2026.", ""]
     for hue, rows in FAMILIES:
         out += [f"### {hue}", "", "| Color | Hex | Kind | Where and why |", "| --- | --- | --- | --- |"]
         for hex_, kind, use in rows:
@@ -465,8 +465,8 @@ PORTAL_DESIGN = "portal/bc250_portal/design.py"     # the portal's sizes and fon
 # Nexus Dashboard: the portal's Big Picture layout in Nexus's colors (owner, 11-12-2026)
 DASHBOARD = """The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
 `design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
-differ. Its tiles are the portal's 244 x 294 px, with the icon at 184 px. The title is 44 px. Minimize and close are
-the portal's 78 px symbols.
+differ. Its tiles are 244 x 294 px, higher than the portal's for the line under the name. The icon is 184 px. The title
+is 44 px. Minimize and close are the portal's 78 px symbols.
 
 - `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.
 - `#17b6a7` Teal: a tile's or a symbol's frame with the focus, and its fill under the mouse.
@@ -551,8 +551,8 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
                        "`dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family.",
                        NEXUS_APP_TEXT, NEXUS_APP_BLOCKS))
     out.append(section("Nexus Dashboard for Windows", DASHBOARD, [], []))
-    out.append("## The apps' own colors\n\nThese colors come on top of the theme. They are in the code that uses "
-               "them.\n")
+    out.append("## The apps' own colors\n\nThese colors come on top of the theme. They are in each app's "
+               "`style.py` or in the code that uses them.\n")
     out.append(section("Game managers", "Win shadPS4 Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 "
                        "Manager, Win Vita3K Manager and Win Xenia Manager take their look from `core/bc250_core/gaming.py`. It is a black design of their own, "
                        "whatever the theme, in five colors: black, the amber, green, orange and silver.", GAMING_TEXT,

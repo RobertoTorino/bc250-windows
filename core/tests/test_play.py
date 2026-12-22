@@ -340,8 +340,8 @@ class GameLog:
     def __init__(self):
         self.calls: list = []
 
-    def begin(self, command, controllers, game=""):
-        self.calls.append(("begin", list(command), controllers, game))
+    def begin(self, command, controllers, game="", started=None):
+        self.calls.append(("begin", list(command), controllers, game, started))
 
     def feed(self):
         if self.calls[-1] != "feed":
@@ -383,8 +383,8 @@ def test_the_emulator_log_and_the_recording_keys_follow_the_game():
     code = play.run(["C:/emu/emu.exe", "-g", "C:/games/a"], Path("C:/emu"), start=lambda command, cwd: process,
                     pad=lambda: pad, close=close, clock=clock, sleep=clock.sleep, gamelog=log, recorder=keys)
     assert code == 0
-    assert log.calls == [("begin", ["C:/emu/emu.exe", "-g", "C:/games/a"], ["Xbox Wireless Controller"], "C:/games/a"),
-                         "feed", ("end", 0, True)]                              # closed by the chord
+    assert log.calls == [("begin", ["C:/emu/emu.exe", "-g", "C:/games/a"], ["Xbox Wireless Controller"], "C:/games/a",
+                          4242), "feed", ("end", 0, True)]                      # closed by the chord
     assert keys.calls == ["begin", ("tick", 4242), "close"]
 
 
@@ -397,4 +397,4 @@ def test_without_a_controller_reader_the_log_says_the_controllers_were_not_read(
     def no_pad():
         raise ImportError("no pygame")
     play.run(["C:/emu/emu.exe"], Path("C:/emu"), start=lambda command, cwd: process, pad=no_pad, gamelog=log)
-    assert log.calls == [("begin", ["C:/emu/emu.exe"], None, ""), ("end", 3, False)]
+    assert log.calls == [("begin", ["C:/emu/emu.exe"], None, "", 4242), ("end", 3, False)]

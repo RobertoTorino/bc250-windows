@@ -35,8 +35,8 @@ It reads the SPI masks back, and again every 10 s under load in the test.
 On Windows this needs a way to write three GPU registers while Windows runs. An ordinary program cannot. These are
 the ways, and none exists yet:
 
-- A small kernel driver of our own writes the three registers. The hardware monitor asks the same question
-  (`ACTIONS.md` 8a). This one is more delicate, because the GPU already has a driver.
+- A small kernel driver of our own writes the three registers. The hardware monitor asks the same question.
+  This one is more delicate, because the GPU already has a driver.
 - `bc250acpi.efi` writes them before Windows starts. Not tried. The GPU driver's start may set these registers
   again.
 
@@ -45,4 +45,4 @@ test of the board.
 
 ## Open
 
-- The CU unlock with the suite's logic on Windows (`ACTIONS.md` 11 and 11a).
+- The CU unlock with the suite's logic on Windows (issue 134 of Nexus Improvements).

@@ -5,7 +5,6 @@ pictures without a copy (no Pillow, or not shown)."""
 from __future__ import annotations
 
 import importlib.util
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -48,8 +47,8 @@ def test_only_pictures_a_page_names_are_converted(tmp_path):
 def test_every_app_chapter_shows_its_icon():
     """An app's chapter starts with the app's icon beside its heading (two chapters once lacked it)."""
     docs = SUITE / "docs"
-    manifest = tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8")).get("apps", {})
-    chapters = [docs / "apps" / f"{key}.md" for key in manifest]         # the other pages there are no app's chapter
+    chapters = [p for folder in ("apps",) for p in (docs / folder).glob("*.md")
+                if p.name not in ("index.md", "categories.md", "covers.md", "recording.md")]
     missing = [p.relative_to(docs).as_posix() for p in sorted(chapters) if "{ .app-logo }" not in p.read_text("utf-8")]
     assert not missing, f"no icon beside the heading: {', '.join(missing)}"
 

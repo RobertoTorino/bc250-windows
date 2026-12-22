@@ -16,7 +16,7 @@ import portal_tour  # noqa: E402
 def test_the_wikis_portal_tour_was_recorded_from_this_portal():
     assert not portal_tour.stale(), (
         "The portal changed since the wiki's Portal Tour was recorded. Record it again with "
-        "tools/record-tour.sh --wiki-only, or, when the change does not show in the video, run "
+        "tools/record-tour.sh --wiki, or, when the change does not show in the video, run "
         "python3 tools/portal_tour.py --stamp. When the change is one the wiki describes, its Portal page "
         "(docs/portal.md) changes with it.")
 

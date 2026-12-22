@@ -12,7 +12,7 @@ SUITE = Path(__file__).resolve().parents[2]
 
 
 def test_the_bug_reports_apps_are_the_manifests():
-    apps = list(tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8")).get("apps", {}))
+    apps = list(tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8"))["apps"])
     text = (SUITE / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml").read_text(encoding="utf-8")
     dropdown = text[text.index("id: app"):]
     options = dropdown[dropdown.index("options:"):dropdown.index("validations:")]

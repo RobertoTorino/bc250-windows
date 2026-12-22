@@ -44,24 +44,6 @@ def set_theme(theme: Theme) -> None:
     _theme = theme
 
 
-def accent() -> str:
-    """The accent of the theme the widgets draw with: the main action."""
-    return _theme.accent
-
-
-def outline() -> str:
-    """The border under the mouse and with the focus, in the theme the widgets draw with (theme.outline)."""
-    return theme_outline(_theme)
-
-
-def state_colour(kind: str) -> str | None:
-    """A state's color in the theme the widgets draw with: None for neutral. A failure is the theme's own red where
-    it has one (Nexus), our orange otherwise (owner, 05-12-2026)."""
-    if kind == "neutral":
-        return None
-    return _theme.red if kind == "bad" and _theme.red else STATE_COLORS.get(kind)
-
-
 class Popups(NamedTuple):
     """How a tooltip and an info symbol's text look. The defaults are an app window's; a full-screen window, read
     from the couch, sets its own (full/popups.py)."""
@@ -87,6 +69,24 @@ def set_popups(popups: Popups) -> None:
     _popups = popups
     if RoundedToolTip._instance is not None and not sip.isdeleted(RoundedToolTip._instance):
         RoundedToolTip._instance.restyle()
+
+
+def accent() -> str:
+    """The accent of the theme the widgets draw with: the main action."""
+    return _theme.accent
+
+
+def outline() -> str:
+    """The border under the mouse and with the focus, in the theme the widgets draw with (theme.outline)."""
+    return theme_outline(_theme)
+
+
+def state_colour(kind: str) -> str | None:
+    """A state's color in the theme the widgets draw with: None for neutral. A failure is the theme's own red where
+    it has one (Nexus), our orange otherwise (owner, 05-12-2026)."""
+    if kind == "neutral":
+        return None
+    return _theme.red if kind == "bad" and _theme.red else STATE_COLORS.get(kind)
 
 
 class StatusPill(QLabel):
@@ -168,16 +168,16 @@ class MetricBox(QFrame):
                 label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
             layout.addWidget(label)
 
-    def set_value(self, text: str, tooltip: str = "") -> None:
-        self.value.setText(text)
-        self.setToolTip(tooltip)
-        if self.peers:
-            _even(self.peers)
-
     def set_fonts(self, value: int, caption: int) -> None:
         """Both lines at another size, in px, for a window read from the couch."""
         self.value.setStyleSheet(header_font() + f"font-size:{value}px; font-weight:800;")
         self.caption.setStyleSheet(f"font-size:{caption}px; font-weight:600;")
+        if self.peers:
+            _even(self.peers)
+
+    def set_value(self, text: str, tooltip: str = "") -> None:
+        self.value.setText(text)
+        self.setToolTip(tooltip)
         if self.peers:
             _even(self.peers)
 

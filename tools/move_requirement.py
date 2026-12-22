@@ -25,22 +25,19 @@ test failed."""
 
 from __future__ import annotations
 
-import datetime
 import json
 import os
 import re
 import subprocess
 import sys
 import tomllib
-import urllib.error
-import urllib.request
-import zoneinfo
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-SUITE = Path(__file__).resolve().parent.parent
-TIMEOUT = 30
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from move_pin import SUITE, CheckError, Fetch, _version, add_entry, fetch, now  # noqa: E402
+
 PYPI = "https://pypi.org/pypi/{name}/json"
 PORTAL_REQUIREMENTS = SUITE / "portal" / "requirements.txt"
 CORE_PROJECT = SUITE / "core" / "pyproject.toml"
@@ -51,42 +48,6 @@ CATALOG = Path("dev") / "deps" / "nexus_deps" / "catalogs" / "bc250-windows.toml
 LOOK_IN = ("apps", "core", "portal", "dev", "docs", "tools")    # where a line may still name an old specifier
 SKIP_DIRS = {"__pycache__", "site-packages", "node_modules", ".git"}
 VENVS = (".venv-windows/Scripts/python.exe", ".venv/Scripts/python.exe")      # as ./test.sh picks it
-
-Fetch = Callable[[str], bytes]
-
-
-class CheckError(Exception):
-    pass
-
-
-def fetch(url: str) -> bytes:
-    try:
-        request = urllib.request.Request(url, headers={"User-Agent": "bc250-move-requirement"})
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            return response.read()
-    except urllib.error.HTTPError as error:
-        raise CheckError(f"{url}: the server answered {error.code}") from error
-    except (urllib.error.URLError, OSError) as error:
-        raise CheckError(f"{url}: {getattr(error, 'reason', error)}") from error
-
-
-def _version(tag: str) -> tuple[int, ...]:
-    parts = tag.lstrip("v.").split("-")[0].split(".")
-    return tuple(int(p) for p in parts if p.isdigit())
-
-
-def now() -> str:
-    """The CHANGELOG's time: Amsterdam's."""
-    return datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y %H:%M:%S")
-
-
-def add_entry(changelog: Path, sentence: str, stamp: str) -> None:
-    """A new entry on top of *changelog*, before its newest one."""
-    text = changelog.read_text(encoding="utf-8")
-    at = text.find("Changelog: ")
-    at = len(text) if at < 0 else at
-    entry = f"Changelog: {stamp}\n\n{sentence}\n\n"
-    changelog.write_text(text[:at] + entry + text[at:], encoding="utf-8", newline="\n")
 
 
 @dataclass

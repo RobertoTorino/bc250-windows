@@ -1,3 +1,31 @@
+Changelog: 22-12-2026 15:10:33
+
+Fixed. The wiki describes the portal's tile with marks: the portal chapter, the home page and the categories page.
+Fixed. The wiki's picture of the portal shows one app with an update and one that is not installed. The Portal Tour's captions and pointer follow the tile with marks. The video is not recorded again yet.
+Added. The development chapter names platform.notify(), and the architecture chapter says that the tests of tools/check-release.ps1 set BC250_ELEVATED.
+From the check of issue 178 of Nexus Improvements against bc250-bazzite.
+
+Changelog: 22-12-2026 14:14:48
+
+Added. tools/check-release.ps1 reads BC250_ELEVATED in place of the administrator check, as the installers do. Its tests no longer skip as administrator, so CI runs them.
+Added. Five tests of tools/check-release.ps1: a draft with a stand-in gh, a draft that is not there, a release GitHub has not built, the tag from portal\VERSION and an unknown mode.
+Added. The installer tests check more. MANUAL.md is copied beside LICENSE. An update keeps what an app holds beside its program. The dev apps answer --help. The portal's uninstall leaves Nexus Installer Tests alone.
+Added. Tests from bc250-bazzite in tools/tests: a new app's own tests pass with core, and the Portal Tour's header keeps its sample values.
+Fixed. tools/move_pin.py sends GitHub's Accept header only to GitHub. tools/move_requirement.py takes its shared functions from tools/move_pin.py.
+Fixed. A new app from tools/new_app.py imports QtNetwork early in its tests, and takes the PyQt6 specifier from core.
+Fixed. tools/record-tour.sh and tools/portal_tour.py name the checkout's folder with the wiki's video, so docs/videos is not read as the Videos folder.
+Fixed. tools/clean_caches.py, tools/all_tests.py and tools/ci_local.py follow bc250-bazzite again in the order of their lines and in run_step().
+Fixed. Tests, docstrings and comments in tools follow bc250-bazzite again. The texts that tools/make_design.py and tools/design_icons.py write into DESIGN.md do too.
+All from the check of issue 178 of Nexus Improvements against bc250-bazzite.
+
+Changelog: 22-12-2026 12:18:54
+
+Fixed. ACTIONS.md, ACTION-LIST.md and COMPARISON.md are gone. Their open rows are issues in Nexus Improvements, and each issue's note names its row. DEPENDENCIES.md, notes/cu-unlock.md, bc250-acpi-efi's docs/process.md and the README of apps/driver/later name the issue now, or no row. Three comments no longer name a row: in apps/check/board-test.ps1, portal/bc250_portal/status.py and bc250-acpi-efi/src/main.c. The last versions of the three files are in commit c385d6a.
+
+Changelog: 22-12-2026 07:35:11
+
+Added. The development machine lists the Windows Performance Toolkit, for reading a trace of a benchmark series.
+
 Changelog: 20-12-2026 15:16:46
 
 Added. CLAUDE.md names the five boards near its top. It also says that an improvement another suite can use goes under To copy in Nexus Improvements.

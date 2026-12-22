@@ -26,7 +26,8 @@
 # saved ones back and removes the apps installed during the test. An app updated during the test stays updated. --keep makes the tested
 # portal your own; restore does the putting back by hand, after --no-start or a test that was cut short.
 # The release is downloaded into %TEMP%\bc250-release-check\, emptied first. BC250_RELEASE_URL overrides the
-# download address and BC250_DESKTOP_DIR the Desktop folder (tests). Run it as your own user, not as administrator.
+# download address, BC250_DESKTOP_DIR the Desktop folder and BC250_ELEVATED the administrator check (tests). Run it
+# as your own user, not as administrator.
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path        # the checkout: portal\VERSION, portal\run.ps1
 $Url = if ($env:BC250_RELEASE_URL) { $env:BC250_RELEASE_URL } else { 'https://github.com/RobertoTorino/bc250-windows/releases/download' }
@@ -349,9 +350,9 @@ foreach ($arg in ($args | Select-Object -Skip 1)) {
     }
 }
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
-if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Die 'Run this as your own user, not as administrator.'
-}
+$elevated = if ($env:BC250_ELEVATED) { $env:BC250_ELEVATED -eq '1' } else {
+    $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
+if ($elevated) { Die 'Run this as your own user, not as administrator.' }
 if ($Purge -and $Mode -ne 'remove') { Die '--purge only goes with remove.' }
 
 # The suite is your own when a portal is installed that no test marked. A test over it saves it first, to put it

@@ -465,7 +465,7 @@ static void publish(const struct result *r)
 }
 
 /* The picture sizes the firmware offers, for the question whether a desktop larger than 1024x768 can be had before
- * Windows starts (ACTIONS.md 6). Read only: QueryMode asks, nothing is set. Stored as text in the variable Bc250Gop:
+ * Windows starts. Read only: QueryMode asks, nothing is set. Stored as text in the variable Bc250Gop:
  *   cur=1024x768 modes=640x480,800x600,1024x768        or        none     (no graphics output protocol) */
 static void publish_gop(void)
 {

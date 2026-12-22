@@ -54,6 +54,11 @@ Check 'nothing written but the icon and the Start-menu entry' {       # Windows 
     $roaming = @(Get-ChildItem -Recurse -File -LiteralPath $env:APPDATA)
     ($local.FullName -join ',') -eq $Icon -and ($roaming.FullName -join ',') -eq $Menu
 }
+Check 'what the Start-menu entry starts takes its arguments' {
+    $script = (Link $Menu).Arguments -replace '^.*-File "([^"]+)"$', '$1'
+    $help = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script --help
+    $LASTEXITCODE -eq 0 -and ($help -join "`n") -match 'run\.ps1 +# open the window'
+}
 
 Write-Host '== 2. again without the Desktop shortcut'
 $rc = Run 'log2' @('--no-desktop-shortcut')

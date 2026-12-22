@@ -103,9 +103,9 @@ class InstanceServer(QObject):
     def __init__(self, parent: QObject | None, name: str):
         super().__init__(parent)
         self.name = name
+        self.answer: Callable[[str], str | None] | None = None      # replies on the same socket, such as to BUSY
         self._server = QLocalServer(self)
         self._sockets: set[QLocalSocket] = set()
-        self.answer: Callable[[str], str | None] | None = None      # replies on the same socket, such as to BUSY
         self._server.newConnection.connect(self._accept)
 
     def listen(self) -> bool:

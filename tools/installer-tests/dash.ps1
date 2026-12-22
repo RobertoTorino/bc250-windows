@@ -86,6 +86,11 @@ Check "the dev venv is made, with the checkout's requirements" {
     (Test-Path (Join-Path $Venv 'Scripts\python.exe')) -and (Log 'log1') -match [regex]::Escape("Creating the dev venv in $Venv") -and
     (Log 'log1') -match 'The dev venv is ready' -and (Get-Content -Raw (Join-Path $T 'pip.log')) -match [regex]::Escape("-r $Repo\requirements-dev.txt")
 }
+Check 'what the Start-menu entry starts takes its arguments' {
+    $script = (Link $Menu).Arguments -replace '^.*-File "([^"]+)"$', '$1'
+    $help = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script --help
+    $LASTEXITCODE -eq 0 -and ($help -join "`n") -match 'run\.ps1 +# open the window'
+}
 
 Write-Host '== 1b. again: the venv stays'
 $rc = Run 'log1b' @()

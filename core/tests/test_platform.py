@@ -59,6 +59,16 @@ def test_open_path_on_windows(windows, monkeypatch):
     assert not platform.open_path("x.unknown")
 
 
+def test_notify_hands_on_to_cores_notification(monkeypatch, tmp_path):
+    """platform.notify is the place the Bazzite suite has it: here it shows the notification of core's notify.py."""
+    from bc250_core import notify
+    sent = []
+    monkeypatch.setattr(notify, "notify", lambda *args: sent.append(args) or True)
+    icon = tmp_path / "icon.png"
+    assert platform.notify("Win PCSX2 Manager", "No controller connected", "Switch your controller on.", icon)
+    assert sent == [("Win PCSX2 Manager", "No controller connected", "Switch your controller on.", icon, None)]
+
+
 def test_show_in_folder(monkeypatch, tmp_path):
     """A saved screenshot shows itself (owner, 06-11-2026): Explorer with the file selected, else the folder."""
     shot = tmp_path / "it's a shot.png"

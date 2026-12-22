@@ -29,9 +29,9 @@ __all__ = ["ACCENT", "ACCENT_CHOSEN", "ACCENT_HOVER", "ACCENT_LINE", "ACCENT_PRE
            "SHEEN", "SILVER", "STYLESHEET", "THEME", "about_symbol", "action_pill", "apply", "caption_link", "link",
            "popup_link", "primary_button", "state_symbol", "surface_style", "tinted"]
 
-SILVER = "#c0c0c0"                      # every text, as BC-250 CU Unlock's
+SILVER = "#c0c0c0"                      # every text (owner, 04-12-2026), as BC-250 CU Unlock's
 LINE = "#333333"                        # the lines and the symbols' ring, as CU Unlock's
-BAD = ORANGE                            # what is not well: orange, in place of red
+BAD = ORANGE                            # what is not well: orange, in place of red (owner, 04-12-2026)
 ACCENT = PORTAL_THEMES["portable"].accent           # the suite's amber, whatever theme the suite has
 ON_ACCENT = PORTAL_THEMES["portable"].accent_text   # text on the amber: dark, as silver does not read on it
 ARROW = (Path(__file__).resolve().parent / "arrow-down.svg").as_posix()     # a choice box's arrow, a thin chevron
@@ -40,7 +40,7 @@ ACCENT_PRESSED = QColor(ACCENT).darker(125).name()
 ACCENT_TINT = "#1A" + ACCENT[1:]        # #AARRGGBB: 10 % amber, for hover and every other table row
 ACCENT_LINE = "#59" + ACCENT[1:]        # 35 % amber, for outlines
 ACCENT_CHOSEN = "#4D" + ACCENT[1:]      # 30 % amber: a table's chosen row, told from the header above the first
-                                        # row; the text keeps the theme's color
+                                        # row (owner, 20-11-2026); the text keeps the theme's color
 DISABLED = "#80808080"                  # 50 % gray: a disabled button, readable as such on light and dark
 # The managers' theme, CU Unlock's black design with the amber as its accent; create_app() takes it.
 THEME = Theme("Gaming", True, window="#000000", base="#050505", alt="#0c0c0c", text=SILVER, button="#1a1a1a",
@@ -152,12 +152,12 @@ def surface_style(colour: str | None = None, selector: str = "QFrame", radius: i
     return _surface_style(colour, selector, radius, THEME)
 
 
-InfoButton = InfoSymbol                 # the managers' info symbols, as CU Unlock's
+InfoButton = InfoSymbol                 # the managers' info symbols, as CU Unlock's (owner, 04-12-2026)
 
 
 def state_symbol(name: str, drawing: symbols.Drawing) -> StateSymbol:
-    """A state of the title row as a symbol: green while all is well, orange otherwise (the two colors of the
-    symbols, in place of green and red). *name* goes before the state in the tooltip."""
+    """A state of the title row as a symbol: green while all is well, orange otherwise (owner, 04-12-2026: the two
+    colors of the symbols, in place of green and red). *name* goes before the state in the tooltip."""
     return StateSymbol(name, drawing, GREEN, BAD)
 
 
@@ -168,7 +168,7 @@ def popup_link(url: str, text: str) -> str:
 
 def about_symbol(name: str, version: str, links: str) -> InfoSymbol:
     """The info symbol at the right end of the title row: the app's name and version, then *links* (the release
-    notes and the wiki). The version left the title for it."""
+    notes and the wiki). The version left the title for it (owner, 04-12-2026)."""
     symbol = InfoSymbol(f"<b>{name}</b><br>Version {version}<br>{links}", "The version, the release notes and the wiki")
     symbol.setFocusPolicy(Qt.FocusPolicy.ClickFocus)    # the first pill keeps the focus when the window opens
     return symbol

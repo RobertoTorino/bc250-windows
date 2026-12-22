@@ -62,9 +62,14 @@ Check 'Desktop shortcut' { (Test-Path $Desk) -and ((Target $Desk) -eq (Join-Path
 
 Write-Host '== 2. update without the Desktop shortcut'
 Set-Content -LiteralPath (Join-Path $A 'stale.txt') -Value 'from an older release' -Encoding ascii
+# Beside the program, where an update leaves it: the camera's firmware
+$Firmware = Join-Path $AppHome 'firmware\cfi-zey1.bin'
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Firmware) | Out-Null
+Set-Content -LiteralPath $Firmware -Value 'x' -Encoding ascii
 $rc = Run 'log2' @('--no-desktop-shortcut')
 Check 'exit 0' { $rc -eq 0 }
 Check 'the old program replaced, nothing left over' { -not (Test-Path (Join-Path $A 'stale.txt')) -and -not (Test-Path "$A.new") }
+Check 'firmware kept over an update' { Test-Path $Firmware }
 Check 'Desktop shortcut removed, Start-menu entry kept' { -not (Test-Path $Desk) -and (Test-Path $Menu) }
 
 Write-Host '== 2b. a program running from the folder is not replaced'
@@ -95,8 +100,6 @@ Check 'the installed app untouched' { Test-Path (Join-Path $A $Exe) }
 
 Write-Host '== 4. uninstall keeps the settings, the log and the firmware'
 New-Item -ItemType Directory -Force -Path $AppHome, (Split-Path -Parent $Ini) | Out-Null
-$Firmware = Join-Path $AppHome 'firmware\cfi-zey1.bin'
-New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Firmware) | Out-Null
 Set-Content -LiteralPath $Ini, (Join-Path $AppHome "$AppId.log"), $Firmware -Value 'x' -Encoding ascii
 $rc = Run 'log4' @('--uninstall')
 Check 'exit 0' { $rc -eq 0 }

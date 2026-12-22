@@ -18,10 +18,15 @@
   },
   {
    "name": "39v9",
-   "date": "21-12-2026",
+   "date": "22-12-2026",
    "games": {
     "Cyberpunk 2077": {
-     "fps": 67
+     "fps": 66.9,
+     "low": 33
+    },
+    "Shadow of the Tomb Raider": {
+     "fps": 89.8,
+     "low": 47.9
     }
    }
   }

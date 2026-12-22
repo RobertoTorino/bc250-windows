@@ -46,7 +46,8 @@ def _ignore(folder: str, names: list[str]) -> set[str]:
 def uses_core(src: Path) -> bool:
     """Whether a Python file of *src* imports bc250_core. The skipped folders are not entered: cargo's target holds
     thousands of folders that come and go while it builds, and a walk through them failed on one that was gone
-    again."""
+    again (ps5-bazzite, 17-11-2026: FileNotFoundError in tools/nrt.sh --list while CI's native job built
+    beside it)."""
     for folder, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".venv")]
         for name in files:

@@ -13,7 +13,7 @@ from PyQt6.QtCore import QEvent, QRect, Qt
 from PyQt6.QtGui import QColor, QKeyEvent
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
 
-from bc250_portal import APP_NAME, audio, bigpicture, glyphs
+from bc250_portal import APP_NAME, audio, bigpicture, design, glyphs
 from bc250_portal import main_window as mw
 from bc250_portal.gamepad import DEADZONE, FIRST_REPEAT, Gamepad, stick_direction
 from bc250_portal.manifest import load
@@ -243,16 +243,54 @@ def test_view_has_a_tile_per_app_and_shows_each_state(made):
     assert check.name == "Board Test" and check.pixmap and not check.pixmap.isNull()
     window.states["check"].show_state(False, "")
     window.big.sync(window.states)
-    assert window.big.tiles["check"].status == "Not installed"
+    assert check.marker == "" and not check.board
+    assert check.pixmap.cacheKey() == window.big.art("sustainable", "check", False).cacheKey()      # gray
     window.states["check"].show_state(True, "check-v0.0.1")     # not the pinned tag
     window.big.sync(window.states)
-    assert window.big.tiles["check"].marker == "update" and window.big.tiles["check"].status == "Update"
+    assert window.big.tiles["check"].marker == "update"
     window.states["check"].show_state(True, "")
     window.big.sync(window.states)
     assert window.big.tiles["check"].marker == "reinstall"
-    window.states["check"].show_state(True, "local", busy="Installing…")
-    window.big.sync(window.states)
-    assert window.big.tiles["check"].status == "Installing…" and window.big.tiles["check"].status_colour == bigpicture.BLUE
+    # What runs is a symbol at the dot's place, and words only on hover (owner, 16-12-2026)
+    for installed, tag, removing, marker in ((False, "", False, "installing"), (True, "", False, "installing"),
+                                             (True, "check-v0.0.1", False, "updating"),
+                                             (True, "check-v0.0.1", True, "removing")):
+        window.states["check"].show_state(installed, tag, busy="Busy…", removing=removing)
+        window.big.sync(window.states)
+        assert check.marker == marker and marker in bigpicture.RUNS
+        assert "Busy…" in check.toolTip()
+
+
+def test_every_mark_is_drawn_in_the_icons_lower_corners(made):
+    """The triangle at the left, the dot, the circle or a symbol at the right, all in the orange."""
+    window, _ = made()
+    tile = window.big.tiles["check"]
+    orange = bigpicture.QColor(bigpicture.RED)
+
+    def seen():
+        image = tile.grab().toImage()
+        spots = {"left": 0, "right": 0}
+        for x in range(image.width()):
+            for y in range(image.height()):
+                if image.pixelColor(x, y) == orange:
+                    assert y > image.height() / 2
+                    spots["left" if x < image.width() / 2 else "right"] += 1
+        return spots["left"] > 20, spots["right"] > 20
+
+    blank = bigpicture.QPixmap(64, 64)
+    blank.fill(bigpicture.QColor(0, 0, 0))
+    tile.set_look("Board Test", blank, "", True)
+    tile.grab()                                 # the first picture lays the window out, which sets the scale
+    mark, side = round(design.MARK_PX * tile.scale), round(design.ICON_PX * tile.scale)
+    left = (tile.width() - side) // 2 + 2
+    bottom = round(design.ICON_TOP * tile.scale) + side - 3
+    image = tile.grab().toImage()
+    bar = image.pixelColor(int(left + mark / 2), int(bottom - mark / 2))       # the ! in the middle of the triangle
+    assert bar.lightness() < 60 and image.pixelColor(left + mark // 4, bottom - 4) == orange
+    for marker in ("", "update", "reinstall", *bigpicture.RUNS):
+        for board in (False, True):
+            tile.set_look("Board Test", blank, marker, board)
+            assert seen() == (board, bool(marker)), (marker, board)
 
 
 def test_the_view_is_the_window_with_the_suites_name(made):
@@ -857,7 +895,7 @@ def test_an_install_stays_in_the_view(made, monkeypatch):
     monkeypatch.setattr(window.worker, "start", lambda job: None)
     window._start(window.entries[0], "install")
     assert window.centralWidget() is window.big and window.states["check"].busy == "Downloading…"
-    assert window.big.tiles["check"].status == "Downloading…"
+    assert window.states["check"].busy == "Downloading…" and window.big.tiles["check"].marker in bigpicture.RUNS
 
 
 def test_the_legend_names_the_keys(made):

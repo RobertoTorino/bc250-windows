@@ -28,7 +28,6 @@ from .theme import Theme, apply_theme
 from .widgets import RoundedToolTip, WheelGuard, current_theme, set_theme
 
 
-
 def create_app(info: AppInfo, qt_args: Sequence[str] = (), stylesheet: str = "",
                theme: Theme | None = None) -> QApplication:
     """The QApplication with the app's names, style and theme (*stylesheet* after the theme's), rounded tooltips,
@@ -42,7 +41,7 @@ def create_app(info: AppInfo, qt_args: Sequence[str] = (), stylesheet: str = "",
     if theme is not None:
         set_theme(theme)
     if info.settings_ini:               # a bare QSettings() an .ini in %APPDATA%\<org>, as open_settings(), never the
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)    # registry (workspace rule 36)
+        QSettings.setDefaultFormat(QSettings.Format.IniFormat)    # registry
     app = QApplication.instance() or QApplication([sys.argv[0], *qt_args])
     if info.settings_org:
         app.setOrganizationName(info.settings_org)

@@ -214,7 +214,7 @@ def main(argv: list[str]) -> int:
     text = write(ROOT, *run(ci_matrix.pytest_dirs(ROOT)), ran=True) if args.run else current()
     changed = not path.is_file() or path.read_text(encoding="utf-8") != text
     path.write_text(text, encoding="utf-8", newline="\n")      # LF on Windows too (workspace rule 34)
-    print(f"{NAME}:{'written' if changed else 'as it was'}")
+    print(f"{NAME}: {'written' if changed else 'as it was'}")
     return 0
 
 

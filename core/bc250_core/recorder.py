@@ -4,7 +4,7 @@ memory the game needs; 02-12-2026: every emulator manager, with one set of keys 
 Alt, so a game keeps its own F-keys):
 
     Alt+F8   record the game at 30 frames a second
-    Alt+F9   the same at 60 frames a second, for about twice the processor time
+    Alt+F9   the same at 60 frames a second, for about twice the CPU time
     Alt+F10  stop and save the video
     Alt+F11  save a picture of the game
 

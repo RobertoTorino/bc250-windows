@@ -14,7 +14,7 @@ SKIP = {"tests", "__pycache__", ".pytest_cache"}
 
 def _apps() -> list[Path]:
     """The apps (apps/<name>, each with its VERSION) and the development apps (dev/<name>, which have none)."""
-    return sorted([*(path for path in SUITE.glob("apps/*") if (path / "VERSION").is_file()),
+    return sorted([*(path for path in (SUITE / "apps").iterdir() if (path / "VERSION").is_file()),
                    *(path for path in (SUITE / "dev").iterdir() if (path / "CHANGELOG").is_file())])
 
 
@@ -37,21 +37,19 @@ def test_every_app_has_a_package_and_images_at_its_root():
         assert (app / "images").is_dir(), f"{app.name}: no images/ at the app root"
 
 
-def _start(app: Path) -> Path:
-    """What an app has at its root to be put on this computer: an app's installer, install.ps1, or a development
-    app's start script, run.ps1 (it runs from the checkout)."""
-    return app / ("install.ps1" if app.parent.name == "apps" else "run.ps1")
+def _installer(app: Path) -> Path:
+    """An app's installer: install.ps1."""
+    return app / "install.ps1"
 
 
 def _installers() -> list[Path]:
-    """Every installer: the apps', the development apps' that have one and the portal's."""
-    return sorted({*(app / "install.ps1" for app in _apps() if (app / "install.ps1").is_file()),
-                   SUITE / "portal" / "install.ps1"})
+    """Every installer: the apps', the development apps' and the portal's."""
+    return [*(_installer(app) for app in _apps()), SUITE / "portal" / "install.ps1"]
 
 
 def test_every_app_has_an_installer_at_its_root():
-    missing = [f"{app.name} ({_start(app).name})" for app in _apps() if not _start(app).is_file()]
-    assert not missing, f"no installer or start script at the app root: {', '.join(missing)}"
+    missing = [f"{app.name} ({_installer(app).name})" for app in _apps() if not _installer(app).is_file()]
+    assert not missing, f"no installer at the app root: {', '.join(missing)}"
 
 
 def test_installers_take_the_standard_options_and_refuse_an_administrator():
@@ -79,12 +77,12 @@ def test_the_suite_names_its_system():
 
 def test_the_tags_start_with_the_suites_prefix():
     """The suite's release tags are win-<app>-v<x.y.z> and win-portal-v<x.y.z> (owner, 15-11-2026): TAG_PREFIX
-    says bc250-, every pin in apps.toml has it, and no app's key starts with it, so a tag names one app."""
+    says win-, every pin in apps.toml has it, and no app's key starts with it, so a tag names one app."""
     import tomllib
     assert (SUITE / "TAG_PREFIX").read_text(encoding="utf-8").strip() == "win-"
-    apps = tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8")).get("apps", {})
+    apps = tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8"))["apps"]
     assert all(entry["tag"] == f"win-{key}-v{entry['tag'].rsplit('-v', 1)[1]}" for key, entry in apps.items())
-    assert not [p.name for p in SUITE.glob("apps/*") if p.name.startswith("bc250")]
+    assert not [p.name for p in (SUITE / "apps").iterdir() if p.name.startswith("bc250")]
 
 
 def test_every_app_has_tests_and_ci_runs_them():

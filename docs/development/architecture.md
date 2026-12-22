@@ -562,7 +562,7 @@ It installs:
 
 The settings stay in `%APPDATA%\bc250-windows-suite\<app-id>.ini`, and the log in the app's own folder. The
 installer tests set `BC250_DESKTOP_DIR` and `BC250_ELEVATED` in place of the Desktop folder and the administrator
-check.
+check. The tests of `tools/check-release.ps1` set both too.
 
 ## Tests
 

@@ -127,10 +127,24 @@ def test_two_gpus_a_sata_drive_and_a_usb_stick(tmp_path):
     assert rows(sections, "OS")["System"]                           # Windows said nothing: what Python knows
 
 
+def test_the_screens_in_use():
+    """The screens the desktop shows now get a row each, with the mode in use. A refresh rate Qt does not know is
+    left out."""
+    in_use = {"\\\\.\\DISPLAY1": (3840, 2160, 59.94, 1.5), "\\\\.\\DISPLAY2": (1280, 720, 0.0, 1.0)}
+    assert sysinfo.displays({}, in_use)[1] == [
+        ("DISPLAY1 now", "3840 × 2160, 60 Hz, scale 150%"), ("DISPLAY2 now", "1280 × 720, scale 100%")]
+    assert sysinfo.mode_text((1280, 720, 0.0, 1.0)) == "1280 × 720, scale 100%"
+
+
 def test_nothing_reported_leaves_the_sections_out(tmp_path):
     assert [title for title, _ in sysinfo.collect({}, home=tmp_path / "gone")] == ["OS"]
     odd = {"board": "text", "cpu": [None, 3], "gpu": {"Name": None, "Memory": True}, "usb": [{"Name": "x"}]}
     assert [title for title, _ in sysinfo.collect(odd, home=tmp_path / "gone")] == ["OS"]
+
+
+def test_as_text():
+    assert sysinfo.as_text([("BIOS", [("Version", "P5.00"), ("Date", "05/03/2022")]), ("OS", [("Kernel", "7")])]) \
+        == "BIOS\n  Version: P5.00\n  Date: 05/03/2022\nOS\n  Kernel: 7"
 
 
 def test_the_question_goes_to_powershell_and_a_failure_is_an_empty_answer():

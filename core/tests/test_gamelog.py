@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """gamelog: the emulator log of a game in the play mode, with what Windows reports given by the test (never this
 machine's): the lines before and after, the emulator's own log copied in with the time and a level, the user's
-folders hidden, the turn-over at 1 MB, a start that has no end line, and the event logs asked and read."""
+folders hidden, the turn-over at 1 MB, a start that has no end line, and the event logs asked and read. The processes
+that run are the test's too."""
 
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ FACTS = [("INFO", "Board: PC-2, Maker Board 2, BIOS 1.0 of 01/01/2026."), ("INFO
                                                                                      "2560x1440 at 144 Hz.")]
 
 
-def _log(tmp_path, own=None, events=None, memory=(1000, 16000, 100, 2000)):
+def _log(tmp_path, own=None, events=None, memory=(1000, 16000, 100, 2000), running=()):
     clock = iter(range(1_000_000, 1_000_100, 10))
     asked = []
 
@@ -23,7 +24,8 @@ def _log(tmp_path, own=None, events=None, memory=(1000, 16000, 100, 2000)):
         return events
     return gamelog.GameLog(tmp_path / "emulator.log", "Xenia", own, "xenia_canary.exe", "60622f4", "Halo 3",
                            clock=lambda: next(clock), facts=lambda: FACTS, read_events=read_events,
-                           read_memory=lambda: memory, sleep=lambda s: None, environ={}), asked
+                           read_memory=lambda: memory, sleep=lambda s: None, environ={},
+                           take=lambda: list(running)), asked
 
 
 def _lines(tmp_path):
@@ -122,6 +124,48 @@ def test_a_start_without_an_end_line_is_said_first(tmp_path):
                                                                               "outside.")
     assert lines[1] == "INFO Event logs: not read, so a display driver reset or a crash is not known."
     assert asked == [(999000.0, 1_000_000, "xenia_canary.exe")] and "WARNING Controller: not read." in lines
+
+
+def test_a_start_without_an_end_line_is_not_said_while_that_game_still_runs(tmp_path):
+    """The emulator of this start, and what it started, are not the game before."""
+    (tmp_path / gamelog.RUNNING).write_text("999000\n")
+    log, asked = _log(tmp_path, events=None, running=[(10, 1, "Xenia_Canary.exe"), (20, 1, "explorer.exe")])
+    log.begin(["x"], None)
+    assert not any("has no end line" in line for line in _lines(tmp_path)) and asked == []
+    assert (tmp_path / gamelog.RUNNING).read_text() == "1000000\n"
+    (tmp_path / "emulator.log").unlink()
+    (tmp_path / gamelog.RUNNING).write_text("999000\n")
+    log, asked = _log(tmp_path, events=None, running=[(10, 1, "xenia_canary.exe"), (11, 10, "xenia_canary.exe")])
+    log.begin(["x"], None, started=10)
+    assert _lines(tmp_path)[0].startswith("WARNING The start at ") and len(asked) == 1
+
+
+def test_an_error_report_is_an_error_as_a_whole(tmp_path):
+    """KytyPS5-Native's error report: its "--- Error ---" line, the error and the source line that ends it are
+    ERROR; the build before it and the lines after it keep their own level. The emulator wrote it in two parts."""
+    report = ("--- Build ---", "Fork build superkeka/KytyPS5-Native b4520f4", "--- Error ---",
+              "Unhandled host exception: type=1 code=11 pc=0x0000000910003a6e access=1 address=0x0000000000000000",
+              " in /home/runner/work/KytyPS5-Native/KytyPS5-Native/src/loader/runtimeLinker.cpp:815",
+              "native shadow: stop (exit): 17 KFD queues destroyed in 20 ms", "--- Error ---",
+              "vkAcquireNextImageKHR failed: ErrorOutOfDeviceMemory", "--- Guest fault context ---", "thread: Loader")
+    own = tmp_path / "kyty.log"
+    log, _asked = _log(tmp_path, own, events=[])
+    log.begin(["x"], [])
+    own.write_text("".join(f"{line}\n" for line in report[:4]), encoding="utf-8")
+    log.feed()
+    with own.open("a", encoding="utf-8") as file:
+        file.write("".join(f"{line}\n" for line in report[4:]))
+    log.feed()
+    log.end(65)
+    lines = _lines(tmp_path)
+    start = lines.index("INFO --- Build ---")
+    assert lines[start:start + len(report)] == [
+        "INFO --- Build ---", "INFO Fork build superkeka/KytyPS5-Native b4520f4", "ERROR --- Error ---",
+        "ERROR Unhandled host exception: type=1 code=11 pc=0x0000000910003a6e access=1 address=0x0000000000000000",
+        "ERROR  in /home/runner/work/KytyPS5-Native/KytyPS5-Native/src/loader/runtimeLinker.cpp:815",
+        "INFO native shadow: stop (exit): 17 KFD queues destroyed in 20 ms", "ERROR --- Error ---",
+        "ERROR vkAcquireNextImageKHR failed: ErrorOutOfDeviceMemory", "INFO --- Guest fault context ---",
+        "INFO thread: Loader"]
 
 
 def test_the_log_turns_over_at_1_mb(tmp_path):

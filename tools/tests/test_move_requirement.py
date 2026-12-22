@@ -199,10 +199,10 @@ def pypi_releases(releases: dict[str, list[dict]]):
 def test_the_requirements_are_read_from_the_portal_core_and_the_apps():
     found = move_requirement.requirements()
     owners = {(r.owner, r.name) for r in found}
-    assert {("portal", "PyQt6"), ("core", "PyQt6"), ("shadps4", "cryptography"), ("xenia", "PyQt6")} <= owners
-    shadps4 = next(r for r in found if r.owner == "shadps4" and r.name == "cryptography")
-    assert shadps4.path == move_requirement.SUITE / "apps" / "shadps4" / "requirements.txt"
-    assert shadps4.written == "cryptography" + shadps4.specifier
+    assert {("portal", "PyQt6"), ("core", "PyQt6"), ("consoles", "cryptography"), ("sftp", "paramiko")} <= owners
+    consoles = next(r for r in found if r.owner == "consoles" and r.name == "cryptography")
+    assert consoles.path == move_requirement.SUITE / "apps" / "consoles" / "requirements.txt"
+    assert consoles.written == "cryptography" + consoles.specifier
 
 
 def test_an_app_the_portal_does_not_list_has_its_name_from_the_catalog(tmp_path):

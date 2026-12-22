@@ -32,8 +32,9 @@ from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QIcon
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                             QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon, QTabWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+                             QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon, QTabWidget,
+                             QVBoxLayout, QWidget)
 
 from bc250_core.platform import app_data, launch_in_terminal
 from bc250_core.theme import BLUE, GREEN, GREY, ORANGE
@@ -65,8 +66,9 @@ SELECTION_STYLESHEET = (
 )
 
 
-SCRIPT = Path(rp.CHECK_SCRIPT).name    # the board checks: check-release.ps1 on Windows, .sh elsewhere
+SCRIPT = Path(rp.CHECK_SCRIPT).name    # the board checks: check-release.ps1
 PARTS = "every app and the portal"
+
 
 class WithdrawPage(QWidget):
     """Withdrawing a release: marked in apps.toml (and, with the commands shown, on GitHub); tested on a board before

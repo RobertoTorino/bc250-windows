@@ -66,10 +66,10 @@ sys.path.insert(0, str(ROOT / "tools"))             # tour_frames.py
 import tour_frames  # noqa: E402
 from tour_frames import SCALE, Recorder  # noqa: E402
 
-# The apps shown as installed. Core Unlock changes the board, so a tile of the first view shows that mark.
+# The apps shown as installed. Core Unlock changes the board, so a tile of the first view has its triangle.
 INSTALLED = ("check", "quickfix", "overlay", "cores", "upscaler", "controller", "sftp", "shadps4", "rpcs3", "quiz")
 # Installed from an older release: the dot and the notice. A tile of the first view's top row, so the dot is on screen
-# while its caption is spoken, and no app that changes the board: its tile shows that mark (owner, 06-12-2026).
+# while its caption is spoken, and no app that changes the board: its tile has that mark too (owner, 06-12-2026).
 BEHIND = "overlay"
 BOARD = "cores"                                     # the tile whose mark the tour points at
 BOARD_TIP = "quickfix"                              # its quickfix that changes the board has a tip that fits
@@ -258,7 +258,7 @@ class Tour(Recorder):
         self.move(self.at(w.big.notice))
         self.hold(3.5)
         first = w.big.tiles["check"]
-        self.say("Every app has a tile: its own icon, its name, and under it whether it is installed.")
+        self.say("Every app has a tile: its own icon and its name. The icon is gray until the app is installed.")
         self.move(self.at(first, 0.5, 0.3))
         self.hold(3.5)
         self.say("Board Test checks the board. It is always installed, as the first tile on Sustainable.")
@@ -267,10 +267,9 @@ class Tour(Recorder):
         self.show_tip(first)
         self.hold(4.5)
         self.hide_tip()
-        other = self.top_row_tile(installed=False)
-        self.say("Every tile has one, installed or not. The symbols and the pills have their own tips too.")
-        self.move(self.at(other, 0.5, 0.3), 0.7)
-        self.show_tip(other)
+        self.say("Every tile has one. The symbols and the pills have their own tips too.")
+        self.move(self.at(w.sysinfo_button), 0.7)   # the top row's other tips reach under the caption
+        self.show_tip(w.sysinfo_button)
         self.hold(4.5)
         self.hide_tip()
         self.say("A press on a tile opens its app; its menu installs, updates and uninstalls it, in a terminal.")
@@ -279,9 +278,9 @@ class Tour(Recorder):
         self.hold(3.5)
         self.close_popup()
         board = self.top_row_tile(installed=True, key=BOARD)
-        self.say("Apps that change how the board runs carry a mark, and the portal asks first. "
+        self.say("Apps that change how the board runs carry an orange triangle, and the portal asks first. "
                  "All of them are software-only and can be undone.")
-        self.move(self.at(board, 0.5, 0.97))        # beside its mark: its tip would reach under the caption
+        self.move(self.at(board, 0.26, 0.78))       # under its mark: its tip would reach under the caption
         self.hold(5)
 
         self.say("")
@@ -296,7 +295,7 @@ class Tour(Recorder):
             if board is not None:
                 self.say("The tip of a marked app says what it changes, and how you undo that.")
                 self.move(self.at(board, 0.5, 0.3), 0.6)
-                self.show_tip(board)                # under "Changes the board"
+                self.show_tip(board)                # with "Changes the board"
                 self.hold(5)
                 self.hide_tip()
         self.say("")
@@ -949,7 +948,8 @@ def main() -> int:
             code = wiki_copy(out)
             if code == 0:
                 write_stamp()
-                print(WIKI_VIDEO.relative_to(SUITE).as_posix(), WIKI_POSTER.relative_to(SUITE).as_posix())
+                print(f"Written in the checkout {SUITE.name}:", WIKI_VIDEO.relative_to(SUITE).as_posix(), "and",
+                      WIKI_POSTER.relative_to(SUITE).as_posix())
     if code:
         print(f"ffmpeg failed ({code})")
     elif not args.wiki_only:                        # with --wiki-only, the wiki's files above are the output

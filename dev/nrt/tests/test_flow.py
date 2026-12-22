@@ -1275,9 +1275,11 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     page.show_state()
     assert flow.current_step(page.facts) == "finish" and page.finish_button.isEnabled()     # all finished: pull
     assert page.states["ready"] == "done" and page.lines["finish"] != flow.READY
-    assert page.edges[page.finished_box] == release_page.EDGES["done"] and page.finished_box.caption.text() == "All runs finished"
+    assert page.edges[page.finished_box] == release_page.EDGES["done"] and not page.finished_box.isEnabled()
+    assert page.finished_box.caption.text() == "All runs finished"
     monkeypatch.setattr(w.build, "runs", [_run(head, "docs.yml", "Wiki"), release])         # pulled
     page.show_state()
     assert page.states["finish"] == "done" and page.lines["finish"] == flow.READY == \
         "The release is out and pulled in. Ready."
+    assert page.finished_box.isEnabled()
     assert flow.still_running([wiki, wiki, release]) == ("Wiki on main",)

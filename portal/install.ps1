@@ -518,4 +518,5 @@ if ($DesktopShortcut) {
 } else {
     Remove-IfThere $DesktopIcon
 }
-Info "$AppName is installed. Start it from the Start menu, or run $Target"
+$From = if ($DesktopShortcut) { 'the Start menu or the Desktop' } else { 'the Start menu' }
+Info "$AppName is installed. Start it from $From, or run $Target"

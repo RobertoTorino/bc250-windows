@@ -556,10 +556,10 @@ class ReleasePage(QWidget):
             self.lines[key] = self.detail(key, states[key], facts) or what
         for pill, (_attribute, keys, _name, _caption, tip) in zip(self.pills, PILLS):
             state = states[keys[0]] if keys else "later"
-            if pill is self.finished_box:       # done with Finishing, never the step to do itself
-                state = "done" if states["ready"] == "done" and facts.run is not None else "later"
             if pill is self.rerun_ci_button and state == "now":
                 state = "later"                 # the wait is the CI passes box's; this pill's turn is a failure
+            if pill is self.finished_box:       # done with Finishing, never the step to do itself
+                state = "done" if states["ready"] == "done" and facts.run is not None else "later"
             if self.edges.get(pill) != EDGES[state]:
                 self.edges[pill] = EDGES[state]
                 pill.set_colour(EDGES[state])

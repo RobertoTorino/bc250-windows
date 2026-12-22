@@ -80,7 +80,7 @@ function Get-Events { param([string]$Provider, [int[]]$Id, [int]$Days = 14, [int
   $f = @{ LogName = 'System'; ProviderName = $Provider; StartTime = (Get-Date).AddDays(-$Days) }; if ($Id) { $f.Id = $Id }
   @(Get-WinEvent -FilterHashtable $f -MaxEvents $Max -ErrorAction SilentlyContinue)
 }
-# ---- the board's hardware monitor (ACTIONS.md 8a) ---------------------------------------------------------------
+# ---- the board's hardware monitor -------------------------------------------------------------------------------
 # The tests read the sensors, clocks and power only through these functions. Today they ask upstream's driver tool;
 # a kernel driver of our own can take its place here later without a change to the tests.
 # The key=value pairs of a tool line, as a hashtable

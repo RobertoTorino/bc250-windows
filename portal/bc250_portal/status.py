@@ -11,7 +11,7 @@ CPU load: GetSystemTimes, as Task Manager's. GPU load: the performance counter U
 Engine, by its English name, summed per engine over the processes, the busiest engine counted, as Task Manager's. GPU
 temperature: the graphics driver's performance data (D3DKMT), the warmest hardware adapter's. CPU temperature:
 Windows gives a program without administrator rights no CPU sensor, so cpu_temperature() reads none until the board's
-hardware monitor is reached (ACTIONS.md, row 8a). What the board does not report is left out of the line, never
+hardware monitor is reached. What the board does not report is left out of the line, never
 shown as a guess."""
 
 from __future__ import annotations

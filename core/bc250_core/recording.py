@@ -34,8 +34,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 FPS = 30                                # frames a second in the video
-FPS_HIGH = 60                           # and for a smoother video, at about twice the processor time
-THREADS = 4                             # the encoder's, so the game keeps the other processors
+FPS_HIGH = 60                           # and for a smoother video, at about twice the CPU time (owner, 01-12-2026)
+THREADS = 4                             # the encoder's, so the game keeps the other CPUs
 CRF = 18                                # libx264's quality: lower is sharper and larger; its own default is 23
 # The picture's filters: cut to even sizes, then to the colors a player takes for a video of this size (BT.709) and
 # labeled as such. Without it ffmpeg converts with BT.601 and writes no label, and the colors play back shifted.

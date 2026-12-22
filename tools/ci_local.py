@@ -311,6 +311,22 @@ def requirement_files(text: str, folder: Path) -> list[Path]:
     return found
 
 
+def venv_lock(venv: Path) -> threading.Lock:
+    """The lock of a venv: held while it is made and while a step installs into it."""
+    with _locks_lock:
+        return _venv_locks.setdefault(venv.name, threading.Lock())
+
+
+def run_step(run: str, shell: str, venv: Path, workdir: Path, env: dict) -> subprocess.CompletedProcess:
+    """A step's commands, in the step's *shell*. A step that installs has the venv to itself: jobs with the same
+    requirements share it, and two pips in one venv at once broke on each other's files (WinError 32). The second
+    pip then finds everything installed."""
+    lock = venv_lock(venv) if "pip install" in run else contextlib.nullcontext()
+    with lock:
+        return subprocess.run(command(shell, run), cwd=workdir, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+
+
 def base_python(version: str, run=subprocess.run) -> str:
     """The Python *version* ("3.12") a job's venv is made from, as the py launcher finds it; this Python when the
     job names none. Raises SystemExit when that version is not installed, with how to install it."""
@@ -347,13 +363,6 @@ def venv_for(job: Job, steps: list[dict], base: str) -> Path:
             subprocess.run([base_python(job.python), "-m", "venv", str(venv)], check=True)
         (venv / USED).touch()               # used now: tools/clean_caches.py removes a venv a week after its last use
     return venv
-
-
-def venv_lock(venv: Path) -> threading.Lock:
-    """The lock of a venv the jobs with the same requirements share. Held while it is made and while pip installs
-    in it: two jobs that ran pip in one venv at once broke on each other's files (WinError 32)."""
-    with _locks_lock:
-        return _venv_locks.setdefault(venv.name, threading.Lock())
 
 
 def cache_of(step_id: str, steps: list[dict], job: Job, base: str) -> tuple[Path, str] | None:
@@ -439,10 +448,7 @@ def run_job(job: Job, base: str, root: Path | None = None) -> Result:
             step_env = dict(env, **{k: expand(v, job, base) for k, v in (step.get("env") or {}).items()})
             log.write(f"\n===== {number}. {label} (in {workdir.relative_to(root).as_posix()})\n{run}\n")
             log.flush()
-            with venv_lock(venv) if "pip install" in run else contextlib.nullcontext():
-                proc = subprocess.run(command(shell_of(step, job), run), cwd=workdir, env=step_env,
-                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                                      errors="replace")
+            proc = run_step(run, shell_of(step, job), venv, workdir, step_env)
             log.write(proc.stdout)
             if proc.returncode != 0:
                 result.ok, result.failed_step = False, label

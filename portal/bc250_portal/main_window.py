@@ -184,7 +184,8 @@ CATEGORY_HINTS = {
     "system": "Handy tools for the board, such as the BIOS settings and small quickfixes.",
     "management": "Manage what goes with the board. They include the Turing Smart Screen, the PS5 HD Camera as a "
                   "webcam and the DualSense's firmware. Others cover file transfer and passwords.",
-    "gaming": "Apps for playing games.",
+    "gaming": "Apps for playing games. They include the emulators, Remote Play with your console and PlayStation "
+              "trivia.",
     "development": "Nexus Dashboard for Windows, the tools for working on the suite. It runs from a checkout of the "
                    "repository.",
 }
@@ -263,8 +264,8 @@ def short_name(name: str) -> str:
 
 class AppState:
     """What the portal knows of one app, as its tile shows it: its short name, whether it is installed, its state
-    (Not installed, Installed, Update, Reinstall needed, App not available, or what runs on it), the orange dot (an
-    update) or the orange circular arrow (a reinstall is needed), what its menu offers, and the text on hover."""
+    (Not installed, Installed, Update, Reinstall needed, App not available, or what runs on it), its mark on the icon,
+    what its menu offers, and the text on hover."""
 
     def __init__(self, entry: AppEntry):
         self.entry = entry
@@ -273,6 +274,7 @@ class AppState:
         self.status = ""
         self.detail = ""
         self.busy = ""                      # "Downloading…", "Installing…", ...: what runs on it
+        self.runs = ""                      # the same as its symbol: "updating", "installing" or "removing"
         self.update = False
         self.reinstall = False
         self.opens = False                  # installed, idle, a program: a click opens it
@@ -289,9 +291,9 @@ class AppState:
         own = APP_ICONS / f"{LAUNCH_ICON_FILES.get((self.entry.key, label), '')}.webp"
         return QIcon(str(own)) if (self.entry.key, label) in LAUNCH_ICON_FILES and own.is_file() else self.icon
 
-    def show_state(self, installed: bool, installed_tag: str, busy: str = "") -> str:
+    def show_state(self, installed: bool, installed_tag: str, busy: str = "", removing: bool = False) -> str:
         """Take the app's state; "update" when an update is available, "reinstall" when a reinstall is needed, else
-        ""."""
+        "". *removing*: what runs uninstalls the app."""
         entry = self.entry
         # An update needs a known, different version. An app installed some other way (by hand, or under an earlier
         # name of the app) has none recorded: its version is unknown, so it needs a reinstall.
@@ -319,6 +321,8 @@ class AppState:
             detail = f"Installed {installed_from(installed_tag)}."
         self.detail = detail
         self.busy = busy
+        # By the record, not by *installed*: an installer writes the launcher while it still runs
+        self.runs = "" if not busy else "removing" if removing else "updating" if installed_tag else "installing"
         self.installed = installed
         self.opens = installed and not busy and bool(entry.launch) and not entry.withdrawn
         how = ("Press it to open it." if len(entry.launch) == 1 else
@@ -326,7 +330,7 @@ class AppState:
                "Not a program: nothing to open.")
         source = entry.tag
         # An app that changes the board says on hover what it touches and how that is undone (apps.toml's
-        # board_change), under the orange line its tile shows.
+        # board_change), in orange as the triangle on its tile.
         board = (f"<p style='color:{ORANGE};'><b>Changes the board.</b> {escape(entry.board_change)}</p>"
                  if entry.changes_board and entry.board_change else "")
         self.tooltip = (f"<p><b>{escape(entry.name)}</b></p><p>{escape(entry.summary)}</p>" + board
@@ -336,6 +340,17 @@ class AppState:
         self.action_tip = (f"{self.action} {entry.release_name}" + (f" v{entry.version}" if entry.tag else "")
                            if not entry.withdrawn else f"App not available: {entry.withdrawn}")
         return "update" if update else "reinstall" if reinstall else ""
+
+    def mark(self) -> str:
+        """The mark at the lower right of the tile's icon: what runs, an update, a reinstall, or an update outside the
+        suite, which has the update's dot."""
+        if self.runs or self.entry.withdrawn:
+            return self.runs
+        return "update" if self.update else "reinstall" if self.reinstall else "update" if self.outside else ""
+
+    def tip(self) -> str:
+        """The text on hover, with the update outside the suite."""
+        return self.tooltip + (f"<p style='color:{ORANGE};'>{escape(self.outside)}</p>" if self.outside else "")
 
 
 class TogglePill(HeaderPill):
@@ -986,12 +1001,15 @@ class MainWindow(QMainWindow):
     def refresh(self) -> None:
         marked: list[tuple[AppEntry, str]] = []
         for entry in self.entries:
-            busy = ""
+            busy, action = "", ""
             if self._job and self._job[0] is entry:
+                action = self._job[1]
                 busy = f"Downloading…{self.downloaded_text(entry)}"
             elif self.pending and self.pending.entry is entry:
-                busy = "Installing…" if self.pending.action == "install" else "Removing…"
-            shown = [tile.show_state(is_installed(entry), self.records.get(entry.key), busy)
+                action = self.pending.action
+                busy = "Installing…" if action == "install" else "Removing…"
+            shown = [tile.show_state(is_installed(entry), self.records.get(entry.key), busy,
+                                     removing=action == "uninstall")
                      for tile in self.tile_states(entry)]
             state = shown[0] if shown else ""
             if state:

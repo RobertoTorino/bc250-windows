@@ -28,4 +28,4 @@ powershell -ExecutionPolicy Bypass -File apps\driver\later\recovery-later.ps1 po
 The script needs a PowerShell window opened as administrator. Its first lines list all the actions.
 
 To use it in the app, rename it to `recovery.ps1`, move it to `apps/driver/` and let `gpu_driver/recovery.py` run it.
-Row 73 of `ACTIONS.md` has the plan and the checks that were asked for.
+Issue 100 of Nexus Improvements has the plan and the checks that were asked for.

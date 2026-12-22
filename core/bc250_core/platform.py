@@ -93,6 +93,14 @@ def open_path(target: str | Path) -> bool:
     return True
 
 
+def notify(app: str, title: str, text: str, icon: Path | None = None, window=None) -> bool:
+    """A desktop notification from *app*, as the Bazzite suite's platform.notify sends one. Core's notify.py shows
+    it: *window*'s taskbar button asks for attention, then the message comes. The *icon* is a file, as Windows has
+    no icon names. False without a notification area."""
+    from . import notify as shown           # PyQt6, which this module does not need for anything else
+    return shown.notify(app, title, text, icon, window)
+
+
 def allow_foreground() -> bool:
     """Windows' AllowSetForegroundWindow(ASFW_ANY), from the app in front: the next app may take the front, as the one
     started again does (a process started from the background is otherwise left behind). False when Windows

@@ -24,13 +24,13 @@ TEXTS = ("tools/portal_tour.py", "tools/app_tour.py", "tools/tour_frames.py", "p
 SHOWN = ("apps/*/*/**/*.py", "core/bc250_core/**/*.py")
 NOT_SHOWN = {"tests", "development"}
 FACTS = {                                           # a file with a red that is a fact, and what is red
-    "core/bc250_core/platform.py": "PowerShell's own red for an error in a terminal window",
-    "docs/SECURITY.md": "Nexus Dependencies' red, RED in core's nexus.py",
-    "apps/controller/controller/main_window.py": "the red the controller's light bar shows, #ff2020",
-    "docs/apps/controller.md": "the red the controller's light bar shows, and the battery's ALARM_RED at 10 % or less",
-    "docs/apps/overlay.md": "a temperature's ALARM_RED from 90 °C",
+    "apps/benchmark/game_benchmark/profiles.py": "CD Projekt Red, Cyberpunk 2077's maker, in the game's folders",
     "apps/consoles/consoles_link/controller_test.py": "the light bar's red",
-    "apps/benchmark/game_benchmark/profiles.py": "CD Projekt Red, the maker of Cyberpunk 2077, in the names of its folders",
+    "apps/controller/controller/main_window.py": "the light bar's red",
+    "core/bc250_core/platform.py": "PowerShell's own red for an error in a terminal window",
+    "docs/apps/controller.md": "the light bar's red, and the battery's ALARM_RED at 10 % or less",
+    "docs/apps/overlay.md": "a temperature's ALARM_RED from 90 °C",
+    "docs/SECURITY.md": "Nexus Dependencies' red, RED in core's nexus.py",
 }
 
 

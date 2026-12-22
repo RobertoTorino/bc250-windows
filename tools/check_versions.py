@@ -61,7 +61,7 @@ SKIPPED = {"tests", "target", "__pycache__", ".venv"}      # test data, cargo's 
 def units(root: Path = ROOT) -> list[Path]:
     """The folders with a VERSION of their own: core, the portal and the apps (the development apps in dev/ have
     none: they are never released)."""
-    return [root / "core", root / "portal", *sorted(p for p in root.glob("apps/*") if p.is_dir())]
+    return [root / "core", root / "portal", *sorted(p for p in (root / "apps").iterdir() if p.is_dir())]
 
 
 def main(argv: list[str] | None = None) -> int:

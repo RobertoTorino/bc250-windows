@@ -63,6 +63,11 @@ def test_end_passes_over_a_process_that_is_gone_or_not_ours():
     assert processes.end([10], take, kill=kill) == [10]
 
 
+def test_end_of_nothing_sends_nothing():
+    take = _list({40: ("explorer.exe", 1)})
+    assert processes.end([], take, kill=lambda pid: (_ for _ in ()).throw(AssertionError)) == []
+
+
 def test_start_starts_the_game_by_itself_without_input_or_console():
     calls = []
     processes.start(["C:/emu/xenia_canary.exe", "--fullscreen=true", "D:/Games/Halo.iso"],

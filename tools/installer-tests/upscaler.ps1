@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Exercise apps/upscaler/install.ps1: install from a release folder, an update without the Desktop shortcut, the
 # refusals (administrator, --purge alone, an unknown option, the checkout without a built program), uninstall
-# (settings kept) and --purge. The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the
-# Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
+# (settings and the imported payload kept) and --purge (the list of deployed games kept). The user's folders are a
+# temp folder's: LOCALAPPDATA, APPDATA and the Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the
+# administrator check, since CI's runner is one. Also a
 # program running from the folder, which is refused with nothing changed, and an install by hand from a download
 # (the download removed on a yes).
 #
@@ -42,6 +43,7 @@ if ($Release) {
     Set-Content -LiteralPath (Join-Path $R "program\$Exe") -Value 'stand-in' -Encoding ascii
     Set-Content -LiteralPath (Join-Path $R 'program\_internal\marker.txt') -Value 'marker' -Encoding ascii
     Copy-Item -LiteralPath (Join-Path $Suite 'apps\upscaler\install.ps1'), (Join-Path $Suite 'apps\upscaler\LICENSE') -Destination $R
+    Set-Content -LiteralPath (Join-Path $R 'MANUAL.md') -Value 'the manual' -Encoding ascii
 }
 $Installer = Join-Path $R 'install.ps1'
 
@@ -56,15 +58,23 @@ Write-Host '== 1. install from the release folder'
 $rc = Run 'log1' @()
 Check 'exit 0' { $rc -eq 0 }
 Check 'program copied with its _internal folder' { (Test-Path (Join-Path $A $Exe)) -and (Test-Path (Join-Path $A '_internal')) }
-Check 'LICENSE copied, install.ps1 not' { (Test-Path (Join-Path $A 'LICENSE')) -and -not (Test-Path (Join-Path $A 'install.ps1')) }
+Check 'LICENSE and MANUAL.md copied, install.ps1 not' {
+    (Test-Path (Join-Path $A 'LICENSE')) -and (Test-Path (Join-Path $A 'MANUAL.md')) -and
+    -not (Test-Path (Join-Path $A 'install.ps1'))
+}
 Check 'Start-menu entry starts the installed exe' { (Test-Path $Menu) -and ((Target $Menu) -eq (Join-Path $A $Exe)) }
 Check 'Desktop shortcut' { (Test-Path $Desk) -and ((Target $Desk) -eq (Join-Path $A $Exe)) }
 
 Write-Host '== 2. update without the Desktop shortcut'
 Set-Content -LiteralPath (Join-Path $A 'stale.txt') -Value 'from an older release' -Encoding ascii
+# Beside the program, where an update leaves it: the imported HelixSR payload
+$Payload = Join-Path $AppHome 'payload\HelixSR.dll'
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Payload) | Out-Null
+Set-Content -LiteralPath $Payload -Value 'x' -Encoding ascii
 $rc = Run 'log2' @('--no-desktop-shortcut')
 Check 'exit 0' { $rc -eq 0 }
 Check 'the old program replaced, nothing left over' { -not (Test-Path (Join-Path $A 'stale.txt')) -and -not (Test-Path "$A.new") }
+Check 'payload kept' { Test-Path $Payload }
 Check 'Desktop shortcut removed, Start-menu entry kept' { -not (Test-Path $Desk) -and (Test-Path $Menu) }
 
 Write-Host '== 2b. a program running from the folder is not replaced'
@@ -93,22 +103,29 @@ $rc = Run 'log3' @('--help')
 Check '--help shows the usage' { $rc -eq 0 -and (Log 'log3') -match '(?m)^Installs Win Upscaler Manager' -and (Log 'log3') -match '--uninstall --purge' }
 Check 'the installed app untouched' { Test-Path (Join-Path $A $Exe) }
 
-Write-Host '== 4. uninstall keeps the settings'
-New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Ini) | Out-Null
-Set-Content -LiteralPath $Ini -Value 'x' -Encoding ascii
+Write-Host '== 4. uninstall keeps the settings and the imported payload'
+$Deployments = Join-Path $env:APPDATA "bc250-windows-suite\$AppId\deployments.json"     # the list of deployed games
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Ini), (Split-Path -Parent $Deployments) | Out-Null
+Set-Content -LiteralPath $Ini, $Deployments -Value 'x' -Encoding ascii
 $rc = Run 'log4' @('--uninstall')
 Check 'exit 0' { $rc -eq 0 }
 Check 'app gone' { -not (Test-Path $A) }
 Check 'Start-menu entry and its folder gone' { -not (Test-Path $Menu) -and -not (Test-Path $MenuDir) }
-Check 'settings kept' { Test-Path $Ini }
+Check 'settings and payload kept' { (Test-Path $Ini) -and (Test-Path $Payload) }
 
 Write-Host '== 5. reinstall, then uninstall --purge'
 $rc = Run 'log5' @()
 if ($rc -eq 0) { $rc = Run 'log5b' @('--uninstall', '--purge') }
 Check 'exit 0' { $rc -eq 0 }
 Check 'Desktop shortcut removed' { -not (Test-Path $Desk) }
-Check 'settings removed' { -not (Test-Path $Ini) -and -not (Test-Path $AppHome) }
-Check 'the empty suite folders removed' { -not (Test-Path (Join-Path $env:LOCALAPPDATA 'bc250-windows-suite')) -and -not (Test-Path (Join-Path $env:APPDATA 'bc250-windows-suite')) }
+Check 'payload and settings gone' { -not (Test-Path $Ini) -and -not (Test-Path $AppHome) }
+Check 'the list of deployed games kept' { Test-Path $Deployments }
+Check 'the empty suite folder removed, nothing but the list left in the settings folder' {
+    $config = Join-Path $env:APPDATA 'bc250-windows-suite'
+    $left = @(Get-ChildItem -Recurse -File -LiteralPath $config -ErrorAction SilentlyContinue)
+    -not (Test-Path (Join-Path $env:LOCALAPPDATA 'bc250-windows-suite')) -and
+    ($left.FullName -join ',') -eq $Deployments
+}
 
 Write-Host '== 6. installed by hand from a download: the download removed on a yes, kept on a no'
 $Dl = Join-Path $T 'downloads'

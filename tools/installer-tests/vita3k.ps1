@@ -43,6 +43,7 @@ if ($Release) {
     Set-Content -LiteralPath (Join-Path $R "program\$Exe") -Value 'stand-in' -Encoding ascii
     Set-Content -LiteralPath (Join-Path $R 'program\_internal\marker.txt') -Value 'marker' -Encoding ascii
     Copy-Item -LiteralPath (Join-Path $Suite 'apps\vita3k\install.ps1'), (Join-Path $Suite 'apps\vita3k\LICENSE') -Destination $R
+    Set-Content -LiteralPath (Join-Path $R 'MANUAL.md') -Value 'the manual' -Encoding ascii
 }
 $Installer = Join-Path $R 'install.ps1'
 
@@ -57,15 +58,26 @@ Write-Host '== 1. install from the release folder'
 $rc = Run 'log1' @()
 Check 'exit 0' { $rc -eq 0 }
 Check 'program copied with its _internal folder' { (Test-Path (Join-Path $A $Exe)) -and (Test-Path (Join-Path $A '_internal')) }
-Check 'LICENSE copied, install.ps1 not' { (Test-Path (Join-Path $A 'LICENSE')) -and -not (Test-Path (Join-Path $A 'install.ps1')) }
+Check 'LICENSE and MANUAL.md copied, install.ps1 not' {
+    (Test-Path (Join-Path $A 'LICENSE')) -and (Test-Path (Join-Path $A 'MANUAL.md')) -and
+    -not (Test-Path (Join-Path $A 'install.ps1'))
+}
 Check 'Start-menu entry starts the installed exe' { (Test-Path $Menu) -and ((Target $Menu) -eq (Join-Path $A $Exe)) }
 Check 'Desktop shortcut' { (Test-Path $Desk) -and ((Target $Desk) -eq (Join-Path $A $Exe)) }
 
 Write-Host '== 2. update without the Desktop shortcut'
 Set-Content -LiteralPath (Join-Path $A 'stale.txt') -Value 'from an older release' -Encoding ascii
+# Beside the program, where an update leaves them: the Vita3K the app installed, and a save
+$Build = Join-Path $AppHome 'emulator\4527'
+$Save = Join-Path $AppHome 'Vita3K\fs\ux0\user\00\savedata\PCSB00001\sdslot.dat'
+New-Item -ItemType Directory -Force -Path $Build, (Split-Path -Parent $Save) | Out-Null
+Set-Content -LiteralPath (Join-Path $Build 'Vita3K.exe'), $Save -Value 'x' -Encoding ascii
 $rc = Run 'log2' @('--no-desktop-shortcut')
 Check 'exit 0' { $rc -eq 0 }
 Check 'the old program replaced, nothing left over' { -not (Test-Path (Join-Path $A 'stale.txt')) -and -not (Test-Path "$A.new") }
+Check 'the installed Vita3K and the save kept across an update' {
+    (Test-Path (Join-Path $Build 'Vita3K.exe')) -and (Test-Path $Save)
+}
 Check 'Desktop shortcut removed, Start-menu entry kept' { -not (Test-Path $Desk) -and (Test-Path $Menu) }
 
 Write-Host '== 2b. a program running from the folder is not replaced'
@@ -95,8 +107,6 @@ Check '--help shows the usage' { $rc -eq 0 -and (Log 'log3') -match '(?m)^Instal
 Check 'the installed app untouched' { Test-Path (Join-Path $A $Exe) }
 
 Write-Host '== 4. uninstall keeps the settings and the log, and removes the Vita3K the app installed'
-$Build = Join-Path $AppHome 'emulator\4527'
-$Save = Join-Path $AppHome 'Vita3K\fs\ux0\user\00\savedata\PCSB00001\sdslot.dat'
 New-Item -ItemType Directory -Force -Path $AppHome, (Split-Path -Parent $Ini), $Build, (Split-Path -Parent $Save), (Join-Path $AppHome 'covers') | Out-Null
 Set-Content -LiteralPath $Ini, (Join-Path $AppHome "$AppId.log"), (Join-Path $Build 'Vita3K.exe'), $Save, (Join-Path $AppHome 'covers\a.png') -Value 'x' -Encoding ascii
 # The junction the app makes in a build before Vita3K starts: its portable folder is the app's Vita3K folder

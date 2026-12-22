@@ -72,11 +72,11 @@ This part lists every tint of each hue in the BC250 Windows Suite, and why it is
 - *the family* is the suite's state color
 - *text tint* is its lighter tint for text on a dark surface
 - *line tint* is its lighter tint for the bright middle of a glowing line or particle
-- *brand or icon* is a color that belongs to something else, such as a ported tool or an icon
+- *brand or icon* is a color that belongs to something else, such as PlayStation, a ported tool or an icon
 - *hardware* is a color the device shows
 - *deviation* is a second color for a job the family already has a color for
 
-There is no deviation.
+There is no deviation. The last ones were unified on 26-10-2026.
 
 ### Amber
 
@@ -431,8 +431,8 @@ Background colors:
 
 The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
 `design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
-differ. Its tiles are the portal's 244 x 294 px, with the icon at 184 px. The title is 44 px. Minimize and close are
-the portal's 78 px symbols.
+differ. Its tiles are 244 x 294 px, higher than the portal's for the line under the name. The icon is 184 px. The title
+is 44 px. Minimize and close are the portal's 78 px symbols.
 
 - `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.
 - `#17b6a7` Teal: a tile's or a symbol's frame with the focus, and its fill under the mouse.
@@ -440,7 +440,7 @@ the portal's 78 px symbols.
 
 ## The apps' own colors
 
-These colors come on top of the theme. They are in the code that uses them.
+These colors come on top of the theme. They are in each app's `style.py` or in the code that uses them.
 
 ### Game managers
 
@@ -728,17 +728,15 @@ Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLO
 
 | Name | Value | What it is |
 |---|---|---|
-| `TILE_W, TILE_H` | `244, 294` | the state under the name about half as far from it as before (owner, 02-12-2026) |
+| `TILE_W, TILE_H` | `244, 270` | no text under the name: marks on the icon say its state (owner, 16-12-2026) |
 | `ICON_PX` | `184` | the icon on a tile |
 | `GAP` | `20` | between the tiles |
 | `TILE_RADIUS` | `22` | the frame with the focus or under the mouse |
 | `ICON_TOP` | `18` | the icon's distance from the tile's top |
-| `UPDATE_DOT` | `28` | the orange dot of an update on the icon |
+| `MARK_PX` | `28` | a mark in the icon's lower corners: the triangle with a ! of an app that changes the board at the left, and the dot of an update or the symbol of what runs at the right |
 | `REINSTALL_BADGE` | `36` | the circle of a reinstall on the icon |
 | `NAME_FONT` | `Size(22, 15)` | the app's name on its tile |
 | `NAME_GAP, NAME_H` | `12, 56` | the name under the icon: its distance from it and its room (two lines) |
-| `STATE_FONT` | `Size(15, 12)` | the state under the name, as Update |
-| `STATE_BOTTOM, STATE_H` | `38, 24` | the state's line: its distance from the tile's bottom and its height |
 
 ### The Settings page
 
@@ -793,7 +791,7 @@ Every icon of the suite and where it is used. `tools/design_icons.py` reads most
 
 | Icon | File | Used for |
 | --- | --- | --- |
-| <img src="portal/images/bc250-windows-suite.webp" width="48" alt=""> | `portal/images/bc250-windows-suite.webp` | The portal's header (a click opens the wiki), its window icon and its tray icon. |
+| <img src="portal/images/bc250-windows-suite.webp" width="48" alt=""> | `portal/images/bc250-windows-suite.webp` | The portal's window icon and its tray icon. |
 | <img src="portal/images/bc250-windows-suite-1024.webp" width="48" alt=""> | `portal/images/bc250-windows-suite-1024.webp` | The portal's intro. |
 | <img src="portal/images/bc250-windows-suite-128.png" width="48" alt=""> | `portal/images/bc250-windows-suite-128.png` | The portal's menu entry and Desktop icon. |
 | <img src="portal/images/apps/portal.webp" width="48" alt=""> | `portal/images/apps/portal.webp` | The portal's own tile. |

@@ -16,7 +16,7 @@ controllers SDL sees, every monitor with its mode, and the memory left. After th
 ran, the memory left and what Windows' event logs say about the time it ran: a display driver that stopped and
 recovered, memory that ran out, and a crash of the emulator's program. A start without an end line was ended from
 outside, with the play mode (the out-of-memory case): the next start says so first, with the event logs of that time.
-Standard library only."""
+It says nothing while the emulator's program still runs from that start. Standard library only."""
 
 from __future__ import annotations
 
@@ -30,8 +30,10 @@ from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import processes
 from .applog import DATE, KEPT, MAX_BYTES
 from .platform import private
+from .processes import Snapshot
 
 RUNNING = "emulator.running"            # beside the log while a game runs: when it started
 EVENTS_MAX = 30                         # lines of the event logs at most
@@ -46,6 +48,8 @@ CRASH_EVENTS = (("Application Error", (1000,)), ("Windows Error Reporting", (100
 _ERROR = re.compile(r"^(error|fatal|critical)[: ]|segmentation fault|core dumped|assertion .*failed|abort(ed)?[: ]"
                     r"|terminate called|^!>|<(error|critical)>")
 _WARNING = re.compile(r"^warn(ing)?[: ]|failed|cannot |could not|unable to|^w>|<warning>")
+# An error report as KytyPS5-Native prints it: the line that opens it, and the " in <source file>:<line>" that ends it.
+_REPORT, _REPORT_END = "--- error ---", re.compile(r"^ in .+:[0-9]+$")
 
 Run = Callable[..., subprocess.CompletedProcess]
 
@@ -265,7 +269,8 @@ class GameLog:
                  read_events: Callable[[float, float, str], list[str] | None] | None = None,
                  read_memory: Callable[[], tuple[int, int, int, int] | None] = memory,
                  sleep: Callable[[float], None] = time.sleep,
-                 own_logs: Callable[[], Sequence[Path]] | None = None, environ: dict[str, str] | None = None):
+                 own_logs: Callable[[], Sequence[Path]] | None = None, environ: dict[str, str] | None = None,
+                 take: Snapshot | None = None):
         self.path, self.name, self.own_log, self.program = path, name, own_log, program
         self.own_logs = own_logs
         self.environ = os.environ if environ is None else environ
@@ -275,9 +280,11 @@ class GameLog:
         self.read_events = read_events or (lambda since, until, program: events(since, until, program))
         self.read_memory = read_memory
         self.sleep = sleep
+        self.take = take                # Windows' list of processes, or the one a test gives
         self.started = 0.0
         self.position = 0
         self.partial = ""
+        self.report = False             # inside an error report of the emulator
         self.ok = True                  # False when the log cannot be written: the game runs all the same
 
     def note(self, kind: str, text: str) -> None:
@@ -319,8 +326,20 @@ class GameLog:
         for line in found or []:
             self.note("WARNING", f"Event log: {line}")
 
-    def begin(self, args: Sequence[str], controllers: Sequence[str] | None = None, game: str = "") -> None:
-        """The lines before the game: a start before it that has no end line, then what it runs on and with."""
+    def _still_runs(self, started: int | None) -> bool:
+        """Whether the emulator's program runs from a start before this one. *started* and every process under it
+        are of this start."""
+        if not self.program:
+            return False
+        own = set(processes.tree([started], self.take)) if started is not None else set()
+        return bool(processes.find(lambda name, pid: name.lower() == self.program.lower() and pid not in own,
+                                   self.take))
+
+    def begin(self, args: Sequence[str], controllers: Sequence[str] | None = None, game: str = "",
+              started: int | None = None) -> None:
+        """The lines before the game: a start before it that has no end line, then what it runs on and with.
+        *started*: the emulator's process when it runs already, which is not the game before. A game before that
+        still runs was not ended from outside."""
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         except OSError:
@@ -333,7 +352,7 @@ class GameLog:
             before = float(running.read_text(encoding="utf-8").strip())
         except (OSError, ValueError):
             before = None
-        if before is not None:
+        if before is not None and not self._still_runs(started):
             self.note("WARNING", f"The start at {time.strftime(DATE, time.localtime(before))} has no end line: it "
                                  "was ended from outside.")
             self.events_note(before, self.started)
@@ -371,7 +390,7 @@ class GameLog:
             if info.st_mtime < self.started - 1:
                 return
             if info.st_size < self.position:            # written anew
-                self.position, self.partial = 0, ""
+                self.position, self.partial, self.report = 0, "", False
             with self.own_log.open("rb") as file:
                 file.seek(self.position)
                 data = file.read()
@@ -385,9 +404,25 @@ class GameLog:
         out = []
         for line in lines:
             if line.strip():
-                kind, line = level(line.rstrip())
+                kind, line = self._level(line.rstrip())
                 out.append(f"{stamp} {kind} {private(line)}")
         self._write(out)
+
+    def _level(self, line: str) -> tuple[str, str]:
+        """level() of *line*. An error report as KytyPS5-Native prints it is ERROR as a whole. That is its
+        "--- Error ---" line and what follows, up to the next "--- " line or the " in <source file>:<line>" that
+        ends it."""
+        lower = line.lower()
+        if lower.strip() == _REPORT:
+            self.report = True
+        elif self.report and lower.startswith("--- "):
+            self.report = False
+        kind, text = level(line)
+        if self.report:
+            kind = "ERROR"
+            if _REPORT_END.match(line):
+                self.report = False
+        return kind, text
 
     def _written_since_start(self) -> Path | None:
         """Of the files *own_logs* names, the newest written since the start; None while there is none."""

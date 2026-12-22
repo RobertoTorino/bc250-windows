@@ -105,6 +105,7 @@ def test_the_boards_driver_fills_what_amds_driver_does_not():
     reading = sensors.reading_from({}, None, None, (None, None, None), 45, None, [], driver=BOARD)
     assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (48, 50, 53)
     assert (reading.gpu_mhz, reading.gpu_mv, reading.fans) == (500, 824, (sensors.Fan("Fan 2", 1166),))
+    assert reading.fan == sensors.Fan("Fan 2", 1166)
     reading = sensors.reading_from({}, None, None, (72, 61, 95), 45, None, [], driver=BOARD)
     assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (72, 61, 95)
 
@@ -150,7 +151,9 @@ def test_the_driver_tool_without_the_tool_or_with_a_failure(tmp_path):
 
 
 def test_nothing_from_windows_is_all_none():
-    assert sensors.reading_from({}, None, None, (None, None, None), None, None, []) == sensors.Reading()
+    reading = sensors.reading_from({}, None, None, (None, None, None), None, None, [])
+    assert reading == sensors.Reading()
+    assert reading.fans == () and reading.fan is None
 
 
 def test_the_gpu_load_is_the_busiest_engine():

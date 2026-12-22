@@ -200,8 +200,8 @@ def installed_from(record: str) -> str:
 
 
 class Records:
-    """installed.json: which tag of each app the portal installed. Apps installed some other way are still detected through apps.toml's detect paths; they just have no
-    known tag."""
+    """installed.json: which tag of each app the portal installed. Apps installed some other way are still detected
+    through apps.toml's detect paths; they just have no known tag."""
 
     def __init__(self, path: Path):
         self.path = path

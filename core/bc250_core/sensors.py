@@ -89,6 +89,10 @@ class Reading:
     disk: tuple[float, float] | None = None  # bytes per second read and written, every disk
     fans: tuple[Fan, ...] = ()              # spinning fans only, fastest first (the board's driver)
 
+    @property
+    def fan(self) -> Fan | None:
+        return self.fans[0] if self.fans else None
+
 
 class _Item(ctypes.Structure):          # PDH_FMT_COUNTERVALUE_ITEM_W with its PDH_FMT_COUNTERVALUE (a double)
     _fields_ = [("name", ctypes.c_wchar_p), ("status", ctypes.c_uint32), ("pad", ctypes.c_uint32),

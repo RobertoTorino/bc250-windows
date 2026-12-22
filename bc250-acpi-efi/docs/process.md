@@ -604,7 +604,7 @@ sets nothing.
 - Tested in QEMU (`test/qemu.sh`, case `gop`): without a graphics card `none`; with one a list of 30 sizes in which
   the size in use is one of those offered. **Not run on the board yet.**
 
-What the answer decides (`ACTIONS.md` 6d): if the list has larger sizes, the program can switch to one before
+What the answer decides: if the list has larger sizes, the program can switch to one before
 Windows starts, or Windows' own boot option `highestmode` can. If 1024x768 is the largest, neither can help.
 
 ## 14. The VRAM split in the program
@@ -665,7 +665,7 @@ With `broken` the old block did not read back either. `block` is the block befor
 
 ### On the board
 
-To do: `install.ps1 vram 512`, restart, then `install.ps1 status` and Board Test (`ACTIONS.md` 61).
+To do: `install.ps1 vram 512`, restart, then `install.ps1 status` and Board Test (issue 117 of Nexus Improvements).
 
 ## 15. The start log
 

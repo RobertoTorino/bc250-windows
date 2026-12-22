@@ -196,12 +196,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{verb}: {item.path} ({size_text(item.size)}): {item.why}")
     if small:
         print(f"{verb}: {small} folder{'s' if small != 1 else ''} under 1 MB")
-    if found:
-        print(f"{verb}: {size_text(sum(item.size for item in found))} in all")
     images = prune_images(args.dry_run)
     if images:
         print(f"{verb}: {images} container image{'s' if images != 1 else ''} without a name")
-    if not found and not images and not args.quiet:
+    if found:
+        print(f"{verb}: {size_text(sum(item.size for item in found))} in all")
+    elif not images and not args.quiet:
         print("Nothing to remove.")
     dumps = crash_dumps()
     if dumps > DUMPS_LIMIT:

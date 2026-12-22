@@ -1,3 +1,17 @@
+Changelog: 22-12-2026 15:10:33
+
+Added. A tile has marks on its icon in place of the text under its name, as in bc250-bazzite (owner, 22-12-2026). An orange triangle with an exclamation mark at the lower left marks an app that changes the board. A dot at the lower right means an update. A symbol there shows that the app installs, updates or is removed. An app that is not available has a gray icon only. The words are in the text on hover. A tile is 24 px lower.
+Fixed. The Gaming tab's tooltip names the emulators, Remote Play and PlayStation trivia.
+From the check of issue 178 of Nexus Improvements against bc250-bazzite.
+
+Changelog: 22-12-2026 14:14:48
+
+Added. Tests from bc250-bazzite: the required apps of the shipped manifest, sftp in the management category, the exact text of Sys info, and a screen without a refresh rate.
+Fixed. The last line of the installer names the Desktop too when it added the Desktop shortcut.
+Fixed. The tests import QtMultimedia, QtMultimediaWidgets, QtNetwork and QtTest before a widget exists, as bc250-bazzite's tests do.
+Fixed. A docstring in sources.py is wrapped, and a comment in the tests' conftest says why the sample manifest is used.
+All from the check of issue 178 of Nexus Improvements against bc250-bazzite.
+
 Changelog: 22-12-2026 05:24:11
 
 Release 0.15.0. Pins win-settings-v0.3.0.

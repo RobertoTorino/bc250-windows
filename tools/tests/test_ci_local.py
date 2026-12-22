@@ -40,6 +40,14 @@ def test_the_free_memory_limits_the_jobs_at_a_time():
     assert ci_local.free_memory() > 0
 
 
+def test_a_job_that_compiles_runs_alone():
+    """The native job starts a compiler per core; beside five other jobs one of them crashed for lack of memory."""
+    jobs = {j.name: j for j in ci_local.load_jobs(CI)}
+    assert [name for name, job in jobs.items() if job.compiles] == ["native"]
+    assert ci_local.Job("wheel", {"steps": [{"run": "pip install maturin\nmaturin build --release"}]}).compiles
+    assert not ci_local.Job("docs", {"steps": [{"uses": "actions/checkout@v7"}, {"run": "mkdocs build"}]}).compiles
+
+
 def test_the_installer_tests_run_in_a_copy_of_their_own(tmp_path, monkeypatch):
     """The installers copy an app's folder, which went wrong when the app's tests wrote in it beside them
     (28-11-2026). The jobs that run installer tests (installers, and portal-zip on the built zip) run in a copy no
@@ -195,27 +203,6 @@ def test_only_the_workflows_a_push_starts():
     assert ci_local.glob_match("test.sh", "test.sh") and not ci_local.glob_match("test.sh", "tools/test.sh")
 
 
-def test_each_job_is_named_as_it_ends(tmp_path, monkeypatch, capsys):
-    """A job's line comes when the job ends, not after the jobs before it in the list (owner, 28-11-2026: a long
-    job held back the lines of the jobs after it, and they came at once)."""
-    import time
-
-    lasts = {"slow": 0.6, "quick": 0.0, "middle": 0.3}
-    jobs = [ci_local.Job(name, {"runs-on": "windows-latest", "steps": []}) for name in lasts]
-    monkeypatch.setattr(ci_local, "CACHE", tmp_path)                    # its run.lock
-    monkeypatch.setattr(ci_local, "prepare_copy", lambda: "")
-    monkeypatch.setattr(ci_local, "all_jobs", lambda *args, **kwargs: jobs)
-
-    def run_job(job, base, root=None):
-        time.sleep(lasts[job.name])
-        return ci_local.Result(job.name, True, lasts[job.name])
-
-    monkeypatch.setattr(ci_local, "run_job", run_job)
-    assert ci_local.main(["--workers", "3", *lasts]) == 0
-    named = [line.split()[1] for line in capsys.readouterr().out.splitlines() if line.startswith("  ok")]
-    assert named == ["quick", "middle", "slow"]
-
-
 def test_each_step_runs_in_the_shell_it_names(tmp_path, monkeypatch):
     """As on GitHub's Windows runner: bash is Git's bash (not WSL's bash.exe on PATH), powershell is Windows
     PowerShell with errors that stop the step, and a step without a shell gets the job's default."""
@@ -325,14 +312,6 @@ def test_one_run_at_a_time(tmp_path, monkeypatch):
     assert "waiting until it ends" in out and int(out.split()[-1]) >= 2
 
 
-def test_a_job_that_compiles_runs_alone():
-    """The native job starts a compiler per core; beside five other jobs one of them crashed for lack of memory."""
-    jobs = {j.name: j for j in ci_local.load_jobs(CI)}
-    assert [name for name, job in jobs.items() if job.compiles] == ["native"]
-    assert ci_local.Job("wheel", {"steps": [{"run": "pip install maturin\nmaturin build --release"}]}).compiles
-    assert not ci_local.Job("docs", {"steps": [{"uses": "actions/checkout@v7"}, {"run": "mkdocs build"}]}).compiles
-
-
 def test_a_cache_is_a_hit_only_under_its_key(tmp_path, monkeypatch):
     """A step that fills a cache (if: cache-hit != 'true') is skipped only when the folder was filled under the
     same key: when a file its hashFiles names changes, the step runs again, as on GitHub (owner, 20-11-2026: the
@@ -395,3 +374,24 @@ def test_a_cached_folder_in_the_checkout_is_kept_between_runs(tmp_path, monkeypa
     (work / "Cargo.lock").write_text("two", encoding="utf-8")
     assert builds() == 1                                           # another key: an empty folder
     assert not (cache / "kept" / "native" / "~").exists()          # the home folder's paths stay where they are
+
+
+def test_each_job_is_named_as_it_ends(tmp_path, monkeypatch, capsys):
+    """A job's line comes when the job ends, not after the jobs before it in the list (owner, 28-11-2026: a long
+    job held back the lines of the jobs after it, and they came at once)."""
+    import time
+
+    lasts = {"slow": 0.6, "quick": 0.0, "middle": 0.3}
+    jobs = [ci_local.Job(name, {"runs-on": "windows-latest", "steps": []}) for name in lasts]
+    monkeypatch.setattr(ci_local, "CACHE", tmp_path)                    # its run.lock
+    monkeypatch.setattr(ci_local, "prepare_copy", lambda: "")
+    monkeypatch.setattr(ci_local, "all_jobs", lambda *args, **kwargs: jobs)
+
+    def run_job(job, base, root=None):
+        time.sleep(lasts[job.name])
+        return ci_local.Result(job.name, True, lasts[job.name])
+
+    monkeypatch.setattr(ci_local, "run_job", run_job)
+    assert ci_local.main(["--workers", "3", *lasts]) == 0
+    named = [line.split()[1] for line in capsys.readouterr().out.splitlines() if line.startswith("  ok")]
+    assert named == ["quick", "middle", "slow"]

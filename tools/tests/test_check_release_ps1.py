@@ -4,8 +4,10 @@ SHA256SUMS, marked as a test install and removed again, also when the portal clo
 that one saved and put back, with the apps installed during the test removed and the portal's records given back;
 status, restore and remove, with and without --purge. Remove leaves nothing of what the apps share: the cache of
 upstream versions goes, the shared settings with --purge, also where no portal is installed. The cases of the
-Bazzite suite's tools/installer-tests/release-check.sh. Everything goes in the test's temp folder: %LOCALAPPDATA%,
-%APPDATA%, %TEMP% and the Desktop."""
+Bazzite suite's tools/installer-tests/release-check.sh, and of part 4 of its release.sh: a draft downloaded with a
+stand-in gh, a draft and a release that are not there, the tag portal\\VERSION names and an unknown mode. Everything
+goes in the test's temp folder: %LOCALAPPDATA%, %APPDATA%, %TEMP% and the Desktop. BC250_ELEVATED stands in for the
+administrator check, since CI's runner is one."""
 
 from __future__ import annotations
 
@@ -19,17 +21,7 @@ from pathlib import Path
 
 import pytest
 
-
-
-def administrator() -> bool:
-    """True when this runs as administrator, as GitHub's Windows runner does: check-release.ps1 refuses that."""
-    import ctypes
-    return bool(ctypes.windll.shell32.IsUserAnAdmin())
-
-
-pytestmark = [pytest.mark.skipif(sys.platform != "win32", reason="the device test on Windows"),
-              pytest.mark.skipif(sys.platform == "win32" and administrator(),
-                                 reason="check-release.ps1 runs as your own user, not as administrator")]
+pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="the device test on Windows")
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "tools" / "check-release.ps1"
@@ -58,13 +50,15 @@ def release(server: Path, version: str, starts: bool = False) -> str:
 @pytest.fixture
 def machine(tmp_path):
     """The environment of a Windows user whose folders are all in tmp_path. Without PSModulePath, so Windows
-    PowerShell makes its own, as core's platform.powershell_env gives it."""
+    PowerShell makes its own, as core's platform.powershell_env gives it. BC250_ELEVATED says "not an administrator"
+    to check-release.ps1 and to the installers it starts, as the installer tests do."""
     env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     for name, folder in (("LOCALAPPDATA", "Local"), ("APPDATA", "Roaming"), ("TEMP", "Temp"), ("TMP", "Temp"),
                          ("BC250_DESKTOP_DIR", "Desktop")):
         (tmp_path / folder).mkdir(exist_ok=True)
         env[name] = str(tmp_path / folder)
     env["BC250_RELEASE_URL"] = (tmp_path / "server").as_uri()
+    env["BC250_ELEVATED"] = "0"
     return env
 
 
@@ -127,6 +121,34 @@ def install_ssd(tmp_path: Path, env: dict) -> Path:
                          env=env, capture_output=True, text=True, timeout=120)
     assert run.returncode == 0, run.stdout + run.stderr
     return tmp_path / "Local" / SUITE / "win-ssd-check" / "app" / "Win-SSD-Check.exe"
+
+
+def gh(tmp_path: Path, env: dict) -> dict:
+    """*env* with a stand-in gh first on the PATH, as the Bazzite suite's release.sh has. Its release download copies
+    the draft's files from *tmp_path*\\drafts\\<tag> and ends with 1 when there is none. Its release view says the
+    release is no draft."""
+    stub = tmp_path / "gh_stand_in.py"
+    stub.write_text(f"""import shutil, sys
+from pathlib import Path
+args = sys.argv[1:]
+if args[:2] == ["release", "view"]:
+    print("false")
+    sys.exit(0)
+if args[:2] != ["release", "download"]:
+    print("unexpected gh", *args)
+    sys.exit(2)
+drafts = Path({str(tmp_path / "drafts")!r}) / args[2]
+if not drafts.is_dir():
+    print("release not found")
+    sys.exit(1)
+for file in drafts.iterdir():
+    shutil.copy(file, args[args.index("--dir") + 1])
+""", encoding="utf-8")
+    folder = tmp_path / "gh"
+    folder.mkdir(exist_ok=True)
+    (folder / "gh.cmd").write_text(f'@echo off\r\n"{sys.executable}" "{stub}" %*\r\nexit /b %ERRORLEVEL%\r\n',
+                                   encoding="ascii")
+    return dict(env, PATH=f"{folder}{os.pathsep}{env['PATH']}")
 
 
 def shared(tmp_path: Path) -> tuple[Path, Path]:
@@ -317,3 +339,40 @@ def test_local_keep_keeps_what_the_portal_installed(tmp_path, machine):
     assert ssd_program(tmp_path).exists()
     assert check(machine, "remove").returncode == 0 and not ssd_program(tmp_path).exists()
     assert "Nothing of the suite is installed." in check(machine, "status").stdout
+
+
+def test_a_draft_is_downloaded_with_gh_verified_and_installed(tmp_path, machine):
+    """The device test of a release: without a tag, the draft of the portal\\VERSION names."""
+    version = (ROOT / "portal" / "VERSION").read_text(encoding="utf-8").strip()
+    tag = release(tmp_path / "drafts", version)
+    run = check(gh(tmp_path, machine), "draft", "--no-start")
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert f"Downloading the draft of {tag}" in run.stdout and "Verifying the checksum" in run.stdout
+    assert program(tmp_path).read_text() == f"the portal {version}"
+    assert f"a test install (draft {tag}" in check(machine, "status").stdout
+
+
+def test_a_draft_that_is_not_there_is_reported(tmp_path, machine):
+    run = check(gh(tmp_path, machine), "draft", "win-portal-v9.9.9", "--no-start")
+    assert run.returncode == 1 and "No draft of win-portal-v9.9.9" in run.stdout, run.stdout + run.stderr
+    assert not program(tmp_path).exists()
+
+
+def test_a_release_github_has_not_built_yet_is_reported(tmp_path, machine):
+    """No zip at the address and no draft either: the tag is not pushed, or the release workflow still runs."""
+    run = check(gh(tmp_path, machine), "release", "win-portal-v9.9.9", "--no-start")
+    assert run.returncode == 1 and "finished the release workflow" in run.stdout, run.stdout + run.stderr
+    assert not program(tmp_path).exists()
+
+
+def test_the_tag_defaults_to_the_version_of_the_portal(tmp_path, machine):
+    version = (ROOT / "portal" / "VERSION").read_text(encoding="utf-8").strip()
+    tag = release(tmp_path / "server", version)
+    run = check(machine, "release", "--no-start")
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert f"Downloading {tag}" in run.stdout and program(tmp_path).read_text() == f"the portal {version}"
+
+
+def test_an_unknown_mode_prints_the_usage(machine):
+    run = check(machine, "nonsense")
+    assert run.returncode == 1 and "Usage: check-release.ps1" in run.stdout

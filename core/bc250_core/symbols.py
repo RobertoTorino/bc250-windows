@@ -3,7 +3,7 @@
 color, a thin ring (#333333 in a dark theme, the edge's color in a light one), silver under the mouse and with the
 focus, and a sign in the middle, 28 px. Core's RoundSymbol (widgets.py) draws them, every app's info, refresh and
 share symbols too (owner, 05-12-2026). This module adds the drawn signs. The emulator managers show their states with them in place of words (owner, 04-12-2026). A state symbol takes one
-color while all is well and another otherwise (gaming.py: the amber and the orange). An info symbol opens its text
+color while all is well and another otherwise (gaming.py: the green and the orange). An info symbol opens its text
 on a click, as core's InfoButton does. Each sign is drawn to the same square in the ring's center, so a letter and a
 drawing are one size and centered alike. The drawings are the portal's glyphs (install, globe, Steam) on the same
 64 x 64 grid, and a gamepad, a monitor, a drive, a clipboard, a chip, a board, a check mark, a gear and a console of their

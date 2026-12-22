@@ -143,6 +143,7 @@ def test_every_portal_theme_holds_the_portals_own_colors():
     for portal in theme.PORTAL_THEMES.values():
         assert portal.portal is theme.PORTAL_COLORS
     assert theme.PORTAL_COLORS.tour_text == theme.SILVER_TEXT
+    assert theme.PORTAL_COLORS.box == "white" and theme.PORTAL_COLORS.box_text == "#1b1b1b"
 
 
 def test_windows_font_is_what_windows_reports():

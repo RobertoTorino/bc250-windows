@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Move pin: put an emulator manager's pin on its upstream's newest build, in one command.
 
@@ -85,7 +86,10 @@ class CheckError(Exception):
 
 
 def fetch(url: str) -> bytes:
-    headers = {"User-Agent": "bc250-move-pin", "Accept": "application/vnd.github+json"}
+    headers = {"User-Agent": "bc250-move-pin"}
+    github = "github" in url.split("/")[2]      # GitHub's API and raw files; PyPI and FFmpeg's site as they are
+    if github:
+        headers["Accept"] = "application/vnd.github+json"
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"Bearer {token}"
@@ -93,7 +97,7 @@ def fetch(url: str) -> bytes:
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as response:
             return response.read()
     except urllib.error.HTTPError as error:
-        raise CheckError(f"{url}: GitHub answered {error.code}") from error
+        raise CheckError(f"{url}: {'GitHub' if github else 'the server'} answered {error.code}") from error
     except (urllib.error.URLError, OSError) as error:
         raise CheckError(f"{url}: {getattr(error, 'reason', error)}") from error
 

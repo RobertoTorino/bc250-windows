@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The open programs that hold memory a game could have, and closing them. A program is every process of it together,
-such as a browser's. Closing asks its windows, as Alt+F4 does, so a program can still ask to save. Steam gets its own
-command. Another launcher only hides when its window closes, so it is ended when it is still there after a while.
+"""The open programs that hold memory a game could have, and closing them (from Win Game Loader; Win Game Benchmark asks
+about them too, owner 20-12-2026). A program is every process of it together, such as a browser's. Closing asks its
+windows, as Alt+F4 does, so a program can still ask to save. Steam gets its own command. Another launcher only hides
+when its window closes, so it is ended when it is still there after a while.
 
 sizes() and services() only list what runs, for a log."""
 
@@ -37,7 +38,7 @@ class Program:
     closes: bool                        # a browser or a launcher
     megabytes: int = 0
     pids: list[int] = field(default_factory=list)
-    note: str = ""                      # what its row says instead of its size
+    note: str = ""                      # what the question says beside it, in place of its size
 
 
 def windows() -> dict[int, list[int]]:
