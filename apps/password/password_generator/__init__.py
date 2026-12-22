@@ -5,7 +5,7 @@ APP_NAME = "Win Password Manager"
 APP_ID = "win-password"
 EXE_NAME = "Win-Password-Manager"     # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 from pathlib import Path
 

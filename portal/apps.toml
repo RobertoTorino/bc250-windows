@@ -127,8 +127,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\app\\Win-Vi
 [apps.sftp]
 name = "Win SFTP Manager"
 summary = "Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host."
-tag = "win-sftp-v0.9.0"
-sha256 = "7f1acb24ccbc6d7f7989993494709fb7afd184aa3f634dcb94e60c239014a0f1"
+tag = "win-sftp-v0.9.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "management"
@@ -140,8 +140,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-sftp\\app\\Win-SFTP
 [apps.password]
 name = "Win Password Manager"
 summary = "Makes a random password of 8 or 15 characters, with a capital letter, a small letter, a number and a special character. It keeps the password nowhere."
-tag = "win-password-v0.9.0"
-sha256 = "c73bdb5c54302a02fad9c5761e77e55accb99d8709e7c4b71fdeaaa5845fb249"
+tag = "win-password-v0.9.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "management"

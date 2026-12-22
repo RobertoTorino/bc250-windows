@@ -1,3 +1,7 @@
+Changelog: 23-12-2026 00:25:31
+
+Release 0.9.1.
+
 Changelog: 22-12-2026 23:54:09
 
 Changed. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has four pages: Files, Transfers, Connection and Server.
