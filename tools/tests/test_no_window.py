@@ -20,7 +20,7 @@ LEFT_OUT = {                                    # the file and the function of t
     ("core/bc250_core/platform.py", "start_program"): "the emulator or program the user opens",
     ("core/bc250_core/play.py", "_start"): "the game the user plays",
     ("apps/cores/core_unlock/share.py", "show_in_explorer"): "Explorer, for the user",
-    ("apps/cores/core_unlock/share.py", "_bluetooth"): "Windows' Bluetooth file transfer, for the user",
+    ("apps/cores/core_unlock/share.py", "bluetooth"): "Windows' Bluetooth file transfer, for the user",
     ("apps/check/board_test/gamemon.py", "main"): "the game the user plays",
     ("portal/bc250_portal/main_window.py", "open_app"): "the app the user opens",
 }

@@ -955,7 +955,7 @@ class MainWindow(PagedWindow):
 
     def open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
-        if not open_path(folder):
+        if not open_path(folder):                       # Windows opens a folder in Explorer
             self.say(f"{private(folder)} could not be opened.")
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)

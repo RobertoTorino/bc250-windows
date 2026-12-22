@@ -39,6 +39,27 @@ def qapp():
 
 
 @pytest.fixture
+def desktop():
+    """For a test with a real window or the real screens: skipped where Windows shows none, as in an SSH session."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    class Flags(ctypes.Structure):                      # USEROBJECTFLAGS
+        _fields_ = [("inherit", wintypes.BOOL), ("reserved", wintypes.BOOL), ("flags", wintypes.DWORD)]
+    user32 = ctypes.WinDLL("user32")
+    user32.GetProcessWindowStation.restype = wintypes.HANDLE
+    user32.GetUserObjectInformationW.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                                 ctypes.c_void_p]
+    found = Flags()
+    told = user32.GetUserObjectInformationW(user32.GetProcessWindowStation(), 1, ctypes.byref(found),    # UOI_FLAGS
+                                            ctypes.sizeof(found), None)
+    if told and not found.flags & 1:                    # WSF_VISIBLE
+        pytest.skip("this session has no desktop")
+
+
+@pytest.fixture
 def settings_dir(tmp_path, qapp, monkeypatch):
     """Point QSettings files at tmp_path for the duration of a test."""
     from PyQt6.QtCore import QSettings

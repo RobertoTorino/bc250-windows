@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4108 test functions (4108 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4109 test functions (4109 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -38,7 +38,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 50 | 423 |  |
+| [core](#core) | 50 | 424 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 38 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 336 |  |
-| **All** | | **4108** | **0 s** |
+| **All** | | **4109** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1005,7 +1005,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_idle.py` | `test_while_steam_runs_a_game_the_controllers_stay_on` |  |  | A game Steam runs keeps every controller on, used or not; the wait starts over when it ends. |
 | `test_idle.py` | `test_a_game_is_known_by_the_number_steam_names` |  |  | A game is known by the number steam names. |
 | `test_idle.py` | `test_read_state_without_the_watch` |  |  | Read state without the watch. |
-| `test_idle.py` | `test_the_watch_runs_once_and_the_window_sees_it` |  |  | The watch runs once and the window sees it. |
+| `test_idle.py` | `test_the_watch_runs_once_and_the_window_sees_it` |  |  | With a lock of its own: an installed app's watch may run on this computer. |
 | `test_inputs.py` | `test_the_owners_edge_at_rest` |  |  | The owners edge at rest. |
 | `test_inputs.py` | `test_every_button_and_the_hat` |  |  | Every button and the hat. |
 | `test_inputs.py` | `test_sticks_and_triggers` |  |  | Sticks and triggers. |
@@ -2751,7 +2751,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-423 tests in 50 files.
+424 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2976,7 +2976,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_platform.py` | `test_private_writes_the_users_folders_by_their_variable` |  |  | The privacy rule (owner, 29-10-2026: a folder on the screen showed the user's name): the user's folders as %LOCALAPPDATA%, %APPDATA% and %USERPROFILE%, wherever they are in the text. |
 | `test_platform.py` | `test_a_program_started_outside_the_bundle_misses_its_dlls` |  |  | Windows itself: a child process finds a DLL by name in its parent's DLL directory, and not when it starts within outside_bundle(). |
 | `test_platform.py` | `test_the_touch_keyboard_is_windows_only_and_needs_its_host` |  |  | R3's touch keyboard (owner, 31-10-2026): on a Windows without TabTip.exe, an OSError that says why; the host is started with Windows' shell. |
-| `test_platform.py` | `test_a_window_and_its_monitor_as_windows_has_them` |  |  | window_rect, monitor_rect and fill_monitor, as WindowManager places a window, and built_in_screens, the device's own screen by its connection (owner, 07-11-2026): Windows' own answers. |
+| `test_platform.py` | `test_the_built_in_screens_as_windows_has_them` |  |  | The device's own screen by its connection (owner, 07-11-2026): Windows' own answer. |
+| `test_platform.py` | `test_a_window_and_its_monitor_as_windows_has_them` |  |  | window_rect, monitor_rect and fill_monitor, as WindowManager places a window: Windows' own answers. |
 | `test_play.py` | `test_view_lb_and_rb_held_close_the_emulator` |  |  | One way out of every game (owner, 30-10-2026): View, LB and RB held together for two seconds ask the emulator's windows to close; a shorter hold does nothing of ours. |
 | `test_play.py` | `test_view_and_menu_alone_are_left_to_the_system` |  |  | View and Menu are Windows' and Steam's guide button (owner, 30-10-2026: they opened their overlays over the game, whose focus they took): held, they close nothing; the play mode's chord is View, LB and RB. |
 | `test_play.py` | `test_an_emulator_that_does_not_close_is_ended` |  |  | An emulator that does not close is ended. |

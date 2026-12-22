@@ -184,7 +184,7 @@ def test_the_launcher_of_a_release_and_of_the_checkout(tmp_path):
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' windows")
-def test_close_windows_closes_a_real_window(tmp_path):
+def test_close_windows_closes_a_real_window(tmp_path, desktop):
     """WM_CLOSE to the windows of a process and its children: a Tk window (as an emulator's) closes as on Alt+F4."""
     pytest.importorskip("tkinter")
     marker = tmp_path / "closed"
@@ -223,7 +223,7 @@ def test_an_emulator_that_asks_before_it_quits_is_answered():
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' windows")
-def test_only_the_main_window_is_closed(tmp_path):
+def test_only_the_main_window_is_closed(tmp_path, desktop):
     """Steam's overlay has windows in the game's process: a close goes to the main window alone, not to a tool
     window beside it (as the overlay's)."""
     pytest.importorskip("tkinter")

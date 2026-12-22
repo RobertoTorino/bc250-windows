@@ -1,3 +1,8 @@
+Changelog: 22-12-2026 22:09:29
+
+Fixed. Two tests of the CI workflow failed after the new windows of Win Core Unlock and Win Upscaler Manager. The test for hidden terminal windows knows the new name of the Bluetooth function. Win Upscaler Manager's code says again that it opens a folder in Explorer.
+Fixed. Win Controller Manager's test of the idle watch passes on a computer where the installed watch runs. Three tests of core that need a desktop are skipped in a session without one, such as over SSH.
+
 Changelog: 22-12-2026 21:46:08
 
 Added. The design guide has a new rule: a title is one line (owner, 22-12-2026).

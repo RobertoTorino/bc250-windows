@@ -262,7 +262,10 @@ def test_read_state_without_the_watch(tmp_path):
     assert idle.read_state(tmp_path / "bad.json") == {}
 
 
-def test_the_watch_runs_once_and_the_window_sees_it(qapp):
+def test_the_watch_runs_once_and_the_window_sees_it(qapp, tmp_path, monkeypatch):
+    """With a lock of its own: an installed app's watch may run on this computer."""
+    from bc250_core import instance
+    monkeypatch.setattr(instance, "lock_path", lambda name: str(tmp_path / name))
     assert not idle.running()
     lock = idle.hold()
     assert lock is not None and idle.running() and idle.hold() is None
