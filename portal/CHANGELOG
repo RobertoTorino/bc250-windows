@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 18:03:11
+
+Fixed. The installer no longer fails by chance at an update or an uninstall. It read the path of every running program twice, and a program that ended in between stopped it with an error.
+
 Changelog: 22-12-2026 15:10:33
 
 Added. A tile has marks on its icon in place of the text under its name, as in bc250-bazzite (owner, 22-12-2026). An orange triangle with an exclamation mark at the lower left marks an app that changes the board. A dot at the lower right means an update. A symbol there shows that the app installs, updates or is removed. An app that is not available has a gray icon only. The words are in the text on hover. A tile is 24 px lower.

@@ -120,7 +120,7 @@ function Test-SavedOwn {
 # The portal's processes: the installed program, or (local) the checkout's portal run by Python.
 function Get-PortalProcesses {
     @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
-        $_.Path -and $_.Path.StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) })
+        ([string]$_.Path).StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) })
 }
 
 function Close-Portal {

@@ -104,7 +104,7 @@ function Install-Folder($new, $dir, $name) {
     # window an older portal's update ran in) cannot be removed or renamed: then its contents move instead, and the
     # folder stays.
     $running = Get-Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.Path -and $_.Path.StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) }
+        Where-Object { ([string]$_.Path).StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) }
     if ($running) { Remove-IfThere $new; Die "$dir could not be replaced: close $name first." }
     $old = "$dir.old"
     try { Remove-IfThere $old } catch { $old = "$dir.old-" + [guid]::NewGuid().ToString('N').Substring(0, 8) }
@@ -440,7 +440,7 @@ if ($Uninstall) {
         exit 0
     }
     $running = Get-Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.Path -and $_.Path.StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) }
+        Where-Object { ([string]$_.Path).StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) }
     if ($running) { Die "Close $AppName first. Nothing was uninstalled." }
     Uninstall-OtherApps $manifest
     Uninstall-Required $manifest

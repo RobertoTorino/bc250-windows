@@ -58,7 +58,7 @@ function Install-Folder($new, $dir, $name) {
     # $new in the place of $dir, deleting nothing of $dir until $new is in place: a folder a process uses as its
     # working directory cannot be removed or renamed, so then its contents move instead, and the folder stays.
     $running = Get-Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.Path -and $_.Path.StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) }
+        Where-Object { ([string]$_.Path).StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) }
     if ($running) { Remove-IfThere $new; Die "$dir could not be replaced: close $name first." }
     $old = "$dir.old"
     try { Remove-IfThere $old } catch { $old = "$dir.old-" + [guid]::NewGuid().ToString('N').Substring(0, 8) }
