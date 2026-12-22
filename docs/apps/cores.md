@@ -14,7 +14,7 @@
     Install keeps the file, and then the cores come on at every start. Nothing is written to the BIOS or the CMOS.
     Uninstall deletes the file. The two cores then stay on until the board has been without power. The app restarts
     the board after the unlock, and between the test's attempts when Same boot is off. It counts down 15 seconds
-    first, and Pause stops it.
+    first, and Stop pauses it.
 
 Win Core Unlock tells **bad CPU cores** apart from an **unstable core unlock** on the **AMD BC-250**, on
 **Windows**. Use it *before* you trust or keep the 8-core unlock.
@@ -117,79 +117,69 @@ where Win Quickfix puts them.
 ## The window
 
 The window runs the core test for you, step by step. You see which cores are on, what is tested now and what comes
-next. It runs the test inside the window. No terminal opens.
+next. It runs the test inside the window. No terminal opens. It opens full screen and works with a mouse, the
+keyboard and a controller. LB and RB go from page to page.
 
-Four boxes under the title show where you are:
+Three symbols stand on every page. **Stop** ends the attempt that runs, or pauses a countdown. **Refresh** reads the
+results, the cores and the unlock again. **Info** says what the app does. The menu, ☰, has **Help**, the test's own
+help as a page.
 
-- **Cores on now** shows how many of the 8 cores are on, for example **6 of 8**.
-- **Boot unlock** says whether the unlock is **Installed**.
-- **Attempts done** shows how far the test is.
-- **Test** says whether the test is ready, running, paused, stopped or done.
+**Steps** is the first page. Its top row is the 8 physical cores. Each box shows its state in words and with a frame:
 
-The info symbol says what the app does. The round symbol at the right end of the title row reads the results, the
-cores and the start unlock again.
+- green, **On**: a stock core, or a healthy core that the installed unlock has turned on
+- no color, **Off**: the core is switched off
+- no color, **Wait**: a new core without a result yet
+- amber, **Testing**: the core under test now
+- green, **Healthy**: it passed every round and is not kept on at every start yet
+- orange, **Fails**: it failed every round
+- orange, **Random**: it failed in some rounds only
+- **—**: the window could not read which cores are on
 
-The share symbol beside it shares the test's results as one file. It stays gray until there are results. A click
-opens the share window. It stays above the other windows and has no button in the taskbar. It offers three ways:
+Under the cores are the five steps. Only the step to do now can be chosen. It is amber and has the focus. A step that
+is done has a green frame and says what came out of it, for example "3 of 3 passed". A step that failed has an orange
+frame. The line at the bottom says what to do now, or which round runs.
+
+The last row has four actions. An action you can't use now is gray:
+
+- **Stay at 6** ends the test. Nothing is installed.
+- **Status** says what `bc250acpi.efi` did at this start. Windows asks for an administrator's approval.
+- **Uninstall** goes back to 6 cores, after the next full power off.
+- **Start over** deletes the results after a question, so you can test again.
+
+**Results** shows a table with every test, what it tells, its rounds and its result. Hold the mouse on a failed test
+to see its outcomes. **Share**, **Load** and **Report** are on this page too.
+
+**Output** shows what the test and `install.ps1` print. **Settings** has the test's options.
+
+### Share, Load and Report
+
+**Share** is gray until there are results. It writes them to one file and offers three ways to send it:
 
 - **Google Drive** opens Google Drive in the browser, and Explorer with the file selected. Drag the file into
   Google Drive, then share it there.
-- **Copy** copies the file. Paste it where you want it, for example in a folder or a chat.
+- **Copy the file** copies it. Paste it where you want it, for example in a folder or a chat.
 - **Bluetooth** opens Windows' own Bluetooth file transfer, and Explorer with the file selected. Choose **Send
-  files**, then the file. The pill is off when Windows has no Bluetooth file transfer.
-
-After Google Drive and Copy, the window says what was done and closes after a few seconds. After Bluetooth,
-Bluetooth's own window shows how it goes.
+  files**, then the file. The entry is missing when Windows has no Bluetooth file transfer.
 
 The window writes the file in `%LOCALAPPDATA%\bc250-windows-suite\win-core-unlock\share\`. The file is
 `win-core-unlock-results-<computer name>.json`, for example `win-core-unlock-results-bc250-1.json`. The whole file
 is plain text. It holds every result file and one sha256 of them all. The logs and the files tied to one start stay
 out.
 
-After a fresh install, step 1 has a **Load** pill while there are no results. It loads such a file back. A question
-names the file and this board's computer name. Results are only valid on the board that ran the test. Load only this
-board's own file. The window checks the sha256 first. A damaged or changed file loads nothing. Then the window goes
-on where the test stood, often at **Install**. What the window knew of `cores.on` stays with the Windows that ran
-the test.
+**Load** loads such a file back, for example after a fresh install of Windows. It works only while there are no
+results. A question names the file and this board's computer name. Results are only valid on the board that ran the
+test. Load only this board's own file. The window checks the sha256 first. A damaged or changed file loads nothing.
+Then the window goes on where the test stood, often at **Install**. What the window knew of `cores.on` stays with the
+Windows that ran the test.
 
-Under the boxes are the five steps, one row each. Each row says **Done**, **Do this now**, **Running**, **Stopped**
-or **Later**. A row that is done says what came out of it, for example "Passed 3 of 3 rounds on the 6 stock cores."
-
-The row of the step you're on says the one thing to do now, for example "Click **Start**. The test of cores 3 and 7
-takes about 20 minutes." The pill it names sits on that row, with an amber border all round. The other pills sit at
-the bottom left. While the test runs, the row says that there is nothing to do.
-
-Click a row that is done to look at that step again. A click on a row only shows the step. It doesn't start
-anything.
-
-When everything is done, a green bar over the steps says so: "Finished. Your board runs all 8 cores at every start.
-There is nothing left to do." The bar also shows when you chose to stay at the stock cores.
-
-While a job runs, an orange turning symbol beside the pills says what runs and for how long. An example is
-"Running: round 1, core3 · 64 s". While the window follows a test, it moves to the step that runs, attempt by
-attempt.
-
-The window opens 900 pixels wide, as wide as the map needs. It never opens higher than your screen. When the page is
-higher than the window, the page scrolls. An example is with **Details** open. The **Details** and **Advanced**
-pills are at the right end of the bottom row. Under the name they say **Show** or **Hide**.
-
-The map shows the 8 physical cores. Each cell shows its state in words and in color:
-
-- green, **On**: a stock core, or a healthy core that the installed unlock has turned on
-- gray, **Not tested**: a new core without a result yet
-- yellow, **Testing**: the core under test now
-- blue, **Healthy**: it passed every round and is not kept on at every start yet
-- orange, **Fails**: it failed every round
-- orange, **Random**: it failed in some rounds only
-- dark, **Not read**: the window could not read which cores are on
+**Report** writes the results so far to a folder on your Desktop, see [The report](#the-report).
 
 ### The steps
 
 **Step 1, Scan.** **Scan** reads the status of `bc250acpi.efi` with `install.ps1 status`, for the core presence
 mask. Windows asks for an administrator's approval, because that status is on the EFI partition. Then the test's
-own scan reads the cores and looks for the load tools. The scan writes nothing. The window then says how many cores
-are on, which are switched off and what the mask is. It also says how long each part of the test takes. These block
-the test:
+own scan reads the cores and looks for the load tools. The scan writes nothing. When the board is ready, step 2 is
+next, and the line at the bottom says how long it takes. These block the test:
 
 - A core unlock is active, so all 8 cores are on already. Switch the board fully off once, then scan again.
 - The mask isn't the usual `0x77`. Your switched-off cores are then very likely defective.
@@ -197,46 +187,41 @@ the test:
   `bc250acpi.efi`.
 - `stress-ng` isn't found, while the load tool needs it. The same goes for Prime95.
 
-**Start test** asks once, then starts the test of the stock cores. **Help** shows the test's own help as a page.
-
-**Step 2, Test the stock cores.** This is the control. The 6 stock cores run the load together, before anything is
+**Step 2, Stock cores.** This is the control. It asks once, then starts. The 6 stock cores run the load together, before anything is
 unlocked. When a round fails, the window stops here. The board itself, its power or its heat is then at fault. The
-window names the round's outcome and offers these pills:
+window names the round's outcome. Choose **Stay at 6** to end the test, or **Start over** to test again.
 
-- **Stay at 6** ends the test. Nothing is installed.
-- **Start over** deletes the results after a question, so you can test again.
-- **Details** shows the test's results.
-
-**Step 3, Unlock and restart.** When every round of the stock cores passed, a notification says so. **Unlock** asks
+**Step 3, Unlock.** When every round of the stock cores passed, a notification says so. **Unlock** asks
 first. Then it creates `cores.on`, after Windows' administrator prompt. The board restarts by itself 15 seconds
-later. **Restart now** doesn't wait, and **Pause** stops the countdown. After a pause, **Restart** restarts the
+later. Choose the step again to restart now. **Stop** pauses the countdown. After a pause, the step restarts the
 board.
 
-Restart the board, but don't switch it off. When the new cores didn't come up, step 3 says so and offers **Unlock**
-again.
+Restart the board, but don't switch it off. When the new cores didn't come up, the window says so. Then choose
+**Unlock** again.
 
-**Step 4, Test the new cores.** After the restart, the window opens by itself after the sign-in. It then deletes
+**Step 4, New cores.** After the restart, the window opens by itself after the sign-in. It then deletes
 `cores.on` again, after Windows' administrator prompt. A warm restart keeps the cores on, and a power off brings
-back the 6 stock cores. When you decline the prompt, step 4 offers **Switch off**, which deletes the file later.
+back the 6 stock cores. When you decline the prompt, step 4 says **Switch cores.on off** and deletes the file
+when you choose it.
 
-Step 4 then says what to do: "Click **Start**." **Start** asks once, then runs the test of the new cores:
+Step 4 then asks once and runs the test of the new cores:
 
 - **post-control**, a stock core, for comparison
 - each new core on its own, for example **core3** and **core7**
 - **combined**, both new cores together
 
-During an attempt, the line beside the pills shows the round, the item, the load time, the temperature and the
-clock. **Stop** stops the attempt. The attempt then runs again later.
+During an attempt, the line at the bottom shows the round, the core, the load time and the clock. **Stop** stops the
+attempt. The attempt then runs again later.
 
-The temperature is the CPU's, as the GPU driver's tool `bc250kmd_cli telemetry` reads it. Without that tool it
-shows 0. The clock is the one Windows reports for the thread under test.
+The clock is the one Windows reports for the thread under test. The page **Output** also shows the CPU's temperature,
+as the GPU driver's tool `bc250kmd_cli telemetry` reads it. Without that tool it shows 0.
 
-When the board was switched fully off during the test, the new cores are off. Step 4 then offers **Unlock**. That
+When the board was switched fully off during the test, the new cores are off. Step 4 then says **Unlock again**. That
 creates `cores.on` again, and the board restarts by itself. The test goes on after the sign-in.
 
 **Step 5, Install.** When every new core passed every round, alone and together, a notification says so.
 **Install** asks first. Then it creates `cores.on` for good, after Windows' administrator prompt. The cores are on
-already, so no restart is needed. The green bar then says that you're finished. From then on, `bc250acpi.efi` turns
+already, so no restart is needed. The window then says that you're finished. From then on, `bc250acpi.efi` turns
 all 8 cores on at every start, also after a full power off.
 
 When a core failed, step 5 advises you to stay at 6 cores. The unlock turns on all cores or none, so it can't keep
@@ -244,8 +229,7 @@ only the healthy one. **Stay at 6** ends the test. Then switch the board fully o
 cores.
 
 **Uninstall** deletes `cores.on`. The cores stay on until the next full power off. Then the board is back at the
-stock cores. **Status** runs `install.ps1 status` and says what `bc250acpi.efi` did at this start. It is there when
-the unlock is installed, also when not all 8 cores are on.
+stock cores. **Status** runs `install.ps1 status` and says what `bc250acpi.efi` did at this start.
 
 | Status says | What it means |
 |---|---|
@@ -264,12 +248,12 @@ the unlock is installed, also when not all 8 cores are on.
 attempts, the test lets the cores cool down for 30 seconds. You can leave the board alone until the step is done.
 The price is that each attempt inherits the board's state from the attempt before.
 
-Turn **Same boot** off under **Advanced** to give each attempt a fresh start. A warm restart keeps the unlock. After
-an attempt, a countdown of 15 seconds runs, with **Restart now** and **Pause**. While the test runs, a shortcut in
+Turn **Same boot** off on the page **Settings** to give each attempt a fresh start. A warm restart keeps the unlock. After
+an attempt, a countdown of 15 seconds runs. Choose the step to restart now, or **Stop** to pause. While the test runs, a shortcut in
 your Startup folder opens the window after each sign-in. That shortcut is `Win Core Unlock - going on with the core
-test.lnk`. The window then counts down 20 seconds, with **Go on now** and **Pause**, and runs the next attempt.
+test.lnk`. The window then counts down 20 seconds and runs the next attempt.
 
-**Pause** removes the shortcut, and **Go on** adds it again. The shortcut also goes by itself when the test is done.
+A pause removes the shortcut, and going on adds it again. The shortcut also goes by itself when the test is done.
 
 **No sleep during a test.** While the test runs, Windows doesn't put the board to sleep. The screen may still turn
 off or lock, and the test goes on. The block ends when the test ends, so nothing stays behind.
@@ -283,30 +267,27 @@ off or lock, and the test goes on. The block ends when the test ends, so nothing
 - **Core test done** names the items that fail every time or at random.
 - **Core test stopped** says that the stock cores failed, or why the test stopped.
 
-No notification comes when you press **Stop** or **Pause** yourself. A frozen board can't send anything, so its
+No notification comes when you press **Stop** yourself. A frozen board can't send anything, so its
 screen just stays as it was.
 
-**After a freeze.** Switch the board off and on. A power off also undoes the unlock, so step 4 offers **Unlock**
-first. After that restart, the window asks whether the board froze, crashed or restarted by itself. **Yes** records
-a crash of that attempt. **No** runs the attempt again.
+**After a freeze.** Switch the board off and on. A power off also undoes the unlock, so step 4 says **Unlock
+again** first. After that restart, the window asks whether the board froze, crashed or restarted by itself. **Yes, by
+itself** records a crash of that attempt. **I restarted it** runs the attempt again.
 
 **The test's questions.** The test can warn before an attempt, for example about a busy system. The window then
 shows the warnings and asks once for the whole test. When you change the options during a test, the window asks
 whether to go on with the new settings.
 
-### Advanced, Details and Report
+### Settings
 
-**Advanced** opens the test's options. A test that has started keeps its own options, and the fields show them:
+Choose these before the test starts. A test that has started keeps its own options, and the page shows them:
 
-- **Load per attempt** (`-t`)
-- **Rounds per item** (`-r`)
+- **Load per attempt** (`-t`), from 1 to 60 minutes
+- **Rounds** (`-r`), for every item
 - **Load tool** (`--load`), with the choices stress-ng, prime95 and both
 - **Same boot** (`--same-boot`), on by default, with no restarts between attempts
 
-Hover a choice of **Load tool** to see what it does, and see [Longer burn-in](#longer-burn-in-prime95).
-
-**Details** opens what the test and `install.ps1` print. **Report** writes the results so far to a folder on your
-Desktop. The window remembers its position and the advanced options.
+See [Longer burn-in](#longer-burn-in-prime95) for the load tools. The window remembers the options.
 
 ## How long does it take?
 
@@ -322,7 +303,7 @@ on where it left off.
 ## Longer burn-in: Prime95
 
 `stress-ng --verify` is the default load and is enough for most boards. For a harder, longer burn-in before you
-trust the unlock, choose another **Load tool** under **Advanced**:
+trust the unlock, choose another **Load tool** on the page **Settings**:
 
 - **prime95** runs Prime95's torture test instead of stress-ng, without PrimeNet. It is pinned to exactly the same
   threads as stress-ng. It runs from a working folder of its own, under the test's folder in `prime95\<item>\`. The

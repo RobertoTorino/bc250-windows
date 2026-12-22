@@ -1,3 +1,10 @@
+Changelog: 22-12-2026 21:15:57
+
+Changed. The window fills the screen and works from the couch, with a mouse, a keyboard or a controller. What the small screen shows is always at the left. The six tabs are now four pages: Screen, Values, Look and Weather.
+Changed. Each value is a button that shows or hides its tile. The brightness goes in steps of 10 %.
+Changed. The text at the top is tried in the window first. The small screen changes when you choose OK.
+Changed. Without a small screen, and while nobody looks at the window, the app reads and draws nothing.
+
 Changelog: 22-12-2026 20:14:38
 
 Release 0.8.0.

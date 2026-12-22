@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Small quickfixes for one job each, which come with the suite: the optional tools of Win Board Test's tests, and
-Performance Log Users for PresentMon, and Rescue for a frozen game or screen."""
+Logging for PresentMon, and Rescue for a frozen game or screen."""
 
 APP_NAME = "Win Quickfix"
 APP_ID = "win-quickfix"

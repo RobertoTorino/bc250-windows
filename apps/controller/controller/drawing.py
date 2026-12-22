@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The controller as a drawing of the app's own (no Sony artwork), in the theme's colors with the gaming apps' blue
+"""The controller as a drawing of the app's own (no Sony artwork), in the window's colors with the suite's amber
 for what is lit. It shows the controller live: each button lights while it is pressed, the sticks move and the
 triggers fill, and the light bar takes the color the controller has. A page can light whole parts (the sticks, the
 Edge's back buttons) to show what it is about. It also draws a USB-C cable going into the port (the page that asks
@@ -17,8 +17,7 @@ from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QTransform
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
-from bc250_core.theme import THEME
-from bc250_core.widgets import hide_tooltip, show_tooltip
+from bc250_core.widgets import current_theme, hide_tooltip, show_tooltip
 
 from . import style
 
@@ -266,8 +265,8 @@ class ControllerView(QWidget):
 
     def _colours(self, lit: bool) -> tuple[QColor, QColor]:
         if lit:
-            return QColor(style.AMBER), QColor(THEME.button)
-        return QColor(THEME.button_low), QColor(THEME.edge)
+            return QColor(style.AMBER), QColor(current_theme().button)
+        return QColor(current_theme().button_low), QColor(current_theme().edge)
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
         painter = QPainter(self)
@@ -293,8 +292,8 @@ class ControllerView(QWidget):
                                                                                   7, 7))
         if self.edge:
             self._draw_paddles(p)
-        p.setBrush(QColor(style.AMBER) if "body" in self.lit_parts else QColor(THEME.button))
-        p.setPen(QPen(QColor(THEME.edge), 2))
+        p.setBrush(QColor(style.AMBER) if "body" in self.lit_parts else QColor(current_theme().button))
+        p.setPen(QPen(QColor(current_theme().edge), 2))
         p.drawPath(body_path())
         if self.shake_side:
             self._draw_shake(p)
@@ -357,7 +356,7 @@ class ControllerView(QWidget):
         elif self.light is not None:
             colour = QColor(self.light)
         else:
-            colour = QColor(THEME.edge)
+            colour = QColor(current_theme().edge)
         p.setPen(QPen(colour, 4, cap=Qt.PenCapStyle.RoundCap))
         for left in (x(136) + 3, x(264) - 3):
             p.drawLine(QPointF(left, 54), QPointF(left, 100))
@@ -366,7 +365,7 @@ class ControllerView(QWidget):
         """The five player lights under the touchpad, drawn off: Windows does not say which ones a program lit."""
         p.setPen(Qt.PenStyle.NoPen)
         for index in range(5):
-            p.setBrush(QColor(THEME.edge))
+            p.setBrush(QColor(current_theme().edge))
             p.drawRoundedRect(QRectF(200 + (index - 2) * 13 - 5, 115, 10, 5), 2.5, 2.5)
 
     def _draw_touchpad(self, p: QPainter) -> None:
@@ -380,7 +379,7 @@ class ControllerView(QWidget):
             p.fillRect(QRectF(rect.left(), rect.top(), rect.width() * self.data_progress, rect.height()),
                        QColor(style.AMBER))
             p.restore()
-            p.setPen(QColor(THEME.text))
+            p.setPen(QColor(current_theme().text))
             p.drawText(rect, Qt.AlignmentFlag.AlignCenter, f"{self.data_progress:.0%}")
 
     def _draw_dpad(self, p: QPainter) -> None:
@@ -389,7 +388,7 @@ class ControllerView(QWidget):
         for button, (dx, dy) in (("up", (0, -1)), ("down", (0, 1)), ("left", (-1, 0)), ("right", (1, 0))):
             lit = self.is_lit(button)
             p.setBrush(QColor(style.AMBER) if lit else QColor("white"))
-            p.setPen(QPen(QColor(THEME.button) if lit else QColor("black"), 1.6))
+            p.setPen(QPen(QColor(current_theme().button) if lit else QColor("black"), 1.6))
             p.drawRoundedRect(QRectF(cx + dx * 20 - 8.5, cy + dy * 20 - 8.5, 17, 17), 4, 4)
 
     def _draw_face(self, p: QPainter) -> None:
@@ -399,8 +398,8 @@ class ControllerView(QWidget):
             centre = QPointF(cx + dx, cy + dy)
             colour = QColor(FACE_COLOURS[button])
             lit = self.is_lit(button)
-            p.setBrush(colour if lit else QColor(THEME.button_low))
-            p.setPen(QPen(colour.darker(150) if lit else QColor(THEME.edge), 1.6))
+            p.setBrush(colour if lit else QColor(current_theme().button_low))
+            p.setPen(QPen(colour.darker(150) if lit else QColor(current_theme().edge), 1.6))
             p.drawEllipse(centre, 13, 13)
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(QColor("white") if lit else colour, 1.8))
@@ -444,7 +443,7 @@ class ControllerView(QWidget):
         """A USB-C plug above the port, *offset* away from it, and its cable up to the top; with *data*, dots
         flowing down the cable into the controller."""
         plug_top = 33 - 26 - offset
-        p.setPen(QPen(QColor(THEME.edge), 5, cap=Qt.PenCapStyle.RoundCap))
+        p.setPen(QPen(QColor(current_theme().edge), 5, cap=Qt.PenCapStyle.RoundCap))
         p.drawLine(QPointF(200, -CABLE_SPACE), QPointF(200, plug_top))
         if data:
             p.setPen(Qt.PenStyle.NoPen)
@@ -453,8 +452,8 @@ class ControllerView(QWidget):
             for dot in range(6):
                 y = -CABLE_SPACE + ((dot / 6 + self.data_phase) % 1.0) * span
                 p.drawEllipse(QPointF(200, y), 3.5, 3.5)
-        p.setPen(QPen(QColor(THEME.edge), 1.6))
-        p.setBrush(QColor(THEME.button))
+        p.setPen(QPen(QColor(current_theme().edge), 1.6))
+        p.setBrush(QColor(current_theme().button))
         p.drawRoundedRect(QRectF(186, plug_top, 28, 20), 4, 4)        # the plug's grip
         p.setBrush(QColor(style.AMBER))
         p.drawRoundedRect(QRectF(192, plug_top + 20, 16, 7), 2, 2)    # the metal end, in the blue

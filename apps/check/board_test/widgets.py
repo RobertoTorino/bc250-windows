@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from bc250_core.full import design
-from bc250_core.full.pages import ActionButton, Output, ValueBox
+from bc250_core.full.pages import ActionButton, Output, StateButton, ValueBox
 from bc250_core.platform import private
 from bc250_core.text import window_title
 from bc250_core.theme import BLUE, GREEN, GREY, ORANGE, YELLOW, muted, ring
@@ -70,31 +70,6 @@ class ValueButton(ActionButton):
         ValueBox.paintEvent(self, event)
         if self.hasFocus() or self.underMouse():
             _frame(self, accent(), 4 if self.hasFocus() else 2, design.BOX_RADIUS * self.scale)
-
-
-class StateButton(ActionButton):
-    """An action framed in the color of its state, *high* px at full size."""
-
-    HIGH = design.ACTION_H
-
-    def __init__(self, word: str, caption: str, tooltip: str = "") -> None:
-        self.color: str | None = None
-        super().__init__(word, caption, tooltip)
-
-    def set_scale(self, scale: float) -> None:
-        self.scale = scale
-        self.setFixedHeight(round(self.HIGH * scale))
-
-    def show_state(self, caption: str, color: str | None) -> None:
-        if (caption, color) != (self.caption, self.color):
-            self.caption, self.color = caption, color
-            self.setAccessibleName(f"{self.text()}, {caption}")
-            self.update()
-
-    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        super().paintEvent(event)
-        if self.color and not self.hasFocus():
-            _frame(self, self.color, 3, design.SYMBOL_RADIUS * self.scale)
 
 
 class CategoryButton(StateButton):

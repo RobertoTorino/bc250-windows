@@ -21,26 +21,32 @@ leaves the bus. It comes back as a USB video camera, with USB ID `05a9:058c`. Fr
 driver drives it. Every app lists it as **USB Camera-OV580**.
 
 The camera needs a **USB 3 port** (5 Gbit/s). These ports are usually blue. The bootloader also starts on a USB 2
-port, but the video does not fit through it. The **USB** box shows the port's speed. It turns orange on a port that
+port, but the video does not fit through it. The **USB speed** box shows the port's speed. It turns orange on a port that
 is too slow.
 
 ## The window
 
-The symbol at the right end of the title's line shows the camera's state. It is green when the camera is a webcam,
-and orange otherwise. Click it to read the state. The refresh symbol beside it looks again, and tries again what
-failed. The app also looks for the camera by itself, every second.
+The window fills the screen. It works with a mouse, a keyboard or a controller. The settings symbol at the top right
+switches the full screen off. The window has two pages:
 
-Five boxes stand under the title:
+- **Picture** shows what the camera sees. Its buttons are under [The picture](#the-picture).
+- **Camera** shows the state of the camera, and its text says what to do next.
+
+Three symbols stand at the left. The refresh symbol looks for the camera again, and tries again what failed. The
+camera symbol saves the picture. The info symbol says what the app does. The app also looks for the camera by itself.
+It does so every second, and every 3 seconds while you use another window.
+
+Five boxes stand on the **Camera** page. A box with an orange frame needs your attention.
 
 | Box | What it shows |
 |---|---|
-| **Camera** | The camera the app found |
-| **USB** | The speed of the camera's port |
+| **PS5 HD Camera** | The camera's state, such as **Not found**, **No access**, **No firmware** or **Ready** |
+| **USB speed** | The speed of the camera's port |
 | **Driver** | **None**, **WinUSB** for the bootloader, or **Webcam** once Windows' webcam driver has the camera |
 | **Firmware** | The firmware file the app has. Hover it for the file's SHA-256 and its folder. |
 | **Exposure** | **Auto** while the app keeps the camera's exposure on automatic |
 
-The pills under the boxes are the actions. A pill is off when its action does not apply now.
+The buttons under the boxes are the actions. A button is gray when its action does not apply now.
 
 ## Allow access
 
@@ -49,15 +55,15 @@ driver ships with Windows. The app asks first, and then Windows asks for an admi
 app's only administrator step.
 
 Windows keeps a device for each USB port. So you press **Allow access** once for each port you plug the camera into.
-On a port that has the driver, the pill is off. The driver stays on that port when you remove the app.
+On a port that has the driver, the button is gray. The driver stays on that port when you remove the app.
 
 ## The firmware
 
-The firmware is Sony's, so the suite does not include it. Two pills get it:
+The firmware is Sony's, so the suite does not include it. Two buttons get it:
 
 - **Download** gets the firmware from a project that publishes it. The app downloads one fixed version of the file
-  and checks its SHA-256. So it uses the file it was tested with, or nothing. The pill is off when the app has that
-  file already.
+  and checks its SHA-256. So it uses the file it was tested with, or nothing. The button is gray when the app has
+  that file already.
 
     | Camera | Firmware | From |
     |---|---|---|
@@ -65,9 +71,9 @@ The firmware is Sony's, so the suite does not include it. Two pills get it:
 
 - **Use a file** takes a firmware file you have.
 
-The app checks the SHA-256 of the file it has, and it names the files it knows. A known file turns the **Firmware**
-box green and shows its version. A file of your own turns the box orange. The SHA-1 is the hash that the projects
-that publish the files quote.
+The app checks the SHA-256 of the file it has, and it names the files it knows. For a known file, the
+**Firmware** box shows its version. For a file of your own, it shows **Own file** and gets an orange frame. The SHA-1 is
+the hash that the projects that publish the files quote.
 
 | Firmware | SHA-256 | SHA-1 |
 |---|---|---|
@@ -83,15 +89,15 @@ than 1 MB, and a file it knows to be the PS4 Camera's firmware. It keeps the fil
 **Load firmware** sends the firmware to the camera now. The camera comes back as a webcam within 10 seconds, or the
 app says what went wrong.
 
-With **Load it by itself when the camera is plugged in** checked, the app sends the firmware without a click. It
-does so once for each time you plug in the camera, and only while the app is open. A load that failed shows in the
-state symbol. Unplug the camera and plug it in again to try once more.
+With **Load by itself** on, the app sends the firmware without a click. It does so once for each time you plug in the
+camera, and only while the app is open. After a load that failed, the state is **Not loaded**, and the text says why.
+Unplug the camera and plug it in again to try once more.
 
 ## USB bandwidth
 
 The firmware asks for the largest video stream USB 3 has. That is about 3 Gbit/s, reserved in every mode. Some USB
-controllers cannot give that. Then the largest modes give no picture. **USB bandwidth** chooses what the camera asks
-for:
+controllers cannot give that. Then the largest modes give no picture. The **USB bandwidth** button chooses what the camera
+asks for:
 
 | Setting | What it asks for |
 |---|---|
@@ -116,8 +122,9 @@ tries again.
 
 ## The picture
 
-Once the camera is a webcam, **Mode** offers every mode the camera reports, each frame size at each of its rates.
-The camera has two image sensors, and its modes are of two kinds:
+Once the camera is a webcam, the third button on the **Picture** page offers every mode the camera reports, each frame
+size at each of its rates. The camera has two image sensors, and its modes are of two kinds:
+
 
 | Kind | Frame sizes |
 |---|---|
@@ -125,14 +132,14 @@ The camera has two image sensors, and its modes are of two kinds:
 | Both cameras, side by side | 3840 × 1080, 2560 × 800, 1920 × 520, 1280 × 376, 896 × 256, 640 × 184 |
 | Both cameras and smaller copies of them | 5148 × 1088 |
 
-The list shows what your camera reports, with the largest one-camera mode first. **Start preview** shows the
-picture in the window. Not every mode gives a picture. When the camera sends nothing for 4 seconds, the window says
-so and stops the preview. Then choose another mode or rate.
+The list shows what your camera reports, with the largest one-camera mode first. A size with more
+than one rate opens a list of its rates. **Start** shows the picture in the window. Not every mode gives a picture. When
+the camera sends nothing for 4 seconds, the window says so and stops the preview. Then choose another mode or rate.
 
-For a side-by-side mode, **Show** picks the whole frame or either half. Each half is the lens on that side as you
-face the camera. So the left half is the lens on your left.
+For a side-by-side mode, the fourth button picks the whole frame or either half. Each half is the lens on that side as
+you face the camera. So the left half is the lens on your left.
 
-**Save picture** saves what the preview shows as a PNG, at the camera's own size. The preview shows up to 30
+The camera symbol saves what the preview shows as a PNG, at the camera's own size. The preview shows up to 30
 frames a second. Other apps can show the camera while the preview runs.
 
 ### Full screen
@@ -147,7 +154,8 @@ shows the recording's time.
 | **Record**, **Stop** (R) | Starts a recording of what the screen shows, and stops it. The recording goes to your **Videos** folder. |
 | **Gray**, **Color** (G) | Black and white, or color again. The app remembers your choice. |
 | **Zoom −**, **Zoom +** (−, +, mouse wheel) | Zooms out or in. The steps are 1x, 1.5x, 2x, 3x and 4x. |
-| the arrow keys, or a drag with the mouse | Move the zoomed picture |
+| the arrow keys | Go from button to button. While the picture is zoomed in, they move it. |
+| a drag with the mouse | Moves the zoomed picture |
 | **Mode −**, **Mode +** (PageUp, PageDown) | The mode before or the next one. The picture starts again in that mode. |
 | **Close** (Esc) | Back to the window. A recording stops, and the app keeps it. |
 
@@ -155,7 +163,7 @@ Screenshots and recordings show what you see, also zoomed in and in black and wh
 Manager** folder. Its name holds the date and the time (`Win Webcam Manager 2026-11-01 21-04-09.png`). After a
 screenshot, Explorer opens on that folder with the new file selected.
 
-A recording is an MP4 at the mode's size, or the size of the half that **Show** picks. It has at most 30 frames a
+A recording is an MP4 at the mode's size, or the size of the half you chose. It has at most 30 frames a
 second. The app writes it with Windows' own H.264 encoder. Without one, the app says so and records nothing.
 
 The mode does not change while the app records. Stop the recording first. If the camera stops sending, the screen
@@ -170,7 +178,7 @@ ordinary webcam picture. Choose the resolution in the app if it offers one.
 ## PS4 Camera
 
 A PS4 Camera on Sony's PlayStation Camera Adapter (CFI-ZAA1) starts as the same bootloader. The app knows it by the
-adapter between them and shows **PS4 Camera**. The app has no firmware for it and does not load it.
+adapter between them and shows **Not usable**. The app has no firmware for it and does not load it.
 
 ## Install
 
@@ -216,7 +224,7 @@ sends nothing about you or the camera. See [Privacy](../privacy.md).
 
 ## When something does not work
 
-- **The state says No camera:** Windows lists no USB device with vendor ID `05a9`. Try another USB 3 port or cable.
+- **The state says Not found:** Windows lists no USB device with vendor ID `05a9`. Try another USB 3 port or cable.
   The PowerShell line under [How the camera works](#how-the-camera-works) shows what Windows sees.
 - **Allow access says Windows did not install the driver:** the app's log has Windows' reason. Unplug the camera,
   plug it in again and try once more.

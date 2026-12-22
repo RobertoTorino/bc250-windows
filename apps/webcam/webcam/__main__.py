@@ -36,17 +36,19 @@ def main() -> int:
     if args.bind:
         return bind(args.bind)
 
-    from bc250_core import exit_keys
     from bc250_core.app import create_app, exec_app
+    from bc250_core.full.keys import Keys
+    from bc250_core.gaming import THEME
 
     from .main_window import MainWindow
-    app = create_app(INFO, qt_args)
-    exit_keys.install(app)                  # Escape and a controller's B close the window
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app)                        # Escape and a controller's B close the window
     if instance.already_running(INFO.app_id):       # a second launch brings the open window to the front
         return 0
     applog.setup(APP_ID, private=True)      # no user name in a line
     window = MainWindow()
-    window.show()
+    window.moved.connect(keys.move)         # the arrow keys and a controller move the focus
+    window.open()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     app.aboutToQuit.connect(window.shut_down)
     return exec_app(app)

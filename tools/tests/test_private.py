@@ -25,8 +25,6 @@ LEFT_OUT = {                                    # the file and the function of t
     ("apps/shadps4/shadps4_manager/extract_dialog.py", "open_pkg"): FIELD,
     ("apps/shadps4/shadps4_manager/extract_dialog.py", "on_browse_output"): FIELD,
     ("apps/shadps4/shadps4_manager/extract_dialog.py", "on_rename_pkg_to_content_id"): FIELD,
-    ("apps/upscaler/upscaler/main_window.py", "_browse_dlss"): FIELD,
-    ("apps/upscaler/upscaler/pages.py", "set_game_path"): FIELD,
     ("apps/sftp/sftp_tools/client_tab.py", "_show_remote_entries"): "a folder on the other machine",
     ("apps/sftp/sftp_tools/client_tab.py", "open_remote_directory"): "a folder on the other machine",
     ("dev/nrt/nexus_release_tool/main_window.py", "remove"): "a path inside the checkout",

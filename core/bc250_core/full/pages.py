@@ -121,6 +121,34 @@ class ActionButton(_Focusable, QAbstractButton):
                         accent(), design.MARK_LINE * s)
 
 
+class StateButton(ActionButton):
+    """An action framed in the color of its state, *HIGH* px at full size."""
+
+    HIGH = design.ACTION_H
+
+    def __init__(self, word: str, caption: str, tooltip: str = "", kinds: Sequence[str] = ()) -> None:
+        self.color: str | None = None
+        super().__init__(word, caption, tooltip, kinds)
+
+    def set_scale(self, scale: float) -> None:
+        self.scale = scale
+        self.setFixedHeight(round(self.HIGH * scale))
+
+    def show_state(self, caption: str, color: str | None) -> None:
+        if (caption, color) != (self.caption, self.color):
+            self.caption, self.color = caption, color
+            self.setAccessibleName(f"{self.text()}, {caption}")
+            self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().paintEvent(event)
+        if self.color and not self.hasFocus():
+            painter, radius = _painter(self), design.SYMBOL_RADIUS * self.scale
+            painter.setPen(QPen(QColor(self.color), 3))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(QRectF(self.rect()).adjusted(3, 3, -3, -3), radius, radius)
+
+
 class Output(Terminal):
     """What a step prints, at a size to read from the couch."""
 

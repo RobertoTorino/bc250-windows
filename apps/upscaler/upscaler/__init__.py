@@ -14,8 +14,6 @@ from bc250_core.platform import app_data, suite_config  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
-WINDOW_ICON_PATH = LOGO_PATH
-DISPLAY_NAME = f"{APP_NAME} {__version__}"
 # The app lives in the BC250 Windows Suite repository; its releases are tagged win-upscaler-v<x.y.z> there.
 SUITE_URL = "https://github.com/RobertoTorino/bc250-windows"
 REPO_URL = f"{SUITE_URL}/tree/main/apps/upscaler"
@@ -41,8 +39,3 @@ def plain_tooltip(text: str) -> str:
     paragraph that keeps its line breaks: it can never inject markup, links or images."""
     import html
     return f"<p style='white-space:pre-wrap; margin:0;'>{html.escape(text)}</p>"
-
-
-def window_title(part: str) -> str:
-    """Title of a secondary window. Qt appends " — <display name>" itself."""
-    return part

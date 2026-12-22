@@ -106,7 +106,7 @@ foreach ($key in 'check', 'quickfix', 'overlay', 'bios') {
                         'uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]',
                         "detect = [`"%LOCALAPPDATA%\\bc250-windows-suite\\$id\\app\\$id.exe`"]", '')
     if ($key -eq 'quickfix') {
-        $ManifestLines += @('[[apps.quickfix.quickfixes]]', 'key = "perflog"', 'name = "Performance Log Users"',
+        $ManifestLines += @('[[apps.quickfix.quickfixes]]', 'key = "perflog"', 'name = "Logging"',
                             'board_change = """', 'name = "not an app"', '"""', '')
     }
 }

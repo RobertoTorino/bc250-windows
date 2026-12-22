@@ -272,8 +272,7 @@ other.
   - orange `#ef6c00` for warn
   - orange `#ef6c00` for bad too, since there is no red (owner, 05-12-2026)
   - red `#c62828`, `ALARM_RED` in `theme.py`, as the one exception (owner, 06-12-2026): the second step of a state
-    that has two. These are a temperature from 90 °C in System Overlay and a battery at 10 % or less in Win
-    Controller Manager.
+    that has two. This is a temperature from 90 °C in System Overlay.
   - blue `#1565c0` for info
   - yellow `#fdd835` for running
   - gray `#3a3f4b` for neutral
@@ -285,6 +284,8 @@ other.
 - **No long text in a window.** A hint under a control is core's `hint_label`, with one or two short lines. A longer
   explanation goes behind core's `InfoButton`, which opens the text on a click, with a link to the wiki.
   `tools/text_check.py` lists every hint that is too long.
+- **A title is one line** (owner, 22-12-2026). The name of an app or a quickfix fits on one line of its tile in the
+  portal. `portal/tests/test_titles.py` fails on a longer one.
 - **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
   into the family it belongs to, or it needs a reason here.
 
@@ -312,7 +313,7 @@ FAMILIES = [
     ("Red", [
         ("#c62828", "family", "Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and "
                               "the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System "
-                              "Overlay and a battery at 10 % or less in Win Controller Manager."),
+                              "Overlay."),
     ]),
     ("Orange and yellow", [
         ("#ef6c00", "family", "Warn and bad: failed, an error or a problem. A toggle button while its state is on "
@@ -334,10 +335,6 @@ FAMILIES = [
     ("Purple", [
         ("#6a1b9a", "family", "A color core offers for the edge of a box."),
         ("#aa2bf6", "line", "The bright line in the middle of Gunmetal Waves' purple lines, the purple 60 % lighter."),
-    ]),
-    ("Palettes of their own", [
-        ("#8a5a2e", "brand", "Win Upscaler Manager's copper boxes. Its teal `#0e6f75` boxes and cyan `#26a9b0` "
-                             "outlines go with them. These are the colors of the graphics icon."),
     ]),
 ]
 KINDS = {"family": "the family", "tint": "text tint", "line": "line tint", "brand": "brand or icon",
@@ -397,17 +394,6 @@ DATSTATION_BLOCKS = [
                 "with white text."),
     ("#1a85e0", "The blue under the pointer."),
     ("#00589f", "The blue while pressed."),
-]
-
-# Win Upscaler Manager: the suite's theme, with copper, teal and cyan boxes and outlines of its own (upscaler/style.py).
-UPSCALER_TEXT = [
-    ("#3fc8cf", "Links on a dark window."),
-    ("#0e6f75", "Links on a light window."),
-]
-UPSCALER_BLOCKS = [
-    ("#8a5a2e", "Copper: boxes, white text on them."),
-    ("#0e6f75", "Teal: boxes, white text on them."),
-    ("#26a9b0", "Cyan, the graphics icon's: button outlines."),
 ]
 
 QUIZ_TEXT = [
@@ -563,8 +549,6 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
     out.append(section("Win PlayStation Quiz", "The game managers' design from `core/bc250_core/gaming.py`, with the "
                        "amber on a tile's left edge, the primary button, the time bar and the selection. These colors "
                        "come on top of it.", QUIZ_TEXT, QUIZ_BLOCKS))
-    out.append(section("Win Upscaler Manager", "The suite's theme, with copper, teal and cyan boxes and outlines of "
-                       "its own. These colors come on top of the theme.", UPSCALER_TEXT, UPSCALER_BLOCKS))
     out.append(section("The portal and the development apps", "", OTHER_TEXT, OTHER_BLOCKS))
     out.append(portal_sizes())
     out.append(design_icons.section(ROOT))

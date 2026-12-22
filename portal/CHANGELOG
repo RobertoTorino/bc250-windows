@@ -1,3 +1,21 @@
+Changelog: 22-12-2026 21:52:53
+
+Release 1.1.0.
+
+Changelog: 22-12-2026 21:46:08
+
+Changed. The tile Performance Log Users is now called Logging (owner, 22-12-2026).
+Added. A test fails on a new title that needs more than one line on its tile.
+
+Changelog: 22-12-2026 20:40:56
+
+Added. In the light Silver theme, the Nagi logo stands on a dark ground, so its yellow letters can be read (owner, 22-12-2026).
+
+Changelog: 22-12-2026 20:23:25
+
+Added. "Powered by" with the Nagi logo stands at the right end of the line with the date and time (owner, 22-12-2026).
+Changed. The orange box "In active development" is gone from the header. Its text and its tooltip's text stand in the "i".
+
 Changelog: 22-12-2026 20:14:39
 
 Release 1.0.0. Pins win-check-v0.9.0, win-quickfix-v0.9.0, win-xenia-v0.10.0, win-shadps4-v0.11.0, win-pcsx2-v0.11.0, win-ppsspp-v0.10.0, win-rpcs3-v0.8.0, win-vita3k-v0.12.0, win-sftp-v0.8.0, win-password-v0.8.0, win-quiz-v0.8.0, win-datstation-v0.8.0, win-ssd-v0.8.0, win-overlay-v0.8.0, win-controller-v0.8.0, win-turing-v0.8.0, win-bios-v0.8.0, win-upscaler-v0.8.0, win-clb-v0.8.0, win-consoles-v0.8.0, win-kytyps5-v0.8.0, win-webcam-v0.8.0, win-cores-v0.8.0, win-driver-v0.7.0, win-benchmark-v0.5.0, win-loader-v0.4.0, win-settings-v0.5.0.

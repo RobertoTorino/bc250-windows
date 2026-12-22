@@ -7,7 +7,7 @@ from __future__ import annotations
 from PyQt6.QtCore import QObject, QSettings, pyqtSignal
 from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
-from bc250_core.full.pages import ActionButton, ValueBox, rows
+from bc250_core.full.pages import ActionButton, StateButton, ValueBox, rows
 from bc250_core.theme import GREEN, ORANGE, YELLOW
 
 from . import APP_ID, SUITE
@@ -15,7 +15,7 @@ from .catalog import CATEGORIES, TESTS, Category
 from .dialogs import Choice
 from .graph import GRAPHS
 from .runner import ERROR, IDLE, INFO, RUNNING, SUCCESS, WARNING
-from .widgets import CategoryButton, Hints, RunOutput, StateButton, TestButton, ValueButton
+from .widgets import CategoryButton, Hints, RunOutput, TestButton, ValueButton
 
 STRESS_TEST_ID, BENCH_TEST_ID, DISK_TEST_ID, SPEEDTEST_TEST_ID = "41", "42", "43", "44"
 OPT_IN = (STRESS_TEST_ID, BENCH_TEST_ID, DISK_TEST_ID, SPEEDTEST_TEST_ID)

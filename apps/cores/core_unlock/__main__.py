@@ -12,8 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from bc250_core import __version__ as CORE_VERSION, exit_keys, instance
-from bc250_core.app import create_app, exec_app
+from bc250_core import __version__ as CORE_VERSION
 
 from . import APP_NAME, INFO, __version__
 
@@ -31,13 +30,19 @@ def main() -> int:
         from . import engine
         return engine.run_request(args.engine[0], Path(args.engine[1]))
 
-    app = create_app(INFO, qt_args)
-    exit_keys.install(app)                  # Escape and a controller's B close the window
+    from bc250_core import instance
+    from bc250_core.app import create_app, exec_app
+    from bc250_core.full.keys import Keys
+    from bc250_core.gaming import THEME
+
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app)                        # Escape and a controller's B close the window
     if instance.already_running(INFO.app_id):       # a second launch brings the open window to the front
         return 0
     from .main_window import MainWindow
     window = MainWindow(resume_run=args.resume)
-    window.show()
+    window.moved.connect(keys.move)         # the arrow keys move the focus as the d-pad does
+    window.open()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     return exec_app(app)
 

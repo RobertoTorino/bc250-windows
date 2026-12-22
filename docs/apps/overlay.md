@@ -32,8 +32,8 @@ graphics driver, as Task Manager reads it.
 The board's GPU driver also reports the GPU's clock and voltage and the fan. The overlay has no rows for them yet.
 Windows has no source of the board's rails or voltage regulators for a user without administrator rights.
 
-A row shows "—" when Windows does not offer its value. Temperatures turn orange from 80 °C and red from 90 °C. The values update every
-second.
+A row shows "—" when Windows does not offer its value. Temperatures turn amber from 80 °C and orange from 90 °C.
+The values update every second.
 
 ## Install
 
@@ -64,7 +64,7 @@ Install it again to update.
 
 ## Using it
 
-- **Move it:** drag it with the left mouse button. It opens where you left it.
+- **Move it:** drag it with the left mouse button. It opens where you left it, always inside the screen.
 - **Options:** right-click it.
   - **Rows:** check the rows you want to see. The window resizes to fit.
   - **Background:** from **Solid** to **Very see-through**. The text stays fully visible.
@@ -72,7 +72,8 @@ Install it again to update.
   - **Quit.**
 - **Escape** closes it. A controller's B does not, because the controller belongs to the game under the overlay.
 
-The window is frameless and see-through, with rounded corners and a thin border in the theme's accent.
+The window is frameless and see-through, with rounded corners and a thin amber border. The text is large enough to
+read from the couch.
 
 ### Where it shows
 

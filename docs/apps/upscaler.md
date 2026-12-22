@@ -26,7 +26,7 @@ Windows loads the DLLs in a game's folder by itself. In the game, pick **AMD FSR
 
 ## What it manages
 
-- **Setup in one click.** *Download and build* gets the latest HelixSR release from
+- **Setup in one click.** *Get HelixSR* gets the latest HelixSR release from
   [GitHub](https://github.com/lonewolf0622/HelixSR/releases). The release is about 280 MB. It checks the release
   against the SHA-256 that GitHub publishes for it. It imports HLX FSR 4 from the release's `HLX-FSR4` folder, which
   comes built.
@@ -45,36 +45,36 @@ Windows loads the DLLs in a game's folder by itself. In the game, pick **AMD FSR
     `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\work`. Python, numpy and the shader compiler go into
     `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\HelixSR`, and the setup uses them again next time.
 
-    You can use a DLSS 310.7.0 DLL from a game you own instead. Check **Use a nvngx_dlss.dll already on this PC**
-    and let *Find in Steam* find it. It compares checksums and offers only the exact build HelixSR pins. That skips
-    NVIDIA's download.
+    You can use a DLSS 310.7.0 DLL from a game you own instead. *From NVIDIA* on the Setup page lets you
+    choose a file on this PC, or *Find it in Steam*. That one compares checksums and offers only the exact
+    build HelixSR pins. It skips NVIDIA's download.
 
     The build itself is HelixSR's own builder, `setup/helixsr_setup.py`, unchanged. The app runs it as the release's
     `helixsr-setup.ps1` runs it, with the same Python, numpy and shader compiler. It does not run that script
     itself. The script keeps its downloads in `%LOCALAPPDATA%\HelixSR` and ends with its own game installer. The
-    build compiles the network's shaders and takes minutes. The Setup page shows the elapsed time.
+    build compiles the network's shaders and takes minutes. The Setup page shows how long it has run.
 
     The builder can also build frame generation for HelixSR Scaler, about 400 MB from NVIDIA. The app does not
     deploy that, so it skips this step (`--no-fg`). Then the app checks that `helixsr.dll` carries the network. When
     the build fails, HLX FSR 4 is ready all the same, and the Setup page says why.
 
-    *Native Vulkan kernels for HLX DLSS* is off by default. It builds the network for Vulkan too. Vulkan games then
-    run HLX DLSS in Vulkan instead of through HelixSR Scaler's DirectX 12 bridge. The build then takes longer. It
-    uses the same shader compiler. If you turn it on later, *Download and build* builds again. The Overview says
-    whether the payload has them. Deploy again per game afterward.
+    *Build Vulkan kernels too* is off by default. It builds the network for Vulkan too. Vulkan games then run HLX DLSS
+    in Vulkan instead of through HelixSR Scaler's DirectX 12 bridge. The build then takes longer. It uses the same
+    shader compiler. If you turn it on later, *Get HelixSR* builds again. The *Vulkan kernels* box says whether they
+    are built. Update your games afterward.
 
     The whole release stays in the payload, because HelixSR Scaler and HelixSR's installer run from it. It is kept
-    as hard links where it can, so it takes no second copy. Only the Deploy and Games pages change your games.
+    as hard links where it can, so it takes no second copy. Only the Games and Installed pages change your games.
     When a later major version is out that the app does not support yet, the Setup page says so. The app then keeps
     getting the newest release it supports.
 
-- **Update checks.** The app compares the payload with the latest HelixSR release on GitHub. It does that at start,
-  with one small request, or when you click **Check now**. You can turn off the check at start. The app itself is
-  updated through the BC250 Windows Suite portal.
+- **Update checks.** The app compares the payload with the latest HelixSR release on GitHub. It does that when
+  it opens, with one small request, or when you choose **Check now**. You can turn off *Check when
+  the app opens*. The app itself is updated through the BC250 Windows Suite portal.
 
-    The Overview flags a newer HelixSR. Building again updates the payload, and deployed games then show *Older
-    build*. After a build the app offers to update them. *Update older games* on the Overview does the same, for
-    older builds and for games whose own DLL is back. *Download and build* needs about 1.5 GB free where it
+    The *Latest release* box turns orange when a newer HelixSR is out. *Get HelixSR* updates the one on this PC, and the
+    games then show *Older build*. After a build the app offers to update them. *Update* on the Installed page does the
+    same, for older builds and for games whose own DLL is back. *Get HelixSR* needs about 1.5 GB free where it
     downloads and builds. It does not start with less.
 
     When the latest release does not work for a game, please open an issue at
@@ -82,26 +82,25 @@ Windows loads the DLLs in a game's folder by itself. In the game, pick **AMD FSR
     DLL in the game folder.
 
 - **Games.** The Games page lists every Steam game. It looks through each one in the background for an AMD FSR
-  3.1 DLL. The games that have one come first, with HelixSR's state in each:
+  3.1 DLL. The games that have one come first, with the HelixSR in each:
 
     - *Not installed*
-    - *HelixSR x.y.z installed*
-    - *Another HelixSR build installed. HelixSR a.b.c is available.*, when the payload has another build
+    - *HelixSR x.y.z*
+    - *HelixSR x.y.z, older*, when the HelixSR on this PC is newer
     - *The game put its own DLL back*
 
-    The others are grayed out. Games that only offer DLSS, XeSS or FSR 2 can still use HelixSR through HelixSR
-    Scaler. *Open on Deploy page* takes them there.
+    The others are grayed out. They can still use HelixSR through HelixSR Scaler.
 
-    *Run with HelixSR*, or a double click, puts HelixSR in when it is missing or older. It does the same when a
-    game update put the game's own DLL back. Then it starts the game through Steam
-    (`steam://rungameid/<AppID>`). It asks before the first install into a game. It does nothing while the game
-    runs, because HelixSR goes in before the game starts. A game runs while a program from its folder runs. Choose
+    *Run*, or a double click, puts HelixSR in when it is missing or older. It does the same when a game update put the
+    game's own DLL back. Then it starts the game through Steam (`steam://rungameid/<AppID>`). It asks before the
+    first install into a game. It does nothing while the game runs, because HelixSR goes in before the game starts. A
+    game runs while a program from its folder runs. *Install* puts HelixSR in without starting the game. Choose
     **AMD FSR** in the game.
 
 - **Payload.** The payload is one imported HelixSR release, kept under
   `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\payload`. It holds HLX FSR 4, the release's notices and the
-  whole release. The Setup page fills it. You can also fill it by hand. *Import release folder…* takes a release you
-  extracted yourself, and *Import release zip…* takes the download as is. HLX FSR 4 works from either.
+  whole release. The Setup page fills it. You can also fill it by hand. *Import* on that page takes a release
+  you extracted yourself, or the zip as you downloaded it. HLX FSR 4 works from either.
 
     HelixSR Scaler needs HLX DLSS's network. The Setup page builds it. You can also run the release's
     `helixsr-setup.bat` yourself in the extracted folder, then import that folder. The network is built from
@@ -109,32 +108,33 @@ Windows loads the DLLs in a game's folder by itself. In the game, pick **AMD FSR
     of this app or its releases. The app takes HelixSR 3 releases only. The payload survives updates and
     `install.ps1 --uninstall`.
 
-- **Deployments.** The app lists every place it put HelixSR in
+- **Installed.** The app lists every place it put HelixSR in
   `%APPDATA%\bc250-windows-suite\win-upscaler\deployments.json`. Each one has a live state:
 
     - *In place*
-    - *Older build* or *Newer build*. The payload has changed since, so deploy again to update the game.
+    - *Older build* or *Newer build*. The payload has changed since. *Update* updates the older ones.
     - *Network files missing*, when HelixSR Scaler's HLX DLSS has no network
     - *Original restored*, when a game update or Steam put the game's own DLL back
     - *Removed*, or *Folder gone*
 
-    *Forget entry* drops a line without touching the game. *Update older games* puts the payload's HelixSR into
-    every deployment marked *Older build* or *Original restored*. It keeps the game's backup. It leaves a game that
-    is running alone. It does not touch deployments of a newer build.
+    *Forget* takes a game off the list without touching the game. *Update* puts the payload's HelixSR into every game
+    marked *Older build* or *Original restored*. It keeps the game's backup. It leaves a game that is running alone. It
+    does not touch a newer build.
 
-- **Two deploy modes.** The **How** box on the Deploy page offers them.
+- **Two ways in.** The third button on the Games page shows how HelixSR goes into the chosen game. It opens the
+  choices.
 
-    - *Replace the selected DLL* is for games with native FSR 3.1. It is the way HelixSR is meant to go in. Pick
-      the game folder. The app looks in `steamapps\common` of Steam's folder and of every Steam library in its
-      `libraryfolders.vdf`. Steam's folder is the one its registry key names, else where Steam installs itself.
-      The app finds every upscaler DLL, backs it up and puts HLX FSR 4 in. Unreal games bury the DLL under
-      `Engine\Plugins\...\ThirdParty\Win64`. *Remove* deletes HLX FSR 4's files and gives the `.original.dll` its
-      name back. Deploying again over an existing deployment updates HLX FSR 4. A newer build never overwrites the
-      real original. HLX FSR 4 uses the game's FSR when it cannot start itself.
+    - *FSR 3.1 DLL* is for games with native FSR 3.1. It is the way HelixSR is meant to go in. The app looks in
+      `steamapps\common` of Steam's folder and of every Steam library in its `libraryfolders.vdf`. Steam's folder is
+      the one its registry key names, else where Steam installs itself. The app finds every upscaler DLL, backs it up
+      and puts HLX FSR 4 in. Unreal games bury the DLL under `Engine\Plugins\...\ThirdParty\Win64`. When a game has
+      several, the choices list each one too. *Remove* on the Installed page deletes HLX FSR 4's files and gives the
+      `.original.dll` its name back. A newer build never overwrites the real original. HLX FSR 4 uses the game's FSR
+      when it cannot start itself.
 
     - *HelixSR Scaler* is for games without FSR 3.1. These are games with DLSS, XeSS or FSR 2, also DirectX 11 and
       Vulkan games. HelixSR Scaler is OptiScaler with HelixSR, and it runs HLX DLSS, the network the setup builds.
-      Pick the game's folder. The app then has HelixSR's own installer put HelixSR Scaler next to the game's
+      The app has HelixSR's own installer put HelixSR Scaler next to the game's
       `.exe`. That installer is the bridge HelixSR Desktop uses. It runs with the setup's Python.
 
         It goes in as `dxgi.dll`. When the game has its own `dxgi.dll`, it goes in under another name. The game's
@@ -142,7 +142,7 @@ Windows loads the DLLs in a game's folder by itself. In the game, pick **AMD FSR
         HelixSR's own setup and HelixSR Desktop can update or remove it too, and the other way round.
 
         Pick **DLSS** in the game. **Insert** opens its menu. HelixSR's frame generation is not installed. *Remove*
-        puts the game's files back. *Update older games* brings a newer HelixSR in and keeps the game's
+        puts the game's files back. *Update* brings a newer HelixSR in and keeps the game's
         `OptiScaler.ini`.
 
 ## Privilege model
@@ -212,33 +212,49 @@ to the front.
 
 ## Pages
 
-- **Overview** shows the payload status, with the version from the release's README and HLX FSR 4's DLL. It says
-  whether HelixSR Scaler is ready. Its buttons are *Import release folder…*, *Import release zip…* and *Open payload
-  folder*. The deployment table has *Open folder*, *Remove HelixSR from game*, *Forget entry* and *Update older
-  games*. *Remove HelixSR from game* restores the game's own files.
-- **Setup** shows the release status for HelixSR, with *Check now*. You can pick *Native Vulkan kernels for HLX
-  DLSS*. *Download and build* shows its progress and the builder's output. The page also has *Cancel*, *Import built
-  release*, *Open work folder* and the optional local `nvngx_dlss.dll`.
-- **Games** lists every Steam game with its FSR 3.1 DLL and HelixSR's state. Its buttons are *Run with HelixSR*,
-  *Open on Deploy page* and *Rescan*.
-- **Deploy** lets you choose a Steam game, or **Browse…** to any folder, such as a game from another store. It scans
-  the folder for FSR 3.1 upscaler DLLs. Each one shows whether it is the game's own file or HelixSR. Select the one
-  the game loads, usually the only one. Then pick the mode. Deploy or remove.
-- **Help** says what the app does, links to this chapter and shows where the app's files are.
+The window fills the screen, on a TV too. Work it with a mouse, a keyboard or a controller. Three symbols stand at the
+left of every page:
 
-The info symbol beside a page's title, the payload's buttons or a mode on the Deploy page opens what it does. The
-text has a link to this chapter.
+- **The arrows** look through the games again.
+- **The folder** opens HelixSR's folder or the folder with the downloads.
+- **i** says what the app does and where its files are.
 
-The header shows four things. It refreshes every 5 seconds.
+### Games
 
-- the payload version
-- whether HLX DLSS's network for HelixSR Scaler is built
-- the deployments (ok / total)
-- the number of Steam games found
+The list shows each game, the HelixSR in it and how it goes in. The buttons work on the chosen game:
+
+- **Run** starts the game with HelixSR.
+- **Install** puts HelixSR in. It asks first, and it keeps the game's own file.
+- **FSR 3.1 DLL** or **HelixSR Scaler** is how HelixSR goes in. It opens the choices. When HelixSR is in the game but
+  not on the Installed page, **Take HelixSR out** is among them.
+- **Another folder** adds a game from another store. The app remembers the last one. Start such a game yourself.
+
+### Installed
+
+The list shows the games HelixSR is in, with their state. The ones that need something come first. Hover a game to see
+where HelixSR is and when it went in.
+
+- **Update** brings all older games up to date. It shows how many there are.
+- **Remove** takes HelixSR out of the chosen game and puts the game's own files back.
+- **Open folder** opens the folder HelixSR is in.
+- **Forget** takes the game off the list and leaves its files as they are.
+
+### Setup
+
+The boxes show the HelixSR on this PC, the latest release, whether HelixSR Scaler's network is built, and whether its
+Vulkan kernels are. An orange frame means there is something to get.
+
+- **Get HelixSR** downloads and builds. While it runs, the button is **Cancel**. It shows how far the download is.
+- **Import** takes a release folder, a zip or the release that was built on this PC.
+- **From NVIDIA** is where the DLSS file for the build comes from.
+- **Check now** asks GitHub for the latest release.
+- **Build Vulkan kernels too** and **Check when the app opens** turn on and off.
+
+The text at the bottom says what there is to do. During a build it shows the builder's output.
 
 ## Files
 
-- `%APPDATA%\bc250-windows-suite\win-upscaler.ini`: the settings, with the window's size and page.
+- `%APPDATA%\bc250-windows-suite\win-upscaler.ini`: the settings.
 - `%APPDATA%\bc250-windows-suite\win-upscaler\deployments.json`: the list of deployed games.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\payload`: the imported HelixSR release.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\work`: the downloaded releases.
@@ -248,18 +264,18 @@ The header shows four things. It refreshes every 5 seconds.
 
 The app collects no personal data and sends none. It goes over the network for these downloads only:
 
-- GitHub's API and HelixSR's releases, for the update check and *Download and build*
+- GitHub's API and HelixSR's releases, for the update check and *Get HelixSR*
 - NVIDIA's DLSS DLL from NVIDIA's GitHub, unless you use one already on this PC
 - Microsoft's DirectX Shader Compiler from Microsoft's GitHub
 - Python's embeddable package from python.org
 - numpy from PyPI (`files.pythonhosted.org`)
 
-You can turn off the update check at start. The other downloads start only with *Download and build*.
+You can turn off the update check at start. The other downloads start only with *Get HelixSR*.
 
 ## Good to know
 
-- Steam verifies game files on updates and may put the game's own DLL back. The Overview then shows *Original
-  restored*, and the backup stays. *Run with HelixSR* or *Update older games* puts HelixSR back.
+- Steam verifies game files on updates and may put the game's own DLL back. The Installed page then shows
+  *Original restored*, and the backup stays. *Run* or *Update* puts HelixSR back.
 
 ## Development
 
@@ -277,12 +293,8 @@ upscaler/
                     HelixSR's bridge, deployment store, Steam library discovery
   acquire.py        GitHub release lookup, pinned-source parsing, verified parallel downloads,
                     the build (QThread: HelixSR's builder with the embeddable Python) and the update checker
-  setup_page.py     Setup page
-  main_window.py    header, navigation, polling, confirmations, wiring of page signals to the backend
-  pages.py          Overview and Deploy pages
-  games_page.py     Games page
-  help.py           Help page
-  widgets.py        status pills, metric boxes, rounded tooltip
+  scanner.py        looks through the games' folders (QThread)
+  main_window.py    the window and its three pages, the questions, and the calls to the backend
 ```
 
 ```powershell
@@ -299,7 +311,7 @@ The tests cover:
 - the release lookup
 - the whole Setup run, with downloads over `file://` URLs and a fake builder
 - checksum and builder failures, and a local DLSS DLL
-- the main window, driven through its page signals
+- the main window, driven through its buttons and menus
 
 The backend has no Qt dependency, so you can run it from the command line or reuse it.
 

@@ -1,3 +1,11 @@
+Changelog: 22-12-2026 21:28:49
+
+Changed. The window fills the screen and works from the couch, with a mouse, a keyboard or a controller. The five pages are now three: Games, Installed and Setup.
+Changed. Games runs a game with HelixSR, puts HelixSR in, and chooses how it goes in: through the FSR 3.1 DLL or with HelixSR Scaler. Run works for games with HelixSR Scaler too.
+Changed. Installed lists the games HelixSR is in, with the ones that need an update first.
+Changed. Setup shows its progress on the Cancel button. Its text says what there is to do.
+Changed. The app reads less from the drive, and nothing while another window has the focus.
+
 Changelog: 22-12-2026 20:14:38
 
 Release 0.8.0.

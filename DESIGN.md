@@ -37,8 +37,7 @@ other.
   - orange `#ef6c00` for warn
   - orange `#ef6c00` for bad too, since there is no red (owner, 05-12-2026)
   - red `#c62828`, `ALARM_RED` in `theme.py`, as the one exception (owner, 06-12-2026): the second step of a state
-    that has two. These are a temperature from 90 °C in System Overlay and a battery at 10 % or less in Win
-    Controller Manager.
+    that has two. This is a temperature from 90 °C in System Overlay.
   - blue `#1565c0` for info
   - yellow `#fdd835` for running
   - gray `#3a3f4b` for neutral
@@ -50,6 +49,8 @@ other.
 - **No long text in a window.** A hint under a control is core's `hint_label`, with one or two short lines. A longer
   explanation goes behind core's `InfoButton`, which opens the text on a click, with a link to the wiki.
   `tools/text_check.py` lists every hint that is too long.
+- **A title is one line** (owner, 22-12-2026). The name of an app or a quickfix fits on one line of its tile in the
+  portal. `portal/tests/test_titles.py` fails on a longer one.
 - **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
   into the family it belongs to, or it needs a reason here.
 
@@ -89,7 +90,7 @@ There is no deviation. The last ones were unified on 26-10-2026.
 
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
-| ![#c62828](design/colors/block-c62828.svg) | `#c62828` | the family | Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System Overlay and a battery at 10 % or less in Win Controller Manager. |
+| ![#c62828](design/colors/block-c62828.svg) | `#c62828` | the family | Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System Overlay. |
 
 ### Orange and yellow
 
@@ -121,12 +122,6 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | --- | --- | --- | --- |
 | ![#6a1b9a](design/colors/block-6a1b9a.svg) | `#6a1b9a` | the family | A color core offers for the edge of a box. |
 | ![#aa2bf6](design/colors/block-aa2bf6.svg) | `#aa2bf6` | line tint | The bright line in the middle of Gunmetal Waves' purple lines, the purple 60 % lighter. |
-
-### Palettes of their own
-
-| Color | Hex | Kind | Where and why |
-| --- | --- | --- | --- |
-| ![#8a5a2e](design/colors/block-8a5a2e.svg) | `#8a5a2e` | brand or icon | Win Upscaler Manager's copper boxes. Its teal `#0e6f75` boxes and cyan `#26a9b0` outlines go with them. These are the colors of the graphics icon. |
 
 ## The apps
 
@@ -565,28 +560,6 @@ Background colors:
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The beta banner over the headline, and a wrong answer's button. |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | A right answer's button. |
 
-### Win Upscaler Manager
-
-The suite's theme, with copper, teal and cyan boxes and outlines of its own. These colors come on top of the theme.
-
-Text colors:
-
-- `#3fc8cf` Links on a dark window.
-
-  ![Sample text in #3fc8cf](design/colors/text-3fc8cf.svg)
-
-- `#0e6f75` Links on a light window.
-
-  ![Sample text in #0e6f75](design/colors/text-0e6f75.svg)
-
-Background colors:
-
-| Color | Hex | Used for |
-| --- | --- | --- |
-| ![#8a5a2e](design/colors/block-8a5a2e.svg) | `#8a5a2e` | Copper: boxes, white text on them. |
-| ![#0e6f75](design/colors/block-0e6f75.svg) | `#0e6f75` | Teal: boxes, white text on them. |
-| ![#26a9b0](design/colors/block-26a9b0.svg) | `#26a9b0` | Cyan, the graphics icon's: button outlines. |
-
 ### The portal and the development apps
 
 Text colors:
@@ -640,6 +613,7 @@ Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLO
 | `tab_hover_frame` | `#a0a0a0` | the open category's frame and name under the mouse |
 | `mark_edge` | `#1b1b1b` | the outline of the dot and the circle on a tile, and of a symbol's badge |
 | `mark_text` | `white` | the sign in a tile's circle and the figure on a symbol's badge |
+| `logo_ground` | `#111111` | behind the Nagi logo in a light theme: its yellow letters need it dark |
 | `bolt_edge` | `black` | the outline of a charging battery's bolt |
 | `intro_backdrop` | `#04060c` | behind the intro |
 | `intro_text` | `#ffffff` | the suite's name on the intro, and the light of its glow |
@@ -669,10 +643,10 @@ Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLO
 |---|---|---|
 | `TITLE_FONT` | `Size(44)` | the suite's name |
 | `HINT_FONT` | `Size(18, 13)` | the line under the title: what the open category is for |
-| `BOX_FONT` | `Size(14, 11)` | the orange stage box and the white installed box beside the title |
+| `BOX_FONT` | `Size(14, 11)` | the white installed box beside the title |
 | `BOX_RADIUS` | `6` | the boxes' corners |
 | `BOX_PAD` | `(2, 8)` | top and bottom, left and right |
-| `INFO_SIZE, INFO_SIDE` | `22, 24` | the "i" beside the title before its first set_side; then as high as the stage's box |
+| `INFO_SIZE, INFO_SIDE` | `22, 24` | the "i" beside the title before its first set_side; then as high as the installed box |
 | `INFO_RADIUS` | `0.26` | of the "i"'s side: its corners |
 | `INFO_FONT` | `0.72` | of the "i"'s side: its letter |
 | `BANNER_FONT` | `Size(16, 12)` | the orange line of a portal from a checkout, over the header |
@@ -684,6 +658,9 @@ Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLO
 |---|---|---|
 | `STATUS_FONT` | `Size(22, 14)` | the weather, the loads and the clock |
 | `STATUS_GAP` | `8` | between the weather's symbol, its text and the rest of the line |
+| `POWERED_GAP` | `6` | between "Powered by" and the logo |
+| `LOGO_LETTERS` | `1.5` | the logo's letters: this many times as high as the text's capitals |
+| `LOGO_PAD` | `0.12` | round the logo on its dark ground in a light theme, of its height |
 | `PLACE_W` | `220` | the weather's place name in the status: at most this wide, else it ends in … |
 
 ### The row of symbols
@@ -892,8 +869,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Release Tool | ● ↓ ↑ |
 | Win BIOS Reader | ▶ ↓ ↑ ← › |
 | Win Board Test | ✔ ✖ ⚠ |
-| Win Controller Manager | ✓ ✕ › △ ○ □ |
-| Win Core Unlock | ✔ ✖ ▶ ■ |
+| Win Controller Manager | ✕ › △ ○ □ |
 | Win DatStation | ← ○ □ ◇ ◆ |
 | Win Game Benchmark | ■ |
 | Win Game Loader | ☰ |

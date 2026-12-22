@@ -97,7 +97,7 @@ that Core Unlock installs, Win Core Unlock in the Task Scheduler. After a cold s
 and restarts the board once. A guard keeps it from restart loops. Nothing is written to the BIOS, the firmware, the
 CMOS or the boot configuration. Uninstall in Core Unlock removes the task and its files. The cores stay on until the
 next full power off, and after it the board is stock. Core Unlock restarts the board after the core unlock, and
-between its rounds when Same boot is off. It counts down 15 seconds first, and Pause stops it.
+between its rounds when Same boot is off. It counts down 15 seconds first, and Stop pauses it.
 """
 category = "sustainable"
 install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"]

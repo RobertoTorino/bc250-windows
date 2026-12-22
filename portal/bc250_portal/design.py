@@ -37,10 +37,10 @@ HEADER_GAP = 12                 # between the title and ☰, and between the par
 # The header: the title, the line under it and the boxes beside it
 TITLE_FONT = Size(44)           # the suite's name
 HINT_FONT = Size(18, 13)        # the line under the title: what the open category is for
-BOX_FONT = Size(14, 11)         # the orange stage box and the white installed box beside the title
+BOX_FONT = Size(14, 11)         # the white installed box beside the title
 BOX_RADIUS = 6                  # the boxes' corners
 BOX_PAD = (2, 8)                # top and bottom, left and right
-INFO_SIZE, INFO_SIDE = 22, 24   # the "i" beside the title before its first set_side; then as high as the stage's box
+INFO_SIZE, INFO_SIDE = 22, 24   # the "i" beside the title before its first set_side; then as high as the installed box
 INFO_RADIUS = 0.26              # of the "i"'s side: its corners
 INFO_FONT = 0.72                # of the "i"'s side: its letter
 BANNER_FONT = Size(16, 12)      # the orange line of a portal from a checkout, over the header
@@ -49,6 +49,9 @@ BANNER_PAD = (6, 10)            # not scaled
 # The status over the symbols
 STATUS_FONT = Size(22, 14)      # the weather, the loads and the clock
 STATUS_GAP = 8                  # between the weather's symbol, its text and the rest of the line
+POWERED_GAP = 6                 # between "Powered by" and the logo
+LOGO_LETTERS = 1.5              # the logo's letters: this many times as high as the text's capitals
+LOGO_PAD = 0.12                 # round the logo on its dark ground in a light theme, of its height
 PLACE_W = 220                   # the weather's place name in the status: at most this wide, else it ends in …
 
 # The row of symbols

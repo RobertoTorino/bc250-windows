@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The portal window: one fullscreen view (bigpicture.py; owner, 01-11-2026: Suite Desktop Mode, the window of
 tabs, is gone), opened by a short animated intro with its own sound. The header, as an app's header, from the left
-edge (owner, 04-12-2026: no icon): the name with the version and the stage, a line that says what the open category is
+edge (owner, 04-12-2026: no icon): the name with its boxes, a line that says what the open category is
 for, ☰, minimize (to the system tray; owner, 25-11-2026) and the close symbol at the top right, and under them a row
 of big symbols (owner, 05-11-2026: in
 place of the pills): Refresh, Sys info (a small window with what the system reports about the board, sysinfo.py),
@@ -745,7 +745,7 @@ class MainWindow(QMainWindow):
         self.tile_entries = [tile for entry in entries for tile in entry.tiles()]
         self.by_key = {entry.key: entry for entry in entries}
         self.states: dict[str, AppState] = {tile.tile: AppState(tile) for tile in self.tile_entries}
-        self.big = BigPicture(self.tile_entries, CATEGORIES, CATEGORY_HINTS, STAGE_BADGE, STAGE_NOTE)
+        self.big = BigPicture(self.tile_entries, CATEGORIES, CATEGORY_HINTS)
         self.big.set_veil(self.transparency())
         self.big.open_requested.connect(self._open_tile)
         self.big.menu_requested.connect(self._tile_menu)
@@ -774,7 +774,8 @@ class MainWindow(QMainWindow):
         released = changelog.release_stamp(changelog.read(ROOT / "CHANGELOG"), __version__)
         self.big.set_about(f"<p><b>{APP_NAME} {__version__}</b>" + (f" · {released}" if released else "")
                            + f" · core {CORE_VERSION}"
-                           + (f"<br>{escape(STAGE_NOTE)}" if STAGE else "") + f"</p><p>{escape(source)}</p>")
+                           + (f"</p><p><b>{escape(STAGE_BADGE)}</b><br>{escape(STAGE_NOTE)}" if STAGE else "")
+                           + f"</p><p>{escape(source)}</p>")
 
         self.refresh_button = SymbolButton(glyphs.refresh, "Refresh: look again at which apps are installed.")
         self.refresh_button.clicked.connect(self._on_refresh)

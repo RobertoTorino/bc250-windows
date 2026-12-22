@@ -4,12 +4,12 @@
 APP_NAME = "BC250 Windows Suite"
 APP_ID = "bc250-windows-suite"
 EXE_NAME = "Windows-Suite"                              # the program's file name in a release (owner, 02-12-2026)
-__version__ = "1.0.0"
-# The suite's stage, shown beside the version in the header and in a portal release's notes; "" when it leaves
+__version__ = "1.1.0"
+# The suite's stage, shown in the header's "i" and in a portal release's notes; "" when it leaves
 # active development. The README's badge and the wiki's home page say the same (tools/tests/test_stage.py).
 STAGE = "Beta"
 STAGE_NOTE = "The suite is in active development. Features and layout may still change between releases."
-STAGE_BADGE = "In active development" if STAGE else ""    # the header's orange box (owner, 05-12-2026)
+STAGE_BADGE = "In active development" if STAGE else ""    # over the note in the "i" (owner, 22-12-2026: no orange box)
 
 from pathlib import Path
 
@@ -22,6 +22,7 @@ LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 INTRO_LOGO = ROOT / "images" / f"{APP_ID}-1024.webp"      # the same picture at 1024 px, for the intro
 APP_ICONS = ROOT / "images" / "apps"                    # <key>.webp: the small icon on each app's card
 CATEGORY_ICONS = ROOT / "images" / "categories"         # <category>.webp: the 512 px icon, drawn on the tiles
+NAGI_LOGO = ROOT / "images" / "nagi-lockup-dark.svg"      # D-Ogi's, its license beside it; this suite only
 NEXUS_ICON = ROOT / "images" / "nexus.webp"             # the Development tab's tile: the Nexus icon, 512 px
 # Settings in %APPDATA%\bc250-windows-suite\bc250-windows-suite-portal.ini. The state (which release of each app
 # the portal installed, the extracted releases it installed from, the wallpaper and the music) in

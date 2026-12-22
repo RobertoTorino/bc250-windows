@@ -74,7 +74,7 @@ _DIGESTS: dict[tuple[str, int, int], str] = {}
 
 
 def file_digest(path: Path) -> str:
-    """The file's SHA-256, kept while its size and time stay the same: the Overview compares DLLs every few seconds,
+    """The file's SHA-256, kept while its size and time stay the same: the window compares DLLs every few seconds,
     and HelixSR's are 58 MB and more."""
     info = os.stat(path)
     key = (str(Path(path).resolve()), info.st_size, info.st_mtime_ns)
@@ -110,9 +110,11 @@ def is_hlx(dll: Path) -> bool:
     """HLX FSR 4's DLL (the FSR drop-in): its footer, or its name in the first 4 MB."""
     try:
         with open(dll, "rb") as handle:
-            head = handle.read(4 << 20)
             handle.seek(-24, os.SEEK_END)
-            return handle.read(8) == HLX_FOOTER or HLX_MARK in head
+            if handle.read(8) == HLX_FOOTER:
+                return True
+            handle.seek(0)
+            return HLX_MARK in handle.read(4 << 20)
     except OSError:
         return False
 
@@ -404,7 +406,7 @@ def run_bridge(payload_dir: Path, command: str, *args: str, runner: Runner | Non
     release = scaler_release(payload_dir)
     if python is None:
         if not setup_python().is_file():
-            raise HelixError("The setup's Python is missing in {0}. Download and build on the Setup page."
+            raise HelixError("The setup's Python is missing in {0}. Get HelixSR on the Setup page."
                              .format(setup_python().parent))
         python = str(setup_python())
     argv = [python, "-I", str(release / BRIDGE), str(release), command, *args]
@@ -430,7 +432,7 @@ def scaler_install(game_dir: Path, payload_dir: Path, runner: Runner | None = No
     generation, which the app does not build. Returns the bridge's answer: its "game" (exe_folder, scaler_dll,
     launch_options) and its "messages"."""
     if not scaler_ready(payload_dir):
-        raise HelixError("HelixSR Scaler needs HLX DLSS's network: Download and build on the Setup page.")
+        raise HelixError("HelixSR Scaler needs HLX DLSS's network. Get HelixSR on the Setup page builds it.")
     return run_bridge(payload_dir, "install", "--game", str(game_dir), "--way", "scaler",
                       "--scaler", str(scaler_release(payload_dir) / SCALER_PKG), "--fg", "off", runner=runner)
 
@@ -521,7 +523,7 @@ def update_deployment(dep: Deployment, payload_dir: Path) -> list[Path]:
 
 
 class DeploymentStore:
-    """deployments.json: where HelixSR was put, so the Overview can show their state and Remove finds them."""
+    """deployments.json: where HelixSR was put, so the window can show their state and Remove finds them."""
 
     def __init__(self, path: Path):
         self.path = path

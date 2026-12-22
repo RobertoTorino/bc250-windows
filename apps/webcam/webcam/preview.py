@@ -5,7 +5,8 @@ says when the camera sends nothing. While the preview runs, other apps can show 
 it.
 
 A Look is how the full-screen picture is shown (zoomed in, moved, black and white) and shown() makes a picture so;
-PictureView draws the result, whole and centered on black, and passes a drag and the mouse wheel on."""
+PictureView draws the result, whole and centered on black, and passes a drag and the mouse wheel on. FramedPicture is
+the same on a page of the window."""
 
 from __future__ import annotations
 
@@ -13,8 +14,11 @@ import time
 from collections.abc import Callable
 
 from PyQt6.QtCore import QObject, QPointF, QRect, QRectF, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QImage, QPainter
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QSizePolicy, QWidget
+
+from bc250_core.theme import muted, ring
+from bc250_core.widgets import current_theme
 
 from .modes import Mode
 
@@ -128,22 +132,58 @@ class PictureView(QWidget):
         self.update()
 
     def clear(self, text: str = "") -> None:
-        self.image, self.text = None, text
-        self.update()
+        if (self.image, self.text) != (None, text):
+            self.image, self.text = None, text
+            self.update()
 
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         painter.fillRect(self.rect(), QColor("black"))
         if self.image is None:
-            painter.setPen(QColor("#bdbdbd"))
-            font = painter.font()
-            font.setPointSize(14)
-            painter.setFont(font)
-            painter.drawText(self.rect().adjusted(32, 0, -32, 0),
-                             Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self.text)
+            self.draw_text(painter, current_theme().text)
             return
         painter.drawImage(self.drawn(), self.image)
+
+    def draw_text(self, painter: QPainter, color: str) -> None:
+        font = painter.font()
+        font.setPixelSize(max(15, min(30, self.height() // 28)))
+        painter.setFont(font)
+        painter.setPen(QColor(color))
+        painter.drawText(self.rect().adjusted(32, 0, -32, 0),
+                         Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self.text)
+
+
+class FramedPicture(PictureView):
+    """The picture on a page of the window: with rounded corners and a thin frame. Without a picture its text stands in
+    a box of that look."""
+
+    RADIUS = 14
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setMinimumHeight(1)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        theme, painter = current_theme(), QPainter(self)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        frame = QPen(QColor(ring(theme)), 2)
+        if self.image is None:
+            painter.setPen(frame)
+            painter.setBrush(QColor(theme.button_low))
+            painter.drawRoundedRect(QRectF(self.rect()).adjusted(3, 3, -3, -3), self.RADIUS, self.RADIUS)
+            self.draw_text(painter, muted(theme))
+            return
+        place = self.drawn().adjusted(3, 3, -3, -3)
+        corners = QPainterPath()
+        corners.addRoundedRect(place, self.RADIUS, self.RADIUS)
+        painter.setClipPath(corners)
+        painter.drawImage(place, self.image)
+        painter.setClipping(False)
+        painter.setPen(frame)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(place, self.RADIUS, self.RADIUS)
 
 
 def camera_modes() -> list[Mode]:

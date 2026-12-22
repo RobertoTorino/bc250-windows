@@ -54,64 +54,56 @@ Install it again to update.
 
 ## Using it
 
-- **The top row**, under the title:
+The window fills the screen, on a TV too. Work it with a mouse, a keyboard or a controller. It has two pages. Three
+symbols stand at the left of both pages:
 
-  | Pill | What it does |
-  |---|---|
-  | Health | the drive's health, see above |
-  | Free space | the space left on the drive's mounted volumes. Each volume counts once, also when it has a drive letter and a folder. Hover it to see the total size and how many volumes it counts. A drive without a drive letter shows a dash. |
-  | Serial | the drive's serial number, hidden. Click the pill to see it in a small window below it. There you can select it to copy. A click anywhere else closes it. It also closes when you choose another drive or refresh. |
-  | Measured R / W MB/s | **Test**. Click it to measure the drive's read and write speed in this board, see below. |
-
-- **The refresh symbol**, at the right end of the title's line, reads the drives again. The **i** beside it says what
-  the values mean.
-
-- **Drive:** with more than one drive, choose it by its number (Drive 1, Drive 2) in the list under the top row.
-  Under the list are the drive's model and size. A line below them says when SSD Check read the drive.
-- **Screenshot**, beside the list, saves the window with the values it shows now as a PNG. The file goes in your
-  Pictures folder, in a folder named Win SSD Check. The file's name holds the date and time, for example
+- **Refresh** reads the drives again. The app reads them when it opens and when you choose this, never by itself.
+- **The camera** saves the window with the values it shows now as a PNG. The file goes in your Pictures folder, in a
+  folder named Win SSD Check. The file's name holds the date and time, for example
   `Pictures\Win SSD Check\Win SSD Check 2026-11-05 18-04-09.png`. Explorer opens on the folder with the new file
-  selected. The line beside the button names the file. Hover it for the folder. The serial stays hidden in the
-  picture, even while its small window is open.
-- The specs, a pill each:
+  selected. The serial is never in the picture.
+- **i** says what the values mean.
 
-  | Pill | What it shows |
-  |---|---|
-  | Power cycles | how often the drive was turned on |
-  | Power-on hours | how long it has run in all |
-  | Power-on days | the power-on hours in full days. A day not yet complete does not count, so 4,025 hours are 167 days. |
-  | Drive | the disk's number, as Disk Management gives it. Hover it for the name Windows gives the disk. |
-  | Host reads | how much data the computer has read from the drive in all |
-  | Host writes | how much data the computer has written to the drive in all |
-  | Firmware | the version of the drive's firmware |
-  | Update | the drive's maker. Click it to open the maker's firmware page, see below. |
-  | Interface | NVMe with its version |
-  | Speed | the PCIe generation and lanes the drive runs at now. Hover it to see what the drive could do. |
-  | Board link | the most the board's PCIe port offers the drive. Orange means the port carries less than the drive can do, so the board holds the drive back. Green means the port is fast enough. Hover it for the numbers. |
-  | Rated R / W MB/s | the maker's rated read and write speed, from SSD Check's list of drives, see below |
+### Drive
 
-- The drive symbol beside the name shows the state. It is green when the drive reports no problems, and orange
-  otherwise. Hover it to see the state:
+| Box | What it shows |
+|---|---|
+| Health | the drive's health, see above. An orange frame means the drive reports a problem, or its rated life is used up. |
+| Free space | the space left on the drive's mounted volumes. Each volume counts once, also when it has a drive letter and a folder. Hover it to see the total size and how many volumes it counts. A drive without a drive letter shows a dash. |
+| Size | the drive's size, in decimal units, as on its label |
+| Power-on hours | how long it has run in all |
+| Power-on days | the power-on hours in full days. A day not yet complete does not count, so 4,025 hours are 167 days. |
+| Power cycles | how often the drive was turned on |
+| Host reads | how much data the computer has read from the drive in all |
+| Host writes | how much data the computer has written to the drive in all |
+| Firmware | the version of the drive's firmware |
+| In Windows | the disk's number, as Disk Management gives it. Hover it for the name Windows gives the disk. |
 
-    | State | Meaning |
-    |---|---|
-    | No problems reported | the drive flags nothing |
-    | The drive reports a problem | the drive itself flags a problem. Hover the symbol to see which, from the list below this table. Back up what you want to keep. |
-    | Partly read | Windows did not give the drive's health log this time. The specs still show. The refresh symbol tries again. |
-    | No NVMe drive found | Windows lists no NVMe drive |
-    | The drives could not be read | Windows did not list the disks. The line under the boxes says what it answered. |
+The buttons under the boxes:
 
-    A drive can flag these problems:
+- **Drive 1**, **Drive 2** and so on choose the drive, with its model under the number. The drive you see has an amber
+  frame. With more than three drives there is one button, which goes to the next drive.
+- **Show serial** opens the drive's serial number in a small window. **Copy** copies it.
+- **Firmware page** opens the maker's firmware page, see below.
 
-    - little spare space left
-    - too hot or too cold
-    - less reliable
-    - read-only
-    - its backup power failed
+The text at the bottom says what the drive reports, and when SSD Check read it:
 
-- The **Health** box is green, and orange at 0 % or when the drive reports a problem. At 0 % the drive has used
-  its rated endurance. Many drives keep working long after that, but make sure your backup is current.
-- The small **i** explains the values.
+| Text | Meaning |
+|---|---|
+| No problems reported by the drive | the drive flags nothing |
+| The drive reports a problem | the drive itself flags the problem that follows, from the list below this table. Back up what you want to keep. |
+| The drive's rated life is used up | the health is 0 %. Many drives keep working long after that, but make sure your backup is current. |
+| Partly read | Windows did not give the drive's health log this time. The other values still show. **Refresh** tries again. |
+| No NVMe drive found | Windows lists no NVMe drive |
+| The drives could not be read | Windows did not list the disks. The text says what it answered. |
+
+A drive can flag these problems:
+
+- little spare space left
+- too hot or too cold
+- less reliable
+- read-only
+- its backup power failed
 
 ### Where the values come from
 
@@ -129,17 +121,21 @@ every make. Windows' own reliability counters hold the same values, but they nee
 
 ### Speed: the drive, the board and the measurement
 
-The last row of specs and the **Test** pill at the top answer whether the drive can run at its full speed in
-this board.
+The **Speed** page answers whether the drive can run at its full speed in this board. The text at the bottom gives the
+answer in words.
 
-- **Board link** is the most the board's PCIe port carries, with about how many MB/s that is. Windows reports the
-  link of some ports only. Where it reports none, Board link shows a dash. The **Speed** pill then still shows
-  whether the drive runs below its own fastest link.
+- **Interface** is NVMe with its version.
+- **Link now** is the PCIe generation and lanes the drive runs at now. Hover it to see what the drive could do.
+
+- **Board link** is the most the board's PCIe port carries. **Board at most** is about how many MB/s that is. An orange
+  frame means the port carries less than the drive can do, so the board holds the drive back. Windows reports the
+  link of some ports only. Where it reports none, both boxes show a dash. **Link now** then still shows whether the
+  drive runs below its own fastest link.
 
     On the BC-250, the M.2 slot is a PCIe 2.0 x2 port. It carries at most about 1,000 MB/s. So the board holds a
     PCIe 3.0 or 4.0 drive back there.
 
-- **Rated R / W** is what the maker says the drive reads and writes, in MB/s. No drive reports it. So SSD Check
+- **Rated read** and **Rated write** are what the maker says the drive reads and writes, in MB/s. No drive reports it. So SSD Check
   keeps a list from the makers' data sheets. It holds the NVMe drives of PCIe 3.0 and later. Where the maker rates
   the capacities apart, the list gives each one its own speeds:
 
@@ -168,7 +164,7 @@ this board.
     |  | P510 | 1TB |
     | SK hynix | Gold P31, Platinum P41 | 500GB, 1TB, 2TB |
 
-    A drive that is not in the list shows **Unknown**. Hover it to see what its fastest link carries instead. A few
+    A drive that is not in the list shows **Unknown**. The text at the bottom then says what its fastest link carries. A few
     drives are left out on purpose, because their maker's rated speeds are not clear:
 
     - the Crucial E100, because only shops give speeds
@@ -183,7 +179,8 @@ this board.
     - **CUSU:** its drives do tell their model ("CUSU CV3500Q 1TB"). But CUSU publishes no specifications, and
       the speeds sellers list are not the maker's.
 
-- **Measured R / W** is what the drive does in this board. Click the **Test** pill at the top. SSD Check writes a test
+- **Measured read** and **Measured write** are what the drive does in this board. Choose **Measure speed**, with no
+  game running. SSD Check writes a test
   file of about 1 GB to the drive, reads it back and deletes it. This takes a few seconds. On a slow drive it writes
   for at most ten seconds. The file goes in the app's own folder when that is on the drive
   (`%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check`). Otherwise, it goes on the drive's first drive letter or folder
@@ -195,19 +192,19 @@ speed does not change that.
 
 ### Firmware updates
 
-Windows has no catalog of drive firmware. The **Update** pill names the drive's maker. Click it to open the maker's
-firmware page in your browser. Then compare the newest firmware there with the **Firmware** pill.
+Windows has no catalog of drive firmware. **Firmware page** names the drive's maker, and opens the maker's
+firmware page in your browser. Then compare the newest firmware there with the **Firmware** box.
 
 | Maker | Page |
 |---|---|
 | Samsung | `semiconductor.samsung.com/consumer-storage/support/tools/` |
 | SK hynix | `ssd.skhynix.com/download/` |
 
-For another maker the pill says **Search**. A click searches the web for the drive's model and its firmware.
+For another maker the button says **Search the web**. It searches for the drive's model and its firmware.
 
 SSD Check never installs firmware. The maker's tool does that. Back up first.
 
-The serial number shows only when you click its pill, and is never written to a log.
+The serial number shows only when you choose **Show serial**, and is never written to a log.
 
 ## From a terminal
 
@@ -226,17 +223,17 @@ The window opens once. A second launch brings the open window to the front.
 
 ## Privacy
 
-The app collects no personal data and sends none. It makes no network requests. A click on **Update** opens a
-maker's page or a web search for the drive's model in your browser. The serial number never leaves the window.
+The app collects no personal data and sends none. It makes no network requests. **Firmware page** opens a
+maker's page or a web search for the drive's model in your browser. The serial number never leaves the app, unless you copy it.
 
 ## When something does not work
 
 - **"No NVMe drive found":** the computer has no NVMe drive, or its drives are SATA or on USB. SSD Check reads NVMe
   drives only.
-- **"Partly read":** Windows did not give the health log. Hover the state for what Windows answered. The refresh
-  symbol tries again.
+- **"Partly read":** Windows did not give the health log. The text at the bottom says what Windows answered.
+  **Refresh** tries again.
 - **Board link shows a dash:** Windows reports no link for the port the drive sits in.
-- **The Test pill shows a dash:** the drive has no drive letter or folder you can write to.
+- **Measure speed is gray:** the drive has no drive letter or folder you can write to.
 
 ## Development
 

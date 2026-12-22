@@ -4,22 +4,17 @@
 from __future__ import annotations
 
 import argparse
-import signal
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QTimer
-from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication
+from bc250_core import instance
+from bc250_core.app import create_app, exec_app
+from bc250_core.full.keys import Keys
+from bc250_core.gaming import THEME
 
-from bc250_core import exit_keys, instance
-from bc250_core.theme import apply_theme
-
-from . import APP_ID, APP_NAME, DEPLOYMENTS_FILE, DISPLAY_NAME, PAYLOAD_DIR, WINDOW_ICON_PATH, __version__
+from . import APP_ID, APP_NAME, DEPLOYMENTS_FILE, INFO, PAYLOAD_DIR, __version__
 from .acquire import WORK_DIR
 from .main_window import MainWindow
-from .style import set_link_colour
-from .widgets import RoundedToolTip, WheelGuard
 
 
 def main() -> int:
@@ -35,20 +30,8 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args, qt_args = parser.parse_known_args()
 
-    app = QApplication([sys.argv[0], *qt_args])
-    exit_keys.install(app)                  # Escape and a controller's B close the window
-    app.setApplicationName(APP_ID)
-    app.setApplicationDisplayName(DISPLAY_NAME)
-    app.setApplicationVersion(__version__)
-    app.setDesktopFileName(APP_ID)
-    app.setStyle("Fusion")
-    apply_theme(app)                # the suite's theme
-    set_link_colour(app)
-    RoundedToolTip.install(app)
-    WheelGuard.install(app)                 # the wheel changes a value only after a click on it
-    if WINDOW_ICON_PATH.is_file():
-        app.setWindowIcon(QIcon(str(WINDOW_ICON_PATH)))
-
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app)                        # Escape and a controller's B close the window
     # One instance: a second launch brings the running window to the front and exits.
     if instance.already_running(APP_ID):
         return 0
@@ -56,14 +39,10 @@ def main() -> int:
                         Path(args.deployments).expanduser() if args.deployments else DEPLOYMENTS_FILE,
                         Path(args.work).expanduser() if args.work else WORK_DIR,
                         check_updates=False if args.no_update_check else None)
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(sig, lambda *_: app.quit())
-    tick = QTimer()
-    tick.timeout.connect(lambda: None)      # lets Python handle signals while Qt's event loop runs
-    tick.start(500)
-    window.show()
+    window.moved.connect(keys.move)         # the arrow keys and a controller move the focus
+    window.open()
     server = instance.serve(APP_ID, window)  # noqa: F841 (kept alive while the app runs)
-    return app.exec()
+    return exec_app(app)
 
 
 if __name__ == "__main__":

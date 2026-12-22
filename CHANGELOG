@@ -1,3 +1,40 @@
+Changelog: 22-12-2026 21:46:08
+
+Added. The design guide has a new rule: a title is one line (owner, 22-12-2026).
+Changed. The wiki calls the quickfix Performance Log Users by its new name, Logging.
+
+Changelog: 22-12-2026 21:38:22
+
+Changed. The wiki's Webcam Manager chapter describes the new window.
+
+Changelog: 22-12-2026 21:28:49
+
+Changed. The wiki's Upscaler Manager chapter describes the new window. The design guide no longer lists colors of its own for Win Upscaler Manager.
+
+Changelog: 22-12-2026 21:15:57
+
+Changed. The wiki's Screen Manager chapter describes the new window.
+
+Changelog: 22-12-2026 21:06:24
+
+Changed. The wiki's Controller Manager chapter describes the new window. The design guide no longer names a red battery in Win Controller Manager.
+
+Changelog: 22-12-2026 20:54:59
+
+Changed. The wiki's SSD Check chapter describes the new window.
+
+Changelog: 22-12-2026 20:47:28
+
+Changed. The wiki's System Overlay chapter describes the new look.
+
+Changelog: 22-12-2026 20:40:56
+
+Changed. The wiki's Core Unlock chapter describes Win Core Unlock's new window. The architecture chapter names core's StateButton.
+
+Changelog: 22-12-2026 20:23:25
+
+Changed. The wiki's portal chapter describes "Powered by" with the Nagi logo, and the "i" with the development notice in place of the orange box.
+
 Changelog: 22-12-2026 19:40:58
 
 Breaking. EFI Bootloader, apps/bootloader, takes the place of Win Persistent ACPI, apps/acpi, as a new app (owner, 22-12-2026). The wiki's chapter has the address apps/bootloader/. The portal, the wiki, the README, the bug report form, the icons and Nexus Dependencies' catalog list it.

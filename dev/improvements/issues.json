@@ -1,5 +1,5 @@
 {
- "next": 251,
+ "next": 259,
  "apps": [
   {
    "number": 0,
@@ -9,7 +9,7 @@
     {
      "id": 18,
      "text": "Design in sync with BC-250 Bazzite design, but not the colors, the colors are ok for the most part.",
-     "note": "Decided by the owner, 22-12-2026: every app gets the new design, core's `full/pages.py`, as Win Game Benchmark and Win Game Loader have it. Each app comes as a picture first.\n\nBuilt: Win Quickfix, Win Board Test and EFI Bootloader, 22-12-2026."
+     "note": "Decided by the owner, 22-12-2026: every app gets the new design, core's `full/pages.py`, as Win Game Benchmark and Win Game Loader have it. Each app comes as a picture first.\n\nBuilt: Win Quickfix, Win Board Test, EFI Bootloader, Win Core Unlock, Win System Overlay, Win SSD Check, Win Controller Manager, Win Screen Manager, Win Upscaler Manager and Win Webcam Manager, 22-12-2026. Win System Overlay stays a small window on top, in the new look.\n\nException, decided by the owner, 22-12-2026: Win BIOS Reader keeps the look of a real BIOS setup page, the same style as BC-250 BIOS Reader. Its window was compared with that of bc250-bazzite and has the same style already, so nothing was built."
     },
     {
      "id": 167,
@@ -584,6 +584,12 @@
      "id": 239,
      "text": "Decide in which form a pinned emulator build keeps its day and size, for both suites.",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `tools/move_pin.py` sets the day in `tested()` of four managers and writes `SIZE_MB` for two. The `emulator.py` files of its apps have that form.\n\nbc250-windows: every `newest_*()` writes a `PUBLISHED` constant and `SIZE` in bytes. Two of them write `PUBLISHED` with the full time, the others the day.\n\nQuestion: which form stays? The Windows form: `move_pin.py` stays, and bc250-bazzite follows later. The Bazzite form: bc250-windows takes `DAY`, `Newest.day`, `_megabytes()` and the third argument of `rewrite()` back. The check of each game manager decides the form of its `emulator.py`."
+    },
+    {
+     "id": 258,
+     "text": "A title is one line: a test fails on a tile whose name needs two.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, a design rule of the owner. The test measures every tile's name in the font the portal draws it in. On Bazzite that font is another one, so measure there which titles are too long.\n\n**Copy from:** `portal/tests/test_titles.py` and the rule in `tools/make_design.py`"
     }
    ]
   },
@@ -722,6 +728,12 @@
      "text": "Run the SSD speed test on both BC-250 boards with no game running, and compare the results.",
      "copy": true,
      "note": "**For:** bc250-bazzite.\n\nAsked for by the owner, 18-12-2026, for the benchmark.\n\nWhy: the two boards have different SSDs, by the notes of 18-12-2026: a Samsung 970 EVO Plus 2 TB in the Bazzite board and a Samsung PM9A1 1 TB in the Windows board. The makers' figures differ, so a measurement on each board has to say what the drives do there.\n\nFrom the code, 22-12-2026: the test is there. Win SSD Check measures a drive's read and write speed in MB/s with **Test** (`apps/ssd/ssd_check/speedtest.py`), and BC-250 SSD Check on Bazzite has the same file. No result of such a run on the two boards is in the notes.\n\nNeeds the board: one run on Windows on BC-250 and one on Bazzite on BC-250, each with no game running.\n\n**Copy from:** not built yet."
+    },
+    {
+     "id": 253,
+     "text": "BC-250 SSD Check gets the new full-screen window, with the pages Drive and Speed.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. A button per drive in place of the list, rated and measured speeds beside each other, and boxes for the size and the most the board's port carries. What the drive reports stands in words at the bottom. The colors are the suite's own.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). Its own way to read the drives and the firmware stays.\n\nNot tried yet on the board's own screen or with a controller.\n\n**Copy from:** `apps/ssd/ssd_check/main_window.py`, `apps/ssd/ssd_check/__main__.py`, `apps/ssd/tests/test_main_window.py`"
     }
    ]
   },
@@ -739,6 +751,12 @@
      "id": 136,
      "text": "Check on the board that Win System Overlay shows the right GPU load while a game runs.",
      "note": "Why: Fix GPU Metrics on Bazzite on BC-250 changes a setting of the Linux GPU governor, which Windows does not have. COMPARISON.md: on Windows the driver's `bc250kmd_cli dpm` gives the GPU's busy share, and Win System Overlay reads its GPU load from Windows' GPU Engine counters. On Windows on BC-250 it read 0% at idle, as the driver did (10-12-2026). Not tried under load.\n\nFrom the code, 22-12-2026: `apps/overlay/system_overlay/overlay.py` reads the GPU Engine counters and says \"No GPU load\" when Windows has none for the driver. No quickfix for it exists.\n\nNeeds the board: the overlay's GPU load beside the driver's own figure during a game.\n\nSource: COMPARISON.md row T3-12.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 252,
+     "text": "BC-250 System Overlay gets the new look: large silver text on black, and a large right-click menu.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. It stays a small window on top. The colors are the suite's own, so the accent of bc250-bazzite takes the place of amber.\n\nAlso: a row's style is set only when its color changes, which saves work every second, and the window opens inside the screen. Core's `popups.Menu` can have words without symbols, and a menu behind an entry.\n\nbc250-bazzite has more rows, so check that the window fits a small screen.\n\n**Copy from:** `apps/overlay/system_overlay/overlay.py`, `apps/overlay/system_overlay/__main__.py`, `apps/overlay/tests/test_overlay.py`, `core/bc250_core/full/popups.py`, `core/tests/test_full.py`"
     }
    ]
   },
@@ -751,6 +769,12 @@
      "id": 35,
      "text": "Check Win Controller Manager against BC-250 Controller Manager and correct what differs without a Windows reason.",
      "note": "Asked for by the owner, 22-12-2026. The Windows suite was meant as a 1:1 copy of bc250-bazzite: the logic, the app and the design where possible.\n\nWhat it is: DualSense battery, firmware and profiles. `COMPARISON.md` marked this port as not finished or not checked against bc250-bazzite.\n\nFrom the code, 22-12-2026, the folder `apps/controller` without its tests: the same as in bc250-bazzite 0, different 17, only in bc250-bazzite 2, only in bc250-windows 2. These are counts of code files. Which of these differences Windows needs is not checked yet.\n\nTo do: go through every difference. Keep what Windows needs. Correct the rest, the window and its design too. Write each thing found as an issue of its own.\n\nSource: COMPARISON.md row T1-42.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 254,
+     "text": "BC-250 Controller Manager gets the new full-screen window, with the pages Controller, Firmware and Profiles.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. The battery is a box, each connected controller has its own button, and the light bar's color and the switch-off time come from menus. The introduction, the specifications and the profile editor open over the window.\n\nLighter on the board too: the app reads no input while another window has the focus, and the drawing's timer runs only on the page that shows it.\n\nThe controller does not work this window, because the window tests it (`Keys(app, controller=False)`).\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). Its own way to talk to the controller stays.\n\nNot tried yet on the board's own screen or with a real controller.\n\n**Copy from:** `apps/controller/controller/main_window.py`, `apps/controller/controller/pages.py`, `apps/controller/controller/editor.py`, `apps/controller/controller/drawing.py`, `apps/controller/controller/style.py`, `apps/controller/controller/__main__.py`, `apps/controller/tests/test_main_window.py`"
     }
    ]
   },
@@ -763,6 +787,12 @@
      "id": 46,
      "text": "Check Win Screen Manager against BC-250 Screen Manager and correct what differs without a Windows reason.",
      "note": "Asked for by the owner, 22-12-2026. The Windows suite was meant as a 1:1 copy of bc250-bazzite: the logic, the app and the design where possible.\n\nWhat it is: System values on a Turzx USB screen. `COMPARISON.md` marked this port as not finished or not checked against bc250-bazzite.\n\nFrom the code, 22-12-2026, the folder `apps/turing` without its tests: the same as in bc250-bazzite 2, different 8, only in bc250-bazzite 3, only in bc250-windows 1. These are counts of code files. Which of these differences Windows needs is not checked yet.\n\nTo do: go through every difference. Keep what Windows needs. Correct the rest, the window and its design too. Write each thing found as an issue of its own.\n\nSource: COMPARISON.md row T1-12.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 255,
+     "text": "BC-250 Screen Manager gets the new full-screen window, with the pages Screen, Values, Look and Weather.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. What the small screen shows is always at the left. Each value is a button. The brightness, the orientation, the theme and the clock come from menus.\n\nLighter on the board too: without a small screen, and while nobody looks at the window, the app reads and draws nothing. The line under the title uses the same reading as the picture.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). Its own tiles, such as the fan, stay.\n\nNot tried yet with a real USB screen or on the board's own screen.\n\n**Copy from:** `apps/turing/turing_screen/main_window.py`, `apps/turing/turing_screen/dialogs.py`, `apps/turing/turing_screen/__main__.py`, `apps/turing/tests/test_main_window.py`"
     }
    ]
   },
@@ -803,6 +833,12 @@
      "id": 232,
      "text": "The uninstall names the kept payload, and removes its folder when no payload is left, as on Bazzite.",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `apps/upscaler/install.sh` says that the payload is kept after `--uninstall`. A second `--uninstall` without a payload removes the folder too. `tools/installer-tests/upscaler.sh` checks both.\n\nbc250-windows: the uninstall of `apps/upscaler/install.ps1` names only the settings. A second `--uninstall` says not installed and stops. So `tools/installer-tests/upscaler.ps1` has no twin of the two checks. The other checks of the payload went in with issue 178.\n\nLet `install.ps1` do both as `install.sh` does. Then add the two checks to `upscaler.ps1`."
+    },
+    {
+     "id": 256,
+     "text": "BC-250 Upscaler Manager gets the new full-screen window, with the pages Games, Installed and Setup.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. Games runs a game with HelixSR, puts HelixSR in and chooses how it goes in. Installed updates, removes and forgets. Setup downloads and builds.\n\nLighter on the board too: the app reads its files only while the window has the focus, and it paints a list only when something in it changed.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). Its own ways in, such as launch options, stay.\n\nNot tried yet with a real HelixSR download and build, or with a game.\n\n**Copy from:** `apps/upscaler/upscaler/main_window.py`, `apps/upscaler/upscaler/scanner.py`, `apps/upscaler/upscaler/__main__.py`, `apps/upscaler/tests/test_main_window.py`"
     }
    ]
   },
@@ -937,6 +973,12 @@
      "id": 116,
      "text": "Try Win Webcam Manager on the board with the PS5 HD Camera, in Reduced and in Full bandwidth.",
      "note": "In the old list of 16-12-2026.\n\nWhy: the app was built on 08-12-2026 from Windows Portable's USB HD Cam and BC-250 Webcam Manager. Its tests use a fake camera, and no step ran against a real one. Reduced bandwidth is the default because the Bazzite app measured that the BC-250's USB controller refuses Full. That is not measured on Windows on BC-250.\n\nTo read: which driver Windows gives the bootloader (`05a9:0580`), whether Allow access and the firmware load work, and whether the camera comes back as a USB video camera (`05a9:058c`) with a picture. Also whether removing the WinUSB driver in Device Manager undoes Allow access.\n\nFrom the code, 22-12-2026: `apps/webcam/CHANGELOG` of 08-12-2026 says \"Not tried with a camera yet\". No later entry names a try.\n\nNeeds the board: the camera (CFI-ZEY1).\n\nSource: ACTIONS.md row 55.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 257,
+     "text": "BC-250 Webcam Manager gets the new full-screen window, with the pages Picture and Camera.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. Picture shows what the camera sees, large, with the mode and the halves beside it. Camera shows the state and says what to do next. The full screen has the new buttons.\n\nLighter on the board too: it looks for the camera less often while another window has the focus, and it does not draw the window behind the full screen.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). Allow access (WinUSB) is Windows only.\n\nNot tried yet with a real camera.\n\n**Copy from:** `apps/webcam/webcam/main_window.py`, `apps/webcam/webcam/full_picture.py`, `apps/webcam/webcam/preview.py`, `apps/webcam/webcam/__main__.py`, `apps/webcam/tests/test_main_window.py`"
     }
    ]
   },
@@ -1242,7 +1284,7 @@
   },
   {
    "number": 43,
-   "name": "Win Quickfix: Performance Log Users",
+   "name": "Win Quickfix: Logging",
    "description": "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
    "issues": []
   },
@@ -1306,6 +1348,12 @@
      "id": 141,
      "text": "Run Win Core Unlock's five steps once on the board, and check that a warm restart without cores.on keeps the 8 cores.",
      "note": "Decided by the owner, 10-12-2026: Win Core Unlock is a 1:1 port of BC-250 Core Unlock, and only what can't be built on Windows differs.\n\nFrom the code, 22-12-2026: the port is built and released (`apps/cores`, CHANGELOG of 10-12-2026). It has the scan, the test of the cores with stress-ng or Prime95, the map, the five steps and Install. The `bc250acpi.efi` it uses reads the core mask also without `cores.on`, and `engine.py` takes it from the status line.\n\nNeeds the board: ACTIONS.md records that the window's Status ran on Windows on BC-250 on 10-12-2026. It names as left: a full test, and a warm restart without `cores.on` that keeps the 8 cores.\n\nSource: ACTIONS.md row 12.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 251,
+     "text": "BC-250 Core Unlock gets the new design: one full-screen window with the 8 cores and the steps as buttons.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. Only the step to do now can be chosen. The page Results has a table with every test.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). Its core gets `StateButton` with it, and `popups.confirm()` with a word of its own for the second button.\n\nNot tried yet on the board's own screen or with a controller.\n\n**Copy from:** `core/bc250_core/full/pages.py`, `core/bc250_core/full/popups.py`, `apps/cores/core_unlock/main_window.py`, `apps/cores/core_unlock/share.py`, `apps/cores/core_unlock/__main__.py`, `apps/cores/tests/test_main_window.py`"
     }
    ]
   },

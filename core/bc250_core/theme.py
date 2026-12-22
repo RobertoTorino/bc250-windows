@@ -41,6 +41,7 @@ class PortalColors:
     tab_hover_frame: str = "#a0a0a0"        # the open category's frame and name under the mouse
     mark_edge: str = "#1b1b1b"              # the outline of the dot and the circle on a tile, and of a symbol's badge
     mark_text: str = "white"                # the sign in a tile's circle and the figure on a symbol's badge
+    logo_ground: str = "#111111"            # behind the Nagi logo in a light theme: its yellow letters need it dark
     bolt_edge: str = "black"                # the outline of a charging battery's bolt
     intro_backdrop: str = "#04060c"         # behind the intro
     intro_text: str = "#ffffff"             # the suite's name on the intro, and the light of its glow

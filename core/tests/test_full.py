@@ -8,11 +8,11 @@ import datetime
 import pytest
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QIcon, QKeyEvent
-from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QWidget
+from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
 
 from bc250_core import keep, widgets
 from bc250_core.full import design, glyphs, keys, popups, status
-from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, Table, ValueBox, rows
+from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
 from bc250_core.full.view import GameBox, InfoSymbol, SymbolButton
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.sensors import Reading
@@ -79,6 +79,21 @@ def test_the_menu_shows_what_is_on_and_acts(full_size):
     menu.grab()
     wiki.trigger()
     assert chosen == ["wiki"]
+    menu.close()
+
+
+def test_a_menu_of_words_alone_with_a_menu_behind_an_entry(full_size):
+    window, chosen = QWidget(), []
+    menu = popups.Menu(window, symbols=False)
+    more = menu.add_menu("Rows")
+    row = more.add(None, "CPU", lambda: chosen.append("cpu"), on=True)
+    assert not more.symbols and not more.testAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+    assert menu.actions()[0].menu() is more and more.styleSheet() == menu.styleSheet()
+    more.popup(window.pos())
+    more.grab()
+    row.trigger()
+    assert chosen == ["cpu"]
+    more.close()
     menu.close()
 
 
@@ -187,6 +202,23 @@ def test_a_table_follows_the_scale_and_lets_the_focus_leave_at_its_sides(qapp, f
         QApplication.sendEvent(table, QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier))
     assert moved == ["left", "right"]                           # once each
     window.close()
+
+
+def test_a_state_button_shows_its_state_as_caption_and_frame(qapp):
+    button = StateButton("Scan", "Later")
+    button.set_scale(1.0)
+    button.resize(300, button.height())
+    plain = button.grab().toImage()
+    button.show_state("Done", "#00ff00")
+    assert button.caption == "Done" and button.accessibleName() == "Scan, Done"
+    assert button.grab().toImage().pixelColor(150, 3).green() > plain.pixelColor(150, 3).green()
+
+
+def test_a_question_can_name_both_answers(full_size, monkeypatch):
+    window, seen = QWidget(), []
+    monkeypatch.setattr(popups, "ask", lambda dialog: seen.extend(b.text() for b in dialog.findChildren(QPushButton)))
+    assert not popups.confirm(window, "Did it freeze?", "It did not finish.", "I restarted it", "Yes")
+    assert sorted(seen) == ["I restarted it", "Yes"]
 
 
 def test_the_board_is_read_only_while_the_window_is_looked_at(app):

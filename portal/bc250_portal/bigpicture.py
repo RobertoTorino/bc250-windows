@@ -18,6 +18,7 @@ from PyQt6.QtCore import QEasingCurve, QEvent, QPointF, QRect, QRectF, QSize, Qt
 from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF, QRadialGradient,
 )
+from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
     QAbstractButton, QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QScroller, QStackedWidget, QTabBar,
     QSizePolicy, QToolButton, QVBoxLayout, QWidget,
@@ -26,18 +27,18 @@ from PyQt6.QtWidgets import (
 from bc250_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, muted, outline
 from bc250_core.widgets import InfoButton, Pill, accent, current_theme
 
-from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, NEXUS_ICON, glyphs
+from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, NAGI_LOGO, NEXUS_ICON, glyphs
 from .batteries import LOW, Device
 # The portal's sizes and fonts: its default design (design.py)
 from .design import (BADGE_FONT, BADGE_PAD, BANNER_FONT, BANNER_PAD, BATTERY_FONT, BATTERY_H, BATTERY_W, BOX_FONT,
                      BOX_PAD, BOX_RADIUS, FULL_HEIGHT, GAP, GLYPH_PX, HEADER_GAP, HINT_FONT, ICON_PX, ICON_TOP,
-                     INFO_FONT, INFO_RADIUS, INFO_SIDE, INFO_SIZE, INTRO_BANNER_FONT, INTRO_NAME, KEYS_FONT, LOGO_SHARE,
-                     MARGIN, MARGIN_BOTTOM, MARGIN_TOP, MARK_PX, NAME_FONT, NAME_GAP, NAME_H, NOTICE_FONT, NOTICE_PAD,
-                     NOTICE_RADIUS, PILL_ALPHA, PILL_CAPTION_FONT, PILL_MIN_H, PILL_PAD, PILL_RADIUS, PILL_VALUE_FONT,
-                     PILL_W, PLACE_W, REINSTALL_BADGE, ROW_GAP, SETTINGS_GAP, SETTING_COLUMNS, SETTING_GAPS, SETTING_H,
-                     SMALLEST, STATUS_FONT, STATUS_GAP, SYMBOL_GAP, SYMBOL_PX, SYMBOL_RADIUS, SYMBOL_SMALLEST,
-                     TAB_EDGE, TAB_FONT, TAB_GAP, TAB_PAD, TAB_RADIUS, TILE_H, TILE_RADIUS, TILE_W, TITLE_FONT,
-                     UPDATE_FONT, UPDATE_PAD)
+                     INFO_FONT, INFO_RADIUS, INFO_SIDE, INFO_SIZE, INTRO_BANNER_FONT, INTRO_NAME, KEYS_FONT,
+                     LOGO_LETTERS, LOGO_PAD, LOGO_SHARE, MARGIN, MARGIN_BOTTOM, MARGIN_TOP, MARK_PX, NAME_FONT,
+                     NAME_GAP, NAME_H, NOTICE_FONT, NOTICE_PAD, NOTICE_RADIUS, PILL_ALPHA, PILL_CAPTION_FONT,
+                     PILL_MIN_H, PILL_PAD, PILL_RADIUS, PILL_VALUE_FONT, PILL_W, PLACE_W, POWERED_GAP, REINSTALL_BADGE,
+                     ROW_GAP, SETTINGS_GAP, SETTING_COLUMNS, SETTING_GAPS, SETTING_H, SMALLEST, STATUS_FONT,
+                     STATUS_GAP, SYMBOL_GAP, SYMBOL_PX, SYMBOL_RADIUS, SYMBOL_SMALLEST, TAB_EDGE, TAB_FONT, TAB_GAP,
+                     TAB_PAD, TAB_RADIUS, TILE_H, TILE_RADIUS, TILE_W, TITLE_FONT, UPDATE_FONT, UPDATE_PAD)
 from .looks import Backdrop, colors, greyed
 
 INTRO_MS = 3000                 # about three seconds (owner, 26-10-2026: two ended too abruptly)
@@ -215,6 +216,56 @@ class StatusLine(QWidget):
         self._show_weather()
 
 
+class NagiLogo(QWidget):
+    """The Nagi logo, sharp at every scale, without the empty edge of its file and with the middle of its letters in
+    its own middle, so it stands on a line of text."""
+
+    BOX = QRectF(4, 11.6, 354, 104)             # the part of the file's drawing that shows
+    LETTERS = 61.3                              # how high its capital is in that drawing
+    pad = 0
+
+    def __init__(self):
+        super().__init__()
+        self.renderer = QSvgRenderer(str(NAGI_LOGO))
+        self.renderer.setViewBox(self.BOX)
+
+    def set_letters(self, height: float) -> None:
+        part = height / self.LETTERS
+        width, height = round(self.BOX.width() * part), round(self.BOX.height() * part)
+        self.pad = 0 if current_theme().dark else round(height * LOGO_PAD)
+        self.setFixedSize(width + 2 * self.pad, height + 2 * self.pad)
+
+    def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self.pad:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(colors().logo_ground))
+            painter.drawRoundedRect(QRectF(self.rect()), 2 * self.pad, 2 * self.pad)
+        self.renderer.render(painter, QRectF(self.rect()).adjusted(self.pad, self.pad, -self.pad, -self.pad))
+        painter.end()
+
+
+class PoweredBy(QWidget):
+    """"Powered by" and the Nagi logo, at the right end of the status' line (owner, 22-12-2026): the text as large as
+    the status and bold, the logo larger. In this suite only: Nagi is a driver for Windows."""
+
+    def __init__(self):
+        super().__init__()
+        row = self.row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.words = QLabel("Powered by")
+        self.logo = NagiLogo()
+        for part in (self.words, self.logo):
+            row.addWidget(part, 0, Qt.AlignmentFlag.AlignVCenter)
+
+    def set_scale(self, scale: float) -> None:
+        self.words.setStyleSheet(f"color:{current_theme().text}; font-size:{STATUS_FONT.at(scale)}px; font-weight:700;")
+        self.words.ensurePolished()
+        self.logo.set_letters(self.words.fontMetrics().capHeight() * LOGO_LETTERS)
+        self.row.setSpacing(round(POWERED_GAP * scale))
+
+
 def title_frame(side: int) -> str:
     """The style of the "i" beside the title: a white box, framed in the theme's outline under the mouse or with the
     focus, as the notice beside it is."""
@@ -224,7 +275,7 @@ def title_frame(side: int) -> str:
 
 
 class TitleInfo(InfoButton):
-    """The "i" beside the title, a dark letter in a white box as high as the stage's box beside it (owner,
+    """The "i" beside the title, a dark letter in a white box as high as the installed count's beside it (owner,
     02-12-2026). The portal's own: it keeps its style sheet, not core's round symbol (owner, 05-12-2026: the apps'
     design changes are not the portal's)."""
 
@@ -643,7 +694,7 @@ class UpdateBanner(QToolButton):
 
 
 class BigPicture(Backdrop):
-    """The view: the header (the suite's icon as high as its name and the line under it, the name with the stage and
+    """The view: the header (the suite's icon as high as its name and the line under it, the name with
     the "i", the installed count and the updates' notice beside it, ☰ at the top right, under them the status' line
     and the row of symbols), the category strip with the banner beside it, the tiles of the open category, and
     under them
@@ -660,8 +711,7 @@ class BigPicture(Backdrop):
     weather_requested = pyqtSignal()            # a click on the weather
     dashboard_requested = pyqtSignal()          # the Development tab's tile
 
-    def __init__(self, entries, categories: dict[str, str], hints: dict[str, str], stage: str = "",
-                 stage_note: str = ""):
+    def __init__(self, entries, categories: dict[str, str], hints: dict[str, str]):
         super().__init__()
         self.setAutoFillBackground(True)
         self.setMinimumSize(640, 360)               # the layout's own minimum is for a big screen: it scales down
@@ -682,11 +732,6 @@ class BigPicture(Backdrop):
         title_row = self.title_row = QHBoxLayout()
         self.title = QLabel(APP_NAME)               # the version is in the "i" (owner, 29-11-2026)
         title_row.addWidget(self.title)
-        self.stage = QLabel(stage)
-        self.stage.setObjectName("stage")
-        self.stage.setToolTip(stage_note)
-        self.stage.setVisible(bool(stage))
-        title_row.addWidget(self.stage, 0, Qt.AlignmentFlag.AlignVCenter)
         self.info = TitleInfo("", "About this portal")
         title_row.addWidget(self.info, 0, Qt.AlignmentFlag.AlignVCenter)
         self.installed = QLabel()                   # how many apps are installed, in a white box as the "i" is
@@ -728,7 +773,11 @@ class BigPicture(Backdrop):
         self.symbols: list[SymbolButton] = []
         self.corner: list[SymbolButton] = []
         outer.addLayout(top)
-        outer.addWidget(self.status)
+        self.powered = PoweredBy()
+        status_row = QHBoxLayout()
+        status_row.addWidget(self.status, 1)
+        status_row.addWidget(self.powered)
+        outer.addLayout(status_row)
         outer.addLayout(self.symbol_row)
         self.rule = QFrame()                        # a white line of 1 px between the symbols and the tabs (owner,
         self.rule.setStyleSheet(f"background:{colors().line}; border:none;")      # 02-12-2026)
@@ -885,10 +934,12 @@ class BigPicture(Backdrop):
     def set_status(self, loads: str, clock: str = "") -> None:
         """The status over the symbols: the CPU's and the GPU's load and temperature, then the date and time."""
         self.status.set_parts(loads, clock)
+        self.fit_powered()
 
     def set_weather(self, place: str, detail: str, glyph, known: bool, tooltip: str) -> None:
         """The status' start: the weather of *place*; none without a place."""
         self.status.set_weather(place, detail, glyph, known, tooltip)
+        self.fit_powered()
 
     def place_settings(self, pills: list[HeaderPill]) -> None:
         """The Settings page's pills, SETTING_COLUMNS to a row from the left (owner, 04-12-2026: no line beside
@@ -1037,17 +1088,16 @@ class BigPicture(Backdrop):
                                   f" padding:{BANNER_PAD[0]}px {BANNER_PAD[1]}px; font-size:{BANNER_FONT.at(s)}px;")
         self.title.setStyleSheet(header_font() + f"font-size:{TITLE_FONT.at(s)}px; font-weight:800;")
         theme = current_theme()
-        # The category's line bold in the theme's text, the stage orange (owner, 24-11-2026: muted gray was hardly
-        # readable)
+        # The category's line bold in the theme's text (owner, 24-11-2026: muted gray was hardly readable)
         box = (f" font-size:{BOX_FONT.at(s)}px; border-radius:{round(BOX_RADIUS * s)}px;"
                f" padding:{round(BOX_PAD[0] * s)}px {round(BOX_PAD[1] * s)}px;")
-        self.stage.setStyleSheet(f"background:{ORANGE}; color:{colors().on_orange}; font-weight:700;" + box)
         self.hint.setStyleSheet(f"color:{theme.text}; font-weight:700; font-size:{HINT_FONT.at(s)}px;")
-        for label in (self.title, self.stage, self.hint):
-            label.ensurePolished()                  # the style sheet's font size
-        self.info.set_side(self.stage.fontMetrics().height() + 2 * round(BOX_PAD[0] * s))  # as high as the stage's box
         self.installed.setStyleSheet(f"background:{colors().box}; color:{colors().box_text}; font-weight:700;" + box)
+        for label in (self.title, self.installed, self.hint):
+            label.ensurePolished()                  # the style sheet's font size
+        self.info.set_side(self.installed.fontMetrics().height() + 2 * round(BOX_PAD[0] * s))   # as high as that box
         self.status.set_scale(s)
+        self.powered.set_scale(s)
         self.keys.setStyleSheet(f"color:{muted(theme)}; font-size:{KEYS_FONT.at(s)}px; font-weight:700;")
         self.rule.setFixedHeight(1)
         self._style_tabs()
@@ -1059,6 +1109,7 @@ class BigPicture(Backdrop):
         for mark in self.batteries:
             mark.set_scale(s)
         self.fit_symbols()
+        self.fit_powered()
         for pill in self.setting_pills:
             pill.set_scale(s)
             pill.setFixedHeight(round(SETTING_H * s))
@@ -1090,6 +1141,12 @@ class BigPicture(Backdrop):
             scale = round(scale - 0.02, 2)
         for symbol in symbols:
             symbol.set_scale(scale)
+
+    def fit_powered(self) -> None:
+        """"Powered by" shows where the status leaves it room: in a narrow window the status goes first."""
+        margins = self.outer.contentsMargins()
+        room = self.width() - margins.left() - margins.right()
+        self.powered.setVisible(self.status.sizeHint().width() + self.powered.sizeHint().width() <= room)
 
     def reflow(self) -> None:
         page = self.current_page()
@@ -1132,6 +1189,7 @@ class BigPicture(Backdrop):
             self.set_scale(scale)
         else:
             self.fit_symbols()
+            self.fit_powered()
             self.columns.clear()
             self.reflow()
 

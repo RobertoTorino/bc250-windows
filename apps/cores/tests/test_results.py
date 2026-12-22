@@ -121,21 +121,17 @@ def test_share_window(qapp, tmp_path, monkeypatch):
     opened, started = [], []
     monkeypatch.setattr(share.QDesktopServices, "openUrl", lambda url: opened.append(url.toString()) or True)
     monkeypatch.setattr(share.subprocess, "Popen", lambda argv: started.append(argv))
-    monkeypatch.setattr(share.QTimer, "singleShot", lambda ms, slot: started.append(("close", ms)))
-    dialog = share.ShareDialog(file)
-    assert [p.text() for p in (dialog.drive, dialog.copy, dialog.bluetooth)] == ["Google Drive", "Copy", "Bluetooth"]
-    dialog.drive.click()
-    assert opened == [share.DRIVE_URL] and started[0] == ["explorer", f"/select,{file}"]
-    assert dialog.done.text() == share.DRIVE_DONE and ("close", share.CLOSE_MS) in started
-    assert not dialog.copy.isEnabled()
+    assert share.drive(file) == share.DRIVE_DONE
+    assert opened == [share.DRIVE_URL] and started == [["explorer", f"/select,{file}"]]
 
-    dialog = share.ShareDialog(file)
-    dialog.copy.click()
+    assert share.copy(file) == share.COPIED
     urls = share.QApplication.clipboard().mimeData().urls()
-    assert [u.toLocalFile() for u in urls] == [file.as_posix()] and dialog.done.text() == share.COPIED
+    assert [u.toLocalFile() for u in urls] == [file.as_posix()]
 
-    if share.fsquirt().is_file():
-        dialog = share.ShareDialog(file)
-        started.clear()
-        dialog.bluetooth.click()
-        assert started[0] == [str(share.fsquirt())] and dialog.done.text() == share.BLUETOOTH
+    started.clear()
+    assert share.bluetooth(file) == share.BLUETOOTH and started[0] == [str(share.fsquirt())]
+
+    def missing(_argv):
+        raise OSError
+    monkeypatch.setattr(share.subprocess, "Popen", missing)
+    assert share.bluetooth(file) == share.NO_BLUETOOTH

@@ -58,7 +58,7 @@ BUILDER = "setup/helixsr_setup.py"
 # deploy: --no-fg skips it.
 DLSS_DLL = "nvngx_dlss.dll"
 # What a setup takes while it runs: the release, NVIDIA's DLL, the shader compiler, a portable Python with numpy and
-# the build's temporary files. Download and build does not start with less free space.
+# the build's temporary files. The setup does not start with less free space.
 REQUIRED_DISK_MB = 1500
 TIMEOUT = 15
 CHUNK = 1 << 18

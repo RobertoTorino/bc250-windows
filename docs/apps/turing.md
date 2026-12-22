@@ -19,9 +19,8 @@ The app works with the Turzx screens that report USB ID `1a86:5722`:
 | UsbMonitor 5" | 480 × 800 | answers 2 |
 | UsbMonitor 7" | 600 × 1024 | answers 3 |
 
-The header shows which one it found, and its COM port. The screen symbol beside the title is green while the
-screen is connected, and orange otherwise. Hover it to see the state. To check which screen you plugged in, in
-PowerShell:
+The **Screen** page shows which one it found, and its COM port. Its text says whether the screen is connected. To
+check which screen you plugged in, in PowerShell:
 
 ```powershell
 Get-PnpDevice -PresentOnly | Where-Object InstanceId -like 'USB\VID_1A86&PID_5722*'
@@ -35,10 +34,9 @@ this one.
 
 ## What it shows
 
-Each value is a tile. Check the ones you want on the **Values** tab. The tiles fill the screen in one column when it
-stands up, and in two columns when it lies down. The header shows your own text from the **Look** tab and the time.
-It can add the time zone and the date, on the **Clock** tab. Hover a value on the **Values** tab to see what it
-shows.
+Each value is a tile. Choose the ones you want on the **Values** page. The tiles fill the screen in one column when it
+stands up, and in two columns when it lies down. Above them stand your own text and the time, from the **Look** page.
+The time zone and the date can stand there too. Hover a value on the **Values** page to see what it shows.
 
 | Tile | What it shows |
 |---|---|
@@ -50,9 +48,9 @@ shows.
 | RAM | used / total, with a bar |
 | Chip power | what the whole chip draws, as AMD's graphics driver reports it. It needs an AMD chip |
 | NVMe temp | the warmest NVMe drive's temperature |
-| Network | download, with upload beside it. It measures all network adapters, or the one chosen on the **Values** tab |
+| Network | download, with upload beside it. It measures all network adapters, or the one chosen on the **Values** page |
 | Disk | read, with write beside it |
-| Weather | the temperature, the sky in words and an icon for it, at the place chosen on the **Weather** tab. At night the icon is a moon |
+| Weather | the temperature, the sky in words and an icon for it, at the place chosen on the **Weather** page. At night the icon is a moon |
 
 The values come from the same places as Win System Overlay's. Its chapter has a [table of them](overlay.md).
 The board's GPU driver also reports the GPU's clock and voltage and the fan. The app has no tiles for them yet.
@@ -62,77 +60,77 @@ A temperature turns the tile orange from 80 °C. A tile shows "—" when Windows
 its value. The values update every second.
 
 The link to the screen is slow. A whole 3.5" picture takes almost two seconds. So the app sends only the parts that
-changed, usually a few KB a second. Hover the screen symbol beside the title to see how much the last update sent.
+changed, usually a few KB a second. The **Last update** box shows how much the last one sent.
 
 ## Settings
 
-The window shows the screen's picture at its own size. The pictures of the 5" and 7" screens are scaled down to fit.
-The settings are on six tabs beside the picture, or under it when the screen lies down. Every change shows on the
-screen at once.
+The window fills the screen, on a TV too. Work it with a mouse, a keyboard or a controller. What the small screen shows
+is always at the left. The settings are beside it, on four pages. Every change shows on the small screen at once.
 
-Under the picture:
+Three symbols stand at the left of every page:
 
-- **Save picture…** saves what the screen shows, at the screen's own size, as a PNG.
-- **Save report…** saves every value at that moment as a text file. It also holds the values that are not on the
-  screen, with the date, the time and its time zone.
+- **The camera** saves what the screen shows, at the screen's own size, as a PNG.
+- **The arrow** saves every value at that moment as a text file. It also holds the values that are not on the screen,
+  with the date, the time and its time zone.
+- **i** says what the app does.
 
-**Screen**
+### Screen
 
-- **Brightness:** 0 to 100 %. The **Screen off** pill in the header switches the screen dark while the app keeps
-  running. The pill then reads **Screen on** until you click it again.
-- **Orientation:** portrait or landscape, each either way up. Choose the one that matches how the screen stands. The
+The boxes show the screen, its COM port, its size and how much the last update sent. An orange frame around the screen's
+name means the screen gives an error. The text at the bottom says which one. The buttons:
+
+- **Brightness:** 0 to 100 %, in steps of 10.
+- **How the screen stands:** portrait or landscape, each either way up. Choose the one that matches your screen. The
   side with its USB cable tells you.
+- **Turn off** makes the screen dark while the app keeps running. **Turn on** lights it again.
+- **Start with Windows:** a shortcut in your Startup folder starts the app when you sign in. The window stays
+  minimized, and the app keeps updating the screen. Off removes the shortcut.
+- **Off when the app quits:** on by default. Then the screen does not keep showing values that no longer change.
 
-**Values**
+### Values
 
-- The tiles to show.
-- **Network tile:** the network adapter the Network tile measures, by the name Windows gives it. The default is
-  **All interfaces**. That choice adds them up.
+- A button for each tile. An amber frame means the tile is shown.
+- **For the Network tile:** the network adapter that tile measures, by the name Windows gives it. The default is
+  **All adapters**. That choice adds them up.
 
-**Look**
+### Look
 
 - **Theme:** Dark, Light, Midnight, Ember, Forest or Mono. Dark takes the suite's accent color. Moving through the
   list shows each theme in the window's picture. The screen changes only when you choose one.
-- **Colors:** your own color for the **Text**, the **Tiles**, the **Accent** or the **Background**, over the theme.
-  The accent is the tiles' edge and bars. The window's picture shows each color you try in the color dialog. The
-  screen changes when you choose OK. A button with your own color shows it. **Theme's** puts back the theme's colors.
-  A warm temperature stays orange.
-- **Header text:** your own text, up to 24 characters. Write the PC's name, its CPU or anything else. Empty leaves
+- **Text at the top:** your own text, up to 24 characters. Write the PC's name, its CPU or anything else. Empty leaves
   only the time.
-- **Background:** a picture of your own behind the tiles, cut to the screen's shape. The tiles let it show through a
-  little. The app remembers where the picture is and does not copy it. If you move or remove it, the theme's color
-  comes back, and the tab says so.
-
-**Clock**
-
-- **Time:** 24-hour, or 12-hour with AM or PM.
+- **Picture behind:** a picture of your own behind the tiles, cut to the screen's shape. The tiles let it show through
+  a little. The app remembers where the picture is and does not copy it. If you move or remove it, the theme's color
+  comes back, and the button says that it cannot be read.
+- **Text**, **Tiles**, **Accent** and **Background** take your own color, over the theme. The accent is the tiles' edge and
+  bars. The window's picture shows each color you try in the color dialog. The screen changes when you choose OK. A
+  button with your own color has a frame in it. **Theme's colors** puts back all four. A warm temperature stays orange.
+- **Clock:** 24-hour, or 12-hour with AM or PM.
 - **Time zone:** not shown, its name or its offset from UTC (UTC+1). The name is the one Windows gives, such as
-  W. Europe Standard Time. The choices show the zone Windows is in now.
+  W. Europe Standard Time.
 - **Date:** not shown, or under the time as Thu 22 Oct, 22-10-2026, 10/22/2026 or 2026-10-22.
 
-The time is Windows', in its time zone. Summer and winter time follow by themselves. In Amsterdam, the header says
+The time is Windows', in its time zone. Summer and winter time follow by themselves. In Amsterdam, the screen says
 W. Europe Daylight Time (UTC+2) in summer and W. Europe Standard Time (UTC+1) in winter.
 
-**Weather**
+### Weather
 
-- Type a city or town and click **Search**. Pick the right place from the list. The region and country tell places
-  with the same name apart. Then click **Use this place**. The app turns on the Weather tile with it. **No weather**
-  forgets the place.
-- The tab shows the current weather in more detail. It gives the temperature, sky, wind and humidity.
+- The boxes show the temperature, the sky, the wind and the humidity now.
+- **Choose a place** opens a search. Type a city or town and choose **Search**. Then pick the right place from the
+  list. The region and country tell places with the same name apart. The app shows the Weather tile with it.
+- **No weather** forgets the place.
 - The weather comes from [Open-Meteo](https://open-meteo.com/), free and without an account or key. **Search** sends
   the name you typed. After that, the app sends the place's coordinates to Open-Meteo every 30 minutes. It does so
   only while the Weather tile is on the screen. Without a place, the app sends nothing.
-- Open-Meteo may be out of reach, or busy. Busy means that it answers 429, 502, 503 or 504. The tab then says so, with
+- Open-Meteo may be out of reach, or busy. Busy means that it answers 429, 502, 503 or 504. The page then says so, with
   Open-Meteo's own reason. It also says that the app asks again in 30 minutes. Until then, the screen keeps the last
   weather it had. Without any weather yet, it says *unavailable*.
 - The tile cuts a long place name short, so it never runs into the weather beside it. See [Privacy](../privacy.md).
 
-**Start**
+### When it rests
 
-- **Start with Windows, minimized:** a shortcut in your Startup folder starts the app when you sign in. The window
-  may stay minimized. The app keeps updating the screen. Uncheck it to remove the shortcut.
-- **Switch the screen off when the app quits:** on by default. Then the screen does not keep showing values that no
-  longer change.
+Without a small screen, and while the window is minimized or behind another one, the app reads and draws nothing. It
+only looks whether a screen was plugged in.
 
 Each time the app connects to the screen, it restarts the screen once. The screen is then gone from USB for about two
 seconds. The restart also clears a picture that was cut off halfway. An app that was closed by force or a cable that

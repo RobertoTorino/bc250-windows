@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """HelixSR Scaler (owner, 20-11-2026: for games without FSR 3.1): the whole release kept in the payload, installed
-and removed with HelixSR's own bridge, its deployments' state, the native Vulkan kernels and the Deploy page's two
-ways."""
+and removed with HelixSR's own bridge, its deployments' state and the native Vulkan kernels."""
 
 from __future__ import annotations
 
@@ -153,24 +152,6 @@ def test_a_helixsr_scaler_deployment(tmp_path, setup_python):
     assert bridge.calls[0][0][4:6] == ["install", "--game"]
 
 
-def test_the_deploy_page(qapp):
-    """Replace and HelixSR Scaler; Scaler's Deploy needs HLX DLSS's network built and a game folder."""
-    from upscaler.pages import DeployPage
-    page = DeployPage()
-    assert not page.mode_replace.isHidden() and not page.mode_scaler.isHidden()
-    assert page.mode() == backend.MODE_REPLACE
-    assert "*.original.dll" in page.replace_info.text_ and "Vulkan" in page.scaler_info.text_
-    page.set_payload_ready(True, False)
-    page.mode_scaler.setChecked(True)
-    assert page.mode() == backend.MODE_SCALER
-    page.game_path.setText("C:/Games/Some Game")
-    assert not page.deploy.isEnabled() and "not built yet" in page.deploy.toolTip()
-    page.set_payload_ready(True, True)
-    assert page.deploy.isEnabled() and page.remove.isEnabled()
-    page.game_path.setText("")
-    assert not page.deploy.isEnabled()
-
-
 def test_the_vulkan_kernels_from_the_build_record(tmp_path):
     """The payload says from the builder's record whether HLX DLSS's Vulkan kernels were built."""
     payload = scaler_payload(tmp_path / "p")
@@ -183,15 +164,3 @@ def test_the_vulkan_kernels_from_the_build_record(tmp_path):
     unbuilt = scaler_payload(tmp_path / "u", built=False)
     (backend.scaler_release(unbuilt) / backend.BUILD_RECORD).write_text('{"vulkan": true}')
     assert not backend.scaler_vulkan(unbuilt)                           # no network: nothing to run them with
-
-
-def test_the_vulkan_option_on_the_setup_page(qapp):
-    from upscaler.setup_page import SetupPage
-    page = SetupPage()
-    seen = []
-    page.vulkan_changed.connect(seen.append)
-    assert not page.vulkan.isChecked()                                 # off by default
-    page.set_vulkan(True)
-    assert page.vulkan.isChecked() and seen == []                      # restored without a signal
-    page.vulkan.setChecked(False)
-    assert seen == [False]

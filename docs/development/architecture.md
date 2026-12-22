@@ -189,6 +189,7 @@ CPU 4% 44°C | GPU 1% 46°C | VRAM 1.2 of 8.0 GB | RAM 10.4 GB free | the time
 - **The contents** come from `rows()`. Each row has equal places over the whole width.
 - **`ValueBox`** shows what the app reads. A color becomes its frame.
 - **`ActionButton`** is a button of two lines, a word over what it works on.
+- **`StateButton`** is an `ActionButton` with a frame in the color of its state, and a caption that names it.
 - **`Output`** shows what a step prints.
 - **`Table`** shows rows to read. The arrow keys and a controller go through them, and leave the table at its edges.
 - **The footer** is a few words in amber at the bottom right, for whose work the app runs on. With an SVG file as

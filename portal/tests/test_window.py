@@ -1184,7 +1184,7 @@ def test_one_theme_for_every_app(window, home):
             # the open tab: a white border and white text in every theme (owner, 02-12-2026)
             assert "color:white; border:2px solid white" in window.big.bar.styleSheet()
             assert f"color:{now.text}; font-weight:700" in window.big.hint.styleSheet()   # owner, 24-11-2026
-            assert f"background:{theme.ORANGE}" in window.big.stage.styleSheet()
+            assert f"color:{now.text};" in window.big.powered.words.styleSheet()
             assert theme.outline(now) in window.big.info.styleSheet()      # its frame (owner, 29-11-2026)
     finally:
         switch_theme(before)                    # the session's QApplication, as the other tests found it

@@ -1,20 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The app's colors: the suite's amber, as Windows Portable's HD Controller has it (owner, 08-12-2026), for the
-drawing's lit parts, the section bars and the chosen profile; and a soft white edge for the boxes, pills and cards
-on the dark themes (owner, the same day: white, at half strength so the 1 px line reads thin), over core's look."""
+"""The color of the drawing's lit parts: the suite's amber, as every app in core's full-screen template has it."""
 
 from __future__ import annotations
 
-from bc250_core.gaming import ACCENT, ON_ACCENT
-from bc250_core.theme import THEME
+from bc250_core.gaming import ACCENT
 
-AMBER = ACCENT                          # lit parts, the section bars, the chosen card
-ON_AMBER = ON_ACCENT                    # text on the amber: dark
-EDGE = "rgba(255, 255, 255, 0.45)" if THEME.dark else THEME.edge     # on Silver white would not show
-
-
-def soften(sheet: str) -> str:
-    """Core's surface style (surface_style) with the app's edge where core draws the theme's near-black one: one
-    even 1 px line around a neutral box (owner, 23-10-2026: uniform); a state's color keeps its 4 px left edge."""
-    return (sheet.replace(f"border:1px solid {THEME.edge}", f"border:1px solid {EDGE}")
-            .replace(f"border-left:4px solid {THEME.edge}", f"border-left:1px solid {EDGE}"))
+AMBER = ACCENT

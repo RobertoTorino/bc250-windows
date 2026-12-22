@@ -1,3 +1,11 @@
+Changelog: 22-12-2026 21:46:08
+
+Changed. When PresentMon recorded no frames, the note names Win Quickfix's Logging, the new name of Performance Log Users.
+
+Changelog: 22-12-2026 20:40:56
+
+Changed. The button framed in its state's color comes from core now. It looks and works the same.
+
 Changelog: 22-12-2026 20:14:37
 
 Release 0.9.0.

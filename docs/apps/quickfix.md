@@ -12,7 +12,7 @@ own. The app is one window with a page for each quickfix. A tile opens it on its
 | Quickfix | What it does | Changes the board |
 |--------|--------------|-------------------|
 | [Quickfix](#quickfix) | Shows which optional tools Board Test's tests use, which are there, and installs them. | No |
-| [Performance Log Users](#performance-log-users) | Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate. | Yes |
+| [Logging](#logging) | Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate. | Yes |
 | [Rescue](#rescue) | Ends a frozen game or restarts the board when you hold PS and Create on the controller. | Yes |
 
 ## Install
@@ -43,7 +43,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\app\` | The program, `Win-Quickfix.exe` |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The log |
 | `%APPDATA%\bc250-windows-suite\win-quickfix.ini` | The settings |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Performance Log Users added, for its Turn off |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Logging added, for its Turn off |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue.log` | What Rescue did |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue-<date>_<time>.txt` | Windows' last events before a restart by Rescue |
 | `Win Quickfix Rescue` in your Startup folder | Starts Rescue after every sign-in. Turn on adds it, and Turn off removes it |
@@ -55,7 +55,7 @@ The window fills the screen and works with a controller, a keyboard and a mouse.
 | Page | Quickfix |
 |---|---|
 | **Tools** | [Quickfix](#quickfix) |
-| **Frame rate** | [Performance Log Users](#performance-log-users) |
+| **Frame rate** | [Logging](#logging) |
 | **Rescue** | [Rescue](#rescue) |
 
 The buttons at the right open a page. **LB** and **RB** on the controller do too. The refresh symbol reads the page again.
@@ -112,7 +112,7 @@ A file `.release` in each of the two folders names the downloads unpacked there.
 the script with `-StressNg` or `-Prime95` again. It installs a newer release when one is listed.
 A `stress-ng.exe` or `prime95.exe` on the `PATH` was not installed by the script, so it leaves that one alone.
 
-## Performance Log Users
+## Logging
 
 !!! warning "Changes the board"
     Turn on adds your Windows account to the local group Performance Log Users, after an administrator's approval.
@@ -121,8 +121,8 @@ A `stress-ng.exe` or `prime95.exe` on the `PATH` was not installed by the script
     or the firmware. Turn off removes your account from the group again. It works only on a membership this quickfix
     added.
 
-**Performance Log Users** lets PresentMon record a game's frame rate without an administrator. PresentMon records a
-game's frames with an event trace. Windows lets only administrators and members of this group start one. Without
+**Logging** lets PresentMon record a game's frame rate without an administrator. PresentMon records a game's frames
+with an event trace. Windows lets only administrators and members of its group Performance Log Users start one. Without
 either, PresentMon stops with "access denied". Then Board Test's [Games](check.md#games) page records a
 game without its frame rate.
 

@@ -9,6 +9,7 @@ import sys
 from bc250_core import __version__ as CORE_VERSION, instance
 from bc250_core.app import create_app, exec_app
 from bc250_core import exit_keys
+from bc250_core.gaming import THEME
 
 from . import APP_NAME, INFO, __version__
 from .overlay import OverlayWindow
@@ -19,7 +20,7 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     _args, qt_args = parser.parse_known_args()
 
-    app = create_app(INFO, qt_args)
+    app = create_app(INFO, qt_args, theme=THEME)
     exit_keys.install(app, controller=False)    # Escape closes the window; not B:
                                                 # the controller is the game's under the overlay
     app.setQuitOnLastWindowClosed(True)

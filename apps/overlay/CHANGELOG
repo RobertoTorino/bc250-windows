@@ -1,3 +1,12 @@
+Changelog: 22-12-2026 20:47:28
+
+Changed. Win System Overlay has the look of the new apps: black, silver text and an amber border (owner, 22-12-2026).
+Changed. The text is 20 pixels high, was 12, so it reads from the couch. The window grows with it.
+Changed. A temperature turns amber from 80 °C and orange from 90 °C. It was orange, then red.
+Changed. The right-click menu is large, with a check behind what is on. Its choices are the same.
+Changed. A row's style is set only when its color changes, not every second.
+Fixed. The window opens inside the screen when it is larger than it was at its place.
+
 Changelog: 22-12-2026 20:14:38
 
 Release 0.8.0.

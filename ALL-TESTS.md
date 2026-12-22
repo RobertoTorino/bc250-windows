@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4060 test functions (4060 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4108 test functions (4108 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -16,13 +16,13 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/check](#appscheck) | 21 | 234 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
 | [apps/consoles](#appsconsoles) | 24 | 229 |  |
-| [apps/controller](#appscontroller) | 13 | 161 |  |
-| [apps/cores](#appscores) | 10 | 111 |  |
+| [apps/controller](#appscontroller) | 12 | 163 |  |
+| [apps/cores](#appscores) | 10 | 127 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
 | [apps/loader](#appsloader) | 2 | 21 |  |
-| [apps/overlay](#appsoverlay) | 1 | 16 |  |
+| [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
@@ -32,13 +32,13 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/settings](#appssettings) | 2 | 32 |  |
 | [apps/sftp](#appssftp) | 11 | 92 |  |
 | [apps/shadps4](#appsshadps4) | 16 | 161 |  |
-| [apps/ssd](#appsssd) | 4 | 38 |  |
-| [apps/turing](#appsturing) | 7 | 75 |  |
-| [apps/upscaler](#appsupscaler) | 10 | 72 |  |
+| [apps/ssd](#appsssd) | 4 | 41 |  |
+| [apps/turing](#appsturing) | 7 | 81 |  |
+| [apps/upscaler](#appsupscaler) | 7 | 77 |  |
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
-| [apps/webcam](#appswebcam) | 9 | 81 |  |
+| [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 50 | 420 |  |
+| [core](#core) | 50 | 423 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -51,9 +51,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 38 |  |
-| [portal](#portal) | 20 | 262 |  |
+| [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 336 |  |
-| **All** | | **4060** | **0 s** |
+| **All** | | **4108** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -940,15 +940,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/controller
 
-161 tests in 13 files.
+163 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_battery.py` | `test_modules` |  |  | Modules. |
-| `test_battery.py` | `test_colour` |  |  | Colour. |
-| `test_battery.py` | `test_charging_fills_the_modules_one_after_another` |  |  | Charging fills the modules one after another. |
-| `test_battery.py` | `test_on_its_battery_the_level_stays` |  |  | On its battery the level stays. |
-| `test_battery.py` | `test_no_controller_is_an_empty_outline` |  |  | No controller is an empty outline. |
 | `test_controller.py` | `test_parse_info_as_hid_playstation_reads_it` |  |  | Parse info as hid playstation reads it. |
 | `test_controller.py` | `test_parse_info_refuses_another_report` |  |  | Parse info refuses another report. |
 | `test_controller.py` | `test_find_the_edge_on_usb` |  |  | Find the edge on usb. |
@@ -1026,7 +1021,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main.py` | `test_info_when_the_controller_cannot_be_read` |  |  | Info when the controller cannot be read. |
 | `test_main_window.py` | `test_no_controller` |  |  | No controller. |
 | `test_main_window.py` | `test_an_edge_with_an_update_waiting` |  |  | An edge with an update waiting. |
+| `test_main_window.py` | `test_the_battery_is_orange_when_low_and_says_when_it_charges` |  |  | The battery is orange when low and says when it charges. |
 | `test_main_window.py` | `test_no_check_at_start_when_switched_off_or_recent` |  |  | No check at start when switched off or recent. |
+| `test_main_window.py` | `test_the_check_at_start_is_switched_with_its_button` |  |  | The check at start is switched with its button. |
+| `test_main_window.py` | `test_the_day_of_the_last_check` |  |  | The day of the last check. |
 | `test_main_window.py` | `test_up_to_date` |  |  | Up to date. |
 | `test_main_window.py` | `test_a_failed_check_is_shown` |  |  | A failed check is shown. |
 | `test_main_window.py` | `test_a_dualsense_over_bluetooth` |  |  | A dualsense over bluetooth. |
@@ -1037,32 +1035,36 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_failed_update_is_shown` |  |  | A failed update is shown. |
 | `test_main_window.py` | `test_an_unexpected_error_in_a_job_is_shown` |  |  | An unexpected error in a job is shown. |
 | `test_main_window.py` | `test_update_asks_first_while_another_program_holds_the_controller` |  |  | Update asks first while another program holds the controller. |
+| `test_main_window.py` | `test_the_window_stays_open_while_an_update_runs` |  |  | The window stays open while an update runs. |
 | `test_main_window.py` | `test_use_a_file_refuses_one_for_another_controller` |  |  | Use a file refuses one for another controller. |
 | `test_main_window.py` | `test_use_a_file` |  |  | Use a file. |
 | `test_main_window.py` | `test_reads_again_when_the_controller_comes_back` |  |  | Reads again when the controller comes back. |
-| `test_main_window.py` | `test_two_controllers_offer_a_choice` |  |  | Two controllers offer a choice. |
+| `test_main_window.py` | `test_two_controllers_have_a_button_each` |  |  | Two controllers have a button each. |
 | `test_main_window.py` | `test_backup_by_hand` |  |  | Backup by hand. |
 | `test_main_window.py` | `test_the_introduction_once_after_the_first_controller` |  |  | The introduction once after the first controller. |
 | `test_main_window.py` | `test_the_introduction_of_a_dualsense_ends_with_its_battery` |  |  | The introduction of a dualsense ends with its battery. |
+| `test_main_window.py` | `test_the_cable_moves_only_while_it_is_looked_at` |  |  | The cable moves only while it is looked at. |
+| `test_main_window.py` | `test_nothing_is_read_while_another_window_has_the_focus` |  |  | Nothing is read while another window has the focus. |
+| `test_main_window.py` | `test_the_input_is_read_only_for_the_pages_that_follow_it` |  |  | The input is read only for the pages that follow it. |
 | `test_main_window.py` | `test_a_controller_that_leaves_shows_connect_again` |  |  | A controller that leaves shows connect again. |
-| `test_main_window.py` | `test_the_main_page_waits_for_the_controller_after_an_update` |  |  | The main page waits for the controller after an update. |
+| `test_main_window.py` | `test_the_page_waits_for_the_controller_after_an_update` |  |  | The page waits for the controller after an update. |
 | `test_main_window.py` | `test_a_chosen_profile_lights_what_it_sets` |  |  | A chosen profile lights what it sets. |
+| `test_main_window.py` | `test_a_profiles_caption_says_what_sets_it_apart` |  |  | A profiles caption says what sets it apart. |
 | `test_main_window.py` | `test_the_drawing_follows_the_controller_on_the_main_page` |  |  | The drawing follows the controller on the main page. |
 | `test_main_window.py` | `test_a_controller_that_leaves_while_read_stops_the_reading` |  |  | A controller that leaves while read stops the reading. |
 | `test_main_window.py` | `test_choose_a_light_bar_colour` |  |  | Choose a light bar colour. |
 | `test_main_window.py` | `test_a_light_bar_that_cannot_be_set_says_so` |  |  | A light bar that cannot be set says so. |
 | `test_main_window.py` | `test_the_vibration_test_runs_each_motor_with_the_drawing_shaking` |  |  | The vibration test runs each motor with the drawing shaking. |
 | `test_main_window.py` | `test_the_update_shows_data_flowing` |  |  | The update shows data flowing. |
-| `test_main_window.py` | `test_the_boxes_keep_their_width_from_usb_to_bluetooth` |  |  | The boxes keep their width from usb to bluetooth. |
+| `test_main_window.py` | `test_the_light_bars_menu` |  |  | The light bars menu. |
 | `test_main_window.py` | `test_every_button_says_what_it_does` |  |  | Every button says what it does. |
 | `test_main_window.py` | `test_the_firmware_box_shows_the_kept_files_sha256_check` |  |  | The firmware box shows the kept files sha256 check. |
 | `test_main_window.py` | `test_a_known_file_is_named_as_such` |  |  | A known file is named as such. |
-| `test_main_window.py` | `test_the_profile_cards_and_colours_say_their_own_thing` |  |  | The profile cards and colours say their own thing. |
 | `test_main_window.py` | `test_the_info_sheet_shows_what_the_controller_reports` |  |  | The info sheet shows what the controller reports. |
 | `test_main_window.py` | `test_turn_off_only_over_bluetooth` |  |  | Turn off only over bluetooth. |
 | `test_main_window.py` | `test_turn_off_that_fails_says_what_to_do` |  |  | Turn off that fails says what to do. |
-| `test_main_window.py` | `test_the_top_boxes_share_the_width_and_the_colours_follow_the_drawing` |  |  | The top boxes share the width and the colours follow the drawing. |
-| `test_main_window.py` | `test_the_cards_offer_create_edit_and_clear_but_not_on_the_default` |  |  | The cards offer create edit and clear but not on the default. |
+| `test_main_window.py` | `test_everything_fits_in_a_low_window` |  |  | Everything fits in a low window. |
+| `test_main_window.py` | `test_the_actions_follow_the_chosen_profile_but_not_on_the_default` |  |  | The actions follow the chosen profile but not on the default. |
 | `test_main_window.py` | `test_over_bluetooth_the_profiles_cannot_be_changed` |  |  | Over bluetooth the profiles cannot be changed. |
 | `test_main_window.py` | `test_create_starts_from_the_default_backs_up_and_writes` |  |  | Create starts from the default backs up and writes. |
 | `test_main_window.py` | `test_edit_keeps_the_profiles_own_bytes` |  |  | Edit keeps the profiles own bytes. |
@@ -1070,10 +1072,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_clear_asks_backs_up_and_empties` |  |  | Clear asks backs up and empties. |
 | `test_main_window.py` | `test_a_write_the_controller_refuses_says_so_with_the_backup` |  |  | A write the controller refuses says so with the backup. |
 | `test_main_window.py` | `test_the_active_profile_is_marked_and_follows_fn` |  |  | The active profile is marked and follows fn. |
-| `test_main_window.py` | `test_the_report_rate_in_the_header` |  |  | The report rate in the header. |
+| `test_main_window.py` | `test_the_report_rate_in_its_box` |  |  | The report rate in its box. |
 | `test_main_window.py` | `test_the_idle_choice_is_saved_for_the_watch` |  |  | The idle choice is saved for the watch. |
-| `test_main_window.py` | `test_the_off_pill_counts_down_while_the_watch_runs` |  |  | The off pill counts down while the watch runs. |
-| `test_main_window.py` | `test_on_the_cable_the_off_pill_says_cable` |  |  | On the cable the off pill says cable. |
+| `test_main_window.py` | `test_the_off_box_counts_down_while_the_watch_runs` |  |  | The off box counts down while the watch runs. |
+| `test_main_window.py` | `test_on_the_cable_the_off_box_says_cable` |  |  | On the cable the off box says cable. |
 | `test_profiles.py` | `test_the_owners_default_profile` |  |  | The owners default profile. |
 | `test_profiles.py` | `test_an_empty_slot` |  |  | An empty slot. |
 | `test_profiles.py` | `test_a_profile_with_curves_triggers_and_remapped_buttons` |  |  | A profile with curves triggers and remapped buttons. |
@@ -1108,7 +1110,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/cores
 
-111 tests in 10 files.
+127 tests in 10 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1168,17 +1170,26 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_help_page.py` | `test_a_sentence_above_a_list_of_terms_is_its_paragraph` |  |  | 'For a longer, harsher burn-in ...' then --load: a paragraph and a table, not one run-on line. |
 | `test_help_page.py` | `test_what_the_window_does_is_the_first_paragraph` |  |  | What the window does is the first paragraph. |
 | `test_help_page.py` | `test_text_is_escaped_and_an_empty_help_says_so` |  |  | Text is escaped and an empty help says so. |
-| `test_main_window.py` | `test_the_suite_header` |  |  | The suite header. |
+| `test_main_window.py` | `testing` |  |  | A test runs, as far as the window can tell. |
+| `test_main_window.py` | `test_the_window_has_four_pages_and_eight_cores` |  |  | The window has four pages and eight cores. |
+| `test_main_window.py` | `test_every_page_has_a_line_and_the_steps_page_says_what_to_do` |  |  | Every page has a line and the steps page says what to do. |
+| `test_main_window.py` | `test_the_step_to_do_has_the_focus` |  |  | The step to do has the focus. |
+| `test_main_window.py` | `test_the_focus_goes_to_stop_when_a_test_starts_and_back_to_the_step` |  |  | The focus goes to stop when a test starts and back to the step. |
+| `test_main_window.py` | `test_the_help_shows_the_tests_own_text` |  |  | The help shows the tests own text. |
 | `test_main_window.py` | `test_a_new_window_starts_at_the_scan` |  |  | The scan asks install.ps1 for bc250acpi.efi's status first, for the mask, then runs the test's scan. |
 | `test_main_window.py` | `test_a_scan_shows_the_board_and_offers_the_test` |  |  | A scan shows the board and offers the test. |
 | `test_main_window.py` | `test_what_blocks_the_test` |  |  | What blocks the test. |
 | `test_main_window.py` | `test_without_a_mask_the_window_says_why` |  |  | Without a mask the window says why. |
+| `test_main_window.py` | `test_cores_that_could_not_be_read_say_so` |  |  | Cores that could not be read say so. |
 | `test_main_window.py` | `test_start_asks_once_then_tests_the_stock_cores` |  |  | Start asks once then tests the stock cores. |
+| `test_main_window.py` | `test_cancel_starts_nothing` |  |  | Cancel starts nothing. |
 | `test_main_window.py` | `test_with_restarts_the_window_comes_back` |  |  | With restarts the window comes back. |
 | `test_main_window.py` | `test_a_started_test_keeps_its_own_settings` |  |  | A started test keeps its own settings. |
 | `test_main_window.py` | `test_failed_stock_cores_stop_at_step_2` |  |  | Failed stock cores stop at step 2. |
 | `test_main_window.py` | `test_passed_stock_cores_offer_the_unlock` |  |  | Passed stock cores offer the unlock. |
 | `test_main_window.py` | `test_after_the_unlock_the_window_records_it_and_restarts` |  |  | After the unlock the window records it and restarts. |
+| `test_main_window.py` | `test_stop_pauses_a_countdown` |  |  | Stop pauses a countdown. |
+| `test_main_window.py` | `test_the_countdown_ends_in_the_restart` |  |  | The countdown ends in the restart. |
 | `test_main_window.py` | `test_the_scripts_restart_question_is_answered_no` |  |  | The window restarts the board itself, after its countdown. |
 | `test_main_window.py` | `test_a_paused_unlock_restart_offers_restart` |  |  | A paused unlock restart offers restart. |
 | `test_main_window.py` | `test_cores_gone_after_a_power_off_offer_the_unlock_again` |  |  | Cores gone after a power off offer the unlock again. |
@@ -1192,18 +1203,25 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_installed_with_all_cores_on_is_finished` |  |  | Installed with all cores on is finished. |
 | `test_main_window.py` | `test_uninstall_removes_the_switch` |  |  | Uninstall removes the switch. |
 | `test_main_window.py` | `test_a_failing_core_advises_the_stock_cores` |  |  | A failing core advises the stock cores. |
+| `test_main_window.py` | `test_install_never_runs_with_a_failed_core` |  |  | Install never runs with a failed core. |
 | `test_main_window.py` | `test_staying_stock_needs_a_power_off_then_is_finished` |  |  | Staying stock needs a power off then is finished. |
-| `test_main_window.py` | `test_the_rows_say_what_came_out` |  |  | The rows say what came out. |
+| `test_main_window.py` | `test_start_over_asks_then_deletes` |  |  | Start over asks then deletes. |
+| `test_main_window.py` | `test_the_results_name_every_test` |  |  | The results name every test. |
 | `test_main_window.py` | `test_the_tests_questions` |  |  | The tests questions. |
+| `test_main_window.py` | `test_a_freeze_counts_unless_you_restarted_the_board` |  |  | The button with the focus, and Escape, record the crash: a missed crash would pass a bad core. |
 | `test_main_window.py` | `test_accepted_warnings_are_asked_once` |  |  | Accepted warnings are asked once. |
 | `test_main_window.py` | `test_the_live_attempt` |  |  | The live attempt. |
+| `test_main_window.py` | `test_stop_ends_the_attempt` |  |  | Stop ends the attempt. |
 | `test_main_window.py` | `test_quiet_between_attempts` |  |  | Quiet between attempts. |
-| `test_main_window.py` | `test_the_window_never_opens_higher_than_the_screen` |  |  | The window never opens higher than the screen. |
-| `test_main_window.py` | `test_details_and_advanced_are_pills_on_the_actions_row` |  |  | Under the name they say Show or Hide. |
-| `test_main_window.py` | `test_the_window_opens_at_its_width_and_fits_its_page_once_shown` |  |  | The window opens at its width and fits its page once shown. |
+| `test_main_window.py` | `test_closing_during_a_test_asks` |  |  | Closing during a test asks. |
+| `test_main_window.py` | `test_the_output_page_shows_what_runs` |  |  | The output page shows what runs. |
+| `test_main_window.py` | `test_the_settings_are_kept` |  |  | The settings are kept. |
+| `test_main_window.py` | `test_a_setting_is_chosen_from_a_menu` |  |  | A setting is chosen from a menu. |
+| `test_main_window.py` | `test_a_broken_setting_falls_back` |  |  | A broken setting falls back. |
 | `test_main_window.py` | `test_all_cores_on_without_results_opens` |  |  | All 8 cores on and no results, as after Start over with the unlock installed: the window opens. |
-| `test_main_window.py` | `test_every_step_has_one_thing_to_do` |  |  | The current step's row names one thing to do, and its pill sits on that row. |
-| `test_main_window.py` | `test_share_and_load` |  |  | No results: the share symbol is off and step 1 offers Load. |
+| `test_main_window.py` | `test_every_step_has_one_thing_to_do` |  |  | Only the current step's button can be chosen. |
+| `test_main_window.py` | `test_share_and_load` |  |  | No results: Share is off and Load is on. |
+| `test_main_window.py` | `test_a_damaged_file_loads_nothing` |  |  | A damaged file loads nothing. |
 | `test_options.py` | `test_defaults_are_the_tests_own` |  |  | Defaults are the tests own. |
 | `test_options.py` | `test_every_switch_reaches_the_command_line` |  |  | Every switch reaches the command line. |
 | `test_options.py` | `test_validation` |  |  | Validation. |
@@ -1397,7 +1415,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/overlay
 
-16 tests in 1 files.
+20 tests in 1 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1407,12 +1425,16 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_overlay.py` | `test_format_missing_values` |  |  | Format missing values. |
 | `test_overlay.py` | `test_vram_without_its_size` |  |  | Vram without its size. |
 | `test_overlay.py` | `test_screen_without_a_refresh_rate` |  |  | Screen without a refresh rate. |
-| `test_overlay.py` | `test_warm_is_orange_and_hot_is_red` |  |  | Two steps that differ (owner, 06-12-2026): orange from 80 °C, core's ALARM_RED from 90 °C. |
+| `test_overlay.py` | `test_warm_is_amber_and_hot_is_orange` |  |  | Two steps that differ (owner, 22-12-2026): the accent from 80 °C, orange from 90 °C. |
 | `test_overlay.py` | `test_window_shows_the_machine` |  |  | Window shows the machine. |
 | `test_overlay.py` | `test_without_amds_driver_the_rows_say_why` |  |  | Without amds driver the rows say why. |
 | `test_overlay.py` | `test_the_boards_driver_fills_the_rows_of_amds_driver` |  |  | The boards driver fills the rows of amds driver. |
 | `test_overlay.py` | `test_window_flags` |  |  | Window flags. |
 | `test_overlay.py` | `test_rows_can_be_hidden` |  |  | Rows can be hidden. |
+| `test_overlay.py` | `test_the_text_is_read_from_the_couch` |  |  | Owner, 22-12-2026: 20 px in silver, a hot value in its own color. |
+| `test_overlay.py` | `test_the_style_is_set_only_when_the_color_changes` |  |  | The style is set only when the color changes. |
+| `test_overlay.py` | `test_it_opens_inside_the_screen` |  |  | A place saved at the right edge by a smaller window. |
+| `test_overlay.py` | `test_the_menu_opens_its_rows_twice` |  |  | A menu behind an entry stays while its own menu is open. |
 | `test_overlay.py` | `test_the_last_row_stays` |  |  | The last row stays. |
 | `test_overlay.py` | `test_menu_choices_are_remembered` |  |  | Menu choices are remembered. |
 | `test_overlay.py` | `test_position_is_remembered` |  |  | Position is remembered. |
@@ -2226,28 +2248,31 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ssd
 
-38 tests in 4 files.
+41 tests in 4 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
-| `test_main_window.py` | `test_the_recorded_drive_in_the_header` |  |  | The recorded drive in the header. |
-| `test_main_window.py` | `test_several_drives_are_chosen_from_the_list_and_kept_on_refresh` |  |  | Several drives are chosen from the list and kept on refresh. |
-| `test_main_window.py` | `test_a_warning_turns_the_state_and_the_health_red` |  |  | A warning turns the state and the health red. |
+| `test_main_window.py` | `test_the_recorded_drive_on_the_drive_page` |  |  | The recorded drive on the drive page. |
+| `test_main_window.py` | `test_the_recorded_drive_on_the_speed_page` |  |  | The recorded drive on the speed page. |
+| `test_main_window.py` | `test_several_drives_have_a_button_each_and_the_choice_stays_on_refresh` |  |  | Several drives have a button each and the choice stays on refresh. |
+| `test_main_window.py` | `test_the_actions_follow_the_last_drive` |  |  | No empty place between the drives and the actions, whatever the number of drives. |
+| `test_main_window.py` | `test_more_drives_than_buttons_are_stepped_through` |  |  | More drives than buttons are stepped through. |
+| `test_main_window.py` | `test_a_warning_is_told_and_frames_the_health` |  |  | A warning is told and frames the health. |
 | `test_main_window.py` | `test_partly_read_and_no_drive_and_windows_not_answering` |  |  | Partly read and no drive and windows not answering. |
 | `test_main_window.py` | `test_the_threaded_read_reports_back` |  |  | The threaded read reports back. |
-| `test_main_window.py` | `test_the_specs_are_pills` |  |  | The specs are pills. |
-| `test_main_window.py` | `test_update_opens_the_makers_firmware_page_or_a_search` |  |  | The owner, 07-12-2026: Windows has no firmware catalog, so Update links to the maker's page. |
-| `test_main_window.py` | `test_the_serial_shows_in_a_popup_and_the_pill_keeps_its_width` |  |  | The serial shows in a popup and the pill keeps its width. |
+| `test_main_window.py` | `test_the_window_reads_the_drives_only_when_asked` |  |  | Rule 2: a tick of the window's clock asks Windows nothing about the drives. |
+| `test_main_window.py` | `test_the_firmware_button_opens_the_makers_page_or_a_search` |  |  | The owner, 07-12-2026: Windows has no firmware catalog, so the button links to the maker's page. |
+| `test_main_window.py` | `test_the_serial_shows_only_in_its_dialog` |  |  | The serial shows only in its dialog. |
 | `test_main_window.py` | `test_the_board_holding_the_drive_back_is_orange` |  |  | The board holding the drive back is orange. |
 | `test_main_window.py` | `test_measuring_shows_the_speeds_per_drive` |  |  | Measuring shows the speeds per drive. |
 | `test_main_window.py` | `test_the_test_goes_in_the_apps_folder_when_it_is_on_the_drive` |  |  | The test goes in the apps folder when it is on the drive. |
-| `test_main_window.py` | `test_screenshot_saves_the_window_as_a_png_beside_the_drive_list` |  |  | Screenshot saves the window as a png beside the drive list. |
+| `test_main_window.py` | `test_the_camera_saves_the_window_as_a_png` |  |  | The camera saves the window as a png. |
 | `test_main_window.py` | `test_a_screenshot_that_cannot_be_written_says_so` |  |  | A screenshot that cannot be written says so. |
 | `test_main_window.py` | `test_screenshot_names_never_overwrite` |  |  | Screenshot names never overwrite. |
-| `test_main_window.py` | `test_the_free_space_beside_the_health` |  |  | Owner, 28-11-2026: the drive's free space in the top row. |
-| `test_main_window.py` | `test_refresh_and_the_i_at_the_right_of_the_top_row` |  |  | Owner, 28-11-2026: no Refresh pill; the refresh symbol and then the i at the right end of the title row, and the window as wide as its widest row and the margin after it: the four pills, or the boxes under them once they have a drive's values (no icon, owner, 04-12-2026). |
+| `test_main_window.py` | `test_the_free_space_counts_each_volume_once` |  |  | D:\ is also mounted in a folder. |
+| `test_main_window.py` | `test_nothing_overlaps_on_a_small_screen` |  |  | Nothing overlaps on a small screen. |
 | `test_main_window.py` | `test_no_linux_words_in_the_about_text` |  |  | No linux words in the about text. |
 | `test_rated.py` | `test_rated_speeds` |  |  | Rated speeds. |
 | `test_rated.py` | `test_every_entry_is_a_pattern_with_sane_speeds` |  |  | Every entry is a pattern with sane speeds. |
@@ -2271,7 +2296,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/turing
 
-75 tests in 7 files.
+81 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2294,23 +2319,29 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_frame_is_the_picture_as_drawn` |  |  | The frame is the picture as drawn. |
 | `test_main_window.py` | `test_a_larger_screen_gets_frames_of_its_size` |  |  | A larger screen gets frames of its size. |
 | `test_main_window.py` | `test_landscape_is_turned_for_the_screen` |  |  | Landscape is turned for the screen. |
-| `test_main_window.py` | `test_last_update_in_the_states_tooltip` |  |  | Last update in the states tooltip. |
-| `test_main_window.py` | `test_a_large_screen_is_previewed_smaller` |  |  | A large screen is previewed smaller. |
+| `test_main_window.py` | `test_the_last_update_has_a_box` |  |  | The last update has a box. |
 | `test_main_window.py` | `test_settings_go_to_the_link_and_are_kept` |  |  | Settings go to the link and are kept. |
+| `test_main_window.py` | `test_a_brightness_between_the_steps_is_kept` |  |  | A brightness between the steps is kept. |
 | `test_main_window.py` | `test_autostart_and_quit` |  |  | Autostart and quit. |
 | `test_main_window.py` | `test_a_shortcut_windows_did_not_write` |  |  | A shortcut windows did not write. |
+| `test_main_window.py` | `test_it_rests_without_a_screen_while_nobody_looks` |  |  | It rests without a screen while nobody looks. |
+| `test_main_window.py` | `test_the_line_under_the_title_reads_no_sensor_itself` |  |  | The line under the title reads no sensor itself. |
+| `test_main_window.py` | `test_started_minimized_it_opens_as_it_was_left` |  |  | Started minimized it opens as it was left. |
 | `test_main_window.py` | `test_look` |  |  | Look. |
+| `test_main_window.py` | `test_a_picture_is_chosen_from_a_file` |  |  | A picture is chosen from a file. |
 | `test_main_window.py` | `test_a_file_that_is_no_picture_is_refused` |  |  | A file that is no picture is refused. |
+| `test_main_window.py` | `test_the_text_at_the_top_is_tried_while_typed` |  |  | The text at the top is tried while typed. |
 | `test_main_window.py` | `test_network_interface` |  |  | Network interface. |
-| `test_main_window.py` | `test_no_weather_and_nothing_sent_without_a_place` |  |  | No weather and nothing sent without a place. |
-| `test_main_window.py` | `test_the_weather_says_when_open_meteo_is_unavailable` |  |  | Open-Meteo busy or down (02-11-2026, the Windows Portable Suite's Smart Screen: 503): the tab says so and that it asks again in 30 minutes; the screen says unavailable now without weather, keeps the last otherwise. |
-| `test_main_window.py` | `test_weather_search_choose_and_show` |  |  | Weather search choose and show. |
-| `test_main_window.py` | `test_an_unexpected_error_in_the_search_is_shown` |  |  | An unexpected error in the search is shown. |
-| `test_main_window.py` | `test_weather_tile_off_sends_nothing` |  |  | Weather tile off sends nothing. |
-| `test_main_window.py` | `test_weather_failure_keeps_the_last` |  |  | Weather failure keeps the last. |
-| `test_main_window.py` | `test_an_unexpected_error_in_the_weather_is_shown` |  |  | The weather job raised what it does not catch: the tab says so and when it asks again, as for Open-Meteo down. |
 | `test_main_window.py` | `test_a_chosen_interface_that_is_gone_is_kept` |  |  | A chosen interface that is gone is kept. |
-| `test_main_window.py` | `test_a_theme_is_tried_in_the_preview_only` |  |  | A theme is tried in the preview only. |
+| `test_main_window.py` | `test_a_place_is_searched_and_its_weather_shown` |  |  | A place is searched and its weather shown. |
+| `test_main_window.py` | `test_a_name_nobody_knows` |  |  | A name nobody knows. |
+| `test_main_window.py` | `test_an_unexpected_error_in_the_search_is_shown` |  |  | An unexpected error in the search is shown. |
+| `test_main_window.py` | `test_a_search_that_ends_after_its_dialog_closed` |  |  | A search that ends after its dialog closed. |
+| `test_main_window.py` | `test_weather_tile_off_sends_nothing` |  |  | Weather tile off sends nothing. |
+| `test_main_window.py` | `test_the_weather_tile_without_a_place_says_so` |  |  | The weather tile without a place says so. |
+| `test_main_window.py` | `test_weather_failure_keeps_the_last` |  |  | Weather failure keeps the last. |
+| `test_main_window.py` | `test_an_unexpected_error_in_the_weather_is_shown` |  |  | The weather job raised what it does not catch: the page says so and when it asks again, as with Open-Meteo down. |
+| `test_main_window.py` | `test_a_theme_is_tried_in_the_window_only` |  |  | A theme is tried in the window only. |
 | `test_main_window.py` | `test_own_colours` |  |  | Own colours. |
 | `test_main_window.py` | `test_clock` |  |  | Clock. |
 | `test_main_window.py` | `test_save_picture_and_report` |  |  | Save picture and report. |
@@ -2353,7 +2384,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/upscaler
 
-72 tests in 10 files.
+77 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2406,18 +2437,26 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_helixsr3.py` | `test_the_bridge_needs_the_setups_python` |  |  | The bridge needs the setups python. |
 | `test_helixsr3.py` | `test_the_bridge_says_no` |  |  | The bridge says no. |
 | `test_helixsr3.py` | `test_a_helixsr_scaler_deployment` |  |  | Its state from the install record and HLX DLSS in the game; an older build updates through the bridge. |
-| `test_helixsr3.py` | `test_the_deploy_page` |  |  | Replace and HelixSR Scaler; Scaler's Deploy needs HLX DLSS's network built and a game folder. |
 | `test_helixsr3.py` | `test_the_vulkan_kernels_from_the_build_record` |  |  | The payload says from the builder's record whether HLX DLSS's Vulkan kernels were built. |
-| `test_helixsr3.py` | `test_the_vulkan_option_on_the_setup_page` |  |  | The vulkan option on the setup page. |
-| `test_help.py` | `test_the_help_page_shows_the_users_folders_by_their_names` |  |  | The help page shows the users folders by their names. |
-| `test_main_window.py` | `test_pages_render_and_refresh` |  |  | Pages render and refresh. |
-| `test_main_window.py` | `test_only_the_latest_helixsr` |  |  | The latest HelixSR only (owner, 08-12-2026): no helixsr.ini page, no version choice, one pill for the DLL. |
-| `test_main_window.py` | `test_deploy_and_remove_through_deploy_page` |  |  | Deploy and remove through deploy page. |
-| `test_main_window.py` | `test_setup_page_builds_and_imports` |  |  | Setup page -> SetupWorker (fake release over file://) -> payload imported, Overview updated. |
-| `test_main_window.py` | `test_update_hint_on_overview` |  |  | Update hint on overview. |
-| `test_main_window.py` | `test_scan_keeps_steam_selection` |  |  | Scan keeps steam selection. |
-| `test_main_window.py` | `test_games_page_runs_a_game_with_helixsr` |  |  | Games page runs a game with helixsr. |
-| `test_main_window.py` | `test_update_older_games_from_the_overview` |  |  | Update older games from the overview. |
+| `test_main_window.py` | `test_the_three_pages` |  |  | The three pages. |
+| `test_main_window.py` | `test_the_info_text_names_the_users_folders_by_their_names` |  |  | The privacy rule (owner, 03-11-2026): %LOCALAPPDATA% and %APPDATA%, never the user's name. |
+| `test_main_window.py` | `test_without_steam_and_without_helixsr` |  |  | Without steam and without helixsr. |
+| `test_main_window.py` | `test_the_games_with_fsr_come_first` |  |  | Steam's own folders are left out, and the games without FSR 3.1 are muted, with HelixSR Scaler. |
+| `test_main_window.py` | `test_install_and_remove` |  |  | Install and remove. |
+| `test_main_window.py` | `test_run_a_game` |  |  | HelixSR goes in first, asked for only the first time. |
+| `test_main_window.py` | `test_enter_on_a_game_goes_to_its_button` |  |  | A controller's A is Enter in a list: it starts nothing by itself. |
+| `test_main_window.py` | `test_which_dll` |  |  | A game with several DLLs: the usual ones, or only the one chosen. |
+| `test_main_window.py` | `test_helixsr_that_is_not_on_the_list_can_be_taken_out` |  |  | Helixsr that is not on the list can be taken out. |
+| `test_main_window.py` | `test_helixsr_scaler` |  |  | Helixsr scaler. |
+| `test_main_window.py` | `test_a_game_from_another_folder` |  |  | Listed and chosen, not started by the app, and there again the next time. |
+| `test_main_window.py` | `test_update_older_games` |  |  | Update older games. |
+| `test_main_window.py` | `test_forget_leaves_the_game_alone` |  |  | Forget leaves the game alone. |
+| `test_main_window.py` | `test_a_newer_release` |  |  | The box says so, and the portal's notice gets it. |
+| `test_main_window.py` | `test_the_switches_are_kept` |  |  | The switches are kept. |
+| `test_main_window.py` | `test_the_dlss_file` |  |  | The dlss file. |
+| `test_main_window.py` | `test_the_setup_builds_and_imports` |  |  | The setup builds and imports. |
+| `test_main_window.py` | `test_how_far_the_setup_is` |  |  | How far the setup is. |
+| `test_main_window.py` | `test_closing_stops_the_setup_only_when_agreed` |  |  | Closing stops the setup only when agreed. |
 | `test_payload.py` | `test_status_of_empty_folder` |  |  | Status of empty folder. |
 | `test_payload.py` | `test_hlx_is_recognized` |  |  | Hlx is recognized. |
 | `test_payload.py` | `test_import_a_release` |  |  | HLX FSR 4 and the notices come in, from the extracted folder, a folder around it or the zip. |
@@ -2426,9 +2465,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_store_steam.py` | `test_store_round_trip` |  |  | Store round trip. |
 | `test_store_steam.py` | `test_store_tolerates_garbage` |  |  | Store tolerates garbage. |
 | `test_store_steam.py` | `test_steam_libraries_and_games` |  |  | Steam libraries and games. |
-| `test_wheel_guard.py` | `test_the_wheel_changes_a_value_only_after_a_click` |  |  | The wheel changes a value only after a click. |
-| `test_widgets.py` | `test_tooltip_filter_is_removed_when_the_app_quits` |  |  | Tooltip filter is removed when the app quits. |
-| `test_widgets.py` | `test_tooltip_border_is_the_outline` |  |  | Framed in the theme's outline, silver, not the accent (owner, 07-11-2026). |
 
 ## apps/vita3k
 
@@ -2530,7 +2566,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/webcam
 
-81 tests in 9 files.
+86 tests in 9 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2571,7 +2607,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_loader.py` | `test_load_says_when_the_camera_cannot_be_opened` |  |  | Load says when the camera cannot be opened. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
-| `test_main_window.py` | `test_window_opens_with_the_suites_header` |  |  | Window opens with the suites header. |
+| `test_main_window.py` | `test_the_window_and_its_pages` |  |  | The window and its pages. |
+| `test_main_window.py` | `test_the_camera_page_says_what_to_do_next` |  |  | The camera page says what to do next. |
+| `test_main_window.py` | `test_a_size_with_several_rates_has_them_in_a_menu_of_its_own` |  |  | A size with several rates has them in a menu of its own. |
+| `test_main_window.py` | `test_it_looks_less_often_while_another_window_has_the_focus` |  |  | It looks less often while another window has the focus. |
+| `test_main_window.py` | `test_arrow_keys_on_the_full_screen` |  |  | Arrow keys on the full screen. |
+| `test_main_window.py` | `test_nothing_is_drawn_behind_the_full_screen` |  |  | Nothing is drawn behind the full screen. |
 | `test_main_window.py` | `test_no_camera` |  |  | No camera. |
 | `test_main_window.py` | `test_allow_access_is_offered_only_while_the_boot_loader_has_no_driver` |  |  | Allow access is offered only while the boot loader has no driver. |
 | `test_main_window.py` | `test_allow_access_declined` |  |  | Allow access declined. |
@@ -2710,7 +2751,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-420 tests in 50 files.
+423 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2822,12 +2863,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_full.py` | `test_an_info_text_is_read_from_the_couch` |  |  | An info text is read from the couch. |
 | `test_full.py` | `test_another_app_keeps_its_small_popups` |  |  | Another app keeps its small popups. |
 | `test_full.py` | `test_the_menu_shows_what_is_on_and_acts` |  |  | The menu shows what is on and acts. |
+| `test_full.py` | `test_a_menu_of_words_alone_with_a_menu_behind_an_entry` |  |  | A menu of words alone with a menu behind an entry. |
 | `test_full.py` | `test_a_dialog_darkens_its_window_only_while_it_is_open` |  |  | A dialog darkens its window only while it is open. |
 | `test_full.py` | `test_a_page_brings_its_own_symbols_contents_and_hint` |  |  | A page brings its own symbols contents and hint. |
 | `test_full.py` | `test_the_focus_starts_on_what_can_be_done_and_follows_the_page` |  |  | The focus starts on what can be done and follows the page. |
 | `test_full.py` | `test_one_page_has_no_page_buttons` |  |  | One page has no page buttons. |
 | `test_full.py` | `test_the_parts_follow_the_windows_height` |  |  | The parts follow the windows height. |
 | `test_full.py` | `test_a_table_follows_the_scale_and_lets_the_focus_leave_at_its_sides` |  |  | A table follows the scale and lets the focus leave at its sides. |
+| `test_full.py` | `test_a_state_button_shows_its_state_as_caption_and_frame` |  |  | A state button shows its state as caption and frame. |
+| `test_full.py` | `test_a_question_can_name_both_answers` |  |  | A question can name both answers. |
 | `test_full.py` | `test_the_board_is_read_only_while_the_window_is_looked_at` |  |  | The board is read only while the window is looked at. |
 | `test_full.py` | `test_every_symbol_draws` |  |  | Every symbol draws. |
 | `test_full.py` | `test_the_box_of_a_running_game_draws_its_state` |  |  | The box of a running game draws its state. |
@@ -3858,7 +3902,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-262 tests in 20 files.
+266 tests in 21 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3886,7 +3930,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_left_and_right_stay_in_the_row_past_a_pill_that_is_grayed_out` |  |  | Right on Wallpaper went up to Sound while Particles beside it was grayed out (owner, 16-12-2026). |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  |  | View has a tile per app and shows each state. |
 | `test_bigpicture.py` | `test_every_mark_is_drawn_in_the_icons_lower_corners` |  |  | The triangle at the left, the dot, the circle or a symbol at the right, all in the orange. |
-| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name` |  |  | One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026), the suite's name as the title with the stage. |
+| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name` |  |  | One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026), the suite's name as the title. |
+| `test_bigpicture.py` | `test_powered_by_nagi_stands_at_the_right_of_the_status` |  |  | Owner, 22-12-2026: on the line of the date and time, at the right edge, the text as large as the status and bold, the logo larger; a narrow window gives the line to the status. |
+| `test_bigpicture.py` | `test_the_nagi_logo_stands_on_a_dark_ground_in_the_light_theme_only` |  |  | Owner, 22-12-2026: its yellow letters are hard to read on Silver. |
 | `test_bigpicture.py` | `test_the_play_symbol_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the play symbol beside the book (owner, 04-12-2026: in place of the icon) plays the Portal Tour in the portal (the wiki's video), the book opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_bigpicture.py` | `test_the_portal_opens_with_the_intro_and_its_sound` |  |  | The intro plays before the portal shows itself (owner, 01-11-2026): dark from its first frame, the suite's name in capitals; its sound plays; when it ends the focus is on the first tile and the controller listens. |
 | `test_bigpicture.py` | `test_a_skipped_intro_gets_no_welcome_and_sound_off_none_either` |  |  | The welcome follows only an intro that played to its end (owner, 20-11-2026): a skip stops the intro's sound and goes straight to the portal. |
@@ -3934,7 +3980,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_changelog.py` | `test_only_added_fixed_and_breaking_are_shown` |  |  | Owner, 29-11-2026: the release lines with the pins stay out. |
 | `test_changelog.py` | `test_the_release_stamp_is_the_versions_release_entry` |  |  | The release stamp is the versions release entry. |
 | `test_changelog.py` | `test_an_unreadable_changelog_is_empty` |  |  | An unreadable changelog is empty. |
-| `test_changelog.py` | `test_the_title_row_has_the_info_the_installed_count_and_the_notice` |  |  | After the title and the stage (owner, 02-12-2026): the "i" and the installed count, each in a white box as high as the stage's, then the updates' notice. |
+| `test_changelog.py` | `test_the_title_row_has_the_info_the_installed_count_and_the_notice` |  |  | After the title (owner, 22-12-2026: no orange box): the "i" and the installed count, each in a white box, as high as each other, then the updates' notice. |
 | `test_changelog.py` | `test_the_info_names_the_version_and_its_release_date` |  |  | The info names the version and its release date. |
 | `test_changelog.py` | `test_the_globe_opens_the_website` |  |  | The globe opens the website. |
 | `test_changelog.py` | `test_the_changelog_is_always_orange` |  |  | Orange whether opened or not (owner, 02-12-2026), the wiki and the website in the theme's text. |
@@ -4026,6 +4072,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_sysinfo.py` | `test_the_question_goes_to_powershell_and_a_failure_is_an_empty_answer` |  |  | The question goes to powershell and a failure is an empty answer. |
 | `test_sysinfo.py` | `test_nothing_of_one_device_or_one_user_is_asked` |  |  | No serial number, no MAC or IP address, no host or user name in the question; a device's ID is cut down to its vendor and product numbers inside PowerShell. |
 | `test_sysinfo.py` | `test_this_machine_answers` |  |  | On Windows the machine itself is asked once; elsewhere nothing is started and the answer is empty. |
+| `test_titles.py` | `test_a_title_is_one_line` |  |  | A title is one line. |
+| `test_titles.py` | `test_a_long_title_is_caught` |  |  | A long title is caught. |
 | `test_touchpad_and_raise.py` | `test_a_finger_moves_the_pointer_and_a_press_clicks` |  |  | A finger moves the pointer and a press clicks. |
 | `test_touchpad_and_raise.py` | `test_the_pointer_goes_through_sendinput` |  |  | The moves of one report are one mouse input, a press or a release its own, and a mouse whose input Windows refused stops sending. |
 | `test_touchpad_and_raise.py` | `test_the_pointer_sends_whole_pixels` |  |  | The pointer sends whole pixels. |

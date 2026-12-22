@@ -1,3 +1,12 @@
+Changelog: 22-12-2026 20:47:28
+
+Added. popups.Menu can have words without symbols, and add_menu() puts a menu of its own behind an entry. Win System Overlay uses both.
+
+Changelog: 22-12-2026 20:40:56
+
+Added. full.pages has StateButton: an action framed in the color of its state. It comes from Win Board Test, and Win Core Unlock uses it too.
+Added. popups.confirm() takes the word of its second button, for a question where both answers mean something.
+
 Changelog: 22-12-2026 20:14:39
 
 Version 1.6.0.

@@ -1,48 +1,74 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: the screen's state in the header, a preview of what it shows (saved as a picture or a report of every
-value), and its settings in tabs (the screen: brightness and orientation; the values and the network interface; the
-look: theme, colors, header text, a picture behind the tiles; the clock: hours, time zone and date; the weather's
-place; start and quit). Every second it reads the sensors, draws the picture and hands it to the link, which sends what
-changed to the screen. A theme or color being tried shows in the preview only, until it is chosen. The weather is
-fetched off the GUI thread, only while its tile is shown and a place is chosen."""
+"""The window, in core's full-screen template (owner, 22-12-2026). What the small screen shows is always at the left.
+Beside it are the settings, on four pages:
+
+  Screen   the screen found, its port and size, how much the last update sent, the brightness, how the screen stands,
+           its backlight, and starting and quitting.
+  Values   a button per tile, and the network adapter of the Network tile.
+  Look     the theme, the colors, the text at the top, a picture behind the tiles, and the clock.
+  Weather  the weather now and its place.
+
+Every second it reads the sensors, draws the picture and hands it to the link, which sends what changed to the screen.
+It rests while there is no screen and nobody looks at the window. A theme, a color or a text being tried shows in the
+window's picture only, until it is chosen. The weather is fetched off the GUI thread, only while its tile is shown and
+a place is chosen."""
 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QIcon, QImage, QPixmap
-from PyQt6.QtWidgets import (QBoxLayout, QCheckBox, QColorDialog, QComboBox, QFileDialog, QGridLayout,
-                             QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSlider, QTabWidget,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtCore import QEvent, QRect, QRectF, Qt, QTimer
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QColorDialog, QDialog, QFileDialog, QGridLayout, QPlainTextEdit, QSizePolicy, QWidget
 
 from bc250_core import window_title
+from bc250_core.appinfo import SUITE_MANUAL_URL
+from bc250_core.full import design, glyphs, popups
+from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, ValueBox
+from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import private
-from bc250_core.sensors import Sensors
-from bc250_core.settings import SettingsStore, restore_geometry, save_geometry
-from bc250_core.symbols import StateSymbol, monitor
-from bc250_core.theme import ACCENT, GREEN, ORANGE
+from bc250_core.sensors import Reading, Sensors
+from bc250_core.settings import SettingsStore
+from bc250_core.theme import ACCENT, STATE_COLORS, ring
 from bc250_core.updates import UpdateChecker, failure_text
-from bc250_core.widgets import AppHeader, MetricBox, Pill, hint_label, same_width
+from bc250_core.widgets import about, accent, current_theme
 
 from . import APP_NAME, INFO, __version__, autostart, render, screen, weather
+from .dialogs import PlaceDialog, TextDialog
 from .link import Link, State
 
 INTERVAL_MS = 1000
-PREVIEW_MAX = 480                               # the preview is the screen's own size, 1:1, up to this on its long side
-TITLE_CHARS = 24
-ALL_INTERFACES = "All interfaces"
+SCREEN, VALUES, LOOK_PAGE, WEATHER = range(4)   # the pages
+NONE = "—"
+WARN = STATE_COLORS["warn"]
+WIKI_URL = f"{SUITE_MANUAL_URL}apps/turing/"
+ALL_INTERFACES = "All adapters"
 PICTURES = "Pictures (*.png *.jpg *.jpeg *.webp *.bmp)"
-# The look's settings a trial may override in the preview; the colors are "" for the theme's own or #rrggbb.
-LOOK = ("theme", *(f"colour_{key}" for key in render.COLOURS))
+# The look's settings a trial may override in the window's picture; the colors are "" for the theme's own or #rrggbb.
+LOOK = ("theme", "title", *(f"colour_{key}" for key in render.COLOURS))
 COLOUR_NAMES = {"text": "Text", "tiles": "Tiles", "accent": "Accent", "background": "Background"}
-HOURS = {24: "24-hour", 12: "12-hour (AM/PM)"}
-ZONES = {"": "Not shown", "name": "Name", "offset": "Offset from UTC"}
-DATES = {"": "Not shown", "weekday": "Weekday, day and month", "dmy": "DD-MM-YYYY", "mdy": "MM/DD/YYYY",
-         "ymd": "YYYY-MM-DD"}
+HOURS = {24: "24-hour", 12: "12-hour"}
+ZONES = {"": "Not shown", "name": "Its name", "offset": "From UTC"}
+DATES = ("", "weekday", "dmy", "mdy", "ymd")
+HINTS = ("The picture at the left is what the screen shows.", "Choose the values to show on the screen.",
+         "The picture shows what you try. The screen changes when you choose it.",
+         "Without a place the app sends nothing.")
+STATES = {"searching": "No screen found.\n\nPlug a Turzx USB screen in. The app finds it by itself.\n"
+                       "The picture at the left shows what the screen would show.",
+          "resetting": "Starting the screen.\n\nThe screen restarts once when the app connects, so it starts from a "
+                       "clean state.",
+          "connected": "The screen is connected. The app sends only what changes."}
+OPEN_METEO = ("The weather comes from Open-Meteo, free and without an account. It gets the name you search for and the "
+              "place's coordinates, and nothing else about you.")
+ABOUT = ("Shows the values of this PC on a small Turzx USB screen.<br><br>"
+         "The screen follows while the app runs. A minimized window is enough.<br><br>"
+         "<b>The camera</b> saves what the screen shows as a picture. <b>The arrow</b> saves every value as a text "
+         "file, also the values that are not on the screen.<br><br>"
+         "The weather comes from <a href='https://open-meteo.com/'>Open-Meteo</a>.<br><br>"
+         f"<a href='{WIKI_URL}'>Win Screen Manager in the wiki</a><br><br>License: GPL-3.0-or-later.")
 
 
 class ScreenSettings(SettingsStore):
@@ -51,15 +77,6 @@ class ScreenSettings(SettingsStore):
                 "interface": "", "weather_place": "",       # interface "": all; weather_place: weather.Place as JSON
                 "hours": 24, "zone": "", "date": "",
                 **{f"colour_{key}": "" for key in render.COLOURS}}
-
-
-class TrialComboBox(QComboBox):
-    """A combo box that says when its list closes, so what was tried while it was open can be put back."""
-    popup_closed = pyqtSignal()
-
-    def hidePopup(self) -> None:  # noqa: N802 (Qt override)
-        super().hidePopup()
-        self.popup_closed.emit()
 
 
 def _job(function: Callable, *args) -> Callable[[], object]:
@@ -72,77 +89,116 @@ def _job(function: Callable, *args) -> Callable[[], object]:
     return run
 
 
-class MainWindow(QWidget):
-    def __init__(self, sensors: Sensors | None = None, link: Link | None = None, startup: Path | None = None,
-                 fetch: weather.Fetch | None = None):
+def _show(button: StateButton, word: str, caption: str, color: str | None = None) -> None:
+    """Only what changed is painted again."""
+    if button.text() != word:
+        button.setText(word)
+        button.setAccessibleName(f"{word}, {caption}")
+        button.update()
+    button.show_state(caption, color)
+
+
+def _write(output: Output, text: str) -> None:
+    if output.toPlainText() != text:
+        output.setPlainText(text)
+
+
+class Preview(QWidget):
+    """The small screen's picture, as large as its place allows."""
+
+    def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle(APP_NAME)
-        self.sensors = sensors or Sensors()
-        self.settings = ScreenSettings(INFO, self)
-        self.sensors.interface = self.settings.get("interface") or None
+        self.image: QImage | None = None
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.setAccessibleName("What the screen shows")
+
+    def show_image(self, image: QImage) -> None:
+        if image != self.image:
+            self.image = image
+            self.update()
+
+    def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
+        if self.image is None:
+            return
+        size = self.image.size().scaled(self.width() - 6, self.height() - 6, Qt.AspectRatioMode.KeepAspectRatio)
+        place, corner = QRectF((self.width() - size.width()) / 2, 3, size.width(), size.height()), 14
+        painter = QPainter(self)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        shape = QPainterPath()
+        shape.addRoundedRect(place, corner, corner)
+        painter.setClipPath(shape)
+        painter.drawImage(place, self.image)
+        painter.setClipping(False)
+        painter.setPen(QPen(QColor(ring(current_theme())), 2))
+        painter.drawRoundedRect(place, corner, corner)
+
+
+class SkyBox(ValueBox):
+    """The sky in words, smaller when the words are long: "Thunderstorm, hail" fits too."""
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        words, self.value = self.value, ""
+        super().paintEvent(event)               # the box and its caption
+        self.value = words
+        painter, font, small = QPainter(self), QFont(self.font()), QFont(self.font())
+        small.setPixelSize(round(design.CAPTION_FONT * self.scale))
+        font.setPixelSize(round(design.VALUE_FONT * self.scale))
+        font.setBold(True)
+        high, low = QFontMetrics(font).height(), QFontMetrics(small).height()
+        edge = round(16 * self.scale)
+        place = QRect(edge, (self.height() - high - round(6 * self.scale) - low) // 2, self.width() - 2 * edge, high)
+        wide = QFontMetrics(font).horizontalAdvance(words)
+        if wide > place.width():
+            font.setPixelSize(max(1, int(font.pixelSize() * place.width() / wide)))
+        painter.setFont(font)
+        painter.setPen(QColor(current_theme().text))
+        painter.drawText(place, Qt.AlignmentFlag.AlignCenter, words)
+
+
+class _LastReading:
+    """The line under the title reads what the picture read, so the sensors are read once."""
+
+    def __init__(self, window: MainWindow) -> None:
+        self.window = window
+
+    def read(self) -> Reading:
+        return self.window.reading
+
+    def close(self) -> None:
+        """The sensors stay open: the small screen needs them while the window is not looked at."""
+
+
+class MainWindow(PagedWindow):
+    FULL_WIDTH = 1880                   # the picture, and four boxes beside it
+
+    def __init__(self, sensors: Sensors | None = None, link: Link | None = None, startup: Path | None = None,
+                 fetch: weather.Fetch | None = None, ask: Callable[[QDialog], int] = popups.ask):
+        super().__init__(INFO, WIKI_URL)
+        self.source = sensors or Sensors()
+        self.choices = ScreenSettings(INFO, self)
+        self.source.interface = self.choices.get("interface") or None
         self.startup = startup                  # the Startup folder; None: the user's own
         self.fetch = fetch or partial(weather.fetch_json, user_agent=INFO.user_agent)
+        self.ask = ask                          # shows a dialog; tests set it
         self.model = screen.TURING_35           # until the screen says what it is
         self.state = State("searching")
-        self.reading = None
+        self.reading: Reading | None = None
         self.picture: QImage | None = None
-        self.place = weather.Place.from_json(self.settings.get("weather_place"))
+        self.place = weather.Place.from_json(self.choices.get("weather_place"))
         self.weather: weather.Weather | None = None
         self.weather_unavailable = False        # the last ask for the weather failed
-        self.places: list[weather.Place] = []
-        self.trial: dict[str, str] = {}         # LOOK settings being tried: in the preview only, not on the screen
+        self.weather_said = ""                  # how the last ask ended
+        self.place_dialog: PlaceDialog | None = None
+        self.trial: dict[str, str] = {}         # LOOK settings being tried: in the window only, not on the screen
         self.image: QImage | None = None        # the screen's picture as last drawn, upright
-
-        layout = QVBoxLayout(self)
-        header = AppHeader(APP_NAME, __version__)
-        # The screen's state is a symbol beside the title, never text (owner, 08-12-2026): green when connected,
-        # orange otherwise; hovering it gives the state
-        self.badge = StateSymbol("Screen", monitor, GREEN, ORANGE)
-        header.add_state(self.badge)
-        self.model_box = MetricBox("Screen")
-        self.port_box = MetricBox("Port")
-        self.size_box = MetricBox("Resolution")
-        # Screen off is a pill beside the boxes (owner, 26-10-2026); it reads Screen on while the backlight is off.
         self.screen_off = False
-        self.power_pill = Pill("Screen off", "Click to switch",
-                               "Switches the screen's backlight off and on. The app keeps running.")
-        self.power_pill.clicked.connect(lambda: self.set_power(not self.screen_off))
-        boxes = [self.model_box, self.port_box, self.size_box, self.power_pill]
-        for box in boxes:
-            header.add_second(box)
-        same_width(boxes)
-        header.add_second(QWidget(), 1)
-        layout.addLayout(header)
+        self.unopened = False                   # started minimized and not looked at yet
 
-        self.body = body = QBoxLayout(QBoxLayout.Direction.LeftToRight)     # the tabs under a landscape preview
-        self.preview = QLabel()
-        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.preview.setToolTip("What the screen shows, at its own size.")
-        self.save_picture_button = QPushButton("Save picture…")
-        self.save_picture_button.setToolTip("Saves what the screen shows, at its own size, as a PNG.")
-        self.save_picture_button.clicked.connect(self.save_picture)
-        self.save_report_button = QPushButton("Save report…")
-        self.save_report_button.setToolTip("Saves every value at this moment, with the date and time, as a text file.")
-        self.save_report_button.clicked.connect(self.save_report)
-        saves = QHBoxLayout()
-        saves.addWidget(self.save_picture_button)
-        saves.addWidget(self.save_report_button)
-        saves.addStretch(1)
-        left = QVBoxLayout()
-        left.addWidget(self.preview)
-        left.addLayout(saves)
-        left.addStretch(1)
-        body.addLayout(left)
-        self.tabs = QTabWidget()
-        self.tabs.tabBar().setUsesScrollButtons(False)      # every tab in sight; the window is as wide as they need
-        self.tabs.addTab(self._screen_tab(), "Screen")
-        self.tabs.addTab(self._values_tab(), "Values")
-        self.tabs.addTab(self._look_tab(), "Look")
-        self.tabs.addTab(self._clock_tab(), "Clock")
-        self.tabs.addTab(self._weather_tab(), "Weather")
-        self.tabs.addTab(self._start_tab(), "Start")
-        body.addWidget(self.tabs, 1)
-        layout.addLayout(body, 1)
+        self.previews: list[Preview] = []
+        self.set_pages(Page("Screen", self._symbols(), self._screen_page(), HINTS[SCREEN]),
+                       Page("Values", self._symbols(), self._values_page(), HINTS[VALUES]),
+                       Page("Look", self._symbols(), self._look_page(), HINTS[LOOK_PAGE]),
+                       Page("Weather", self._symbols(), self._weather_page(), HINTS[WEATHER]))
         self._load_picture()
 
         self.weather_job = UpdateChecker(self)
@@ -158,276 +214,317 @@ class MainWindow(QWidget):
         self.link = link or Link()
         self.link.state_changed.connect(self.show_state)
         self.link.sent.connect(self.show_sent)
-        self.link.set_brightness(self.settings.get("brightness"))
-        self.show_state(self.state)
-        self.link.start()
-
-        self.timer = QTimer(self, interval=INTERVAL_MS)
-        self.timer.timeout.connect(self.refresh)
-        self.timer.start()
-        restore_geometry(self, self.settings.qsettings)
+        self.link.set_brightness(self.choices.get("brightness"))
         self.refresh()
+        self.show_state(self.state)
+        self._show_screen_choices()
+        self._show_tiles()
+        self._show_look()
+        self._show_weather()
+        self.link.start()
+        self.every_second = QTimer(self, interval=INTERVAL_MS)
+        self.every_second.timeout.connect(self.second)
+        self.every_second.start()
         self.update_weather()
 
-    # ------------------------------------------------------------------- tabs
-    def _screen_tab(self) -> QWidget:
-        tab = QWidget()
-        grid = QGridLayout(tab)
-        self.brightness = QSlider(Qt.Orientation.Horizontal)
-        self.brightness.setRange(0, 100)
-        self.brightness.setValue(self.settings.get("brightness"))
-        self.brightness_label = QLabel(f"{self.brightness.value()} %")
-        self.brightness.valueChanged.connect(self.set_brightness)
-        grid.addWidget(QLabel("Brightness"), 0, 0)
-        grid.addWidget(self.brightness, 0, 1, 1, 2)
-        grid.addWidget(self.brightness_label, 0, 3)
-        self.orientation = QComboBox()
-        self.orientation.addItems(render.ORIENTATIONS)
-        self.orientation.setCurrentText(self.settings.get("orientation"))
-        self.orientation.currentTextChanged.connect(self.set_orientation)
-        self.orientation.setToolTip("How the screen stands. Turn it upside down when the USB cable is at the "
-                                    "bottom or on the other side.")
-        grid.addWidget(QLabel("Orientation"), 1, 0)
-        grid.addWidget(self.orientation, 1, 1, 1, 3)
-        grid.setRowStretch(2, 1)
-        return tab
+    # ------------------------------------------------------------------ the pages
+    def _symbols(self) -> list[QWidget]:
+        camera = SymbolButton(glyphs.camera, "Save what the screen shows as a picture, at the screen's own size")
+        camera.clicked.connect(lambda: self.save_picture())
+        report = SymbolButton(glyphs.save, "Save every value at this moment as a text file, with the date and time")
+        report.clicked.connect(lambda: self.save_report())
+        return [camera, report, InfoSymbol(about(APP_NAME, __version__, ABOUT))]
 
-    def _values_tab(self) -> QWidget:
-        tab = QWidget()
-        grid = QGridLayout(tab)
-        shown = self.shown_tiles()
-        self.tile_boxes: dict[str, QCheckBox] = {}
-        for n, (key, caption) in enumerate(render.TILES):
-            box = QCheckBox(caption)
-            box.setToolTip(render.TILE_HINTS[key])
-            box.setChecked(key in shown)
-            box.toggled.connect(self.save_tiles)
-            grid.addWidget(box, n // 3, n % 3)
-            self.tile_boxes[key] = box
-        rows = -(-len(render.TILES) // 3)
-        grid.addWidget(hint_label("The weather needs a place on the Weather tab."), rows, 0, 1, 3)
-        self.interface = QComboBox()
-        self.interface.addItem(ALL_INTERFACES, "")
-        for name in self.sensors.interfaces():
-            self.interface.addItem(name, name)
-        chosen = self.settings.get("interface")
-        if chosen and self.interface.findData(chosen) < 0:
-            self.interface.addItem(chosen, chosen)          # not there now (unplugged, renamed): keep the choice
-        self.interface.setCurrentIndex(max(0, self.interface.findData(chosen)))
-        self.interface.currentIndexChanged.connect(lambda: self.set_interface(self.interface.currentData()))
-        self.interface.setToolTip("The network adapter the Network tile measures, such as Ethernet or Wi-Fi. The "
-                                  "All interfaces choice adds them up.")
-        grid.addWidget(QLabel("Network tile"), rows + 1, 0)
-        grid.addWidget(self.interface, rows + 1, 1, 1, 2)
-        grid.setRowStretch(rows + 2, 1)
-        return tab
+    @staticmethod
+    def _button(action: Callable[[], object], tooltip: str) -> StateButton:
+        button = StateButton("", "", tooltip)
+        button.clicked.connect(lambda: action())
+        return button
 
-    def _look_tab(self) -> QWidget:
-        tab = QWidget()
-        grid = QGridLayout(tab)
-        self.theme = TrialComboBox()
-        self.theme.addItems(render.THEMES)
-        self.theme.setCurrentText(self.settings.get("theme"))
-        self.theme.currentTextChanged.connect(self.set_theme)
-        self.theme.highlighted.connect(lambda n: self.try_look("theme", self.theme.itemText(n)))
-        self.theme.popup_closed.connect(self.end_trial)
-        self.theme.setToolTip("Dark takes the suite's accent color. The others have their own. Moving through the "
-                              "list shows each theme in the preview. The screen changes when you choose one.")
-        grid.addWidget(QLabel("Theme"), 0, 0)
-        grid.addWidget(self.theme, 0, 1, 1, 2)
-        self.colour_buttons: dict[str, QPushButton] = {}
-        colours = QHBoxLayout()
-        for key, name in COLOUR_NAMES.items():
-            button = QPushButton(name)
-            button.setToolTip(f"Your own color for the {name.lower()}, instead of the theme's. The preview shows "
-                              "each color you try. The screen changes when you choose OK.")
-            button.clicked.connect(partial(self.choose_colour, key))
-            colours.addWidget(button)
-            self.colour_buttons[key] = button
-        self.colours_clear = QPushButton("Theme's")
-        self.colours_clear.setToolTip("Back to the theme's own colors.")
-        self.colours_clear.clicked.connect(self.clear_colours)
-        colours.addWidget(self.colours_clear)
-        colours.addStretch(1)
-        grid.addWidget(QLabel("Colors"), 1, 0)
-        grid.addLayout(colours, 1, 1, 1, 2)
-        self._show_colours()
-        self.title = QLineEdit(self.settings.get("title"))
-        self.title.setMaxLength(TITLE_CHARS)
-        self.title.setPlaceholderText("Nothing: only the time")
-        self.title.setToolTip("Your own text in the header, for example the board's name or its CPU.")
-        self.title.textChanged.connect(self.set_title)
-        grid.addWidget(QLabel("Header text"), 2, 0)
-        grid.addWidget(self.title, 2, 1, 1, 2)
-        self.picture_label = QLabel()
-        self.picture_label.setWordWrap(True)
-        choose = QPushButton("Choose…")
-        choose.clicked.connect(self.choose_picture)
-        self.picture_clear = QPushButton("None")
-        self.picture_clear.clicked.connect(lambda: self.set_picture(""))
-        grid.addWidget(QLabel("Background"), 3, 0)
-        grid.addWidget(self.picture_label, 3, 1, 1, 2)
-        buttons = QHBoxLayout()
-        buttons.addWidget(choose)
-        buttons.addWidget(self.picture_clear)
-        buttons.addStretch(1)
-        grid.addLayout(buttons, 4, 1, 1, 2)
-        grid.addWidget(hint_label("A picture of your own behind the tiles, cut to the screen's shape. The app "
-                                  "remembers its place and keeps no copy. Leave the picture where you put it."),
-                       5, 0, 1, 3)
-        grid.setRowStretch(6, 1)
-        return tab
+    def _page(self, columns: int, lines: Sequence[Sequence[QWidget]], text: Output | None = None) -> QWidget:
+        """The screen's picture at the left, and beside it *lines* in *columns*, with *text* in the height left."""
+        page, preview = QWidget(), Preview()
+        self.previews.append(preview)
+        whole, grid = QGridLayout(page), QGridLayout()
+        for y, line in enumerate(lines):
+            for x, widget in enumerate(line):
+                grid.addWidget(widget, y, x)
+        for x in range(columns):
+            grid.setColumnStretch(x, 1)
+        grid.setRowStretch(len(lines), 1)
+        if text is not None:
+            grid.addWidget(text, len(lines), 0, 1, columns)
+        whole.addWidget(preview, 0, 0)
+        whole.addLayout(grid, 0, 1)
+        whole.setColumnStretch(0, 30)
+        whole.setColumnStretch(1, 82)
+        return page
 
-    def _clock_tab(self) -> QWidget:
-        tab = QWidget()
-        grid = QGridLayout(tab)
-        self.hours = self._choice(HOURS, self.settings.get("hours"), "hours")
-        self.zone = self._choice(ZONES, self.settings.get("zone"), "zone")
-        self.date = self._choice(DATES, self.settings.get("date"), "date")
-        for row, (caption, box) in enumerate((("Time", self.hours), ("Time zone", self.zone), ("Date", self.date))):
-            grid.addWidget(QLabel(caption), row, 0)
-            grid.addWidget(box, row, 1, 1, 2)
-        self.zone_hint = hint_label("")
-        grid.addWidget(self.zone_hint, 3, 0, 1, 3)
-        grid.setRowStretch(4, 1)
-        self._show_zone()
-        return tab
+    @staticmethod
+    def _text() -> Output:
+        text = Output()
+        text.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
+        text.setMinimumHeight(1)                # it gives way first in a low window
+        return text
 
-    def _choice(self, choices: dict, current, key: str) -> QComboBox:
-        """A combo box of *choices* (setting: text) that keeps the chosen setting under *key*."""
-        box = QComboBox()
-        for value, text in choices.items():
-            box.addItem(text, value)
-        box.setCurrentIndex(max(0, box.findData(current)))
-        box.currentIndexChanged.connect(lambda: self.set_clock(key, box.currentData()))
-        return box
+    def _screen_page(self) -> QWidget:
+        self.model_box, self.port_box = ValueBox("Screen"), ValueBox("Port")
+        self.size_box, self.sent_box = ValueBox("Resolution"), ValueBox("Last update")
+        self.brightness_button = self._button(self.open_brightness, "How bright the screen is")
+        self.stand_button = self._button(self.open_orientations, "How the screen stands. Turn it upside down when the "
+                                         "USB cable is at the bottom or on the other side.")
+        self.power_button = self._button(lambda: self.set_power(not self.screen_off),
+                                         "Switches the screen's backlight off and on. The app keeps running.")
+        self.start_button = self._button(self.switch_autostart, "Starts the app minimized when you sign in, with a "
+                                         "shortcut in your Startup folder. Off removes the shortcut.")
+        self.quit_button = self._button(self.switch_off_on_quit, "Switches the screen off when the app quits. "
+                                        "Without it, the screen keeps the last picture.")
+        self.state_text = self._text()
+        return self._page(4, ((self.model_box, self.port_box, self.size_box, self.sent_box),
+                              (self.brightness_button, self.stand_button, self.power_button),
+                              (self.start_button, self.quit_button)), self.state_text)
 
-    def _weather_tab(self) -> QWidget:
-        tab = QWidget()
-        grid = QGridLayout(tab)
-        self.place_label = QLabel()
-        self.place_label.setWordWrap(True)
-        grid.addWidget(QLabel("Place"), 0, 0)
-        grid.addWidget(self.place_label, 0, 1, 1, 2)
-        self.search_text = QLineEdit()
-        self.search_text.setPlaceholderText("City or town")
-        self.search_text.returnPressed.connect(self.search_places)
-        self.search_button = QPushButton("Search")
-        self.search_button.clicked.connect(self.search_places)
-        grid.addWidget(self.search_text, 1, 1)
-        grid.addWidget(self.search_button, 1, 2)
-        self.results = QComboBox()
-        self.results.setEnabled(False)
-        self.use_button = QPushButton("Use this place")
-        self.use_button.setEnabled(False)
-        self.use_button.clicked.connect(self.use_place)
-        grid.addWidget(self.results, 2, 1)
-        grid.addWidget(self.use_button, 2, 2)
-        self.forget_button = QPushButton("No weather")
-        self.forget_button.clicked.connect(lambda: self.set_place(None))
-        grid.addWidget(self.forget_button, 3, 2)
-        self.weather_status = QLabel()
-        self.weather_status.setWordWrap(True)
-        grid.addWidget(self.weather_status, 4, 0, 1, 3)
-        grid.addWidget(hint_label(
-            "The weather comes from <a href='https://open-meteo.com/'>Open-Meteo</a>, free and without an account. "
-            "Search sends the name you type. After that, the place's coordinates go to Open-Meteo every 30 minutes. "
-            "That happens only while the Weather tile is on the screen. The app sends nothing else about you."),
-            5, 0, 1, 3)
-        grid.setRowStretch(6, 1)
-        self._show_place()
-        return tab
+    def _values_page(self) -> QWidget:
+        self.tile_buttons = {key: self._button(partial(self.switch_tile, key), render.TILE_HINTS[key])
+                             for key, _caption in render.TILES}
+        self.interface_button = self._button(self.open_interfaces, "")
+        buttons = [*self.tile_buttons.values(), self.interface_button]
+        return self._page(3, [buttons[at:at + 3] for at in range(0, len(buttons), 3)])
 
-    def _start_tab(self) -> QWidget:
-        tab = QWidget()
-        column = QVBoxLayout(tab)
-        self.autostart = QCheckBox("Start with Windows, minimized")
-        self.autostart.setChecked(autostart.enabled(self.startup))
-        self.autostart.toggled.connect(self.set_autostart)
-        self.off_on_quit = QCheckBox("Switch the screen off when the app quits")
-        self.off_on_quit.setChecked(self.settings.get("off_on_quit"))
-        self.off_on_quit.toggled.connect(lambda on: self.settings.set("off_on_quit", on))
-        column.addWidget(self.autostart)
-        column.addWidget(self.off_on_quit)
-        column.addWidget(hint_label("The screen shows the values while the app runs. A minimized window is enough. "
-                                    "Otherwise, the screen keeps the last picture."))
-        column.addStretch(1)
-        return tab
+    def _look_page(self) -> QWidget:
+        self.theme_button = self._button(self.open_themes, "Dark takes the suite's accent color. The others have "
+                                         "their own.")
+        self.title_button = self._button(self.edit_title, "Your own text at the top of the screen, for example the "
+                                         "board's name or its CPU")
+        self.picture_button = self._button(self.open_picture, "")
+        self.colours_clear = self._button(self.clear_colours, "Back to the theme's own colors")
+        self.colour_buttons = {key: self._button(partial(self.choose_colour, key), f"Your own color for the "
+                                                 f"{name.lower()}, instead of the theme's")
+                               for key, name in COLOUR_NAMES.items()}
+        self.hours_button = self._button(self.open_hours, "How the screen writes the time")
+        self.zone_button = self._button(self.open_zones, "")
+        self.date_button = self._button(self.open_dates, "The date under the time")
+        return self._page(4, ((self.theme_button, self.title_button, self.picture_button, self.colours_clear),
+                              tuple(self.colour_buttons.values()),
+                              (self.hours_button, self.zone_button, self.date_button)))
 
-    # ----------------------------------------------------------------- values
+    def _weather_page(self) -> QWidget:
+        self.now_box, self.sky_box = ValueBox("Now"), SkyBox("Sky")
+        self.wind_box, self.humidity_box = ValueBox("Wind"), ValueBox("Humidity")
+        self.place_button = self._button(self.search_place, "Search for a city or town")
+        self.forget_button = self._button(lambda: self.set_place(None), "Forgets the place. Then the app sends "
+                                          "nothing.")
+        self.weather_text = self._text()
+        return self._page(4, ((self.now_box, self.sky_box, self.wind_box, self.humidity_box),
+                              (self.place_button, self.forget_button)), self.weather_text)
+
+    def _pick(self, button: QWidget, entries: Sequence[tuple[str, object]], now: object,
+              chosen: Callable[[object], None], tried: Callable[[object], None] | None = None) -> popups.Menu:
+        """The choices under *button*, (text, value) each, with a check at *now* and the focus on it. *tried* gets the
+        value of the entry the focus or the mouse is on; the trial ends when the menu closes."""
+        menu, active = popups.Menu(self, symbols=False), None
+        values = {}
+        for text, value in entries:
+            action = menu.add(None, text, partial(chosen, value), on=value == now)
+            values[action] = value
+            active = action if value == now else active
+        if tried is not None:
+            menu.hovered.connect(lambda action: tried(values[action]))
+            menu.aboutToHide.connect(self.end_trial)
+        menu.open_under(button)
+        if active is not None:
+            menu.setActiveAction(active)
+        return menu
+
+    # ------------------------------------------------------------------ the window
+    def start_minimized(self) -> None:
+        """At sign-in: only on the taskbar. The first time it is opened it takes the size it was left at."""
+        self.unopened = True
+        self.showMinimized()
+
+    def open(self) -> None:
+        self.unopened = False
+        super().open()
+
+    def changeEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange and self.unopened and not self.isMinimized():
+            self.unopened = False
+            QTimer.singleShot(0, self.open)
+
+    def open_sensors(self) -> _LastReading:
+        return _LastReading(self)
+
+    def open_page(self, number: int) -> None:
+        super().open_page(number)
+        self._show_hint()
+
+    def _show_hint(self) -> None:
+        if self.page == SCREEN:
+            self.hint = HINTS[SCREEN] if self.state.kind == "connected" else ""
+            self.show_message()
+
+    def looked_at(self) -> bool:
+        return self.active and self.isVisible() and not self.isMinimized()
+
+    def second(self) -> None:
+        """Without a screen, and while nobody looks at the window, there is nothing to draw for."""
+        if self.state.kind == "connected" or self.looked_at():
+            self.refresh()
+
+    # ----------------------------------------------------------------- the picture
     def shown_tiles(self) -> list[str]:
-        return [k for k in self.settings.get("tiles").split(",") if k]
-
-    def save_tiles(self) -> None:
-        self.settings.set("tiles", ",".join(k for k, _ in render.TILES if self.tile_boxes[k].isChecked()))
-        self.refresh(read=False)
-        self.update_weather()                   # the weather tile may just have been switched on
-
-    def set_autostart(self, on: bool) -> None:
-        try:
-            autostart.set_enabled(on, self.startup)
-        except (OSError, RuntimeError) as exc:
-            QMessageBox.warning(self, window_title("Start with Windows"), f"The shortcut could not be changed: {exc}")
-            self.autostart.blockSignals(True)
-            self.autostart.setChecked(autostart.enabled(self.startup))
-            self.autostart.blockSignals(False)
-
-    def set_interface(self, name: str) -> None:
-        self.settings.set("interface", name)
-        self.sensors.interface = name or None
+        return [k for k in self.choices.get("tiles").split(",") if k]
 
     def picture_size(self) -> tuple[int, int]:
         """The upright picture: the screen's own size, turned for a landscape orientation."""
         w, h = self.model.width, self.model.height
-        return (h, w) if render.ORIENTATIONS[self.settings.get("orientation")] % 180 else (w, h)
+        return (h, w) if render.ORIENTATIONS[self.choices.get("orientation")] % 180 else (w, h)
 
-    def preview_size(self) -> tuple[int, int]:
-        """The picture 1:1; a screen larger than PREVIEW_MAX (the 5" and 7") scaled down to fit."""
-        w, h = self.picture_size()
-        scale = min(1.0, PREVIEW_MAX / max(w, h))
-        return round(w * scale), round(h * scale)
+    def looks(self, trial: dict[str, str] | None = None) -> dict[str, str]:
+        """What is chosen, or what *trial* tries instead."""
+        return {key: self.choices.get(key) for key in LOOK} | (trial or {})
 
     def theme_of(self, trial: dict[str, str] | None = None) -> render.Theme:
-        """The chosen theme with the chosen colors, or with what *trial* tries instead."""
-        look = {key: self.settings.get(key) for key in LOOK} | (trial or {})
+        look = self.looks(trial)
         theme = render.THEMES.get(look["theme"], render.THEMES[render.DEFAULT_THEME])
         return render.with_colours(theme, {key: look[f"colour_{key}"] for key in render.COLOURS})
 
     def clock_style(self) -> render.Clock:
-        return render.Clock(self.settings.get("hours"), self.settings.get("zone"), self.settings.get("date"))
+        return render.Clock(self.choices.get("hours"), self.choices.get("zone"), self.choices.get("date"))
 
-    def draw(self, theme: render.Theme, when: float | None = None) -> QImage:
+    def draw(self, trial: dict[str, str] | None = None, when: float | None = None) -> QImage:
         width, height = self.picture_size()
         return render.draw(self.reading, self.shown_tiles(), width, height, QColor(ACCENT),
-                           title=self.settings.get("title"), clock=when, theme=theme, picture=self.picture,
-                           weather=self.weather, place=self.place.name if self.place else "",
+                           title=self.looks(trial)["title"], clock=when, theme=self.theme_of(trial),
+                           picture=self.picture, weather=self.weather, place=self.place.name if self.place else "",
                            style=self.clock_style(), unavailable=self.weather_unavailable)
 
     def refresh(self, read: bool = True) -> None:
         if read or self.reading is None:
-            self.reading = self.sensors.read()
-            self._show_zone()                   # summer or winter time may just have begun
-        self.image = image = self.draw(self.theme_of())
-        size = self.preview_size()
-        pixmap = QPixmap.fromImage(self.draw(self.theme_of(self.trial)) if self.trial else image)
-        if (pixmap.width(), pixmap.height()) != size:
-            pixmap = pixmap.scaled(*size, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
-        if (self.preview.width(), self.preview.height()) != size:
-            self.preview.setFixedSize(*size)
-            self.body.setDirection(QBoxLayout.Direction.TopToBottom if size[0] > size[1]
-                                   else QBoxLayout.Direction.LeftToRight)
-            self.adjustSize()                   # the window follows the picture's shape
-        self.preview.setPixmap(pixmap)
-        upright = render.for_screen(image, render.ORIENTATIONS[self.settings.get("orientation")])
+            self.reading = self.source.read()
+        self.image = image = self.draw()
+        shown = self.draw(self.trial) if self.trial else image
+        for preview in self.previews:
+            preview.show_image(shown)
+        if self.page == LOOK_PAGE and self.looked_at():
+            self._show_clock()                  # the day or summer time may just have changed
+        upright = render.for_screen(image, render.ORIENTATIONS[self.choices.get("orientation")])
         self.link.show(render.rgb565(upright), self.model.width, self.model.height)
 
-    # ------------------------------------------------------------------- look
-    def set_theme(self, name: str) -> None:
-        self.settings.set("theme", name)
-        self.end_trial()
+    # ------------------------------------------------------------------ the Screen page
+    def open_brightness(self) -> popups.Menu:
+        now = self.choices.get("brightness")
+        return self._pick(self.brightness_button, [(f"{value} %", value) for value in
+                                                   sorted({now, *range(0, 101, 10)}, reverse=True)],
+                          now, self.set_brightness)
 
+    def set_brightness(self, value: int) -> None:
+        self.choices.set("brightness", value)
+        self.link.set_brightness(value)
+        self._show_screen_choices()
+
+    def open_orientations(self) -> popups.Menu:
+        return self._pick(self.stand_button, [(name, name) for name in render.ORIENTATIONS],
+                          self.choices.get("orientation"), self.set_orientation)
+
+    def set_orientation(self, name: str) -> None:
+        self.choices.set("orientation", name)
+        self._show_screen_choices()
+        self._show_size()
+        self.refresh(read=False)
+
+    def set_power(self, off: bool) -> None:
+        self.screen_off = off
+        self.link.set_power(not off)
+        self._show_screen_choices()
+
+    def switch_autostart(self) -> None:
+        try:
+            autostart.set_enabled(not autostart.enabled(self.startup), self.startup)
+        except (OSError, RuntimeError) as exc:
+            self.say(f"The shortcut could not be changed: {exc}")
+        self._show_screen_choices()
+
+    def switch_off_on_quit(self) -> None:
+        self.choices.set("off_on_quit", not self.choices.get("off_on_quit"))
+        self._show_screen_choices()
+
+    def _show_screen_choices(self) -> None:
+        _show(self.brightness_button, f"{self.choices.get('brightness')} %", "Brightness")
+        name, _comma, turned = self.choices.get("orientation").partition(", ")
+        _show(self.stand_button, name, turned.capitalize() or "How the screen stands")
+        _show(self.power_button, "Turn on" if self.screen_off else "Turn off", "The backlight")
+        for button, on, caption in ((self.start_button, autostart.enabled(self.startup), "Start with Windows"),
+                                    (self.quit_button, self.choices.get("off_on_quit"), "Off when the app quits")):
+            _show(button, "On" if on else "Off", caption, accent() if on else None)
+
+    def _show_size(self) -> None:
+        """As the screen is seen: 480×320 lying down."""
+        width, height = self.picture_size()
+        self.size_box.set_value(f"{width}×{height}" if self.state.kind == "connected" else NONE)
+
+    def show_state(self, state: State) -> None:
+        came = state.kind == "connected" and self.state.kind != "connected"
+        self.state = state
+        if state.model is not None and state.model != self.model:
+            self.model, came = state.model, True
+        connected = state.kind == "connected"
+        self.model_box.set_value(self.model.short if connected else NONE, self.model.name if connected else "",
+                                 WARN if state.kind == "error" else None)
+        self.port_box.set_value(state.found.port if state.found else NONE)
+        self._show_size()
+        if came or not connected:
+            self.sent_box.set_value(NONE)
+        self.power_button.setEnabled(connected)
+        _write(self.state_text, STATES.get(state.kind) or
+               f"{state.message}\n\nThe app tries again by itself. Close any other program that uses the screen.")
+        self._show_hint()
+        if came:
+            self.refresh(read=not self.looked_at())
+
+    def show_sent(self, size: int) -> None:
+        """A few KB a second, a whole picture at the start."""
+        if self.state.kind == "connected":
+            self.sent_box.set_value(f"{size / 1000:.1f} KB", "How much the last update sent to the screen")
+
+    # ------------------------------------------------------------------ the Values page
+    def switch_tile(self, key: str) -> None:
+        shown = set(self.shown_tiles()) ^ {key}
+        self.choices.set("tiles", ",".join(k for k, _ in render.TILES if k in shown))
+        self._show_tiles()
+        self.refresh(read=False)
+        if key == "weather":
+            self.say("The weather needs a place. Choose one on the Weather page." if key in shown and self.place is None
+                     else "")
+            self.update_weather()
+            self._show_weather()
+
+    def open_interfaces(self) -> popups.Menu:
+        now, names = self.choices.get("interface"), self.source.interfaces()
+        if now and now not in names:
+            names.append(now)                   # not there now (unplugged, renamed): keep the choice
+        return self._pick(self.interface_button, [(ALL_INTERFACES, ""), *((name, name) for name in names)], now,
+                          self.set_interface)
+
+    def set_interface(self, name: str) -> None:
+        self.choices.set("interface", name)
+        self.source.interface = name or None
+        self._show_tiles()
+
+    def _show_tiles(self) -> None:
+        shown = self.shown_tiles()
+        for key, caption in render.TILES:
+            on = key in shown
+            _show(self.tile_buttons[key], caption, "Shown" if on else "Hidden", accent() if on else None)
+        name = self.choices.get("interface") or ALL_INTERFACES
+        _show(self.interface_button, name, "For the Network tile")
+        self.interface_button.setToolTip(f"The network adapter the Network tile measures: {name}. {ALL_INTERFACES} "
+                                         "adds them up.")
+
+    # ------------------------------------------------------------------ the Look page
     def try_look(self, key: str, value: str) -> None:
-        """Shows *value* for the LOOK setting *key* in the preview; the screen keeps what is chosen."""
+        """Shows *value* for the LOOK setting *key* in the window; the screen keeps what is chosen."""
         self.trial = {key: value}
         self.refresh(read=False)
 
@@ -435,156 +532,149 @@ class MainWindow(QWidget):
         self.trial = {}
         self.refresh(read=False)
 
+    def set_look(self, key: str, value: str) -> None:
+        self.choices.set(key, value)
+        self._show_look()
+        self.end_trial()
+
+    def open_themes(self) -> popups.Menu:
+        return self._pick(self.theme_button, [(name, name) for name in render.THEMES], self.choices.get("theme"),
+                          partial(self.set_look, "theme"), partial(self.try_look, "theme"))
+
+    def edit_title(self) -> None:
+        dialog = TextDialog(self.choices.get("title"), partial(self.try_look, "title"), self)
+        if self.ask(dialog) == QDialog.DialogCode.Accepted:
+            self.set_look("title", dialog.line.text())
+        else:
+            self.end_trial()
+
     def choose_colour(self, key: str) -> None:
         setting = f"colour_{key}"
         dialog = QColorDialog(getattr(self.theme_of(), render.COLOURS[key]) or QColor(ACCENT), self)
         dialog.setWindowTitle(window_title(f"{COLOUR_NAMES[key]} color"))
         dialog.currentColorChanged.connect(lambda colour: self.try_look(setting, colour.name()))
         if dialog.exec():
-            self.set_colour(key, dialog.selectedColor().name())
+            self.set_look(setting, dialog.selectedColor().name())
         else:
             self.end_trial()
 
-    def set_colour(self, key: str, value: str) -> None:
-        """*value* "#rrggbb", or "" for the theme's own."""
-        self.settings.set(f"colour_{key}", value)
-        self._show_colours()
-        self.end_trial()
-
     def clear_colours(self) -> None:
         for key in render.COLOURS:
-            self.settings.set(f"colour_{key}", "")
-        self._show_colours()
+            self.choices.set(f"colour_{key}", "")
+        self._show_look()
         self.end_trial()
 
-    def _show_colours(self) -> None:
-        """A swatch on each button whose color is the user's own."""
-        own = False
-        for key, button in self.colour_buttons.items():
-            value = self.settings.get(f"colour_{key}")
-            if value and QColor(value).isValid():
-                swatch = QPixmap(14, 14)
-                swatch.fill(QColor(value))
-                button.setIcon(QIcon(swatch))
-                own = True
-            else:
-                button.setIcon(QIcon())
-        self.colours_clear.setEnabled(own)
-
-    def set_title(self, text: str) -> None:
-        self.settings.set("title", text)
-        self.refresh(read=False)
+    def open_picture(self) -> popups.Menu:
+        path = self.choices.get("picture")
+        return self._pick(self.picture_button, [("Choose a picture…", None), ("None", "")], path or "",
+                          lambda value: self.choose_picture() if value is None else self.set_picture(value))
 
     def choose_picture(self) -> None:
-        start = self.settings.get("picture") or str(Path.home() / "Pictures")
-        path, _ = QFileDialog.getOpenFileName(self, window_title("Background"), start, PICTURES)
+        start = self.choices.get("picture") or str(Path.home() / "Pictures")
+        path, _ = QFileDialog.getOpenFileName(self, window_title("Picture behind"), start, PICTURES)
         if path:
             self.set_picture(path)
 
     def set_picture(self, path: str) -> None:
         if path and QImage(path).isNull():
-            QMessageBox.warning(self, window_title("Background"), f"{private(path)} is not a picture the app can read.")
+            self.say(f"{private(path)} is not a picture the app can read.")
             return
-        self.settings.set("picture", path)
+        self.say("")
+        self.choices.set("picture", path)
         self._load_picture()
+        self._show_look()
         self.refresh(read=False)
 
     def _load_picture(self) -> None:
-        path = self.settings.get("picture")
+        path = self.choices.get("picture")
         image = QImage(path) if path else None
         self.picture = image if image is not None and not image.isNull() else None
-        if not path:
-            self.picture_label.setText("None: the theme's color")
-        elif self.picture is None:
-            self.picture_label.setText(f"{private(path)} cannot be read. It may have moved or been removed. "
-                                       "The theme's color shows for now.")
-        else:
-            self.picture_label.setText(private(path))
-        self.picture_clear.setEnabled(bool(path))
 
-    # ------------------------------------------------------------------ clock
+    def _show_look(self) -> None:
+        _show(self.theme_button, self.choices.get("theme"), "Theme")
+        _show(self.title_button, self.choices.get("title") or "None", "Text at the top")
+        path = self.choices.get("picture")
+        lost = bool(path) and self.picture is None
+        _show(self.picture_button, Path(path).name if path else "None", "Cannot be read" if lost else "Picture behind",
+              WARN if lost else None)
+        self.picture_button.setToolTip(
+            f"{private(path)} cannot be read. It may have moved or been removed. The theme's color shows for now."
+            if lost else f"{private(path)}. The app keeps no copy, so leave the picture where it is." if path else
+            "A picture of your own behind the tiles, cut to the screen's shape")
+        own = False
+        for key, button in self.colour_buttons.items():
+            colour = self.choices.get(f"colour_{key}")
+            mine = bool(colour) and QColor(colour).isValid()
+            own = own or mine
+            _show(button, COLOUR_NAMES[key], f"Your own, {colour}" if mine else "The theme's color",
+                  colour if mine else None)
+        _show(self.colours_clear, "Theme's colors", "Puts all four back")
+        self.colours_clear.setEnabled(own)
+        self._show_clock()
+
     def set_clock(self, key: str, value) -> None:
-        self.settings.set(key, value)
-        self._show_zone()
+        self.choices.set(key, value)
+        self._show_clock()
         self.refresh(read=False)
 
-    def _show_zone(self, when: float | None = None) -> None:
-        """The zone the system is in now, so the choices say what they show."""
-        local = time.localtime(when)
-        for n, value in enumerate(ZONES):
-            if value:
-                self.zone.setItemText(n, f"{ZONES[value]}: {render.zone_text(local, value)}")
-        self.zone_hint.setText(
-            f"The time is the system's, in its time zone ({local.tm_zone}, {render.offset(local)} now). Summer and "
-            "winter time follow by themselves. The name and offset change with them.")
+    def open_hours(self) -> popups.Menu:
+        return self._pick(self.hours_button, [(text, value) for value, text in HOURS.items()],
+                          self.choices.get("hours"), partial(self.set_clock, "hours"))
 
-    # ------------------------------------------------------------------- save
-    def save_picture(self) -> None:
-        start = Path.home() / "Pictures" / time.strftime("win-turing-screen-%Y%m%d-%H%M%S.png")
-        path, _ = QFileDialog.getSaveFileName(self, window_title("Save picture"), str(start), "PNG image (*.png)")
-        if path and self.image is not None and not self.image.save(path, "PNG"):
-            QMessageBox.warning(self, window_title("Save picture"), f"{private(path)} could not be written.")
+    def open_zones(self) -> popups.Menu:
+        local = time.localtime()
+        return self._pick(self.zone_button, [(render.zone_text(local, value) if value else text, value)
+                                             for value, text in ZONES.items()],
+                          self.choices.get("zone"), partial(self.set_clock, "zone"))
 
-    def report_text(self, when: float | None = None) -> str:
-        name = self.settings.get("interface")
-        return render.report(self.reading, when, self.weather, self.place.name if self.place else "",
-                             name or ALL_INTERFACES.lower(),
-                             self.settings.get("title"), self.weather_unavailable)
+    def open_dates(self) -> popups.Menu:
+        return self._pick(self.date_button, [(self._date(value), value) for value in DATES], self.choices.get("date"),
+                          partial(self.set_clock, "date"))
 
-    def save_report(self) -> None:
-        text = self.report_text()
-        start = Path.home() / time.strftime("win-turing-screen-%Y%m%d-%H%M%S.txt")
-        path, _ = QFileDialog.getSaveFileName(self, window_title("Save report"), str(start), "Text files (*.txt)")
-        if not path:
-            return
-        try:
-            Path(path).write_text(text, encoding="utf-8")
-        except OSError as exc:
-            QMessageBox.warning(self, window_title("Save report"),
-                                f"{private(path)} could not be written: {exc.strerror}.")
+    @staticmethod
+    def _date(form: str) -> str:
+        return render.date_text(None, render.Clock(date=form)) if form else "Not shown"
 
-    # ---------------------------------------------------------------- weather
-    def _show_place(self) -> None:
-        self.place_label.setText(self.place.label if self.place else "None chosen: no weather, nothing is sent")
-        self.forget_button.setEnabled(self.place is not None)
+    def _show_clock(self) -> None:
+        local, zone = time.localtime(), self.choices.get("zone")
+        _show(self.hours_button, HOURS.get(self.choices.get("hours"), HOURS[24]), "Clock")
+        _show(self.zone_button, render.offset(local) if zone == "offset" else ZONES.get(zone, ZONES[""]), "Time zone")
+        self.zone_button.setToolTip(f"The time is Windows', in its time zone ({local.tm_zone}, {render.offset(local)} "
+                                    "now). Summer and winter time follow by themselves.")
+        _show(self.date_button, self._date(self.choices.get("date")), "Date")
 
-    def search_places(self) -> None:
-        name = self.search_text.text().strip()
-        if not name or not self.search_job.start(_job(weather.search, name, self.fetch)):
-            return
-        self.search_button.setEnabled(False)
-        self.weather_status.setText(f"Looking for {name}…")
+    # ------------------------------------------------------------------ the Weather page
+    def search_place(self) -> None:
+        self.place_dialog = dialog = PlaceDialog(self._search, self)
+        chosen = self.ask(dialog) == QDialog.DialogCode.Accepted
+        self.place_dialog = None
+        if chosen and dialog.place is not None:
+            self.set_place(dialog.place)
+
+    def _search(self, name: str) -> bool:
+        return self.search_job.start(_job(weather.search, name, self.fetch))
 
     def _search_job_failed(self, error: BaseException) -> None:
         """search_job's job raised (in the app's log): said through _search_done's failure path."""
         self._search_done(weather.WeatherError(failure_text(error)))
 
     def _search_done(self, result) -> None:
-        self.search_button.setEnabled(True)
+        if self.place_dialog is None:
+            return                              # closed before the answer came
         if isinstance(result, weather.WeatherError):
-            self.weather_status.setText(str(result))
-            return
-        self.places = result
-        self.results.clear()
-        self.results.addItems([p.label for p in self.places])
-        self.results.setEnabled(bool(self.places))
-        self.use_button.setEnabled(bool(self.places))
-        self.weather_status.setText(f"{len(self.places)} found. Choose one and click Use this place." if self.places
-                                    else "Nothing found by that name.")
-
-    def use_place(self) -> None:
-        if 0 <= self.results.currentIndex() < len(self.places):
-            self.set_place(self.places[self.results.currentIndex()])
-            if not self.tile_boxes["weather"].isChecked():
-                self.tile_boxes["weather"].setChecked(True)     # chose a place: show it
+            self.place_dialog.failed(str(result))
+        else:
+            self.place_dialog.found(result)
 
     def set_place(self, place: weather.Place | None) -> None:
-        self.place, self.weather, self.weather_unavailable = place, None, False
-        self.settings.set("weather_place", place.to_json() if place else "")
-        self._show_place()
-        self.weather_status.setText("")
-        self.refresh(read=False)
-        self.update_weather()
+        self.place, self.weather, self.weather_unavailable, self.weather_said = place, None, False, ""
+        self.choices.set("weather_place", place.to_json() if place else "")
+        if place is not None and "weather" not in self.shown_tiles():
+            self.switch_tile("weather")         # chose a place: show it
+        else:
+            self.refresh(read=False)
+            self.update_weather()
+        self._show_weather()
 
     def update_weather(self) -> None:
         """Only with a place and the weather tile on the screen: otherwise nothing goes over the network."""
@@ -597,77 +687,71 @@ class MainWindow(QWidget):
         self._weather_done(weather.WeatherError(failure_text(error)))
 
     def _weather_done(self, result) -> None:
+        minutes, now = weather.INTERVAL_S // 60, time.strftime("%H:%M")
         if isinstance(result, weather.WeatherError):
             # Open-Meteo busy or down (02-11-2026, the Windows Portable Suite's Smart Screen: 503, "The service is
-            # overloaded"): the tab says so and when it asks again; the screen keeps the last weather, or says so
+            # overloaded"): the page says so and when it asks again; the screen keeps the last weather, or says so
             self.weather_unavailable = True
             kept = ("the screen keeps the last weather it had" if self.weather is not None else
                     "the screen says unavailable")
-            self.weather_status.setText(f"{result} The app asks again in {weather.INTERVAL_S // 60} minutes. "
-                                        f"Until then, {kept}.")
-            self.refresh(read=False)
+            self.weather_said = (f"Asked at {now}. {result} The app asks again in {minutes} minutes. Until then, "
+                                 f"{kept}.")
+        else:
+            self.weather, self.weather_unavailable = result, False
+            self.weather_said = (f"Asked at {now}. The app asks again every {minutes} minutes, only while the Weather "
+                                 "tile is shown.")
+        self._show_weather()
+        self.refresh(read=False)
+
+    def _show_weather(self) -> None:
+        now, place = self.weather, self.place
+        self.now_box.set_value(f"{now.temperature:.0f} °C" if now else NONE)
+        self.sky_box.set_value((now.description if now else "") or NONE)
+        self.wind_box.set_value(f"{now.wind_kmh:.0f} km/h" if now and now.wind_kmh is not None else NONE)
+        self.humidity_box.set_value(f"{now.humidity} %" if now and now.humidity is not None else NONE)
+        _show(self.place_button, place.name if place else "No place",
+              "Choose another place" if place else "Choose a place")
+        _show(self.forget_button, "No weather", "Forgets the place")
+        self.forget_button.setEnabled(place is not None)
+        if place is None:
+            said = "No place chosen."
+        elif "weather" not in self.shown_tiles():
+            said = f"{place.label}\nThe Weather tile is hidden, so the app does not ask. The Values page shows it."
+        else:
+            said = f"{place.label}\n{self.weather_said or 'Asking for the weather…'}"
+        _write(self.weather_text, f"{said}\n\n{OPEN_METEO}")
+
+    # ------------------------------------------------------------------ save
+    def save_picture(self) -> None:
+        start = Path.home() / "Pictures" / time.strftime("win-turing-screen-%Y%m%d-%H%M%S.png")
+        path, _ = QFileDialog.getSaveFileName(self, window_title("Save picture"), str(start), "PNG image (*.png)")
+        if path and self.image is not None:
+            saved = self.image.save(path, "PNG")
+            self.say(f"Saved as {private(path)}." if saved else f"{private(path)} could not be written.")
+
+    def report_text(self, when: float | None = None) -> str:
+        return render.report(self.reading, when, self.weather, self.place.name if self.place else "",
+                             self.choices.get("interface") or ALL_INTERFACES.lower(),
+                             self.choices.get("title"), self.weather_unavailable)
+
+    def save_report(self) -> None:
+        text = self.report_text()
+        start = Path.home() / time.strftime("win-turing-screen-%Y%m%d-%H%M%S.txt")
+        path, _ = QFileDialog.getSaveFileName(self, window_title("Save report"), str(start), "Text files (*.txt)")
+        if not path:
             return
-        self.weather, self.weather_unavailable = result, False
-        wind = f", wind {result.wind_kmh:.0f} km/h" if result.wind_kmh is not None else ""
-        humidity = f", humidity {result.humidity} %" if result.humidity is not None else ""
-        self.weather_status.setText(f"Now: {result.temperature:.0f} °C, {result.description.lower()}{wind}{humidity}.")
-        self.refresh(read=False)
+        try:
+            Path(path).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            self.say(f"{private(path)} could not be written: {exc.strerror}.")
+            return
+        self.say(f"Saved as {private(path)}.")
 
-    # --------------------------------------------------------------- settings
-    def set_brightness(self, value: int) -> None:
-        self.brightness_label.setText(f"{value} %")
-        self.settings.set("brightness", value)
-        self.link.set_brightness(value)
-
-    def set_orientation(self, name: str) -> None:
-        self.settings.set("orientation", name)
-        self._show_size()
-        self.refresh(read=False)
-
-    def _show_size(self) -> None:
-        """As the screen is seen: 480×320 lying down."""
-        width, height = self.picture_size()
-        self.size_box.set_value(f"{width}×{height}" if self.state.kind == "connected" else "—")
-
-    def set_power(self, off: bool) -> None:
-        self.screen_off = off
-        self.power_pill.set_value("Screen on" if off else "Screen off", self.power_pill.toolTip())
-        self.link.set_power(not off)
-
-    # ------------------------------------------------------------------ state
-    def show_state(self, state: State) -> None:
-        self.state = state
-        texts = {"searching": ("No screen found", "neutral",
-                               "No USB IPS screen (USB ID 1a86:5722) is plugged in. Plug one in. The app finds it "
-                               "by itself."),
-                 "resetting": ("Starting the screen", "info", "The screen restarts once when the app connects, "
-                                                             "so it starts from a clean state."),
-                 "connected": ("Connected", "ok", "Nothing sent yet."),
-                 "error": ("Error", "bad", state.message)}
-        text, kind, tooltip = texts[state.kind]
-        self.badge.set_status(text, kind, tooltip)
-        if state.model is not None and state.model != self.model:
-            self.model = state.model
-            self.refresh(read=False)
-        connected = state.kind == "connected"
-        self.model_box.set_value(self.model.short if connected else "—", self.model.name if connected else "")
-        self.port_box.set_value(state.found.port if state.found else "—")
-        self._show_size()
-        self.power_pill.setEnabled(connected)
-
-    def show_sent(self, size: int) -> None:
-        """How much the last update sent, in the state's tooltip: a few KB a second, a whole picture at start."""
-        if self.state.kind == "connected":
-            self.badge.set_status("Connected", "ok", f"The last update sent {size / 1000:.1f} KB.")
-
-    # ------------------------------------------------------------------- quit
+    # ------------------------------------------------------------------ quit
     def shut_down(self) -> None:
-        self.timer.stop()
+        self.every_second.stop()
         self.weather_timer.stop()
         self.weather_job.stop(1000)
         self.search_job.stop(1000)
-        self.link.stop(screen_off=self.settings.get("off_on_quit"))
-
-    def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        save_geometry(self, self.settings.qsettings)
-        super().closeEvent(event)
+        self.link.stop(screen_off=self.choices.get("off_on_quit"))
+        self.source.close()

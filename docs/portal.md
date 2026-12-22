@@ -16,7 +16,7 @@ none.
 
 **The header** holds these parts:
 
-- The suite's name at the left edge, with **In active development** in orange.
+- The suite's name at the left edge.
 - Two white boxes beside the name, the **i** and the number of installed apps. They are described below.
 - The orange notice of updates, after the boxes. It shows only when an app has an update or needs a reinstall.
 - A line that says in a few words what the open category is for.
@@ -32,6 +32,9 @@ Under them is the status, one line:
 - The weather in the place you chose on the Settings page, after its symbol, as in **Brăila 8°C Partly cloudy**
 - The CPU's and the GPU's load and temperature, as in **CPU 12% 54°C | GPU 3% 61°C**
 - The date and the time, as in **Thursday 11/5/26 | 07:44 PM CEST**
+
+At the right end of that line stands **Powered by** with the logo of Nagi, the graphics driver for Windows on the
+BC-250. In the light theme Silver, the logo has a dark ground. In a window too narrow for both, only the status shows.
 
 Under the status is a row of nineteen big symbols. It starts with **Wiki**, **Portal Tour** and **Website** and ends
 with **Changelog**. These four are described below. Four act on the apps:
@@ -61,10 +64,10 @@ symbols smaller when the row would not fit otherwise. A thin white line runs und
 
 The line at the bottom says what the keys and the controller's buttons do.
 
-**Beside the name** are two white boxes, as high as the orange box:
+**Beside the name** are two white boxes:
 
-- **i**: the portal's version with the date and time of its release, the core's version, and where the apps
-  install from
+- **i**: the portal's version with the date and time of its release, the core's version, that the suite is in
+  active development, and where the apps install from
 - The number of installed apps, for example **12/27 installed**
 
 **In the row of symbols**, four open something to read or watch:
@@ -106,7 +109,7 @@ keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has t
   Then comes **Uninstall**, a bin. Last comes **Shortcut to Desktop**, which puts this one app's icon on the
   Desktop. What you cannot do now is grayed out, such as a shortcut that is on the Desktop already. Board Test and
   the quickfixes have no Uninstall. The portal's own uninstall removes them.
-- **A quickfix** is a tile of its own on System, such as Quickfix, Performance Log Users and Rescue.
+- **A quickfix** is a tile of its own on System, such as Quickfix, Logging and Rescue.
   An app of quickfixes is an app of small quickfixes, each for one job. Pressing a quickfix's tile
   opens the app on that quickfix's page. A quickfix that changes the board has the orange triangle and asks first. Reinstall
   in its menu reinstalls the whole app, since every quickfix's tile shows the app's state.

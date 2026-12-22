@@ -360,7 +360,7 @@ class FrameLog:
             except OSError:
                 said = ""
             self.note = (f"PresentMon ended with code {code} and recorded no frames. It needs an administrator or "
-                         "the Performance Log Users group. Win Quickfix's Performance Log Users adds you to it."
+                         "the Performance Log Users group. Win Quickfix's Logging adds you to it."
                          + (f" It said: {private(said)}" if said else ""))
             log.info("PresentMon ended with code %s without frames", code)
         self.process = None

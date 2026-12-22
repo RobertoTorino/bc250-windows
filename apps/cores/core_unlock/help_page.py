@@ -19,7 +19,7 @@ import re
 WINDOW = ("This window runs the test for you, in five steps. The scan reads the board. The stock cores run a load "
           "first. Then the unlock turns on all 8 cores, and the board restarts. Each new core is tested, and "
           "<b>Install</b> keeps all 8 cores on at every start. The window opens again after each restart. Below is "
-          "the test's own help, for the options under <b>Advanced</b>.")
+          "the test's own help, for the options on the page <b>Settings</b>.")
 
 _TERM = re.compile(r"^  (\S(?:.*?\S)?)\s{2,}(\S.*)$")             # "  control       before the unlock, ..."
 # "  -t, --time SECS       CPU load per attempt": the flags and an ALL-CAPS argument
@@ -101,7 +101,7 @@ def page_style(accent: str, muted: str, line: str) -> str:
     return (f"h1 {{ font-size:22px; font-weight:800; margin:0 0 4px 0; }}"
             f"h2 {{ font-size:16px; font-weight:700; color:{accent}; margin:18px 0 6px 0; }}"
             f"p {{ margin:0 0 8px 0; line-height:135%; }}"
-            f"p.lead {{ color:{muted}; font-size:14px; }}"
+            f"p.lead {{ color:{muted}; }}"
             f"p.more {{ color:{muted}; margin-top:14px; }}"
             f"table {{ border-collapse:collapse; margin:4px 0 10px 0; }}"
             f"td {{ padding:5px 10px; border-bottom:1px solid {line}; vertical-align:top; }}"

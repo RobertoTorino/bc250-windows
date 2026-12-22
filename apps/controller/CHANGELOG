@@ -1,3 +1,12 @@
+Changelog: 22-12-2026 21:06:24
+
+Changed. The window has the new full-screen design, with the pages Controller, Firmware and Profiles. It works with a mouse and a keyboard. The controller itself does not work it, because the window shows and tests it.
+Changed. The battery has a box with its level, which is orange at 20 % or less. It says when the controller charges.
+Changed. With two or more controllers connected, each has its own button.
+Changed. The light bar's color and the time until an unused controller goes off are each chosen from a menu.
+Changed. The introduction, the specifications, the profile editor and every question open in the new look, large enough to read from the couch.
+Changed. While another window has the focus, such as a game, the app does not read the controller's input.
+
 Changelog: 22-12-2026 20:14:37
 
 Release 0.8.0.

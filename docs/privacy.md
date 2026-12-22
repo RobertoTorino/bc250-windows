@@ -25,7 +25,7 @@ open does.
 - The shadPS4, KytyPS5, PCSX2, PPSSPP, RPCS3, Vita3K and Xenia Managers ask for the emulator's newest release when
   their window opens. They download the release you install.
 - [Win Upscaler Manager](apps/upscaler.md#privacy) asks for HelixSR's newest releases when its window opens. You can
-  turn this off. Its *Download and build* downloads the HelixSR release you pick.
+  turn this off. Its *Get HelixSR* downloads the HelixSR release you pick.
 - [Win Webcam Manager](apps/webcam.md#privacy) downloads the PS5 HD Camera's firmware from a project on GitHub. It
   does this only with **Download**, after it asked you.
 
@@ -34,7 +34,7 @@ update server for the controllers' latest firmware when its window opens. It ask
 turn this off. It downloads the firmware when you update a controller.
 
 **For HelixSR's build**: [Win Upscaler Manager](apps/upscaler.md#privacy) downloads what HelixSR's setup pins, only
-with *Download and build*. Each file is checked against the SHA-256 the setup pins:
+with *Get HelixSR*. Each file is checked against the SHA-256 the setup pins:
 
 - NVIDIA's DLSS DLL from NVIDIA's GitHub (`raw.githubusercontent.com`), unless you use one already on the board
 - Microsoft's DirectX Shader Compiler from Microsoft's GitHub (`github.com`)
@@ -79,7 +79,7 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
 - [Win PS Remote Play](apps/consoles.md#privacy) talks to your PS4 or PS5 on your own network when you search,
   register, wake or stream. **Find my account ID** sends the sign-in's one-time code to PlayStation (PSN) once. The
   sign-in happens in your browser. Its window and log mask the account ID, the online ID and the consoles' addresses.
-- **Update** in [Win SSD Check](apps/ssd.md#firmware-updates) opens your default browser at the drive maker's firmware page. For
+- **Firmware page** in [Win SSD Check](apps/ssd.md#firmware-updates) opens your default browser at the drive maker's firmware page. For
   another maker it opens a Google search (`www.google.com`). The drive's model goes there.
 - The emulator managers take the games' pictures for Steam from SteamGridDB (`www.steamgriddb.com`). They do this
   only with an API key you enter. **Covers** in [Win shadPS4 Manager](apps/shadps4.md#covers),

@@ -37,13 +37,14 @@ def _lit() -> str:
     return f"rgba({color.red()}, {color.green()}, {color.blue()}, 50)"
 
 
-def _menu_style() -> str:
+def _menu_style(symbols: bool = True) -> str:
     theme, side = current_theme(), px(design.POPUP_GLYPH)
+    left = side + px(36) if symbols else px(22)
     return (f"QMenu {{ background:{theme.alt}; border:2px solid {muted(theme)}; border-radius:{px(design.POPUP_RADIUS)}px; "
             f"padding:{px(12)}px; font-size:{px(design.POPUP_FONT)}px; font-weight:600; }}"
             f"QMenu::item {{ min-height:{px(design.POPUP_ROW) - 4}px; border:2px solid transparent; "
             f"border-radius:{px(design.POPUP_ROW_RADIUS)}px; color:{theme.text}; "
-            f"padding:0 {side + px(48)}px 0 {side + px(36)}px; }}"
+            f"padding:0 {side + px(48)}px 0 {left}px; }}"
             f"QMenu::item:selected {{ background:{_lit()}; border-color:{accent()}; color:{theme.text}; }}"
             f"QMenu::item:disabled {{ color:{muted(theme)}; }}"
             "QMenu::indicator { width:0; height:0; }")
@@ -55,16 +56,18 @@ def _round(widget: QWidget) -> None:
 
 
 class Menu(QMenu):
-    """A menu with a symbol before each entry, and a check in the accent behind one that is on."""
+    """A menu with a symbol before each entry, and a check in the accent behind one that is on. Without *symbols* the
+    words alone, for a menu whose entries have none of their own."""
 
-    def __init__(self, parent: QWidget) -> None:
+    def __init__(self, parent: QWidget, symbols: bool = True) -> None:
         super().__init__(parent)
         _round(self)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.setStyleSheet(_menu_style())
-        self.glyphs: dict[QAction, glyphs.Glyph] = {}
+        self.setStyleSheet(_menu_style(symbols))
+        self.symbols = symbols
+        self.glyphs: dict[QAction, glyphs.Glyph | None] = {}
 
-    def add(self, glyph: glyphs.Glyph, text: str, chosen: Callable[[], None], on: bool | None = None) -> QAction:
+    def add(self, glyph: glyphs.Glyph | None, text: str, chosen: Callable[[], None], on: bool | None = None) -> QAction:
         action = self.addAction(text)
         if on is not None:
             action.setCheckable(True)
@@ -72,6 +75,14 @@ class Menu(QMenu):
         action.triggered.connect(lambda _checked=False: chosen())
         self.glyphs[action] = glyph
         return action
+
+    def add_menu(self, text: str) -> Menu:
+        """A menu of its own behind the entry *text*, in the same look."""
+        menu = Menu(self, self.symbols)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)       # it opens again while this one is open
+        menu.setTitle(text)
+        self.addMenu(menu)
+        return menu
 
     def open_under(self, button: QWidget) -> None:
         """Under *button*, in line with its right edge, with the focus on the first entry."""
@@ -84,7 +95,8 @@ class Menu(QMenu):
         for action, glyph in self.glyphs.items():
             row = self.actionGeometry(action)
             top = row.center().y() - side // 2 + 1
-            glyphs.icon(glyph, current_theme().text).paint(painter, QRect(row.left() + px(18), top, side, side))
+            if glyph is not None:
+                glyphs.icon(glyph, current_theme().text).paint(painter, QRect(row.left() + px(18), top, side, side))
             if action.isChecked():
                 glyphs.icon(glyphs.check, accent()).paint(painter, QRect(row.right() - px(18) - side, top, side, side))
 
@@ -196,8 +208,9 @@ def ask(dialog: QDialog) -> int:
             shade.deleteLater()
 
 
-def confirm(window: QWidget, question: str, facts: str, yes: str) -> bool:
-    """One *question* with what will happen under it. Cancel has the focus, so a press too many changes nothing."""
+def confirm(window: QWidget, question: str, facts: str, yes: str, no: str = "Cancel") -> bool:
+    """One *question* with what will happen under it. Cancel, or *no*, has the focus, so a press too many changes
+    nothing."""
     dialog = QDialog(window)
     dialog.setWindowTitle(question)
     text = QLabel(facts)
@@ -209,6 +222,7 @@ def confirm(window: QWidget, question: str, facts: str, yes: str) -> bool:
     layout = QVBoxLayout(dialog)
     layout.addWidget(text)
     layout.addWidget(buttons)
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(no)
     buttons.button(QDialogButtonBox.StandardButton.Cancel).setFocus()
     return ask(dialog) == QDialog.DialogCode.Accepted
 

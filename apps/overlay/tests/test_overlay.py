@@ -7,7 +7,7 @@ from conftest import FakeAmd, FakeCounters, FakeDriver
 from PyQt6.QtCore import Qt
 
 from bc250_core.sensors import CpuLoad, DriverValues, Reading, Sensors
-from bc250_core.theme import ALARM_RED, ORANGE
+from bc250_core.gaming import ACCENT, BAD, SILVER
 from system_overlay import APP_ID, INFO, LOGO_PATH, ROOT, __version__, overlay
 
 
@@ -33,7 +33,7 @@ def test_format_reading():
         "ram": ("4.7 / 9.4 GB", ""),
         "refresh": ("3840 × 2160 · 150 % · 60 Hz", ""),             # the Screen row
         "cpu_temp": ("72 °C", ""),
-        "gpu_temp": ("91 °C", ALARM_RED),
+        "gpu_temp": ("91 °C", BAD),
         "nvme_temp": ("40 °C", ""),
         "net": ("↓ 2.1 MB/s · ↑ 80.0 KB/s", ""),
         "disk": ("R 150.0 MB/s · W 0 B/s", ""),
@@ -55,10 +55,10 @@ def test_screen_without_a_refresh_rate():
     assert overlay._screen((1280, 720, 0.0, 1.0)) == "1280 × 720 · 100 %"
 
 
-def test_warm_is_orange_and_hot_is_red():
-    """Two steps that differ (owner, 06-12-2026): orange from 80 °C, core's ALARM_RED from 90 °C."""
-    assert overlay._temp(80.0) == ("80 °C", ORANGE)
-    assert overlay._temp(79.4)[1] == "" and overlay._temp(90.0)[1] == ALARM_RED != ORANGE
+def test_warm_is_amber_and_hot_is_orange():
+    """Two steps that differ (owner, 22-12-2026): the accent from 80 °C, orange from 90 °C."""
+    assert overlay._temp(80.0) == ("80 °C", ACCENT)
+    assert overlay._temp(79.4)[1] == "" and overlay._temp(90.0)[1] == BAD != ACCENT
 
 
 def test_window_shows_the_machine(qapp, machine):
@@ -114,7 +114,7 @@ def test_rows_can_be_hidden(qapp, machine):
     w.show()
     height = w.height()
     rows = next(a.menu() for a in w.build_menu().actions() if a.text() == "Rows")
-    next(a for a in rows.actions() if a.text() == "Disk").toggle()
+    next(a for a in rows.actions() if a.text() == "Disk").trigger()
     assert w.values["disk"].isHidden() and w.captions["disk"].isHidden()
     assert w.height() < height                                     # the window shrinks with it
     w.close()
@@ -123,6 +123,52 @@ def test_rows_can_be_hidden(qapp, machine):
     again.set_row_visible("disk", True)
     assert again.hidden_rows() == set()
     again.close()
+
+
+def test_the_text_is_read_from_the_couch(qapp, machine):
+    """Owner, 22-12-2026: 20 px in silver, a hot value in its own color."""
+    w = overlay.OverlayWindow(machine)
+    for label in (w.captions["cpu"], w.values["cpu"], w.values["gpu_temp"]):
+        label.ensurePolished()
+        assert label.font().pixelSize() == overlay.FONT_PX == 20
+    assert SILVER in w.values["cpu"].styleSheet() and BAD in w.values["gpu_temp"].styleSheet()
+    w.close()
+
+
+def test_the_style_is_set_only_when_the_color_changes(qapp, machine, monkeypatch):
+    w = overlay.OverlayWindow(machine)
+    changed = []
+    for label in w.values.values():
+        monkeypatch.setattr(label, "setStyleSheet", changed.append)
+    w.refresh()
+    assert changed == []
+    w.close()
+
+
+def test_it_opens_inside_the_screen(qapp, machine):
+    """A place saved at the right edge by a smaller window."""
+    w = overlay.OverlayWindow(machine)
+    room = w.screen().availableGeometry()
+    w.move(room.right() - 100, room.bottom() - 50)
+    w.close()
+    again = overlay.OverlayWindow(machine)
+    assert room.contains(again.geometry())
+    again.close()
+
+
+def test_the_menu_opens_its_rows_twice(qapp, machine):
+    """A menu behind an entry stays while its own menu is open."""
+    w = overlay.OverlayWindow(machine)
+    w.show()
+    menu = w.build_menu()
+    rows = next(a.menu() for a in menu.actions() if a.text() == "Rows")
+    for _ in range(2):
+        rows.popup(w.pos())
+        rows.grab()
+        rows.close()
+        qapp.sendPostedEvents(None, 52)             # DeferredDelete
+        assert len(rows.actions()) == len(overlay.ROWS) and rows.actions()[0].isChecked()
+    w.close()
 
 
 def test_the_last_row_stays(qapp, machine):
@@ -138,7 +184,7 @@ def test_menu_choices_are_remembered(qapp, machine):
     menu = w.build_menu()
     background = next(a.menu() for a in menu.actions() if a.text() == "Background")
     next(a for a in background.actions() if a.text() == "Very see-through").trigger()
-    next(a for a in menu.actions() if a.text() == "Always on top").toggle()
+    next(a for a in menu.actions() if a.text() == "Always on top").trigger()
     w.close()
     again = overlay.OverlayWindow(machine)
     assert again.settings.get("background") == 35 and again.settings.get("on_top") is False

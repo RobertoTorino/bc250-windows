@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window, a card (core's card.py): the name, the state's symbol with the other symbols at the right end, the
-boxes (the camera, its USB speed, its driver, its firmware, its exposure), the actions as pills (Allow access, Load
-firmware, Download, Use a file; Start preview, Save picture, Full screen), then the settings and the picture.
+"""The window, in core's full-screen template (owner, 22-12-2026), on two pages:
 
-Every second it looks for the camera among Windows' USB devices (camera.py). Without firmware the camera is a boot
-loader. Allow access gives the bootloader Microsoft's WinUSB driver, once for each USB port, through Windows'
-administrator prompt (driver.py). Then the window sends the firmware (loader.py through winusb.py): by itself once
-per plug-in while Load by itself is on, and on Load firmware. Once the camera is a webcam, the app sets its exposure
-to automatic and keeps its driver open while the app runs (picture.py): Windows powers an unused camera down, and it
-wakes with its own dark exposure again.
+  Picture  what the camera shows, large, with Start and Stop, the full screen, the mode, and which half to show.
+  Camera   the camera's state, its USB speed, driver, firmware and exposure, what to do next, and the buttons for it.
+
+Every second it looks for the camera among Windows' USB devices (camera.py), and every three seconds while another
+window has the focus. Without firmware the camera is a boot loader. Allow access gives the bootloader Microsoft's
+WinUSB driver, once for each USB port, through Windows' administrator prompt (driver.py). Then the window sends the
+firmware (loader.py through winusb.py): by itself once per plug-in while Load by itself is on, and on Load firmware.
+Once the camera is a webcam, the app sets its exposure to automatic and keeps its driver open while the app runs
+(picture.py): Windows powers an unused camera down, and it wakes with its own dark exposure again.
 
 The preview shows the camera's picture in every mode it reports (preview.py), also full screen (full_picture.py),
 with screenshots, recordings, zoom and black and white; the window owns the look (preview.Look) and the recording
@@ -16,24 +17,26 @@ with screenshots, recordings, zoom and black and white; the window owns the look
 
 from __future__ import annotations
 
-import html
 import time
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from PyQt6.QtCore import QRect, QStandardPaths, Qt, QTimer
-from PyQt6.QtGui import QImage, QPixmap
-from PyQt6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QSizePolicy
+from PyQt6.QtGui import QImage
+from PyQt6.QtWidgets import (
+    QDialog, QDialogButtonBox, QFileDialog, QGridLayout, QLabel, QPlainTextEdit, QVBoxLayout, QWidget,
+)
 
 from bc250_core import applog, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
-from bc250_core.card import CardWindow
+from bc250_core.full import glyphs, popups
+from bc250_core.full.pages import Output, Page, PagedWindow, StateButton, ValueBox
+from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import private, show_in_folder
-from bc250_core.settings import restore_geometry, save_geometry
-from bc250_core.symbols import StateInfo, check
-from bc250_core.theme import GREEN, GREY, ORANGE, STATE_COLORS
+from bc250_core.theme import STATE_COLORS
 from bc250_core.updates import UpdateChecker, failure_text
-from bc250_core.widgets import ActionPill, InfoButton, MetricBox
+from bc250_core.widgets import about, accent
 
 from . import APP_ID, APP_NAME, INFO, __version__, camera, driver, firmware, loader, modes, picture, record, winusb
 from . import preview as picture_look
@@ -41,24 +44,26 @@ from .camera import Camera
 from .full_picture import FullPicture
 from .settings import BANDWIDTH_NAMES, VIEWS, CameraSettings
 
-INTERVAL_MS = 1000
+PICTURE, CAMERA = range(2)          # the pages
+NONE = "—"
+WARN = STATE_COLORS["warn"]
+INTERVAL_MS, AWAY_MS = 1000, 3000   # between two looks for the camera; the second while another window has the focus
 AUTO_GRACE_S = 2.0                  # a bootloader just plugged in: Windows finishes setting it up first
-PICTURE_MIN = (640, 360)
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/webcam/"
 ABOUT = ("Makes the PS5 HD Camera (CFI-ZEY1) a webcam on Windows. The camera has no memory of its own. It needs its "
          "firmware each time you plug it in, as on a PlayStation. Then every app lists it as a webcam.<br><br>"
          "The app keeps the camera's exposure on automatic while it is open. Leave it open while you use the "
          "camera in another app.<br><br>"
-         f'<a href="{WIKI_URL}">More in the wiki</a>.<br><br>License: GPL-3.0-or-later.')
-BANDWIDTH_INFO = ("The firmware asks for the most video bandwidth USB 3 has. Some USB controllers refuse that, and "
-                  "then the largest modes give no picture. Reduced asks for two thirds of it. Every one-camera mode "
-                  "still runs at its full rate.<br><br>A change counts from the next time the app sends the "
-                  "firmware. So unplug the camera and plug it in again.<br><br>"
-                  f'<a href="{WIKI_URL}#usb-bandwidth">More in the wiki</a>.')
+         "<b>USB bandwidth</b>: the firmware asks for the most video bandwidth USB 3 has. Some USB controllers refuse "
+         "that, and then the largest modes give no picture. Reduced asks for two thirds of it. Every one-camera mode "
+         f"still runs at its full rate. <a href='{WIKI_URL}#usb-bandwidth'>More about it</a>.<br><br>"
+         f"<a href='{WIKI_URL}'>{APP_NAME} in the wiki</a><br><br>License: GPL-3.0-or-later.")
 DRIVERS = {"winusb": "WinUSB", "usbccgp": "Webcam"}
 DRIVER_TIPS = {"winusb": "Microsoft's WinUSB driver has the bootloader. The app can send the firmware.",
                "usbccgp": "Windows' own webcam driver has the camera."}
-NO_CAMERA = "Plug the PS5 HD Camera into a USB 3 port. The app finds it by itself."
+PLUG_IN = "Plug the PS5 HD Camera into a USB 3 port. The app finds it by itself."
+HALVES = {"both": "Both, or one half", "left": "The lens on your left", "right": "The lens on your right"}
+CAMERA_HINT = "The camera needs its firmware each time you plug it in."
 
 
 def _job(function: Callable, *args, **kwargs) -> Callable[[], object]:
@@ -74,27 +79,63 @@ def _job(function: Callable, *args, **kwargs) -> Callable[[], object]:
 def speed_text(found: Camera | None) -> str:
     """The camera's USB speed, short enough for a box."""
     if found is None or found.speed is None:
-        return "—"
+        return NONE
     if found.speed.super_speed_plus:
         return "10 Gbit/s"
     return "5 Gbit/s" if found.speed.super_speed else "USB 2"
 
 
-class MainWindow(CardWindow):
+def message(title: str, text: str, parent: QWidget) -> QDialog:
+    dialog = QDialog(parent)
+    dialog.setWindowTitle(title)
+    label = QLabel(text)
+    label.setTextFormat(Qt.TextFormat.PlainText)
+    label.setWordWrap(True)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+    buttons.rejected.connect(dialog.accept)
+    layout = QVBoxLayout(dialog)
+    layout.addWidget(label)
+    layout.addWidget(buttons)
+    return dialog
+
+
+def _show(button: StateButton, word: str, caption: str, color: str | None = None) -> None:
+    """Only what changed is painted again."""
+    if button.text() != word:
+        button.setText(word)
+        button.setAccessibleName(f"{word}, {caption}")
+        button.update()
+    button.show_state(caption, color)
+
+
+def _row(widgets: list[QWidget]) -> QGridLayout:
+    """*widgets* in equal places over the whole width."""
+    row = QGridLayout()
+    for x, widget in enumerate(widgets):
+        row.addWidget(widget, 0, x)
+        row.setColumnStretch(x, 1)
+    return row
+
+
+class MainWindow(PagedWindow):
+    FULL_WIDTH = 1880
+
     def __init__(self, find: Callable[[], list[Camera]] = camera.find, allow: Callable[[str], str] = driver.ask,
                  load: Callable[..., loader.Outcome] = loader.load,
                  open_device: Callable[[str], object] = winusb.Device, keep: Callable[[str], object] = picture.keep,
                  firmware_home: Path | None = None, get: firmware.Get | None = None, preview=None,
                  camera_modes: Callable[[], list[modes.Mode]] = picture_look.camera_modes,
                  clock: Callable[[], float] = time.monotonic, recording: record.Recording | None = None,
-                 pictures: Callable[[], Path] = record.pictures, videos: Callable[[], Path] = record.videos) -> None:
+                 pictures: Callable[[], Path] = record.pictures, videos: Callable[[], Path] = record.videos,
+                 ask: Callable[[QDialog], int] = popups.ask, confirm: Callable[..., bool] = popups.confirm) -> None:
         """*find*, *allow*, *load*, *open_device* and *keep*: the camera's steps (tests pass fakes); *preview*: the
         camera's frames; *recording*, *pictures* and *videos*: the full screen's recording and where its screenshots
-        and videos go."""
-        super().__init__(APP_NAME, __version__, ABOUT, state=StateInfo("Camera", check, GREEN, ORANGE))
+        and videos go; *ask* and *confirm* show a dialog."""
+        super().__init__(INFO, WIKI_URL)
         self.log = applog.logger(APP_ID)
-        self.settings = CameraSettings(INFO, self)
+        self.choices = CameraSettings(INFO, self)
         self.find, self.allow, self.load, self.open_device, self.keep = find, allow, load, open_device, keep
+        self.ask, self.confirm = ask, confirm
         self.firmware_home = firmware_home
         self.get = get or firmware._get
         self.camera_modes = camera_modes
@@ -112,9 +153,9 @@ class MainWindow(CardWindow):
         self.ready = ""                     # the webcam the preview is for: its video interface
         self.modes: list[modes.Mode] = []
         self.image: QImage | None = None    # the last frame, whole
-        self.look = picture_look.Look(gray=bool(self.settings.get("gray")))   # how the full screen shows it
+        self.shows = picture_look.Look(gray=bool(self.choices.get("gray")))   # how the full screen shows it
         self.last: QImage | None = None     # what the full screen shows now (the view, the look): recorded so
-        self.full: FullPicture | None = None
+        self.full_picture: FullPicture | None = None
         self.recording = recording or record.Recording(parent=self)
         self.recording.finished.connect(self._recorded)
         self.recording.failed.connect(self._record_failed)
@@ -123,80 +164,9 @@ class MainWindow(CardWindow):
         self.pictures = pictures
         self.videos = videos
 
-        self.camera_box = MetricBox("Camera")
-        self.usb_box = MetricBox("USB")
-        self.driver_box = MetricBox("Driver")
-        self.firmware_box = MetricBox("Firmware")
-        self.exposure_box = MetricBox("Exposure")
-        self.allow_pill = ActionPill("Allow access", "Driver, once per port")
-        self.allow_pill.clicked.connect(self.allow_access)
-        self.load_pill = ActionPill("Load firmware", "Click to send", "Sends the firmware to the camera now.")
-        self.load_pill.clicked.connect(lambda: self.start_load(quiet=False))
-        self.download_pill = ActionPill("Download", "Firmware")
-        self.download_pill.clicked.connect(self.download)
-        self.file_pill = ActionPill("Use a file", "Firmware", "Uses a firmware file you have, for example one with "
-                                    "a fix for a dark picture.")
-        self.file_pill.clicked.connect(self.use_file)
-        self.preview_pill = ActionPill("Start preview", "Picture", "Other apps can show the camera while the "
-                                       "preview runs.")
-        self.preview_pill.clicked.connect(self.toggle_preview)
-        self.save_pill = ActionPill("Save picture", "PNG", "Saves what the preview shows, at the camera's own size.")
-        self.save_pill.clicked.connect(self.save_picture)
-        self.full_pill = ActionPill("Full screen", "Picture", "The picture over the whole screen, with screenshots, "
-                                    "recordings, zoom and black and white. Esc brings you back.")
-        self.full_pill.clicked.connect(self.enter_full)
-        self.set_rows([self.camera_box, self.usb_box, self.driver_box, self.firmware_box, self.exposure_box],
-                      [self.allow_pill, self.load_pill, self.download_pill, self.file_pill],
-                      [self.preview_pill, self.save_pill, self.full_pill])
-
-        loading = QHBoxLayout()
-        self.autoload = QCheckBox("Load it by itself when the camera is plugged in")
-        self.autoload.setToolTip("While this app is open, it sends the firmware as soon as the camera has its "
-                                 "driver.")
-        self.autoload.setChecked(self.settings.get("autoload"))
-        self.autoload.toggled.connect(lambda on: self.settings.set("autoload", on))
-        self.bandwidth_combo = QComboBox()
-        for key, text in BANDWIDTH_NAMES.items():
-            self.bandwidth_combo.addItem(text, key)
-        self.bandwidth_combo.setCurrentIndex(max(0, self.bandwidth_combo.findData(self.settings.get("bandwidth"))))
-        self.bandwidth_combo.activated.connect(lambda _i: self.settings.set("bandwidth",
-                                                                            self.bandwidth_combo.currentData()))
-        self.bandwidth_info = InfoButton(BANDWIDTH_INFO, "What USB bandwidth does")
-        loading.addWidget(self.autoload)
-        loading.addSpacing(16)
-        loading.addWidget(QLabel("USB bandwidth"))
-        loading.addWidget(self.bandwidth_combo)
-        loading.addWidget(self.bandwidth_info)
-        loading.addStretch(1)
-        self.page.addLayout(loading)
-
-        choice = QHBoxLayout()
-        self.mode_combo = QComboBox()
-        self.mode_combo.setMinimumContentsLength(32)
-        self.mode_combo.setToolTip("Every mode the camera reports. A mode gives one camera's picture, or both side by "
-                                   "side.")
-        self.mode_combo.activated.connect(self.set_mode)
-        self.view_combo = QComboBox()
-        for key, text in VIEWS.items():
-            self.view_combo.addItem(text, key)
-        self.view_combo.setCurrentIndex(max(0, self.view_combo.findData(self.settings.get("view"))))
-        self.view_combo.setToolTip("A mode with both cameras sends their pictures side by side in one frame. Each half "
-                                   "is the lens on that side as you face the camera.")
-        self.view_combo.activated.connect(self.set_view)
-        choice.addWidget(QLabel("Mode"))
-        choice.addWidget(self.mode_combo)
-        choice.addSpacing(16)
-        choice.addWidget(QLabel("Show"))
-        choice.addWidget(self.view_combo)
-        choice.addStretch(1)
-        self.page.addLayout(choice)
-
-        self.picture = QLabel()
-        self.picture.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.picture.setWordWrap(True)                  # its texts: no camera, a preview that failed
-        self.picture.setMinimumSize(*PICTURE_MIN)
-        self.picture.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self.page.addWidget(self.picture, 1)
+        self.save_symbols: list[SymbolButton] = []
+        self.set_pages(Page("Picture", self._symbols(), self._picture_page()),
+                       Page("Camera", self._symbols(), self._camera_page(), CAMERA_HINT))
 
         self.allow_job = UpdateChecker(self)
         self.allow_job.finished.connect(self._allow_done)
@@ -215,12 +185,93 @@ class MainWindow(CardWindow):
         self.preview.picture.connect(self._frame)
         self.preview.failed.connect(self._preview_failed)
 
-        self.timer = QTimer(self, interval=INTERVAL_MS)
-        self.timer.timeout.connect(self._look)
-        self.timer.start()
-        if not restore_geometry(self, self.settings.qsettings):
-            self.resize(self.width(), 860)
-        self._look()
+        self.watch = QTimer(self, interval=INTERVAL_MS)
+        self.watch.timeout.connect(self.look_for_camera)
+        self.watch.start()
+        self.look_for_camera()
+
+    # ------------------------------------------------------------------ the pages
+    def _symbols(self) -> list[QWidget]:
+        again = SymbolButton(glyphs.refresh, "Look for the camera again, and try again what failed")
+        again.clicked.connect(lambda: self.refresh())
+        save = SymbolButton(glyphs.camera, "Save the picture as a PNG, at the camera's own size")
+        save.clicked.connect(lambda: self.save_picture())
+        self.save_symbols.append(save)
+        return [again, save, InfoSymbol(about(APP_NAME, __version__, ABOUT))]
+
+    @staticmethod
+    def _button(word: str, caption: str, action: Callable[[], object], tooltip: str = "") -> StateButton:
+        button = StateButton(word, caption, tooltip)
+        button.clicked.connect(lambda: action())
+        return button
+
+    def _picture_page(self) -> QWidget:
+        self.picture = picture_look.FramedPicture()
+        self.start_button = self._button("Start", "The picture", self.toggle_preview)
+        self.full_button = self._button("Full screen", "Zoom, record, screenshot", self.enter_full,
+                                        "Esc brings you back.")
+        self.mode_button = self._button("No mode", "", self.open_modes, "Every mode the camera reports. A mode gives "
+                                        "one camera's picture, or both side by side.")
+        self.view_button = self._button("Whole frame", "", self.open_views, "A mode with both cameras sends their "
+                                        "pictures side by side in one frame. Each half is the lens on that side as "
+                                        "you face the camera.")
+        page = QWidget()
+        whole, column = QGridLayout(page), QGridLayout()
+        for y, button in enumerate((self.start_button, self.full_button, self.mode_button, self.view_button)):
+            column.addWidget(button, y, 0)
+        column.setRowStretch(4, 1)
+        whole.addWidget(self.picture, 0, 0)
+        whole.addLayout(column, 0, 1)
+        whole.setColumnStretch(0, 3)
+        whole.setColumnStretch(1, 1)
+        return page
+
+    def _camera_page(self) -> QWidget:
+        self.camera_box, self.usb_box = ValueBox(camera.NAME), ValueBox("USB speed")
+        self.driver_box, self.firmware_box, self.exposure_box = (ValueBox(caption) for caption in
+                                                                 ("Driver", "Firmware", "Exposure"))
+        self.allow_button = self._button("Allow access", "Once per USB port", self.allow_access)
+        self.load_button = self._button("Load firmware", "Sends it now", partial(self.start_load, quiet=False))
+        self.download_button = self._button("Download", "The firmware", self.download)
+        self.file_button = self._button("Use a file", "Firmware you have", self.use_file, "For example one with a fix "
+                                        "for a dark picture")
+        self.bandwidth_button = self._button("", "USB bandwidth", self.open_bandwidths, "How much of USB 3 the camera "
+                                             "asks for. A change counts from the next time the app sends the firmware, "
+                                             "so unplug the camera and plug it in again.")
+        self.auto_button = self._button("Load by itself", "", self.toggle_autoload, "While this app is open, it sends "
+                                        "the firmware as soon as the camera has its driver.")
+        self.text = Output()
+        self.text.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
+        self.text.setMinimumHeight(1)
+        page = QWidget()
+        whole = QVBoxLayout(page)
+        whole.addLayout(_row([self.camera_box, self.usb_box, self.driver_box, self.firmware_box, self.exposure_box]))
+        whole.addLayout(_row([self.allow_button, self.load_button, self.download_button, self.file_button,
+                              self.bandwidth_button, self.auto_button]))
+        whole.addWidget(self.text, 1)
+        return page
+
+    def open_page(self, number: int) -> None:
+        super().open_page(number)
+        self._show_hint()
+
+    def _show_hint(self) -> None:
+        found, hint = self.current(), CAMERA_HINT
+        if self.page == PICTURE:
+            hint = ("" if found is None else "Other apps can show the camera at the same time."
+                    if found.state == camera.READY_STATE else "The Camera page says what the camera needs.")
+        if hint != self.hint:
+            self.hint = hint
+            self.show_message()
+
+    def tell(self, title: str, text: str) -> None:
+        self.ask(message(title, private(text), self))
+
+    def set_active(self, active: bool) -> None:
+        """Another window has the focus: a camera plugged in then still gets its firmware, a little later."""
+        if active != self.active:
+            self.watch.setInterval(INTERVAL_MS if active else AWAY_MS)
+        super().set_active(active)
 
     # ------------------------------------------------------------------ state
     def current(self) -> Camera | None:
@@ -232,9 +283,9 @@ class MainWindow(CardWindow):
         self.kept_for, self.kept_problem = "", ""
         self.tried.clear()
         self.problem.clear()
-        self._look()
+        self.look_for_camera()
 
-    def _look(self) -> None:
+    def look_for_camera(self) -> None:
         self.cameras = self.find()
         now = self.clock()
         boots = [found for found in self.cameras if found.state == camera.BOOT_LOADER]
@@ -248,7 +299,7 @@ class MainWindow(CardWindow):
         self._sync_preview()
 
     def _auto_load(self, boots: list[Camera], now: float) -> None:
-        if self.loading or not self.settings.get("autoload") or firmware.read(self.firmware_home) is None:
+        if self.loading or not self.choices.get("autoload") or firmware.read(self.firmware_home) is None:
             return
         for boot in boots:
             if boot.instance not in self.tried and now - self.seen[boot.instance] >= AUTO_GRACE_S:
@@ -256,72 +307,105 @@ class MainWindow(CardWindow):
                 self.start_load(boot, quiet=True)
                 return
 
+    def _state(self, found: Camera | None, data: bytes | None) -> tuple[str, str | None, str]:
+        """The camera's state in a word, the color of its frame, and what it means."""
+        state = found.state if found else ""
+        if self.loading:
+            return "Loading", None, "The app sends the firmware. The camera comes back as a webcam in a few seconds."
+        if found is None:
+            return "Not found", None, f"No camera found.\n\n{PLUG_IN}"
+        if state == camera.PS4:
+            return "Not usable", WARN, "This is a PS4 Camera on Sony's adapter. The app has no firmware for it."
+        if state == camera.READY_STATE and not found.webcam:
+            return "Starting", None, "The camera is back. Windows sets up the webcam."
+        if state == camera.READY_STATE:
+            return "Ready", None, (
+                f"The camera is a webcam now. Other apps list it as \"{found.webcam}\".\n\nLeave this app open while "
+                "you use the camera in another app. It keeps the exposure on automatic. Without that, the picture is "
+                "almost black.")
+        sends = "The app sends the firmware by itself" if self.choices.get("autoload") else "Load firmware sends it"
+        by_itself = f"{sends}, and the camera becomes a webcam."
+        get = f"Download gets the firmware, {firmware.PINNED.size // 1024} KB from GitHub."
+        if state == camera.NO_DRIVER:
+            steps = ["Allow access gives it Microsoft's driver. Windows asks for an administrator.",
+                     *([get] if data is None else []), by_itself]
+            return "No access", WARN, "The camera has no driver on this USB port yet.\n\n" + "\n".join(
+                f"{number}. {step}" for number, step in enumerate(steps, 1))
+        if data is None:
+            return "No firmware", WARN, f"The camera waits for its firmware.\n\n1. {get}\n2. {by_itself}"
+        if found.instance in self.problem:
+            return "Not loaded", WARN, (f"{self.problem[found.instance]}\n\nLoad firmware tries again. Or unplug the "
+                                        "camera and plug it in again.")
+        return "Waiting", None, f"The camera waits for its firmware.\n\n{by_itself}"
+
     def show_state(self) -> None:
         found = self.current()
         data = firmware.read(self.firmware_home)
         state = found.state if found else ""
-        if self.loading:
-            status = ("Loading the firmware", "info", "The camera comes back as a webcam in a few seconds.")
-        elif found is None:
-            status = ("No camera", "neutral", NO_CAMERA)
-        elif state == camera.PS4:
-            status = ("PS4 Camera", "warn", "This is a PS4 Camera on Sony's adapter. The app has no firmware for it.")
-        elif state == camera.READY_STATE:
-            status = (("Ready", "ok", f"The {found.name} is a webcam now. Apps list it as \"{found.webcam}\".")
-                      if found.webcam else ("Starting", "info", "The camera is back. Windows sets up the webcam."))
-        elif state == camera.NO_DRIVER:
-            status = ("No access", "warn", "Allow access gives the camera's bootloader its driver.")
-        elif data is None:
-            status = ("Needs its firmware", "warn", "Download it or use a file of your own.")
-        elif found.instance in self.problem:
-            status = ("Firmware not loaded", "bad", self.problem[found.instance])
-        else:
-            status = ("Waiting for its firmware", "info", "Load firmware sends it now.")
-        self.state.set_status(*status)
-
-        self.camera_box.set_value(found.name if found else "—", "" if found else NO_CAMERA)
+        word, color, text = self._state(found, data)
+        name = found.name if found else camera.NAME
+        if name != self.camera_box.caption:
+            self.camera_box.caption = name
+            self.camera_box.update()
+        self.camera_box.set_value(word, "", color)
+        if private(text) != self.text.toPlainText():
+            self.text.setPlainText(private(text))
         slow = found is not None and found.slow
         self.usb_box.set_value(speed_text(found), "The camera's video needs a USB 3 port (5 Gbit/s). This one is "
-                                                  "slower. Use a blue port." if slow else "")
-        self.usb_box.set_colour(STATE_COLORS["warn"] if slow else GREY)
+                               "slower. Use a blue port." if slow else "", WARN if slow else None)
         service = found.device.service.lower() if found else ""
         missing = state == camera.NO_DRIVER
-        self.driver_box.set_value(DRIVERS.get(service, found.device.service or "None") if found else "—",
-                                  "The bootloader has no driver yet. Allow access gives it one." if missing else
-                                  DRIVER_TIPS.get(service, ""))
-        self.driver_box.set_colour(STATE_COLORS["warn"] if missing else GREY)
-        self._show_firmware(data)
+        self.driver_box.set_value(DRIVERS.get(service, found.device.service or "None") if found else NONE,
+                                  DRIVER_TIPS.get(service, ""), WARN if missing else None)
+        self._show_firmware(data, needed=state in (camera.NO_DRIVER, camera.BOOT_LOADER))
         self._show_exposure(found)
 
-        self.allow_pill.setEnabled(missing and not self.allow_job.running)
-        self.allow_pill.setToolTip(
+        self.allow_button.setEnabled(missing and not self.allow_job.running)
+        self.allow_button.setToolTip(
             "Gives the camera's bootloader Microsoft's WinUSB driver. Windows asks for an administrator." if missing
             else "The bootloader has its driver on this USB port." if state == camera.BOOT_LOADER
             else "Needed once for each USB port, before the camera has its firmware.")
-        self.load_pill.setEnabled(state == camera.BOOT_LOADER and data is not None and not self.loading)
+        self.load_button.setEnabled(state == camera.BOOT_LOADER and data is not None and not self.loading)
         pinned = data is not None and firmware.sha256(data) == firmware.PINNED.sha256
-        self.download_pill.setEnabled(not self.download_job.running and not pinned)
-        self.download_pill.setToolTip(
+        self.download_button.setEnabled(not self.download_job.running and not pinned)
+        self.download_button.setToolTip(
             "The app has this file already." if pinned else
             f"Downloads the camera's firmware ({firmware.PINNED.size // 1024} KB) from {firmware.PINNED.source} "
             "and checks it.")
-        self.even([self.camera_box])        # a longer value widens every place: the card stays a full row wide
+        _show(self.bandwidth_button, BANDWIDTH_NAMES[self.bandwidth()].partition(":")[0], "USB bandwidth")
+        auto = bool(self.choices.get("autoload"))
+        self.auto_button.show_state("On, when plugged in" if auto else "Off", accent() if auto else None)
+        self._show_hint()
 
     def _show_exposure(self, found: Camera | None) -> None:
         if found is None or found.state != camera.READY_STATE:
-            self.exposure_box.set_value("—", "The app sets the exposure once the camera is a webcam.")
-            self.exposure_box.set_colour(GREY)
+            self.exposure_box.set_value(NONE, "The app sets the exposure once the camera is a webcam.")
         elif self.kept is not None:
-            self.exposure_box.set_value("Auto", "The app keeps the exposure on automatic while it is open. Leave "
-                                                "it open while you use the camera in another app.")
-            self.exposure_box.set_colour(STATE_COLORS["ok"])
+            self.exposure_box.set_value("Auto", "The app keeps the exposure on automatic while it is open.")
         elif self.kept_problem:
             self.exposure_box.set_value("Own", "The camera kept its own exposure, so the picture may be dark: "
-                                               f"{self.kept_problem} The refresh symbol tries again.")
-            self.exposure_box.set_colour(STATE_COLORS["warn"])
+                                               f"{self.kept_problem} The refresh symbol tries again.", WARN)
         else:
             self.exposure_box.set_value("Setting", "The app is setting the exposure to automatic.")
-            self.exposure_box.set_colour(GREY)
+
+    def bandwidth(self) -> str:
+        chosen = self.choices.get("bandwidth")
+        return chosen if chosen in BANDWIDTH_NAMES else "reduced"
+
+    def open_bandwidths(self) -> popups.Menu:
+        menu = popups.Menu(self, symbols=False)
+        for key, text in BANDWIDTH_NAMES.items():
+            menu.add(None, text, partial(self.set_bandwidth, key), on=key == self.bandwidth())
+        menu.open_under(self.bandwidth_button)
+        return menu
+
+    def set_bandwidth(self, key: str) -> None:
+        self.choices.set("bandwidth", key)
+        self.show_state()
+
+    def toggle_autoload(self) -> None:
+        self.choices.set("autoload", not self.choices.get("autoload"))
+        self.show_state()
 
     # --------------------------------------------------------------- exposure
     def _sync_exposure(self) -> None:
@@ -362,31 +446,29 @@ class MainWindow(CardWindow):
                 pass
 
     # --------------------------------------------------------------- firmware
-    def _show_firmware(self, data: bytes | None) -> None:
-        """The file and its SHA-256 check: green for a file the app knows, orange for one of the user's own."""
+    def _show_firmware(self, data: bytes | None, needed: bool) -> None:
+        """The file and its SHA-256 check: framed for a file of the user's own, and for none while the camera *needed*
+        one."""
         if data is None:
-            self.firmware_box.set_value("None", "No firmware yet. Download it or use a file of your own.")
-            self.firmware_box.set_colour(GREY)
+            self.firmware_box.set_value("None", "No firmware yet. Download it or use a file of your own.",
+                                        WARN if needed else None)
             return
         found, digest = firmware.known(data), firmware.sha256(data)
-        where = html.escape(private(firmware.path(self.firmware_home)))
-        check_ = (f"SHA-256 checked: it is the known file {found.name}." if found else
-                  "SHA-256 checked: not a file the app knows. Using it is your choice. The camera may not take it.")
-        self.firmware_box.set_value(firmware.short(data), f"{check_}\nSHA-256 {digest}\n{where}")
-        self.firmware_box.set_colour(STATE_COLORS["ok" if found else "warn"])
+        check = (f"SHA-256 checked: it is the known file {found.name}." if found else
+                 "SHA-256 checked: not a file the app knows. Using it is your choice. The camera may not take it.")
+        self.firmware_box.set_value(firmware.short(data), f"{check}\nSHA-256 {digest}\n"
+                                    f"{private(firmware.path(self.firmware_home))}", None if found else WARN)
 
     def allow_access(self) -> None:
         found = self.current()
         if found is None or found.state != camera.NO_DRIVER or self.allow_job.running:
             return
-        answer = QMessageBox.question(
-            self, window_title("Allow access"),
-            "Give the camera's bootloader its driver?\n\n"
+        if not self.confirm(
+            self, "Give the camera its driver?",
             "The app installs Microsoft's WinUSB driver on the bootloader.\n"
             "The driver ships with Windows.\n"
             "It is needed once for each USB port.\n\n"
-            "Windows will ask for an administrator's approval.")
-        if answer != QMessageBox.StandardButton.Yes:
+            "Windows will ask for an administrator's approval.", "Allow access"):
             return
         self.log.info("Allow access: asking Windows for an administrator.")
         self.allow_job.start(_job(self.allow, found.instance))
@@ -396,17 +478,17 @@ class MainWindow(CardWindow):
         problem = str(result) if result else ""
         if problem:
             self.log.warning(f"Allow access: {problem}")
-            QMessageBox.warning(self, window_title("Allow access"), problem)
+            self.tell("Allow access", problem)
         else:
             self.log.info("Allow access: WinUSB is the bootloader's driver.")
-        self._look()
+        self.look_for_camera()
 
     def start_load(self, boot: Camera | None = None, quiet: bool = False) -> None:
         boot = boot or self.current()
         data = firmware.read(self.firmware_home) if boot and boot.state == camera.BOOT_LOADER else None
         if data is None or self.loading:
             return
-        bandwidth = self.settings.get("bandwidth")
+        bandwidth = self.choices.get("bandwidth")
         self.loading, self.quiet, self.loading_port = True, quiet, boot.instance
         self.log.info(f"Loading the firmware: {firmware.describe(data)}, {bandwidth} bandwidth.")
         self.load_job.start(lambda: self.load(boot, data, bandwidth, open_device=self.open_device, find=self.find))
@@ -418,26 +500,24 @@ class MainWindow(CardWindow):
         if not outcome.ok:
             self.problem[self.loading_port] = outcome.message
             if not self.quiet:
-                QMessageBox.warning(self, window_title("Load firmware"), outcome.message)
-        self._look()
+                self.tell("Load firmware", outcome.message)
+        self.look_for_camera()
 
     def download(self) -> None:
         pinned = firmware.PINNED
-        answer = QMessageBox.question(
-            self, window_title("Download the firmware"),
-            "Download the PS5 HD Camera's firmware?\n\n"
+        if self.confirm(
+            self, "Download the camera's firmware?",
             f"The file is {pinned.size // 1024} KB, from {pinned.source}.\n"
             "The app checks that it is the expected file.\n"
-            "This is the app's only use of the network.")
-        if answer == QMessageBox.StandardButton.Yes:
+            "This is the app's only use of the network.", "Download"):
             self.download_job.start(_job(firmware.download, self.firmware_home, self.get))
             self.show_state()
 
     def _download_done(self, result) -> None:
         if isinstance(result, (firmware.FirmwareError, OSError)):
-            QMessageBox.warning(self, window_title("Download the firmware"), str(result))
+            self.tell("Download the firmware", str(result))
         self.problem.clear()
-        self._look()
+        self.look_for_camera()
 
     def use_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, window_title("Use a firmware file"), str(Path.home()),
@@ -449,11 +529,11 @@ class MainWindow(CardWindow):
         try:
             firmware.take(path, self.firmware_home)
         except firmware.FirmwareError as exc:
-            QMessageBox.warning(self, window_title("Use a firmware file"), f"{path.name} was not used: {exc}")
+            self.tell("Use a firmware file", f"{path.name} was not used: {exc}")
             return
         self.problem.clear()
         self.tried.clear()                  # a new file is worth one more try by itself
-        self._look()
+        self.look_for_camera()
 
     # ---------------------------------------------------------------- picture
     def _sync_preview(self) -> None:
@@ -462,49 +542,77 @@ class MainWindow(CardWindow):
         if ready != self.ready:
             self.preview.stop()
             self.ready, self.modes = ready, []
-            self.mode_combo.clear()
             self.image = None
-            self.picture.clear()
+            self.picture.clear("Start shows the picture." if ready else "")
         if ready and not self.modes:        # Qt may list a new camera a moment after Windows has it
             self.modes = modes.ordered(self.camera_modes())
-            self.mode_combo.clear()
-            for mode in self.modes:
-                self.mode_combo.addItem(mode.label, mode.key)
-            chosen = modes.chosen(self.modes, self.settings.get("mode"))
-            if chosen is not None:
-                self.mode_combo.setCurrentIndex(self.mode_combo.findData(chosen.key))
         if not ready:
-            self.picture.setText("The picture shows here once the camera is ready." if self.cameras else
-                                 f"No camera found.\n\n{NO_CAMERA}")
-        self.mode_combo.setEnabled(bool(self.modes))
-        self.preview_pill.setText("Stop preview" if self.preview.running else "Start preview")
-        self.preview_pill.setEnabled(bool(self.modes))
-        self.full_pill.setEnabled(bool(self.modes))
-        if self.full is not None and not ready:
-            self.full.view.clear("The camera is gone.")
-        mode = self.mode()
-        self.view_combo.setEnabled(mode is not None and mode.stereo)
-        self.save_pill.setEnabled(self.image is not None)
+            self.picture.clear("The picture shows here once the camera is ready." if self.cameras else
+                               f"No camera found.\n\n{PLUG_IN}")
+            if self.full_picture is not None:
+                self.full_picture.view.clear("The camera is gone.")
+        self._show_picture_buttons()
+
+    def _show_picture_buttons(self) -> None:
+        mode, running = self.mode(), self.preview.running
+        _show(self.start_button, "Stop" if running else "Start", "The picture", accent() if running else None)
+        if mode is None:
+            _show(self.mode_button, "No mode", "The camera reports them")
+        else:
+            _show(self.mode_button, f"{mode.width} × {mode.height}",
+                  f"{mode.fps} fps, {'both cameras' if mode.stereo else 'one camera'}")
+        stereo = mode is not None and mode.stereo
+        _show(self.view_button, VIEWS[self.view()].partition(":")[0], HALVES[self.view()] if stereo else
+              "For both cameras only")
+        for button in (self.start_button, self.full_button, self.mode_button):
+            button.setEnabled(bool(self.modes))
+        self.view_button.setEnabled(stereo)
+        for symbol in self.save_symbols:
+            symbol.setEnabled(self.image is not None)
 
     def mode(self) -> modes.Mode | None:
-        return modes.chosen(self.modes, self.mode_combo.currentData() or "")
+        return modes.chosen(self.modes, self.choices.get("mode"))
 
-    def set_mode(self, _index: int) -> None:
-        mode = self.mode()
-        if mode is None:
-            return
-        self.settings.set("mode", mode.key)
-        self.view_combo.setEnabled(mode.stereo)
+    def open_modes(self) -> popups.Menu | None:
+        """The frame sizes, and behind a size with more than one rate its rates."""
+        if not self.modes:
+            return None
+        chosen, sizes = self.mode(), {}
+        for mode in self.modes:
+            sizes.setdefault((mode.width, mode.height), []).append(mode)
+        menu = popups.Menu(self, symbols=False)
+        for (width, height), rates in sizes.items():
+            if len(rates) == 1:
+                menu.add(None, rates[0].label, partial(self.set_mode, rates[0]), on=rates[0] == chosen)
+                continue
+            kind = "both cameras" if rates[0].stereo else "one camera"
+            under = menu.add_menu(f"{width} × {height} ({kind})")
+            for mode in rates:
+                under.add(None, f"{mode.fps} fps", partial(self.set_mode, mode), on=mode == chosen)
+        menu.open_under(self.mode_button)
+        return menu
+
+    def set_mode(self, mode: modes.Mode) -> None:
+        self.choices.set("mode", mode.key)
         if self.preview.running:
             self.start_preview()
+        self._show_picture_buttons()
 
-    def set_view(self, _index: int) -> None:
-        self.settings.set("view", self.view_combo.currentData())
+    def open_views(self) -> popups.Menu:
+        menu = popups.Menu(self, symbols=False)
+        for key, text in VIEWS.items():
+            menu.add(None, text, partial(self.set_view, key), on=key == self.view())
+        menu.open_under(self.view_button)
+        return menu
+
+    def set_view(self, key: str) -> None:
+        self.choices.set("view", key)
         self._show_image()
+        self._show_picture_buttons()
 
     def view(self) -> str:
-        mode = self.mode()
-        return self.view_combo.currentData() if mode is not None and mode.stereo else "both"
+        mode, chosen = self.mode(), self.choices.get("view")
+        return chosen if mode is not None and mode.stereo and chosen in VIEWS else "both"
 
     def toggle_preview(self) -> None:
         if self.preview.running:
@@ -520,9 +628,9 @@ class MainWindow(CardWindow):
             return False
         problem = self.preview.start(mode)
         if problem:
-            self.picture.setText(problem)
-            if self.full is not None:
-                self.full.view.clear(problem)
+            self.picture.clear(problem)
+            if self.full_picture is not None:
+                self.full_picture.view.clear(problem)
         else:
             self.log.info(f"Preview started: {mode.key}.")
         return not problem
@@ -530,28 +638,31 @@ class MainWindow(CardWindow):
     def shown_image(self) -> QImage | None:
         if self.image is None:
             return None
+        if self.view() == "both":
+            return self.image
         x, y, width, height = modes.crop(self.image.width(), self.image.height(), self.view())
         return self.image.copy(QRect(x, y, width, height))
 
     def _frame(self, image: QImage) -> None:
-        self.image = image
-        self._show_image()
-        self.save_pill.setEnabled(True)
-        if self.full is not None:
+        first, self.image = self.image is None, image
+        if first:
+            self._show_picture_buttons()
+        if self.full_picture is None:
+            self._show_image()
+        else:                                           # the window is behind it: nothing to draw there
             self._draw_full()
             self.recording.add(self.last)
 
     def _show_image(self) -> None:
         image = self.shown_image()
         if image is not None:
-            self.picture.setPixmap(QPixmap.fromImage(image).scaled(
-                self.picture.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+            self.picture.show_image(image)
 
     def _preview_failed(self, text: str) -> None:
-        self.picture.setText(text)
+        self.picture.clear(text)
         self._sync_preview()
-        if self.full is not None:                       # the full screen stays, so another mode can be tried
-            self.full.view.clear(text)
+        if self.full_picture is not None:                       # the full screen stays, so another mode can be tried
+            self.full_picture.view.clear(text)
             if self.recording.running:
                 self.stop_recording()
 
@@ -563,108 +674,112 @@ class MainWindow(CardWindow):
         start = folder / time.strftime(f"{APP_ID}-%Y%m%d-%H%M%S.png")
         path, _ = QFileDialog.getSaveFileName(self, window_title("Save picture"), str(start), "PNG image (*.png)")
         if path and not image.save(path, "PNG"):
-            QMessageBox.warning(self, window_title("Save picture"), f"{private(path)} could not be written.")
+            self.tell("Save picture", f"{private(path)} could not be written.")
 
     # ------------------------------------------------------------ full screen
     def enter_full(self) -> None:
         """The picture over the whole screen (FullPicture), the preview started when it was not running."""
-        if self.full is not None:
-            self.full.raise_()
-            self.full.activateWindow()
+        if self.full_picture is not None:
+            self.full_picture.raise_()
+            self.full_picture.activateWindow()
             return
         if not self.modes:
             return
-        self.full = FullPicture(self)
-        self.full.screenshot.connect(self.screenshot)
-        self.full.record.connect(self.toggle_recording)
-        self.full.gray.connect(self.toggle_gray)
-        self.full.zoomed.connect(self.zoom)
-        self.full.panned.connect(self.pan)
-        self.full.mode_step.connect(self.step_mode)
-        self.full.closed.connect(self.leave_full)
-        self.full.show_gray(self.look.gray)
+        self.full_picture = FullPicture(self)
+        self.full_picture.screenshot.connect(self.screenshot)
+        self.full_picture.record.connect(self.toggle_recording)
+        self.full_picture.gray.connect(self.toggle_gray)
+        self.full_picture.zoomed.connect(self.zoom)
+        self.full_picture.panned.connect(self.pan)
+        self.full_picture.mode_step.connect(self.step_mode)
+        self.full_picture.closed.connect(self.leave_full)
+        self.full_picture.moved.connect(self.moved)
+        self.full_picture.show_gray(self.shows.gray)
         self._show_look()
         if self.last is not None or self.image is not None:
             self._draw_full()
         else:
-            self.full.view.clear("The picture shows here as soon as the camera sends it.")
+            self.full_picture.view.clear("The picture shows here as soon as the camera sends it.")
         if not self.preview.running:
             self.start_preview()
             self._sync_preview()
-        self.full.showFullScreen()
-        self.full.setFocus()
+        self.full_picture.showFullScreen()
+        self.full_picture.screenshot_button.setFocus()
 
     def leave_full(self) -> None:
         """The full screen closed (Esc, Close): a recording ends and is kept; the preview runs on in the window."""
-        full, self.full = self.full, None
+        full, self.full_picture = self.full_picture, None
         if full is None:
             return
         if self.recording.running:
             self.stop_recording()
         full.deleteLater()
+        self._show_image()
 
     def _draw_full(self) -> None:
         image = self.shown_image()
-        if image is None or self.full is None:
+        if image is None or self.full_picture is None:
             return
-        self.last = picture_look.shown(image, self.look)
-        self.full.view.show_image(self.last)
+        self.last = picture_look.shown(image, self.shows)
+        self.full_picture.view.show_image(self.last)
 
     def _show_look(self) -> None:
         """The line above the row: the mode and the look, and the recording's time while it records."""
-        if self.full is None:
+        if self.full_picture is None:
             return
         chosen = self.mode()
-        self.full.summary.setText("  |  ".join(part for part in (chosen.label if chosen else "", self.look.label)
-                                              if part))
-        self.full.show_recording(self.recording.running, self.recording.seconds())
+        self.full_picture.show_summary("  |  ".join(
+            part for part in (chosen.label if chosen else "", f"Zoom {self.shows.label}") if part), self.shows.zoom)
+        self.full_picture.show_recording(self.recording.running, self.recording.seconds())
 
     def pan(self, dx: float, dy: float) -> None:
-        if self.full is None:
+        if self.full_picture is None:
             return
-        if self.look.pan(dx, dy):
+        if self.shows.pan(dx, dy):
             self._draw_full()
-        elif self.look.zoom == 1.0:
-            self.full.say("Zoom in first: at 1x the whole picture shows.")
+        elif self.shows.zoom == 1.0:
+            self.full_picture.say("Zoom in first: at 1x the whole picture shows.")
 
     def zoom(self, delta: int) -> None:
         """Zoom + in, Zoom − out, the mouse wheel either way: the next zoom, around the middle of what shows."""
-        if self.full is None:
+        if self.full_picture is None:
             return
-        if not self.look.step_zoom(delta):
-            self.full.say(f"The zoom is at its {'largest' if delta > 0 else 'smallest'}, {self.look.zoom:g}x.")
+        if not self.shows.step_zoom(delta):
+            self.full_picture.say(f"The zoom is at its {'largest' if delta > 0 else 'smallest'}, {self.shows.zoom:g}x.")
             return
-        self.full.say("")
+        self.full_picture.say("")
         self._draw_full()
         self._show_look()
 
     def toggle_gray(self) -> None:
         """Black and white or color, kept for next time."""
-        self.look.gray = not self.look.gray
-        self.settings.set("gray", self.look.gray)
-        if self.full is not None:
-            self.full.show_gray(self.look.gray)
+        self.shows.gray = not self.shows.gray
+        self.choices.set("gray", self.shows.gray)
+        if self.full_picture is not None:
+            self.full_picture.show_gray(self.shows.gray)
         self._draw_full()
         self._show_look()
 
     def step_mode(self, delta: int) -> None:
         """Mode − and Mode + on the full screen: the mode before or the next one, the preview started again in it;
         not while it records."""
-        if self.full is None:
+        if self.full_picture is None:
             return
         if self.recording.running:
-            self.full.say("Stop the recording first. The mode does not change while it records.")
+            self.full_picture.say("Stop the recording first. The mode does not change while it records.")
             return
-        at = self.mode_combo.currentIndex() + delta
-        if at < 0 or at >= self.mode_combo.count():
-            self.full.say("That is the last mode." if delta > 0 else "That is the first mode.")
+        chosen = self.mode()
+        if chosen is None:
             return
-        self.mode_combo.setCurrentIndex(at)
-        self.look.zoom, self.look.x, self.look.y = 1.0, 0.5, 0.5
+        at = self.modes.index(chosen) + delta
+        if not 0 <= at < len(self.modes):
+            self.full_picture.say("That is the last mode." if delta > 0 else "That is the first mode.")
+            return
+        self.shows.zoom, self.shows.x, self.shows.y = 1.0, 0.5, 0.5
         self.image = self.last = None
-        self.full.view.clear("Starting the camera in this mode …")
-        self.full.say("")
-        self.set_mode(at)
+        self.full_picture.view.clear("Starting the camera in this mode …")
+        self.full_picture.say("")
+        self.set_mode(self.modes[at])
         if not self.preview.running:
             self.start_preview()
         self._sync_preview()
@@ -673,67 +788,67 @@ class MainWindow(CardWindow):
     def screenshot(self) -> None:
         """What the full screen shows now, saved as a PNG in the Pictures folder, which Explorer then shows with the
         file selected."""
-        if self.full is None:
+        if self.full_picture is None:
             return
         if self.last is None:
-            self.full.say("No picture to save yet.", ok=False)
+            self.full_picture.say("No picture to save yet.", ok=False)
             return
         path = record.new_path(self.pictures(), ".png")
         try:
             record.save_picture(self.last, path)
         except OSError as error:
-            self.full.say(str(error), ok=False)
+            self.full_picture.say(str(error), ok=False)
             return
-        self.full.say(f"Screenshot saved: {private(path)}")
+        self.full_picture.say(f"Screenshot saved: {private(path)}")
         show_in_folder(path)
 
     def toggle_recording(self) -> None:
         """A recording of what the full screen shows starts, at the mode's size, or it stops and is written to the
         Videos folder."""
-        if self.full is None:
+        if self.full_picture is None:
             return
         if self.recording.running:
             self.stop_recording()
             return
         chosen = self.mode()
         if not self.preview.running or chosen is None or self.image is None:
-            self.full.say("No picture to record. Choose a mode that gives one.", ok=False)
+            self.full_picture.say("No picture to record. Choose a mode that gives one.", ok=False)
             return
         _x, _y, width, height = modes.crop(self.image.width(), self.image.height(), self.view())
         problem = self.recording.start(record.new_path(self.videos(), ".mp4"), width, height)
         if problem:
-            self.full.say(problem, ok=False)
+            self.full_picture.say(problem, ok=False)
             return
         self.recording_timer.start()
-        self.full.say("Recording …")
+        self.full_picture.say("Recording …")
         self._show_look()
 
     def stop_recording(self) -> None:
         """The recording ends; _recorded says where once its file is written."""
         self.recording_timer.stop()
-        if self.full is not None:
-            self.full.say("Writing the video …")
+        if self.full_picture is not None:
+            self.full_picture.say("Writing the video …")
         self.recording.stop()
         self._show_look()
 
     def _recorded(self, path: str) -> None:
-        if self.full is not None:
-            self.full.say(f"Video saved: {private(Path(path))}")
+        if self.full_picture is not None:
+            self.full_picture.say(f"Video saved: {private(Path(path))}")
         self._show_look()
 
     def _record_failed(self, text: str) -> None:
         self.recording_timer.stop()
-        if self.full is not None:
-            self.full.say(text, ok=False)
+        if self.full_picture is not None:
+            self.full_picture.say(text, ok=False)
         self._show_look()
 
     # ------------------------------------------------------------------- quit
     def shut_down(self) -> None:
-        self.timer.stop()
+        self.watch.stop()
         if self.recording.busy:
             self.recording.stop(wait_s=record.CLOSE_WAIT_S)
-        if self.full is not None:
-            self.full.close()
+        if self.full_picture is not None:
+            self.full_picture.close()
         self.preview.stop()
         self.load_job.stop(15000)
         self.keep_job.stop(5000)
@@ -744,10 +859,10 @@ class MainWindow(CardWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         """A recording is stopped and its file written before the app ends (record.CLOSE_WAIT_S at most)."""
-        save_geometry(self, self.settings.qsettings)
+        self.watch.stop()
         if self.recording.busy:
             self.recording.stop(wait_s=record.CLOSE_WAIT_S)
-        if self.full is not None:
-            self.full.close()
+        if self.full_picture is not None:
+            self.full_picture.close()
         self.preview.stop()
         super().closeEvent(event)

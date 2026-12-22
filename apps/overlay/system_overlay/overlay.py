@@ -6,20 +6,24 @@ remembers its position and choices."""
 from __future__ import annotations
 
 from PyQt6.QtCore import QRectF, Qt, QTimer
-from PyQt6.QtGui import QAction, QActionGroup, QColor, QContextMenuEvent, QMouseEvent, QPainter, QPaintEvent, QPen
-from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QMenu, QWidget
+from PyQt6.QtGui import QColor, QContextMenuEvent, QMouseEvent, QPainter, QPaintEvent, QPen
+from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QWidget
 
+from bc250_core.full import popups
+from bc250_core.gaming import ACCENT, BAD, SILVER
 from bc250_core.sensors import Reading, Sensors
 from bc250_core.settings import SettingsStore, restore_geometry, save_geometry
-from bc250_core.theme import ACCENT, ALARM_RED, ORANGE, header_font
+from bc250_core.theme import header_font
 
 from . import APP_NAME, INFO
 
 INTERVAL_MS = 1000                       # Windows' counters give the average since the reading before
-RADIUS = 10
+RADIUS = 18
+FONT_PX = 20                             # read from the couch, over a game (owner, 22-12-2026)
+MENU_SCALE = 0.72                        # the menu beside it, of the full-screen window's
 DASH = "—"
 DOT = " · "
-WARM, HOT = 80, 90                       # °C: a temperature turns orange, then red
+WARM, HOT = 80, 90                       # °C: a temperature turns amber, then orange
 BACKGROUNDS = {"Solid": 95, "Light see-through": 75, "See-through": 55, "Very see-through": 35}   # % opacity
 # The rows Windows gives a user without administrator rights (core's sensors.py). The board's driver also gives
 # the GPU's clock and voltage and the fan, which have no row yet. Windows has no source of the rails or the voltage
@@ -39,7 +43,7 @@ class OverlaySettings(SettingsStore):
 def _temp(value: float | None) -> tuple[str, str]:
     if value is None:
         return DASH, ""
-    colour = ALARM_RED if value >= HOT else ORANGE if value >= WARM else ""
+    colour = BAD if value >= HOT else ACCENT if value >= WARM else ""
     return f"{value:.0f} °C", colour
 
 
@@ -98,22 +102,27 @@ class OverlayWindow(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
         grid = QGridLayout(self)
-        grid.setContentsMargins(14, 10, 14, 10)
-        grid.setHorizontalSpacing(14)
-        grid.setVerticalSpacing(3)
-        self._font = header_font()
+        grid.setContentsMargins(24, 18, 24, 18)
+        grid.setHorizontalSpacing(36)
+        grid.setVerticalSpacing(6)
+        popups.set_scale(MENU_SCALE)
+        self._style = f"{header_font()} font-size:{FONT_PX}px;"
+        self._colors: dict[str, str] = {}
         self.captions: dict[str, QLabel] = {}
         self.values: dict[str, QLabel] = {}
         for row, (key, caption) in enumerate(ROWS):
             name = QLabel(caption)
-            name.setStyleSheet(f"{self._font} color:#b8b8c8; font-size:12px; font-weight:600;")
+            name.setStyleSheet(f"{self._style} color:{SILVER}; font-weight:500;")
             value = QLabel(DASH)
             value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            self.values[key] = value
+            self._color(key, "")
+            value.ensurePolished()
             # Wide enough for the longest value, so the window does not change size every second.
             value.setMinimumWidth(value.fontMetrics().horizontalAdvance(WIDEST) + 12)
             grid.addWidget(name, row, 0)
             grid.addWidget(value, row, 1)
-            self.captions[key], self.values[key] = name, value
+            self.captions[key] = name
         self._apply_rows()
 
         self._save_timer = QTimer(self, singleShot=True, interval=500)
@@ -124,6 +133,22 @@ class OverlayWindow(QWidget):
 
         restore_geometry(self, self.settings.qsettings)
         self.refresh()
+        self.adjustSize()                       # the saved size may be another version's
+        self._keep_on_screen()
+
+    def _keep_on_screen(self) -> None:
+        """Moves the window back inside its screen, when it opens larger than it was at its place."""
+        room, size = self.screen().availableGeometry(), self.size()
+        x = max(room.left(), min(self.x(), room.right() + 1 - size.width()))
+        y = max(room.top(), min(self.y(), room.bottom() + 1 - size.height()))
+        if (x, y) != (self.x(), self.y()):
+            self.move(x, y)
+
+    def _color(self, key: str, color: str) -> None:
+        """A value's color; "" is the normal one. The style is set only when it changes, not every second."""
+        if self._colors.get(key) != color:
+            self._colors[key] = color
+            self.values[key].setStyleSheet(f"{self._style} color:{color or SILVER}; font-weight:700;")
 
     # ----------------------------------------------------------------- values
     def screen_mode(self) -> Screen | None:
@@ -138,9 +163,8 @@ class OverlayWindow(QWidget):
     def refresh(self) -> None:
         reading = self.sensors.read()
         for key, (text, colour) in format_reading(reading, self.screen_mode()).items():
-            label = self.values[key]
-            label.setText(text)
-            label.setStyleSheet(f"{self._font} color:{colour or 'white'}; font-size:12px; font-weight:700;")
+            self.values[key].setText(text)
+            self._color(key, colour)
         self.values["gpu"].setToolTip("" if reading.gpu_load is not None else
                                       "No GPU load. Windows has no GPU Engine counters for the graphics driver.")
         self.values["vram"].setToolTip("" if reading.vram is None or reading.vram[1] else
@@ -182,11 +206,11 @@ class OverlayWindow(QWidget):
     def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802 (Qt override)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        background = QColor(18, 18, 26)
+        background = QColor("#000000")
         background.setAlphaF(self.settings.get("background") / 100)
         painter.setBrush(background)
-        painter.setPen(QPen(QColor(ACCENT), 1))
-        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), RADIUS, RADIUS)
+        painter.setPen(QPen(QColor(ACCENT), 2))
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), RADIUS, RADIUS)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
         if event.button() == Qt.MouseButton.LeftButton:
@@ -221,31 +245,19 @@ class OverlayWindow(QWidget):
             QApplication.quit()
 
     # ------------------------------------------------------------------- menu
-    def build_menu(self) -> QMenu:
-        menu = QMenu(self)
-        rows = menu.addMenu("Rows")
-        hidden = self.hidden_rows()
+    def build_menu(self) -> popups.Menu:
+        menu = popups.Menu(self, symbols=False)
+        rows, hidden = menu.add_menu("Rows"), self.hidden_rows()
         for key, caption in ROWS:
-            action = QAction(caption, rows, checkable=True)
-            action.setChecked(key not in hidden)
-            action.toggled.connect(lambda on, k=key: self.set_row_visible(k, on))
-            rows.addAction(action)
-        background = menu.addMenu("Background")
-        group = QActionGroup(background)
+            rows.add(None, caption, lambda k=key: self.set_row_visible(k, k in self.hidden_rows()),
+                     on=key not in hidden)
+        background = menu.add_menu("Background")
         for name, opacity in BACKGROUNDS.items():
-            action = QAction(name, background, checkable=True)
-            action.setChecked(self.settings.get("background") == opacity)
-            action.triggered.connect(lambda _=False, o=opacity: self.set_background(o))
-            group.addAction(action)
-            background.addAction(action)
-        on_top = QAction("Always on top", menu, checkable=True)
-        on_top.setChecked(self.settings.get("on_top"))
-        on_top.toggled.connect(self.set_on_top)
-        menu.addAction(on_top)
-        menu.addSeparator()
-        quit_action = QAction("Quit", menu)
-        quit_action.triggered.connect(self.close)
-        menu.addAction(quit_action)
+            background.add(None, name, lambda o=opacity: self.set_background(o),
+                           on=self.settings.get("background") == opacity)
+        menu.add(None, "Always on top", lambda: self.set_on_top(not self.settings.get("on_top")),
+                 on=self.settings.get("on_top"))
+        menu.add(None, "Quit", self.close)
         return menu
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:  # noqa: N802

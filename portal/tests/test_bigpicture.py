@@ -295,7 +295,7 @@ def test_every_mark_is_drawn_in_the_icons_lower_corners(made):
 
 def test_the_view_is_the_window_with_the_suites_name(made):
     """One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026),
-    the suite's name as the title with the stage. The version is in the "i" (owner, 29-11-2026), with the date and
+    the suite's name as the title. The version is in the "i" (owner, 29-11-2026), with the date and
     time of its release when the CHANGELOG has one."""
     window, _ = made()
     big = window.big
@@ -306,10 +306,46 @@ def test_the_view_is_the_window_with_the_suites_name(made):
     assert "Portal Tour" in big.tour_button.toolTip() and "wiki" in big.wiki_button.toolTip()
     assert f"{APP_NAME} {mw.__version__}" in window.big.info.text_
     import bc250_portal
-    assert window.big.stage.text() == bc250_portal.STAGE_BADGE
-    assert window.big.stage.toolTip() == bc250_portal.STAGE_NOTE
-    assert window.big.stage.isVisibleTo(window) == bool(bc250_portal.STAGE)
+    assert not hasattr(big, "stage")            # in the "i", once (owner, 22-12-2026)
+    if bc250_portal.STAGE:
+        assert f"<b>{bc250_portal.STAGE_BADGE}</b><br>{bc250_portal.STAGE_NOTE}" in big.info.text_
+        assert big.info.text_.count(bc250_portal.STAGE_NOTE) == 1
     assert "verified using checksums" in window.big.info.text_ and mw.CORE_VERSION in window.big.info.text_
+
+
+def test_powered_by_nagi_stands_at_the_right_of_the_status(made):
+    """Owner, 22-12-2026: on the line of the date and time, at the right edge, the text as large as the status and
+    bold, the logo larger; a narrow window gives the line to the status."""
+    window, _ = made()
+    big = window.big
+    big.set_weather("", "", None, False, "")
+    big.set_status("CPU 12% 54°C | GPU 3% 61°C", "Thursday 11/5/26 | 07:44 PM CEST")
+    window.show()
+    for width, height, shown in ((1920, 1080, True), (1280, 720, True), (640, 360, False)):
+        window.resize(width, height)
+        QApplication.processEvents()
+        assert big.powered.isVisible() == shown, (width, height)
+        if not shown:
+            continue
+        words, logo = big.powered.words, big.powered.logo
+        assert words.text() == "Powered by" and logo.renderer.isValid()
+        assert words.font().pixelSize() == big.status.lines.font().pixelSize() and words.font().bold()
+        assert logo.LETTERS / logo.BOX.height() * logo.height() > words.fontMetrics().capHeight()
+        assert abs(big.powered.geometry().center().y() - big.status.geometry().center().y()) <= 1
+        assert big.powered.geometry().right() == big.width() - big.outer.contentsMargins().right() - 1
+
+
+def test_the_nagi_logo_stands_on_a_dark_ground_in_the_light_theme_only(qapp, monkeypatch):
+    """Owner, 22-12-2026: its yellow letters are hard to read on Silver."""
+    from bc250_core.theme import THEMES, PortalColors
+    for name, theme in THEMES.items():
+        monkeypatch.setattr(bigpicture, "current_theme", lambda theme=theme: theme)
+        logo = bigpicture.NagiLogo()
+        logo.set_letters(24)
+        picture = logo.grab().toImage()
+        ground = picture.pixelColor(picture.width() // 2, 1)
+        assert (logo.pad > 0) == (not theme.dark), name
+        assert (ground.name() == PortalColors().logo_ground) == (not theme.dark), name
 
 
 class FakeTour:

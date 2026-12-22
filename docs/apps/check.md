@@ -206,7 +206,7 @@ A session records:
 
 [Win Quickfix](quickfix.md) installs PresentMon with its binaries. Without it the session is recorded without a
 frame rate. PresentMon also needs an administrator, or you in Windows' Performance Log Users group. Win Quickfix's
-[Performance Log Users](quickfix.md#performance-log-users) adds you to that group.
+[Logging](quickfix.md#logging) adds you to that group.
 
 The list holds every session, the newest first. The boxes show the numbers of the chosen one. These buttons work on it:
 

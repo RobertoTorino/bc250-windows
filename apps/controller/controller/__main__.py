@@ -73,16 +73,18 @@ def main() -> int:
         return idle.run()
 
     from bc250_core.app import create_app, exec_app
-    from bc250_core import exit_keys
+    from bc250_core.full.keys import Keys
+    from bc250_core.gaming import THEME
 
     from .main_window import MainWindow
-    app = create_app(INFO, qt_args)
-    exit_keys.install(app, controller=False)    # Escape closes the window; not B:
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app, controller=False)          # Escape closes the window; not B:
                                                 # the controller is what the app shows and tests
     if instance.already_running(INFO.app_id):
         return 0
     window = MainWindow()
-    window.show()
+    window.moved.connect(keys.move)             # the arrow keys move the focus
+    window.open()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     app.aboutToQuit.connect(window.shut_down)
     return exec_app(app)

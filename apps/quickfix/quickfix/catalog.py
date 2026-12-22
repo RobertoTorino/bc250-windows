@@ -21,7 +21,7 @@ QUICKFIXES: tuple[Quickfix, ...] = (
     Quickfix("tools", "Quickfix", "Tools",
              "Shows the optional tools Board Test's tests use and which of them are there. "
              "It installs the missing ones."),
-    Quickfix("perflog", "Performance Log Users", "Frame rate",
+    Quickfix("perflog", "Logging", "Frame rate",
              "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
              changes_board=True),
     Quickfix("rescue", "Rescue", "Rescue",

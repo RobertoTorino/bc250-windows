@@ -1,3 +1,11 @@
+Changelog: 22-12-2026 21:38:22
+
+Changed. The window fills the screen and works from the couch, with a mouse, a keyboard or a controller. It has two pages: Picture and Camera.
+Changed. Camera shows the state in words and says what to do next, step by step.
+Changed. The modes stand in a list by size. A size with more than one rate opens a list of its rates.
+Changed. The full screen has the new buttons. The arrow keys go from button to button, and move the picture while it is zoomed in.
+Changed. While another window has the focus, the app looks for the camera every 3 seconds instead of every second. The window behind the full screen is not drawn.
+
 Changelog: 22-12-2026 20:14:38
 
 Release 0.8.0.

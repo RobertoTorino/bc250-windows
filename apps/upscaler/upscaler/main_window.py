@@ -1,641 +1,976 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Main window: logo and metric boxes on top, navigation on the left, pages on the right. All file work
-(backend.py) happens here, with confirmations and status-bar messages."""
+"""The window, in core's full-screen template (owner, 22-12-2026), on three pages:
+
+  Games      every Steam game, looked through in the background for an AMD FSR 3.1 DLL. The buttons work on the chosen
+             game: run it with HelixSR, put HelixSR in, and choose where it goes in.
+  Installed  the games HelixSR is in, with their state: update, remove, open the folder, forget.
+  Setup      HelixSR on this PC and its latest release: download and build it, or import a release.
+
+All file work is backend.py's and the download and the build are acquire.py's. Both are started here, after a question
+where a game's files change."""
 
 from __future__ import annotations
 
 import os
+import re
+from collections.abc import Callable, Sequence
+from functools import partial
 from pathlib import Path
 
-from PyQt6.QtCore import QSettings, Qt, QTimer
-from PyQt6.QtGui import QCloseEvent
+from PyQt6.QtCore import QElapsedTimer, Qt, QTimer
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
-    QApplication, QFileDialog, QFrame, QHBoxLayout, QLabel, QListWidget, QMainWindow, QMessageBox, QScrollArea,
-    QStackedWidget, QVBoxLayout, QWidget,
+    QApplication, QDialog, QDialogButtonBox, QFileDialog, QLabel, QPlainTextEdit, QTableWidgetItem, QVBoxLayout,
+    QWidget,
 )
 
-from bc250_core import upstream
+from bc250_core import SUITE_MANUAL_URL, upstream
+from bc250_core.full import glyphs, popups
+from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
+from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import open_path, private
-from bc250_core.theme import OUTLINE
-from bc250_core.widgets import InfoButton, about
+from bc250_core.theme import STATE_COLORS, muted
+from bc250_core.widgets import about, accent, current_theme
 
-from . import APP_ID, APP_NAME, DEPLOYMENTS_FILE, DISPLAY_NAME, PAYLOAD_DIR, SUITE, __version__, plain_tooltip
-from . import backend
+from . import APP_NAME, DEPLOYMENTS_FILE, HELIXSR_URL, INFO, PAYLOAD_DIR, __version__, backend, plain_tooltip
 from .acquire import (
     DLSS_DLL, HELIXSR_DATA_DIR, NGX_DIR, NGX_NAME, WORK_DIR, DlssFinder, SetupOutcome, SetupRequest, SetupWorker,
     UpdateChecker, UpdateStatus, latest_work_release, pinned_dlss_sha, version_tuple,
 )
-from .backend import MODE_REPLACE, MODE_SCALER, Deployment, DeploymentStore, GameDll, GameScan, HelixError
-from .games_page import GamesPage, GameScanner
-from .help import HelpView
-from .pages import POLL_MS, DeployPage, OverviewPage
-from .setup_page import SetupPage
-from .style import COPPER, TEAL
-from .widgets import ORANGE, RED, MetricBox, header_font
+from .backend import MODE_REPLACE, MODE_SCALER, OLDER, Deployment, DeploymentStore, GameDll, GameScan, HelixError
+from .scanner import GameScanner
+
+GAMES, INSTALLED, SETUP = range(3)              # the pages
+NONE = "—"
+WARN = STATE_COLORS["warn"]
+WIKI_URL = f"{SUITE_MANUAL_URL}apps/upscaler/"
+WAYS = {MODE_REPLACE: "FSR 3.1 DLL", MODE_SCALER: "HelixSR Scaler"}
+HINTS = ("In the game, choose AMD FSR. With HelixSR Scaler, choose DLSS.",
+         "The games HelixSR is in. The app keeps each game's own file.",
+         "The build runs once per HelixSR release.")
+GET_FIRST = "HelixSR is not on this PC yet. Get it on the Setup page."
+LINES = 4000                                    # of the setup's output that are kept
+STEPS = re.compile(r"(\d+) ?(?:/|of) ?(\d+)")   # "412 of 664" in the builder's output
+
+Way = str | Path                                # MODE_REPLACE, MODE_SCALER, or the one DLL to replace
+Line = Sequence[tuple[str, str | None]]         # a row of a table: the text and the color of each cell
 
 
-class MainWindow(QMainWindow):
+def about_text(payload_dir: Path, deployments_file: Path, work_dir: Path, helix_data: Path) -> str:
+    """The info symbol's: what the app does and where its files are, the user's folders by their names."""
+    return (f"Puts <a href='{HELIXSR_URL}'>HelixSR</a> into games, and keeps track of where it put it.<br><br>"
+            "<b>FSR 3.1 DLL</b>: HelixSR takes the place of the game's own FSR 3.1 DLL. That is for games with FSR "
+            "3.1. The app keeps the game's DLL beside it.<br><br>"
+            "<b>HelixSR Scaler</b>: for games with only DLSS, XeSS or FSR 2. Insert opens its menu in the game. It "
+            "needs the network that Get HelixSR builds from NVIDIA's DLSS file. That network stays on this PC.<br><br>"
+            f"<b>HelixSR</b>: {private(payload_dir)}<br><b>The list of games</b>: {private(deployments_file)}<br>"
+            f"<b>Downloads</b>: {private(work_dir)}<br><b>Python and the shader compiler</b>: {private(helix_data)}"
+            f"<br><br><a href='{WIKI_URL}'>{APP_NAME} in the wiki</a><br><br>License: GPL-3.0-or-later.")
+
+
+def message(title: str, text: str, parent: QWidget) -> QDialog:
+    dialog = QDialog(parent)
+    dialog.setWindowTitle(title)
+    label = QLabel(text)
+    label.setTextFormat(Qt.TextFormat.PlainText)
+    label.setWordWrap(True)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+    buttons.rejected.connect(dialog.accept)
+    layout = QVBoxLayout(dialog)
+    layout.addWidget(label)
+    layout.addWidget(buttons)
+    return dialog
+
+
+def _show(button: StateButton, word: str, caption: str, color: str | None = None) -> None:
+    """Only what changed is painted again."""
+    if button.text() != word:
+        button.setText(word)
+        button.setAccessibleName(f"{word}, {caption}")
+        button.update()
+    button.show_state(caption, color)
+
+
+def _enable(button: ActionButton, reason: str, tooltip: str) -> None:
+    """Muted while there is a *reason* against it, which its tooltip then gives."""
+    button.setEnabled(not reason)
+    button.setToolTip(reason or tooltip)
+
+
+def _date(published: str) -> str:
+    """GitHub's 2026-11-17 as 17-11-2026."""
+    return "-".join(reversed(published.split("-")))
+
+
+def _several(count: int, what: str) -> str:
+    return f"{count} {what}" if count == 1 else f"{count} {what}s"
+
+
+class ListTable(Table):
+    """A table of games. *keys* are what its rows stand for; the chosen one stays chosen when the rows change."""
+
+    def __init__(self, columns: Sequence[str]) -> None:
+        super().__init__(columns, wide=0)
+        self.setMinimumHeight(1)                    # it gives way first in a low window
+        self.keys: list[object] = []
+        self.lines: list[tuple[Line, str]] = []
+        self.picked = False                         # until then the first row is the chosen one
+        self.itemSelectionChanged.connect(self._pick)
+
+    def _pick(self) -> None:
+        self.picked = True
+
+    def chosen(self) -> object | None:
+        row = self.currentRow()
+        return self.keys[row] if 0 <= row < len(self.keys) else None
+
+    def choose(self, key: object) -> None:
+        if key in self.keys:
+            self.selectRow(self.keys.index(key))
+
+    def show_lines(self, keys: Sequence[object], lines: Sequence[tuple[Line, str]]) -> None:
+        """Each of *lines* is its cells and its tooltip. Nothing is painted while they are the same."""
+        if list(keys) == self.keys and list(lines) == self.lines:
+            return
+        chosen = self.chosen() if self.picked else None
+        self.blockSignals(True)
+        self.keys, self.lines = list(keys), list(lines)
+        self.setRowCount(len(lines))
+        for y, (cells, tooltip) in enumerate(lines):
+            for x, (text, color) in enumerate(cells):
+                item = QTableWidgetItem(text)
+                item.setToolTip(plain_tooltip(tooltip))
+                if color:
+                    item.setForeground(QColor(color))
+                self.setItem(y, x, item)
+        if self.keys:
+            self.selectRow(self.keys.index(chosen) if chosen in self.keys else 0)
+        self.blockSignals(False)
+
+
+class MainWindow(PagedWindow):
+    FULL_WIDTH = 1880
+
     def __init__(self, payload_dir: Path = PAYLOAD_DIR, deployments_file: Path = DEPLOYMENTS_FILE,
-                 work_dir: Path = WORK_DIR, helix_data: Path = HELIXSR_DATA_DIR, check_updates: bool | None = None):
-        super().__init__()
-        self.payload_dir = payload_dir
-        self.work_dir = work_dir
-        self.helix_data = helix_data
+                 work_dir: Path = WORK_DIR, helix_data: Path = HELIXSR_DATA_DIR, check_updates: bool | None = None,
+                 ask: Callable[[QDialog], int] = popups.ask, confirm: Callable[..., bool] = popups.confirm):
+        super().__init__(INFO, WIKI_URL)
+        self.payload_dir, self.work_dir, self.helix_data = payload_dir, work_dir, helix_data
+        self.ask, self.confirm = ask, confirm       # show a dialog; tests set them
         self.store = DeploymentStore(deployments_file)
-        # %APPDATA%\bc250-windows-suite\win-upscaler.ini, never the registry (workspace rule 53)
-        self.settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SUITE, APP_ID)
+        self.payload = backend.payload_status(payload_dir)
+        self.states: dict[str, tuple[str, str]] = {}    # of each deployment, by its path
         self.libraries: list[Path] = []
         self.app_ids: dict[Path, str] = {}              # Steam game folder -> AppID
-        self._game_scanner: GameScanner | None = None
-        self._scan_pending: list[Path] = []
-        self.updates: dict[str, UpdateStatus] = {}
-        self._setup_worker: SetupWorker | None = None
-        self._dlss_finder: DlssFinder | None = None
-        self.update_checker = UpdateChecker(self)
-        self.update_checker.finished.connect(self._updates_checked)
-        self.setWindowTitle(DISPLAY_NAME)
-        self.resize(1080, 760)
+        self.scans: dict[Path, GameScan | None] = {}    # None: not looked through yet
+        self.checking: set[Path] = set()                # being looked through (again)
+        self.ways: dict[Path, Way] = {}                 # where HelixSR goes in, when chosen by hand
+        self.added: list[Path] = []                     # games from another folder
+        self.scanner: GameScanner | None = None
+        self.scan_pending: list[Path] = []
+        self.updates: UpdateStatus | None = None
+        self.asking = False                             # GitHub, for the latest release
+        self.dlss: Path | None = None                   # the DLSS file for the build; None: from NVIDIA
+        self.built: Path | None = None                  # the release built in the work folder
+        self.worker: SetupWorker | None = None
+        self.finder: DlssFinder | None = None
+        self.stage, self.percent = "", ""               # the setup's step, and how far it is
+        self.output: list[str] = []
+        self.downloads: dict[str, tuple[int, int]] = {}
+        self.took = QElapsedTimer()
+        self.clock = QTimer(self, interval=1000)
+        self.clock.timeout.connect(self._second)
+        self.checker = UpdateChecker(self)
+        self.checker.finished.connect(self.updates_checked)
 
-        central = QWidget()
-        root = QVBoxLayout(central)
-        header = QHBoxLayout()
-        header_right = QVBoxLayout()
-        header_right.setSpacing(6)
-        title = QLabel(APP_NAME)                        # the version is in the info symbol (owner, 05-12-2026)
-        title.setStyleSheet(header_font() + "font-size:24px; font-weight:800;")
-        title_row = QHBoxLayout()
-        title_row.addWidget(title)
-        title_row.addStretch(1)
-        self.about = InfoButton(about(APP_NAME, __version__), "The version")
-        title_row.addWidget(self.about)
-        header_right.addLayout(title_row)
-        boxes = QHBoxLayout()
-        boxes.setSpacing(8)
-        self.box_payload = MetricBox("HelixSR payload", COPPER, centred=True)
-        self.box_network = MetricBox("Network files", TEAL, centred=True)
-        self.box_deployed = MetricBox("Deployments", COPPER, centred=True)
-        self.box_games = MetricBox("Steam games", TEAL, centred=True)
-        for box in (self.box_payload, self.box_network, self.box_deployed, self.box_games):
-            boxes.addWidget(box, 1)
-        header_right.addLayout(boxes)
-        header.addLayout(header_right, 1)
-        root.addLayout(header)
+        self.set_pages(Page("Games", self._symbols(), self._games_page(), HINTS[GAMES]),
+                       Page("Installed", self._symbols(), self._installed_page(), HINTS[INSTALLED]),
+                       Page("Setup", self._symbols(), self._setup_page(), HINTS[SETUP]))
 
-        main = QHBoxLayout()
-        self.nav = QListWidget()
-        self.nav.setFixedWidth(200)
-        self.nav.setStyleSheet(
-            "QListWidget { outline:0; }"
-            "QListWidget::item { padding:6px; margin:2px 4px; border:2px solid transparent; border-radius:6px; }"
-            f"QListWidget::item:hover {{ border-color:{OUTLINE}; }}"
-            "QListWidget::item:selected { background:transparent; color:palette(text);"
-            f" border-color:{OUTLINE}; }}")
-        self.stack = QStackedWidget()
-        main.addWidget(self.nav)
-        main.addWidget(self.stack, 1)
-        root.addLayout(main, 1)
-        self.setCentralWidget(central)
-
-        self.overview = OverviewPage(payload_dir)
-        self.overview.import_folder_requested.connect(self._import_folder)
-        self.overview.import_zip_requested.connect(self._import_zip)
-        self.overview.open_payload_requested.connect(lambda: self._open_folder(self.payload_dir))
-        self.overview.open_folder_requested.connect(self._open_folder)
-        self.overview.refresh_requested.connect(self.refresh)
-        self.overview.remove_requested.connect(self._remove_deployment)
-        self.overview.forget_requested.connect(self._forget)
-        self.overview.setup_requested.connect(lambda: self.nav.setCurrentRow(self.page_rows[self.setup_page]))
-        self.setup_page = SetupPage()
-        self.setup_page.check_requested.connect(self.check_for_updates)
-        self.setup_page.start_requested.connect(self._start_setup)
-        self.setup_page.cancel_requested.connect(self._cancel_setup)
-        self.setup_page.browse_dlss_requested.connect(self._browse_dlss)
-        self.setup_page.find_dlss_requested.connect(self._find_dlss)
-        self.setup_page.open_work_requested.connect(lambda: self._open_folder(self.work_dir))
-        self.setup_page.import_requested.connect(self._import)
-        self.setup_page.auto_check_changed.connect(lambda on: self.settings.setValue("updates/check_on_start", on))
-        self.setup_page.set_vulkan(self.settings.value("setup/vulkan", False, type=bool))
-        self.setup_page.vulkan_changed.connect(lambda on: self.settings.setValue("setup/vulkan", on))
-        self.games_page = GamesPage()
-        self.games_page.rescan_requested.connect(self._scan_steam)
-        self.games_page.run_requested.connect(self._run_game)
-        self.games_page.deploy_page_requested.connect(self._open_on_deploy_page)
-        self.overview.update_requested.connect(self._update_older)
-        self.deploy_page = DeployPage()
-        self.deploy_page.browse_requested.connect(self._browse_game)
-        self.deploy_page.scan_requested.connect(self._scan)
-        self.deploy_page.deploy_requested.connect(self._deploy)
-        self.deploy_page.remove_requested.connect(self._remove_from_deploy_page)
-        self.help_page = HelpView(str(payload_dir), str(self.store.path), str(work_dir))
-        self.page_rows: dict[QWidget, int] = {}
-        for name, page in (("Overview", self.overview), ("Setup", self.setup_page),
-                           ("Games", self.games_page), ("Deploy", self.deploy_page), ("Help", self.help_page)):
-            self.nav.addItem(name)
-            self.page_rows[page] = self.nav.count() - 1
-            if page is self.deploy_page:
-                # Taller than a small window: scroll instead of squeezing the hints and boxes to one line.
-                scroll = QScrollArea()
-                scroll.setWidgetResizable(True)
-                scroll.setFrameShape(QFrame.Shape.NoFrame)
-                scroll.setWidget(page)
-                page = scroll
-            self.stack.addWidget(page)
-        self.nav.currentRowChanged.connect(self.stack.setCurrentIndex)
-        self.nav.currentRowChanged.connect(self._bold_nav_item)
-
-        self.statusBar().showMessage("Ready")
-        self._scan_steam()
-        self.refresh()
-        self._restore_window_state()
+        last = Path(self.settings.value("deploy/last_game", "", type=str) or "?")
+        if last.is_dir():
+            self.added.append(last)
         built = latest_work_release(self.work_dir)
         if built is not None and backend.network_embedded(built / NGX_DIR / NGX_NAME):
-            self.setup_page.set_built(built)
-        auto = self.settings.value("updates/check_on_start", True, type=bool) if check_updates is None else check_updates
-        self.setup_page.set_auto_check(bool(auto))
-        if auto:
+            self.built = built
+        self.read_steam()
+        self.refresh()
+        if self.settings.value("updates/check_on_start", True, type=bool) if check_updates is None else check_updates:
             self.check_for_updates()
-        self._timer = QTimer(self)
-        self._timer.setInterval(POLL_MS)
-        self._timer.timeout.connect(self.refresh)
-        self._timer.start()
 
-    # ------------------------------------------------------------ window state
-    def _restore_window_state(self) -> None:
-        geometry = self.settings.value("window/geometry")
-        if geometry is not None:
-            self.restoreGeometry(geometry)
-        try:
-            row = int(self.settings.value("window/page", 0))
-        except (TypeError, ValueError):
-            row = 0
-        self.nav.setCurrentRow(row if 0 <= row < self.nav.count() else 0)
-        last_game = self.settings.value("deploy/last_game", "")
-        if last_game and Path(last_game).is_dir():
-            self.deploy_page.set_game_path(Path(last_game))
+    # ------------------------------------------------------------------ the pages
+    def _symbols(self) -> list[QWidget]:
+        again = SymbolButton(glyphs.refresh, "Look through the games again")
+        again.clicked.connect(lambda: self.read_again())
+        folder = SymbolButton(glyphs.folder, "Open a folder of the app")
+        folder.clicked.connect(lambda: self.open_folders(folder))
+        text = about_text(self.payload_dir, self.store.path, self.work_dir, self.helix_data)
+        return [again, folder, InfoSymbol(about(APP_NAME, __version__, text))]
 
-    def _bold_nav_item(self, row: int) -> None:
-        for index in range(self.nav.count()):
-            item = self.nav.item(index)
-            font = item.font()
-            font.setBold(index == row)
-            item.setFont(font)
+    @staticmethod
+    def _button(word: str, caption: str, action: Callable[[], object], tooltip: str = "") -> StateButton:
+        button = StateButton(word, caption, tooltip)
+        button.clicked.connect(lambda: action())
+        return button
 
-    def closeEvent(self, event: QCloseEvent) -> None:
-        if self._setup_worker is not None and self._setup_worker.isRunning():
-            if QMessageBox.question(self, "Setup running",
-                                 "The HelixSR setup is still running. Cancel it and quit?") \
-                    != QMessageBox.StandardButton.Yes:
-                event.ignore()
+    def _games_page(self) -> QWidget:
+        self.run_button = self._button("Run", "With HelixSR", self.run_game)
+        self.install_button = self._button("Install", "Asks first, keeps the game's file", self.install)
+        self.way_button = self._button(WAYS[MODE_REPLACE], "Where HelixSR goes in", self.open_ways)
+        self.other_button = self._button("Another folder", "A game from another store", self.choose_folder,
+                                         "The folder of a game that is not in Steam. The app remembers the last one.")
+        self.games = ListTable(("Game", "HelixSR now", "Goes in through"))
+        self.games.itemSelectionChanged.connect(self._show_game)
+        self.games.itemDoubleClicked.connect(lambda _item: self.run_game())
+        self.games.activated.connect(lambda _index: self._to_first(self.run_button, self.install_button,
+                                                                   self.way_button))
+        return rows((self.run_button, self.install_button, self.way_button, self.other_button), rest=self.games)
+
+    def _installed_page(self) -> QWidget:
+        self.update_button = self._button("Update", "", self.update_older)
+        self.remove_button = self._button("Remove", "Puts the game's file back", self.remove_chosen)
+        self.open_button = self._button("Open folder", "Of this game", self.open_chosen)
+        self.forget_button = self._button("Forget", "Leaves the game as it is", self.forget_chosen)
+        self.installed = ListTable(("Game", "State", "HelixSR", "Goes in through"))
+        self.installed.activated.connect(lambda _index: self._to_first(self.remove_button))
+        return rows((self.update_button, self.remove_button, self.open_button, self.forget_button), rest=self.installed)
+
+    def _setup_page(self) -> QWidget:
+        self.here_box, self.latest_box = ValueBox("HelixSR on this PC"), ValueBox("Latest release")
+        self.network_box, self.vulkan_box = ValueBox("Scaler network"), ValueBox("Vulkan kernels")
+        self.get_button = self._button("Get HelixSR", "Downloads and builds", self.get_or_cancel)
+        self.import_button = self._button("Import", "A release you have", self.open_imports,
+                                          "A HelixSR release you downloaded, or the one that was built on this PC")
+        self.dlss_button = self._button("From NVIDIA", "The DLSS file for the build", self.open_dlss_files)
+        self.check_button = self._button("Check now", "Asks GitHub", self.check_by_hand,
+                                         "Asks GitHub for the latest HelixSR release")
+        self.vulkan_button = self._button("", "", partial(self.switch, "setup/vulkan", False), "Vulkan games then "
+                                          "run HLX DLSS in Vulkan, not through HelixSR Scaler's DirectX 12 bridge. The "
+                                          "build takes longer.")
+        self.auto_button = self._button("", "", partial(self.switch, "updates/check_on_start", True), "One small "
+                                        "request to GitHub each time the app opens")
+        self.text = Output()
+        self.text.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
+        self.text.setMinimumHeight(1)
+        return rows((self.here_box, self.latest_box, self.network_box, self.vulkan_box),
+                    (self.get_button, self.import_button, self.dlss_button, self.check_button),
+                    (self.vulkan_button, self.auto_button), rest=self.text)
+
+    @staticmethod
+    def _to_first(*buttons: QWidget) -> None:
+        """Enter or A on a game: on to the first of *buttons* that can do something."""
+        for button in buttons:
+            if button.isEnabled():
+                button.setFocus()
                 return
-            self._setup_worker.cancel()
-            self._setup_worker.wait(15000)
-        if self._dlss_finder is not None:
-            self._dlss_finder.cancel()
-            self._dlss_finder.wait(5000)
-        if self._game_scanner is not None:
-            self._scan_pending = []
-            self._game_scanner.cancel()
-            self._game_scanner.wait(5000)
-        self.update_checker.stop()
-        self.settings.setValue("window/geometry", self.saveGeometry())
-        self.settings.setValue("window/page", self.nav.currentRow())
-        game = self.deploy_page.game_dir()
-        self.settings.setValue("deploy/last_game", str(game) if game else "")
-        super().closeEvent(event)
 
-    # ------------------------------------------------------------ refresh
+    def open_page(self, number: int) -> None:
+        super().open_page(number)
+        self._show_hint()
+        if number == SETUP:
+            self._show_text()
+
+    def _show_hint(self) -> None:
+        hint = HINTS[self.page]
+        if self.page == GAMES:
+            if not self.scans:
+                hint = "No Steam library found on this PC. Another folder takes a game from anywhere."
+            elif self.checking:
+                hint = f"Looking through the games, {len(self.scans) - len(self.checking)} of {len(self.scans)} done."
+            elif not self.payload.ready:
+                hint = GET_FIRST
+        elif self.page == INSTALLED and not self.store.items:
+            hint = "HelixSR is in no game yet."
+        if hint != self.hint:
+            self.hint = hint
+            self.show_message()
+
+    def tell(self, title: str, text: str) -> None:
+        self.ask(message(title, private(text), self))
+
+    # ------------------------------------------------------------------ what there is now
+    def look(self) -> None:
+        self.refresh()
+
     def refresh(self) -> None:
-        status = backend.payload_status(self.payload_dir)
-        self.overview.show_payload(status)
-        self.overview.show_deployments(self.store.items, self.payload_dir)
-        self.deploy_page.set_payload_ready(status.ready, status.scaler)
-        self.games_page.set_payload_ready(status.ready)
+        self.payload = backend.payload_status(self.payload_dir)
+        self.states = {dep.path: backend.deployment_state(dep, self.payload_dir) for dep in self.store.items}
+        self._show_games()
+        self._show_installed()
+        self._show_setup()
+        self._show_hint()
 
-        self.box_payload.set_value(status.version or ("Imported" if status.hlx else "Missing"),
-                                   plain_tooltip(str(self.payload_dir)))
-        self.box_payload.set_colour(COPPER if status.hlx else RED)
-        # HLX FSR 4 carries its own network; HLX DLSS's is for HelixSR Scaler
-        self.box_network.set_value("Ready" if status.scaler else "Not built",
-                                   "HLX DLSS's network for HelixSR Scaler, built by Download and build. "
-                                   "HLX FSR 4 needs none.")
-        self.box_network.set_colour(TEAL if status.scaler else ORANGE)
-        states = [backend.deployment_state(d, self.payload_dir)[0] for d in self.store.items]
-        in_place = states.count("ok")
-        self.box_deployed.set_value(f"{in_place} / {len(states)}" if states else "0",
-                                    "HelixSR in place / known deployments")
-        self.box_games.set_value(str(len(self.deploy_page.games)),
-                                 plain_tooltip("\n".join(str(p) for p in self.libraries) or "No Steam library found"))
+    def read_again(self) -> None:
+        self.say("")
+        self.read_steam()
+        self.refresh()
 
-    def _scan_steam(self) -> None:
+    # ------------------------------------------------------------------ the Games page
+    def read_steam(self) -> None:
         self.libraries = backend.steam_libraries()
-        games = backend.steam_games(self.libraries)
         self.app_ids = backend.steam_app_ids(self.libraries)
-        self.deploy_page.set_games(games)
-        self.games_page.set_games(games)
-        self._scan_games(games)
+        found = [game for game in backend.steam_games(self.libraries) if not backend.is_steam_tool(game)]
+        found += [game for game in self.added if game not in found]
+        self.scans = {game: self.scans.get(game) for game in found}
+        self.checking &= set(found)
+        self.scan(found)
 
-    # ------------------------------------------------------------ games page
-    def _scan_games(self, games: list[Path]) -> None:
+    def scan(self, games: Sequence[Path]) -> None:
         """Look through *games* in the background; while a scan runs, they wait for the next one."""
-        games = [g for g in games if g in self.games_page.scans]
+        games = [game for game in games if game in self.scans]
         if not games:
             return
-        self.games_page.set_checking(games)
-        if self._game_scanner is not None:
-            self._scan_pending += [g for g in games if g not in self._scan_pending]
+        self.checking |= set(games)
+        self._show_games()
+        self._show_hint()
+        if self.scanner is not None:
+            self.scan_pending += [game for game in games if game not in self.scan_pending]
             return
-        scanner = GameScanner([(g, self.app_ids.get(g, "")) for g in games], self.payload_dir, self)
-        scanner.scanned.connect(self.games_page.show_scan)
-        scanner.finished.connect(self._games_scanned)
-        self._game_scanner = scanner
-        scanner.start()
+        self.scanner = GameScanner([(game, self.app_ids.get(game, "")) for game in games], self.payload_dir, self)
+        self.scanner.scanned.connect(self._scanned)
+        self.scanner.finished.connect(self._all_scanned)
+        self.scanner.start()
 
-    def _games_scanned(self) -> None:
-        scanner, self._game_scanner = self._game_scanner, None
+    def _scanned(self, scan: GameScan) -> None:
+        if scan.folder in self.scans:
+            self.scans[scan.folder] = scan
+            self.checking.discard(scan.folder)
+            self._show_games()
+            self._show_hint()
+
+    def _all_scanned(self) -> None:
+        scanner, self.scanner = self.scanner, None
         if scanner is not None:
             scanner.wait()
             scanner.deleteLater()
-        pending, self._scan_pending = self._scan_pending, []
-        self._scan_games(pending)
+        pending, self.scan_pending = self.scan_pending, []
+        self.scan(pending)
 
-    def _game_of(self, location: Path) -> Path | None:
-        """The Steam game folder *location* is in, if any."""
-        return next((g for g in self.games_page.scans if location == g or g in location.parents), None)
+    def game_of(self, location: Path) -> Path | None:
+        """The listed game folder *location* is in, if any."""
+        return next((game for game in self.scans if location == game or game in location.parents), None)
 
-    def _rescan_game_of(self, location: Path) -> None:
-        game = self._game_of(location)
-        if game is not None:
-            self._scan_games([game])
+    def scan_game_of(self, *locations: Path) -> None:
+        self.scan([game for game in dict.fromkeys(map(self.game_of, locations)) if game is not None])
 
-    def _open_on_deploy_page(self, game: Path) -> None:
-        self.nav.setCurrentRow(self.page_rows[self.deploy_page])
-        self.deploy_page.set_game_path(game)
+    def way(self, game: Path) -> Way:
+        """Where HelixSR goes in: as chosen, else where it is, else the FSR 3.1 DLL when the game has one."""
+        chosen, scan = self.ways.get(game), self.scans.get(game)
+        if chosen is not None:
+            return chosen
+        if self.store.find(game) is not None:
+            return MODE_SCALER
+        return MODE_REPLACE if scan is None or scan.usable else MODE_SCALER
 
-    def _run_game(self, scan: GameScan) -> None:
-        """Run with HelixSR: HelixSR goes in where it is missing, older or replaced by the game's own DLL, then
-        Steam starts the game. Nothing changes while the game runs."""
-        name = self._game_name(scan.folder)
-        if backend.game_running(scan.folder):
-            QMessageBox.information(self, "Run with HelixSR", ("{0} is running. Close it first: HelixSR goes in "
-                                                              "before the game starts.").format(name))
-            return
-        targets = [d for d in scan.targets() if not d.matches_payload]
-        fresh = [d for d in targets if not d.deployed]
-        if fresh and QMessageBox.question(
-                self, "Run with HelixSR",
-                "Put HelixSR in place of\n{paths}\n\nThe app keeps the game's file as .original.dll. Remove puts it "
-                "back.".format(paths="\n".join(private(d.path) for d in fresh))) != QMessageBox.StandardButton.Yes:
-            return
-        version = backend.payload_status(self.payload_dir).version
-        try:
-            for dll in targets:
-                dep = Deployment(str(dll.path), MODE_REPLACE, name)
-                backend.update_deployment(dep, self.payload_dir)
-                self.store.record(dll.path, MODE_REPLACE, name, version)
-        except (HelixError, OSError) as exc:
-            QMessageBox.critical(self, "Deploy failed", str(exc))
-            self.refresh()
-            self._scan_games([scan.folder])
-            return
-        self.refresh()
-        self._scan_games([scan.folder])
-        try:
-            os.startfile(f"steam://rungameid/{scan.app_id}")       # Steam's own link handler starts the game
-        except OSError as exc:
-            QMessageBox.warning(self, "Could not start the game", "steam://rungameid/{0}\n{1}".format(scan.app_id, exc))
-            return
-        self.statusBar().showMessage(("HelixSR put into {0} DLL(s). Starting {1} through Steam. Choose AMD FSR in the "
-                                      "game.").format(len(targets), name) if targets else
-                                     "Starting {0} through Steam with HelixSR.".format(name), 10000)
+    def dlls(self, game: Path) -> list[GameDll]:
+        """The DLLs HelixSR takes the place of."""
+        scan, way = self.scans.get(game), self.way(game)
+        if scan is None or way == MODE_SCALER:
+            return []
+        return [dll for dll in scan.dlls if dll.path == way] if isinstance(way, Path) else scan.targets()
 
-    # ------------------------------------------------------------ update older deployments
-    def _update_older(self, ask: bool = False) -> None:
-        """Update older games: the payload's HelixSR into every deployment with an older build or with the game's own
-        DLL back. *ask*: after a build, only when there are such deployments, and the user agrees."""
-        deps = [d for d in self.store.items if backend.needs_update(d, self.payload_dir)]
-        if not deps or not backend.payload_status(self.payload_dir).ready:
-            return
-        if ask and QMessageBox.question(
-                self, "Update older games",
-                "{0} game(s) still have an older HelixSR or the game's own DLL:\n{1}\n\nPut the new build in "
-                "now?".format(len(deps), "\n".join(d.game for d in deps))) \
-                != QMessageBox.StandardButton.Yes:
-            return
-        version = backend.payload_status(self.payload_dir).version
-        done, skipped = [], []
-        for dep in deps:
-            game = self._game_of(dep.location)
-            if game is not None and backend.game_running(game):
-                skipped.append("{0}: running, close it first".format(dep.game))
-                continue
-            try:
-                backend.update_deployment(dep, self.payload_dir)
-            except (HelixError, OSError) as exc:
-                skipped.append("{0}: {1}".format(dep.game, exc))
-                continue
-            self.store.record(dep.location, dep.mode, dep.game, version)
-            done.append(dep)
-        self.refresh()
-        self._scan_games([g for g in (self._game_of(d.location) for d in done) if g is not None])
-        if skipped:
-            QMessageBox.warning(self, "Update older games", "Updated {0} of {1}. Not updated:\n{2}".format(
-                len(done), len(deps), "\n".join(skipped)))
-        else:
-            self.statusBar().showMessage("HelixSR {0} put into {1} game(s).".format(version, len(done)), 8000)
+    def _now(self, game: Path) -> tuple[str, str | None]:
+        """What HelixSR is in *game*, and the color to say it in."""
+        scan, dep = self.scans.get(game), self.store.find(game)
+        if dep is not None:
+            kind, state = self.states.get(dep.path, ("ok", ""))
+            name = f"HelixSR Scaler {dep.helixsr_version}".strip()
+            if kind == "ok":
+                return name, None
+            return (f"{name}, older" if state == OLDER else f"HelixSR Scaler: {state.lower()}"), WARN
+        if scan is None:
+            return "Looking…", muted(current_theme())
+        kind = scan.state()[0]
+        if kind == "ok":
+            return f"HelixSR {self.payload.version}".strip(), None
+        if kind == "bad":
+            return "The game put its own DLL back", WARN
+        if kind != "warn":
+            return "Not installed", None if scan.usable else muted(current_theme())
+        found = [self.store.find(dll.path) for dll in scan.targets() if not dll.matches_payload]
+        version = next((dep.helixsr_version for dep in found if dep is not None and dep.helixsr_version), "")
+        if not version:
+            return "Another HelixSR build", WARN
+        newer = backend.version_key(version) > backend.version_key(self.payload.version) > ()
+        return f"HelixSR {version}, {'newer' if newer else 'older'}", WARN
 
-    # ------------------------------------------------------------ payload
-    def _import_folder(self) -> None:
-        start = self.settings.value("import/last_dir", str(Path.home() / "Downloads"))
-        source = QFileDialog.getExistingDirectory(self, "Extracted HelixSR release folder", start)
-        if source:
-            self._import(Path(source))
+    def _show_games(self) -> None:
+        def order(game: Path) -> tuple[int, str]:
+            scan = self.scans[game]
+            return 1 if scan is None else 0 if scan.usable else 2, game.name.lower()
 
-    def _import_zip(self) -> None:
-        start = self.settings.value("import/last_dir", str(Path.home() / "Downloads"))
-        source, _ = QFileDialog.getOpenFileName(self, "HelixSR release zip", start, "Zip archives (*.zip)")
-        if source:
-            self._import(Path(source))
+        dim, lines = muted(current_theme()), []
+        games = sorted(self.scans, key=order)
+        for game in games:
+            scan = self.scans[game]
+            color = None if scan is not None and scan.usable else dim
+            way = MODE_SCALER if self.way(game) == MODE_SCALER else MODE_REPLACE
+            lines.append((((game.name, color), self._now(game), (NONE if scan is None else WAYS[way], color)),
+                          private(game)))
+        self.games.show_lines(games, lines)
+        self._show_game()
 
-    def _import(self, source: Path) -> None:
-        self.settings.setValue("import/last_dir", str(source.parent if source.is_file() else source))
-        try:
-            copied = backend.import_payload(source, self.payload_dir)
-        except (HelixError, OSError) as exc:
-            QMessageBox.critical(self, "Import failed", str(exc))
-            return
-        self.refresh()
-        self.statusBar().showMessage("Imported {0} file(s): {1}.".format(len(copied), ", ".join(copied)), 8000)
+    def _why_not(self, game: Path | None) -> str:
+        """Why HelixSR cannot go into *game* now; "" when it can."""
+        if game is None:
+            return "Choose a game in the list."
+        if not self.payload.ready:
+            return GET_FIRST
+        if self.scans[game] is None or game in self.checking:
+            return "The app is looking through the game's folder."
+        if self.way(game) == MODE_SCALER:
+            return "" if self.payload.scaler else ("HelixSR Scaler needs its network. Get HelixSR on the Setup page "
+                                                   "builds it.")
+        return "" if self.dlls(game) else "The game has no FSR 3.1 DLL. Choose HelixSR Scaler."
 
-    # ------------------------------------------------------------ deploy page
-    def _browse_game(self) -> None:
-        start = self.deploy_page.game_path.text() or (str(self.libraries[0] / "common") if self.libraries
-                                                      else str(Path.home()))
+    def _in_place(self, game: Path) -> bool:
+        if self.way(game) != MODE_SCALER:
+            return all(dll.matches_payload for dll in self.dlls(game))
+        dep = self.store.find(game)
+        return dep is not None and self.states.get(dep.path, ("", ""))[0] == "ok"
+
+    def _show_game(self) -> None:
+        """The buttons, for the chosen game."""
+        game = self.games.chosen()
+        why = self._why_not(game)
+        _enable(self.install_button, why or ("HelixSR is in this game already." if self._in_place(game) else ""),
+                "Puts HelixSR into the game. Remove, on the Installed page, puts the game's own file back.")
+        _enable(self.run_button, why or ("" if self.app_ids.get(game) else "Not a Steam game. Start it yourself."),
+                "Puts HelixSR in where it is missing or older, then starts the game through Steam. A double click does "
+                "the same.")
+        way = MODE_REPLACE if game is None else self.way(game)
+        _show(self.way_button, WAYS[MODE_SCALER if way == MODE_SCALER else MODE_REPLACE], "Where HelixSR goes in")
+        self.way_button.setEnabled(game is not None and self.scans[game] is not None)
+        self.way_button.setToolTip(plain_tooltip(
+            "\n".join(str(dll.path.relative_to(game)) for dll in self.dlls(game)) if game else "") if way != MODE_SCALER
+            else "Next to the game's .exe, for games with DLSS, XeSS or FSR 2")
+
+    def open_ways(self) -> popups.Menu | None:
+        game = self.games.chosen()
+        if game is None:
+            return None
+        scan, now = self.scans[game], self.way(game)
+        menu = popups.Menu(self, symbols=False)
+        if scan is not None and scan.usable:
+            menu.add(None, WAYS[MODE_REPLACE], partial(self.set_way, game, MODE_REPLACE), on=now == MODE_REPLACE)
+            if len(scan.dlls) > 1:                  # only one of them, chosen by hand
+                for dll in scan.dlls:
+                    menu.add(None, f"Only {dll.path.relative_to(game)}", partial(self.set_way, game, dll.path),
+                             on=now == dll.path)
+        menu.add(None, WAYS[MODE_SCALER], partial(self.set_way, game, MODE_SCALER), on=now == MODE_SCALER)
+        unlisted = [dll for dll in scan.dlls if dll.deployed and self.store.find(dll.path) is None] if scan else []
+        if unlisted:                                # put in by hand, or forgotten: not on the Installed page
+            menu.add(None, "Take HelixSR out", partial(self.remove, [dll.path for dll in unlisted], MODE_REPLACE))
+        menu.open_under(self.way_button)
+        return menu
+
+    def set_way(self, game: Path, way: Way) -> None:
+        self.ways[game] = way
+        self._show_games()
+
+    def choose_folder(self) -> None:
+        start = str(self.libraries[0] / "common") if self.libraries else str(Path.home())
         path = QFileDialog.getExistingDirectory(self, "Game folder", start)
         if path:
-            self.deploy_page.set_game_path(Path(path))
+            self.add_folder(Path(path))
 
-    def _scan(self, game_dir: Path) -> None:
-        if not game_dir.is_dir():
-            self.deploy_page.show_found([], game_dir, "{0} is not a folder.".format(game_dir))
-            return
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            found = backend.find_game_dlls(game_dir, self.payload_dir)
-        except OSError as exc:
-            found = []
-            self.deploy_page.show_found([], game_dir, "Could not scan {0}: {1}".format(game_dir, exc))
-            return
-        finally:
-            QApplication.restoreOverrideCursor()
-        self.deploy_page.show_found(found, game_dir)
+    def add_folder(self, folder: Path) -> None:
+        game = self.game_of(folder)
+        if game is None:
+            game = folder
+            self.added.append(folder)
+            self.scans[folder] = None
+            self.settings.setValue("deploy/last_game", str(folder))
+            self.scan([folder])
+        self.games.choose(game)
+        self.games.setFocus()
 
-    def _game_name(self, path: Path) -> str:
+    def _name(self, path: Path) -> str:
         return backend.game_name(path, self.libraries)
 
-    def _deploy(self, info: GameDll | None, mode: str) -> None:
-        version = backend.payload_status(self.payload_dir).version
-        if mode == MODE_SCALER:
-            self._deploy_scaler(version)
-            return
-        if info is None:
-            return
-        if not info.deployed and QMessageBox.question(
-                self, "Deploy HelixSR",
-                "Rename\n{path}\nto {original} and put HelixSR in its place?".format(
-                    path=private(info.path), original=info.original.name)) \
-                != QMessageBox.StandardButton.Yes:
-            return
-        try:
-            written = backend.deploy(info.path, self.payload_dir)
-        except (HelixError, OSError) as exc:
-            QMessageBox.critical(self, "Deploy failed", str(exc))
-            return
-        location = info.path
-        game_dir = self.deploy_page.game_dir()
-        self.store.record(location, mode, self._game_name(game_dir or location), version)
-        self.refresh()
-        if game_dir:
-            self._scan(game_dir)
-        self._rescan_game_of(location)
-        self.statusBar().showMessage("HelixSR deployed: {0} file(s) written to {1}".format(
-            len(written), location.parent), 8000)
+    def install(self) -> None:
+        game = self.games.chosen()
+        if game is not None and self.install_button.isEnabled() and self.put_in(game):
+            said = "choose DLSS" if self.way(game) == MODE_SCALER else "choose AMD FSR"
+            self.say(f"HelixSR is in {self._name(game)}. In the game, {said}.")
 
-    def _bridge(self, job):
-        """A call of HelixSR's bridge (it looks through the games first: a few seconds) with the wait cursor."""
+    def run_game(self) -> None:
+        """HelixSR goes in where it is missing, older or replaced by the game's own DLL. Then Steam starts the game."""
+        game = self.games.chosen()
+        if game is None or not self.run_button.isEnabled() or not (self._ready_to_run(game) or self.put_in(game)):
+            return
+        link = f"steam://rungameid/{self.app_ids[game]}"
+        try:
+            os.startfile(link)                      # Steam's own link handler starts the game
+        except OSError as exc:
+            self.tell("The game did not start", f"{link}\n{exc}")
+            return
+        self.say(f"Starting {self._name(game)} through Steam.")
+
+    def _ready_to_run(self, game: Path) -> bool:
+        dep = self.store.find(game) if self.way(game) == MODE_SCALER else None
+        newer = dep is not None and self.states.get(dep.path, ("", ""))[1] == "Newer build"
+        return not backend.game_running(game) and (newer or self._in_place(game))
+
+    def put_in(self, game: Path) -> bool:
+        """HelixSR into *game*; whether it is in. Nothing changes while the game runs."""
+        if backend.game_running(game):
+            self.tell(f"{self._name(game)} is running", "Close the game first. HelixSR goes in before the game starts.")
+            return False
+        done = self._put_scaler_in(game) if self.way(game) == MODE_SCALER else self._put_dll_in(game)
+        if done is not None:
+            self.refresh()
+            self.scan([game])
+        return bool(done)
+
+    def _put_dll_in(self, game: Path) -> bool | None:
+        """Whether it went in; None when the user said no."""
+        name, dlls = self._name(game), [dll for dll in self.dlls(game) if not dll.matches_payload]
+        fresh = [dll for dll in dlls if not dll.deployed]
+        if fresh and not self.confirm(
+                self, f"Put HelixSR into {name}?", "It takes the place of:<br>" +
+                "<br>".join(private(dll.path) for dll in fresh) +
+                "<br><br>The app keeps the game's own file as .original.dll. Remove puts it back.", "Put it in"):
+            return None
+        try:
+            for dll in dlls:
+                backend.update_deployment(Deployment(str(dll.path), MODE_REPLACE, name), self.payload_dir)
+                self.store.record(dll.path, MODE_REPLACE, name, self.payload.version)
+        except (HelixError, OSError) as exc:
+            self.tell("HelixSR did not go in", str(exc))
+            return False
+        return True
+
+    def _put_scaler_in(self, game: Path) -> bool | None:
+        """With HelixSR's own installer, the bridge. The same answer as _put_dll_in()."""
+        name = self._name(game)
+        if not self.confirm(self, f"Put HelixSR Scaler into {name}?",
+                            f"It goes next to the game's .exe in:<br>{private(game)}<br><br>The app keeps the game's "
+                            "own files it replaces in HelixSR-Scaler-backup. Remove puts them back.", "Put it in"):
+            return None
+        try:
+            answer = self._bridge(lambda: backend.scaler_install(game, self.payload_dir))
+        except (HelixError, OSError) as exc:
+            self.tell("HelixSR Scaler did not go in", str(exc))
+            return False
+        dep = self.store.record(game, MODE_SCALER, name, self.payload.version)
+        dep.target = str((answer.get("game") or {}).get("exe_folder") or "")
+        self.store.save()
+        said = [str(line) for line in answer.get("messages") or []]
+        self.tell("HelixSR Scaler is in", "\n".join(
+            [*said, "", "In the game, choose DLSS. Insert opens HelixSR Scaler's menu."]).strip())
+        return True
+
+    def _bridge(self, job: Callable[[], dict]) -> dict:
+        """A call of HelixSR's bridge, which looks through the games first: a few seconds with the wait cursor."""
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        self.statusBar().showMessage("HelixSR's installer is working…")
-        QApplication.processEvents()
+        self.say("HelixSR's installer is working…")
+        self.message.repaint()
         try:
             return job()
         finally:
             QApplication.restoreOverrideCursor()
-            self.statusBar().clearMessage()
+            self.say("")
 
-    def _deploy_scaler(self, version: str) -> None:
-        """HelixSR Scaler into the game on the Deploy page, with HelixSR's own installer (the bridge)."""
-        game_dir = self.deploy_page.game_dir()
-        if game_dir is None:
+    # ------------------------------------------------------------------ the Installed page
+    def _show_installed(self) -> None:
+        deps = sorted(self.store.items, key=lambda dep: (self.states[dep.path][0] == "ok", dep.game.lower(), dep.path))
+        lines = []
+        for dep in deps:
+            kind, state = self.states[dep.path]
+            when = f"\nPut in {dep.deployed_at.replace('T', ' ')}" if dep.deployed_at else ""
+            lines.append((((dep.game, None), (state, None if kind == "ok" else WARN),
+                           (dep.helixsr_version or NONE, None), (WAYS.get(dep.mode, dep.mode), None)),
+                          private(dep.path) + when))
+        self.installed.show_lines([dep.path for dep in deps], lines)
+        older = len(self._older())
+        _show(self.update_button, "Update", _several(older, "older game") if older else "No older games")
+        _enable(self.update_button, "" if older else "Every game has the HelixSR that is on this PC.",
+                "Puts the HelixSR on this PC into every game with an older one, or with its own DLL back")
+        for button, tooltip in ((self.remove_button, "Takes HelixSR out and puts the game's own file back"),
+                                (self.open_button, "The folder HelixSR is in"),
+                                (self.forget_button, "Takes the game off this list. For a game that is gone already.")):
+            _enable(button, "" if deps else "HelixSR is in no game yet.", tooltip)
+
+    def _older(self) -> list[Deployment]:
+        """The games with an older HelixSR, or with the game's own DLL back."""
+        return [dep for dep in self.store.items if backend.needs_update(dep, self.payload_dir)] if self.payload.ready \
+            else []
+
+    def update_older(self, ask: bool = False) -> None:
+        """*ask*: after a build, only when there are such games and the user agrees."""
+        deps = self._older()
+        if not deps or (ask and not self.confirm(
+                self, "Update the older games?", "These games have an older HelixSR, or their own DLL back:<br>" +
+                "<br>".join(dep.game for dep in deps), "Update")):
             return
-        if backend.game_running(game_dir):
-            QMessageBox.warning(self, "HelixSR Scaler", "The game is running. Close it first.")
-            return
-        if QMessageBox.question(
-                self, "HelixSR Scaler",
-                ("Put HelixSR Scaler into\n{0}\nnext to the game's .exe?\n\nThe app keeps the game's own files it "
-                 "replaces in HelixSR-Scaler-backup. Remove puts them back.").format(private(game_dir))) \
-                != QMessageBox.StandardButton.Yes:
+        done, skipped = [], []
+        for dep in deps:
+            game = self.game_of(dep.location)
+            if game is not None and backend.game_running(game):
+                skipped.append(f"{dep.game}: it is running, close it first")
+                continue
+            try:
+                if dep.mode == MODE_SCALER:
+                    self._bridge(partial(backend.scaler_install, dep.location, self.payload_dir))
+                else:
+                    backend.update_deployment(dep, self.payload_dir)
+            except (HelixError, OSError) as exc:
+                skipped.append(f"{dep.game}: {exc}")
+                continue
+            self.store.record(dep.location, dep.mode, dep.game, self.payload.version)
+            done.append(dep.location)
+        self.refresh()
+        self.scan_game_of(*done)
+        if skipped:
+            self.tell("Not every game was updated", "\n".join(skipped))
+        if done:
+            self.say(f"HelixSR {self.payload.version} went into {_several(len(done), 'game')}.")
+
+    def chosen(self) -> Deployment | None:
+        path = self.installed.chosen()
+        return next((dep for dep in self.store.items if dep.path == path), None)
+
+    def remove_chosen(self) -> None:
+        dep = self.chosen()
+        if dep is not None:
+            self.remove([dep.location], dep.mode)
+
+    def remove(self, locations: Sequence[Path], mode: str) -> None:
+        name = self._name(locations[0])
+        where = "<br>".join(private(path) for path in locations)
+        facts = ("HelixSR's files go, and the game's own DLL gets its name back:" if mode == MODE_REPLACE else
+                 "HelixSR Scaler goes, and the game's own files come back:") + f"<br>{where}"
+        if not self.confirm(self, f"Take HelixSR out of {name}?", facts, "Remove"):
             return
         try:
-            answer = self._bridge(lambda: backend.scaler_install(game_dir, self.payload_dir))
+            for location in locations:
+                if mode == MODE_SCALER:
+                    dep = self.store.find(location)
+                    exe = Path(dep.target) if dep is not None and dep.target else None
+                    self._bridge(partial(backend.scaler_remove, location, self.payload_dir, exe_folder=exe))
+                else:
+                    backend.remove(location, self.payload_dir)
+                self.store.forget(location)
         except (HelixError, OSError) as exc:
-            QMessageBox.critical(self, "Deploy failed", str(exc))
-            return
-        game = answer.get("game") or {}
-        dep = self.store.record(game_dir, MODE_SCALER, self._game_name(game_dir), version)
-        dep.target = str(game.get("exe_folder") or "")
-        self.store.save()
-        self.refresh()
-        self._rescan_game_of(game_dir)
-        text = "\n".join(str(m) for m in answer.get("messages") or [])
-        QMessageBox.information(self, "HelixSR Scaler", (text + "\n\n" if text else "") +
-                                "Start the game and pick DLSS. Insert opens HelixSR Scaler's menu.")
-
-    def _remove_from_deploy_page(self, info: GameDll | None, mode: str) -> None:
-        if mode == MODE_SCALER:
-            game_dir = self.deploy_page.game_dir()
-            if game_dir is not None:
-                self._remove(game_dir, MODE_SCALER)
-            return
-        if info is not None:
-            self._remove(info.path, MODE_REPLACE)
-
-    def _remove_deployment(self, dep: Deployment) -> None:
-        self._remove(dep.location, dep.mode)
-
-    def _remove(self, location: Path, mode: str) -> None:
-        what = ("Delete HelixSR's files next to\n{0}\nand rename the game's .original.dll back?".format(location)
-                if mode == MODE_REPLACE else
-                "Take HelixSR Scaler out of\n{0}\nand put the game's own files back?".format(location))
-        if QMessageBox.question(self, "Remove HelixSR", what) != QMessageBox.StandardButton.Yes:
-            return
-        try:
-            if mode == MODE_SCALER:
-                dep = self.store.find(location)
-                exe = Path(dep.target) if dep is not None and dep.target else None
-                answer = self._bridge(lambda: backend.scaler_remove(location, self.payload_dir, exe_folder=exe))
-                removed = [str(m) for m in answer.get("messages") or []]
-            else:
-                removed = backend.remove(location, self.payload_dir)
-        except (HelixError, OSError) as exc:
-            QMessageBox.critical(self, "Remove failed", str(exc))
-            return
-        self.store.forget(location)
-        self.refresh()
-        game_dir = self.deploy_page.game_dir()
-        if game_dir:
-            self._scan(game_dir)
-        self._rescan_game_of(location)
-        self.statusBar().showMessage("Removed {0} file(s). {1} no longer has HelixSR".format(
-            len(removed), location.parent if mode == MODE_REPLACE else location), 8000)
-
-    def _forget(self, dep: Deployment) -> None:
-        self.store.forget(dep.location)
-        self.refresh()
-
-    # ------------------------------------------------------------ updates
-    def check_for_updates(self) -> None:
-        if self.update_checker.start(backend.payload_status(self.payload_dir).version):
-            self.setup_page.set_checking(True)
-
-    def _updates_checked(self, statuses: dict) -> None:
-        self.updates = statuses
-        self.setup_page.set_checking(False)
-        self.setup_page.show_updates(statuses)
-        helix = statuses.get("helixsr")
-        if helix is None:
-            return
-        self._publish_update(helix)
-        if helix.latest.error:
-            self.overview.show_update("", "neutral")
-            self.statusBar().showMessage("Update check: {0}".format(helix.latest.error), 8000)
-        elif helix.update_available:
-            self.overview.show_update(("HelixSR {version} is out ({published}). The payload "
-                                       "has {installed}. Get HelixSR… updates it.").format(
-                                              version=helix.latest.version, published=helix.latest.published,
-                                              installed=helix.installed), "warn")
-        elif not helix.installed and helix.latest.version:
-            self.overview.show_update("Latest HelixSR release: {version} ({published}).".format(
-                version=helix.latest.version, published=helix.latest.published), "info")
-        elif helix.unsupported:
-            self.overview.show_update(("HelixSR {version} is out. This app does not support it yet and stays on "
-                                       "{installed}.").format(version=helix.unsupported,
-                                                              installed=helix.installed), "info")
+            self.tell("HelixSR could not be taken out", str(exc))
         else:
-            self.overview.show_update("", "ok")
+            self.say(f"{name} has its own files back.")
+        self.refresh()
+        self.scan_game_of(*locations)
 
-    def _publish_update(self, helix: UpdateStatus) -> None:
-        """For the portal's notice: a newer HelixSR that Get HelixSR… installs, or none. Not when the check failed
-        (the last answer stands)."""
-        if helix.latest.error or not helix.latest.version:
-            return
-        updates = [upstream.Outside("HelixSR", helix.installed, helix.latest.version, helix.latest.published,
-                                    helix.latest.url, "Get HelixSR… on the Setup page updates it.")] \
-            if helix.update_available else []
-        upstream.publish("upscaler", updates)
+    def open_chosen(self) -> None:
+        dep = self.chosen()
+        if dep is not None and not open_path(dep.folder):
+            self.say(f"{private(dep.folder)} could not be opened.")
 
-    # ------------------------------------------------------------ setup (download + build)
-    def _start_setup(self, dlss_file: Path | None) -> None:
-        if self._setup_worker is not None:
-            return
-        if dlss_file is not None and not dlss_file.is_file():
-            QMessageBox.warning(self, DLSS_DLL, "{0} does not exist.".format(private(dlss_file)))
-            return
-        helix = self.updates.get("helixsr")
-        release = helix.latest if helix is not None and helix.latest.asset_url else None
-        wanted = release.version if release is not None else ""
-        status = backend.payload_status(self.payload_dir)
-        vulkan = self.setup_page.vulkan.isChecked()
-        # complete with HelixSR Scaler's network, and its Vulkan kernels when they are asked for
-        complete = status.ready and status.scaler and (status.vulkan or not vulkan)
-        if complete and wanted and version_tuple(status.version) == version_tuple(wanted) and QMessageBox.question(
-                self, "Payload is current",
-                ("The payload already has HelixSR {version} with HLX DLSS's network. "
-                 "Download and build again anyway?").format(
-                            version=status.version or "(unknown version)")) != QMessageBox.StandardButton.Yes:
-            self.setup_page.set_stage(("Nothing to do: the payload already has HelixSR {version} "
-                                       "with HLX DLSS's network. Use Deploy to install it into a game.").format(
-                                          version=status.version or ""))
-            self.statusBar().showMessage("Payload is already current.", 6000)
-            return
-        request = SetupRequest(release, self.work_dir, self.helix_data, dlss_file, vulkan=vulkan)
-        worker = SetupWorker(request, self)
-        worker.log.connect(self.setup_page.append)
-        worker.stage.connect(self.setup_page.set_stage)
-        worker.progress.connect(self.setup_page.set_progress)
-        worker.finished_with.connect(self._setup_finished)
-        self._setup_worker = worker
-        self.setup_page.set_running(True)
-        self.statusBar().showMessage("HelixSR setup running…")
-        worker.start()
+    def forget_chosen(self) -> None:
+        dep = self.chosen()
+        if dep is not None:
+            self.store.forget(dep.location)
+            self.refresh()
+            self.say(f"{dep.game} is off the list. Its files are as they were.")
 
-    def _cancel_setup(self) -> None:
-        if self._setup_worker is not None:
-            self._setup_worker.cancel()
-            self.setup_page.set_stage("Canceling…")
+    # ------------------------------------------------------------------ the Setup page
+    def switch(self, key: str, default: bool) -> None:
+        self.settings.setValue(key, not self.settings.value(key, default, type=bool))
+        self._show_setup()
 
-    def _setup_finished(self, outcome: SetupOutcome) -> None:
-        worker, self._setup_worker = self._setup_worker, None
-        if worker is not None:
-            worker.wait()
-            worker.deleteLater()
-        self.setup_page.set_stage(outcome.message + ("\n" + outcome.warning if outcome.warning else ""))
-        self.setup_page.set_built(outcome.release_dir if outcome.ok else None)
-        self.setup_page.set_running(False)
-        if not outcome.ok:
-            self.statusBar().showMessage("HelixSR setup failed: {0}".format(outcome.message.splitlines()[0]),
-                                         10000)
-            if outcome.message != "Canceled.":
-                QMessageBox.critical(self, "HelixSR setup failed", outcome.message)
+    def _show_setup(self) -> None:
+        payload, latest, running = self.payload, self.updates.latest if self.updates else None, self.worker is not None
+        newer = self.updates is not None and self.updates.update_available
+        self.here_box.set_value(payload.version or "Imported" if payload.ready else "None",
+                                plain_tooltip(private(self.payload_dir)), None if payload.ready else WARN)
+        self.latest_box.set_value("…" if self.asking else NONE if latest is None else latest.version or "Unknown", "",
+                                  WARN if newer else None)
+        self.network_box.set_value("Built" if payload.scaler else "Not built", "For HelixSR Scaler, in games without "
+                                   "FSR 3.1", None if payload.scaler else WARN)
+        self.vulkan_box.set_value("Built" if payload.vulkan else "None", "For Vulkan games with HelixSR Scaler")
+        if running:
+            _show(self.get_button, "Cancel", self.percent or "Working", accent())
+        else:
+            _show(self.get_button, "Get HelixSR", "Downloads and builds")
+        self.get_button.setToolTip("Stops the download or the build" if running else "Downloads the latest release and "
+                                   "what the build needs, builds the network, and keeps the result as HelixSR on this "
+                                   "PC")
+        looking = self.finder is not None
+        _show(self.dlss_button, "Your own file" if self.dlss else "From NVIDIA",
+              "Looking in Steam…" if looking else "The DLSS file for the build")
+        self.dlss_button.setToolTip(plain_tooltip(private(self.dlss)) if self.dlss else
+                                    "59 MB from NVIDIA's GitHub. The app deletes it after the build.")
+        self.dlss_button.setEnabled(not running and not looking)
+        self.import_button.setEnabled(not running)
+        self.check_button.setEnabled(not running and not self.asking)
+        for button, key, default, caption in (
+                (self.vulkan_button, "setup/vulkan", False, "Build Vulkan kernels too"),
+                (self.auto_button, "updates/check_on_start", True, "Check when the app opens")):
+            on = self.settings.value(key, default, type=bool)
+            _show(button, "On" if on else "Off", caption, accent() if on else None)
+        self._show_text()
+
+    def _state_text(self) -> str:
+        """What there is and what Get HelixSR does, while nothing runs."""
+        payload, status = self.payload, self.updates
+        latest = status.latest if status else None
+        name = f"HelixSR {payload.version}".strip()
+        newer = status is not None and status.update_available
+        if latest is not None and latest.error:
+            first = f"The latest release could not be looked up: {latest.error}"
+        elif not payload.ready:
+            first = "HelixSR is not on this PC yet."
+        elif newer:
+            first = f"HelixSR {latest.version} is out, from {_date(latest.published)}."
+        elif latest is not None and latest.version:
+            first = f"{name} is the latest release, from {_date(latest.published)}."
+        else:
+            first = f"{name} is on this PC."
+        parts = [first]
+        if status is not None and status.unsupported:
+            parts.append(f"HelixSR {status.unsupported} is out too. This app does not support it yet.")
+        if payload.ready and not payload.scaler and not newer:
+            parts.append("Games with FSR 3.1 can use HelixSR now. HelixSR Scaler, for the other games, still needs its "
+                         "network.")
+        if not payload.ready or not payload.scaler or newer:
+            size = f"{latest.asset_size / 1e6:.0f} MB" if latest is not None and latest.asset_size else "the release"
+            parts.append(f"Get HelixSR downloads {size} from GitHub and what the build needs, checks every file, and "
+                         "builds the network. That takes some minutes." +
+                         (" Then the app offers to update your games." if self.store.items else ""))
+        return "\n\n".join(parts)
+
+    def _elapsed(self) -> str:
+        seconds = self.took.elapsed() // 1000 if self.took.isValid() else 0
+        return f"{seconds // 60} min {seconds % 60} s" if seconds >= 60 else f"{seconds} s"
+
+    def _show_text(self) -> None:
+        """While the setup runs, its step and the last lines of its output that fit; afterward all of them."""
+        if self.page != SETUP:
             return
-        self.statusBar().showMessage("{message} ({seconds:.0f} s)".format(
-            message=outcome.message, seconds=outcome.seconds), 10000)
-        self._import(outcome.release_dir)
-        if outcome.warning:
-            QMessageBox.warning(self, "HelixSR setup", outcome.warning)
-        self._scan_games(list(self.games_page.scans))
-        self._update_older(ask=True)
+        if self.worker is not None:
+            text = "\n".join([f"{self.stage}, {self._elapsed()}", "", *self._last_lines()])
+        elif self.stage or self.output:
+            text = "\n".join([self.stage, "", *self.output]).strip()
+        else:
+            text = self._state_text()
+        if self.text.toPlainText() != text:
+            self.text.setPlainText(text)
+
+    def _last_lines(self) -> list[str]:
+        metrics, area = self.text.fontMetrics(), self.text.viewport()
+        wide = max(20, area.width() // max(1, metrics.horizontalAdvance("0")) - 2)
+        room, shown = area.height() // max(1, metrics.lineSpacing()) - 2, []
+        for line in reversed(self.output):
+            room -= 1 + max(0, len(line) - 1) // wide
+            if room < 0:
+                break
+            shown.insert(0, line)
+        return shown
+
+    def _second(self) -> None:
+        """The setup's step, its time and its last lines, once a second and only while somebody looks."""
+        if self.active and self.isVisible() and not self.isMinimized() and self.page == SETUP:
+            self._show_setup()
+
+    # ------------------------------------------------------------------ the latest release
+    def check_by_hand(self) -> None:
+        self.stage, self.output = "", []
         self.check_for_updates()
 
-    def _browse_dlss(self) -> None:
-        start = self.setup_page.dlss_path.text() or (str(self.libraries[0] / "common") if self.libraries
-                                                    else str(Path.home()))
-        path, _ = QFileDialog.getOpenFileName(self, "NVIDIA {0} (310.7.0)".format(DLSS_DLL), start,
-                                        f"{DLSS_DLL} ({DLSS_DLL})")
-        if path:
-            self.setup_page.dlss_path.setText(path)
+    def check_for_updates(self) -> None:
+        if self.checker.start(self.payload.version):
+            self.asking = True
+            self._show_setup()
 
-    def _find_dlss(self) -> None:
-        if self._dlss_finder is not None or not self.libraries:
-            if not self.libraries:
-                self.setup_page.append("No Steam library found on this PC.")
+    def updates_checked(self, statuses: dict[str, UpdateStatus]) -> None:
+        self.asking = False
+        self.updates = statuses.get("helixsr", self.updates)
+        if self.updates is not None:
+            self._publish(self.updates)
+        self._show_setup()
+
+    @staticmethod
+    def _publish(status: UpdateStatus) -> None:
+        """For the portal's notice: a newer HelixSR, or none. Not when the check failed: the last answer stands."""
+        if status.latest.error or not status.latest.version:
             return
-        self.setup_page.find_dlss.setEnabled(False)
-        self.setup_page.append("Looking for {dll} in {libraries} …".format(
-            dll=DLSS_DLL, libraries=", ".join(str(p) for p in self.libraries)))
-        finder = DlssFinder(self.libraries, pinned_dlss_sha(latest_work_release(self.work_dir)), self)
-        finder.found.connect(self._dlss_found)
-        self._dlss_finder = finder
-        finder.start()
+        upstream.publish("upscaler", [upstream.Outside(
+            "HelixSR", status.installed, status.latest.version, status.latest.published, status.latest.url,
+            "Get HelixSR on the Setup page updates it.")] if status.update_available else [])
 
-    def _dlss_found(self, paths: list) -> None:
-        finder, self._dlss_finder = self._dlss_finder, None
+    # ------------------------------------------------------------------ a release of one's own
+    def open_imports(self) -> popups.Menu:
+        menu = popups.Menu(self, symbols=False)
+        menu.add(None, "A release folder…", self.import_folder)
+        menu.add(None, "A release zip…", self.import_zip)
+        if self.built is not None:
+            menu.add(None, "The release built on this PC", partial(self.import_release, self.built))
+        menu.open_under(self.import_button)
+        return menu
+
+    def _import_start(self) -> str:
+        return self.settings.value("import/last_dir", str(Path.home() / "Downloads"), type=str)
+
+    def import_folder(self) -> None:
+        source = QFileDialog.getExistingDirectory(self, "Extracted HelixSR release folder", self._import_start())
+        if source:
+            self.import_release(Path(source))
+
+    def import_zip(self) -> None:
+        source, _ = QFileDialog.getOpenFileName(self, "HelixSR release zip", self._import_start(),
+                                                "Zip archives (*.zip)")
+        if source:
+            self.import_release(Path(source))
+
+    def import_release(self, source: Path) -> None:
+        if source != self.built:
+            self.settings.setValue("import/last_dir", str(source.parent if source.is_file() else source))
+        try:
+            backend.import_payload(source, self.payload_dir)
+        except (HelixError, OSError) as exc:
+            self.tell("The release was not imported", str(exc))
+            return
+        self.refresh()
+        self.scan(list(self.scans))
+        self.say(f"HelixSR {self.payload.version} is on this PC now.")
+
+    # ------------------------------------------------------------------ the DLSS file
+    def open_dlss_files(self) -> popups.Menu:
+        menu = popups.Menu(self, symbols=False)
+        menu.add(None, "From NVIDIA", partial(self.set_dlss, None), on=self.dlss is None)
+        if self.dlss is not None:
+            menu.add(None, private(self.dlss), partial(self.set_dlss, self.dlss), on=True)
+        menu.add(None, "A file on this PC…", self.browse_dlss)
+        if self.libraries:
+            menu.add(None, "Find it in Steam", self.find_dlss)
+        menu.open_under(self.dlss_button)
+        return menu
+
+    def set_dlss(self, path: Path | None) -> None:
+        self.dlss = path
+        self._show_setup()
+
+    def browse_dlss(self) -> None:
+        start = str(self.libraries[0] / "common") if self.libraries else str(Path.home())
+        path, _ = QFileDialog.getOpenFileName(self, f"NVIDIA {DLSS_DLL} (310.7.0)", start, f"{DLSS_DLL} ({DLSS_DLL})")
+        if path:
+            self.set_dlss(Path(path))
+
+    def find_dlss(self) -> None:
+        if self.finder is not None:
+            return
+        self.finder = DlssFinder(self.libraries, pinned_dlss_sha(latest_work_release(self.work_dir)), self)
+        self.finder.found.connect(self.dlss_found)
+        self.finder.start()
+        self._show_setup()
+
+    def dlss_found(self, paths: list[str]) -> None:
+        finder, self.finder = self.finder, None
         if finder is not None:
             finder.wait()
             finder.deleteLater()
-        self.setup_page.set_dlss_candidates([Path(p) for p in paths])
+        if paths:
+            self.dlss = Path(paths[0])
+            self.say(f"Found in {self._name(self.dlss)}.")
+        else:
+            self.say("No game in Steam has the DLSS 310.7.0 file the build needs. It comes from NVIDIA.")
+        self._show_setup()
 
-    # ------------------------------------------------------------ misc
-    def _open_folder(self, folder: Path) -> None:
+    # ------------------------------------------------------------------ download and build
+    def get_or_cancel(self) -> None:
+        if self.worker is None:
+            self.start_setup()
+        else:
+            self.worker.cancel()
+            self.set_stage("Canceling")
+
+    def start_setup(self) -> None:
+        if self.dlss is not None and not self.dlss.is_file():
+            self.tell("The DLSS file is gone", f"{self.dlss} does not exist.")
+            return
+        latest = self.updates.latest if self.updates else None
+        release = latest if latest is not None and latest.asset_url else None
+        payload, vulkan = self.payload, self.settings.value("setup/vulkan", False, type=bool)
+        complete = payload.ready and payload.scaler and (payload.vulkan or not vulkan)
+        if complete and release is not None and version_tuple(payload.version) == version_tuple(release.version) and \
+                not self.confirm(self, "Download and build again?",
+                                 f"HelixSR {payload.version} is on this PC already, with its network.", "Build again"):
+            return
+        self.worker = SetupWorker(SetupRequest(release, self.work_dir, self.helix_data, self.dlss, vulkan=vulkan), self)
+        self.worker.log.connect(self.append)
+        self.worker.stage.connect(self.set_stage)
+        self.worker.progress.connect(self.set_progress)
+        self.worker.finished_with.connect(self.setup_finished)
+        self.output, self.downloads, self.built = [], {}, None
+        self.stage, self.percent = "Starting", "Starting"
+        self.say("")
+        self.took.start()
+        self.clock.start()
+        self._show_setup()
+        self.worker.start()
+
+    def append(self, line: str) -> None:
+        self.output.append(private(line))
+        if len(self.output) > LINES:
+            del self.output[:1000]
+        step = STEPS.search(line) if self.stage.startswith("Building") else None
+        if step and 0 < int(step[1]) <= int(step[2]) and int(step[2]) >= 20:
+            self.percent = f"Building, {100 * int(step[1]) // int(step[2])} %"
+
+    def set_stage(self, text: str) -> None:
+        self.stage, self.percent = text, text.split()[0]
+        self.downloads = {}
+        self._show_setup()
+
+    def set_progress(self, name: str, done: int, total: int) -> None:
+        self.downloads[name] = (done, total)
+        whole = sum(size for _, size in self.downloads.values())
+        if whole and all(size for _, size in self.downloads.values()):
+            self.percent = f"Downloading, {100 * sum(got for got, _ in self.downloads.values()) // whole} %"
+
+    def setup_finished(self, outcome: SetupOutcome) -> None:
+        worker, self.worker = self.worker, None
+        if worker is not None:
+            worker.wait()
+            worker.deleteLater()
+        self.clock.stop()
+        self.stage = f"{private(outcome.message.splitlines()[0]).rstrip('.')}, {self._elapsed()}"
+        self.built = outcome.release_dir if outcome.ok else None
+        self._show_setup()
+        if not outcome.ok:
+            if outcome.message != "Canceled.":
+                self.tell("HelixSR was not set up", outcome.message)
+            return
+        self.import_release(outcome.release_dir)
+        if outcome.warning:
+            self.tell("The network was not built", outcome.warning)
+        self.update_older(ask=True)
+        self.check_for_updates()
+
+    # ------------------------------------------------------------------ the window
+    def open_folders(self, button: QWidget) -> popups.Menu:
+        menu = popups.Menu(self, symbols=False)
+        for text, folder in (("HelixSR on this PC", self.payload_dir), ("Downloads and builds", self.work_dir)):
+            menu.add(None, text, partial(self.open_folder, folder))
+        menu.open_under(button)
+        return menu
+
+    def open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
-        if not open_path(folder):                   # Windows opens a folder in Explorer
-            QMessageBox.warning(self, "Could not open", private(folder))
+        if not open_path(folder):
+            self.say(f"{private(folder)} could not be opened.")
+
+    def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        if self.worker is not None and self.worker.isRunning():
+            if not self.confirm(self, "Close while HelixSR is being set up?", "The download or the build stops. "
+                                "HelixSR on this PC stays as it is.", "Stop and close"):
+                event.ignore()
+                return
+            self.worker.cancel()
+            self.worker.wait(15000)
+        self.clock.stop()
+        self.scan_pending = []
+        for thread in (self.finder, self.scanner):
+            if thread is not None:
+                thread.cancel()
+                thread.wait(5000)
+        self.checker.stop()
+        super().closeEvent(event)

@@ -219,7 +219,7 @@ def test_frame_log_says_why_presentmon_recorded_nothing(tmp_path, monkeypatch):
     frames.follow(4242)                 # ended on this process: not started again for it
     assert len(frames.parts) == 1
     assert frames.note == ("PresentMon ended with code 5 and recorded no frames. It needs an administrator or the "
-                           "Performance Log Users group. Win Quickfix's Performance Log Users adds you to it. "
+                           "Performance Log Users group. Win Quickfix's Logging adds you to it. "
                            "It said: Access denied in %TEMP%")
     frames.follow(5000)                 # another process presents now
     assert [p.name for p in frames.parts] == ["s-1.csv", "s-2.csv"]

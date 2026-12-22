@@ -7,15 +7,48 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
-                             QLineEdit, QSlider, QSpinBox, QVBoxLayout, QWidget)
+                             QLineEdit, QPushButton, QSlider, QSpinBox, QVBoxLayout, QWidget)
 
-from bc250_core import window_title
-from bc250_core.theme import muted
-from bc250_core.widgets import accent_button
+from bc250_core import gaming
+from bc250_core.full import design, popups
+from bc250_core.theme import muted, ring
+from bc250_core.widgets import accent, current_theme
 
 from . import profiles
 
 BACK_BUTTONS = (14, 15)             # the back buttons send nothing of their own to another input
+
+
+def _style() -> str:
+    """The editor's own controls in the look of popups.py, a little smaller than its text, so that all sixteen buttons
+    fit beside the sticks."""
+    theme, px = current_theme(), popups.px
+    font, high = px(design.POPUP_CAPTION), px(44)
+    edge = f"border:2px solid {ring(theme)}; background:{theme.window}; color:{theme.text};"
+    return (f"QLabel, QLineEdit, QComboBox, QSpinBox {{ font-size:{font}px; }}"
+            f"QGroupBox {{ font-size:{font}px; font-weight:700; border:none; margin-top:{px(40)}px; }}"
+            f"QGroupBox::title {{ subcontrol-origin:margin; left:0; padding:0; color:{accent()}; }}"
+            f"QLineEdit, QComboBox, QSpinBox {{ {edge} border-radius:{px(8)}px; min-height:{high}px; "
+            f"padding:0 {px(12)}px; }}"
+            f"QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color:{accent()}; }}"
+            f"QComboBox::drop-down {{ border:none; width:{px(34)}px; }}"
+            f"QComboBox::down-arrow {{ image:url({gaming.ARROW}); width:{px(18)}px; }}"
+            f"QComboBox QAbstractItemView {{ font-size:{font}px; background:{theme.alt}; color:{theme.text}; "
+            f"selection-background-color:{accent()}; selection-color:{theme.accent_text}; }}"
+            "QSpinBox::up-button, QSpinBox::down-button { width:0; border:none; }"
+            f"QSlider {{ min-height:{high}px; min-width:{px(200)}px; }}"
+            f"QSlider::groove:horizontal {{ height:{px(6)}px; background:{ring(theme)}; border-radius:{px(3)}px; }}"
+            f"QSlider::handle:horizontal {{ width:{px(24)}px; margin:-{px(9)}px 0; background:{theme.text}; "
+            f"border-radius:{px(12)}px; }}"
+            f"QSlider::handle:horizontal:focus {{ background:{accent()}; }}")
+
+
+def _grid(box: QGroupBox) -> QGridLayout:
+    grid = QGridLayout(box)
+    grid.setContentsMargins(0, popups.px(6), 0, 0)
+    grid.setHorizontalSpacing(popups.px(20))
+    grid.setVerticalSpacing(popups.px(10))
+    return grid
 
 
 def _percent(value: int) -> int:
@@ -37,7 +70,7 @@ class StickRow:
         self.level.setValue(profiles.DEFAULT_LEVEL if level is None else level)
         self.level.setToolTip("The curve's sensitivity, 0 to 10.")
         self.value = QLabel()
-        self.value.setMinimumWidth(80)
+        self.value.setMinimumWidth(popups.px(100))
         self.kept = level is None           # the points as they are, until the curve or the level changes
         self.curve.currentIndexChanged.connect(self._changed)
         self.level.valueChanged.connect(self._changed)
@@ -85,9 +118,16 @@ class ProfileEditor(QDialog):
     def __init__(self, slot: str, settings: profiles.Settings, creating: bool, parent: QWidget | None = None):
         super().__init__(parent)
         title = f"{'Create' if creating else 'Edit'} the profile Fn + {slot}"
-        self.setWindowTitle(window_title(title))
-        self.setMinimumWidth(560)
+        self.setWindowTitle(title)
         layout = QVBoxLayout(self)
+        body = QWidget()                    # its own style: the dialog's belongs to popups.py
+        body.setStyleSheet(_style())
+        layout.addWidget(body)
+        halves = QHBoxLayout(body)          # the name, the sticks and the triggers beside the buttons
+        halves.setContentsMargins(0, 0, 0, 0)
+        halves.setSpacing(popups.px(48))
+        left = QVBoxLayout()
+        halves.addLayout(left, 1)
 
         name_row = QHBoxLayout()
         name_row.addWidget(QLabel("Name"))
@@ -95,17 +135,17 @@ class ProfileEditor(QDialog):
         self.name.setMaxLength(39)
         self.name.textChanged.connect(self._check)
         name_row.addWidget(self.name, 1)
-        layout.addLayout(name_row)
+        left.addLayout(name_row)
 
         sticks = QGroupBox("Sticks")
-        grid = QGridLayout(sticks)
+        grid = _grid(sticks)
         self.left = StickRow(grid, 0, "Left stick", settings.left_curve, settings.left_level)
         self.right = StickRow(grid, 1, "Right stick", settings.right_curve, settings.right_level)
         grid.setColumnStretch(2, 1)
-        layout.addWidget(sticks)
+        left.addWidget(sticks)
 
         triggers = QGroupBox("Triggers")
-        grid = QGridLayout(triggers)
+        grid = _grid(triggers)
         start_l2, end_l2, start_r2, end_r2 = settings.triggers
         self.l2 = TriggerRow(grid, 0, "L2", start_l2, end_l2)
         self.r2 = TriggerRow(grid, 1, "R2", start_r2, end_r2)
@@ -113,15 +153,16 @@ class ProfileEditor(QDialog):
         note = QLabel("Saved in the profile. The controller still reports the whole travel. A PS5 may use "
                       "the range.")
         note.setWordWrap(True)
-        note.setStyleSheet(f"color:{muted()};")
+        note.setStyleSheet(f"color:{muted(current_theme())};")
         grid.addWidget(note, 2, 0, 1, 6)
         for row in (self.l2, self.r2):
             row.start.valueChanged.connect(self._check)
             row.end.valueChanged.connect(self._check)
-        layout.addWidget(triggers)
+        left.addWidget(triggers)
+        left.addStretch(1)
 
         buttons = QGroupBox("Buttons: what each one sends")
-        grid = QGridLayout(buttons)
+        grid = _grid(buttons)
         self.buttons: list[QComboBox] = []
         half = (len(profiles.INPUTS) + 1) // 2
         for index, name in enumerate(profiles.INPUTS):
@@ -136,13 +177,14 @@ class ProfileEditor(QDialog):
             grid.addWidget(QLabel(name), index % half, column)
             grid.addWidget(combo, index % half, column + 1)
             self.buttons.append(combo)
-        layout.addWidget(buttons)
+        halves.addWidget(buttons, 1)
 
         self.problem = QLabel()
-        self.problem.setStyleSheet(f"color:{muted()};")
+        self.problem.setStyleSheet(f"color:{accent()};")
         layout.addWidget(self.problem)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        self.save_button = accent_button("Save to the controller")
+        self.save_button = QPushButton("Save to the controller")
+        self.save_button.setAutoDefault(False)
         self.save_button.setToolTip(f"Writes the profile to Fn + {slot}, after a backup of all four.")
         box.addButton(self.save_button, QDialogButtonBox.ButtonRole.AcceptRole)
         box.accepted.connect(self.accept)

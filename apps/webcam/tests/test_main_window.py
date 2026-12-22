@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window (main_window.py): it opens with the suite's header, shows what it found of the camera, offers Allow
+"""The window (main_window.py): it opens on its two pages, shows what it found of the camera, offers Allow
 access only while the bootloader has no driver, loads the firmware by hand and by itself once per plug-in, keeps the
 exposure on automatic while a webcam is there, downloads or takes a firmware file, and shows the picture in the
 window and full screen. Fakes stand in for the camera, Windows' prompt, the download and the camera's frames."""
@@ -9,9 +9,12 @@ from __future__ import annotations
 import time
 
 import pytest
-from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtCore import QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QImage
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QLabel
+
+from bc250_core.theme import STATE_COLORS
 
 from webcam import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, camera, firmware, loader, main_window
 from webcam.camera import Camera
@@ -133,16 +136,18 @@ class World:
 
 
 @pytest.fixture
-def make(qapp, tmp_path, monkeypatch):
+def make(qapp, tmp_path):
     windows = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     warnings = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda _p, _t, text, *a, **k: warnings.append(text))
+
+    def ask(dialog) -> int:
+        warnings.append(dialog.findChild(QLabel).text())
+        return 1
 
     def _make(*cameras: Camera, have_firmware: bool = False, **fakes):
         world = World()
         world.cameras = list(cameras)
-        world.warnings = warnings
+        world.warnings, world.yes = warnings, True
         home = tmp_path / "firmware"
         if have_firmware:
             firmware.store(b"\x02" * 600, home)
@@ -150,8 +155,9 @@ def make(qapp, tmp_path, monkeypatch):
                             open_device=lambda instance: None, keep=world.keep, firmware_home=home,
                             preview=fakes.pop("preview", None) or FakePreview(), camera_modes=lambda: world.modes,
                             clock=lambda: world.now, recording=fakes.pop("recording", None) or FakeRecording(),
-                            pictures=lambda: tmp_path / "Pictures", videos=lambda: tmp_path / "Videos", **fakes)
-        window.timer.stop()                 # the tests look when they mean to
+                            pictures=lambda: tmp_path / "Pictures", videos=lambda: tmp_path / "Videos",
+                            ask=ask, confirm=lambda *_a, **_k: world.yes, **fakes)
+        window.watch.stop()                 # the tests look when they mean to
         window.world = world
         window.show()
         settle(qapp, window)
@@ -178,8 +184,20 @@ def settle(qapp, window) -> None:
 
 def look(qapp, window, seconds: float = 0.0) -> None:
     window.world.now += seconds
-    window._look()
+    window.look_for_camera()
     settle(qapp, window)
+
+
+def can_save(window) -> bool:
+    """Whether the camera symbol is on, the same on both pages."""
+    states = {symbol.isEnabled() for symbol in window.save_symbols}
+    assert len(states) == 1
+    return states.pop()
+
+
+def pick(menu, start: str) -> None:
+    next(action for action in menu.actions() if action.text().startswith(start)).trigger()
+    menu.close()
 
 
 def test_version_is_the_single_source():
@@ -191,98 +209,159 @@ def test_icons_are_beside_the_package():
     assert (ROOT / "images" / f"{APP_ID}-128.png").is_file()
 
 
-def test_window_opens_with_the_suites_header(make):
+def test_the_window_and_its_pages(make):
     window = make()
     assert window.windowTitle() == APP_NAME
-    # No words beside the name: the state is a symbol at the right end, None the stretch.
-    row = [window.header.title_row.itemAt(i).widget() for i in range(window.header.title_row.count())]
-    assert row == [window.header.title, None, window.state, window.refresh_button, window.info]
-    assert [box.caption.text() for box in (window.camera_box, window.usb_box, window.driver_box,
-                                           window.firmware_box, window.exposure_box)] == [
-        "Camera", "USB", "Driver", "Firmware", "Exposure"]
-    assert window.width() == window.card_width(window.camera_box.minimumWidth())
-    assert "apps/webcam/" in main_window.ABOUT and "#usb-bandwidth" in main_window.BANDWIDTH_INFO
+    assert [page.name for page in window.pages] == ["Picture", "Camera"]
+    boxes = (window.camera_box, window.usb_box, window.driver_box, window.firmware_box, window.exposure_box)
+    assert [box.caption for box in boxes] == ["PS5 HD Camera", "USB speed", "Driver", "Firmware", "Exposure"]
+    assert "apps/webcam/" in main_window.ABOUT and "#usb-bandwidth" in main_window.ABOUT
+
+
+def test_the_camera_page_says_what_to_do_next(make, qapp):
+    window = make(NO_DRIVER)
+    window.open_page(main_window.CAMERA)
+    warn = STATE_COLORS["warn"]
+    assert [box.color for box in (window.camera_box, window.driver_box, window.firmware_box)] == [warn] * 3
+    text = window.text.toPlainText()
+    assert "1. Allow access" in text and "2. Download" in text and "3. The app sends" in text
+    window.auto_button.click()
+    assert "3. Load firmware" in window.text.toPlainText() and window.auto_button.caption == "Off"
+    window.world.cameras = [READY]
+    look(qapp, window)
+    assert "USB Camera-OV580" in window.text.toPlainText() and window.camera_box.color is None
+
+
+def test_a_size_with_several_rates_has_them_in_a_menu_of_its_own(make, qapp):
+    window = make()
+    window.world.modes = [Mode(1920, 1080, 30), Mode(1920, 1080, 60), Mode(1280, 800, 60)]
+    window.world.cameras = [READY]
+    look(qapp, window)
+    menu = window.open_modes()
+    first, second = menu.actions()
+    assert first.menu() is not None and second.menu() is None
+    assert [action.text() for action in first.menu().actions()] == ["60 fps", "30 fps"]
+    assert first.menu().actions()[0].isChecked()        # the default: the largest at its fastest rate
+    first.menu().actions()[1].trigger()
+    menu.close()
+    assert window.mode() == Mode(1920, 1080, 30) and window.mode_button.caption == "30 fps, one camera"
+
+
+def test_it_looks_less_often_while_another_window_has_the_focus(make):
+    window = make()
+    window.set_active(True)
+    window.set_active(False)
+    assert window.watch.interval() == main_window.AWAY_MS
+    window.set_active(True)
+    assert window.watch.interval() == main_window.INTERVAL_MS
+
+
+def test_arrow_keys_on_the_full_screen(make):
+    window = make(READY)
+    window.full_button.click()
+    window.preview.send()
+    went = []
+    window.moved.connect(went.append)
+    QTest.keyClick(window.full_picture.screenshot_button, Qt.Key.Key_Right)
+    assert went == ["right"] and window.shows.x == 0.5  # from button to button
+    window.zoom(1)
+    window.zoom(1)
+    QTest.keyClick(window.full_picture.screenshot_button, Qt.Key.Key_Right)
+    assert went == ["right"] and window.shows.x == 0.55     # the zoomed picture moves
+    QTest.keyClick(window.full_picture.screenshot_button, Qt.Key.Key_G)
+    assert window.shows.gray
+
+
+def test_nothing_is_drawn_behind_the_full_screen(make):
+    window = make(READY)
+    window.full_button.click()
+    window.preview.send()
+    assert window.picture.image is None and window.full_picture.view.image is not None
+    window.full_picture.close()
+    assert window.picture.image is not None
 
 
 def test_no_camera(make):
     window = make()
-    assert window.state.text() == "No camera" and window.camera_box.value.text() == "—"
-    assert "No camera found" in window.picture.text()
-    for pill in (window.allow_pill, window.load_pill, window.preview_pill, window.save_pill, window.full_pill):
-        assert not pill.isEnabled()
-    assert window.download_pill.isEnabled() and window.file_pill.isEnabled()
+    assert window.camera_box.value == "Not found" and window.usb_box.value == "—"
+    assert "No camera found" in window.picture.text
+    for button in (window.allow_button, window.load_button, window.start_button, window.mode_button, window.full_button,
+                   window.view_button):
+        assert not button.isEnabled()
+    assert not can_save(window)
+    assert window.download_button.isEnabled() and window.file_button.isEnabled()
     assert window.world.loads == [] and window.world.kept == []
 
 
 def test_allow_access_is_offered_only_while_the_boot_loader_has_no_driver(make, qapp):
     window = make(NO_DRIVER)
-    assert window.state.text() == "No access" and window.driver_box.value.text() == "None"
-    assert window.allow_pill.isEnabled() and not window.load_pill.isEnabled()
-    window.allow_pill.click()
+    assert window.camera_box.value == "No access" and window.driver_box.value == "None"
+    assert window.allow_button.isEnabled() and not window.load_button.isEnabled()
+    window.allow_button.click()
     settle(qapp, window)
     assert window.world.allowed == [BOOT_ID] and window.world.warnings == []
-    assert window.driver_box.value.text() == "WinUSB"
-    assert not window.allow_pill.isEnabled()            # applied already: not again
-    assert window.state.text() == "Needs its firmware"
+    assert window.driver_box.value == "WinUSB"
+    assert not window.allow_button.isEnabled()            # applied already: not again
+    assert window.camera_box.value == "No firmware"
 
 
-def test_allow_access_declined(make, qapp, monkeypatch):
+def test_allow_access_declined(make, qapp):
     window = make(NO_DRIVER)
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.No)
-    window.allow_pill.click()
+    window.world.yes = False
+    window.allow_button.click()
     settle(qapp, window)
     assert window.world.allowed == []                   # the app's own question: nothing asked of Windows
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window.world.yes = True
     window.world.allow_answer = "Windows' prompt was declined: the camera still has no driver."
-    window.allow_pill.click()
+    window.allow_button.click()
     settle(qapp, window)
-    assert window.world.warnings == [window.world.allow_answer] and window.allow_pill.isEnabled()
+    assert window.world.warnings == [window.world.allow_answer] and window.allow_button.isEnabled()
 
 
 def test_a_slow_port_is_flagged(make):
     window = make(cam(camera.BOOT_LOADER, "WinUSB", speed=Speed(False, True)))
-    assert window.usb_box.value.text() == "USB 2" and "USB 3 port" in window.usb_box.toolTip()
-    assert make(cam(camera.BOOT_LOADER, "WinUSB", speed=None)).usb_box.value.text() == "—"
+    assert window.usb_box.value == "USB 2" and "USB 3 port" in window.usb_box.toolTip()
+    assert make(cam(camera.BOOT_LOADER, "WinUSB", speed=None)).usb_box.value == "—"
 
 
 def test_a_ps4_camera_is_found_but_not_loaded(make, qapp):
     window = make(cam(camera.PS4), have_firmware=True)
     look(qapp, window, 10)
-    assert window.state.text() == "PS4 Camera" and window.camera_box.value.text() == "PS4 Camera"
-    assert not window.load_pill.isEnabled() and not window.allow_pill.isEnabled() and window.world.loads == []
+    assert window.camera_box.value == "Not usable" and window.camera_box.caption == "PS4 Camera"
+    assert not window.load_button.isEnabled() and not window.allow_button.isEnabled() and window.world.loads == []
 
 
 def test_load_firmware_by_hand(make, qapp):
     window = make(BOOT, have_firmware=True)
-    window.autoload.setChecked(False)
-    assert window.state.text() == "Waiting for its firmware" and window.load_pill.isEnabled()
-    window.load_pill.click()
-    assert window.state.text() == "Loading the firmware" and not window.load_pill.isEnabled()
+    window.auto_button.click()
+    assert window.camera_box.value == "Waiting" and window.load_button.isEnabled()
+    window.load_button.click()
+    assert window.camera_box.value == "Loading" and not window.load_button.isEnabled()
     settle(qapp, window)
     assert window.world.loads == [(BOOT_ID, b"\x02" * 600, "reduced")]
-    assert window.state.text() == "Ready" and window.driver_box.value.text() == "Webcam"
-    assert not window.load_pill.isEnabled()
+    assert window.camera_box.value == "Ready" and window.driver_box.value == "Webcam"
+    assert not window.load_button.isEnabled()
 
 
 def test_the_bandwidth_setting_goes_with_the_load(make, qapp):
     window = make(BOOT, have_firmware=True)
-    window.autoload.setChecked(False)
-    assert window.bandwidth_combo.currentData() == "reduced"
-    window.bandwidth_combo.setCurrentIndex(window.bandwidth_combo.findData("full"))
-    window.bandwidth_combo.activated.emit(window.bandwidth_combo.currentIndex())
-    window.load_pill.click()
+    window.auto_button.click()
+    assert window.bandwidth_button.text() == "Reduced"
+    pick(window.open_bandwidths(), "Full: ")
+    assert window.bandwidth_button.text() == "Full"
+    window.load_button.click()
     settle(qapp, window)
-    assert window.world.loads[0][2] == "full" and window.settings.get("bandwidth") == "full"
+    assert window.world.loads[0][2] == "full" and window.choices.get("bandwidth") == "full"
 
 
 def test_a_failed_load_by_hand_is_shown(make, qapp):
     window = make(BOOT, have_firmware=True)
-    window.autoload.setChecked(False)
+    window.auto_button.click()
     window.world.outcome = loader.Outcome(False, "The upload failed: no answer.")
-    window.load_pill.click()
+    window.load_button.click()
     settle(qapp, window)
     assert window.world.warnings == ["The upload failed: no answer."]
-    assert window.state.text() == "Firmware not loaded" and window.load_pill.isEnabled()
+    assert window.camera_box.value == "Not loaded" and window.load_button.isEnabled()
 
 
 def test_loads_by_itself_once_per_plug_in(make, qapp):
@@ -291,7 +370,7 @@ def test_loads_by_itself_once_per_plug_in(make, qapp):
     assert window.world.loads == []                     # just plugged in: Windows sets it up first
     look(qapp, window, main_window.AUTO_GRACE_S)
     assert len(window.world.loads) == 1 and window.world.warnings == []     # by itself: no dialog
-    assert window.state.text() == "Firmware not loaded"
+    assert window.camera_box.value == "Not loaded"
     look(qapp, window, 10)
     assert len(window.world.loads) == 1                 # once per plug-in
     window.world.cameras = []
@@ -304,26 +383,26 @@ def test_loads_by_itself_once_per_plug_in(make, qapp):
 
 def test_not_by_itself_when_switched_off(make, qapp):
     window = make(BOOT, have_firmware=True)
-    window.autoload.setChecked(False)
+    window.auto_button.click()
     look(qapp, window, 10)
-    assert window.world.loads == [] and window.settings.get("autoload") is False
+    assert window.world.loads == [] and window.choices.get("autoload") is False
 
 
 def test_not_by_itself_without_firmware(make, qapp):
     window = make(BOOT)
     look(qapp, window, 10)
-    assert window.world.loads == [] and window.state.text() == "Needs its firmware"
-    assert not window.load_pill.isEnabled()
+    assert window.world.loads == [] and window.camera_box.value == "No firmware"
+    assert not window.load_button.isEnabled()
 
 
 def test_the_exposure_is_kept_while_a_webcam_is_there(make, qapp):
     window = make(READY)
-    assert window.world.kept == [VIDEO_ID] and window.exposure_box.value.text() == "Auto"
+    assert window.world.kept == [VIDEO_ID] and window.exposure_box.value == "Auto"
     look(qapp, window, 5)
     assert window.world.kept == [VIDEO_ID]              # once, not at every look
     window.world.cameras = []
     look(qapp, window)
-    assert window.world.kept == [VIDEO_ID, "closed"] and window.exposure_box.value.text() == "—"
+    assert window.world.kept == [VIDEO_ID, "closed"] and window.exposure_box.value == "—"
     window.world.cameras = [READY]                      # plugged in and loaded again: opened anew
     look(qapp, window)
     assert window.world.kept == [VIDEO_ID, "closed", VIDEO_ID]
@@ -336,36 +415,36 @@ def test_an_exposure_that_could_not_be_set_is_shown_and_tried_again_on_refresh(m
     window.world.keep_error = OSError(None, "The webcam kept its own exposure.", None, 0)
     window.world.cameras = [READY]
     look(qapp, window)
-    assert window.exposure_box.value.text() == "Own" and "kept its own exposure" in window.exposure_box.toolTip()
+    assert window.exposure_box.value == "Own" and "kept its own exposure" in window.exposure_box.toolTip()
     look(qapp, window, 5)
     assert window.world.kept == []                      # not at every look
     window.world.keep_error = None
-    window.refresh_button.click()
+    window.pages[main_window.CAMERA].symbols[0].click()
     settle(qapp, window)
-    assert window.world.kept == [VIDEO_ID] and window.exposure_box.value.text() == "Auto"
+    assert window.world.kept == [VIDEO_ID] and window.exposure_box.value == "Auto"
 
 
 def test_download(make, qapp):
     window = make(get=lambda url: PINNED if url == firmware.PINNED.url else b"")
-    assert window.firmware_box.value.text() == "None"
+    assert window.firmware_box.value == "None"
     firmware_sha = firmware.PINNED.sha256
     try:
         object.__setattr__(firmware.PINNED, "sha256", firmware.sha256(PINNED))
-        window.download_pill.click()
+        window.download_button.click()
         settle(qapp, window)
         assert firmware.read(window.firmware_home) == PINNED and window.world.warnings == []
-        assert not window.download_pill.isEnabled()     # the app has this file already
-        assert window.download_pill.toolTip() == "The app has this file already."
+        assert not window.download_button.isEnabled()     # the app has this file already
+        assert window.download_button.toolTip() == "The app has this file already."
     finally:
         object.__setattr__(firmware.PINNED, "sha256", firmware_sha)
 
 
 def test_download_failure_is_shown(make, qapp):
     window = make(get=lambda url: b"not the file")
-    window.download_pill.click()
+    window.download_button.click()
     settle(qapp, window)
     assert len(window.world.warnings) == 1 and "not the expected one" in window.world.warnings[0]
-    assert firmware.read(window.firmware_home) is None and window.download_pill.isEnabled()
+    assert firmware.read(window.firmware_home) is None and window.download_button.isEnabled()
 
 
 def test_use_a_file(make, tmp_path, qapp):
@@ -374,7 +453,7 @@ def test_use_a_file(make, tmp_path, qapp):
     own.write_bytes(b"\x03" * 700)
     window.use_path(own)
     assert firmware.read(window.firmware_home) == b"\x03" * 700
-    assert window.firmware_box.value.text() == "Own file" and "not a file the app knows" in window.firmware_box.toolTip()
+    assert window.firmware_box.value == "Own file" and "not a file the app knows" in window.firmware_box.toolTip()
     assert str(tmp_path) not in window.firmware_box.toolTip() or "%" in window.firmware_box.toolTip()
     large = tmp_path / "large.bin"
     large.write_bytes(b"\0" * (firmware.MAX_SIZE + 1))
@@ -385,98 +464,96 @@ def test_use_a_file(make, tmp_path, qapp):
 def test_ready_camera_and_its_preview(make):
     preview = FakePreview()
     window = make(READY, preview=preview)
-    assert window.state.text() == "Ready" and window.camera_box.value.text() == "PS5 HD Camera"
-    assert [window.mode_combo.itemData(i) for i in range(window.mode_combo.count())] == [
+    assert window.camera_box.value == "Ready" and window.camera_box.caption == "PS5 HD Camera"
+    assert [mode.key for mode in window.modes] == [
         "1920x1080@30", "1280x800@60", "2560x800@60"]   # one camera first, no duplicates
-    assert window.preview_pill.isEnabled() and window.full_pill.isEnabled() and not window.save_pill.isEnabled()
-    window.preview_pill.click()
-    assert preview.started == [Mode(1920, 1080, 30)] and window.preview_pill.text() == "Stop preview"
+    assert window.start_button.isEnabled() and window.full_button.isEnabled() and not can_save(window)
+    window.start_button.click()
+    assert preview.started == [Mode(1920, 1080, 30)] and window.start_button.text() == "Stop"
     preview.send()
-    assert window.save_pill.isEnabled() and not window.picture.pixmap().isNull()
-    window.mode_combo.setCurrentIndex(1)
-    window.mode_combo.activated.emit(1)
-    assert preview.started[-1] == Mode(1280, 800, 60) and window.settings.get("mode") == "1280x800@60"
-    window.preview_pill.click()
-    assert not preview.running and window.preview_pill.text() == "Start preview"
+    assert can_save(window) and window.picture.image is not None
+    pick(window.open_modes(), "1280 × 800")
+    assert preview.started[-1] == Mode(1280, 800, 60) and window.choices.get("mode") == "1280x800@60"
+    window.start_button.click()
+    assert not preview.running and window.start_button.text() == "Start"
 
 
 def test_views_of_a_stereo_frame(make):
     preview = FakePreview()
     window = make(READY, preview=preview)
-    assert not window.view_combo.isEnabled()
-    window.mode_combo.setCurrentIndex(2)
-    window.mode_combo.activated.emit(2)
-    assert window.view_combo.isEnabled()
-    window.preview_pill.click()
+    assert not window.view_button.isEnabled()
+    pick(window.open_modes(), "2560 × 800")
+    assert window.view_button.isEnabled()
+    window.start_button.click()
     preview.send(2560, 800)
     assert window.shown_image().width() == 2560
-    window.view_combo.setCurrentIndex(window.view_combo.findData("left"))
-    window.view_combo.activated.emit(window.view_combo.currentIndex())
-    assert window.shown_image().width() == 1280 and window.settings.get("view") == "left"
+    pick(window.open_views(), "Left half")
+    assert window.view_button.text() == "Left half" and window.picture.image.width() == 1280
+    assert window.shown_image().width() == 1280 and window.choices.get("view") == "left"
 
 
 def test_unplugging_stops_the_preview(make, qapp):
     preview = FakePreview()
     window = make(READY, preview=preview)
-    window.preview_pill.click()
+    window.start_button.click()
     preview.send()
     window.world.cameras = []
     look(qapp, window)
-    assert not preview.running and window.mode_combo.count() == 0 and not window.preview_pill.isEnabled()
-    assert not window.save_pill.isEnabled() and "No camera found" in window.picture.text()
+    assert not preview.running and window.modes == [] and not window.start_button.isEnabled()
+    assert not can_save(window) and "No camera found" in window.picture.text
 
 
 def test_a_preview_that_does_not_start_or_fails_is_shown(make):
     preview = FakePreview()
     window = make(READY, preview=preview)
     preview.problem = "The camera does not offer this mode."
-    window.preview_pill.click()
-    assert window.picture.text() == preview.problem and window.preview_pill.text() == "Start preview"
+    window.start_button.click()
+    assert window.picture.text == preview.problem and window.start_button.text() == "Start"
     preview.problem = ""
-    window.preview_pill.click()
+    window.start_button.click()
     preview.running = False
     preview.failed.emit("The camera stopped: it is gone.")
-    assert window.picture.text() == "The camera stopped: it is gone."
-    assert window.preview_pill.text() == "Start preview"
+    assert window.picture.text == "The camera stopped: it is gone."
+    assert window.start_button.text() == "Start"
 
 
 def test_full_screen_shows_the_picture_and_starts_the_preview(make):
     preview = FakePreview()
     window = make(READY, preview=preview)
-    window.full_pill.click()
-    assert window.full is not None and preview.running
+    window.full_button.click()
+    assert window.full_picture is not None and preview.running
     preview.send()
-    assert window.full.view.image is not None and "1920 × 1080" in window.full.summary.text()
-    window.full.close()
-    assert window.full is None and preview.running      # the preview runs on in the window
+    assert window.full_picture.view.image is not None and "1920 × 1080" in window.full_picture.summary
+    window.full_picture.close()
+    assert window.full_picture is None and preview.running      # the preview runs on in the window
 
 
 def test_full_screen_zoom_pan_and_gray(make):
     preview = FakePreview()
     window = make(READY, preview=preview)
-    window.full_pill.click()
+    window.full_button.click()
     preview.send()
     window.pan(0.1, 0)
-    assert "Zoom in first" in window.full.status.text()
+    assert "Zoom in first" in window.full_picture.status
     window.zoom(1)
     window.zoom(1)
-    assert window.look.zoom == 2.0 and window.last.width() == 960
+    assert window.shows.zoom == 2.0 and window.last.width() == 960
     window.pan(0.1, 0)
-    assert window.look.x == 0.55
+    assert window.shows.x == 0.55
     for _ in range(6):
         window.zoom(1)
-    assert "largest" in window.full.status.text()
+    assert "largest" in window.full_picture.status
     window.toggle_gray()
-    assert window.last.format() == QImage.Format.Format_Grayscale8 and window.settings.get("gray") is True
-    assert window.full.gray_button.text() == "Color"
+    assert window.last.format() == QImage.Format.Format_Grayscale8 and window.choices.get("gray") is True
+    assert window.full_picture.gray_button.text() == "Color"
 
 
 def test_full_screen_screenshot_and_recording(make, tmp_path, shown):
     preview, recording = FakePreview(), FakeRecording()
     window = make(READY, preview=preview, recording=recording)
-    window.full_pill.click()
+    window.full_button.click()
     window.screenshot()
-    assert "No picture to save yet" in window.full.status.text()
+    assert "No picture to save yet" in window.full_picture.status
     preview.send()
     window.screenshot()
     saved = list((tmp_path / "Pictures").glob("*.png"))
@@ -485,26 +562,27 @@ def test_full_screen_screenshot_and_recording(make, tmp_path, shown):
     path, width, height = recording.started[0]
     assert (width, height) == (1920, 1080) and path.parent == tmp_path / "Videos" and path.suffix == ".mp4"
     preview.send()
-    assert recording.added == 1 and window.full.record_button.text() == "Stop"
+    assert recording.added == 1 and window.full_picture.record_button.text() == "Stop"
     window.step_mode(1)
-    assert "Stop the recording first" in window.full.status.text()
+    assert "Stop the recording first" in window.full_picture.status
     window.toggle_recording()
     assert recording.stopped == 1
     recording.finished.emit(str(path))
-    assert "Video saved" in window.full.status.text()
+    assert "Video saved" in window.full_picture.status
 
 
 def test_full_screen_mode_steps(make):
     preview = FakePreview()
     window = make(READY, preview=preview)
-    window.full_pill.click()
+    window.full_button.click()
     window.step_mode(-1)
-    assert "first mode" in window.full.status.text()
+    assert "first mode" in window.full_picture.status
     window.step_mode(1)
-    assert preview.started[-1] == Mode(1280, 800, 60) and window.look.zoom == 1.0
+    assert preview.started[-1] == Mode(1280, 800, 60) and window.shows.zoom == 1.0
     preview.running = False
     preview.failed.emit("The camera sends no picture in this mode.")
-    assert window.full is not None and window.full.view.text == "The camera sends no picture in this mode."
+    assert window.full_picture is not None
+    assert window.full_picture.view.text == "The camera sends no picture in this mode."
     window.step_mode(1)                                 # another mode can be tried: the preview starts again
     assert preview.running and preview.started[-1] == Mode(2560, 800, 60)
 
@@ -512,8 +590,8 @@ def test_full_screen_mode_steps(make):
 def test_closing_the_window_ends_a_recording(make):
     preview, recording = FakePreview(), FakeRecording()
     window = make(READY, preview=preview, recording=recording)
-    window.full_pill.click()
+    window.full_button.click()
     preview.send()
     window.toggle_recording()
     window.close()
-    assert recording.stopped == 1 and window.full is None
+    assert recording.stopped == 1 and window.full_picture is None
