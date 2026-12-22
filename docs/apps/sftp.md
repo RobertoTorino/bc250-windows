@@ -5,17 +5,20 @@
 # Win SFTP Manager
 
 Win SFTP Manager moves files between this computer and another one over SSH. It also manages the SSH server
-(`sshd`) of a Linux host. It has two tabs:
+(`sshd`) of a Linux host. The window fills the screen and works with a mouse, a keyboard and a controller. It has four
+pages:
 
-- **SFTP Client:** your folders on the left, the server's on the right. You upload and download files and whole
-  folders. It has a transfer queue, a speed limit and a choice of what to do when a file already exists.
-- **Server Manager:** you connect to a Linux host and see whether `sshd` runs. You start or stop it, and edit
-  `/etc/ssh/sshd_config`. You can also start or stop `sshd` on this computer, to make it the host.
+- **Files:** the folder of this PC on the left, the server's on the right. You upload, download and delete files and
+  whole folders.
+- **Transfers:** what waits, what failed and what is done.
+- **Connection:** the host, the port, the user, the password and the private key, and your saved profiles.
+- **Server:** you see whether `sshd` runs on a Linux host. You start or stop it, and edit `/etc/ssh/sshd_config`. You
+  can also start or stop `sshd` on this PC, to make it the host.
 
 The app is a client. Install it on the computer you connect **from**. The host you connect **to** only needs a
 reachable `sshd`. It does not need the app.
 
-The app does not change how the board runs. The Server Manager changes the SSH server of the host you connect to.
+The app does not change how the board runs. The Server page changes the SSH server of the host you connect to.
 It asks before it saves. It starts or stops the SSH server of this computer only when you press its button.
 
 ## What it needs
@@ -28,43 +31,41 @@ It asks before it saves. It starts or stops the SSH server of this computer only
 
 ## Using it
 
-1. Fill in the host, the port (22), your username and either a password or the path of a private key. A key is
-   the better choice. With a key, the password field holds the key's passphrase.
-2. Press **Connect** in the window's header. The first time, the app shows the server's fingerprint and asks
-   whether you trust it. Yes adds it to `%USERPROFILE%\.ssh\known_hosts`. No makes no connection.
-3. Double-click folders to open them, or type a path. Select files or folders and press **Upload →** or
-   **← Download**, or use the right-click menu. Ctrl-click and Shift-click select more than one. The right-click
-   menu also deletes, after a question.
-4. To upload, you can also drag files and folders onto the server's list. Drag them from the list on the left or
-   from File Explorer. They go to the server folder that is open. The app copies them and never moves them.
-5. The lists under the folders show the queued, failed and successful transfers. When you close the app while
-   transfers wait or run, it asks first, because closing cancels them.
+1. On **Connection**, fill in the host, the port (22), the user and either a password or a private key. Each button
+   opens a line to type in. A key is the better choice. With a key, the password is the key's passphrase.
+2. Press **Connect** on the Files page. The first time, the app shows the server's fingerprint and asks whether you
+   trust it. Yes adds it to `%USERPROFILE%\.ssh\known_hosts`. No makes no connection.
+3. Open a folder with A, Enter or a double click. You can also type a folder in the line above its list, then press
+   Enter. A click on the name of a column sorts the list by it.
+4. Choose files or folders and press **Upload** or **Download**. Ctrl-click and Shift-click choose more than one. The
+   app copies, and never moves. A right click on a file has these actions too.
+5. **Delete** works on the list you used last. The button says which one that is, and it asks first.
+6. You can also drag files and folders onto the server's list, from the list of this PC or from File Explorer. They go
+   to the server folder that is open.
+7. **Transfers** shows how far the running transfer is, and what waits. **Failed** says why a transfer failed. When you
+   close the app while transfers wait or run, it asks first, because closing cancels them.
 
-The window's header shows three states:
+The symbols under the title read the page again, open the log and show what the app is. The log's symbol lights up after
+the app logs an error, until you open the log.
 
-- **Local**, your own system
-- **SFTP**, the SFTP connection
-- **Host SSH**, the state of `sshd` on the host that the Server Manager connects to
-
-Beside them, **Connect** connects the SFTP Client, and disconnects it again. The password rules stand at the right
-of the password field. As you type, they show what is still missing. After the app logs an error, an orange dot
-appears at the right of the title. Click it to open the log.
-
-**Profiles.** *Save profile* keeps the host, port, username and key path under a name. The app never saves
-passwords or key passphrases. The SFTP Client and the Server Manager each have their own list.
+**Profiles.** *Save profile* keeps the host, port, user and key path under a name. A, Enter or a double click on a
+profile fills in its details. The app never saves passwords or key passphrases. The Files page and the Server page use
+the same details, each with a connection of its own. Version 0.9.0 and older had a second list for the Server Manager.
+The app adds those profiles to the one list, once. A name that was in both lists with other details gets "(server)"
+behind it.
 
 **Passwords.** A good password has at least 8 characters, one capital, one number and one special character. When
 a password without a key misses one of them, the app advises a better one. It connects all the same. An empty
-password is fine with a key.
+password is fine with a key. The dialog says what is still missing while you type.
 
-**A dropped connection.** The server can drop the connection, for example when it sleeps or restarts. The SFTP
-Client then connects again with the same details and opens the same remote folder. Queued transfers wait for the
-new connection. The transfer that was cut off is listed under Failed transfers as **Connection lost**.
+**A dropped connection.** The server can drop the connection, for example when it sleeps or restarts. The app
+then connects again with the same details and opens the same remote folder. Queued transfers wait for the
+new connection. The transfer that was cut off is listed under **Failed** as **Connection lost**.
 
-### Server Manager
+### The Server page
 
-When you connect, the app asks `sshd` whether it is running or stopped. The button next to it starts or stops it.
-*Load sshd_config* reads `/etc/ssh/sshd_config` into the editor. *Save sshd_config* does four things:
+When you connect, the app asks `sshd` whether it runs. The box **Host** shows the answer, and **Start** or **Stop**
+changes it. **Load** reads `/etc/ssh/sshd_config` into the editor. **Save** asks first, and then does four things:
 
 1. It checks the text with `sshd -t`.
 2. It keeps the old file as `sshd_config.bak`.
@@ -74,13 +75,13 @@ When you connect, the app asks `sshd` whether it is running or stopped. The butt
 These steps need `sudo` without a password on the host (`sudo -n`). When the host asks for one, the app shows
 the error and changes nothing.
 
-**This computer as host.** Under the status, the Server Manager shows the state of `sshd` on the computer the app
-runs on. That is Windows' own OpenSSH Server. **Start sshd here** or **Stop sshd here** stands next to it. Use it to
-make this computer the host that another computer connects to.
+**This PC as host.** The box **This PC** shows the state of `sshd` on the computer the app runs on. That is Windows'
+own OpenSSH Server. **Start here** or **Stop here** changes it. Use it to make this PC the host that another computer
+connects to.
 
-- **Start** starts the service `sshd` and sets it to start with Windows. It turns on the firewall rule
-  `OpenSSH-Server-In-TCP`. When the rule is missing, Start adds it for private networks, on port 22.
-- **Stop** stops `sshd` and sets it back to a start by hand. It leaves the firewall as it is.
+- **Start here** starts the service `sshd` and sets it to start with Windows. It turns on the firewall rule
+  `OpenSSH-Server-In-TCP`. When the rule is missing, Start here adds it for private networks, on port 22.
+- **Stop here** stops `sshd` and sets it back to a start by hand. It leaves the firewall as it is.
 
 Windows asks for an administrator both times. Reading the state needs none. When OpenSSH Server is not installed, the
 app says so. Add it under Optional features in Windows' Settings.
@@ -118,35 +119,35 @@ ssh-keygen -t ed25519
 type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh yourusername@HOST_ADDRESS "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
 ```
 
-Then give the key's path in the app (`~/.ssh/id_ed25519`). Or leave the field empty to use your SSH agent and the
+Then give the key's path in the app (`~/.ssh/id_ed25519`). Or choose *No key* to use your SSH agent and the
 default keys.
 
 ## Settings
 
-*Edit, Settings…* has these settings. The app saves them when you press Save.
+The menu ☰ has *Settings of the app…*, with these settings. The app saves them when you press Save.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Default local folder | home folder | The folder the left list starts in. |
+| Folder at the start | home folder | The folder of this PC that the app opens first. |
 | Connection timeout | 10 s | How long to wait for a connection (1 to 300). |
-| TCP keep-alive | 15 s | How often to send a keep-alive on an idle connection (1 to 300). |
-| Reconnect attempts, delay | 2, 5 s | Retries after a failed connection (0 to 10), and the pause between them (1 to 60). A host key you have not trusted is never retried. |
+| Keep-alive | 15 s | How often to send a keep-alive on an idle connection (1 to 300). |
+| Tries to reconnect, time between tries | 2, 5 s | Retries after a failed connection (0 to 10), and the pause between them (1 to 60). A host key you have not trusted is never retried. |
 | Show hidden files | off | Lists names that start with a dot. |
-| If file exists | Ask | Ask, overwrite or skip when the target exists. With more than one file, *Ask* offers to do the same for the others. |
+| If a file exists | Ask | Ask, overwrite or skip when the target exists. With more than one file, *Ask* offers to do the same for the others. |
 | Speed limit | unlimited | Limit in KB/s per transfer. |
-| File size format | Auto, 1 decimal, separator | Auto (1024-based), binary (KiB, MiB) or decimal (KB, MB). You also choose 0 to 3 decimals, and whether thousands get a separator. |
-| Date format, time format | YYYY-MM-DD, HH:MM:SS | How the app shows modification times. |
-| Beep when transfer completes | on | Windows' default sound. |
-| Filter invalid Windows filename characters | on | A download replaces `< > : " \| ? *` in names with the replacement character (`_`). |
-| Enable SFTP compression | on | zlib compression on the connection. |
-| Auto-clear successful transfers | on | Removes finished transfers from the list. |
-| Preserve file modification times | on | Downloaded files get the remote modification time. |
-| Log level, max log file size | INFO, 10 MB | What the app logs, and the size at which the log rotates. The app keeps three old logs. |
+| File sizes, decimals, separator between thousands | Auto, 1, on | Auto (1024-based), binary (KiB, MiB) or decimal (KB, MB). You also choose 0 to 3 decimals, and whether thousands get a separator. |
+| Dates, times | YYYY-MM-DD, HH:MM:SS | How the app shows modification times. |
+| Beep when a transfer is done | on | Windows' default sound. |
+| Replace characters that Windows refuses | on | A download replaces `< > : " \| ? *` in names with the replacement character (`_`). |
+| Compress what is sent | on | zlib compression on the connection. |
+| Take done transfers off the list | on | Turn it off to see them under **Done**. |
+| Keep the time a file was changed | on | Downloaded files get the remote modification time. |
+| Log level, largest log | INFO, 10 MB | What the app logs, and the size at which the log rotates. The app keeps three old logs. |
 
 A local folder that cannot be read, such as an unplugged drive, keeps the folder that was shown. At the start, a
 default folder that is gone opens the home folder.
 
-The local folder's field shows your own folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`, so your
+The line above the list of this PC shows your own folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`, so your
 account's name never shows. You can type a folder that way too.
 
 ## Files
@@ -155,7 +156,7 @@ account's name never shows. You can type a folder that way too.
 |---|---|
 | The app | `%LOCALAPPDATA%\bc250-windows-suite\win-sftp\app` |
 | Settings | `%APPDATA%\bc250-windows-suite\win-sftp\settings.json`. Delete it to go back to the defaults. |
-| Profiles | `%APPDATA%\bc250-windows-suite\win-sftp\profiles.json` (SFTP Client) and `server-profiles.json` (Server Manager) |
+| Profiles | `%APPDATA%\bc250-windows-suite\win-sftp\profiles.json`. An old Server Manager list stays beside it as `server-profiles.json.bak`. |
 | The log | `%LOCALAPPDATA%\bc250-windows-suite\win-sftp\win-sftp.log`. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`. |
 | Trusted hosts | `%USERPROFILE%\.ssh\known_hosts`, never removed by the app |
 

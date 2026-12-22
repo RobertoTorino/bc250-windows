@@ -8,89 +8,285 @@ from unittest.mock import Mock, call, patch
 import paramiko
 import pytest
 from PyQt6 import sip
-from PyQt6.QtWidgets import QMessageBox, QWidget
+from PyQt6.QtCore import QItemSelectionModel, QPoint, Qt
+from PyQt6.QtWidgets import QDialog, QMessageBox, QWidget
 
+from bc250_core.full import popups
 from bc250_core.platform import private
 
-from sftp_tools import client_tab, common, connection, main_window, server_tab, settings
+from sftp_tools import client_tab, common, connection_page, file_table, main_window, server_tab, settings, transfer_page
 from sftp_tools.connection import UnknownHostKeyError, server_status_after_action
-from sftp_tools.main_window import MainWindow
+from sftp_tools.connection_page import ConnectionPage
+from sftp_tools.file_table import Entry
+from sftp_tools.main_window import CONNECTION, FILES, SERVER, TRANSFERS, MainWindow
+from sftp_tools.profiles import ConnectionProfile
 from sftp_tools.server_tab import ServerManagerTab
+from sftp_tools.transfer_queue import DONE, FAILED, RUNNING, TransferJob, TransferQueue
+
+LIVING_ROOM = ConnectionProfile("Living room PC", "192.168.1.20", 22, "user", "~/.ssh/id_ed25519")
 
 
-def test_window_has_the_suite_header_and_shows_the_states(qapp) -> None:
+@pytest.fixture(autouse=True)
+def no_dialog_waits(monkeypatch):
+    """A question nobody answers would stop the tests: it fails them instead."""
+    def ask(dialog):
+        raise AssertionError(f"a dialog opened: {dialog.windowTitle()}")
+    monkeypatch.setattr(popups, "ask", ask)
+
+
+def details(**values) -> ConnectionPage:
+    page = ConnectionPage(common.default_profile_store())
+    page.set_details(**values)
+    return page
+
+
+def files_page(**values) -> client_tab.SftpClientTab:
+    return client_tab.SftpClientTab(details(**values))
+
+
+def server_page(**values) -> ServerManagerTab:
+    return ServerManagerTab(details(**values))
+
+
+def local_page(folder, names=("a.txt", "b.txt", "c.txt")) -> client_tab.SftpClientTab:
+    for name in names:
+        (folder / name).write_text(name)
+    tab = files_page()
+    tab.local_path.setText(str(folder))
+    tab.refresh_local()
+    return tab
+
+
+def choose(table, *names) -> None:
+    flags = QItemSelectionModel.SelectionFlag
+    table.clearSelection()
+    for row, entry in enumerate(table.entries):
+        if entry.name in names:
+            table.selectionModel().select(table.model().index(row, 0), flags.Select | flags.Rows)
+
+
+# ---------------------------------------------------------------------------------------------------- the window
+def test_the_window_has_four_pages_in_the_suites_template(qapp) -> None:
     window = MainWindow()
-
     assert window.windowTitle() == "Win SFTP Manager"
-    assert window.server_box.caption.text() == "Host SSH" and window.local_box.value.text() == "Windows"
-    assert window.sftp_tab.status.text() == "Not connected"
-    assert window.sftp_box.value.text() == "Disconnected"
-    assert window.server_box.value.text() == "Not checked"
-    window.server_tab._show_status("active")
-    assert window.server_box.value.text() == "sshd is running"
-    assert "#2e7d32" in window.server_box.styleSheet()
-    window.server_tab._show_status("inactive")
-    assert "#ef6c00" in window.server_box.styleSheet()
+    assert [page.name for page in window.pages] == ["Files", "Transfers", "Connection", "Server"]
+    assert all(page.hint and len(page.hint) < 100 for page in window.pages)
+    for size in ((1920, 1080), (1280, 720), (1280, 800)):
+        window.resize(*size)
+        window.show()
+        for number in range(4):
+            window.open_page(number)
+            qapp.processEvents()
+            assert window.stack.currentWidget().minimumSizeHint().width() <= window.stack.width(), (size, number)
+    assert window.sftp_tab.local_table.geometry().top() == window.sftp_tab.remote_table.geometry().top()
     window.close()
 
 
-def test_changed_settings_reach_the_queue_and_the_lists(qapp, tmp_path, monkeypatch) -> None:
+def test_connect_without_a_host_opens_the_connection_page(qapp) -> None:
+    common.default_profile_store().save(LIVING_ROOM)
+    window = MainWindow()
+    window.show()
+    for page, number in ((window.sftp_tab, FILES), (window.server_tab, SERVER)):
+        window.open_page(number)
+        assert page.connect_button.caption == "Choose a connection first"
+        page.connect_button.click()
+        assert window.page == CONNECTION and "choose a profile" in window.said
+    window.connection_page.use(0)
+    assert window.sftp_tab.connect_button.caption == window.server_tab.connect_button.caption == "Living room PC"
+    window.close()
+
+
+def test_the_settings_are_in_the_menu_and_reach_the_queue_and_the_lists(qapp, tmp_path, monkeypatch) -> None:
     window = MainWindow()
     tab = window.sftp_tab
     refreshed: list[str] = []
     monkeypatch.setattr(tab, "refresh_local", lambda: refreshed.append("local"))
     monkeypatch.setattr(tab, "refresh_remote", lambda: refreshed.append("remote"))
     settings.load_settings(tmp_path / "config")
-    settings.apply_settings(settings.AppSettings(preserve_timestamps=False, queue_autoclear=False,
-                                                 invalid_char_replacement="-"))
 
-    tab.settings_changed(False)
+    def save(dialog) -> int:
+        settings.apply_settings(settings.AppSettings(preserve_timestamps=False, queue_autoclear=False,
+                                                     invalid_char_replacement="-"))
+        return 1
+    monkeypatch.setattr(popups, "ask", save)
+    menu = popups.Menu(window)
+    window.fill_menu(menu)
+    menu.actions()[0].trigger()
     assert (tab.queue.preserve_timestamps, tab.queue.queue_autoclear, tab.queue.char_replacement) == (False, False, "-")
-    assert refreshed == []
-    tab.settings_changed(True)
     assert refreshed == ["local", "remote"]
     window.close()
 
 
-@pytest.mark.parametrize(
-    ("state", "active", "button_text", "status_text", "tone"),
-    [
-        ("active", True, "Stop sshd", "sshd is running.", "success"),
-        ("inactive", False, "Start sshd", "sshd is stopped.", "warning"),
-    ],
-)
-def test_server_status_updates_pill_and_toggle_button(
-    state: str,
-    active: bool,
-    button_text: str,
-    status_text: str,
-    tone: str,
-) -> None:
-    tab = ServerManagerTab()
-    emitted: list[tuple[str, str]] = []
-    tab.status_changed.connect(lambda value, color: emitted.append((value, color)))
-    tab._ssh = Mock()
-
-    tab._show_status(state)
-
-    assert tab._sshd_active is active
-    assert tab.toggle_service_button.text() == button_text
-    assert tab.toggle_service_button.isEnabled()
-    assert tab.status.text() == status_text
-    assert emitted[-1] == (status_text.rstrip("."), tone)
-    tab.close()
+def test_the_settings_fit_on_the_smallest_screen_of_the_suite(qapp) -> None:
+    from sftp_tools.settings_dialog import SettingsDialog
+    window = MainWindow()
+    for size in ((1920, 1080), (1280, 720)):
+        window.resize(*size)
+        window.show()
+        qapp.processEvents()
+        dialog = SettingsDialog(window)
+        popups.dress(dialog)
+        assert dialog.width() <= size[0] and dialog.height() <= size[1], (size, dialog.size())
+        dialog.close()
+    window.close()
 
 
-def test_unknown_server_status_disables_start_stop_button() -> None:
-    tab = ServerManagerTab()
-    tab._ssh = Mock()
+def test_closing_asks_while_a_transfer_waits(qapp) -> None:
+    asked = []
+    window = MainWindow(confirm=lambda *words: asked.append(words) or len(asked) > 1)
+    window.show()
+    window.close()
+    assert asked == [] and not window.isVisible()
+    window = MainWindow(confirm=lambda *words: asked.append(words) or len(asked) > 1)
+    window.show()
+    window.sftp_tab.queue.jobs.append(TransferJob("upload", "a", "/a", False))
+    window.close()
+    assert len(asked) == 1 and window.isVisible()
+    window.close()
+    assert len(asked) == 2 and not window.isVisible()
 
-    tab._show_status("activating")
 
-    assert tab._sshd_active is None
-    assert not tab.toggle_service_button.isEnabled()
-    assert tab.status.text() == "sshd state: activating"
-    tab.close()
+def test_the_log_symbol_lights_after_an_error_and_goes_with_its_window(qapp, tmp_path, monkeypatch) -> None:
+    from sftp_tools.app_logging import get_logger
+
+    opened = []
+    monkeypatch.setattr(main_window, "open_path", lambda path: opened.append(path) or True)
+    handlers = len(get_logger().handlers)
+    window = MainWindow(tmp_path / "app.log")
+    assert len(get_logger().handlers) == handlers + 1
+    assert not any(symbol.lit for symbol in window.log_symbols)
+    get_logger().error("boom")
+    assert all(symbol.lit for symbol in window.log_symbols) and len(window.log_symbols) == 4
+    window.log_symbols[0].click()
+    assert opened == [] and window.said == "The log is still empty."
+    (tmp_path / "app.log").write_text("boom")
+    window.log_symbols[0].click()
+    assert opened == [tmp_path / "app.log"] and not any(symbol.lit for symbol in window.log_symbols)
+    window.close()
+    sip.delete(window)
+    assert len(get_logger().handlers) == handlers
+    get_logger().error("after the window is gone")
+
+
+def test_a_window_deleted_without_its_destroyed_signal_leaves_no_handler_behind(qapp) -> None:
+    """Python's garbage collector can delete a window before its destroyed signal reaches the logger: the next error
+    then neither signals the deleted watch nor keeps the other handlers from the line."""
+    from sftp_tools.app_logging import get_logger
+
+    lines: list[str] = []
+
+    class Kept(logging.Handler):
+        def emit(self, record) -> None:
+            lines.append(record.getMessage())
+    handlers = len(get_logger().handlers)
+    window = MainWindow()
+    window.errors.destroyed.disconnect()            # as when the collector deleted it first
+    kept = Kept()
+    get_logger().addHandler(kept)
+    sip.delete(window)
+    get_logger().error("after the window is gone")
+    assert lines == ["after the window is gone"]
+    assert len(get_logger().handlers) == handlers + 1
+    get_logger().removeHandler(kept)
+
+
+# ------------------------------------------------------------------------------------------------ the Connection page
+def test_a_profile_fills_in_the_details_and_another_detail_leaves_it(qapp) -> None:
+    common.default_profile_store().save(LIVING_ROOM)
+    page = details(password="secret")
+    page.table.activated.emit(page.table.model().index(0, 0))
+    assert page.values() == ("192.168.1.20", 22, "user", "", "~/.ssh/id_ed25519") and page.label == "Living room PC"
+    assert (page.host_button.text(), page.password_button.text(), page.key_button.text()) == (
+        "192.168.1.20", "Not set", "id_ed25519")
+    page.set_details(password="secret")
+    assert page.label == "Living room PC" and page.password_button.text() == "Set"
+    page.set_details(host="192.168.1.21")
+    assert page.label == "192.168.1.21"
+
+
+def test_each_detail_is_typed_in_a_dialog_of_its_own(qapp, monkeypatch) -> None:
+    typed = iter((" host ", "2222", "user", "Abcdef1!", "~/.ssh/key"))
+    titles = []
+
+    def answer(dialog) -> int:
+        titles.append(dialog.windowTitle())
+        dialog.line.setText(next(typed))
+        return QDialog.DialogCode.Accepted
+    page = ConnectionPage(common.default_profile_store(), ask=answer)
+    assert not page.save_button.isEnabled()
+    for button in (page.host_button, page.port_button, page.user_button, page.password_button):
+        button.click()
+    page.type_key()
+    assert titles == ["Host", "Port", "User", "Password", "Private key"]
+    assert page.values() == ("host", 2222, "user", "Abcdef1!", "~/.ssh/key") and page.save_button.isEnabled()
+    page.ask = lambda _dialog: QDialog.DialogCode.Rejected
+    page.host_button.click()
+    assert page.host == "host"
+
+
+def test_a_profile_is_saved_without_the_password_and_deleted_after_a_question(qapp, monkeypatch) -> None:
+    store = common.default_profile_store()
+    page = ConnectionPage(store, ask=lambda _dialog: QDialog.DialogCode.Accepted)
+    page.set_details(host="host", username="user", password="secret-one")
+    page.save_button.click()                                # the dialog's own proposal: the host
+    assert store.list_profiles() == [ConnectionProfile("host", "host", 22, "user", "")]
+    assert "secret-one" not in store.path.read_text() and page.table.item(0, 0).text() == "host"
+    answers = iter((False, True))
+    monkeypatch.setattr(popups, "confirm", lambda *_words: next(answers))
+    page.delete_button.click()
+    assert len(store.list_profiles()) == 1
+    page.delete_button.click()
+    assert store.list_profiles() == [] and not page.delete_button.isEnabled()
+
+
+def test_the_server_managers_old_profiles_join_the_list_once(qapp) -> None:
+    store, old = common.default_profile_store(), common.default_profile_store(common.SERVER_PROFILES_FILE)
+    other = ConnectionProfile("Living room PC", "192.168.1.99", 22, "root", "")
+    store.save(LIVING_ROOM)
+    old.save(other)
+    old.save(ConnectionProfile("Media server", "192.168.1.31", 22, "media", ""))
+    page = ConnectionPage(store, old)
+    assert [(profile.name, profile.host) for profile in page.profiles] == [
+        ("Living room PC", "192.168.1.20"), ("Living room PC (server)", "192.168.1.99"),
+        ("Media server", "192.168.1.31")]
+    assert not old.path.exists() and old.path.with_name("server-profiles.json.bak").exists()
+    assert len(ConnectionPage(store, old).profiles) == 3
+
+
+def test_an_unreadable_list_of_profiles_is_an_empty_list_and_a_line_in_the_log(qapp, monkeypatch) -> None:
+    store = common.default_profile_store()
+    store.path.parent.mkdir(parents=True, exist_ok=True)
+    store.path.write_text("{")
+    logged = Mock()
+    monkeypatch.setattr(connection_page, "get_logger", lambda: logged)
+    assert ConnectionPage(store).profiles == [] and logged.error.called
+
+
+def test_the_password_dialog_says_what_is_missing(qapp) -> None:
+    page = details()
+    dialog = connection_page.LineDialog("Password", "", page.password_note, page, secret=True)
+    assert dialog.note.text().startswith("A good password has 8 characters")
+    dialog.line.setText("abc")
+    assert dialog.note.text().startswith("Missing: 8 characters, 1 uppercase letter, 1 number, 1 special character.")
+    dialog.line.setText("Abcdefg1!")
+    assert dialog.note.text().startswith("The password meets the rules.")
+    page.set_details(key_filename="~/.ssh/id_ed25519")
+    assert page.password_note("abc").startswith("The passphrase of the private key.")
+    assert page.password_button.caption == "Password of the key"
+
+
+@pytest.mark.parametrize("make_page", [files_page, server_page])
+def test_unsafe_password_is_advice_and_does_not_block_connection(qapp, monkeypatch, make_page) -> None:
+    tab = make_page(host="host", password="weak")
+    shown = []
+    started = []
+    monkeypatch.setattr(common.PlainMessageBox, "information", lambda parent, title, text: shown.append((title, text)))
+    monkeypatch.setattr(tab, "_start_connection", started.append)
+
+    tab.toggle_connection()
+
+    assert shown == [("Password advice", client_tab.PASSWORD_ADVICE)]
+    assert started == [("host", 22, "", "weak", "")]
 
 
 @pytest.mark.parametrize(
@@ -129,23 +325,70 @@ def test_unknown_host_prompt_only_saves_after_yes(
         assert said == ["Host key added to %USERPROFILE%\\.ssh\\known_hosts. Retrying connection."]
 
 
-@pytest.mark.parametrize(
-    ("state", "expected_action"),
-    [("active", "stop"), ("inactive", "start")],
-)
-def test_service_button_runs_action_matching_observed_state(
-    state: str, expected_action: str
-) -> None:
-    tab = ServerManagerTab()
+def test_a_message_shows_a_servers_text_as_it_is(qapp, monkeypatch) -> None:
+    from PyQt6.QtWidgets import QDialogButtonBox, QLabel
+    seen = []
+
+    def ask(dialog) -> int:
+        label = dialog.findChild(QLabel)
+        seen.append((dialog.windowTitle(), label.text(), label.textFormat()))
+        dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Yes).click()
+        return 1
+    monkeypatch.setattr(popups, "ask", ask)
+    assert common.PlainMessageBox.question(None, "Trust?", "<b>host</b>") == QMessageBox.StandardButton.Yes
+    assert seen == [("Trust?", "<b>host</b>", Qt.TextFormat.PlainText)]
+    monkeypatch.setattr(popups, "ask", lambda _dialog: 0)       # Escape
+    assert common.PlainMessageBox.question(None, "Trust?", "host") != QMessageBox.StandardButton.Yes
+
+
+# ------------------------------------------------------------------------------------------------ the Server page
+@pytest.mark.parametrize(("state", "active", "word", "shown"), [
+    ("active", True, "Stop", "Runs"), ("inactive", False, "Start", "Stopped"), ("failed", False, "Start", "Stopped")])
+def test_server_status_updates_its_box_and_button(qapp, state, active, word, shown) -> None:
+    tab = server_page()
     tab._ssh = Mock()
+    tab._show_status(state)
+    assert tab._sshd_active is active and tab.host_box.value == shown
+    assert tab.toggle_service_button.text() == word and tab.toggle_service_button.isEnabled()
     actions: list[str] = []
     tab.perform_action = actions.append
-
-    tab._show_status(state)
     tab.toggle_service()
+    assert actions == ["stop" if active else "start"]
 
-    assert actions == [expected_action]
-    tab.close()
+
+def test_unknown_server_status_disables_start_stop_button(qapp) -> None:
+    tab = server_page()
+    tab._ssh = Mock()
+    tab._show_status("activating")
+    assert tab._sshd_active is None and not tab.toggle_service_button.isEnabled()
+    assert tab.host_box.value == "Unknown" and "activating" in tab.host_box.toolTip()
+
+
+def test_save_waits_until_the_hosts_settings_are_loaded(qapp, monkeypatch) -> None:
+    """An empty editor never goes over the host's settings."""
+    tab = server_page()
+    tab._ssh = Mock()
+    tab.show_buttons()
+    assert tab.load_config_button.isEnabled() and not tab.save_config_button.isEnabled()
+    monkeypatch.setattr(tab, "_run", lambda operation, done: done(operation()))
+    monkeypatch.setattr(server_tab, "read_sshd_config", lambda _client: "Port 22\n")
+    tab.load_config()
+    tab.show_buttons()
+    assert tab.save_config_button.isEnabled() and not tab.config_editor.isReadOnly()
+    saved = []
+    monkeypatch.setattr(server_tab, "write_sshd_config", lambda _client, text: saved.append(text))
+    monkeypatch.setattr(server_tab.PlainMessageBox, "question", lambda *_words: QMessageBox.StandardButton.No)
+    tab.config_editor.setPlainText("Port 2222\n")
+    tab.save_config()
+    assert saved == []
+    monkeypatch.setattr(server_tab.PlainMessageBox, "question", lambda *_words: QMessageBox.StandardButton.Yes)
+    actions = []
+    monkeypatch.setattr(tab, "perform_action", actions.append)
+    tab.save_config()
+    assert saved == ["Port 2222\n"] and actions == ["restart"]
+    tab.toggle_connection()
+    assert tab.config_editor.toPlainText() == "" and not tab.save_config_button.isEnabled()
+    assert tab.host_box.value == server_tab.NONE
 
 
 @pytest.mark.parametrize("action", ["status", "start", "stop"])
@@ -173,7 +416,7 @@ def test_worker_is_kept_alive_until_its_thread_finishes(qapp, monkeypatch) -> No
                 self.failed.emit(str(error))
 
     monkeypatch.setattr(client_tab, "TaskRunner", DelayedFinishTask)
-    tab = client_tab.SftpClientTab()
+    tab = files_page()
 
     def launch_follow_up(result: str) -> None:
         results.append(result)
@@ -191,80 +434,123 @@ def test_worker_is_kept_alive_until_its_thread_finishes(qapp, monkeypatch) -> No
     assert not tab.has_running_tasks
 
 
-def test_error_dot_shows_after_an_error_and_goes_with_its_window(qapp) -> None:
-    from sftp_tools.app_logging import get_logger
+# ------------------------------------------------------------------------------------------------ the Files page
+def test_the_local_list_has_folders_first_and_sorts_by_a_column(qapp, tmp_path) -> None:
+    (tmp_path / "B.txt").write_text("12345")
+    (tmp_path / "z-folder").mkdir()
+    (tmp_path / "a.txt").write_text("1234567")
+    (tmp_path / ".hidden").write_text("")
+    tab = local_page(tmp_path, names=())
+    table = tab.local_table
 
-    handlers = len(get_logger().handlers)
-    window = MainWindow()
-    window.show()
-    assert len(get_logger().handlers) == handlers + 1
-    assert not window.error_indicator.isVisible()
-    get_logger().error("boom")
-    assert window.error_indicator.isVisible()
-    window.close()
-    sip.delete(window)
-    assert len(get_logger().handlers) == handlers
-    get_logger().error("after the window is gone")
+    def names() -> list[str]:
+        return [table.item(row, 0).text() for row in range(table.rowCount())]
+    assert names() == ["..", "z-folder", "a.txt", "B.txt"]
+    assert [table.item(row, 1).text() for row in range(4)] == ["Folder", "Folder", "File", "File"]
+    table.sort_by(2)
+    assert names() == ["..", "z-folder", "B.txt", "a.txt"]
+    table.sort_by(2)
+    assert names() == ["..", "z-folder", "a.txt", "B.txt"]
 
 
-def test_local_list_keeps_every_cell_of_a_row_together(qapp, tmp_path) -> None:
-    (tmp_path / "b.txt").write_text("12345")
-    (tmp_path / "a-folder").mkdir()
-    (tmp_path / "c.txt").write_text("")
-    tab = client_tab.SftpClientTab()
-    tab.local_path.setText(str(tmp_path))
+def test_what_was_chosen_stays_chosen_when_the_same_folder_is_read_again(qapp, tmp_path) -> None:
+    tab = local_page(tmp_path)
+    choose(tab.local_table, "b.txt")
+    (tmp_path / "0.txt").write_text("")
     tab.refresh_local()
-
-    rows = {tab.local_table.item(row, 0).text(): tab.local_table.item(row, 1).text()
-            for row in range(tab.local_table.rowCount())}
-    assert rows == {"..": "Folder", "a-folder": "Folder", "b.txt": "File", "c.txt": "File"}
-    assert tab.local_table.isSortingEnabled()
-
-
-def _local_tab(tmp_path, names=("a.txt", "b.txt", "c.txt")):
-    for name in names:
-        (tmp_path / name).write_text(name)
-    tab = client_tab.SftpClientTab()
-    tab.local_path.setText(str(tmp_path))
+    assert [entry.name for entry in tab.local_table.selected()] == ["b.txt"]
+    (tmp_path / "sub").mkdir()
     tab.refresh_local()
-    rows = {tab.local_table.item(row, 0).text(): row for row in range(tab.local_table.rowCount())}
-    return tab, rows
+    tab.open_local_directory(next(row for row, entry in enumerate(tab.local_table.entries) if entry.name == "sub"))
+    assert tab._shown_local == str(tmp_path / "sub") and tab.local_table.selected() == []
+
+
+def test_the_buttons_follow_the_connection_and_what_is_chosen(qapp, tmp_path) -> None:
+    tab = local_page(tmp_path)
+    buttons = tab.upload_button, tab.download_button, tab.delete_button
+    assert [button.isEnabled() for button in buttons] == [False, False, False]
+    choose(tab.local_table, "a.txt")
+    assert [button.isEnabled() for button in buttons] == [False, False, True]
+    assert tab.upload_button.toolTip() == client_tab.NOT_CONNECTED
+    tab._ssh, tab._sftp, tab._label = Mock(), Mock(), "Living room PC"
+    tab.remote_table.show_entries("/r", [Entry("x", "/r/x", False, 1, 0)])
+    assert [button.isEnabled() for button in buttons] == [True, False, True]
+    assert (tab.connect_button.text(), tab.connect_button.caption) == ("Disconnect", "Living room PC")
+    tab.remote_table.used.emit()
+    assert tab.delete_button.caption == "On the server, asks first" and not tab.delete_button.isEnabled()
+    choose(tab.remote_table, "x")
+    assert [button.isEnabled() for button in buttons] == [True, True, True]
+    tab.connect_button.click()
+    assert tab.connect_button.text() == "Connect" and tab.remote_table.entries == []
+    assert not tab.upload_button.isEnabled()
+
+
+def test_a_right_click_has_the_large_menu_of_the_new_design(qapp, tmp_path) -> None:
+    tab = local_page(tmp_path)
+    tab.resize(1600, 700)
+    tab.show()
+    table = tab.local_table
+    menu = tab.open_row_menu(table, QPoint(20, table.rowViewportPosition(1) + 5))
+    assert isinstance(menu, popups.Menu) and [action.text() for action in menu.actions()] == ["Upload", "Delete…"]
+    assert not menu.actions()[0].isEnabled() and [entry.name for entry in table.selected()] == ["a.txt"]
+    menu.close()
+    assert tab.open_row_menu(table, QPoint(20, table.rowViewportPosition(0) + 5)) is None       # the parent folder
+
+
+def test_delete_asks_first_and_names_what_goes(qapp, tmp_path, monkeypatch) -> None:
+    tab = local_page(tmp_path)
+    choose(tab.local_table, "..", "a.txt", "c.txt")
+    asked = []
+    answers = iter((False, True))
+    monkeypatch.setattr(popups, "confirm", lambda _window, *words: asked.append(words) or next(answers))
+    tab.delete_button.click()
+    assert (tmp_path / "a.txt").exists()
+    tab.delete_button.click()
+    assert sorted(path.name for path in tmp_path.glob("*.txt")) == ["b.txt"]
+    assert asked[0][0] == "Delete 2 files and folders from this PC?" and "a.txt" in asked[0][1]
+    assert "gone for good" in asked[0][1]
 
 
 def test_upload_queues_every_selected_row_but_the_parent(qapp, tmp_path, monkeypatch) -> None:
-    from PyQt6.QtCore import QItemSelectionModel
-    tab, rows = _local_tab(tmp_path)
+    tab = local_page(tmp_path)
     tab._sftp = Mock()
     tab.remote_path.setText("/var/home/user")
     monkeypatch.setattr(client_tab, "remote_exists", lambda _sftp, _path: False)
     enqueued = []
     monkeypatch.setattr(tab.queue, "enqueue", enqueued.append)
-    model = tab.local_table.selectionModel()
-    for name in ("..", "a.txt", "c.txt"):
-        model.select(tab.local_table.model().index(rows[name], 0),
-                     QItemSelectionModel.SelectionFlag.Select | QItemSelectionModel.SelectionFlag.Rows)
+    choose(tab.local_table, "..", "a.txt", "c.txt")
 
     tab.upload_selected()
 
-    assert sorted((job.source, job.destination) for job in enqueued) == [
-        (str(tmp_path / "a.txt"), "/var/home/user/a.txt"),
-        (str(tmp_path / "c.txt"), "/var/home/user/c.txt"),
+    assert [(job.source, job.destination, job.size) for job in enqueued] == [
+        (str(tmp_path / "a.txt"), "/var/home/user/a.txt", 5),
+        (str(tmp_path / "c.txt"), "/var/home/user/c.txt", 5),
     ]
 
 
+def test_download_goes_to_the_folder_of_this_pc(qapp, tmp_path, monkeypatch) -> None:
+    tab = local_page(tmp_path)
+    tab._sftp = Mock()
+    enqueued = []
+    monkeypatch.setattr(tab.queue, "enqueue", enqueued.append)
+    tab.remote_table.show_entries("/r", [Entry("..", "/", True), Entry("x.zip", "/r/x.zip", False, 70, 0),
+                                         Entry("dir", "/r/dir", True)])
+    tab.remote_table.selectAll()
+    tab.download_selected()
+    assert [(job.source, job.destination, job.is_dir, job.size) for job in enqueued] == [
+        ("/r/dir", str(tmp_path / "dir"), True, 0), ("/r/x.zip", str(tmp_path / "x.zip"), False, 70)]
+
+
 def test_local_rows_drag_as_file_urls(qapp, tmp_path) -> None:
-    tab, rows = _local_tab(tmp_path)
-    items = [tab.local_table.item(rows[name], column) for name in ("..", "b.txt") for column in range(4)]
-
-    urls = tab.local_table.mimeData(items).urls()
-
-    assert [Path(url.toLocalFile()) for url in urls] == [tmp_path / "b.txt"]
+    table = local_page(tmp_path).local_table
+    items = [table.item(row, column) for row in (0, 2) for column in range(4)]
+    assert [Path(url.toLocalFile()) for url in table.mimeData(items).urls()] == [tmp_path / "b.txt"]
 
 
 def test_files_dropped_on_the_remote_list_are_copied_while_connected(qapp, tmp_path) -> None:
     from PyQt6.QtCore import QMimeData, QPointF, QUrl, Qt
     from PyQt6.QtGui import QDropEvent
-    table = client_tab.RemoteFileTable(0, 4)
+    table = file_table.RemoteFileTable()
     dropped = []
     table.files_dropped.connect(dropped.append)
     data = QMimeData()
@@ -284,7 +570,7 @@ def test_files_dropped_on_the_remote_list_are_copied_while_connected(qapp, tmp_p
 
 
 def test_existing_targets_ask_once_when_the_answer_holds_for_the_rest(qapp, monkeypatch) -> None:
-    tab = client_tab.SftpClientTab()
+    tab = files_page()
     enqueued = []
     monkeypatch.setattr(tab.queue, "enqueue", enqueued.append)
     asked = []
@@ -303,75 +589,25 @@ def test_existing_targets_ask_once_when_the_answer_holds_for_the_rest(qapp, monk
     assert [(job.source, job.skip_existing) for job in enqueued] == [("b", True)]
 
 
-def test_connect_is_a_pill_in_the_header(qapp, monkeypatch) -> None:
-    """Connect sits beside the states as a pill (owner, 26-10-2026): a click connects the SFTP Client, and the
-    pill reads what the tab says (Connecting…, Disconnect) and cannot be clicked while it connects."""
-    window = MainWindow()
-    toggled = []
-    monkeypatch.setattr(window.sftp_tab, "toggle_connection", lambda: toggled.append(True))
-    window.connect_pill.clicked.disconnect()
-    window.connect_pill.clicked.connect(window.sftp_tab.toggle_connection)
-    assert window.connect_pill.value.text() == "Connect" and window.connect_pill.caption.text() == "SFTP client"
-    assert window.connect_pill.sizePolicy() == window.sftp_box.sizePolicy()      # as wide as the boxes beside it
-    assert not hasattr(window.sftp_tab, "connect_button")
-    window.connect_pill.click()
-    assert toggled == [True]
-    window.sftp_tab.connect_changed.emit("Connecting…", False)
-    assert window.connect_pill.value.text() == "Connecting…" and not window.connect_pill.isEnabled()
-    window.sftp_tab._close_connection()
-    assert window.connect_pill.value.text() == "Connect" and window.connect_pill.isEnabled()
-    window.close()
+@pytest.mark.parametrize(("word", "answer"), [("Overwrite", "overwrite"), ("Skip", "skip"), ("Cancel", None)])
+def test_an_existing_target_is_overwritten_or_skipped_as_the_dialog_says(qapp, monkeypatch, word, answer) -> None:
+    from PyQt6.QtWidgets import QCheckBox, QPushButton
+    tab = files_page()
 
-
-def test_the_password_rules_always_show_at_the_right(qapp) -> None:
-    """In the SFTP Client the rules sit at the right of the form from the start, in muted text, and turn into what
-    is missing (red) or a check (green) as a password is typed; the warning shows and hides as before. The Server
-    Manager's form keeps the rules under the password, shown while one is typed."""
-    server = common.ConnectionFields()
-    assert server.password_requirements.parent() is server and not server.password_requirements.isVisibleTo(server)
-    server.password.setText("abc")
-    assert server.password_requirements.isVisibleTo(server) and server.password_requirements.text().startswith("✗")
-    server.close()
-    fields = common.ConnectionFields(rules_beside=True)
-    rules, warning = fields.password_requirements, fields.password_warning
-    assert rules.text().startswith("Password rules:") and rules.text().count("\n") == 1
-    assert rules.parent() is None and not warning.isVisibleTo(fields)      # the tab places the rules beside the form
-    tab = client_tab.SftpClientTab()
-    assert tab.connection.password_requirements.parent() is tab and tab.connection.password_requirements.isVisibleTo(tab)
-    tab.close()
-    fields.password.setText("abc")
-    assert rules.text().startswith("✗ Missing: 8 characters, 1 uppercase") and "#ffb74d" in rules.styleSheet()
-    assert rules.text().count("\n") == 1 and warning.isVisibleTo(fields)
-    fields.password.setText("Abcdefg1!")
-    assert rules.text().startswith("✓") and "#81c784" in rules.styleSheet()
-    fields.key_filename.setText("/home/user/.ssh/id_ed25519")
-    assert rules.text().startswith("Password rules:") and not warning.isVisibleTo(fields)
-    fields.close()
-
-
-@pytest.mark.parametrize("tab_type", [client_tab.SftpClientTab, ServerManagerTab])
-def test_unsafe_password_is_advice_and_does_not_block_connection(qapp, monkeypatch, tab_type) -> None:
-    tab = tab_type()
-    tab.connection.password.setText("weak")
-    shown = []
-    started = []
-    monkeypatch.setattr(common.PlainMessageBox, "information", lambda parent, title, text: shown.append((title, text)))
-    monkeypatch.setattr(tab, "_start_connection", started.append)
-
-    tab.toggle_connection()
-
-    assert shown == [(
-        "Password advice",
-        "You choose an unsafe password, it's advisable to use a password with a minimum of 8 characters, "
-        "which contains at least 1 special character, 1 number and 1 capital letter.",
-    )]
-    assert len(started) == 1
-    tab.close()
+    def ask(dialog) -> int:
+        for box in dialog.findChildren(QCheckBox):
+            box.setChecked(True)
+        next(button for button in dialog.findChildren(QPushButton) if button.text().replace("&", "") == word).click()
+        return 1
+    monkeypatch.setattr(popups, "ask", ask)
+    job = TransferJob("upload", "a", "/r/a", False)
+    assert tab._ask_existing(job, more=True) == ((answer, True) if answer else None)
+    assert tab._ask_existing(job, more=False) == ((answer, False) if answer else None)
 
 
 def test_a_lost_connection_reconnects_to_the_same_folder_and_keeps_the_queue(qapp, monkeypatch) -> None:
     from sftp_tools.transfer_queue import TransferJob
-    tab = client_tab.SftpClientTab()
+    tab = files_page()
     dead_ssh = Mock()
     dead_ssh.get_transport.return_value.is_active.return_value = False
     tab._ssh, tab._sftp = dead_ssh, Mock()
@@ -406,7 +642,7 @@ def test_a_lost_connection_reconnects_to_the_same_folder_and_keeps_the_queue(qap
 
 def test_a_failed_reconnect_fails_the_queue_and_says_so(qapp, monkeypatch) -> None:
     from sftp_tools.transfer_queue import TransferJob
-    tab = client_tab.SftpClientTab()
+    tab = files_page()
     tab._reconnect_to = "/srv"
     tab.queue.pause()
     job = TransferJob("upload", "a", "/srv/a", False)
@@ -421,7 +657,7 @@ def test_a_failed_reconnect_fails_the_queue_and_says_so(qapp, monkeypatch) -> No
 
 
 def test_a_missing_local_folder_keeps_the_folder_that_was_shown(qapp, tmp_path, monkeypatch) -> None:
-    tab, _rows = _local_tab(tmp_path)
+    tab = local_page(tmp_path)
     shown = []
     monkeypatch.setattr(client_tab.PlainMessageBox, "critical", lambda *a: shown.append(a))
     tab.local_path.setText(str(tmp_path / "gone"))
@@ -435,7 +671,7 @@ def test_the_local_folder_shows_no_user_name_and_reads_back(qapp, tmp_path, monk
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     (tmp_path / "Music").mkdir()
     (tmp_path / "Music" / "song.mp3").write_bytes(b"x")
-    tab, _rows = _local_tab(tmp_path)
+    tab = local_page(tmp_path)
     tab.local_path.setText(str(tmp_path / "Music"))
     tab.refresh_local()
     assert tab.local_path.text() == "%USERPROFILE%\\Music"
@@ -443,24 +679,47 @@ def test_the_local_folder_shows_no_user_name_and_reads_back(qapp, tmp_path, monk
     assert client_tab.local_folder(tab.local_path.text()) == str(tmp_path / "Music")
 
 
-def test_a_window_deleted_without_its_destroyed_signal_leaves_no_error_dot_behind(qapp) -> None:
-    """Python's garbage collector can delete a window before its destroyed signal reaches the logger: the next error
-    then neither signals the deleted dot nor keeps the other handlers from the line."""
-    from sftp_tools.app_logging import get_logger
 
-    lines: list[str] = []
+def test_the_focus_passing_the_folder_line_reads_nothing(qapp, tmp_path) -> None:
+    line = client_tab.PathLine("/home")
+    typed = []
+    line.typed.connect(lambda: typed.append(line.text()))
+    line.editingFinished.emit()
+    assert typed == []
+    line.setModified(True)
+    line.editingFinished.emit()
+    line.editingFinished.emit()
+    assert typed == ["/home"]
 
-    class Kept(logging.Handler):
-        def emit(self, record) -> None:
-            lines.append(record.getMessage())
-    handlers = len(get_logger().handlers)
+
+# ------------------------------------------------------------------------------------------------ the Transfers page
+def test_the_transfers_page_shows_one_list_at_a_time(qapp, tmp_path) -> None:
+    queue = TransferQueue()
+    page = transfer_page.TransferPage(queue)
+    running = TransferJob("download", "/r/backup.zip", "backup.zip", False, state=RUNNING, size=10240, sent=6400)
+    failed = TransferJob("upload", str(tmp_path / "a.txt"), "/r/a.txt", False, state=FAILED, error="Connection lost")
+    queue.jobs = [TransferJob("upload", str(tmp_path / "folder"), "/r/folder", True), failed, running]
+    page.show()
+    queue.speed_changed.emit("↓ 71.0 MB/s")
+
+    def lines() -> list[list[str]]:
+        return [[page.table.item(y, x).text() for x in range(4)] for y in range(page.table.rowCount())]
+    assert lines() == [["backup.zip", "Download", "10.0 KB", "62 %, 71.0 MB/s"],
+                       ["folder", "Upload", "Folder", "Waits"]]
+    assert page.buttons[FAILED].caption == "1 file or folder" and page.buttons[FAILED].color is not None
+    assert page.buttons[DONE].caption == "Taken off the list"
+    page.buttons[FAILED].click()
+    assert lines() == [["a.txt", "Upload", "", "Connection lost"]]
+
+
+def test_nothing_is_drawn_each_second_while_the_transfers_page_is_not_looked_at(qapp, monkeypatch) -> None:
+    queue = TransferQueue()
+    page = transfer_page.TransferPage(queue)
+    drawn = []
+    monkeypatch.setattr(page, "refresh", lambda: drawn.append(True))
+    queue.speed_changed.emit("↓ 1.0 MB/s")
+    assert drawn == []
     window = MainWindow()
-    dot = window.error_indicator
-    dot.destroyed.disconnect()                      # as when the collector deleted it first
-    kept = Kept()
-    get_logger().addHandler(kept)
-    sip.delete(window)
-    get_logger().error("after the window is gone")
-    assert lines == ["after the window is gone"]
-    assert len(get_logger().handlers) == handlers + 1
-    get_logger().removeHandler(kept)
+    window.open_page(TRANSFERS)
+    assert window.stack.currentWidget() is window.transfer_page
+    window.close()

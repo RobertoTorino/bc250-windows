@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Server Manager tab: the sshd service of a Linux host, and its sshd_config, over SSH; and the sshd of this
-computer, so it can be the host."""
+"""The Server page: the sshd service of a Linux host, and its sshd_config, over SSH, and the sshd of this computer, so
+it can be the host."""
 
 from __future__ import annotations
 
@@ -8,19 +8,14 @@ from collections.abc import Callable
 from typing import Any
 
 import paramiko
-from bc250_core.widgets import InfoButton
-from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtWidgets import QMessageBox, QWidget
 
-from .common import (
-    ConnectionFields,
-    PlainMessageBox,
-    TaskRunner,
-    connection_header,
-    default_profile_store,
-    SERVER_PROFILES_FILE,
-    trust_unknown_host,
-)
+from bc250_core.full.pages import Output, ValueBox
+from bc250_core.theme import STATE_COLORS
+from bc250_core.widgets import accent
+
+from .common import PlainMessageBox, TaskRunner, allow, lay_out, make_button, show_button, trust_unknown_host
 from .connection import (
     UnknownHostKeyError,
     connect_ssh,
@@ -29,22 +24,33 @@ from .connection import (
     validate_password_requirements,
     write_sshd_config,
 )
+from .connection_page import ConnectionPage
+from .client_tab import NOT_CONNECTED, PASSWORD_ADVICE
 from .local_host import LocalSshd, describe, local_status, set_local_sshd, supported
 from .settings import current_settings
 
+NONE = "—"
+WARN = STATE_COLORS["warn"]
+
+
+class Editor(Output):
+    """The host's settings, to read and to change."""
+
+    def __init__(self, placeholder: str) -> None:
+        super().__init__(placeholder)
+        self.setReadOnly(False)
+        self.setTabChangesFocus(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setMinimumHeight(1)
+
 
 class ServerManagerTab(QWidget):
-    status_changed = pyqtSignal(str, str)
+    said = pyqtSignal(str)
+    details_wanted = pyqtSignal()               # Connect without a host: the Connection page has to open
 
-    def __init__(self) -> None:
+    def __init__(self, connection: ConnectionPage) -> None:
         super().__init__()
-        self.connection = ConnectionFields("Linux host over SSH")
-        self.connection.bind_profiles(default_profile_store(SERVER_PROFILES_FILE))
-        self.connect_button = QPushButton("Connect")
-        self.refresh_button = QPushButton("Refresh status")
-        self.toggle_service_button = QPushButton("Start sshd")
-        self.status = QLabel("Not connected")
-        self.status.setWordWrap(True)
+        self.connection = connection
         self._sshd_active: bool | None = None
         self._ssh: paramiko.SSHClient | None = None
         self._connection_values: tuple[str, int, str, str, str] | None = None
@@ -53,69 +59,48 @@ class ServerManagerTab(QWidget):
         self._workers: set[TaskRunner] = set()
         self._local_worker: TaskRunner | None = None
         self._local_active: bool | None = None
-        self.local_status = QLabel("Checking…")
-        self.local_status.setWordWrap(True)
-        self.local_button = QPushButton("Start sshd here")
+        self._label = ""                        # what it is connected to
+        self.connecting, self.loaded = False, False
+
+        self.host_box, self.local_box = ValueBox("Host"), ValueBox("This PC")
+        self.connect_button = make_button("Connect", "", self.toggle_connection)
+        self.toggle_service_button = make_button("Start", "The host's SSH server", self.toggle_service)
+        self.load_config_button = make_button("Load", "The host's settings", self.load_config)
+        self.save_config_button = make_button("Save", "Checks them first", self.save_config)
+        self.local_button = make_button("Start here", "Asks Windows first", self.toggle_local_service)
+        self.config_editor = Editor("Connect, then press Load. The host's /etc/ssh/sshd_config opens here, to read or "
+                                    "to change.")
+        lay_out(self, [self.host_box, self.local_box],
+                [self.connect_button, self.toggle_service_button, self.load_config_button, self.save_config_button,
+                 self.local_button], rest=self.config_editor)
+        self.connection.changed.connect(self.show_buttons)
         self.local_button.setEnabled(False)
-
-        self.load_config_button = QPushButton("Load sshd_config")
-        self.save_config_button = QPushButton("Save sshd_config")
-        self.config_editor = QPlainTextEdit()
-        self.config_editor.setPlaceholderText(
-            "Connect, then load /etc/ssh/sshd_config to edit it."
-        )
-        self.config_editor.setStyleSheet("font-family: monospace;")
-
-        actions = QVBoxLayout()
-        actions.addWidget(self.connect_button)
-        actions.addWidget(self.refresh_button)
-        actions.addWidget(self.toggle_service_button)
-        config_actions = QHBoxLayout()
-        config_actions.addWidget(self.load_config_button)
-        config_actions.addWidget(self.save_config_button)
-        config_actions.addStretch()
-
-        controls = QVBoxLayout()
-        controls.addLayout(actions)
-        controls.addWidget(QLabel("OpenSSH sshd status:"))
-        controls.addWidget(self.status)
-        if supported():
-            local_title = QHBoxLayout()
-            local_title.addWidget(QLabel("This computer as host:"))
-            local_title.addWidget(InfoButton(
-                "Start sshd on this computer, so another computer can connect to it. Start turns sshd on, so it "
-                "also starts with Windows. It also opens the firewall for ssh when the firewall blocks it. Stop "
-                "turns sshd off and leaves the firewall as it is. Windows asks for an administrator both times."))
-            local_title.addStretch()
-            controls.addLayout(local_title)
-            controls.addWidget(self.local_status)
-            controls.addWidget(self.local_button)
-        controls.addStretch()
-
-        layout = QVBoxLayout(self)
-        layout.addLayout(connection_header(self.connection, controls))
-        layout.addWidget(QLabel("Server configuration (/etc/ssh/sshd_config):"))
-        layout.addLayout(config_actions)
-        layout.addWidget(self.config_editor, 1)
-
-        self.load_config_button.clicked.connect(self.load_config)
-        self.save_config_button.clicked.connect(self.save_config)
-        self.connect_button.clicked.connect(self.toggle_connection)
-        self.refresh_button.clicked.connect(lambda: self.perform_action("status"))
-        self.toggle_service_button.clicked.connect(self.toggle_service)
-        self.local_button.clicked.connect(self.toggle_local_service)
-        self._set_controls_connected(False)
-        self.status_changed.emit("Not checked", "neutral")
+        self.show_buttons()
         if supported():
             self._run_local(local_status)
 
-    def _set_controls_connected(self, connected: bool) -> None:
-        self.refresh_button.setEnabled(connected)
-        self.load_config_button.setEnabled(connected)
-        self.save_config_button.setEnabled(connected)
-        self.toggle_service_button.setEnabled(
-            connected and self._sshd_active is not None
-        )
+    def show_buttons(self) -> None:
+        connected, busy = self._ssh is not None, self._worker is not None
+        if self.connecting:
+            show_button(self.connect_button, "Connecting…", self._label)
+        elif connected:
+            show_button(self.connect_button, "Disconnect", self._label, accent())
+        else:
+            show_button(self.connect_button, "Connect", self.connection.label or "Choose a connection first")
+        self.connect_button.setEnabled(not self.connecting)
+        why = NOT_CONNECTED if not connected else "The app is busy with the host." if busy else ""
+        show_button(self.toggle_service_button, "Stop" if self._sshd_active else "Start", "The host's SSH server")
+        allow(self.toggle_service_button, why or ("The host did not say whether its SSH server runs."
+                                                  if self._sshd_active is None else ""),
+              "Starts or stops sshd on the host. The host has to allow sudo without a password.")
+        allow(self.load_config_button, why, "Reads /etc/ssh/sshd_config from the host")
+        allow(self.save_config_button, why or ("" if self.loaded else "Load the settings first."),
+              "Checks the text, keeps the old file as sshd_config.bak and puts the new one in its place")
+
+    def refresh(self) -> None:
+        self.perform_action("status")
+        if supported():
+            self._run_local(local_status)
 
     def _run(self, operation: Callable[[], Any], done: Callable[[Any], None]) -> None:
         if self._worker is not None:
@@ -128,6 +113,7 @@ class ServerManagerTab(QWidget):
         worker.finished.connect(lambda worker=worker: self._release_worker(worker))
         worker.finished.connect(worker.deleteLater)
         worker.start()
+        self.show_buttons()
 
     def _release_worker(self, worker: TaskRunner) -> None:
         self._workers.discard(worker)
@@ -139,10 +125,15 @@ class ServerManagerTab(QWidget):
     def _finish_task(self, done: Callable[[Any], None], result: Any) -> None:
         self._worker = None
         done(result)
+        self.show_buttons()
 
     def _show_task_error(self, message: str) -> None:
         self._worker = None
-        self.connect_button.setEnabled(True)
+        self.connecting = False
+        self.said.emit("")
+        if self._ssh is None:
+            self.host_box.set_value(NONE)
+        self.show_buttons()
         if (
             isinstance(self._pending_connection_error, UnknownHostKeyError)
             and self._connection_values is not None
@@ -157,13 +148,7 @@ class ServerManagerTab(QWidget):
                 return
             self._connection_values = None
             return
-        if self._ssh is not None:
-            self._set_controls_connected(True)
-            self.status.setText("Operation failed.")
-        else:
-            self.status.setText("Connection failed.")
-        self.status_changed.emit("Connection/operation error", "error")
-        PlainMessageBox.critical(self, "Server manager error", message)
+        PlainMessageBox.critical(self, "The host said no" if self._ssh is not None else "No connection", message)
 
     def toggle_connection(self) -> None:
         if self._worker is not None:
@@ -174,33 +159,31 @@ class ServerManagerTab(QWidget):
             self._connection_values = None
             self._pending_connection_error = None
             self._sshd_active = None
-            self.connect_button.setText("Connect")
-            self._set_controls_connected(False)
-            self.status.setText("Not connected")
-            self.status_changed.emit("Not checked", "neutral")
+            self.loaded = False
+            self.config_editor.clear()
+            self.host_box.set_value(NONE)
+            self.show_buttons()
+            return
+        if not self.connection.host:
+            self.details_wanted.emit()
             return
         self._connection_values = self.connection.values()
 
         # Advise on password strength without preventing the connection.
-        host, port, username, password, key_filename = self._connection_values
+        _host, _port, _username, password, key_filename = self._connection_values
         if password and not key_filename.strip():
             is_valid, _error_msg = validate_password_requirements(password)
             if not is_valid:
-                PlainMessageBox.information(
-                    self,
-                    "Password advice",
-                    "You choose an unsafe password, it's advisable to use a password with a minimum of 8 characters, "
-                    "which contains at least 1 special character, 1 number and 1 capital letter."
-                )
+                PlainMessageBox.information(self, "Password advice", PASSWORD_ADVICE)
 
+        self._label = self.connection.label
         self._start_connection(self._connection_values)
 
     def _start_connection(
         self, values: tuple[str, int, str, str, str]
     ) -> None:
-        self.status.setText("Connecting…")
-        self.status_changed.emit("Connecting…", "warning")
-        self.connect_button.setEnabled(False)
+        self.connecting = True
+        self.show_buttons()
         self._pending_connection_error = None
 
         def connect() -> paramiko.SSHClient:
@@ -221,19 +204,16 @@ class ServerManagerTab(QWidget):
 
     def _connected(self, client: paramiko.SSHClient) -> None:
         self._ssh = client
-        self.connect_button.setText("Disconnect")
-        self.connect_button.setEnabled(True)
-        self._set_controls_connected(True)
-        self.status_changed.emit("Connected; checking sshd", "info")
+        self.connecting = False
+        self.show_buttons()
         self.perform_action("status")
 
     def perform_action(self, action: str) -> None:
         if self._ssh is None or self._worker is not None:
             return
-        self.status.setText(f"Running {action}…")
         if action != "status":
-            self.status_changed.emit(f"Running {action}…", "warning")
-        self._set_controls_connected(False)
+            self.said.emit({"start": "Starting", "stop": "Stopping"}.get(action, "Restarting")
+                           + " the host's SSH server…")
         client = self._ssh
         self._run(
             lambda: server_status_after_action(client, action),
@@ -244,39 +224,36 @@ class ServerManagerTab(QWidget):
         if self._ssh is None or self._worker is not None:
             return
         client = self._ssh
-        self.status.setText("Reading sshd_config…")
-        self._set_controls_connected(False)
+        self.said.emit("Reading the host's settings…")
         self._run(lambda: read_sshd_config(client), self._config_loaded)
 
     def _config_loaded(self, text: str) -> None:
         self.config_editor.setPlainText(text)
-        self.status.setText("Loaded sshd_config.")
-        self._set_controls_connected(True)
+        self.loaded = True
+        self.said.emit("")
 
     def save_config(self) -> None:
         if self._ssh is None or self._worker is not None:
             return
         answer = PlainMessageBox.question(
             self,
-            "Save sshd_config",
-            "Validate and save the configuration to the server?\n"
-            "The previous file is kept as sshd_config.bak.",
+            "Save the host's settings?",
+            "The host checks the text first. When it is right, it goes into /etc/ssh/sshd_config. The old file stays "
+            "beside it as sshd_config.bak.",
         )
         if answer != QMessageBox.StandardButton.Yes:
             return
         client = self._ssh
         content = self.config_editor.toPlainText()
-        self.status.setText("Saving sshd_config…")
-        self._set_controls_connected(False)
+        self.said.emit("Saving the host's settings…")
         self._run(lambda: write_sshd_config(client, content), self._config_saved)
 
     def _config_saved(self, _result: Any) -> None:
-        self._set_controls_connected(True)
-        self.status.setText("sshd_config saved.")
+        self.said.emit("The host's settings are saved.")
         answer = PlainMessageBox.question(
             self,
-            "Restart sshd",
-            "Saved. Restart sshd now to apply the changes?",
+            "Restart the host's SSH server?",
+            "The settings are saved. They count after a restart of sshd.",
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.perform_action("restart")
@@ -294,24 +271,13 @@ class ServerManagerTab(QWidget):
             self._sshd_active = False
         else:
             self._sshd_active = None
-        self.toggle_service_button.setText(
-            "Stop sshd" if self._sshd_active else "Start sshd"
-        )
-        self.toggle_service_button.setEnabled(
-            self._ssh is not None and self._sshd_active is not None
-        )
-        if state == "active":
-            self.status.setText("sshd is running.")
-            self.status_changed.emit("sshd is running", "success")
-        elif state in {"inactive", "failed"}:
-            self.status.setText("sshd is stopped.")
-            self.status_changed.emit("sshd is stopped", "warning")
+        self.said.emit("")
+        if self._sshd_active is None:
+            self.host_box.set_value("Unknown", f"sshd says: {result.strip() or 'nothing'}", WARN)
         else:
-            self.status.setText(f"sshd state: {result or 'unknown'}")
-            self.status_changed.emit(
-                f"sshd state: {result or 'unknown'}",
-                "warning",
-            )
+            self.host_box.set_value("Runs" if self._sshd_active else "Stopped", "The SSH server of the host",
+                                    None if self._sshd_active else WARN)
+        self.show_buttons()
 
     def _run_local(self, operation: Callable[[], LocalSshd]) -> None:
         if self._local_worker is not None:
@@ -332,14 +298,18 @@ class ServerManagerTab(QWidget):
 
     def _show_local(self, state: LocalSshd) -> None:
         self._local_active = state.active if state.installed else None
-        self.local_status.setText(describe(state))
-        self.local_button.setText("Stop sshd here" if state.active else "Start sshd here")
-        self.local_button.setEnabled(state.installed)
+        self.said.emit("")
+        self.local_box.set_value("Runs" if state.active else "Stopped" if state.installed else "Not installed",
+                                 describe(state))
+        show_button(self.local_button, "Stop here" if state.active else "Start here", "Asks Windows first")
+        allow(self.local_button, "" if state.installed else describe(state), "Stops sshd on this PC and leaves the "
+              "firewall as it is" if state.active else "Starts sshd on this PC, now and with Windows, and opens the "
+              "firewall for it, so another computer can connect to this one")
 
     def _local_failed(self, message: str) -> None:
-        self.local_status.setText("The change failed.")
+        self.said.emit("")
         self.local_button.setEnabled(self._local_active is not None)
-        PlainMessageBox.critical(self, "sshd on this computer", message)
+        PlainMessageBox.critical(self, "The SSH server of this PC", message)
         self._local_worker = None
         self._run_local(local_status)
 
@@ -347,5 +317,6 @@ class ServerManagerTab(QWidget):
         if self._local_active is None:
             return
         start = not self._local_active
-        self.local_status.setText("Starting sshd…" if start else "Stopping sshd…")
+        self.said.emit(f"{'Starting' if start else 'Stopping'} the SSH server of this PC. "
+                       "Windows asks for an administrator.")
         self._run_local(lambda: set_local_sshd(start))

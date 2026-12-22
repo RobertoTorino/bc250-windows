@@ -1,5 +1,5 @@
 {
- "next": 259,
+ "next": 272,
  "apps": [
   {
    "number": 0,
@@ -9,7 +9,7 @@
     {
      "id": 18,
      "text": "Design in sync with BC-250 Bazzite design, but not the colors, the colors are ok for the most part.",
-     "note": "Decided by the owner, 22-12-2026: every app gets the new design, core's `full/pages.py`, as Win Game Benchmark and Win Game Loader have it. Each app comes as a picture first.\n\nBuilt: Win Quickfix, Win Board Test, EFI Bootloader, Win Core Unlock, Win System Overlay, Win SSD Check, Win Controller Manager, Win Screen Manager, Win Upscaler Manager and Win Webcam Manager, 22-12-2026. Win System Overlay stays a small window on top, in the new look.\n\nException, decided by the owner, 22-12-2026: Win BIOS Reader keeps the look of a real BIOS setup page, the same style as BC-250 BIOS Reader. Its window was compared with that of bc250-bazzite and has the same style already, so nothing was built."
+     "note": "Decided by the owner, 22-12-2026: every app gets the new design, core's `full/pages.py`, as Win Game Benchmark and Win Game Loader have it. Each app comes as a picture first.\n\nBuilt: Win Quickfix, Win Board Test, EFI Bootloader, Win Core Unlock, Win System Overlay, Win SSD Check, Win Controller Manager, Win Screen Manager, Win Upscaler Manager, Win Webcam Manager, Win SFTP Manager and Win Password Manager, 22-12-2026. Win System Overlay stays a small window on top, in the new look.\n\nException, decided by the owner, 22-12-2026: Win BIOS Reader keeps the look of a real BIOS setup page, the same style as BC-250 BIOS Reader. Its window was compared with that of bc250-bazzite and has the same style already, so nothing was built.\n\nOrder, corrected by the owner, 22-12-2026: Management comes before Gaming. So Win SFTP Manager and Win Password Manager went first. The game apps are next. The design of Win shadPS4 Manager is approved already."
     },
     {
      "id": 167,
@@ -40,9 +40,9 @@
     },
     {
      "id": 21,
-     "text": "Downloads that are slow on one of GitHub's servers go on through another one.",
+     "text": "A download manager of our own for the portal and the apps: several downloads and parts at the same time, and past a slow server of GitHub.",
      "copy": true,
-     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMeasured on 21-12-2026 (owner noticed it): updating the apps on Windows on BC-250 took 10 to 40 s per app, while the line gives 8 GB in 2 minutes. GitHub's download host has four addresses. From the owner's home two went to its Rotterdam servers and two to Amsterdam. A new release, not in the nearby cache yet, took 1.6 to 2.1 s from Rotterdam (6 of 6) and 2.8 to 22.7 s from Amsterdam (6 of 6), files of 40 to 51 MB. Windows gave the addresses in the same order every time, an Amsterdam one first, so every app came through it. Bazzite on BC-250 mixes the order and was slow too when it got Amsterdam (9 to 18 s), but its apps are about 1 MB. Not the cause: Windows, the network driver, Defender or the owner's line. Why Amsterdam is slow is not known and can change.\n\nThe fix: the portal watches a download's speed, and when it is slow it goes on from the same point through another of the host's addresses. No fixed address in the code.\n\nLater, separate: one shared Python and Qt for all Windows apps, so an app is a few MB instead of 39 to 95.\n\n**Copy from:** not built yet; `portal/bc250_portal/sources.py` (http_download) in bc250-windows when it is."
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMeasured on 21-12-2026 (owner noticed it): updating the apps on Windows on BC-250 took 10 to 40 s per app, while the line gives 8 GB in 2 minutes. GitHub's download host has four addresses. From the owner's home two went to its Rotterdam servers and two to Amsterdam. A new release, not in the nearby cache yet, took 1.6 to 2.1 s from Rotterdam (6 of 6) and 2.8 to 22.7 s from Amsterdam (6 of 6), files of 40 to 51 MB. Windows gave the addresses in the same order every time, an Amsterdam one first, so every app came through it. Bazzite on BC-250 mixes the order and was slow too when it got Amsterdam (9 to 18 s), but its apps are about 1 MB. Not the cause: Windows, the network driver, Defender or the owner's line. Why Amsterdam is slow is not known and can change.\n\nThe fix: the portal watches a download's speed, and when it is slow it goes on from the same point through another of the host's addresses. No fixed address in the code.\n\nLater, separate: one shared Python and Qt for all Windows apps, so an app is a few MB instead of 39 to 95.\n\n**Wider, asked for by the owner, 22-12-2026:** downloads are extremely slow now. Consider a download manager of our own that downloads in parallel.\n\nFrom the code, 22-12-2026: `http_download()` in `portal/bc250_portal/sources.py` takes one file over one connection, and a batch takes its apps one after the other. The managers of the emulators each have a download of their own in `emulator.py`.\n\nOne download manager in core, for the portal and the apps:\n\n1. Large files in parts over several connections, when the server allows it.\n2. In a batch, the next apps download while one installs.\n3. A part that is slow or stops goes on through another address, from the same point.\n4. The SHA-256 check stays, over the whole file, before anything is unpacked.\n5. A limit on the connections and little load on the CPU.\n\nMeasured on Windows on BC-250, 22-12-2026, while the owner updated. The portal took 23 s, from its download to the new portal, with Win Board Test and Win Quickfix in it. The 26 apps after it were put in between 23:12:34 and 23:15:15, 2 min 41 s, most of them 5 to 7 s each with the installer. The round before it, the same evening, took about 5 min 20 s for the same apps, by the times of their folders. One connection of the portal was seen, to 185.199.110.133. So the time differs from round to round, and why this one was faster is not known.\n\nMeasure first on Windows on BC-250: one connection against four, with a new release and with an older one. Parallel parts through the same slow server may not help.\n\n**Copy from:** not built yet; `portal/bc250_portal/sources.py` (http_download) in bc250-windows when it is."
     },
     {
      "id": 184,
@@ -219,7 +219,7 @@
     {
      "id": 26,
      "text": "A logging app for series and freezes: the counters, the process IDs, the driver log and the frame times in one place, started and stopped without Claude.",
-     "note": "Owner, 22-12-2026: the logging of the driver series (logman BC250DriverCompare, 54 counters at 1 s, the driver log saved by hand, the analysis scripts) only works with Claude at the board. Several uses: driver series, freezes, settings tests. Lead: Nexus Flight Recorder of bc250-bazzite. Design first as a picture."
+     "note": "Owner, 22-12-2026: the logging of the driver series (logman BC250DriverCompare, 54 counters at 1 s, the driver log saved by hand, the analysis scripts) only works with Claude at the board. Several uses: driver series, freezes, settings tests. Lead: Nexus Flight Recorder of bc250-bazzite. Design first as a picture.\n\n**The two scripts on the desktop, asked by the owner, 22-12-2026:** do Start logging and Stop logging on the desktop of Windows on BC-250 have to go into the Logging app?\n\nAdvice: yes, into Win Quickfix's Logging. It has the access for PresentMon already, so all logging is in one place, with a Start and a Stop button. The owner decides.\n\nWhat they do now, read on the board on 22-12-2026. `Start logging.cmd` and `Stop logging.cmd` run `start-logging.ps1` and `stop-logging.ps1` from the folder `driver-compare` on the desktop, as administrator. Start starts the counters (`logman` BC250DriverCompare, every second) and `series-logger.ps1` for the connections and the driver log. With `-Trace` it also starts a Windows Performance Recorder trace. Stop ends all of it.\n\nTo solve for it: the scripts have fixed paths to the owner's desktop, and they do not create the counter set themselves. Check whether a member of Performance Log Users can start the counters without an administrator. Keep the GPU part of the trace out: it cost 39 % of the frame rate."
     },
     {
      "id": 112,
@@ -590,6 +590,32 @@
      "text": "A title is one line: a test fails on a tile whose name needs two.",
      "copy": true,
      "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, a design rule of the owner. The test measures every tile's name in the font the portal draws it in. On Bazzite that font is another one, so measure there which titles are too long.\n\n**Copy from:** `portal/tests/test_titles.py` and the rule in `tools/make_design.py`"
+    },
+    {
+     "id": 260,
+     "text": "Hide the terminal window while the portal installs, updates or uninstalls an app.",
+     "note": "Asked for by the owner, 22-12-2026. Windows only.\n\nFrom the code, 22-12-2026: `_prepared()` in `portal/bc250_portal/main_window.py` opens a PowerShell window for every app with `launch_in_terminal()` of `core/bc250_core/platform.py`. In a batch, each app opens its own. The portal's own update does the same in `_portal_fetched()`. The window closes by itself when the installer ended well, and stays open with the error when it failed.\n\nWhat has to stay without the window:\n\n1. The error. The portal shows what the installer said when it fails, and keeps it in a log.\n2. The progress, on the tile or in the portal.\n3. A question of an installer. Check first which installers ask something or need an administrator. Windows' own approval window still comes.\n4. The portal's own update. The portal closes for it, so something else must say that the update runs and whether it failed.\n\nChanges what a person sees: show a picture first.\n\nThe wiki's portal chapter (`docs/portal.md`) names the PowerShell window in several places. Related: issue 167 (the terminal while an app starts) and issue 164 (try the portal's own update)."
+    },
+    {
+     "id": 262,
+     "text": "Link the website in the READMEs.",
+     "note": "Asked for by the owner, 22-12-2026.\n\nFrom the code, 22-12-2026: bc250-bazzite's README links its website at the top. bc250-windows' README links only the wiki. The address is `WEBSITE_URL` in `portal/bc250_portal/main_window.py`: https://robertotorino.github.io/bc250-windows-suite/.\n\nPut the link at the top of the main README, as in bc250-bazzite, and in the READMEs of the portal and the apps. A test checks that each of them has it, so a new app gets it too. Check that the website is online first: issue 153."
+    },
+    {
+     "id": 264,
+     "text": "The portal cleans up after an app that is no longer in the suite.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite. Look there first whether the portal leaves the same behind.\n\nAsked for by the owner, 22-12-2026.\n\nSeen on Windows on BC-250, 22-12-2026, after the update to Portal 1.1.0: Win Persistent ACPI is gone from the board, and EFI Bootloader took its place. The portal still has `acpi` with `win-acpi-v0.7.0` in its `installed.json`, and keeps that release in its `releases` folder, 100 MB. It does no harm, but nothing ever removes it.\n\nTo do, when the portal opens or after an update of itself:\n\n1. Take a key that the suite's list of apps does not have out of `installed.json`.\n2. Delete that app's folder in `releases`, and only there.\n3. When the app itself is still installed, do not touch it. Say so, and offer to uninstall it with its own uninstaller. The release folder stays until then, because the uninstaller is in it.\n4. Write in the log what was removed.\n5. A test with an app that is gone, one that is still installed, and one that the list has.\n\n**Copy from:** not built yet."
+    },
+    {
+     "id": 265,
+     "text": "Give the hover text, the right-click menu and the warnings the large text of the new design.",
+     "note": "Reported by the owner, 22-12-2026, on Windows on BC-250, while going through the apps. Three places still have the old design with tiny, unreadable text:\n\n1. The text that pops up when the mouse is on something.\n2. The menu of a right click.\n3. The warning notices.\n\nFrom the code, 22-12-2026: core has the large text already, in `core/bc250_core/full/popups.py`: 30 px for the text and the menus, 42 px for a title. Only a window of the new design turns it on. The portal never does: its hover text has core's small default (`Popups` in `core/bc250_core/widgets.py`, the app's own font), its menus are plain `QMenu` and its notices plain `QMessageBox` (`portal/bc250_portal/main_window.py`). An app that does not have the new design yet has the same small text. It gets the large text with its new design, issue 18.\n\nTo do: the portal uses core's large hover text, `popups.Menu` and `popups.confirm`. A test fails for the portal, and for each app with the new design, when it opens a plain `QMenu` or `QMessageBox`.\n\nIt is a design change, so a picture comes first."
+    },
+    {
+     "id": 268,
+     "text": "Sort the apps in each category of the portal by the alphabet.",
+     "note": "Asked for by the owner, 22-12-2026.\n\nFrom the code, 22-12-2026: the tiles stand in the order of `portal/apps.toml`, by category. Nothing sorts them. So Gaming starts with Xenia, shadPS4 and PCSX2, and Game Loader stands last.\n\nTo do: sort the tiles of a category by the name on the tile, without a difference between capital and small letters. The name on the tile leaves out \"Win \". The three tiles of Win Quickfix sort by their own names. A test checks the order in every category.\n\nDecided by the owner, 22-12-2026: Win Board Test stays the first tile of Sustainable. The other apps go by the alphabet.\n\nWin GPU Driver gets the name Graphics Driver, issue 269. It sorts by that name."
     }
    ]
   },
@@ -674,6 +700,12 @@
      "id": 48,
      "text": "Check Win SFTP Manager against BC-250 SFTP Manager and correct what differs without a Windows reason.",
      "note": "Asked for by the owner, 22-12-2026. The Windows suite was meant as a 1:1 copy of bc250-bazzite: the logic, the app and the design where possible.\n\nWhat it is: Moves files over SFTP. `COMPARISON.md` marked this port as not finished or not checked against bc250-bazzite.\n\nFrom the code, 22-12-2026, the folder `apps/sftp` without its tests: the same as in bc250-bazzite 0, different 17, only in bc250-bazzite 0, only in bc250-windows 1. These are counts of code files. Which of these differences Windows needs is not checked yet.\n\nTo do: go through every difference. Keep what Windows needs. Correct the rest, the window and its design too. Write each thing found as an issue of its own.\n\nSource: COMPARISON.md row T1-43.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 270,
+     "text": "BC-250 SFTP Manager gets the new full-screen window, with the pages Files, Transfers, Connection and Server.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. Files and Server share one connection page and one list of profiles. The old list of the Server Manager is added to it once. Transfers shows how far the running file is.\n\nAlso useful: Save waits until the host's settings are loaded, so an empty editor can never replace them. Nothing is drawn each second while the Transfers page is not open.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). Its own way to start and stop `sshd` on the computer itself stays.\n\nNot tried yet on the board's own screen, with a controller or with a real host.\n\n**Copy from:** `apps/sftp/sftp_tools/main_window.py`, `client_tab.py`, `file_table.py`, `transfer_page.py`, `transfer_queue.py`, `connection_page.py`, `server_tab.py`, `common.py`, `profiles.py`, `settings_dialog.py`, `__main__.py` and `apps/sftp/tests/test_main_window.py`"
     }
    ]
   },
@@ -686,6 +718,12 @@
      "id": 49,
      "text": "Check Win Password Manager against BC-250 Password Manager and correct what differs without a Windows reason.",
      "note": "Asked for by the owner, 22-12-2026. The Windows suite was meant as a 1:1 copy of bc250-bazzite: the logic, the app and the design where possible.\n\nWhat it is: Makes a random password, keeps none. `COMPARISON.md` marked this port as not finished or not checked against bc250-bazzite.\n\nFrom the code, 22-12-2026, the folder `apps/password` without its tests: the same as in bc250-bazzite 1, different 4, only in bc250-bazzite 0, only in bc250-windows 1. These are counts of code files. Which of these differences Windows needs is not checked yet.\n\nTo do: go through every difference. Keep what Windows needs. Correct the rest, the window and its design too. Write each thing found as an issue of its own.\n\nSource: COMPARISON.md row T1-5.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 271,
+     "text": "BC-250 Password Manager gets the new full-screen window, with the password in very large type.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 22-12-2026, approved by the owner as a picture. The two lengths, New and Copy are buttons, and Copy counts down.\n\nbc250-bazzite's core has no `full/pages.py` yet, so that goes first (issue 181). The clipboard marks are Windows' own; the Bazzite app keeps its own way.\n\nNot tried yet on the board's own screen or with a controller.\n\n**Copy from:** `apps/password/password_generator/main_window.py`, `apps/password/password_generator/__main__.py`, `apps/password/tests/test_main_window.py`"
     }
    ]
   },
@@ -816,6 +854,11 @@
      "text": "Compare all BIOS settings of both BC-250 boards.",
      "copy": true,
      "note": "**For:** bc250-bazzite.\n\nAsked for by the owner, 18-12-2026, for the benchmark: the owner had it put on the improvements table.\n\nWhy: the two boards are compared in the benchmark, so their BIOS settings should be known to be equal. Win BIOS Reader reads them on Windows on BC-250, BC-250 BIOS Reader on Bazzite on BC-250.\n\nFrom the code, 22-12-2026: Win BIOS Reader shows the settings in the layout of the BIOS setup. It compares a dump with the stock release of the BIOS. Nothing in it writes the settings of a board to a file, or puts two boards side by side.\n\nNeeds the board: a reading on each of the two boards.\n\n**Copy from:** not built yet."
+    },
+    {
+     "id": 267,
+     "text": "Win BIOS Reader opens as a full-screen window.",
+     "note": "Asked for by the owner, 22-12-2026: the design is fine and stays the look of a real BIOS page, but the window must fill the screen.\n\nFrom the code, 22-12-2026: `apps/bios/bios_reader/main_window.py` opens the window at 1100 x 720. BC-250 BIOS Reader in bc250-bazzite does the same.\n\nTo do: open it full screen as the other apps do, and let the text grow with the screen, so it is readable from the couch. Then list it for bc250-bazzite to copy."
     }
    ]
   },
@@ -1146,6 +1189,17 @@
      "text": "Three docstrings in flow.py take the fuller text of bc250-windows.",
      "copy": true,
      "note": "**For:** bc250-bazzite.\n\nFound by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the docstrings of `starts_clock()` and `publish_command()` in `dev/nrt/nexus_release_tool/flow.py` end with \"(owner, 15-12-2026)\".\n\nbc250-windows: they also say what the owner saw: 8 min 35 s too much, and a Pull that waited eight minutes for a press. The lines of `clock_step()` are broken more cleanly. The code is the same.\n\nCarry the two details and the line breaks to bc250-bazzite.\n\n**Copy from:** `dev/nrt/nexus_release_tool/flow.py`"
+    },
+    {
+     "id": 261,
+     "text": "A release on Windows is as fast as in bc250-bazzite, and the release's time stops when the release is done.",
+     "note": "Asked for by the owner, 22-12-2026: the same logic as bc250-bazzite. The Windows version takes much longer, and its time keeps running when it should stop.\n\n**The time it takes.** Measured on GitHub, 22-12-2026, the last five releases that passed (the Release workflow alone):\n\n| | bc250-windows | bc250-bazzite |\n|---|---|---|\n| Release | 358 to 434 s | 106 to 274 s |\n| CI, last five that passed | 246 to 361 s | 88 to 157 s |\n| Slowest jobs of the newest release | consoles 206 s, portal 202 s | plan 39 s, portal 35 s |\n\nSo the time is in GitHub's jobs. The newest release ran 30 jobs on Windows and 5 on Bazzite. A Windows app is built into a program with its own Python and Qt, a Bazzite app is not. Look at:\n\n1. Whether every app has to be released when only core changed.\n2. What the slowest jobs spend their time on, and what a cache can keep.\n3. One shared Python and Qt for all apps: issue 171.\n\n**The time that keeps running.** The rules of the clock are the same code in both suites: `clock_step()` in `dev/nrt/nexus_release_tool/flow.py`. So the cause is not found yet. A lead, not checked: the clock ends only when no step is left and GitHub runs nothing more, and between two looks at GitHub it counts on. The tool looks every 5 s while a build runs, and every 5 minutes otherwise.\n\nNeeded from the owner before a fix: at which step the time should have stopped, and what the window showed then. No fix on a guessed cause."
+    },
+    {
+     "id": 263,
+     "text": "Nexus Release Tool opens its window at once and reads the checkout after that, and the pills in its header keep a fixed width.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite. Measure it there first: git starts faster on Linux.\n\nAsked for by the owner, 22-12-2026: opening it on Windows takes too long, and the pills in the header change size all the time, which makes you dizzy.\n\n## Opening\n\n**Measured on Windows on BC-250, 22-12-2026,** once, without a screen and without GitHub:\n\n| | Time |\n|---|---|\n| PowerShell, for `run.ps1` | 0.3 s |\n| Loading the code | 0.3 to 0.4 s |\n| Building the window | 3.3 s |\n\n**The cause:** the window only shows when `reload()` in `main_window.py` is done. That runs 45 commands one after the other, together 3.1 s of the 3.3 s. Most are git. Several run two or three times with the same answer, such as `git status`, `git rev-parse HEAD` and the list of tags. The two slowest are Python programs: the check of the website (0.6 s) and one of the suite's tools (0.2 s).\n\nTo do:\n\n1. Show the window first, and read the checkout in a thread. The steps say that they are being read until then, and no button works on old facts.\n2. Ask git each question once per read.\n3. Run the two Python checks after the rest, or in the same process.\n4. A test that counts the commands of one read, so it does not grow back.\n\nThe same read runs at Refresh and after a command that changed something, so those get faster too.\n\n## The pills in the header\n\nFrom the code, 22-12-2026: `same_width()` in `core/bc250_core/widgets.py` makes all eight pills as wide as the widest text, and does it again whenever a value changes. The release's time counts every second and the captions change with every look at GitHub. So one longer or shorter text moves the whole row. The code is the same in bc250-bazzite.\n\nTo do:\n\n1. Each pill gets a fixed width, made once from the longest text it can show. It does not change while the window is open.\n2. A text that is too long still ends in an ellipsis, with the whole text on hover.\n3. The figures of the time are all equally wide, so the text in the pill stands still too.\n4. A test puts short and long values in the pills and checks that no width changes.\n5. `same_width()` is used by other development apps too: Improvements, Website, Text Check, Remix Studio, Flight Recorder and Garbage Remover. Look whether their rows move as well, and correct it in core for all.\n\nChanges what a person sees: show a picture first.\n\n**Copy from:** not built yet."
     }
    ]
   },
@@ -1376,6 +1430,11 @@
      "id": 101,
      "text": "Set the driver's own settings in the app: the GPU's highest clock, the CU unlock and the fan, each with an undo.",
      "note": "Asked for by the owner, 20-12-2026: driver settings go into Win GPU Driver, not into the settings app. The old list of 16-12-2026 already asked to replace Nagi Control App with our own apps.\n\nWhy: the owner does not trust Nagi Control App and wants it gone. A change to a system's settings is made by our own program, with an undo. On 19-12-2026 the owner said that the driver's CU unlock comes later. BENCHMARK-NOTES.md says that on Windows on BC-250 the owner set the CUs by hand with the driver's tool (line 97), and that the GPU limit, the CU unlock and the fan differ from the factory values (line 658).\n\nFrom the code, 22-12-2026: `apps/driver/gpu_driver/main_window.py` has two pages, Driver and Practice. The Driver page reads the driver and switches its game logs (`game_logs.py`). No module of the app reads or sets a driver setting. The install of bc250-windows-driver leaves upstream's control app out (`docs/index.md`, What the install leaves out). Its `install.ps1` keeps the own settings over a remove, and reads them with `bc250kmd_cli state snapshot`. The driver build also has a CU unlock of its own (`patches/0003-cu-unlock.patch`, `tools/board/cu-unlock.ps1`). `docs/manual-install.md` says it is not tested on the board yet.\n\nNeeds the board: which settings are set there now.\n\nSource: ACTIONS.md row 7.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 269,
+     "text": "Win GPU Driver gets a new name: Graphics Driver.",
+     "note": "Decided by the owner, 22-12-2026. The owner looked for the app in the portal and did not find it under its present name.\n\nTo do: the new name in the portal, the window, the Start menu, the wiki, the README and the icon's file names. A test fails when the old name is still somewhere, except in a CHANGELOG.\n\nTo decide before the work: does an installed copy move along with its settings, or is it treated as a new app, as with EFI Bootloader, where the old copy is uninstalled? Issue 264 is about an old app that stays behind in the portal."
     }
    ]
   },
@@ -1575,6 +1634,12 @@
      "id": 169,
      "text": "Read the GPU memory borrowed from RAM and the page file's size on Windows on BC-250, for the comparison sheet.",
      "note": "From the comparison sheet of 18-12-2026 in BENCHMARK-NOTES.md. For Bazzite on BC-250 it has the GTT (GPU memory borrowed from RAM) and the swap. For Windows on BC-250 both say \"Not read\", so the two boards cannot be compared on them.\n\nFrom the code, 22-12-2026: Win Game Benchmark reads how much of Windows' page files is in use, once a second during a run (`apps/benchmark/game_benchmark/measures.py`). It does not read the page file's size, and nothing in the app reads the GPU's shared memory. Ticket 24 of this suite asks for the GPU's own and shared memory in the log of every series.\n\nNeeds the board: both values read on Windows on BC-250 itself."
+    },
+    {
+     "id": 259,
+     "text": "Test Steep as a new benchmark game, with its own benchmark in the game.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite.\n\nAsked for by the owner, 22-12-2026: Steep has a benchmark test in the game. It is installed on Windows on BC-250 and runs without Steam.\n\nIt can be the third or the fourth game of issues 88 and 93. It is a winter sports game, so it is another kind of game than a second Tomb Raider.\n\n**Read on Windows on BC-250, 22-12-2026.** Steep is installed through Ubisoft Connect. Its benchmark was run twice that day. Each run saved a report, `index.html`, in `Documents\\My Games\\STEEP\\Default\\Benchmark\\Benchmark_<date and time>`. The settings are in `STEEP.ini`, two folders up.\n\n| | Report 19:18:23 | Report 19:19:32 |\n|---|---|---|\n| Average | 45.75 FPS | 44.48 FPS |\n| Lowest and highest | 15.77 and 55.17 FPS | 40.51 and 80.08 FPS |\n| Length, from the points in the graph | about 77 s | about 17 s |\n\nBoth at 1920 x 1080, full screen, VSync off, quality High. Ambient occlusion was off in the first and SSBC in the second, so the two do not compare. The second is much shorter, so it may have been stopped early.\n\n**What the report lacks:** the time of every frame. It has one FPS value per second, and the average, lowest and highest. The GPU's load and temperature are 0 in it.\n\nTo do:\n\n1. Record the frames from outside the game, with PresentMon. Win Board Test uses it already, and Win Quickfix's Logging gives it its access. Without it, only the average and the lowest FPS can be compared.\n2. Check whether the game starts without an internet connection, and what Ubisoft Connect costs in memory.\n3. Find the keys that lead to the benchmark, and whether they work the same in every run.\n4. Set the same settings for every run. The game's own menu writes them to `STEEP.ini`.\n5. Check it on Bazzite on BC-250 by itself. Nothing is known there yet.\n6. A profile in `apps/benchmark/game_benchmark/profiles.py`.\n\n**Copy from:** not built yet."
     }
    ]
   },
@@ -1592,6 +1657,11 @@
      "id": 16,
      "text": "Pause Windows Update while a game runs.",
      "note": "Asked for by the owner, 20-12-2026.\n\nWhy: on Windows on BC-250, Windows Update searched for updates during a run of Cyberpunk 2077. That run was slow for about 10 seconds, and the SSD read about five times as much as in the other runs. It is very likely the cause, but not proven. The same can happen in a normal game.\n\nCore can already do it: `pauses.Pauses(..., windows_update=True)`. Win Game Benchmark uses it, Win Game Loader does not yet. Windows Update then comes back when the game ends, or when Windows starts.\n\nTo decide first: the updaters' row starts unchecked in Win Game Loader, and it asks for an administrator before each game. So Windows Update only pauses when you check that row.\n\nAlso in the change: the tests, and the part Before a game starts of `docs/apps/loader.md`."
+    },
+    {
+     "id": 266,
+     "text": "Game Loader adds newly installed games by itself.",
+     "note": "Reported by the owner, 22-12-2026, on Windows on BC-250: a newly installed game does not come into the list by itself.\n\nFrom the code, 22-12-2026: `games.find()` in `apps/loader/game_loader/games.py` finds only the GOG games in Windows' registry. Any other game comes in by hand, with Add. The list is read when the app opens and with Refresh, not while the app is open.\n\nRead on the board, 22-12-2026: the registry has Cyberpunk 2077 and Shadow of the Tomb Raider from GOG. Steep is installed by Ubisoft Connect. Steep, Detroit and Tekken 7 are in the list because they were added by hand.\n\nTo do:\n- Find the games of Ubisoft Connect too, from `HKLM\\SOFTWARE\\WOW6432Node\\Ubisoft\\Launcher\\Installs`. Look at Steam and Epic after that. `core/bc250_core/pc_games.py` leaves Epic games out on purpose, because they ask the Epic Games Launcher to sign in.\n- Read the list again when the window comes to the front, so a game installed in the meantime shows without Refresh. Do not read it all the time: rule 2, a low load.\n- A game that was added by hand and is then found by itself shows once.\n\nTo decide: a game in a loose folder, such as Tekken 7 on the desktop, is in no list of Windows. It can stay with Add, or the app can look in folders you choose."
     }
    ]
   },

@@ -5,6 +5,8 @@ import subprocess
 
 import pytest
 
+from sftp_tools.common import default_profile_store
+from sftp_tools.connection_page import ConnectionPage
 from sftp_tools import local_host, server_tab
 from sftp_tools.local_host import LocalSshd
 
@@ -94,11 +96,11 @@ def test_set_reads_the_state_again_or_says_why_it_failed(monkeypatch) -> None:
 
 def test_the_tab_shows_the_local_state_and_its_button(qapp, monkeypatch) -> None:
     monkeypatch.setattr(server_tab, "supported", lambda: False)
-    tab = server_tab.ServerManagerTab()
+    tab = server_tab.ServerManagerTab(ConnectionPage(default_profile_store()))
 
     tab._show_local(LocalSshd(installed=True, active=True, enabled=True, firewall_open=True))
-    assert tab.local_button.text() == "Stop sshd here" and tab.local_button.isEnabled()
-    assert tab.local_status.text() == "sshd is running, starts with Windows."
+    assert tab.local_button.text() == "Stop here" and tab.local_button.isEnabled()
+    assert tab.local_box.value == "Runs" and tab.local_box.toolTip() == "sshd is running, starts with Windows."
 
     tab._show_local(LocalSshd(installed=False, active=False, enabled=False, firewall_open=None))
     assert not tab.local_button.isEnabled()

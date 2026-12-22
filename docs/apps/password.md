@@ -37,22 +37,18 @@ The program goes in `%LOCALAPPDATA%\bc250-windows-suite\win-password\app`. Its s
 
 ## Using it
 
-The app opens with a password of 8 characters, in large type under the pills. The pills are in the row under
-the app's name:
+The window fills the screen and works with a mouse, a keyboard and a controller. It opens with a password of 8
+characters, in large type under the buttons:
 
-| Pill | What it does |
+| Button | What it does |
 |---|---|
-| 8 characters | Makes a new password of 8 characters. It suits an account that also has a second sign-in step. The password shown before is gone for good. It leaves the clipboard too. |
-| 15 characters | Makes a new password of 15 characters. It suits an account where the password is the only step. The password shown before is gone for good. It leaves the clipboard too. |
-| Copy | Puts the password on the clipboard for 60 seconds, so you can paste it where you keep your passwords. |
-| Clipboard | Shows how many seconds the password stays on the clipboard, or **Empty**. |
+| 8 characters | Makes a new password of 8 characters. It suits an account that also has a second sign-in step. |
+| 15 characters | Makes a new password of 15 characters. It suits an account where the password is the only step. |
+| New | Makes another password of the same length. |
+| Copy | Puts the password on the clipboard for 60 seconds, so you can paste it where you keep your passwords. The button counts the seconds down. |
 
-The clipboard symbol beside the app's name says where the password is. It is green while the password is on the
-clipboard, and orange otherwise. Hover it to see the state:
-
-- **Not stored** means it is only in the window.
-- **Copied** means it is on the clipboard too.
-- **Clipboard cleared** means the app took it off the clipboard. It is still in the window.
+The length in use has an amber frame. A new password replaces the one before it, for good. That one leaves the
+clipboard too. The info symbol says what the app does and which standards the rules follow.
 
 You can also select the password in the window with the mouse.
 
@@ -74,7 +70,7 @@ Nothing can bring it back.
 
 | Rule | Value |
 |---|---|
-| Length | 8 or 15 characters, as the pill you click says |
+| Length | 8 or 15 characters, as the button you press says |
 | Capital letters | at least one of `A` to `Z` |
 | Small letters | at least one of `a` to `z` |
 | Numbers | at least one of `0` to `9` |

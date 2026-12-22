@@ -29,6 +29,8 @@ class TransferJob:
     limit_kbps: int = 0
     state: str = QUEUED
     error: str = ""
+    size: int = 0               # bytes; 0 for a folder, or when it is not known
+    sent: int = 0
 
     @property
     def label(self) -> str:
@@ -199,6 +201,8 @@ class TransferQueue(QObject):
 
     def _add_bytes(self, delta: int) -> None:
         self._bytes += delta
+        if self._thread is not None:
+            self._thread.job.sent += delta
 
     def _tick(self) -> None:
         now = time.monotonic()

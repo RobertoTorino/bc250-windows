@@ -875,7 +875,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Win Game Loader | ☰ |
 | Win PS Remote Play | ✓ ✗ |
 | Win PlayStation Quiz | ← △ ○ □ ★ |
-| Win SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |
+| Win SFTP Manager | ↓ ↑ |
 | Win Screen Manager | ↓ ↑ |
 | Win Settings Manager | ☰ |
 | Win System Overlay | ↓ ↑ |

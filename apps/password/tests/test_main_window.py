@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window opens offscreen with the suite's header and a password; Copy puts it on the clipboard for a while, and
-a new password, the end of the time and closing take it off again. Nothing is written to a file."""
+"""The window opens offscreen in the suite's full-screen template with a password. Copy puts it on the clipboard for a
+while. A new password, the end of the time and closing take it off again. Nothing is written to a file."""
 
 from __future__ import annotations
 
 import pytest
 from PyQt6.QtGui import QGuiApplication
 
-from bc250_core.theme import GREEN
+from bc250_core.widgets import accent
 from password_generator import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__
 from password_generator.generator import LONG, SHORT, meets_rules
-from password_generator.main_window import CLIPBOARD_SECONDS, SECRET_FORMATS, STANDARD, MainWindow
+from password_generator.main_window import ABOUT, CLIPBOARD_SECONDS, SECRET_FORMATS, STANDARD, MainWindow
 
 
 @pytest.fixture
@@ -31,14 +31,13 @@ def test_icons_are_beside_the_package():
     assert (ROOT / "images" / f"{APP_ID}-128.png").is_file()
 
 
-def test_window_opens_with_the_suites_header_and_a_password(window):
-    assert window.windowTitle() == APP_NAME
+def test_window_opens_with_a_password_and_its_buttons(window):
+    assert window.windowTitle() == APP_NAME and [page.name for page in window.pages] == ["Password"]
     assert meets_rules(window.password) and window.password_label.text() == window.password
-    assert window.state.text() == "Not stored" and window.state.kind == "warn"
     assert len(window.password) == SHORT
-    assert [button.text() for button in window.new_buttons.values()] == ["8 characters", "15 characters"]
-    assert window.copy_button.text() == "Copy"
-    assert window.clipboard_box.caption.text() == "Clipboard" and window.clipboard_box.value.text() == "Empty"
+    assert [button.text() for button in window.length_buttons.values()] == ["8 characters", "15 characters"]
+    assert window.length_buttons[SHORT].color == accent() and window.length_buttons[LONG].color is None
+    assert (window.copy_button.text(), window.copy_button.caption) == ("Copy", "For 60 seconds")
     assert QGuiApplication.clipboard().text() == ""            # nothing is copied until you ask
 
 
@@ -53,26 +52,30 @@ def test_the_password_is_shown_as_plain_text(window):
 
 
 @pytest.mark.parametrize("length", [SHORT, LONG])
-def test_each_pill_makes_a_new_password_of_its_length(window, length):
+def test_each_length_makes_a_new_password_of_its_length(window, length):
     seen = {window.password}
     for _ in range(20):
-        window.new_buttons[length].click()
+        window.length_buttons[length].click()
         assert meets_rules(window.password, length) and window.password_label.text() == window.password
         seen.add(window.password)
     assert len(seen) == 21
+    assert [size for size, button in window.length_buttons.items() if button.color == accent()] == [length]
+    window.new_button.click()                                   # another one of the same length
+    assert meets_rules(window.password, length) and window.password not in seen
 
 
-def test_the_window_names_the_standards_with_both_lengths(window):
-    from PyQt6.QtWidgets import QLabel
-    assert "NIST SP 800-63B" in STANDARD and "OWASP" in STANDARD
+def test_the_info_symbol_names_the_standards_with_both_lengths(window):
+    assert "NIST SP 800-63B" in STANDARD and "OWASP" in STANDARD and STANDARD in ABOUT
     assert "8 characters only for an account that also has a second sign-in step" in STANDARD
     assert "15 characters where the password is the only step" in STANDARD
-    assert any(label.text() == STANDARD for label in window.findChildren(QLabel))
 
 
-def test_a_long_password_fits_the_window(window):
-    window.new_buttons[LONG].click()
-    assert window.password_label.sizeHint().width() <= window.width()
+@pytest.mark.parametrize("size", [(1920, 1080), (1280, 720), (1280, 800)])
+def test_a_long_password_fits_the_window(window, qapp, size):
+    window.resize(*size)
+    window.length_buttons[LONG].click()
+    qapp.processEvents()
+    assert window.password_label.sizeHint().width() <= window.password_label.width()
 
 
 def test_copy_puts_the_password_on_the_clipboard_as_a_secret(window):
@@ -85,36 +88,35 @@ def test_copy_puts_the_password_on_the_clipboard_as_a_secret(window):
         assert SECRET_FORMATS[format_name] == b"\x00\x00\x00\x00"      # a DWORD of zero: not in the history
         assert bytes(clipboard.mimeData().data(format_name)) == SECRET_FORMATS[format_name]
     assert window.timer.isActive() and window.seconds_left == CLIPBOARD_SECONDS
-    assert window.clipboard_box.value.text() == f"{CLIPBOARD_SECONDS} s"
-    assert window.state.text() == "Copied" and window.state.kind == "ok" and window.state.colour() == GREEN
+    assert window.copy_button.caption == "On the clipboard, 60 s left" and window.copy_button.color == accent()
 
 
 def test_the_clipboard_is_cleared_when_the_time_is_over(window):
     window.copy_button.click()
     for second in range(CLIPBOARD_SECONDS - 1):
-        window.tick()
+        window.count_down()
         assert QGuiApplication.clipboard().text() == window.password
-        assert window.clipboard_box.value.text() == f"{CLIPBOARD_SECONDS - 1 - second} s"
-    window.tick()
+        assert window.copy_button.caption == f"On the clipboard, {CLIPBOARD_SECONDS - 1 - second} s left"
+    window.count_down()
     assert QGuiApplication.clipboard().text() == ""
-    assert not window.timer.isActive() and window.clipboard_box.value.text() == "Empty"
-    assert window.state.text() == "Clipboard cleared"
+    assert not window.timer.isActive() and window.copy_button.caption == "For 60 seconds"
+    assert window.copy_button.color is None
     assert window.password_label.text() == window.password      # still in the window, to copy again
 
 
 def test_a_new_password_takes_the_old_one_off_the_clipboard(window):
     window.copy_button.click()
-    window.new_buttons[LONG].click()
+    window.length_buttons[LONG].click()
     assert QGuiApplication.clipboard().text() == ""
-    assert not window.timer.isActive() and window.state.text() == "Not stored"
+    assert not window.timer.isActive() and window.copy_button.caption == "For 60 seconds"
 
 
 def test_what_you_copied_elsewhere_stays_on_the_clipboard(window):
     window.copy_button.click()
     QGuiApplication.clipboard().setText("something else")
-    window.tick()
+    window.count_down()
     assert QGuiApplication.clipboard().text() == "something else"
-    assert not window.timer.isActive() and window.clipboard_box.value.text() == "Empty"
+    assert not window.timer.isActive() and window.copy_button.caption == "For 60 seconds"
     window.close()
     assert QGuiApplication.clipboard().text() == "something else"
 
@@ -131,7 +133,7 @@ def test_closing_ends_the_password(qapp):
 def test_nothing_is_written(window, settings_dir, tmp_path, monkeypatch):
     """The folder the settings would go to stays empty."""
     window.copy_button.click()
-    window.new_buttons[LONG].click()
+    window.length_buttons[LONG].click()
     window.close()
     assert not settings_dir.exists() or not any(settings_dir.rglob("*"))
 

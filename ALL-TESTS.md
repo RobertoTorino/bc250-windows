@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4109 test functions (4109 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4126 test functions (4126 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -30,7 +30,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
 | [apps/settings](#appssettings) | 2 | 32 |  |
-| [apps/sftp](#appssftp) | 11 | 92 |  |
+| [apps/sftp](#appssftp) | 11 | 109 |  |
 | [apps/shadps4](#appsshadps4) | 16 | 161 |  |
 | [apps/ssd](#appsssd) | 4 | 41 |  |
 | [apps/turing](#appsturing) | 7 | 81 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 38 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 336 |  |
-| **All** | | **4109** | **0 s** |
+| **All** | | **4126** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1456,11 +1456,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_generator.py` | `test_a_generator_remembers_digests_not_passwords` |  |  | A generator remembers digests not passwords. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
-| `test_main_window.py` | `test_window_opens_with_the_suites_header_and_a_password` |  |  | Window opens with the suites header and a password. |
+| `test_main_window.py` | `test_window_opens_with_a_password_and_its_buttons` |  |  | Window opens with a password and its buttons. |
 | `test_main_window.py` | `test_the_password_is_in_a_fixed_width_font` |  |  | The password is in a fixed width font. |
 | `test_main_window.py` | `test_the_password_is_shown_as_plain_text` |  |  | A password with angle brackets is shown as it is, not read as markup. |
-| `test_main_window.py` | `test_each_pill_makes_a_new_password_of_its_length` |  |  | Each pill makes a new password of its length. |
-| `test_main_window.py` | `test_the_window_names_the_standards_with_both_lengths` |  |  | The window names the standards with both lengths. |
+| `test_main_window.py` | `test_each_length_makes_a_new_password_of_its_length` |  |  | Each length makes a new password of its length. |
+| `test_main_window.py` | `test_the_info_symbol_names_the_standards_with_both_lengths` |  |  | The info symbol names the standards with both lengths. |
 | `test_main_window.py` | `test_a_long_password_fits_the_window` |  |  | A long password fits the window. |
 | `test_main_window.py` | `test_copy_puts_the_password_on_the_clipboard_as_a_secret` |  |  | Copy puts the password on the clipboard as a secret. |
 | `test_main_window.py` | `test_the_clipboard_is_cleared_when_the_time_is_over` |  |  | The clipboard is cleared when the time is over. |
@@ -1981,7 +1981,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/sftp
 
-92 tests in 11 files.
+109 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2027,28 +2027,45 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_local_host.py` | `test_start_and_stop_run_as_an_administrator` |  |  | Start and stop run as an administrator. |
 | `test_local_host.py` | `test_set_reads_the_state_again_or_says_why_it_failed` |  |  | Set reads the state again or says why it failed. |
 | `test_local_host.py` | `test_the_tab_shows_the_local_state_and_its_button` |  |  | The tab shows the local state and its button. |
-| `test_main_window.py` | `test_window_has_the_suite_header_and_shows_the_states` |  |  | Window has the suite header and shows the states. |
-| `test_main_window.py` | `test_changed_settings_reach_the_queue_and_the_lists` |  |  | Changed settings reach the queue and the lists. |
-| `test_main_window.py` | `test_server_status_updates_pill_and_toggle_button` |  |  | Server status updates pill and toggle button. |
-| `test_main_window.py` | `test_unknown_server_status_disables_start_stop_button` |  |  | Unknown server status disables start stop button. |
+| `test_main_window.py` | `test_the_window_has_four_pages_in_the_suites_template` |  |  | The window has four pages in the suites template. |
+| `test_main_window.py` | `test_connect_without_a_host_opens_the_connection_page` |  |  | Connect without a host opens the connection page. |
+| `test_main_window.py` | `test_the_settings_are_in_the_menu_and_reach_the_queue_and_the_lists` |  |  | The settings are in the menu and reach the queue and the lists. |
+| `test_main_window.py` | `test_the_settings_fit_on_the_smallest_screen_of_the_suite` |  |  | The settings fit on the smallest screen of the suite. |
+| `test_main_window.py` | `test_closing_asks_while_a_transfer_waits` |  |  | Closing asks while a transfer waits. |
+| `test_main_window.py` | `test_the_log_symbol_lights_after_an_error_and_goes_with_its_window` |  |  | The log symbol lights after an error and goes with its window. |
+| `test_main_window.py` | `test_a_window_deleted_without_its_destroyed_signal_leaves_no_handler_behind` |  |  | Python's garbage collector can delete a window before its destroyed signal reaches the logger: the next error then neither signals the deleted watch nor keeps the other handlers from the line. |
+| `test_main_window.py` | `test_a_profile_fills_in_the_details_and_another_detail_leaves_it` |  |  | A profile fills in the details and another detail leaves it. |
+| `test_main_window.py` | `test_each_detail_is_typed_in_a_dialog_of_its_own` |  |  | Each detail is typed in a dialog of its own. |
+| `test_main_window.py` | `test_a_profile_is_saved_without_the_password_and_deleted_after_a_question` |  |  | A profile is saved without the password and deleted after a question. |
+| `test_main_window.py` | `test_the_server_managers_old_profiles_join_the_list_once` |  |  | The server managers old profiles join the list once. |
+| `test_main_window.py` | `test_an_unreadable_list_of_profiles_is_an_empty_list_and_a_line_in_the_log` |  |  | An unreadable list of profiles is an empty list and a line in the log. |
+| `test_main_window.py` | `test_the_password_dialog_says_what_is_missing` |  |  | The password dialog says what is missing. |
+| `test_main_window.py` | `test_unsafe_password_is_advice_and_does_not_block_connection` |  |  | Unsafe password is advice and does not block connection. |
 | `test_main_window.py` | `test_unknown_host_prompt_only_saves_after_yes` |  |  | Unknown host prompt only saves after yes. |
-| `test_main_window.py` | `test_service_button_runs_action_matching_observed_state` |  |  | Service button runs action matching observed state. |
+| `test_main_window.py` | `test_a_message_shows_a_servers_text_as_it_is` |  |  | A message shows a servers text as it is. |
+| `test_main_window.py` | `test_server_status_updates_its_box_and_button` |  |  | Server status updates its box and button. |
+| `test_main_window.py` | `test_unknown_server_status_disables_start_stop_button` |  |  | Unknown server status disables start stop button. |
+| `test_main_window.py` | `test_save_waits_until_the_hosts_settings_are_loaded` |  |  | An empty editor never goes over the host's settings. |
 | `test_main_window.py` | `test_server_status_after_action_runs_action_then_checks_state` |  |  | Server status after action runs action then checks state. |
 | `test_main_window.py` | `test_worker_is_kept_alive_until_its_thread_finishes` |  |  | Worker is kept alive until its thread finishes. |
-| `test_main_window.py` | `test_error_dot_shows_after_an_error_and_goes_with_its_window` |  |  | Error dot shows after an error and goes with its window. |
-| `test_main_window.py` | `test_local_list_keeps_every_cell_of_a_row_together` |  |  | Local list keeps every cell of a row together. |
+| `test_main_window.py` | `test_the_local_list_has_folders_first_and_sorts_by_a_column` |  |  | The local list has folders first and sorts by a column. |
+| `test_main_window.py` | `test_what_was_chosen_stays_chosen_when_the_same_folder_is_read_again` |  |  | What was chosen stays chosen when the same folder is read again. |
+| `test_main_window.py` | `test_the_buttons_follow_the_connection_and_what_is_chosen` |  |  | The buttons follow the connection and what is chosen. |
+| `test_main_window.py` | `test_a_right_click_has_the_large_menu_of_the_new_design` |  |  | A right click has the large menu of the new design. |
+| `test_main_window.py` | `test_delete_asks_first_and_names_what_goes` |  |  | Delete asks first and names what goes. |
 | `test_main_window.py` | `test_upload_queues_every_selected_row_but_the_parent` |  |  | Upload queues every selected row but the parent. |
+| `test_main_window.py` | `test_download_goes_to_the_folder_of_this_pc` |  |  | Download goes to the folder of this pc. |
 | `test_main_window.py` | `test_local_rows_drag_as_file_urls` |  |  | Local rows drag as file urls. |
 | `test_main_window.py` | `test_files_dropped_on_the_remote_list_are_copied_while_connected` |  |  | Files dropped on the remote list are copied while connected. |
 | `test_main_window.py` | `test_existing_targets_ask_once_when_the_answer_holds_for_the_rest` |  |  | Existing targets ask once when the answer holds for the rest. |
-| `test_main_window.py` | `test_connect_is_a_pill_in_the_header` |  |  | Connect sits beside the states as a pill (owner, 26-10-2026): a click connects the SFTP Client, and the pill reads what the tab says (Connecting…, Disconnect) and cannot be clicked while it connects. |
-| `test_main_window.py` | `test_the_password_rules_always_show_at_the_right` |  |  | In the SFTP Client the rules sit at the right of the form from the start, in muted text, and turn into what is missing (red) or a check (green) as a password is typed; the warning shows and hides as before. |
-| `test_main_window.py` | `test_unsafe_password_is_advice_and_does_not_block_connection` |  |  | Unsafe password is advice and does not block connection. |
+| `test_main_window.py` | `test_an_existing_target_is_overwritten_or_skipped_as_the_dialog_says` |  |  | An existing target is overwritten or skipped as the dialog says. |
 | `test_main_window.py` | `test_a_lost_connection_reconnects_to_the_same_folder_and_keeps_the_queue` |  |  | A lost connection reconnects to the same folder and keeps the queue. |
 | `test_main_window.py` | `test_a_failed_reconnect_fails_the_queue_and_says_so` |  |  | A failed reconnect fails the queue and says so. |
 | `test_main_window.py` | `test_a_missing_local_folder_keeps_the_folder_that_was_shown` |  |  | A missing local folder keeps the folder that was shown. |
 | `test_main_window.py` | `test_the_local_folder_shows_no_user_name_and_reads_back` |  |  | Rule 52: the field shows the user's folders as %USERPROFILE% and the like, and the list still reads them. |
-| `test_main_window.py` | `test_a_window_deleted_without_its_destroyed_signal_leaves_no_error_dot_behind` |  |  | Python's garbage collector can delete a window before its destroyed signal reaches the logger: the next error then neither signals the deleted dot nor keeps the other handlers from the line. |
+| `test_main_window.py` | `test_the_focus_passing_the_folder_line_reads_nothing` |  |  | The focus passing the folder line reads nothing. |
+| `test_main_window.py` | `test_the_transfers_page_shows_one_list_at_a_time` |  |  | The transfers page shows one list at a time. |
+| `test_main_window.py` | `test_nothing_is_drawn_each_second_while_the_transfers_page_is_not_looked_at` |  |  | Nothing is drawn each second while the transfers page is not looked at. |
 | `test_profiles.py` | `test_profile_store_persists_connection_details_without_credentials` |  |  | Profile store persists connection details without credentials. |
 | `test_profiles.py` | `test_saving_a_profile_replaces_the_existing_profile` |  |  | Saving a profile replaces the existing profile. |
 | `test_profiles.py` | `test_profile_store_deletes_selected_profile` |  |  | Profile store deletes selected profile. |

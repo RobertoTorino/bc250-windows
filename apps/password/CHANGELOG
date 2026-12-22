@@ -1,3 +1,9 @@
+Changelog: 22-12-2026 23:55:10
+
+Changed. The window has the suite's new design. It fills the screen, shows the password in very large type and works with a controller.
+Added. New makes another password of the same length.
+Changed. The Copy button counts down how long the password stays on the clipboard. The clipboard box and the clipboard symbol are gone.
+
 Changelog: 22-12-2026 22:59:31
 
 Release 0.9.0.

@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The settings dialog (Edit, Settings)."""
+"""The settings, opened from the window's menu, in two columns so that they fit on one screen."""
 
 from __future__ import annotations
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -11,7 +12,6 @@ from PyQt6.QtWidgets import (
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QPushButton,
     QSpinBox,
@@ -19,9 +19,31 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from bc250_core import gaming
+from bc250_core.full import design, popups
+from bc250_core.theme import ring
+from bc250_core.widgets import accent, current_theme
+
 from .app_logging import get_logger, set_log_level
 from .common import PlainMessageBox
 from .settings import LOG_LEVELS, OVERWRITE_MODES, AppSettings, SizeFormat, apply_settings, current_settings
+
+
+def _style() -> str:
+    """The fields in the look of popups.py, a little smaller than its text, so that all of them fit."""
+    theme, px = current_theme(), popups.px
+    font, high = px(design.POPUP_CAPTION), px(44)
+    edge = f"border:2px solid {ring(theme)}; background:{theme.window}; color:{theme.text};"
+    return (f"QLabel, QCheckBox, QLineEdit, QComboBox, QSpinBox, QPushButton {{ font-size:{font}px; }}"
+            f"QLineEdit, QComboBox, QSpinBox {{ {edge} border-radius:{px(8)}px; min-height:{high}px; "
+            f"padding:0 {px(12)}px; }}"
+            f"QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color:{accent()}; }}"
+            f"QComboBox::drop-down {{ border:none; width:{px(34)}px; }}"
+            f"QComboBox::down-arrow {{ image:url({gaming.ARROW}); width:{px(18)}px; }}"
+            f"QComboBox QAbstractItemView {{ font-size:{font}px; background:{theme.alt}; color:{theme.text}; "
+            f"selection-background-color:{accent()}; selection-color:{theme.accent_text}; }}"
+            "QSpinBox::up-button, QSpinBox::down-button { width:0; border:none; }"
+            f"QPushButton {{ min-width:{px(110)}px; min-height:{high}px; padding:0 {px(12)}px; }}")
 
 
 class SettingsDialog(QDialog):
@@ -31,6 +53,7 @@ class SettingsDialog(QDialog):
         settings = current_settings()
         self.local_folder = QLineEdit(settings.default_local_folder)
         self.local_folder.setPlaceholderText("Home folder")
+        self.local_folder.setMinimumWidth(popups.px(280))
         browse = QPushButton("Browse…")
         browse.clicked.connect(self._browse)
         self.timeout = QSpinBox()
@@ -86,38 +109,37 @@ class SettingsDialog(QDialog):
 
         self.size_decimal = QSpinBox()
         self.size_decimal.setRange(0, 3)
-        self.size_decimal.setSuffix(" decimals")
         self.size_decimal.setValue(settings.size_format.decimal_places)
 
-        self.size_separator = QCheckBox("Use thousands separator")
+        self.size_separator = QCheckBox("Separator between thousands")
         self.size_separator.setChecked(settings.size_format.thousands_separator)
 
-        self.sound_on_complete = QCheckBox("Beep when transfer completes")
+        self.sound_on_complete = QCheckBox("Beep when a transfer is done")
         self.sound_on_complete.setChecked(settings.sound_on_transfer_complete)
 
-        self.filter_invalid_chars = QCheckBox("Filter invalid Windows filename characters")
+        self.filter_invalid_chars = QCheckBox("Replace characters that Windows refuses")
         self.filter_invalid_chars.setChecked(settings.filter_invalid_chars)
         self.filter_invalid_chars.setToolTip(
             "Replaces invalid characters (: ? < > | * \") with a safe character when downloading files"
         )
         self.char_replacement = QLineEdit(settings.invalid_char_replacement)
         self.char_replacement.setMaxLength(1)
-        self.char_replacement.setMaximumWidth(50)
+        self.char_replacement.setMaximumWidth(popups.px(70))
         self.char_replacement.setToolTip("Single character to replace invalid characters with")
 
-        self.sftp_compression = QCheckBox("Enable SFTP compression")
+        self.sftp_compression = QCheckBox("Compress what is sent")
         self.sftp_compression.setChecked(settings.sftp_compression)
         self.sftp_compression.setToolTip(
             "Enables zlib compression on SFTP connections to improve throughput, especially on slow networks"
         )
 
-        self.queue_autoclear = QCheckBox("Auto-clear successful transfers")
+        self.queue_autoclear = QCheckBox("Take done transfers off the list")
         self.queue_autoclear.setChecked(settings.queue_autoclear)
         self.queue_autoclear.setToolTip(
             "Automatically removes completed transfers from the queue list"
         )
 
-        self.preserve_timestamps = QCheckBox("Preserve file modification times")
+        self.preserve_timestamps = QCheckBox("Keep the time a file was changed")
         self.preserve_timestamps.setChecked(settings.preserve_timestamps)
         self.preserve_timestamps.setToolTip(
             "Sets downloaded files' modification time to match remote files"
@@ -136,32 +158,33 @@ class SettingsDialog(QDialog):
         folder_row = QHBoxLayout()
         folder_row.addWidget(self.local_folder, 1)
         folder_row.addWidget(browse)
-        form = QFormLayout()
-        form.addRow("Default local folder", folder_row)
-        form.addRow("Connection timeout", self.timeout)
-        form.addRow("TCP keep-alive", self.keepalive)
-        form.addRow("Reconnect attempts", self.reconnect_count)
-        form.addRow("Reconnect delay", self.reconnect_delay)
-        form.addRow(self.hidden_files)
-        form.addRow("Log level", self.log_level)
-        form.addRow("Max log file size", self.logging_max_mb)
-        form.addRow("If file exists", self.overwrite)
-        form.addRow("Speed limit", self.speed_limit)
-        form.addRow("File size format", self.size_format)
-        form.addRow("Size decimals", self.size_decimal)
-        form.addRow(self.size_separator)
-        form.addRow(self.sound_on_complete)
-        form.addRow(self.filter_invalid_chars)
         replacement_row = QHBoxLayout()
-        replacement_row.addWidget(QLabel("Replacement character:"))
         replacement_row.addWidget(self.char_replacement)
         replacement_row.addStretch()
-        form.addRow("", replacement_row)
-        form.addRow(self.sftp_compression)
-        form.addRow(self.queue_autoclear)
-        form.addRow(self.preserve_timestamps)
-        form.addRow("Date format", self.date_format)
-        form.addRow("Time format", self.time_format)
+        body = QWidget()                    # its own style: the dialog's belongs to popups.py
+        body.setStyleSheet(_style())
+        halves = QHBoxLayout(body)
+        halves.setContentsMargins(0, 0, 0, 0)
+        halves.setSpacing(popups.px(56))
+        for lines in ((("Folder at the start", folder_row), ("If a file exists", self.overwrite),
+                       ("Speed limit", self.speed_limit), ("Connection timeout", self.timeout),
+                       ("Keep-alive", self.keepalive), ("Tries to reconnect", self.reconnect_count),
+                       ("Time between tries", self.reconnect_delay), ("File sizes", self.size_format),
+                       ("Decimals", self.size_decimal), ("Dates", self.date_format), ("Times", self.time_format)),
+                      ((None, self.hidden_files), (None, self.size_separator), (None, self.sound_on_complete),
+                       (None, self.sftp_compression), (None, self.queue_autoclear), (None, self.preserve_timestamps),
+                       (None, self.filter_invalid_chars), ("In their place", replacement_row),
+                       ("Log level", self.log_level), ("Largest log", self.logging_max_mb))):
+            form = QFormLayout()
+            form.setVerticalSpacing(popups.px(10))
+            form.setHorizontalSpacing(popups.px(24))
+            form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+            for label, field in lines:
+                if label is None:
+                    form.addRow(field)
+                else:
+                    form.addRow(label, field)
+            halves.addLayout(form, 1)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save
             | QDialogButtonBox.StandardButton.Cancel
@@ -169,7 +192,7 @@ class SettingsDialog(QDialog):
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
-        layout.addLayout(form)
+        layout.addWidget(body)
         layout.addWidget(buttons)
 
     def _browse(self) -> None:

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The SFTP Client tab: the local and the remote folder side by side, the transfer queue below them."""
+"""The Files page: the folder of this PC and the server's side by side, with the buttons that connect, copy and
+delete."""
 
 from __future__ import annotations
 
@@ -7,83 +8,74 @@ import os
 import posixpath
 import stat
 from collections.abc import Callable
+from html import escape
 from typing import Any
 
 import paramiko
-from PyQt6.QtCore import QMimeData, Qt, QUrl, pyqtSignal
-from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
-from PyQt6.QtWidgets import (
-    QAbstractItemView,
-    QCheckBox,
-    QGroupBox,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
-    QListWidget,
-    QMenu,
-    QMessageBox,
-    QPushButton,
-    QSplitter,
-    QTableWidget,
-    QTabWidget,
-    QVBoxLayout,
-    QWidget,
-)
+from PyQt6.QtCore import QPoint, pyqtSignal
+from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QVBoxLayout, QWidget
 
+from bc250_core.full import design, popups
 from bc250_core.platform import private
+from bc250_core.theme import muted
+from bc250_core.widgets import accent, current_theme
 
 from .app_logging import get_logger
-from .common import (
-    connection_header,
-    ConnectionFields,
-    PlainMessageBox,
-    TaskRunner,
-    add_file_row,
-    default_profile_store,
-    make_file_table,
-    trust_unknown_host,
-)
+from .common import (PlainMessageBox, TaskRunner, allow, lay_out, make_button, plain_label, show_button,
+                     trust_unknown_host)
 from .connection import UnknownHostKeyError, connect_ssh, transport_alive, validate_password_requirements
-from .formatting import format_datetime, format_size
+from .connection_page import ConnectionPage
+from .file_table import UP, Entry, FileTable, LocalFileTable, RemoteFileTable
 from .settings import current_settings
 from .sound import play_beep
 from .transfer_queue import TransferJob, TransferQueue
 from .transfers import delete_local, delete_remote, remote_exists
 
+PASSWORD_ADVICE = ("This password is not a safe one. Better is a password of at least 8 characters, with 1 special "
+                   "character, 1 number and 1 capital letter. The app connects all the same.")
+NAMES_SHOWN = 8                                 # of what a question is about; a longer list would leave the screen
+HEADING_FONT = 26                               # px at full size
+NOT_CONNECTED = "Connect to a server first."
 
 
 def local_folder(shown: str) -> str:
     """The folder the local path field names: %USERPROFILE% and the like, and ~, written out."""
     return os.path.abspath(os.path.expandvars(os.path.expanduser(shown)))
 
-class SftpClientTab(QWidget):
-    status_changed = pyqtSignal(str, str)
-    connect_changed = pyqtSignal(str, bool)      # the Connect pill's text (Connect, Disconnect) and whether it can be clicked
 
-    def __init__(self) -> None:
+class PathLine(QLineEdit):
+    """The open folder, as a heading that can be typed in. Enter opens what is typed."""
+
+    typed = pyqtSignal()
+
+    def __init__(self, text: str = "") -> None:
+        super().__init__(text)
+        self.setToolTip("Type another folder here, then press Enter.")
+        self.editingFinished.connect(self._finished)
+
+    def _finished(self) -> None:
+        if self.isModified():                   # not when the focus only passed
+            self.setModified(False)
+            self.typed.emit()
+
+    def set_scale(self, scale: float) -> None:
+        self.setStyleSheet(f"QLineEdit {{ font-size:{round(HEADING_FONT * scale)}px; font-weight:700; padding:0; "
+                           f"border:none; border-bottom:2px solid transparent; background:transparent; "
+                           f"color:{muted(current_theme())}; }}"
+                           f"QLineEdit:focus {{ color:{current_theme().text}; border-bottom-color:{accent()}; }}")
+
+
+class SftpClientTab(QWidget):
+    said = pyqtSignal(str)
+    details_wanted = pyqtSignal()               # Connect without a host: the Connection page has to open
+
+    def __init__(self, connection: ConnectionPage) -> None:
         super().__init__()
+        self.connection = connection
         self.queue = TransferQueue(self)
-        self.queue.filter_invalid_chars = current_settings().filter_invalid_chars
-        self.queue.char_replacement = current_settings().invalid_char_replacement
-        self.queue.queue_autoclear = current_settings().queue_autoclear
-        self.queue.preserve_timestamps = current_settings().preserve_timestamps
+        self._take_settings()
         self.queue.job_finished.connect(self._transfer_finished)
         self.queue.beep_requested.connect(self._play_completion_beep)
-        self.connection = ConnectionFields(rules_beside=True)
-        self.connection.bind_profiles(default_profile_store())
-        self.status = QLabel("Not connected")
-        self.status.setWordWrap(True)
-        # The field shows the user's folders as %USERPROFILE% and the like, never the user's name (rule 52)
-        self.local_path = QLineEdit(
-            private(os.path.expanduser(current_settings().default_local_folder or "~"))
-        )
-        self.remote_path = QLineEdit("/")
-        self.local_table = make_file_table(LocalFileTable)
-        self.remote_table = make_file_table(RemoteFileTable)
-        self.local_refresh_button = QPushButton("Refresh")
-        self.remote_refresh_button = QPushButton("Refresh")
-        self.upload_button = QPushButton("Upload →")
-        self.download_button = QPushButton("← Download")
         self._connection_values: tuple[str, int, str, str, str] | None = None
         self._pending_connection_error: Exception | None = None
         self._ssh: paramiko.SSHClient | None = None
@@ -92,78 +84,113 @@ class SftpClientTab(QWidget):
         self._workers: set[TaskRunner] = set()
         self._shown_local: str | None = None        # the local folder the list shows
         self._reconnect_to: str | None = None       # after a lost connection: the remote folder to open again
+        self._label = ""                            # what it is connected to
+        self.connecting = False
 
-        local_group = QGroupBox("Local")
-        local_layout = QVBoxLayout(local_group)
-        local_path_row = QHBoxLayout()
-        local_path_row.addWidget(self.local_path, 1)
-        local_path_row.addWidget(self.local_refresh_button)
-        local_layout.addLayout(local_path_row)
-        local_layout.addWidget(self.local_table)
-        remote_group = QGroupBox("Remote SFTP")
-        remote_layout = QVBoxLayout(remote_group)
-        remote_path_row = QHBoxLayout()
-        remote_path_row.addWidget(self.remote_path, 1)
-        remote_path_row.addWidget(self.remote_refresh_button)
-        remote_layout.addLayout(remote_path_row)
-        remote_layout.addWidget(self.remote_table)
-        file_row = QHBoxLayout()
-        file_row.addWidget(local_group)
-        file_row.addWidget(remote_group)
-        transfer_row = QHBoxLayout()
-        transfer_row.addStretch()
-        transfer_row.addWidget(self.upload_button)
-        transfer_row.addWidget(self.download_button)
+        self.connect_button = make_button("Connect", "", self.toggle_connection)
+        self.upload_button = make_button("Upload", "To the server", self.upload_selected)
+        self.download_button = make_button("Download", "To this PC", self.download_selected)
+        self.delete_button = make_button("Delete", "Asks first", self.delete_selected)
+        # The field shows the user's folders as %USERPROFILE% and the like, never the user's name (rule 52)
+        self.local_path = PathLine(private(os.path.expanduser(current_settings().default_local_folder or "~")))
+        self.remote_path = PathLine("/")
+        self.local_table, self.remote_table = LocalFileTable(), RemoteFileTable()
+        self.side: FileTable = self.local_table     # the list that was used last: what Delete works on
+        self.headings = [QLabel("This PC"), QLabel("Server")]
+        self.not_connected = QLabel("Not connected")
+        self.lists, both = QHBoxLayout(), QWidget()
+        both.setLayout(self.lists)
+        both.setMinimumHeight(1)
+        self.lists.setContentsMargins(0, 0, 0, 0)
+        self.columns: list[QVBoxLayout] = []
+        self.heads: list[QHBoxLayout] = []
+        for heading, path, table in zip(self.headings, (self.local_path, self.remote_path),
+                                        (self.local_table, self.remote_table)):
+            column, head = QVBoxLayout(), QHBoxLayout()
+            head.addWidget(heading)
+            if table is self.remote_table:
+                head.addWidget(self.not_connected, 1)
+            head.addWidget(path, 1)
+            column.addLayout(head)
+            column.addWidget(table, 1)
+            self.lists.addLayout(column, 1)
+            self.columns.append(column)
+            self.heads.append(head)
+            table.used.connect(lambda table=table: self._use(table))
+            table.itemSelectionChanged.connect(self.show_buttons)
+        lay_out(self, [self.connect_button, self.upload_button, self.download_button, self.delete_button], rest=both)
 
-        files = QWidget()
-        files_layout = QVBoxLayout(files)
-        files_layout.setContentsMargins(0, 0, 0, 0)
-        files_layout.addLayout(file_row, 1)
-        files_layout.addLayout(transfer_row)
-        # Drag the handle between the file panes and the transfer lists to resize.
-        splitter = QSplitter(Qt.Orientation.Vertical)
-        splitter.setChildrenCollapsible(False)
-        splitter.addWidget(files)
-        splitter.addWidget(TransferPanel(self.queue))
-        splitter.setStretchFactor(0, 4)
-        splitter.setStretchFactor(1, 1)
-        splitter.setSizes([480, 140])
-
-        layout = QVBoxLayout(self)
-        beside = QVBoxLayout()                  # the column where Connect was: the password rules, always shown
-        self.connection.rules_beside(beside)
-        beside.addStretch()
-        layout.addLayout(connection_header(self.connection, beside, wide=True))
-        layout.addWidget(splitter, 1)
-
-        self.local_path.editingFinished.connect(self.refresh_local)
-        self.remote_path.editingFinished.connect(self.refresh_remote)
-        self.local_table.cellDoubleClicked.connect(self.open_local_directory)
-        self.remote_table.cellDoubleClicked.connect(self.open_remote_directory)
-        self.local_table.customContextMenuRequested.connect(
-            lambda pos: self._show_menu(self.local_table, pos, "Upload", self.upload_selected, self.delete_local_selected)
-        )
-        self.remote_table.customContextMenuRequested.connect(
-            lambda pos: self._show_menu(self.remote_table, pos, "Download", self.download_selected, self.delete_remote_selected)
-        )
-        self.local_refresh_button.clicked.connect(self.refresh_local)
-        self.remote_refresh_button.clicked.connect(self.refresh_remote)
-        self.upload_button.clicked.connect(self.upload_selected)
-        self.download_button.clicked.connect(self.download_selected)
+        self.connection.changed.connect(self.show_buttons)
+        self.local_path.typed.connect(self.refresh_local)
+        self.remote_path.typed.connect(self.refresh_remote)
+        self.local_table.activated.connect(lambda index: self.open_local_directory(index.row()))
+        self.remote_table.activated.connect(lambda index: self.open_remote_directory(index.row()))
+        self.local_table.customContextMenuRequested.connect(lambda pos: self.open_row_menu(self.local_table, pos))
+        self.remote_table.customContextMenuRequested.connect(lambda pos: self.open_row_menu(self.remote_table, pos))
         self.remote_table.files_dropped.connect(self.upload_paths)
         self.refresh_local()
-        self.status_changed.emit("Disconnected", "neutral")
+        self.show_buttons()
 
-    def settings_changed(self, hidden_files_changed: bool) -> None:
-        """The settings dialog saved: the queue takes the new transfer settings, the lists the hidden-files choice."""
+    def set_scale(self, scale: float) -> None:
+        def px(size: int) -> int:
+            return round(size * scale)
+
+        style = f"font-size:{px(HEADING_FONT)}px; font-weight:700; color:"
+        for heading in self.headings:
+            heading.setStyleSheet(f"{style}{current_theme().text};")
+        self.not_connected.setStyleSheet(f"{style}{muted(current_theme())};")
+        self.local_path.set_scale(scale)
+        self.remote_path.set_scale(scale)
+        for line in (*self.headings, self.not_connected, self.local_path, self.remote_path):
+            line.setFixedHeight(px(40))             # both lists start at the same height
+        self.lists.setSpacing(px(design.GAP))
+        for column in self.columns:
+            column.setSpacing(px(10))
+        for head in self.heads:
+            head.setSpacing(px(16))
+
+    # ------------------------------------------------------------------ the buttons
+    def _use(self, table: FileTable) -> None:
+        self.side = table
+        self.show_buttons()
+
+    def show_buttons(self) -> None:
+        connected = self._sftp is not None
+        self.not_connected.setVisible(not connected)
+        self.remote_path.setVisible(connected)
+        if self.connecting:
+            show_button(self.connect_button, "Connecting…", self._label)
+        elif connected:
+            show_button(self.connect_button, "Disconnect", self._label, accent())
+        else:
+            show_button(self.connect_button, "Connect", self.connection.label or "Choose a connection first")
+        self.connect_button.setEnabled(not self.connecting)
+        allow(self.upload_button, NOT_CONNECTED if not connected else
+              "" if self.local_table.selected() else "Choose files or folders in the list of this PC.",
+              "Copies what is chosen to the server's folder")
+        allow(self.download_button, NOT_CONNECTED if not connected else
+              "" if self.remote_table.selected() else "Choose files or folders in the server's list.",
+              "Copies what is chosen to the folder of this PC")
+        remote = self.side is self.remote_table
+        show_button(self.delete_button, "Delete", f"On {'the server' if remote else 'this PC'}, asks first")
+        allow(self.delete_button, "" if self.side.selected() else "Choose files or folders in a list.",
+              "Deletes what is chosen for good, after a question")
+
+    def refresh(self) -> None:
+        self.refresh_local()
+        self.refresh_remote()
+
+    def _take_settings(self) -> None:
         settings = current_settings()
         self.queue.filter_invalid_chars = settings.filter_invalid_chars
         self.queue.char_replacement = settings.invalid_char_replacement
         self.queue.queue_autoclear = settings.queue_autoclear
         self.queue.preserve_timestamps = settings.preserve_timestamps
-        if hidden_files_changed:
-            self.refresh_local()
-            self.refresh_remote()
+
+    def settings_changed(self) -> None:
+        """The settings dialog saved: the queue takes the new transfer settings, the lists the way they are shown."""
+        self._take_settings()
+        self.refresh()
 
     def _run(self, operation: Callable[[], Any], done: Callable[[Any], None]) -> None:
         if self._worker is not None:
@@ -198,9 +225,9 @@ class SftpClientTab(QWidget):
             self._reconnect_to = None
             self.queue.abort_all("Connection lost")
             message = f"The connection to the server was lost and could not be restored.\n\n{message}"
-        self.connect_changed.emit("Disconnect" if self._ssh is not None else "Connect", True)
-        self.status.setText("Operation failed")
-        self.status_changed.emit("Connection/operation error", "error")
+        self.connecting = False
+        self.said.emit("")
+        self.show_buttons()
         if (
             isinstance(self._pending_connection_error, UnknownHostKeyError)
             and self._connection_values is not None
@@ -223,20 +250,19 @@ class SftpClientTab(QWidget):
         if self._ssh is not None:
             self._close_connection()
             return
+        if not self.connection.host:
+            self.details_wanted.emit()
+            return
         self._connection_values = self.connection.values()
 
         # Advise on password strength without preventing the connection.
-        host, port, username, password, key_filename = self._connection_values
+        _host, _port, _username, password, key_filename = self._connection_values
         if password and not key_filename.strip():
             is_valid, _error_msg = validate_password_requirements(password)
             if not is_valid:
-                PlainMessageBox.information(
-                    self,
-                    "Password advice",
-                    "You choose an unsafe password, it's advisable to use a password with a minimum of 8 characters, "
-                    "which contains at least 1 special character, 1 number and 1 capital letter."
-                )
+                PlainMessageBox.information(self, "Password advice", PASSWORD_ADVICE)
 
+        self._label = self.connection.label
         self._start_connection(self._connection_values)
 
     def _start_connection(
@@ -262,9 +288,8 @@ class SftpClientTab(QWidget):
                 client.close()
                 raise
 
-        self.connect_changed.emit("Connecting…", False)
-        self.status.setText("Connecting…")
-        self.status_changed.emit("Connecting…", "warning")
+        self.connecting = True
+        self.show_buttons()
         self._pending_connection_error = None
         self._run(open_sftp, self._connected)
 
@@ -273,11 +298,11 @@ class SftpClientTab(QWidget):
     ) -> None:
         self._ssh, self._sftp = result
         self.queue.set_sftp(self._sftp)
-        self.connect_changed.emit("Disconnect", True)
-        self.status.setText("Connected")
+        self.connecting = False
+        self.said.emit("")
         get_logger().info("SFTP connected")
-        self.status_changed.emit("Connected", "success")
         self.remote_table.accept_files = True
+        self.show_buttons()
         if self._reconnect_to is not None:
             get_logger().info("SFTP reconnected")
             self.remote_path.setText(self._reconnect_to)
@@ -318,6 +343,7 @@ class SftpClientTab(QWidget):
         self._ssh = None
         self.remote_table.accept_files = False
         self._reconnect_to = folder
+        self.said.emit("The connection was lost. The app connects again.")
         self._start_connection(self._connection_values)
 
     def _close_connection(self) -> None:
@@ -328,17 +354,15 @@ class SftpClientTab(QWidget):
             self._ssh.close()
         self._sftp = None
         self._ssh = None
-        self.connect_changed.emit("Connect", True)
-        self.status.setText("Not connected")
-        self.status_changed.emit("Disconnected", "neutral")
         self.remote_table.accept_files = False
-        self.remote_table.setRowCount(0)
+        self.remote_table.clear_entries()
+        self.show_buttons()
 
-    def refresh_local(self) -> None:
-        path = local_folder(self.local_path.text())
+    def refresh_local(self, folder: str = "") -> None:
+        """Reads the folder of the line above the list, or *folder*."""
+        path = folder or local_folder(self.local_path.text())
         try:
-            entries = list(os.scandir(path))
-            entries.sort(key=lambda item: (not item.is_dir(follow_symlinks=True), item.name.casefold()))
+            found = list(os.scandir(path))
         except OSError as error:
             # A folder that is gone (an unplugged drive, a typo) is the user's to fix, not an app error.
             get_logger().warning("Cannot read local folder %s: %s", path, error)
@@ -346,39 +370,26 @@ class SftpClientTab(QWidget):
             self.local_path.setText(private(fallback))
             if self._shown_local is None:
                 # At start-up (the default folder is gone): show the home folder instead.
-                if os.path.isdir(fallback) and fallback != path:
-                    self.refresh_local()
+                if not folder and os.path.isdir(fallback) and fallback != path:
+                    self.refresh_local(fallback)
                 return
             PlainMessageBox.critical(self, "Cannot read local folder", private(str(error)))
             return
 
         self._shown_local = path
         self.local_path.setText(private(path))
-        self.local_table.setSortingEnabled(False)      # a sorted insert moves the row the next cell goes to
-        self.local_table.setRowCount(0)
         parent = os.path.dirname(path)
-        if parent != path:
-            add_file_row(self.local_table, "..", "Folder", "", parent, "")
-        settings = current_settings()
-        for entry in entries:
-            if not settings.view_hidden_files and entry.name.startswith("."):
+        entries = [Entry(UP, parent, True)] if parent != path else []
+        hidden = current_settings().view_hidden_files
+        for item in found:
+            if not hidden and item.name.startswith("."):
                 continue
             try:
-                stat_info = entry.stat(follow_symlinks=True)
-                is_dir = entry.is_dir(follow_symlinks=True)
-                size = "" if is_dir else format_size(stat_info.st_size, settings)
-                modified = format_datetime(stat_info.st_mtime, settings)
+                info, is_dir = item.stat(follow_symlinks=True), item.is_dir(follow_symlinks=True)
+                entries.append(Entry(item.name, item.path, is_dir, None if is_dir else info.st_size, info.st_mtime))
             except OSError:
-                is_dir, size, modified = False, "", ""
-            add_file_row(
-                self.local_table,
-                entry.name,
-                "Folder" if is_dir else "File",
-                size,
-                entry.path,
-                modified,
-            )
-        self.local_table.setSortingEnabled(True)
+                entries.append(Entry(item.name, item.path, False))
+        self.local_table.show_entries(path, entries)
 
     def refresh_remote(self) -> None:
         if self._sftp is None:
@@ -387,7 +398,6 @@ class SftpClientTab(QWidget):
             self._connection_lost()
             return
         path = self.remote_path.text().strip() or "/"
-        self.status.setText("Reading remote folder…")
 
         def list_remote() -> tuple[str, list[paramiko.SFTPAttributes]]:
             assert self._sftp is not None
@@ -398,72 +408,43 @@ class SftpClientTab(QWidget):
     def _show_remote_entries(
         self, result: tuple[str, list[paramiko.SFTPAttributes]]
     ) -> None:
-        path, entries = result
+        path, found = result
         path = posixpath.normpath(path)
         self.remote_path.setText(path)
-        self.remote_table.setSortingEnabled(False)      # a sorted insert moves the row the next cell goes to
-        self.remote_table.setRowCount(0)
         parent = posixpath.dirname(path)
-        if parent != path:
-            add_file_row(self.remote_table, "..", "Folder", "", parent, "")
-        settings = current_settings()
-        entries.sort(
-            key=lambda item: (
-                not stat.S_ISDIR(item.st_mode or 0),
-                item.filename.casefold(),
-            )
-        )
-        for entry in entries:
-            if not settings.view_hidden_files and entry.filename.startswith("."):
-                continue
-            is_dir = stat.S_ISDIR(entry.st_mode or 0)
-            size = "" if is_dir else format_size(entry.st_size, settings)
-            modified = format_datetime(entry.st_mtime, settings)
-            add_file_row(
-                self.remote_table,
-                entry.filename,
-                "Folder" if is_dir else "File",
-                size,
-                posixpath.join(path, entry.filename),
-                modified,
-            )
-        self.remote_table.setSortingEnabled(True)
-        self.status.setText("Connected")
+        entries = [Entry(UP, parent, True)] if parent != path else []
+        hidden = current_settings().view_hidden_files
+        for item in found:
+            if hidden or not item.filename.startswith("."):
+                is_dir = stat.S_ISDIR(item.st_mode or 0)
+                entries.append(Entry(item.filename, posixpath.join(path, item.filename), is_dir,
+                                     None if is_dir else item.st_size, item.st_mtime))
+        self.said.emit("")
+        self.remote_table.show_entries(path, entries)
 
-    def open_local_directory(self, row: int, _column: int) -> None:
-        item = self.local_table.item(row, 0)
-        if item is None:
+    def open_local_directory(self, row: int) -> None:
+        """Enter, A or a double click on a row: a folder opens, a file goes on to its button."""
+        entry = self.local_table.entry(row)
+        if entry is None:
             return
-        path = item.data(Qt.ItemDataRole.UserRole)
-        if os.path.isdir(path):
-            self.local_path.setText(private(path))
+        if entry.is_dir:
+            self.local_path.setText(private(entry.path))
             self.refresh_local()
+        elif self.upload_button.isEnabled():
+            self.upload_button.setFocus()
 
-    def open_remote_directory(self, row: int, _column: int) -> None:
-        item = self.remote_table.item(row, 0)
-        if item is None or self._sftp is None:
+    def open_remote_directory(self, row: int) -> None:
+        entry = self.remote_table.entry(row)
+        if entry is None or self._sftp is None:
             return
-        kind = self.remote_table.item(row, 1)
-        if kind is None or kind.text() != "Folder":
-            return
-        path = item.data(Qt.ItemDataRole.UserRole)
-        self.remote_path.setText(path)
-        self.refresh_remote()
-
-    @staticmethod
-    def _selected_rows(table: QTableWidget) -> list[tuple[str, str, bool]]:
-        """The selected rows as (name, path, is folder), in list order, without the parent folder's row."""
-        rows = sorted(index.row() for index in table.selectionModel().selectedRows())
-        selected = []
-        for row in rows:
-            item, kind = table.item(row, 0), table.item(row, 1)
-            if item is None or kind is None or item.text() == "..":
-                continue
-            selected.append((item.text(), item.data(Qt.ItemDataRole.UserRole), kind.text() == "Folder"))
-        return selected
+        if entry.is_dir:
+            self.remote_path.setText(entry.path)
+            self.refresh_remote()
+        elif self.download_button.isEnabled():
+            self.download_button.setFocus()
 
     def upload_selected(self) -> None:
-        self.upload_paths([path for _name, path, _is_dir in self._selected_rows(self.local_table)])
+        self.upload_paths([entry.path for entry in self.local_table.selected()])
 
     def upload_paths(self, paths: list[str]) -> None:
         """Queue local files and folders for the remote folder that is open (the Upload button, or a drop)."""
@@ -474,6 +455,8 @@ class SftpClientTab(QWidget):
         for source in paths:
             destination = posixpath.join(self.remote_path.text(), os.path.basename(source))
             job = TransferJob("upload", source, destination, os.path.isdir(source))
+            if not job.is_dir and os.path.exists(source):
+                job.size = os.path.getsize(source)
             batch.append((job, lambda destination=destination: remote_exists(sftp, destination)))
         self._submit_all(batch)
 
@@ -482,86 +465,70 @@ class SftpClientTab(QWidget):
             return
         local = local_folder(self.local_path.text())
         batch = []
-        for _name, source, is_dir in self._selected_rows(self.remote_table):
-            destination = os.path.join(local, posixpath.basename(source))
-            job = TransferJob("download", source, destination, is_dir)
+        for entry in self.remote_table.selected():
+            destination = os.path.join(local, posixpath.basename(entry.path))
+            job = TransferJob("download", entry.path, destination, entry.is_dir, size=entry.size or 0)
             batch.append((job, lambda destination=destination: os.path.exists(destination)))
         self._submit_all(batch)
 
-    def _show_menu(
-        self,
-        table: QTableWidget,
-        pos: Any,
-        transfer_label: str,
-        transfer: Callable[[], None],
-        delete: Callable[[], None],
-    ) -> None:
-        item = table.itemAt(pos)
-        if item is None or table.item(item.row(), 0).text() == "..":
-            return
-        if not item.isSelected():
-            table.clearSelection()
-            table.selectRow(item.row())
-        menu = QMenu(table)
-        transfer_action = menu.addAction(transfer_label)
-        transfer_action.setEnabled(self._sftp is not None)
-        delete_action = menu.addAction("Delete")
-        delete_action.setEnabled(table is not self.remote_table or self._sftp is not None)
-        chosen = menu.exec(table.viewport().mapToGlobal(pos))
-        if chosen is transfer_action:
-            transfer()
-        elif chosen is delete_action:
-            delete()
+    def open_row_menu(self, table: FileTable, pos: QPoint) -> popups.Menu | None:
+        """The right-click menu of a row."""
+        entry = table.entry(table.rowAt(pos.y()))
+        if entry is None or entry.name == UP:
+            return None
+        if entry not in table.selected():
+            table.selectRow(table.rowAt(pos.y()))
+        self._use(table)
+        remote = table is self.remote_table
+        menu = popups.Menu(self, symbols=False)
+        copy = menu.add(None, "Download", self.download_selected) if remote else menu.add(None, "Upload",
+                                                                                          self.upload_selected)
+        copy.setEnabled(self._sftp is not None)
+        menu.add(None, "Delete…", self.delete_selected)
+        menu.popup(table.viewport().mapToGlobal(pos))
+        return menu
 
-    def _confirm_delete(self, selected: list[tuple[str, str, bool]], where: str) -> bool:
-        if len(selected) == 1:
-            _name, path, is_dir = selected[0]
-            kind = "folder" if is_dir else "file"
-            what, names, lost = f"this {kind}", path, f"your {kind} will be lost"
+    def _confirm_delete(self, selected: list[Entry], where: str) -> bool:
+        what = "this" if len(selected) == 1 else f"{len(selected)} files and folders"
+        names = [private(entry.path) for entry in selected[:NAMES_SHOWN]]
+        if len(selected) > NAMES_SHOWN:
+            names.append(f"and {len(selected) - NAMES_SHOWN} more")
+        inside = " A folder goes with all that is in it." if any(entry.is_dir for entry in selected) else ""
+        return popups.confirm(self, f"Delete {what} from {where}?",
+                              escape("\n".join(names)).replace("\n", "<br>")
+                              + f"<br><br>It is gone for good.{inside}", "Delete")
+
+    def delete_selected(self) -> None:
+        if self.side is self.remote_table:
+            self.delete_remote_selected()
         else:
-            what = f"these {len(selected)} files and folders"
-            names = "\n".join(path for _name, path, _is_dir in selected)
-            lost = "they will be lost"
-        answer = PlainMessageBox.question(
-            self,
-            "Delete",
-            f"Are you sure you want to delete {what} ({where})?\n\n{names}\n\n"
-            f"This action is irreversible and {lost} forever.",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        return answer == QMessageBox.StandardButton.Yes
+            self.delete_local_selected()
 
     def delete_local_selected(self) -> None:
-        selected = self._selected_rows(self.local_table)
-        if not selected or not self._confirm_delete(
-            [(name, path, os.path.isdir(path) and not os.path.islink(path)) for name, path, _d in selected],
-            "on this computer",
-        ):
+        selected = self.local_table.selected()
+        if not selected or not self._confirm_delete(selected, "this PC"):
             return
-        for _name, path, _is_dir in selected:
+        for entry in selected:
             try:
-                delete_local(path)
+                delete_local(entry.path)
             except OSError as error:
-                get_logger().error("Could not delete %s: %s", path, error)
-                PlainMessageBox.critical(self, "Could not delete", str(error))
+                get_logger().error("Could not delete %s: %s", entry.path, error)
+                PlainMessageBox.critical(self, "Could not delete", private(str(error)))
         self.refresh_local()
 
     def delete_remote_selected(self) -> None:
-        selected = self._selected_rows(self.remote_table)
-        if not selected or self._sftp is None:
-            return
-        if not self._confirm_delete(selected, "on the server"):
+        selected = self.remote_table.selected()
+        if not selected or self._sftp is None or not self._confirm_delete(selected, "the server"):
             return
         sftp = self._sftp
-        paths = [path for _name, path, _is_dir in selected]
-        self.status.setText(f"Deleting {selected[0][0]}…" if len(selected) == 1 else f"Deleting {len(selected)} items…")
+        paths = [entry.path for entry in selected]
+        self.said.emit(f"Deleting {selected[0].name}…" if len(selected) == 1 else f"Deleting {len(selected)} items…")
 
         def delete_all() -> None:
             for path in paths:
                 delete_remote(sftp, path)
 
-        self._run(delete_all, lambda _r: self.refresh_remote())
+        self._run(delete_all, lambda _result: self.refresh_remote())
 
     def _submit_all(self, batch: list[tuple[TransferJob, Callable[[], bool]]]) -> None:
         """Queue the jobs; when the question about an existing target is answered for the rest, it is asked once."""
@@ -586,24 +553,26 @@ class SftpClientTab(QWidget):
 
     def _ask_existing(self, job: TransferJob, more: bool) -> tuple[str, bool] | None:
         """Overwrite or skip an existing target: the choice and whether it holds for the rest, or None to cancel."""
-        what = "merge into the existing folder" if job.is_dir else "overwrite it"
-        box = QMessageBox(self)
-        box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setWindowTitle("Already exists")
-        box.setText(f"{job.destination} already exists. Do you want to {what}?")
-        overwrite = box.addButton("Overwrite", QMessageBox.ButtonRole.AcceptRole)
-        skip = box.addButton("Skip existing", QMessageBox.ButtonRole.DestructiveRole)
-        box.addButton(QMessageBox.StandardButton.Cancel)
+        dialog = QDialog(self)
+        dialog.setWindowTitle("It is there already")
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(plain_label(f"{private(job.destination)}\n\n" + (
+            "Overwrite puts the files into that folder, over those with the same name." if job.is_dir else
+            "Overwrite puts the new file in its place.")))
+        same = QCheckBox("Do the same for the others that are there already")
         if more:
-            box.setCheckBox(QCheckBox("Do the same for the other files that exist"))
-        box.exec()
-        clicked = box.clickedButton()
-        same_for_rest = box.checkBox() is not None and box.checkBox().isChecked()
-        if clicked is skip:
-            return "skip", same_for_rest
-        if clicked is overwrite:
-            return "overwrite", same_for_rest
-        return None
+            layout.addWidget(same)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        answer: list[str] = []
+        for word, mode in (("Overwrite", "overwrite"), ("Skip", "skip")):
+            button = buttons.addButton(word, QDialogButtonBox.ButtonRole.ActionRole)
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda _checked=False, mode=mode: (answer.append(mode), dialog.accept()))
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setFocus()
+        popups.ask(dialog)
+        return (answer[0], same.isChecked()) if answer else None
 
     def _transfer_finished(self, job: TransferJob) -> None:
         if job.direction == "upload":
@@ -614,95 +583,3 @@ class SftpClientTab(QWidget):
     def _play_completion_beep(self) -> None:
         if current_settings().sound_on_transfer_complete:
             play_beep()
-
-
-class LocalFileTable(QTableWidget):
-    """The local list: dragged rows carry their paths as file URLs, for the remote list or a file manager."""
-
-    def __init__(self, rows: int, columns: int) -> None:
-        super().__init__(rows, columns)
-        self.setDragEnabled(True)
-        self.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
-
-    def mimeData(self, items: Any) -> QMimeData:
-        data = QMimeData()
-        data.setUrls([
-            QUrl.fromLocalFile(item.data(Qt.ItemDataRole.UserRole))
-            for item in items
-            if item.column() == 0 and item.text() != ".."
-        ])
-        return data
-
-    def startDrag(self, _actions: Any) -> None:
-        # Copy only: a move would let a file manager take the files and the view drop their rows.
-        super().startDrag(Qt.DropAction.CopyAction)
-
-
-class RemoteFileTable(QTableWidget):
-    """The remote list: local files and folders dropped on it, from the local list or a file manager, are
-    offered to files_dropped while it is connected."""
-
-    files_dropped = pyqtSignal(list)
-
-    def __init__(self, rows: int, columns: int) -> None:
-        super().__init__(rows, columns)
-        self.accept_files = False
-        self.setDragDropMode(QAbstractItemView.DragDropMode.DropOnly)
-
-    def _local_paths(self, event: QDragEnterEvent | QDragMoveEvent | QDropEvent) -> list[str]:
-        if not self.accept_files or not event.mimeData().hasUrls():
-            return []
-        return [os.path.normpath(url.toLocalFile()) for url in event.mimeData().urls() if url.isLocalFile()]
-
-    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        # Always a copy: a file manager that is told "moved" deletes its files.
-        if self._local_paths(event):
-            event.setDropAction(Qt.DropAction.CopyAction)
-            event.accept()
-        else:
-            event.ignore()
-
-    def dragMoveEvent(self, event: QDragMoveEvent) -> None:
-        self.dragEnterEvent(event)
-
-    def dropEvent(self, event: QDropEvent) -> None:
-        paths = self._local_paths(event)
-        if not paths:
-            event.ignore()
-            return
-        event.setDropAction(Qt.DropAction.CopyAction)
-        event.accept()
-        self.files_dropped.emit(paths)
-
-
-class TransferPanel(QTabWidget):
-    """Queued, failed and successful transfer lists."""
-
-    def __init__(self, queue: TransferQueue) -> None:
-        super().__init__()
-        self.queue = queue
-        self.lists = {
-            state: QListWidget() for state in ("queued", "failed", "done")
-        }
-        self.titles = {"queued": "Queued files", "failed": "Failed transfers", "done": "Successful transfers"}
-        for state, widget in self.lists.items():
-            self.addTab(widget, self.titles[state])
-        self.setMinimumHeight(60)
-        queue.changed.connect(self.refresh)
-        self.refresh()
-
-    def refresh(self) -> None:
-        for index, state in enumerate(self.lists):
-            jobs = self.queue.jobs_in(state)
-            if state == "queued":
-                jobs = self.queue.jobs_in("running") + jobs
-            widget = self.lists[state]
-            widget.clear()
-            for job in jobs:
-                text = job.label
-                if job.state == "running":
-                    text += "  (in progress)"
-                elif job.error:
-                    text += f"  — {job.error}"
-                widget.addItem(text)
-            self.setTabText(index, f"{self.titles[state]} ({len(jobs)})")

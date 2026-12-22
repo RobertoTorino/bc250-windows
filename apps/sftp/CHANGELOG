@@ -1,3 +1,13 @@
+Changelog: 22-12-2026 23:54:09
+
+Changed. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has four pages: Files, Transfers, Connection and Server.
+Changed. Files and Server use one list of saved profiles. The profiles of the Server Manager are added to it once. The old file stays as server-profiles.json.bak.
+Changed. The settings are in the menu, in two columns that fit on one screen.
+Added. A running transfer shows how far it is.
+Added. The parent folder is a row in the server's list too.
+Fixed. Save on the Server page waits until the host's settings are loaded, so an empty text can never replace them.
+Fixed. A folder of this PC that cannot be read at the start is tried once more as the home folder, and never again and again.
+
 Changelog: 22-12-2026 22:59:31
 
 Release 0.9.0.

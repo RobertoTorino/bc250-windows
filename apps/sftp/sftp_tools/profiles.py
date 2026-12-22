@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 
@@ -95,3 +95,20 @@ class ConnectionProfileStore:
         ):
             raise ValueError("Profile fields have invalid types.")
         return ConnectionProfile(name, host, port, username, key_filename)
+
+
+def merge(store: ConnectionProfileStore, old: ConnectionProfileStore) -> None:
+    """The profiles of *old*, the Server Manager's own list until 0.9.0, into *store*. A name that is there already with
+    other details gets " (server)" behind it. The old file stays beside it as .bak."""
+    if not old.path.exists():
+        return
+    known = {profile.name: profile for profile in store.list_profiles()}
+    for profile in old.list_profiles():
+        if known.get(profile.name) == profile:
+            continue
+        name = profile.name
+        while name in known:
+            name += " (server)"
+        known[name] = replace(profile, name=name)
+        store.save(known[name])
+    os.replace(old.path, old.path.with_name(old.path.name + ".bak"))
