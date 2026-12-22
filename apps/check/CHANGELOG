@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 19:33:07
+
+Release 0.8.0.
+
 Changelog: 22-12-2026 19:15:33
 
 Added. Win Board Test has the new design: one full-screen window with the pages Overview, Tests, Result, History and Games, in place of a list with a page per category (owner, 22-12-2026). It works with a controller.

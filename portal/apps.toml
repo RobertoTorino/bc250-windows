@@ -36,8 +36,8 @@
 [apps.check]
 name = "Win Board Test"
 summary = "Read-only diagnostics of the board. Always installed."
-tag = "win-check-v0.7.0"
-sha256 = "e2f869bb300e3dbc52259bb26300911e3987db551857f336a830d6b2d964c8d5"
+tag = "win-check-v0.8.0"
+sha256 = ""
 required = true
 changes_board = false
 category = "sustainable"
@@ -323,8 +323,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-We
 [apps.quickfix]
 name = "Win Quickfix"
 summary = "Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed."
-tag = "win-quickfix-v0.7.0"
-sha256 = "bfcf31b116e51ae7d7b91a57b94de74be360ec7de53d519aea9683840cfeaa28"
+tag = "win-quickfix-v0.8.0"
+sha256 = ""
 required = true
 changes_board = false
 category = "system"
