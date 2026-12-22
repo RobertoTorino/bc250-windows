@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 22:59:31
+
+Release 0.10.0.
+
 Changelog: 22-12-2026 21:46:08
 
 Changed. The quickfix Performance Log Users is now called Logging, so its title fits on one line (owner, 22-12-2026). It does the same, and Windows' group keeps its name.

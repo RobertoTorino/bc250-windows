@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 22:59:32
+
+Version 1.7.0.
+
 Changelog: 22-12-2026 20:47:28
 
 Added. popups.Menu can have words without symbols, and add_menu() puts a menu of its own behind an entry. Win System Overlay uses both.
