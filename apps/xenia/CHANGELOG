@@ -1,3 +1,7 @@
+Changelog: 22-12-2026 18:32:07
+
+Release 0.9.0.
+
 Changelog: 22-12-2026 18:03:11
 
 Fixed. The installer no longer fails by chance at an update. It read the path of every running program twice, and a program that ended in between stopped it with an error.
