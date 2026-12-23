@@ -91,10 +91,12 @@ ALL_OFF = {setting.key: False for setting in SETTINGS}
 
 def test_all_off_and_back_leaves_what_windows_had(pc):
     before = {setting.key: pc.registry.read(setting) for setting in SETTINGS}
-    assert before == {"widgets": 1, "phone": 1, "ai": 2, "location": 3, "inventory": 2, "powerbutton": SLEEP}
+    assert before == {"widgets": 1, "phone": 1, "ai": 2, "location": 3, "inventory": 2, "powerbutton": SLEEP,
+                      "gamebar": 1}
     assert pc.change(ALL_OFF) == []
     assert {setting.key: pc.registry.read(setting) for setting in SETTINGS} == {
-        "widgets": 0, "phone": 0, "ai": DISABLED, "location": DISABLED, "inventory": DISABLED, "powerbutton": SHUT_DOWN}
+        "widgets": 0, "phone": 0, "ai": DISABLED, "location": DISABLED, "inventory": DISABLED, "powerbutton": SHUT_DOWN,
+        "gamebar": 0}
     assert pc.registry.tasks == {"phone"}
     assert pc.change({key: True for key in pc.board().before}) == []
     assert {setting.key: pc.registry.read(setting) for setting in SETTINGS} == before
@@ -120,7 +122,8 @@ def test_a_change_counts_after_a_restart(pc):
     pc.change(ALL_OFF)
     pc.start += 30                                  # Windows set its clock
     states = pc.board().states()
-    assert states.pop("powerbutton") == b.OFF and set(states.values()) == {b.OFF_LATER}     # the power plan's at once
+    assert states.pop("powerbutton") == states.pop("gamebar") == b.OFF              # these two need no restart
+    assert set(states.values()) == {b.OFF_LATER}
     pc.start += 5000
     pc.runs = {"crossdeviceresume.exe"}
     assert pc.board().states() == {key: b.STAYS if key == "phone" else b.OFF for key in BY_KEY}
@@ -174,7 +177,7 @@ def test_one_refusal_does_not_hold_back_the_others(pc, monkeypatch):
     assert b.elevated_main(words, pc.registry) == 1
     board.write_own(changes)
     assert board.finish(changes) == ["Windows AI Components"]
-    assert set(board.before) == {"widgets", "phone", "location", "inventory", "powerbutton"}
+    assert set(board.before) == {"widgets", "phone", "location", "inventory", "powerbutton", "gamebar"}
 
 
 def test_a_missing_task_comes_with_the_next_change(pc):
@@ -246,6 +249,17 @@ def test_the_power_button_counts_at_once(pc, registry):
     assert registry.read(BY_KEY["powerbutton"]) == SHUT_DOWN and board.states()["powerbutton"] == b.OFF
     assert pc.change({"powerbutton": True}) == []
     assert registry.read(BY_KEY["powerbutton"]) == SLEEP and pc.board().states()["powerbutton"] == b.ON
+
+
+def test_game_bars_recording_needs_no_restart_and_no_administrator(pc, registry):
+    """Windows turned it on again after a new GPU driver, and a benchmark ran with it (23-12-2026)."""
+    assert not b.needs_administrator("gamebar")
+    assert pc.change({"gamebar": False}) == []
+    assert registry.read(BY_KEY["gamebar"]) == 0 and pc.board().states()["gamebar"] == b.OFF
+    registry.write(BY_KEY["gamebar"], 1)                # Windows turns it on by itself
+    assert pc.board().states()["gamebar"] == b.ON
+    assert pc.change({"gamebar": False}) == [] and pc.change({"gamebar": True}) == []
+    assert registry.read(BY_KEY["gamebar"]) == 1 and pc.board().before == {}
 
 
 def test_powercfgs_answer_is_read():

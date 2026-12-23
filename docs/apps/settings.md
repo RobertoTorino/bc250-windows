@@ -10,8 +10,9 @@
     Compatibility inventory are services, and the app disables them. The Phone link is a value of your own Windows
     account. Windows starts its program all the same, so a task of the app, BC250 settings phone, ends that program
     after you sign in. The power button's action is a value of the active power plan, which the app sets with powercfg.
-    All but Widgets need an administrator's approval. The power button's change counts at once, the others after a
-    restart of Windows. Every change stays across restarts and power offs. Nothing is written to the BIOS or the
+    Game Bar's recording is a value of your own Windows account. All but Widgets and Game Bar's recording need an
+    administrator's approval. The power button's change counts at once, Game Bar's from the next game you start, and the
+    others after a restart of Windows. Every change stays across restarts and power offs. Nothing is written to the BIOS or the
     firmware. Before a change the app keeps how the setting was. Undo all puts every setting back and removes the task.
     Uninstalling the app does not put them back, so choose Undo all first.
 
@@ -55,7 +56,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 3. Choose **Restart**. It asks first: **Yes** restarts Windows now, **No** closes the app so that you can restart later,
    and **Cancel** goes back. Until the restart the box says **Off after a restart**.
 
-**Sleep on the power button** needs no restart. Its box says **Off** right after Apply.
+**Sleep on the power button** and **Game Bar recording** need no restart. Their boxes say **Off** right after Apply.
 
 After the restart the app looks whether the program or service is really gone. When it is not, the box says
 **Off, but it still runs**.
@@ -77,6 +78,7 @@ A setting that you turned off yourself, outside this app, stays off with **Undo 
 | **Location** | The service `lfsvc` is disabled | Apps do not know where you are. The automatic time zone and Find my device stop too |
 | **Compatibility inventory** | The service `InventorySvc` is disabled | Windows makes no list of your programs to check them against its next version |
 | **Sleep on the power button** | The power button's action in the active power plan becomes Shut down, with `powercfg`. Undo all puts back the action it had | The power button no longer puts the PC to sleep. It shuts Windows down |
+| **Game Bar recording** | `GameDVR_Enabled` becomes 0, in `HKCU\System\GameConfigStore` | Game Bar no longer records your games or keeps clips of them |
 
 Microsoft also has a policy that turns Widgets off. Windows guards that policy on a PC such as this one, so the app does
 not use it.
@@ -88,7 +90,8 @@ The BC-250 cannot sleep. Its firmware has no sleep state, so a power button set 
 settings page offers Shut down for the power button. The sleep button gets no such choice, and the app leaves it alone.
 The setting belongs to the active power plan. After a switch to another plan, the box shows that plan's action.
 
-A large update of Windows can turn a setting on again. The app then shows it as **On**.
+A large update of Windows can turn a setting on again. The app then shows it as **On**. A new GPU driver did that with
+Game Bar's recording on Windows on BC-250. [Win Game Benchmark](benchmark.md) looks at it before every series.
 
 ## The controller
 

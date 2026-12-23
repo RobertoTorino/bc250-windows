@@ -12,10 +12,10 @@ import datetime
 import threading
 from pathlib import Path
 
-from PyQt6.QtCore import QBuffer, QIODevice, QObject, Qt, pyqtSignal
+from PyQt6.QtCore import QBuffer, QFileInfo, QIODevice, QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon, QPixmap
-from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QScrollArea, QStackedWidget,
-                             QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFileIconProvider, QFrame, QHBoxLayout, QHeaderView, QScrollArea,
+                             QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bc250_core import keep
 from bc250_core.full import before, design, glyphs, popups
@@ -40,6 +40,7 @@ ABOUT = ("Runs a game's own benchmark on Windows, and compares it with the same 
          "Both systems' numbers come from the same math.<br><b>Within run spread</b> means the runs of the two systems "
          f'overlap, so the difference may be chance.<br><a href="{WIKI}">The wiki</a> says how to record a run.')
 COLUMNS = ("Game", "System", "Recorded", "Seconds", "Average", "Note")
+UBISOFT = "upc.exe"                             # Ubisoft Connect, as core's programs.LAUNCHERS has it
 NO_GAME = "None recorded yet"
 ASK_KEY = "ask_before_game"                     # whether to ask what to close, as Win Game Loader
 PAGES = ("Benchmark", "Previous", "Runs", "Compare", "Logs")
@@ -345,6 +346,8 @@ class MainWindow(FullWindow):
         found = games.picture(profile) if profile else None
         if found and found.suffix == ".ico":                    # GOG's own: every size is in it
             return QIcon(str(found))
+        if found and found.suffix == ".exe":                    # Ubisoft Connect keeps no picture beside the game
+            return QFileIconProvider().icon(QFileInfo(str(found)))
         picture = QPixmap(str(found)) if found else QPixmap()
         if picture.height() > picture.width():                  # Steam's portrait: its upper part, as a square
             picture = picture.copy(0, round(picture.height() * 0.12), picture.width(), picture.width())
@@ -514,8 +517,8 @@ class MainWindow(FullWindow):
             self.run_series(profile, {step.key for step in steps if step.closes})
             return
         listed = before.found()
-        if games.gog_game(profile) is None:                     # Steam starts this one, so it stays open
-            listed = [program for program in listed if program.key != STEAM]
+        starter = UBISOFT if profile.ubisoft else STEAM if games.gog_game(profile) is None else ""
+        listed = [program for program in listed if program.key != starter]      # it starts this game, so it stays open
         if any(step.key == ready.PORTAL for step in steps):     # the portal has a row of its own
             listed = [program for program in listed if program.key != ready.PORTAL_PROGRAM]
         listed += steps

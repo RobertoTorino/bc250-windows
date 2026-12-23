@@ -58,6 +58,17 @@ SOTTR_LIST = Mark("sottr-list", 175, 285, sway=16)             # Gameplay, Displ
 SOTTR_BENCHMARK = Mark("sottr-benchmark", 1035, 983)           # R RUN BENCHMARK, on Display and Graphics
 SOTTR_RESULTS = Mark("sottr-results", 1320, 120)               # the title of the results
 
+# Cut from the screenshots of the Windows board of 23-12-2026, 1920 x 1080. They scored 0.99 to 1.00 there on 37 screenshots, and
+# at most 0.40 on the other screens.
+FC6_WELCOME = Mark("fc6-welcome", 930, 860)                    # Check My Benefits, Maybe Later: over the menu at a start
+FC6_MENU = Mark("fc6-menu", 90, 150)                           # New game, Select save game in the main menu
+FC6_POPUP = Mark("fc6-popup", 1500, 95)                        # Ubisoft Connect's message that the GPU driver is old
+FC6_OVERLAY = Mark("fc6-overlay", 26, 480)                     # Ubisoft Connect's own bar, which Shift and F2 opens
+FC6_OPTIONS = Mark("fc6-options", 88, 80)                      # the title of Options
+FC6_RUNNING = Mark("fc6-running", 1512, 1018)                  # Toggle UI, Exit Benchmark: in a run only
+FC6_RESULTS = Mark("fc6-results", 88, 28)                      # the title of the results
+FC6_QUIT = Mark("fc6-quit", 655, 440)                          # the question Quit to desktop
+
 
 class _Header(ctypes.Structure):          # BITMAPINFOHEADER, and room for its colors
     _fields_ = [("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG),

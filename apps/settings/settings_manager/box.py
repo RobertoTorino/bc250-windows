@@ -15,7 +15,7 @@ from bc250_core.widgets import accent, current_theme
 from . import board
 from .catalog import Setting
 
-W, H = design.BOX.w, 220
+W, H = 440, 220                         # four beside each other on a Full HD screen, so the buttons stay in sight
 EDGE, SWITCH_W, SWITCH_H, BOTTOM = 26, 84, 44, 22
 NAME_FONT, LOSS_FONT, STATE_FONT = 28, 21, 24
 WORDS = {board.ON: "On", board.OFF: "Off", board.ON_LATER: "On after a restart", board.OFF_LATER: "Off after a restart",

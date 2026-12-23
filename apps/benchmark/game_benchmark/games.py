@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A game's files on Windows: its graphics settings in the registry or in a settings file, its log, and the results
 its own benchmark writes, in the user's Documents folder. A GOG game starts directly, without GOG Galaxy or Steam (owner,
-19-12-2026: the lowest load beside it). A game only Steam has installed starts through Steam."""
+19-12-2026: the lowest load beside it). A game only Steam has installed starts through Steam, and one of Ubisoft Connect's
+through that, since it does not run without it."""
 
 from __future__ import annotations
 
 import ctypes
+import html
 import json
 import os
 import re
@@ -22,6 +24,9 @@ from .names import _pairs
 from .profiles import Profile
 
 SUMMARY, FRAMES = "summary.json", "frames.csv"     # in a folder per run
+UBISOFT = r"SOFTWARE\Ubisoft\Launcher\Installs"     # in the registry's 32-bit half, a key per game
+_OPTION = re.compile(r'<div class = "option_name">([^<]*?):</div>\s*<div class = "option_value[^"]*">([^<]*)</div>')
+_SECONDS = re.compile(r"const data = \[([\d.,\s]*)\]")   # Far Cry 6's report: the frame rate of each second
 _AVERAGE = re.compile(r"^\s*Average FPS:\s*([\d.]+)", re.M)
 _FRAMES = re.compile(r"^\s*Num Frames:\s*(\d+)", re.M)
 _DATED = re.compile(r"^(.*)_(\d{4}-\d{2}-\d{2}_[\d.]+)$")
@@ -39,6 +44,7 @@ class Result:
     average: float
     frames: int
     settings: dict[str, str] = field(repr=False)
+    seconds: list[float] = field(default_factory=list, repr=False)      # the frame rate of each second, when it has them
 
 
 def libraries(home: Path) -> list[Path]:
@@ -67,18 +73,46 @@ def steam_library(home: Path, profile: Profile) -> Path | None:
     return next((apps for apps in libraries(home) if (apps / f"appmanifest_{profile.steam_id}.acf").is_file()), None)
 
 
+def _ubisoft_folder(number: str) -> str:
+    """What Ubisoft Connect wrote in the registry about the game: its folder, or ""."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, rf"{UBISOFT}\{number}", 0,
+                            winreg.KEY_READ | winreg.KEY_WOW64_32KEY) as key:
+            return str(winreg.QueryValueEx(key, "InstallDir")[0])
+    except OSError:
+        return ""
+
+
+def ubisoft_folder(profile: Profile) -> Path | None:
+    """Where Ubisoft Connect installed the game; None when it did not."""
+    named = _ubisoft_folder(profile.ubisoft) if profile.ubisoft else ""
+    return Path(named) if named and Path(named).is_dir() else None
+
+
 def place(home: Path, profile: Profile) -> Path | None:
     """Where the game is installed, for the drive it is on; None when it is not installed."""
+    if profile.ubisoft:
+        return ubisoft_folder(profile)
     game = gog_game(profile)
     return game.root if game else steam_library(home, profile)
 
 
+def store(profile: Profile) -> str:
+    """Where to install the game from."""
+    return "Ubisoft Connect" if profile.ubisoft else "GOG"
+
+
 def source(home: Path, profile: Profile) -> str:
+    if profile.ubisoft:
+        return "Ubisoft" if ubisoft_folder(profile) else "Not installed"
     return "GOG" if gog_game(profile) else "Steam" if steam_library(home, profile) else "Not installed"
 
 
 def picture(profile: Profile) -> Path | None:
-    """The game's picture: the icon GOG keeps beside it, or Steam's."""
+    """The game's picture: the icon GOG keeps beside it, Steam's, or the program itself, which has its icon in it."""
+    if profile.ubisoft:
+        folder = ubisoft_folder(profile)
+        return next(iter(sorted(folder.glob(f"bin*/{profile.program}"))), None) if folder else None
     if game := gog_game(profile):
         return game.icon
     steam = windows_steam()
@@ -106,8 +140,38 @@ def documents(home: Path, profile: Profile) -> Path:
 
 
 def launch_address(profile: Profile) -> str:
-    """What starts the game in Steam: its number."""
-    return f"steam://rungameid/{profile.steam_id}"
+    """What starts the game in Steam or in Ubisoft Connect: its number."""
+    return f"uplay://launch/{profile.ubisoft}/0" if profile.ubisoft else f"steam://rungameid/{profile.steam_id}"
+
+
+def write_attributes(path: Path, profile: Profile) -> int:
+    """write_settings() for a settings file in XML: each value is an attribute of an element that is there once. The rest of the
+    file stays as the game wrote it, to the byte."""
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise GameError("Start the game once first: its settings are not there yet") from error
+    changed, missing = 0, []
+    for name, value in profile.values.items():
+        element, attribute = name.split("/")
+        found = re.findall(rf'<{element}\s[^>]*?\b{attribute}="([^"]*)"', text)
+        if len(found) != 1:
+            missing.append(name)
+        elif found[0] != value:
+            text = re.sub(rf'(<{element}\s[^>]*?\b{attribute}=")[^"]*', lambda match, new=value: match[1] + new, text)
+            changed += 1
+    if missing:
+        raise GameError(f"The game's settings lack {', '.join(missing)}")
+    if changed:
+        handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+        try:
+            with os.fdopen(handle, "wb") as fh:
+                fh.write(text.encode("utf-8"))
+            os.replace(temporary, path)
+        except OSError as error:
+            Path(temporary).unlink(missing_ok=True)
+            raise GameError("The game's settings cannot be written") from error
+    return changed
 
 
 def write_settings(path: Path, profile: Profile) -> int:
@@ -171,24 +235,24 @@ def write_values(profile: Profile, registry=winreg) -> int:
 _ended: set[str] = set()                            # the folders of runs that ended
 
 
-def run_folders(folder: Path) -> tuple[int, int]:
+def run_folders(folder: Path, report: str = SUMMARY) -> tuple[int, int]:
     """How many runs a game with a folder per run began, and how many ended: the folder comes when a run starts, its
-    summary.json when it ends. It is asked every second beside the game, so a run that ended is not looked at again."""
+    *report* when it ends. It is asked every second beside the game, so a run that ended is not looked at again."""
     try:
         with os.scandir(folder) as entries:
             found = [entry.path for entry in entries if entry.is_dir()]
     except OSError:
         return 0, 0
-    _ended.update(path for path in found if path not in _ended and os.path.isfile(os.path.join(path, SUMMARY)))
+    _ended.update(path for path in found if path not in _ended and os.path.isfile(os.path.join(path, report)))
     return len(found), sum(path in _ended for path in found)
 
 
-def results(folder: Path, since: float, per_run: bool = False) -> list[Path]:
+def results(folder: Path, since: float, report: str = "") -> list[Path]:
     """The results files written at *since* or later, the oldest first; their twins with every frame left out. With
-    *per_run*, the summary.json in a folder per run."""
-    if per_run:
+    *report*, the file of that name in a folder per run."""
+    if report:
         try:
-            found = [path for path in folder.glob(f"*/{SUMMARY}") if path.stat().st_mtime >= since]
+            found = [path for path in folder.glob(f"*/{report}") if path.stat().st_mtime >= since]
         except OSError:
             return []
         return sorted(found, key=lambda path: path.stat().st_mtime)
@@ -205,8 +269,22 @@ def _text(value: object) -> str:
     return str(value).lower() if isinstance(value, bool) else str(value)
 
 
+def _read_page(path: Path) -> Result:
+    """Far Cry 6's report, a web page: the frame rates, the frame rate of each second and the settings. Its averages are whole
+    numbers."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        found = {html.unescape(name).strip(): html.unescape(value).strip() for name, value in _OPTION.findall(text)}
+        seconds = [float(value) for value in _SECONDS.search(text)[1].split(",") if value.strip()]
+        return Result(path, None, float(found["Average FPS"]), int(found["Frames Rendered"]), found, seconds)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise GameError("No results in the file") from error
+
+
 def read_result(path: Path) -> Result:
     """The results file at *path*. GameError says why it cannot be used."""
+    if path.suffix == ".html":
+        return _read_page(path)
     if path.name == SUMMARY:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))["Data"]

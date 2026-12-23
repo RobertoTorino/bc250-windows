@@ -11,11 +11,14 @@ from ctypes import wintypes
 
 # Scan codes; an arrow key is an extended key
 CODES = {"enter": 0x1C, "esc": 0x01, "down": 0x50, "up": 0x48, "left": 0x4B, "right": 0x4D, "space": 0x39, "r": 0x13,
-         "b": 0x30, "3": 0x04}
+         "b": 0x30, "3": 0x04, "shift": 0x2A, "f2": 0x3C}
 EXTENDED = {"down", "up", "left", "right"}
 INPUT_KEYBOARD = 1
 KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0001, 0x0002, 0x0008
 SW_RESTORE = 9
+INPUT_MOUSE = 0
+MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP = 0x0002, 0x0004
+AIM = 0.15                              # s between the pointer's move and the click: a menu follows the pointer first
 HOLD = 0.05                             # s between a key's press and release: the game missed a key without it (18-12-2026)
 
 
@@ -46,9 +49,10 @@ def _user32():
 
 
 def events(name: str) -> list[tuple[int, int]]:
-    """The scan code and flags of the key's press and release."""
-    flags = KEYEVENTF_SCANCODE | (KEYEVENTF_EXTENDEDKEY if name in EXTENDED else 0)
-    return [(CODES[name], flags), (CODES[name], flags | KEYEVENTF_KEYUP)]
+    """The scan code and flags of the key's press and release. Keys that go together, such as shift+f2, are pressed in
+    their order and released the other way around."""
+    held = [(CODES[key], KEYEVENTF_SCANCODE | (KEYEVENTF_EXTENDEDKEY if key in EXTENDED else 0)) for key in name.split("+")]
+    return held + [(code, flags | KEYEVENTF_KEYUP) for code, flags in reversed(held)]
 
 
 class Keys:
@@ -58,8 +62,8 @@ class Keys:
     def press(self, name: str, sleep=time.sleep) -> bool:
         """The key's press, HOLD, and its release: Shadow of the Tomb Raider reads the keyboard once a frame, so a
         release that follows its press at once is never seen."""
-        sent = 0
-        for n, (code, flags) in enumerate(events(name)):
+        sent, wanted = 0, events(name)
+        for n, (code, flags) in enumerate(wanted):
             if n:
                 sleep(HOLD)
             item = _Input(type=INPUT_KEYBOARD)
@@ -68,6 +72,22 @@ class Keys:
                 sent += _user32().SendInput(1, ctypes.byref(item), ctypes.sizeof(_Input))
             except OSError:
                 return False
+        return sent == len(wanted)
+
+    def click(self, x: int, y: int, size: tuple[int, int], sleep=time.sleep) -> bool:
+        """A click of the left button at *x*, *y* of a screen of *size*, wherever that is on this one."""
+        try:
+            user32 = _user32()
+            wide, high = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
+            user32.SetCursorPos(round(x * wide / size[0]), round(y * high / size[1]))
+            sent = 0
+            for wait, flags in ((AIM, MOUSEEVENTF_LEFTDOWN), (HOLD, MOUSEEVENTF_LEFTUP)):
+                sleep(wait)
+                item = _Input(type=INPUT_MOUSE)
+                item.u.mi = _Mouse(0, 0, 0, flags, 0, 0)
+                sent += user32.SendInput(1, ctypes.byref(item), ctypes.sizeof(_Input))
+        except OSError:
+            return False
         return sent == 2
 
     def pointer_away(self) -> None:

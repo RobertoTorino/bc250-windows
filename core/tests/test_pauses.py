@@ -63,6 +63,16 @@ def test_the_command_puts_everything_back_in_order():
     assert "ping -n 11" in command and "powershell" not in pauses.command(["Spooler"], Path("C:/flag"))
 
 
+def test_windows_update_is_stopped_again_at_every_look():
+    """Windows turned it on again after three minutes, and an update came in a counted run (23-12-2026)."""
+    command = pauses.command([], Path("C:/a b/flag"), True, windows_update=True)
+    look = command[command.index("if exist "):command.index("schtasks /run")]
+    for name in pauses.UPDATE:
+        assert f"sc config {name} start= disabled" in look and f"sc stop {name}" in look
+    assert look.index("ping") < look.index("sc config") and "|" not in look
+    assert "sc stop" not in pauses.command([], Path("C:/flag"), True)       # a game leaves Windows Update alone
+
+
 def test_a_script_of_the_app_runs_first_and_asks_nothing_by_itself(windows):
     assert windows.pauses.stop(set(), first="Get-Date") == [] and not windows.asked
     windows.pauses.stop({"Spooler"}, first="Get-Date")

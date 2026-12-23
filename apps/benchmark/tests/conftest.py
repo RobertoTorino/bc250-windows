@@ -55,6 +55,13 @@ def gog(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def ubisoft(monkeypatch):
+    """No game of Ubisoft Connect, whatever this machine has."""
+    from game_benchmark import games
+    monkeypatch.setattr(games, "_ubisoft_folder", lambda _number: "")
+
+
+@pytest.fixture(autouse=True)
 def board_readers(monkeypatch):
     """The window's line with the board's values asks nothing of the machine the tests run on."""
     from bc250_core.full import window

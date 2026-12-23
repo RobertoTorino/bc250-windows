@@ -28,6 +28,7 @@ FACTS = {                                           # a file with a red that is 
     "apps/consoles/consoles_link/controller_test.py": "the light bar's red",
     "apps/controller/controller/main_window.py": "the light bar's red",
     "core/bc250_core/platform.py": "PowerShell's own red for an error in a terminal window",
+    "docs/apps/benchmark.md": "Red Dead Redemption 2, a game's name",
     "docs/apps/controller.md": "the light bar's red",
     "docs/apps/overlay.md": "a temperature's ALARM_RED from 90 °C",
     "docs/SECURITY.md": "Nexus Dependencies' red, RED in core's nexus.py",

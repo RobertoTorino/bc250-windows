@@ -31,9 +31,9 @@ from bc250_core import processes, programs
 from bc250_core.platform import NO_WINDOW, allow_foreground, app_data, open_path, outside_bundle
 from bc250_core.sensors import DriverTool, memory
 
-from . import APP_ID, board, frames, games, hand, history, keys, measures, screen
+from . import APP_ID, board, frames, games, hand, history, keys, measures, recorder, screen
 from .baseline import Baseline
-from .profiles import POINTER, Profile, See
+from .profiles import POINTER, Click, If, Profile, See
 from .ready import Ready
 
 RUNS, WARM_UP = 5, 1                    # owner, 17-12-2026: one warm-up and four that count, on every game
@@ -43,6 +43,7 @@ STEPS = "steps.log"                     # in the runs folder: every step of the 
 STALL = 60                              # s without CPU time for the game: it hung
 POLL = 1.0                              # s between two looks at the game
 WINDOW_WAIT = 180                       # s for the launcher
+START_AGAIN = 60                        # s without the game before Ubisoft Connect is asked once more
 START_WAIT = 30                         # s for a run to start after its keys
 RUN_WAIT = 900                          # s for a run to end
 RESULTS_WAIT = 30                       # s for its results file
@@ -50,6 +51,7 @@ SHOWN_WAIT = 60                         # s for the results screen
 SETTLE = 3                              # s after it shows, before a key
 RETRY = 15                              # s before the keys of a run that did not start are pressed once more
 QUIT_WAIT = 60                          # s for the game to end
+AGAIN = 0.5                             # s between two presses of one key that belong together
 SEE_EVERY = 1.2                         # s between two screenshots while a screen is waited for: a menu needs time to move
 LOW = history.LOW
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -109,6 +111,7 @@ class Machine:
         self.game: tuple[str, list[int]] = "", []   # the program cpu_time() found last, and its processes
         self.ready = Ready(app_data(APP_ID))
         self.baseline = Baseline(app_data(APP_ID), tool=self.tool)
+        self.recorder = recorder.Recorder(app_data(APP_ID))
 
     def missing(self) -> list[str]:
         return keys.missing()
@@ -162,17 +165,20 @@ class Machine:
 
     def write_settings(self, profile: Profile) -> None:
         """The agreed settings: into the game's settings file, or into its key in the registry."""
-        if profile.settings:
+        if profile.settings.endswith(".xml"):
+            games.write_attributes(self.documents(profile) / profile.settings, profile)
+        elif profile.settings:
             games.write_settings(self.home / profile.settings, profile)
         else:
             games.write_values(profile)
 
     def launch(self, profile: Profile) -> str:
         """Starts the game: GOG's by itself (owner, 19-12-2026: no GOG Galaxy or Steam beside it, for the lowest load),
-        Steam's own through Steam. Why it cannot start, or ""."""
-        game = games.gog_game(profile)
+        Steam's own through Steam and Ubisoft's through Ubisoft Connect. Why it cannot start, or ""."""
+        game = None if profile.ubisoft else games.gog_game(profile)
         if game is None:
-            return "" if open_path(games.launch_address(profile)) else "Steam did not open the game. Start Steam first."
+            starter = "Ubisoft Connect" if profile.ubisoft else "Steam"
+            return "" if open_path(games.launch_address(profile)) else f"{starter} did not open the game. Start {starter} first."
         if game.problem:
             return f"{profile.title} cannot start. {game.problem}."
         allow_foreground()                          # the game's window may come to the front
@@ -231,6 +237,19 @@ class Machine:
 
     def pointer_away(self) -> None:
         self.keys.pointer_away()
+
+    def click(self, x: int, y: int) -> bool:
+        return self.keys.click(x, y, (screen.SIZE.width(), screen.SIZE.height()))
+
+    def recorder_problem(self) -> str:
+        """Why the frames of a game that keeps none cannot be recorded, or ""."""
+        return self.recorder.problem()
+
+    def start_recording(self, profile: Profile) -> None:
+        self.recorder.start(profile.program)
+
+    def stop_recording(self) -> Path | None:
+        return self.recorder.stop()
 
     def start_reading(self, profile: Profile) -> None:
         self.stop_reading()
@@ -342,6 +361,7 @@ class Series(QObject):
         finally:
             self.machine.stop_keys()
             self.machine.stop_reading()
+            self.machine.stop_recording()
             self.machine.restore()
 
     def _save(self, busy: bool) -> None:
@@ -368,6 +388,8 @@ class Series(QObject):
         m, profile = self.machine, self.profile
         if missing := m.missing():
             raise Stopped(f"Not installed: {', '.join(missing)}")
+        if profile.recorded and (problem := m.recorder_problem()):
+            raise Stopped(problem)
         if m.running(profile.program):
             raise Stopped(f"{profile.title} is running. Quit it first.")
         start = m.board()
@@ -388,7 +410,7 @@ class Series(QObject):
         self._save(busy=True)
         self.checked.emit(start, now)
         if not m.installed(profile):
-            raise Stopped(f"{profile.title} is not installed. Install it from GOG first.")
+            raise Stopped(f"{profile.title} is not installed. Install it from {games.store(profile)} first.")
         try:
             m.write_settings(profile)
         except games.GameError as error:
@@ -397,10 +419,7 @@ class Series(QObject):
             raise Stopped("The keys cannot be sent.")
         self.said.emit(f"Starting {profile.title}")
         self.starting.emit()
-        if problem := m.launch(profile):
-            raise Stopped(problem)
-        self._wait(lambda: m.window(profile.window) is not None, WINDOW_WAIT, "Waiting for the game's launcher",
-                   "The game's launcher did not open.", game=False)
+        self._open()
         m.sleep(2)
         self._keys(profile.launcher)
         m.pointer_away()                                        # owner, 17-12-2026: no pointer over the game
@@ -428,20 +447,30 @@ class Series(QObject):
             m.pointer_away()
             self._record(run, "Running", "—", warm)
             route = profile.again if step else profile.to_benchmark
+            if profile.recorded:
+                self._recording(profile)
             if not (self._keys(route) and self._started(folder, log, starts, route)):
                 self._record(run, "Waiting", "—", "Start the benchmark by hand")
                 todo = hand.todo(run + 1, first + len(plan), profile.by_hand_again if step else profile.by_hand)
                 self.hand.emit(todo)
-                self._wait(lambda: self._counts(folder, log)[0] > starts, None, todo, "")    # as long as it takes
+                self._wait(lambda: self._begun(folder, log, starts), None, todo, "")    # as long as it takes
                 self._record(run, "Running", "—", warm)
+            if profile.running:
+                m.pointer_away()                    # the game puts it back in the middle while it loads (owner, 23-12-2026)
             self.said.emit(f"Run {run + 1}")
             samples = self._watch(run, lambda: self._counts(folder, log)[1] > stops)
             shown = len(_text(log))
             result = self._result(folder, began)
             self._shown(log, shown)
+            unfit = ""
+            if profile.recorded:
+                unfit = self._recorded(result)
             if wrong := games.differences(result, profile):
                 self._record(run, "Refused", f"{result.average:.1f}", "Other settings")
                 raise Stopped(f"The run had other settings: {', '.join(wrong)}.")
+            if unfit and not counts:
+                self._record(run, "Refused", f"{result.average:.1f}", "No frame times")
+                raise Stopped(f"{unfit}.")
             if not counts:
                 self._record(run, "Done", f"{result.average:.1f}", warm)
                 self._measured(run, samples, result.frametimes)
@@ -449,7 +478,7 @@ class Series(QObject):
                 self._record(run, "Done", f"{result.average:.1f}", "No frame times")
                 self._measured(run, samples, result.frametimes)
             else:
-                copied = self._copy(result.frametimes)
+                copied = self._copy(result)
                 self.copied.append(copied)
                 counted += 1
                 self._record(run, "Done", f"{result.average:.1f}", "", counts=True, file=copied.name)
@@ -459,6 +488,51 @@ class Series(QObject):
                 break
         self._quit()
         return counted
+
+    def _open(self) -> None:
+        """Starts the game and waits for its window. Ubisoft Connect gets a second start when the game is not there after
+        START_AGAIN seconds: it can crash and start itself again, and then the game it was starting closes (23-12-2026)."""
+        m, profile = self.machine, self.profile
+        if problem := m.launch(profile):
+            raise Stopped(problem)
+        again = m.now() + START_AGAIN if profile.ubisoft else None
+
+        def opened() -> bool:
+            nonlocal again
+            if m.window(profile.window) is not None:
+                return True
+            if again is not None and m.now() >= again and not m.running(profile.program):
+                again = None
+                self._log(f"{profile.title} is not there after {START_AGAIN} s. Ubisoft Connect is asked once more")
+                if problem := m.launch(profile):
+                    raise Stopped(problem)
+            return False
+        self._wait(opened, WINDOW_WAIT, "Waiting for the game's launcher", "The game's launcher did not open.", game=False)
+
+    def _recording(self, profile: Profile) -> None:
+        try:
+            self.machine.start_recording(profile)
+        except recorder.RecordError as error:
+            raise Stopped(str(error)) from error
+        self._log("PresentMon records the frames")
+
+    def _recorded(self, result: games.Result) -> str:
+        """The run's own frames out of the recording, and its average from them: the game's report has whole numbers. Why there
+        are none, or ""."""
+        recording = self.machine.stop_recording()
+        try:
+            if recording is None:
+                raise recorder.RecordError(recorder.NOTHING.rstrip("."))
+            times = recorder.cut(recorder.read(recording), result.seconds)
+        except recorder.RecordError as error:
+            self._log(f"No frame times: {error}")
+            return str(error).rstrip(".")
+        found = recording.with_name("run.csv")
+        recorder.write(found, self.profile.program, times, result.path.stat().st_mtime)
+        self._log(f"The game's report: {result.average:g} FPS, {result.frames} frames. Recorded: {len(times)} frames")
+        recording.unlink(missing_ok=True)               # 1.5 MB a run, with the loading in it
+        result.frametimes, result.average = found, 1000 * len(times) / sum(times)
+        return ""
 
     def _measured(self, run: int, samples: list[measures.Sample], frametimes: Path | None) -> None:
         """What the board did in a run, without its loading. A series goes on only when the warm-up had the GPU's
@@ -515,6 +589,15 @@ class Series(QObject):
                 if not self._see(step):
                     return False
                 continue
+            if isinstance(step, If):
+                if self._see(See(step.mark, step.wait, then=0)) and not self._keys(step.steps):
+                    return False
+                continue
+            if isinstance(step, Click):
+                sent = "sent" if self.machine.click(step.x, step.y) else "NOT sent"
+                self._log(f"Click at {step.x}, {step.y}: {sent}, then {step.wait:g} s")
+                self.machine.sleep(step.wait)
+                continue
             name, wait = step
             if name == POINTER:
                 self.machine.pointer_away()
@@ -542,7 +625,13 @@ class Series(QObject):
                 m.sleep(see.then)
                 return True
             elif see.press:
-                self._press(see.press, f", until {see.mark.name}")
+                for number in range(see.times):
+                    if number:
+                        m.sleep(AGAIN)
+                        shown = m.look([mark for mark in (see.mark, see.skip) if mark])
+                        if max(shown.values()) >= screen.SEEN:
+                            break                   # the first press did it, and the key does something else here
+                    self._press(see.press, f", until {see.mark.name}")
             m.sleep(SEE_EVERY)
         self._log(f"Screen {see.mark.name}: NOT seen in {see.wait:g} s, {best:.2f} at most, {looks} looks")
         return False
@@ -550,7 +639,7 @@ class Series(QObject):
     def _counts(self, folder: Path, log: Path) -> tuple[int, int]:
         """How many runs began and ended: by the game's folder per run, or by its log's lines."""
         if self.profile.results:
-            found = games.run_folders(folder / self.profile.results)
+            found = games.run_folders(folder / self.profile.results, self.profile.report)
         else:
             text = _text(log)
             found = text.count(self.profile.started), text.count(self.profile.stopped)
@@ -558,6 +647,12 @@ class Series(QObject):
             self._log(f"Runs begun {found[0]}, ended {found[1]}")
             self.seen = found
         return found
+
+    def _begun(self, folder: Path, log: Path, starts: int) -> bool:
+        """Whether a run goes on: the game says so in its files, or shows it on the screen when its files come at the end."""
+        if mark := self.profile.running:
+            return self.machine.look([mark])[mark] >= screen.SEEN
+        return self._counts(folder, log)[0] > starts
 
     def _started(self, folder: Path, log: Path, starts: int, keys) -> bool:
         """Whether the run started. Keys that do not look at the screen are pressed once more when it did not start
@@ -567,7 +662,7 @@ class Series(QObject):
         again = self.machine.now() + RETRY if blind else None
         ends = self.machine.now() + START_WAIT
         while self.machine.now() < ends:
-            if self._counts(folder, log)[0] > starts:
+            if self._begun(folder, log, starts):
                 return True
             self._alive()
             if again is not None and self.machine.now() >= again:
@@ -575,7 +670,7 @@ class Series(QObject):
                 self._keys(keys)
                 ends = self.machine.now() + START_WAIT
             self.machine.sleep(POLL)
-        return self._counts(folder, log)[0] > starts
+        return self._begun(folder, log, starts)
 
     def _shown(self, log: Path, mark: int) -> None:
         """Until the results are on screen (17-12-2026: an R pressed before them was lost), and a moment more."""
@@ -590,7 +685,8 @@ class Series(QObject):
         ends = self.machine.now() + RESULTS_WAIT
         per_run = bool(self.profile.results)
         while True:
-            found = games.results(folder / self.profile.results if per_run else folder, began, per_run)
+            found = games.results(folder / self.profile.results if per_run else folder, began,
+                                  self.profile.report if per_run else "")
             if found:
                 try:
                     return games.read_result(found[-1])
@@ -600,13 +696,14 @@ class Series(QObject):
                 raise Stopped("The game wrote no results.")
             self.machine.sleep(POLL)
 
-    def _copy(self, frametimes: Path) -> Path:
+    def _copy(self, result: games.Result) -> Path:
         """A frames.csv in a folder per run gets the name of a results file's twin, which Compare reads the game from:
         <program>_<host>_frametimes_<the folder's date>.csv."""
+        frametimes = result.frametimes
         self.runs.mkdir(parents=True, exist_ok=True)
         name = frametimes.name
         if self.profile.results:
-            stamp = frametimes.parent.name.removeprefix("benchmark_")
+            stamp = result.path.parent.name.removeprefix("benchmark").lstrip("_ ")
             name = f"{Path(self.profile.program).stem}_{socket.gethostname()}{games.FRAMETIMES}{stamp}{frametimes.suffix}"
         target = self.runs / name
         shutil.copy2(frametimes, target)

@@ -309,8 +309,8 @@ class Board:
         for key, value in changes.items():
             setting = BY_KEY[key]
             if self.registry.read(setting) == value:
-                # A power plan's value counts at once. Put back in the same start: nothing is left to wait for
-                if setting.power[0]:
+                # One that counts at once, and one put back in the same start: nothing is left to wait for
+                if setting.at_once:
                     self.changed.pop(key, None)
                 elif self.is_on(setting) and abs(self.changed.get(key, 0) - start) < SAME_START:
                     del self.changed[key]

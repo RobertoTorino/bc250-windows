@@ -85,7 +85,7 @@ def test_icons_are_beside_the_package():
 
 
 def test_the_window_opens_with_every_setting_on(window):
-    assert window.windowTitle() == APP_NAME and window.columns == 3
+    assert window.windowTitle() == APP_NAME and window.columns == 4
     assert [one.words() for one in window.boxes] == ["On"] * len(SETTINGS)
     assert not window.apply_button.isEnabled() and not window.undo_button.isEnabled()
 
@@ -113,8 +113,8 @@ def test_apply_asks_once_and_undo_all_puts_it_back(window):
     window.runner.yes()
     settle(window)
     assert len(window.runner.commands) == 1 and window.said == DONE
-    assert {one.words() for one in window.boxes if one.setting.key != "powerbutton"} == {"Off after a restart"}
-    assert box(window, "powerbutton").words() == "Off"             # the power plan's value counts at once
+    assert {one.words() for one in window.boxes if not one.setting.at_once} == {"Off after a restart"}
+    assert {one.words() for one in window.boxes if one.setting.at_once} == {"Off"}
     window.pad_button("y")
     window.runner.yes()
     settle(window)
@@ -197,6 +197,20 @@ def test_every_text_fits_its_box(window):
         wide = look.W - 2 * look.EDGE
         used = QFontMetrics(font).boundingRect(QRect(0, 0, wide, 500), int(Qt.TextFlag.TextWordWrap), f"Off: {setting.loss}")
         assert used.height() <= 64 and used.width() <= wide, setting.name
+
+
+def test_every_box_and_button_fits_a_full_hd_screen(window):
+    QApplication.processEvents()
+    assert window.scroll.verticalScrollBar().maximum() == 0
+
+
+def test_game_bars_recording_goes_off_without_an_administrator(window):
+    box(window, "gamebar").click()
+    assert window.apply_button.caption == "1 change"
+    window.pad_button("x")
+    settle(window)
+    assert not window.runner.commands and window.board.registry.values["gamebar"] == 0
+    assert window.said == DONE_NOW and box(window, "gamebar").words() == "Off" and not window.restart_button.isEnabled()
 
 
 def test_the_power_button_alone_needs_no_restart(window):

@@ -1,3 +1,7 @@
+Changelog: 23-12-2026 08:59:56
+
+Fixed. pauses keeps Windows Update stopped for the whole series. Windows turned it on again by itself after three minutes, and installed an update in a counted run (Windows on BC-250, 23-12-2026).
+
 Changelog: 22-12-2026 22:59:32
 
 Version 1.7.0.

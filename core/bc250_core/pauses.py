@@ -6,7 +6,9 @@ them back. A restart of Windows starts the services too. The updaters are tasks 
 restart, so a task of our own turns them on again: after the game, or when Windows starts. It then removes itself.
 
 Windows Update goes along with the updaters when an app asks for it (windows_update): a search of it took 10 s of a run in a
-series (20-12-2026). Its two services stop and cannot start, and the same task gives them back the start they had.
+series (20-12-2026). Its two services stop and cannot start, and the same task gives them back the start they had. Windows
+turned one on again by itself after three minutes, and installed an update in a run (23-12-2026): the cmd.exe that waits
+stops them again at every look.
 
 Only an administrator sees the browsers' tasks, so the app itself cannot tell which are on. One that the user turned off
 stays off."""
@@ -76,7 +78,11 @@ def command(services: list[str], flag: Path, updaters: bool = False, first: str 
     steps += [f"net stop {name} /y" for name in services]
     if updaters:
         steps.append(f'powershell -NoProfile -NonInteractive -Command "{pause(windows_update)}"')
-    steps.append(f'(for /l %i in (1,1,{HOURS * 3600 // LOOKS}) do @if exist "{flag}" ping -n {LOOKS + 1} 127.0.0.1 >nul)')
+    # No pipe here: each would start two more copies of cmd.exe at every look
+    hold = "".join(f"&sc config {name} start= disabled >nul&sc stop {name} >nul"
+                   for name in sorted(UPDATE) if updaters and windows_update)
+    steps.append(f'(for /l %i in (1,1,{HOURS * 3600 // LOOKS}) do @if exist "{flag}" '
+                 f'(ping -n {LOOKS + 1} 127.0.0.1 >nul{hold}))')
     if updaters:
         steps.append(f'schtasks /run /tn "{TASK}"')
     return f'/d /s /c "{" & ".join(steps + [f"net start {name}" for name in services])}"'

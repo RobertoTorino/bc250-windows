@@ -7,7 +7,7 @@ import pytest
 from PyQt6.QtGui import QImage, QPainter
 
 from game_benchmark import screen
-from game_benchmark.profiles import PROFILES, See
+from game_benchmark.profiles import PROFILES, If, See, flat
 
 
 def shot(mark: screen.Mark, right: int = 0, down: int = 0) -> QImage:
@@ -20,8 +20,9 @@ def shot(mark: screen.Mark, right: int = 0, down: int = 0) -> QImage:
 
 
 def marks() -> list[screen.Mark]:
-    found = [step for profile in PROFILES for step in (*profile.to_benchmark, *profile.again) if isinstance(step, See)]
-    return sorted({mark for step in found for mark in (step.mark, step.skip, step.other) if mark}, key=lambda mark: mark.name)
+    steps = [step for profile in PROFILES for step in flat((*profile.to_benchmark, *profile.again, *profile.quit))]
+    found = {mark for step in steps if isinstance(step, See) for mark in (step.mark, step.skip, step.other) if mark}
+    return sorted(found | {step.mark for step in steps if isinstance(step, If)}, key=lambda mark: mark.name)
 
 
 @pytest.mark.parametrize("mark", marks(), ids=lambda mark: mark.name)

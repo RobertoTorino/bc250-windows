@@ -2,7 +2,8 @@
 """A Windows board with Shadow of the Tomb Raider on it, for the series: the game answers the keys as the real one did on
 Bazzite on 17-12-2026, from the screens it showed on 21-12-2026. R starts a run that ends at once and writes the results, as the game does at its results screen.
 The registry is a dictionary of its own, so no test writes to Windows' registry. Cyberpunk 2077 is the other game: it
-shows its screens as the real one did, B and Enter run its benchmark, which writes a folder per run."""
+shows its screens as the real one did, B and Enter run its benchmark, which writes a folder per run. Far Cry 6 is started by
+Ubisoft Connect, takes clicks, and writes a report when a run ends."""
 
 from __future__ import annotations
 
@@ -11,8 +12,8 @@ import os
 import time
 from pathlib import Path
 
-from game_benchmark import games, measures, screen
-from game_benchmark.profiles import CYBERPUNK, SOTTR
+from game_benchmark import games, measures, recorder, screen
+from game_benchmark.profiles import CYBERPUNK, FARCRY6, SOTTR
 
 BOARD = {"Cores": "8 cores, 16 threads", "GPU clock limit": "1800 MHz", "Memory split": "8192 MB",
          "CPU clock limit": "100% of 3200 MHz, High performance", "Windows": "26H2 build 26300.10253",
@@ -163,6 +164,18 @@ class FakeMachine:
 
     def pointer_away(self) -> None:
         self.pointer += 1
+
+    def click(self, x: int, y: int) -> bool:
+        return True
+
+    def recorder_problem(self) -> str:
+        return ""
+
+    def start_recording(self, profile) -> None:
+        raise AssertionError("this game keeps its own frame times")
+
+    def stop_recording(self) -> Path | None:
+        return None
 
     def there(self) -> set[screen.Mark]:
         """The marks on the screen now."""
@@ -365,3 +378,158 @@ class FakeCyberpunk(FakeMachine):
         for path in (run / games.FRAMES, run / games.SUMMARY):
             os.utime(path, (self.clock, self.clock))
         self._show("results")
+
+
+FC6_FILE = ('<GamerProfile>\n\t<ProfileSpecificGameProfile Language="0" UILanguage="0">\n\t</ProfileSpecificGameProfile>\n\t<RenderProfile '
+            'GPUId="21" VideoModeProfile="1" AntiAliasingMode="2" MotionBlur="1" Quality="high" QualityEditor="editor" '
+            'VSyncPreset="off" FOV="75" FrameRateLockEnabled="0" FrameRateLockValue="60" ResolutionScale="1" '
+            'DynamicResolutionEnabled="0" DynamicResolutionFrameRateLimit="0" HDTexturesEnabled="0" DxrReflections="0" '
+            'DxrShadows="0" VrsParticleBufferEnabled="0">\n\t\t<VideoModeProfileFullscreen windowMode="0" width="1920" '
+            'height="1080" hdr="0" refreshRateNumerator="148500000" refreshRateDenominator="2475000" />\n\t\t'
+            '<VideoModeProfileWindow windowMode="3" width="1920" height="1080" hdr="0" />\n\t\t<ResolutionConfig '
+            'FidelityFxSuperResolutionEnabled="0" FidelityFxCASEnabled="0" />\n\t</RenderProfile>\n</GamerProfile>\n')
+
+
+def farcry6_report(average: int, frames: int, seconds: list[int], **changed: str) -> str:
+    """The game's result.html, without its pictures and fonts."""
+    options = {"Average FPS": average, "Frames Rendered": frames, "GPU": "BC-250 GPU", **FARCRY6.checked,
+               **{name.replace("_", " "): value for name, value in changed.items()}}
+    listed = "".join(f'<div class = "option"> \n <div class = "option_name">{name}:</div>\n '
+                     f'<div class = "option_value">{value}</div>\n</div>\n' for name, value in options.items())
+    return f"<html>{listed}<script>const data = [{','.join(map(str, seconds))}];\nconst time = {len(seconds) + 1};</script></html>"
+
+
+class FakeFarCry6(FakeMachine):
+    """Far Cry 6 from Ubisoft Connect: a film Space skips on its second press, a page over the menu, a message of Ubisoft Connect
+    that only goes with its cross, and a folder that comes when a run of RUN seconds ends."""
+
+    RUN, LOADS = 30.0, 20.0
+
+    def __init__(self, root: Path) -> None:
+        FakeMachine.__init__(self, root)
+        self.folder = root / "Documents" / FARCRY6.documents
+        (self.folder / FARCRY6.results).mkdir(parents=True)
+        self.file = self.folder / FARCRY6.settings
+        self.file.write_text(FC6_FILE, encoding="utf-8")
+        self.shown, self.since, self.spaces = "off", 0.0, 0
+        self.popup, self.overlay = True, False
+        self.clicks: list[tuple[int, int]] = []
+        self.recording: Path | None = root / "recording.csv"
+        self.recordings: list[str] = []         # "start" and "stop"
+        self.no_recorder = ""
+        self.frames_missing: set[int] = set()   # the runs PresentMon records nothing of
+        self.pointer_in_run = 0
+        self.refused = 0                        # how many starts Ubisoft Connect loses, as it did when it crashed
+        self.launched: list[float] = []
+
+    def documents(self, profile) -> Path:
+        return self.folder
+
+    def write_settings(self, profile) -> None:
+        games.write_attributes(self.file, profile)
+
+    def launch(self, profile) -> str:
+        self.launched.append(self.clock)
+        if len(self.launched) <= self.refused:
+            return ""
+        self.on = True
+        self._show("logos")
+        return ""
+
+    def _show(self, name: str) -> None:
+        self.shown, self.since = name, self.clock
+
+    def _now(self) -> str:
+        """The screen, after what changes by itself."""
+        past = self.clock - self.since
+        if self.shown == "logos" and past >= 40:
+            self._show("film")
+        elif self.shown == "loading" and past >= self.LOADS:
+            self._show("run")
+        elif self.shown == "run" and past >= self.RUN:
+            self._end()
+        elif self.shown == "leaving" and past >= 6:
+            self._show("options")
+        return self.shown
+
+    def there(self) -> set[screen.Mark]:
+        shown = self._now()
+        if self.overlay:
+            return {screen.FC6_OVERLAY} | ({screen.FC6_POPUP} if self.popup else set())
+        found = {{"menu": screen.FC6_MENU, "welcome": screen.FC6_WELCOME, "options": screen.FC6_OPTIONS,
+                  "run": screen.FC6_RUNNING, "results": screen.FC6_RESULTS, "quit": screen.FC6_QUIT}.get(shown)} - {None}
+        return found | ({screen.FC6_POPUP} if self.popup and shown not in ("logos", "film") else set())
+
+    def press(self, name: str) -> bool:
+        self.pressed.append(name)
+        shown = self._now()
+        if name == "shift+f2":
+            self.overlay = not self.overlay
+        elif self.overlay:
+            pass
+        elif shown == "film" and name == "space":
+            self.spaces += 1
+            if self.spaces == 2:
+                self._show("welcome")
+        elif shown == "welcome" and name == "space":
+            raise AssertionError("Space opens a page of Ubisoft Connect here")
+        elif shown == "welcome" and name == "esc":
+            self._show("menu")
+        elif shown == "results" and name == "esc":
+            self._show("leaving")
+        elif shown == "options" and name == "esc":
+            self._show("menu")
+        elif shown == "quit" and name == "space":
+            self.on = False
+        return True
+
+    def click(self, x: int, y: int) -> bool:
+        self.clicks.append((x, y))
+        shown = self._now()
+        if self.overlay:
+            self.popup = self.popup and (x, y) != (1849, 75)
+        elif shown == "menu" and (x, y) == (330, 513):
+            self._show("options")
+        elif shown == "menu" and (x, y) == (330, 581):
+            self._show("quit")
+        elif shown == "options" and (x, y) == (395, 992):
+            self.runs += 1
+            self._show("loading")
+        return True
+
+    def cpu_time(self, program: str):
+        self._now()
+        return super().cpu_time(program)
+
+    def pointer_away(self) -> None:
+        super().pointer_away()
+        self.pointer_in_run += self._now() == "run"
+
+    def recorder_problem(self) -> str:
+        return self.no_recorder
+
+    def start_recording(self, profile) -> None:
+        self.recordings.append("start")
+
+    def stop_recording(self) -> Path | None:
+        if self.recordings[-1:] != ["start"]:
+            return None
+        self.recordings.append("stop")
+        rows = [] if self.runs in self.frames_missing else self._frames()
+        self.recording.write_text(f"Application,{recorder.COLUMN}\nFarCry6Trial.exe,NA\n"
+                                  + "".join(f"FarCry6Trial.exe,{value}\n" for value in rows), encoding="utf-8")
+        return self.recording
+
+    def _frames(self) -> list[float]:
+        """Its loading, the run at 40 and 50 FPS in turn, and the results at 60."""
+        run = [value for second in range(int(self.RUN)) for value in ([25.0] * 40 if second % 2 else [20.0] * 50)]
+        return [16.667] * 200 + [100.0] * 30 + run + [16.667] * 300
+
+    def _end(self) -> None:
+        self._show("results")
+        run = self.folder / FARCRY6.results / f"benchmark 2026-12-23_01-{10 + self.runs:02d}-00"
+        run.mkdir()
+        report = run / FARCRY6.report
+        seconds = [40 if second % 2 else 50 for second in range(int(self.RUN))]
+        report.write_text(farcry6_report(45, sum(seconds), seconds, **self.wrong), encoding="utf-8")
+        os.utime(report, (self.clock, self.clock))

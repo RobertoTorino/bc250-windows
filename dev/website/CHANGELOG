@@ -1,3 +1,7 @@
+Changelog: 23-12-2026 09:00:53
+
+Added. The benchmark report says with a star that its results come from the games' own built-in benchmarks, and that no gameplay was recorded or tested (owner, 23-12-2026).
+
 Changelog: 22-12-2026 20:03:04
 
 Fixed. The article has a line for EFI Bootloader in the place of Win Persistent ACPI. The website app said that words were missing, and its tests failed.

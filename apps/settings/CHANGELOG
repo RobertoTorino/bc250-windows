@@ -1,3 +1,8 @@
+Changelog: 23-12-2026 08:59:04
+
+Added. Game Bar recording can go off, and back on with Undo all. It needs no administrator and no restart. Windows turned it on again by itself after a new GPU driver (owner, 23-12-2026).
+Changed. The boxes are narrower, with four beside each other, so the buttons under them stay on the screen.
+
 Changelog: 22-12-2026 22:59:31
 
 Release 0.6.0.

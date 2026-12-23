@@ -30,6 +30,12 @@ class Setting:
     package: str = ""                   # the package's family name: off removes it for this user
     ends: str = ""                      # a program that Windows starts all the same: a task ends it after the sign-in
     power: tuple[str, str] = ("", "")   # a value of the active power plan: its part and its setting. It counts at once
+    next_game: bool = False             # Windows reads it when a game starts, so it needs no restart
+
+    @property
+    def at_once(self) -> bool:
+        """Whether a change counts without a restart of Windows."""
+        return self.next_game or bool(self.power[0])
 
 
 def _service(key: str, name: str, loss: str, service: str, normal: int) -> Setting:
@@ -52,6 +58,9 @@ SETTINGS = (
     # settings page offers Shut down for the power button, not for the sleep button.
     Setting("powerbutton", "Sleep on the power button", "the button shuts the board down", "", POWER_BUTTON, SHUT_DOWN, SLEEP,
             (0, SLEEP, 2, SHUT_DOWN, 4), power=(BUTTONS, POWER_BUTTON)),
+    # Windows turned it on again by itself at the sign-in after a new GPU driver (Windows on BC-250, 23-12-2026)
+    Setting("gamebar", "Game Bar recording", "no recordings or clips of your games with Game Bar", r"System\GameConfigStore",
+            "GameDVR_Enabled", 0, 1, (None, 0, 1), user=True, next_game=True),
     # Not SysMain: without it Windows does not compress memory. A series of Cyberpunk 2077 on Windows on BC-250 was not
     # faster, and used 0.8 GB more memory and more of the swap file (20-12-2026).
 )

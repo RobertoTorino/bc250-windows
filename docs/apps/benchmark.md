@@ -59,14 +59,24 @@ Compare and Logs have symbols of their own after these.
 This page plays a game's own benchmark five times, with nobody at the keys. The first run warms the game up and does not
 count. The other four count.
 
-The app knows two games: Shadow of the Tomb Raider and Cyberpunk 2077. Before the series, the app writes the agreed
-settings. Shadow of the Tomb Raider's go into the game's key in the registry. Cyberpunk 2077's go into its settings
-file. They are the same values as BC-250 Game Benchmark writes on Bazzite. For Cyberpunk 2077 they include English voices,
-subtitles and screen texts.
+The app knows three games: Shadow of the Tomb Raider, Cyberpunk 2077 and Far Cry 6. Before the series, the app writes the
+agreed settings. Shadow of the Tomb Raider's go into the game's key in the registry. Those of the other two go into the
+game's own settings file. For the first two games they are the same values as BC-250 Game Benchmark writes on Bazzite,
+which does not know Far Cry 6 yet. For Cyberpunk 2077 they include English voices, subtitles and screen texts, and for
+Far Cry 6 English screen texts.
+
+Far Cry 6 runs at 1920 x 1080 with the High preset and **Resolution Scale** 2.0, so the game draws in 3840 x 2160. At 1.0 the
+processor holds the game back, and the GPU does not reach its full clock. The app writes these settings over your own,
+and does not put yours back. To play with your own again, set them in the game, under **Options**, **Video**.
 
 A GOG game starts directly. GOG Galaxy and Steam stay closed, so they take nothing from the game. Cyberpunk 2077's own
-launcher is skipped. Only a game that GOG has not installed starts through Steam. Start the game once yourself before
+launcher is skipped. Another game that GOG has not installed starts through Steam. Start the game once yourself before
 its first series.
+
+Far Cry 6 starts through Ubisoft Connect and does not run without it. Install the free demo there, called
+**Far Cry 6 Trial**: it has the benchmark too, and no end date. The app knows the demo only, not the full game. Sign in to Ubisoft Connect
+before a series. Ubisoft Connect sometimes restarts itself, and the game it was starting then closes. When the game is not there
+after a minute, the app asks Ubisoft Connect once more.
 
 Play first looks at the settings of Windows and of the GPU driver. When one is not right, it names it and starts nothing.
 **Start anyway** is for a test of that setting. `steps.log` then keeps which ones were not right.
@@ -76,7 +86,8 @@ Play first looks at the settings of Windows and of the GPU driver. When one is n
 | Hibernation | Off | `powercfg /hibernate off` |
 | The Windows hypervisor | Off. WSL and virtual machines do not work without it | `bcdedit /set hypervisorlaunchtype off`, then restart |
 | Windows Search | Off | `sc.exe config WSearch start= disabled` and `sc.exe stop WSearch` |
-| Game Bar and its recording | Off | In the Windows settings, under **Gaming** |
+| Game Bar | Closed | In the Windows settings, under **Gaming** |
+| Game Bar's recording | Off | In [Win Settings Manager](settings.md), with **Game Bar recording** |
 | DS4Windows | Closed | Exit it from its icon beside the clock |
 | The GPU driver's game logs | Off | In [Win GPU Driver](driver.md) |
 | The desktop | 1920 x 1080 at 100%, also at a first series | In the Windows settings, under **System**, **Display** |
@@ -99,7 +110,7 @@ Play then looks at what takes something from the game. It asks what to do about 
 
 | Row | What happens |
 |---|---|
-| A launcher, a web browser, XDM or a large program | Closes, as in [Win Game Loader](loader.md#before-a-game-starts). Steam is not in the list when it has to start the game. |
+| A launcher, a web browser, XDM or a large program | Closes, as in [Win Game Loader](loader.md#before-a-game-starts). Steam or Ubisoft Connect is not in the list when it has to start the game. |
 | BC250 Windows Suite, the portal | Closes, when it is open. Open it again after the series. While it installs or downloads, the row is unchecked and it stays open. |
 | Nexus Flight Recorder | Stops for the series |
 | WSL | Shuts down, with all that runs in it |
@@ -108,7 +119,7 @@ Play then looks at what takes something from the game. It asks what to do about 
 | Widgets | Closes. Windows can open it again. |
 | Windows telemetry, print spooler, Everything (file search) | The service stops. Windows asks for an administrator once. |
 | The updaters of Brave, Edge, Google and OneDrive | They do not start during the series. The same question of Windows covers them. |
-| Windows Update, in the same row | Its services `UsoSvc` and `wuauserv` stop and cannot start during the series. Until it ends, Windows finds no updates, and Windows Defender may get no new definitions. |
+| Windows Update, in the same row | Its services `UsoSvc` and `wuauserv` stop and cannot start during the series. Windows can turn them on again by itself, so the app stops them again every 10 seconds. Until the series ends, Windows finds no updates, and Windows Defender may get no new definitions. |
 
 **Start benchmark** does the checked rows. Uncheck a row to leave it as it is for this one series. The next time, every
 row is checked again, except WSL and large programs that may have unsaved work. The series does not start when Windows
@@ -137,9 +148,17 @@ For Cyberpunk 2077 it waits for these screens:
 - a page of **Settings**, and then the **Graphics** page
 - the question **Run Benchmark**
 
+For Far Cry 6 it waits for these screens:
+
+- the main menu. **Space**, pressed twice, skips the film before it, and **Esc** closes a page of Ubisoft Connect
+- a message of Ubisoft Connect that the GPU driver is out of date. It lies over the game's frame rates. **Shift** and
+  **F2** opens Ubisoft Connect, where the message has a cross. The app clicks it and closes Ubisoft Connect again
+- **Options**, where the app clicks **Benchmark**
+- the benchmark itself, and then its results
+
 The app knows each screen by a spot that looks the same every time, such as a menu or a button. The pictures of these
-spots come from a screen of 1920 x 1080. The app looks only between runs, never during one. It keeps no picture of your
-screen.
+spots come from a screen of 1920 x 1080. The app looks only between runs, never during one. For Far Cry 6 it also looks at the first second of a run, to see that it
+began. It keeps no picture of your screen.
 
 The app keeps the series after every step. When a series stops, a run hangs or the board restarts, you don't start
 over. Play then goes on with the runs that are left, after a new warm-up that does not count. The board must be the same
@@ -162,6 +181,7 @@ The text names the run and says what to press, step by step. After a run, the ga
 - In Shadow of the Tomb Raider, press **R** on the results.
 - In Cyberpunk 2077, press **Esc** and **Enter** on the results, and **Space** on the title screen. Choose
   **Settings**, then **Graphics**, and press **B** and **Enter**.
+- In Far Cry 6, press **Esc** on the results. In **Options**, choose **Benchmark**, the last row.
 
 Click on an empty spot in the game first, so no row of a menu is chosen. The series goes on by itself once the benchmark
 runs. It waits as long as you need. Stop ends a paused series at once, and the game with it.
@@ -170,7 +190,13 @@ runs. It waits as long as you need. Stop ends a paused series at once, and the g
 
 The frame rate comes from the file the game writes itself. **1% low** is the frame rate of the slowest 1% of the frames.
 
-The app reads the GPU's values every 5 seconds and the others once a second. No other program records the game. Each value is the mean over the
+Far Cry 6 writes no time for each frame, so PresentMon records them beside the game. [Win Quickfix](quickfix.md) installs
+PresentMon under **Binaries**, and its **Logging** gives you the right to record. The app cuts the run out of the recording: the
+part that fits the frame rate of each second in the game's report. A run without such a part does not count, and a
+warm-up without one stops the series. The average then comes from the recorded frames, because the game's own report
+gives whole numbers only.
+
+The app reads the GPU's values every 5 seconds and the others once a second. No other program records the first two games. Each value is the mean over the
 benchmark itself, without the loading before it.
 
 | Card | Values | Where they come from |
@@ -252,3 +278,29 @@ Logs lists every run of both systems. Uncheck a run to leave it out of Compare.
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-bazzite-logs\` | The Bazzite runs that Add copied, with their readings |
 
 The folders stay when you remove the app.
+
+## Games that do not suit this benchmark
+
+We looked at these games too. The table says why each one is not in the app. It is about our benchmark on a BC-250, not
+about the games themselves. A newer GPU driver or another version of a game can change it.
+
+| Game | Board | Why not |
+|---|---|---|
+| Red Dead Redemption 2 | Windows and Bazzite on BC-250 | Too heavy, and it needs changes to the system. The Steam version ran out of memory on Bazzite, with 6 GB for the GPU |
+| Horizon Zero Dawn | Windows on BC-250 | It freezes during its intro, and the intro is very long |
+| Detroit: Become Human | Windows on BC-250 | Too heavy, and it needs changes to the system |
+| Forza Horizon 5 | Windows on BC-250 | Too heavy. It also needs the Xbox app, which leaves four services running in the background |
+| GRID Legends | Bazzite on BC-250 | Too heavy: it asks for 16 GB of RAM. It also needs the EA app |
+| Steep | Windows on BC-250 | It runs well, but the processor holds it back. The GPU works at about half its strength, so a faster driver hardly shows |
+| Watch Dogs: Legion | Windows on BC-250, driver 39v9 | Very many errors in the picture |
+
+What this says about a new game:
+
+- **Memory:** with 8 GB for the GPU, about 7.6 GB is left for Windows or Bazzite and the game. Look for a game that
+  asks for 8 GB of RAM or less.
+- **The GPU must be the limit.** When the processor holds a game back, the benchmark says little about the GPU driver.
+  A higher resolution scale can solve that, as in Far Cry 6.
+- **No changes to the system.** Both systems must run the game as they are, or the comparison is not fair.
+- **No extra services.** What a store or a launcher leaves running takes something from every other game too.
+- **A benchmark of its own,** that keys can start and that gives the same result each time.
+- **A right picture.** A frame rate says nothing when the picture has errors.

@@ -6,14 +6,16 @@ the same values as BC-250 Game Benchmark's on Bazzite, so both systems run with 
 
 A key step's name is a key of keys.CODES or POINTER. POINTER is the pointer to the lower right corner, where it covers
 nothing and where a menu that follows the pointer starts from. A See step waits until a mark of screen.py is on screen,
-so the next key goes in when the game takes it (owner, 21-12-2026)."""
+so the next key goes in when the game takes it (owner, 21-12-2026). A Click step is for a menu that has no keys of its own, and an
+If step is for a screen that does not always come."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
 from .screen import (CYBERPUNK_GRAPHICS, CYBERPUNK_INTRO, CYBERPUNK_MENU, CYBERPUNK_QUESTION, CYBERPUNK_SETTINGS,
-                     CYBERPUNK_TITLE, SOTTR_BENCHMARK, SOTTR_CREDITS, SOTTR_LIST, SOTTR_OPTIONS, SOTTR_QUIT,
+                     CYBERPUNK_TITLE, FC6_MENU, FC6_OPTIONS, FC6_OVERLAY, FC6_POPUP, FC6_QUIT, FC6_RESULTS, FC6_RUNNING,
+                     FC6_WELCOME, SOTTR_BENCHMARK, SOTTR_CREDITS, SOTTR_LIST, SOTTR_OPTIONS, SOTTR_QUIT,
                      SOTTR_RESULTS, SOTTR_THANKS, Mark)
 
 POINTER = "pointer"
@@ -22,26 +24,48 @@ POINTER = "pointer"
 @dataclass(frozen=True)
 class See:
     """Until *mark* is on screen, *wait* s at most, and *then* s more before the next key: a screen that has just come
-    can let a key pass. While it is not there, *press* is pressed after each look, and a screen with *skip* gets
+    can let a key pass. While it is not there, *press* is pressed after each look, *times* times, and a screen with *skip* gets
     *skip_key*, also when that screen lies over the mark's. *other* counts as the mark too: a chosen row of a menu looks
     different, so a menu has a mark on two rows (21-12-2026: it came up with Quit Game chosen, and was not seen)."""
     mark: Mark
     wait: float
     then: float = 1.0
     press: str = ""
+    times: int = 1
     skip: Mark | None = None
     skip_key: str = "space"
     other: Mark | None = None
 
 
-# A step to the benchmark: a key and the seconds to wait after it, or a See
-Step = tuple[str, float] | See
+@dataclass(frozen=True)
+class Click:
+    """A click at *x*, *y* of a screen of 1920 x 1080, and *wait* s after it."""
+    x: int
+    y: int
+    wait: float
+
+
+@dataclass(frozen=True)
+class If:
+    """*steps*, only when *mark* comes on screen within *wait* s."""
+    mark: Mark
+    wait: float
+    steps: tuple[Step, ...]
+
+
+# A step to the benchmark: a key and the seconds to wait after it, a See, a Click or an If
+Step = tuple[str, float] | See | Click | If
+
+
+def flat(steps: tuple[Step, ...]) -> list[Step]:
+    """The steps, with those of each If among them."""
+    return [one for step in steps for one in ([step, *flat(step.steps)] if isinstance(step, If) else [step])]
 
 
 @dataclass(frozen=True)
 class Profile:
     title: str                          # as names.py gives it
-    steam_id: int                       # its number in Steam
+    steam_id: int                       # its number in Steam; 0 for a game that does not start through it
     program: str                        # the game's own process
     window: str                         # the title of its windows, the launcher's too; a pattern
     documents: str                      # its folder in the Documents folder
@@ -51,8 +75,13 @@ class Profile:
     checked: dict[str, str] = field(default_factory=dict, repr=False)    # the results file's, as values gives them
     gog: str = ""                       # its number at GOG: a game GOG installed starts without a launcher
     arguments: tuple[str, ...] = ()     # what GOG's starts with, beside GOG's own arguments for it
-    settings: str = ""                  # its settings file in the home folder, of "group/name": value; instead of registry
+    ubisoft: str = ""                   # its number at Ubisoft Connect, which has to start it
+    settings: str = ""                  # its settings file in the home folder, of "group/name": value; instead of registry.
+    #                                     An .xml is in documents, of "element/attribute": value
     results: str = ""                   # its folder in documents with a folder per run; instead of the log's lines
+    report: str = "summary.json"        # the file in that folder which ends a run
+    running: Mark | None = None         # on screen while a run goes on, for a game whose folder comes when the run ends
+    recorded: bool = False              # the game keeps no frame times, so PresentMon records them
     desktop: str = ""                   # what the game's log says of the desktop
     launcher: tuple[Step, ...] = ()     # from the launcher to the game
     menu_wait: float = 0                # s from the launcher to the main menu
@@ -348,7 +377,91 @@ CYBERPUNK = Profile(
     quit=(*_BACK, ("down", 1.0), ("down", 1.0), ("down", 1.0), ("enter", 2.0)),
 )
 
-PROFILES = (SOTTR, CYBERPUNK)
+# Far Cry 6 from Ubisoft Connect, which has to run beside it. The free trial has the benchmark too, and is the one that is known.
+# The values are the High preset as the game wrote it on 23-12-2026, and Resolution Scale 2.0 (owner, 23-12-2026): at 1.0 the
+# processor was the limit and the GPU ran at 1050 to 1300 MHz. At 2.0 the GPU is 95 to 100% busy at 1800 MHz.
+FC6_VALUES = {
+    "RenderProfile/VideoModeProfile": "1",
+    "RenderProfile/AntiAliasingMode": "2",
+    "RenderProfile/MotionBlur": "1",
+    "RenderProfile/Quality": "high",
+    "RenderProfile/VSyncPreset": "off",
+    "RenderProfile/FOV": "75",
+    "RenderProfile/FrameRateLockEnabled": "0",
+    "RenderProfile/ResolutionScale": "2",
+    "RenderProfile/DynamicResolutionEnabled": "0",
+    "RenderProfile/HDTexturesEnabled": "0",
+    "RenderProfile/DxrReflections": "0",
+    "RenderProfile/DxrShadows": "0",
+    "RenderProfile/VrsParticleBufferEnabled": "0",
+    "VideoModeProfileFullscreen/windowMode": "0",
+    "VideoModeProfileFullscreen/width": "1920",
+    "VideoModeProfileFullscreen/height": "1080",
+    "VideoModeProfileFullscreen/hdr": "0",
+    "VideoModeProfileFullscreen/refreshRateNumerator": "148500000",
+    "VideoModeProfileFullscreen/refreshRateDenominator": "2475000",
+    "ResolutionConfig/FidelityFxSuperResolutionEnabled": "0",
+    "ResolutionConfig/FidelityFxCASEnabled": "0",
+    # English, so the app knows the game's screens by their words
+    "ProfileSpecificGameProfile/UILanguage": "0",
+}
+
+# What its report says of the values that matter for the speed
+FC6_CHECKED = {
+    "Window Mode": "Fullscreen",
+    "Display Resolution": "1920 x 1080",
+    "Refresh Rate": "60",
+    "Graphics Quality": "High",
+    "Texture Filtering": "High",
+    "Shadows": "High",
+    "Geometry and Vegetation": "High",
+    "Environment": "High",
+    "Water": "High",
+    "Terrain": "High",
+    "Volumetric Fog": "High",
+    "Anti-Aliasing": "TAA",
+    "V-SYNC": "OFF",
+    "Framerate Lock": "OFF",
+    "Resolution Scale": "2.00",
+}
+
+# Ubisoft Connect's message that the GPU driver is old lies over the game's frame rates at every start. A click on it does
+# nothing: Shift and F2 opens Ubisoft Connect over the game, and then the message has a cross (owner, 23-12-2026).
+_NO_POPUP = If(FC6_POPUP, 6, (("shift+f2", 0.5), See(FC6_OVERLAY, 15), Click(1849, 75, 1.5), ("shift+f2", 1.5),
+                              See(FC6_MENU, 15)))
+_TO_RUN = (Click(395, 992, 1.0), See(FC6_RUNNING, 120, then=0))      # Benchmark, the last row of Options. It loads for 25 s
+_TO_OPTIONS = (See(FC6_RESULTS, 30), ("esc", 1.0), See(FC6_OPTIONS, 60))
+
+FARCRY6 = Profile(
+    title="Far Cry 6",
+    steam_id=0,
+    program="FarCry6Trial.exe",
+    window="^FarCry.{0,2}6",
+    documents="My Games/Far Cry 6",
+    log="",
+    registry="",
+    values=FC6_VALUES,
+    checked=FC6_CHECKED,
+    ubisoft="61402",
+    settings="gamerprofile.xml",
+    results="benchmarks",
+    report="result.html",
+    running=FC6_RUNNING,
+    recorded=True,
+    menu_wait=25,                                       # its splash and first screens take no keys
+    settle=2,
+    # Space twice skips the film: the first only shows that Space skips it (owner, 23-12-2026)
+    to_benchmark=(See(FC6_MENU, 240, press="space", times=2, skip=FC6_WELCOME, skip_key="esc"), _NO_POPUP,
+                  Click(330, 513, 0.5), See(FC6_OPTIONS, 20), *_TO_RUN),
+    again=(*_TO_OPTIONS, *_TO_RUN),
+    by_hand=(_CLICK, "Press <b>Esc</b> until the main menu shows.",
+             "Choose <b>Options</b>, then <b>Benchmark</b>, the last row."),
+    by_hand_again=(_CLICK, "Do you see the results of a run? Press <b>Esc</b>.",
+                   "In <b>Options</b>, choose <b>Benchmark</b>, the last row."),
+    quit=(*_TO_OPTIONS, ("esc", 1.0), See(FC6_MENU, 20), Click(330, 581, 0.5), See(FC6_QUIT, 10), ("space", 1.0)),
+)
+
+PROFILES = (SOTTR, CYBERPUNK, FARCRY6)
 
 
 def for_title(title: str) -> Profile | None:

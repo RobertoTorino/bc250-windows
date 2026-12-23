@@ -4,13 +4,13 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4126 test functions (4126 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4145 test functions (4145 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
-| [apps/benchmark](#appsbenchmark) | 15 | 134 |  |
+| [apps/benchmark](#appsbenchmark) | 16 | 149 |  |
 | [apps/bios](#appsbios) | 6 | 60 |  |
 | [apps/bootloader](#appsbootloader) | 2 | 42 |  |
 | [apps/check](#appscheck) | 21 | 234 |  |
@@ -29,7 +29,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/quickfix](#appsquickfix) | 6 | 42 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
-| [apps/settings](#appssettings) | 2 | 32 |  |
+| [apps/settings](#appssettings) | 2 | 35 |  |
 | [apps/sftp](#appssftp) | 11 | 109 |  |
 | [apps/shadps4](#appsshadps4) | 16 | 161 |  |
 | [apps/ssd](#appsssd) | 4 | 41 |  |
@@ -38,7 +38,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 50 | 424 |  |
+| [core](#core) | 50 | 425 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 38 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 336 |  |
-| **All** | | **4126** | **0 s** |
+| **All** | | **4145** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -109,7 +109,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/benchmark
 
-134 tests in 15 files.
+149 tests in 16 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -135,6 +135,19 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_cyberpunk.py` | `test_the_keys_stop_where_a_screen_does_not_come` |  |  | The keys stop where a screen does not come. |
 | `test_cyberpunk.py` | `test_a_run_that_starts_by_the_last_of_the_keys_pressed_again_counts` |  |  | 21-12-2026: the keys pressed once more took 39 s, and the 30 s for the start ended while they were pressed. |
 | `test_cyberpunk.py` | `test_a_screen_that_does_not_come_asks_for_a_hand` |  |  | A screen that does not come asks for a hand. |
+| `test_farcry6.py` | `test_a_series_runs_five_times_and_four_count` |  |  | A series runs five times and four count. |
+| `test_farcry6.py` | `test_a_start_that_ubisoft_connect_loses_is_done_once_more` |  |  | A start that ubisoft connect loses is done once more. |
+| `test_farcry6.py` | `test_a_game_that_never_comes_is_asked_for_twice_only` |  |  | A game that never comes is asked for twice only. |
+| `test_farcry6.py` | `test_the_message_of_ubisoft_connect_does_not_always_come` |  |  | The message of ubisoft connect does not always come. |
+| `test_farcry6.py` | `test_a_run_with_another_scale_stops_the_series` |  |  | A run with another scale stops the series. |
+| `test_farcry6.py` | `test_a_warm_up_without_frames_stops_the_series` |  |  | A warm up without frames stops the series. |
+| `test_farcry6.py` | `test_a_later_run_without_frames_does_not_count` |  |  | A later run without frames does not count. |
+| `test_farcry6.py` | `test_without_presentmon_nothing_starts` |  |  | Without presentmon nothing starts. |
+| `test_farcry6.py` | `test_the_agreed_settings_are_written_and_the_rest_stays` |  |  | The agreed settings are written and the rest stays. |
+| `test_farcry6.py` | `test_the_report_is_read` |  |  | The report is read. |
+| `test_farcry6.py` | `test_the_run_is_cut_out_of_the_recording` |  |  | The run is cut out of the recording. |
+| `test_farcry6.py` | `test_a_recording_starts_and_stops_by_its_name` |  |  | A recording starts and stops by its name. |
+| `test_farcry6.py` | `test_ubisoft_connect_installs_and_starts_it` |  |  | Ubisoft connect installs and starts it. |
 | `test_frames.py` | `test_both_kinds_of_log_give_the_same_numbers` |  |  | Both kinds of log give the same numbers. |
 | `test_frames.py` | `test_a_games_own_log_is_of_the_system_it_is_read_for` |  |  | A games own log is of the system it is read for. |
 | `test_frames.py` | `test_a_log_without_every_frame_is_refused` |  |  | A log without every frame is refused. |
@@ -167,6 +180,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_history.py` | `test_a_board_that_is_no_table_is_no_error` |  |  | A board that is no table is no error. |
 | `test_keys.py` | `test_every_key_of_a_profile_has_a_code` |  |  | Every key of a profile has a code. |
 | `test_keys.py` | `test_a_press_is_a_down_and_an_up` |  |  | A press is a down and an up. |
+| `test_keys.py` | `test_keys_that_go_together_are_released_the_other_way_around` |  |  | Keys that go together are released the other way around. |
+| `test_keys.py` | `test_a_click_lands_on_the_same_spot_of_any_screen` |  |  | A click lands on the same spot of any screen. |
 | `test_keys.py` | `test_nothing_is_missing_on_windows` |  |  | Nothing is missing on windows. |
 | `test_keys.py` | `test_a_key_is_held_before_its_release` |  |  | Without the hold, Shadow of the Tomb Raider on Windows missed the Down key (18-12-2026). |
 | `test_logs.py` | `test_the_runs_folders_are_the_suites` |  |  | The runs folders are the suites. |
@@ -1942,7 +1957,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/settings
 
-32 tests in 2 files.
+35 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1963,6 +1978,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_board.py` | `test_a_broken_file_is_no_reason_to_stop` |  |  | A broken file is no reason to stop. |
 | `test_board.py` | `test_this_pc_is_read_without_an_error` |  |  | Reads Windows itself, and changes nothing. |
 | `test_board.py` | `test_the_power_button_counts_at_once` |  |  | A value of the power plan needs no restart: the box says Off at once, and Undo all puts Sleep back. |
+| `test_board.py` | `test_game_bars_recording_needs_no_restart_and_no_administrator` |  |  | Windows turned it on again after a new GPU driver, and a benchmark ran with it (23-12-2026). |
 | `test_board.py` | `test_powercfgs_answer_is_read` |  |  | Powercfgs answer is read. |
 | `test_board.py` | `test_the_power_button_is_read_off_this_pc` |  |  | The real power plan, read only: one of the five actions Windows has. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
@@ -1977,6 +1993,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_each_button_shows_its_highest_kind` |  |  | Each button shows its highest kind. |
 | `test_main_window.py` | `test_the_question_has_yes_no_and_cancel` |  |  | The question has yes no and cancel. |
 | `test_main_window.py` | `test_every_text_fits_its_box` |  |  | Every text fits its box. |
+| `test_main_window.py` | `test_every_box_and_button_fits_a_full_hd_screen` |  |  | Every box and button fits a full hd screen. |
+| `test_main_window.py` | `test_game_bars_recording_goes_off_without_an_administrator` |  |  | Game bars recording goes off without an administrator. |
 | `test_main_window.py` | `test_the_power_button_alone_needs_no_restart` |  |  | The power button alone needs no restart. |
 
 ## apps/sftp
@@ -2768,7 +2786,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-424 tests in 50 files.
+425 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2963,6 +2981,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pauses.py` | `test_nothing_chosen_asks_nothing` |  |  | Nothing chosen asks nothing. |
 | `test_pauses.py` | `test_a_declined_prompt_changes_nothing` |  |  | A declined prompt changes nothing. |
 | `test_pauses.py` | `test_the_command_puts_everything_back_in_order` |  |  | The command puts everything back in order. |
+| `test_pauses.py` | `test_windows_update_is_stopped_again_at_every_look` |  |  | Windows turned it on again after three minutes, and an update came in a counted run (23-12-2026). |
 | `test_pauses.py` | `test_a_script_of_the_app_runs_first_and_asks_nothing_by_itself` |  |  | A script of the app runs first and asks nothing by itself. |
 | `test_pauses.py` | `test_our_own_task_is_there_before_an_updater_is_turned_off` |  |  | Without it, a board that stops in a game would never update its browsers again. |
 | `test_pauses.py` | `test_windows_update_stops_only_for_an_app_that_asks_for_it` |  |  | Windows update stops only for an app that asks for it. |
