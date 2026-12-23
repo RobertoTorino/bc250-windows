@@ -6,7 +6,7 @@ APP_NAME = "Win SFTP Manager"
 APP_ID = "win-sftp"
 EXE_NAME = "Win-SFTP-Manager"     # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.9.1"
+__version__ = "0.9.2"
 
 from pathlib import Path
 
