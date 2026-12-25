@@ -12,7 +12,7 @@ What it is made of, so it keeps up with the suite:
   * the stills of the portal (tools/portal_shots.py) in images/shots/ of the app folder
   * images/hero.webp in the app folder as the hero's background, when there is one; else a drawn placeholder
   * the benchmark reports in results/ of the app folder (results/benchmark-YYYY-MM.html): the newest is the site's
-    third page, Bazzite vs Windows, with the menu bar added; the article shows its run lines under the hero and its
+    third page, named by its own tab line, with the menu bar added; the article shows its run lines under the hero and its
     numbers in a card (owner, 22-12-2026)
   * results/trend.json in the app folder: the second page, trend.html (trend.py)
 
@@ -32,13 +32,13 @@ import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass, field
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 from bc250_core import SUITE_MANUAL_URL, SUITE_REPO_URL
 
 from . import CHECKOUT, ROOT
-from .trend import Trend, chart as trend_chart, load as load_trend, page as trend_page
+from .trend import card_chart, full_name, load as load_trend, page as trend_page
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
 
@@ -51,13 +51,14 @@ RESULTS = ROOT / "results"                          # the benchmark reports: ben
 TREND = RESULTS / "trend.json"                      # the trend page's data (trend.py)
 SAIRA = HERE / "fonts"                              # the report's font, Saira, with its license
 REPORT_NAME = re.compile(r"^benchmark-(\d{4})-(\d{2})\.html$")
+REPORT_TAB = re.compile(r'<meta name="tab" content="([^"]+)">')     # a report's name in the menu
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 RELEASE_URL = f"{SUITE_REPO_URL}/releases/latest"   # GitHub's Latest release is the newest portal
 TOUR_URL = f"{SUITE_MANUAL_URL}portal-tour/"
 VIDEO_URL = f"{SUITE_MANUAL_URL}videos/portal-tour.mp4"   # the video itself, as the Portal Tour page plays it
 FONTS = ("Inter-SemiBold.ttf", "Inter-Bold.ttf", "Inter-ExtraBold.ttf", "Inter-LICENSE.txt")
 NAGI_APP, NAGI = "driver", "nagi-lockup-dark"       # the app that runs on Nagi, and the logo in its images folder
-SECTIONS = ("Slogan", "Headline", "Claim", "Portal", "And more", "Safety", "Categories", "Apps", "Video", "Get it", "Closing")
+SECTIONS = ("Slogan", "Headline", "Claim", "Ecosystem", "Portal", "And more", "Safety", "Categories", "Apps", "Video", "Get it", "Closing")
 NOTE_MARK = re.compile(r"\s*(\*+)$")              # a spec's note: one asterisk or more at the end of its label
 
 
@@ -219,7 +220,7 @@ def site_nav(suite: str, active: str, trend_title: str, report: Path | None, up:
     report; *up* leads from the page's folder to the website's root."""
     links = [("index", "Home", f"{up}index.html"), ("trend", trend_title, f"{up}trend.html")]
     if report:
-        links.append(("report", "Bazzite vs Windows", f"{up}results/{report.name}"))
+        links.append(("report", report_tab(report), f"{up}results/{report.name}"))
     items = "".join(f'<a{" class=\"on\"" if key == active else ""} href="{href}">{escape(name)}</a>'
                     for key, name, href in links)
     return (f'<nav class="site"><div class="inner"><a class="name" href="{up}index.html">{escape(suite)}</a>{items}'
@@ -236,9 +237,26 @@ NAV_STYLE = """<style>
 </style>"""
 
 
-def with_nav(report_html: str, nav: str) -> str:
-    """The report with the menu bar on top: its own style and page stay as they are."""
-    report_html = report_html.replace("</head>", NAV_STYLE + "</head>", 1)
+def site_foot(nagi: bool, up: str = "") -> str:
+    """The line at the bottom of the trend and the report. The license and the whole disclaimer are on Home (owner,
+    25-12-2026)."""
+    logo = "Nagi logo &copy; 2026 D-Ogi, used with permission. " if nagi else ""
+    return ('<div class="sitefoot"><p>Independent community project, not affiliated with AMD, Microsoft or the makers of the '
+            f'games. {logo}<a href="{up}index.html#license">License and disclaimer</a></p></div>')
+
+
+FOOT_STYLE = """<style>
+.sitefoot p { max-width:1240px; margin:64px auto 0; padding:24px 0 40px; border-top:1px solid #1c2130; color:silver; font-size:13px; line-height:1.55; }
+.sitefoot a { color:#f3f6ff; text-decoration:none; }
+</style>"""
+
+
+def with_nav(report_html: str, nav: str, foot: str = "") -> str:
+    """The report with the menu bar on top and *foot* at the end: its own style and page stay as they are."""
+    report_html = report_html.replace("</head>", NAV_STYLE + (FOOT_STYLE if foot else "") + "</head>", 1)
+    if foot:
+        body, last, scripts = report_html.rpartition("</section>")      # under its last part, before its script
+        report_html = body + last + foot + scripts if last else report_html.replace("</body>", foot + "</body>", 1)
     return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + nav, report_html, count=1)
 
 
@@ -261,6 +279,13 @@ def newest_report(folder: Path = RESULTS) -> Path | None:
     return found[-1] if found else None
 
 
+def report_tab(report: Path) -> str:
+    """The report's name in the menu: its own tab line, such as "h-12/21/2026" for a comparison made once (owner,
+    25-12-2026), or report_label() without one."""
+    found = REPORT_TAB.search(report.read_text(encoding="utf-8"))
+    return unescape(found.group(1)) if found else report_label(report)
+
+
 def report_label(report: Path) -> str:
     """The pill's words for a report: "Benchmark results Dec 2026" for benchmark-2026-12.html."""
     year, month = REPORT_NAME.match(report.name).groups()
@@ -280,8 +305,6 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     app_lines = table(words.get("Apps", []))
     category_lines = table(words.get("Categories", []))
     stills = shots(shot_folder)
-    count = len(entries)
-    quickfixes = sum(len(app.quickfixes) for app in entries)
     suite = suite_name(root)
     icon = next(path for path in sorted((root / "portal" / "images").glob("*-suite.webp")))   # the portal's icon
     fonts = next((root / "core").glob("*/fonts"))                                            # core's Inter
@@ -293,7 +316,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     pages: dict[str, str] = {}
 
     def text(part: str) -> str:
-        return " ".join(paragraphs(words.get(part, []))).replace("{apps}", str(count))
+        return " ".join(paragraphs(words.get(part, [])))
 
     def still(name: str, alt: str) -> str:
         if name not in stills:
@@ -304,20 +327,21 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     report = newest_report(results)
     trend = load_trend(trend_file if trend_file is not None else results / "trend.json")
     trend_title = trend.title if trend else "Trend"
+    # the logo goes along with its license (owner, 19-12-2026)
+    logo = root / "apps" / NAGI_APP / "images" / f"{NAGI}.svg"
+    nagi = any(app.key == NAGI_APP for app in entries) and logo.is_file()
     land, land_caption, duels = "", "", []
     if report:
         report_html = report.read_text(encoding="utf-8")
         land, land_caption, duels = report_parts(report_html)
-        pages[f"results/{report.name}"] = with_nav(report_html, site_nav(suite, "report", trend_title, report, "../"))
+        pages[f"results/{report.name}"] = with_nav(report_html, site_nav(suite, "report", trend_title, report, "../"),
+                                                     site_foot(nagi, "../"))
 
     hero_class, hero_style = "hero hero--placeholder", ""
     if hero.is_file():
         files["images/hero.webp"] = hero
         hero_class, hero_style = "hero", ' style="background-image:url(images/hero.webp)"'
 
-    # the logo goes along with its license (owner, 19-12-2026)
-    logo = root / "apps" / NAGI_APP / "images" / f"{NAGI}.svg"
-    nagi = any(app.key == NAGI_APP for app in entries) and logo.is_file()
     headline = [headline_line(line.strip()) for line in words.get("Headline", [])]
     powered = ""
     if nagi:
@@ -340,7 +364,12 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     notes = spec_notes(words.get("Spec notes", []))
     notes_html = ('<div id="spec-notes">' + "".join(f'<p><span class="mark">{escape(mark)}</span> {inline(note)}</p>'
                                                     for mark, note in notes) + "</div>") if notes else ""
-    slogan = "".join(f"<li>{inline(item)}</li>" for item in items(words.get("Slogan", []))).replace("{apps}", str(count))
+    slogan = "".join(f"<li>{inline(item)}</li>" for item in items(words.get("Slogan", [])))
+    # the title, the line below it and the asterisk's note
+    star = '<span class="mark">*</span>'
+    ecosystem = ('<div class="band"><div class="inner ecosystem">'
+                 + "".join(f"<p>{inline(item).replace('*', star)}</p>" for item in items(words.get("Ecosystem", [])))
+                 + "</div></div>")
     hero_land = ""
     if land:
         hero_land = (f'{land}<div class="inner land-caption"><p>{land_caption} '
@@ -359,13 +388,13 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
             if trend.versions:
                 newest = trend.versions[-1]
                 value = trend.average(newest)
-                words_now = (f"{escape(newest['name'])}: {value:.1f}% of {escape(trend.versions[0]['name'])}"
-                             if value is not None and len(trend.versions) > 1 else
-                             f"The baseline is {escape(trend.versions[0]['name'])}.")
+                words_now = (f"{escape(full_name(newest))}: {value:.1f}% of {escape(full_name(trend.start))}"
+                             if value is not None and newest is not trend.start else
+                             f"The start is {escape(full_name(trend.start))}.")
             else:
-                words_now = "The baseline is still to be measured."
+                words_now = "The start is still to be measured."
             trend_box = (f'<a class="box" href="trend.html"><p class="kicker">{escape(trend.title)} &rarr;</p>'
-                         f'{trend_chart(trend, 560, 120, small=True) if trend.versions else ""}<small>{words_now}</small></a>')
+                         f'{card_chart(trend) if trend.versions else ""}<small>{words_now}</small></a>')
         cards = f'<div class="inner links2">{latest}{trend_box}</div>'
     nav = site_nav(suite, "index", trend_title, report)
     page = [f"""{nav}<header class="{hero_class}"{hero_style}>
@@ -378,12 +407,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 {hero_land}
 </header>
 {cards}
-{spec_band}<div class="band"><div class="inner numbers">
-<div><strong>{count}</strong><span>Apps</span></div>
-<div><strong>{len(names)}</strong><span>Categories</span></div>
-<div><strong>{quickfixes}</strong><span>Quickfixes</span></div>
-<div><strong>1</strong><span>Portal</span></div>
-</div></div>
+{spec_band}{ecosystem}
 <section class="glow"><div class="inner split">
 <div>
 <p class="kicker">The portal</p>
@@ -397,13 +421,13 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     for index, (key, name) in enumerate(names.items()):
         cards = []
         for app in sorted((app for app in entries if app.category == key), key=lambda app: not nagi or app.key != NAGI_APP):
-            powered = nagi and app.key == NAGI_APP          # the first card, two cards high
+            tall = nagi and app.key == NAGI_APP             # the first card, two cards high
             mark = '<span class="tag">Changes the board</span>' if app.changes_board else ""
             files[f"images/apps/{app.key}.webp"] = root / "portal" / "images" / "apps" / f"{app.key}.webp"
-            cards.append(f"""<a class="card{" card--tall" if powered else ""}" href="{SUITE_MANUAL_URL}apps/{app.key}/">
+            cards.append(f"""<a class="card{" card--tall" if tall else ""}" href="{SUITE_MANUAL_URL}apps/{app.key}/">
 <header><img src="images/apps/{app.key}.webp" alt=""><h3>{escape(app.short)}</h3></header>
 <p>{inline(app_lines.get(app.key, ""))}</p>{mark}{
-                f'<div class="powered"><p>Powered by Nagi</p><img src="images/{NAGI}.svg" alt="Nagi"></div>' if powered else ""}
+                f'<div class="powered"><p>Powered by Nagi</p><img src="images/{NAGI}.svg" alt="Nagi"></div>' if tall else ""}
 </a>""")
         page.append(f"""<section class="category {"dark" if index % 2 == 0 else "glow"}" id="{key}"><div class="inner">
 <p class="kicker">{escape(name)}</p>
@@ -446,10 +470,12 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 <p class="lead" style="color:#fff">{inline(text("Closing"))}</p>
 <div class="links"><a href="{RELEASE_URL}">Latest release</a><a href="{SUITE_MANUAL_URL}">Wiki</a>
 <a href="{TOUR_URL}">Portal Tour</a><a href="{SUITE_REPO_URL}">GitHub</a></div>
-<h4>License</h4>
+<div class="legal">
+<h4 id="license">License</h4>
 {"".join(f"<p>{inline(p)}</p>" for p in readme_section("License", root)[:1])}
 <h4>Disclaimer</h4>
 {"".join(f"<p>{inline(p)}</p>" for p in readme_section("Disclaimer", root))}
+</div>
 {notes_html}
 </div></footer>""")
 
@@ -481,7 +507,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 <link rel="stylesheet" href="article.css">
 </head>
 <body>
-{trend_page(trend, site_nav(suite, "trend", trend_title, report), script)}
+{trend_page(trend, site_nav(suite, "trend", trend_title, report), script, powered, site_foot(nagi))}
 </body>
 </html>
 """

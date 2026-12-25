@@ -395,6 +395,127 @@ Background colors:
 | ![#00000040](design/colors/block-00000040.svg) | `#00000040` | The shadow under a button under the pointer (25 %). |
 | ![#00000059](design/colors/block-00000059.svg) | `#00000059` | The strip with the notice at the bottom of the home page's footer (35 %). |
 
+## The website
+
+`dev/website/nexus_website/article.css`, the website of the BC250 Windows Suite. It has the look of the benchmark
+report. The page is near-black, with one blue for Windows and one orange for Bazzite, and both glow. The font is Saira,
+in `dev/website/nexus_website/fonts/`. Titles are wide and heavy. The report keeps its own style inside its file, with
+the same colors and font.
+
+These parts are the same on every page:
+
+- The menu bar is on top, with the suite's name at the left. The open page has a blue line under it.
+- A box has a thin edge, corners of 18 px and a black that is a step lighter than the page.
+- A game has one color, in every graph and bar.
+- The runs are drawn as lines behind each other, from the games' own frame times.
+
+These are the owner's decisions:
+
+- The website gives no counts of apps, categories or quickfixes, as they go out of date (25-12-2026). Home has the lines
+  "A Smart Ecosystem." in their place.
+- A slogan is a row of short lines, each with an exclamation mark.
+- The license and the disclaimer are silver and smaller than the text around them (25-12-2026). Home has them in full. The
+  other pages end with one line that links them.
+- On Driver trends, the title's second line starts one letter to the right. The newest driver is on top, with the
+  others under it (25-12-2026).
+- No result is dropped from Driver trends while its version is on it. The start and the 10 newest versions are.
+- "Powered by" with the Nagi logo is on this website only. On Driver trends it is in a box as high as the title's first
+  line.
+- A trial version of a game is named as one, such as Far Cry 6 [Trial version].
+
+### The website's colors
+
+Text colors:
+
+- `#f3f6ff` Headings, numbers, links and the open page in the menu bar.
+
+  ![Sample text in #f3f6ff](design/colors/text-f3f6ff.svg)
+
+- `#ffffff` A link and a button under the pointer, the blue button's text, the hover tip and the end of a bar.
+
+  ![Sample text in #ffffff](design/colors/text-ffffff.svg)
+
+- `#b9c1d4` Running text.
+
+  ![Sample text in #b9c1d4](design/colors/text-b9c1d4.svg)
+
+- `#8791a8` Captions, the menu bar and the small words over a part.
+
+  ![Sample text in #8791a8](design/colors/text-8791a8.svg)
+
+- `#c0c0c0` Silver: the license and the disclaimer, on every page (owner, 25-12-2026).
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#4a5570` A result that is still to come. It is also the dashed 100% line, and a version a game was not measured on.
+
+  ![Sample text in #4a5570](design/colors/text-4a5570.svg)
+
+Background colors, edges and glows:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#05060a](design/colors/block-05060a.svg) | `#05060a` | Page background, near-black. |
+| ![#1c2130](design/colors/block-1c2130.svg) | `#1c2130` | The edge of a box and the line between two parts. |
+| ![#1e9bff](design/colors/block-1e9bff.svg) | `#1e9bff` | Windows' blue: the main button, marks, the open page's line and Windows in every result. |
+| ![#ff5a00](design/colors/block-ff5a00.svg) | `#ff5a00` | Bazzite's orange: Bazzite in every result and the orange words of the headline. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Changes the board: the portal's orange. |
+| ![#2a3245](design/colors/block-2a3245.svg) | `#2a3245` | The edge of a button. |
+| ![#2f3850](design/colors/block-2f3850.svg) | `#2f3850` | The edge of a box under the pointer. |
+| ![#222a3d](design/colors/block-222a3d.svg) | `#222a3d` | The floor under the run lines. |
+| ![#141925](design/colors/block-141925.svg) | `#141925` | The lines of a graph's grid. |
+| ![#10131d](design/colors/block-10131d.svg) | `#10131d` | The track behind a bar. |
+| ![#0b0d14](design/colors/block-0b0d14.svg) | `#0b0d14` | The band with the safety notice. |
+| ![#0d1018](design/colors/block-0d1018.svg) | `#0d1018` | The hover tip. |
+| ![#323a50](design/colors/block-323a50.svg) | `#323a50` | The hover tip's edge. |
+| ![#05060ab2](design/colors/block-05060ab2.svg) | `#05060ab2` | Behind the play symbol on the video (70 %). |
+| ![#00000099](design/colors/block-00000099.svg) | `#00000099` | The shadow under a picture (60 %). |
+| ![#ffffff05](design/colors/block-ffffff05.svg) | `#ffffff05` | A box (2 %). |
+| ![#ffffff06](design/colors/block-ffffff06.svg) | `#ffffff06` | An app's card (2.5 %). |
+| ![#ffffff08](design/colors/block-ffffff08.svg) | `#ffffff08` | A small touch under And more, and a step of Get it (3 %). |
+| ![#ffffff0f](design/colors/block-ffffff0f.svg) | `#ffffff0f` | A button under the pointer (6 %). |
+| ![#ff5a0014](design/colors/block-ff5a0014.svg) | `#ff5a0014` | The orange glow behind the title and And more (8 %). |
+| ![#1e9bff12](design/colors/block-1e9bff12.svg) | `#1e9bff12` | The box with the line on what comes next (7 %). |
+| ![#1e9bff59](design/colors/block-1e9bff59.svg) | `#1e9bff59` | That box's edge (35 %). |
+| ![#1e9bff1a](design/colors/block-1e9bff1a.svg) | `#1e9bff1a` | The blue glow behind a part (10 %). |
+| ![#1e9bff1f](design/colors/block-1e9bff1f.svg) | `#1e9bff1f` | The blue glow around a picture (12 %). |
+| ![#1e9bff26](design/colors/block-1e9bff26.svg) | `#1e9bff26` | The glow of a box under the pointer (15 %). |
+| ![#1e9bff29](design/colors/block-1e9bff29.svg) | `#1e9bff29` | The blue glow behind the title (16 %). |
+| ![#1e9bff2e](design/colors/block-1e9bff2e.svg) | `#1e9bff2e` | The glow of an app's card under the pointer (18 %). |
+| ![#1e9bff80](design/colors/block-1e9bff80.svg) | `#1e9bff80` | The glow of the main button (50 %). |
+| ![#1e9bffb2](design/colors/block-1e9bffb2.svg) | `#1e9bffb2` | The glow of the play symbol (70 %). |
+| ![#1e9bffcc](design/colors/block-1e9bffcc.svg) | `#1e9bffcc` | The glow of the main button under the pointer (80 %). |
+
+The graphs' own colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#2bb88c](design/colors/block-2bb88c.svg) | `#2bb88c` | The first game. |
+| ![#b8891a](design/colors/block-b8891a.svg) | `#b8891a` | The second game. |
+| ![#a77bdb](design/colors/block-a77bdb.svg) | `#a77bdb` | The third game. |
+| ![#cfe9ff](design/colors/block-cfe9ff.svg) | `#cfe9ff` | The ring of a point in Home's small graph. |
+| ![#9fd4ff](design/colors/block-9fd4ff.svg) | `#9fd4ff` | The bright middle of a run line. |
+
+### The website's font sizes
+
+| What it is | Size | In the stylesheet |
+| --- | --- | --- |
+| Running text | 17px | `body` |
+| The suite's name in the menu bar | 20px | `.site .name` |
+| The menu bar's links | 18px | `.site a` |
+| The slogan over Home's title | clamp(18px, 1.75vw, 25px) | `.slogan` |
+| The slogan over the title of Driver trends | 23px | `.hero--trend .slogan` |
+| Home's title | clamp(52px, min(8.4vw, 16vh), 132px) | `.hero h1` |
+| The trend page's title | clamp(52px, min(8.4vw, 16vh), 132px) | `.trend h1` |
+| The words under Home's title | 24px | `.hero__claim` |
+| The title of a part | clamp(34px, 4.6vw, 62px) | `section h2` |
+| The small words over a part | 15px | `.kicker` |
+| The large number in a box | 54px | `.tile b` |
+| A game's frame rate in a box | 28px | `.tile .game` |
+| The caption in a box | 15px | `.tile small` |
+| The license and the disclaimer on Home | 13px | `.legal, .legal h4` |
+| The line with the license and the disclaimer on the other pages | 13px | `.sitefoot p` |
+
 ## The development apps
 
 Nexus's design, in the windows of the apps in `dev/`.

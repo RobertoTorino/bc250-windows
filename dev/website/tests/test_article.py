@@ -90,11 +90,12 @@ def test_the_page_shows_every_portal_app_and_no_development_app(tmp_path, monkey
         True, True, False]                                              # a withdrawn app has no card
 
 
-def test_the_count_comes_from_the_portal(tmp_path, monkeypatch):
-    count = len([e for e in tomllib.loads(APPS_TOML.read_text(encoding="utf-8")).get("apps", {}).values()
-                 if not e.get("withdrawn")])
-    assert f"brings {count} apps" in article.build().html
-    assert "brings 2 apps" in article.build(suite_with_apps(tmp_path, monkeypatch)[0]).html
+def test_the_article_gives_no_count_of_apps():
+    """A count goes out of date (owner, 25-12-2026): the ecosystem's lines stand where the counts stood."""
+    page = article.build().html
+    assert not re.search(r"\d+ (apps|categories|quickfixes)\b", page, flags=re.I) and "{apps}" not in page
+    assert "<p>A Smart Ecosystem.</p>" in page
+    assert '<p><span class="mark">*</span> Developers have access to a second portal.</p>' in page
 
 
 def test_the_page_links_the_release_the_wiki_the_video_and_github():
@@ -282,7 +283,7 @@ def test_each_headline_line_in_the_copy_is_a_line_on_the_page(tmp_path, monkeypa
 def test_the_specs_row_has_its_numbers_and_their_notes(tmp_path, monkeypatch):
     """The board's numbers sit under the hero, a label with asterisks has its note at the bottom (owner,
     26-11-2026), and a copy.md without the "Specs" part has no row."""
-    plain = re.sub(r"## Specs.*?(?=## Portal)", "", article.COPY.read_text(encoding="utf-8"), flags=re.S)
+    plain = re.sub(r"## Specs.*?(?=## Ecosystem)", "", article.COPY.read_text(encoding="utf-8"), flags=re.S)
     copy = tmp_path / "copy.md"
     copy.write_text(plain.replace("## Portal", "## Specs\n\n- 3.5 GHz\n- 40 COMPUTE UNITS*\n- 2 TB**\n\n"
                                   "## Spec notes\n\n- * In theory.\n- ** An example.\n\n## Portal"), encoding="utf-8")
@@ -290,7 +291,7 @@ def test_the_specs_row_has_its_numbers_and_their_notes(tmp_path, monkeypatch):
     assert article.specs(article.read_copy(copy)["Specs"]) == [("3.5", "GHz", ""), ("40", "COMPUTE UNITS", "*"),
                                                                ("2", "TB", "**")]
     page = article.build().html
-    assert page.index("</header>") < page.index('class="band band--specs"') < page.index("<span>Apps</span>")
+    assert page.index("</header>") < page.index('class="band band--specs"') < page.index("A Smart Ecosystem.")
     assert '<span>COMPUTE UNITS<sup><a href="#spec-notes">*</a></sup></span>' in page
     assert page.index('id="spec-notes"') > page.index("<h4>Disclaimer</h4>")
     assert '<p><span class="mark">**</span> An example.</p>' in page
@@ -313,6 +314,11 @@ def test_the_newest_report_is_the_third_page_with_the_menu_bar(tmp_path):
     assert 'class="on" href="../results/benchmark-2026-12.html"' in third
     assert "results/benchmark-2026-11.html" not in page.pages and "results/benchmark-2026-11.html" not in page.files
     assert 'href="results/benchmark-2026-12.html"' in page.html
+    assert '>Benchmark results Dec 2026</a>' in third                  # no tab line: named by its month
+    newest = results / "benchmark-2026-12.html"
+    newest.write_text(newest.read_text(encoding="utf-8").replace("<head>", '<head><meta name="tab" content="h-12/21/2026">'),
+                      encoding="utf-8")
+    assert '>h-12/21/2026</a>' in article.build(results=results).html
     assert "results/" not in "".join(article.build(results=tmp_path / "none").pages)
 
 
@@ -324,34 +330,92 @@ def test_every_page_has_the_same_menu_bar():
             r'<nav class="site">.*?</nav>', built.html, flags=re.S).group(0))
 
 
-def test_the_trend_shows_each_game_against_its_baseline_and_the_average_when_all_are_measured(tmp_path):
-    """One line per game, each against its own baseline, and the average of all games only for a version measured
-    in every game (owner, 22-12-2026)."""
-    data = {"title": "Driver trend", "system": "Windows", "board": "Windows on BC-250", "settings": "1080p High",
-            "versions": [{"name": "39v8", "date": "22-12-2026", "games": {"A": {"fps": 50.0}, "B": {"fps": 80.0}}},
-                         {"name": "39v9", "date": "23-12-2026", "games": {"A": {"fps": 51.0}}}]}
+def trend_data(*versions, **more):
+    return {"title": "Driver trends", "system": "Windows", "board": "Windows on BC-250", "settings": "1080p High",
+            "versions": list(versions), **more}
+
+
+def trend_page(tmp_path, data):
     path = tmp_path / "trend.json"
     path.write_text(json.dumps(data), encoding="utf-8")
-    trend = article.load_trend(path)
+    return article.load_trend(path), article.build(trend_file=path)
+
+
+def test_the_trend_shows_each_game_against_the_start_and_the_average_when_all_are_measured(tmp_path):
+    """Every version is a percentage of the start, and the average of all games is only for a version measured in every
+    game (owner, 22-12-2026)."""
+    data = trend_data({"name": "v1", "date": "22-12-2026", "games": {"A": {"fps": 50.0}, "B": {"fps": 80.0}}},
+                      {"name": "v2", "date": "23-12-2026", "games": {"A": {"fps": 51.0}}})
+    trend, built = trend_page(tmp_path, data)
     assert trend.percent(trend.versions[1], "A") == 102.0 and trend.percent(trend.versions[1], "B") is None
     assert trend.average(trend.versions[0]) == 100.0 and trend.average(trend.versions[1]) is None
-    html = article.build(trend_file=path).pages["trend.html"]
+    html = built.pages["trend.html"]
     assert "waits for B" in html and "not measured yet" in html and "102.0%" in html
     data["versions"][1]["games"]["B"] = {"fps": 84.0}
-    path.write_text(json.dumps(data), encoding="utf-8")
-    assert article.load_trend(path).average(article.load_trend(path).versions[1]) == 103.5
+    trend, built = trend_page(tmp_path, data)
+    assert trend.average(trend.versions[1]) == 103.5
+    assert "v2: 103.5% of v1" in built.html                             # Home's card
 
 
-def test_the_trend_keeps_the_baseline_and_the_ten_newest(tmp_path):
+def test_a_new_benchmark_is_one_more_version_and_comes_on_top(tmp_path):
+    """The page is a template (owner, 25-12-2026): a version added at the end of trend.json is the newest on the page, with
+    the others under it, newest first. The start keeps its boxes wherever it is, and no version is dropped."""
+    games = {"A": {"fps": 50.0, "low": 40.0}}
+    data = trend_data({"name": "v1", "games": games}, {"name": "v2", "with": "plain", "start": True, "games": games},
+                      {"name": "v2", "with": "extra", "short": "v2 + e", "games": {"A": {"fps": 55.0}}})
+    html = trend_page(tmp_path, data)[1].pages["trend.html"]
+
+    def order(text):
+        return re.findall(r'<div class="vh"><small>([^<]*)</small><h2>([^<]*)<em>([^<]*)</em>', text)
+
+    assert order(html) == [("Newest", "v2 ", "extra"), ("Before that", "v2 ", "plain"), ("Earlier drivers", "v1 ", "")]
+    assert "<b>+10.0%</b> extra" in html and "v2 + e</text>" in html and "Our start" in html
+    data["versions"].append({"name": "v3", "games": {"A": {"fps": 45.0}}, "note": "A note on v3."})
+    html = trend_page(tmp_path, data)[1].pages["trend.html"]
+    assert order(html) == [("Newest", "v3 ", ""), ("Before that", "v2 ", "extra"), ("Earlier drivers", "v2 ", "plain"),
+                           ("", "v1 ", "")]
+    assert "<b>&minus;10.0%</b> v3" in html and "A note on v3." in html and html.count("Our start") == 1
+
+
+def test_the_trend_keeps_the_start_and_the_ten_newest(tmp_path):
     versions = [{"name": f"v{i}", "games": {"A": {"fps": 50.0 + i}}} for i in range(15)]
-    path = tmp_path / "trend.json"
-    path.write_text(json.dumps({"title": "T", "system": "Bazzite", "board": "b", "versions": versions}), encoding="utf-8")
-    shown = [v["name"] for v in article.load_trend(path).shown()]
-    assert shown == ["v0", *(f"v{i}" for i in range(5, 15))]
+    trend, _ = trend_page(tmp_path, trend_data(*versions))
+    assert [v["name"] for v in trend.shown()] == ["v0", *(f"v{i}" for i in range(5, 15))]
+    versions[2]["start"] = True
+    trend, _ = trend_page(tmp_path, trend_data(*versions))
+    assert [v["name"] for v in trend.shown()] == ["v2", *(f"v{i}" for i in range(5, 15))]
 
 
-def test_without_versions_the_trend_says_the_baseline_is_still_to_be_measured(tmp_path):
-    path = tmp_path / "trend.json"
-    path.write_text(json.dumps({"title": "Kernel & Mesa trend", "system": "Bazzite", "board": "b", "versions": []}),
-                    encoding="utf-8")
-    assert "The baseline is still to be measured." in article.build(trend_file=path).pages["trend.html"]
+def test_the_runs_under_the_title_come_from_the_games_own_files(tmp_path):
+    from nexus_website.trend import seconds
+
+    run = tmp_path / "run.txt"
+    run.write_text("Frame, Time (ms), Delta (ms) , Memory (mb)\n"
+                   + "".join(f"{i + 1},{i * 20.0:.3f},20.0,1\n" for i in range(175)), encoding="utf-8")
+    assert seconds(run) == [50.0, 50.0, 50.0]                           # the last second is not whole
+    data = trend_data({"name": "v1", "games": {"A": {"fps": 50.0}}},
+                      lines={"game": "A", "version": "v1", "runs": [[50.0, 51.0, 52.0], [50.0, 49.0]]})
+    html = trend_page(tmp_path, data)[1].pages["trend.html"]
+    assert html.count('class="ridge"') == 2 and "one benchmark run of A on v1." in html
+    del data["lines"]
+    assert 'class="ridge"' not in trend_page(tmp_path, data)[1].pages["trend.html"]
+
+
+def test_the_trend_and_the_report_end_with_the_disclaimers_line():
+    """The line links Home's license and disclaimer (owner, 25-12-2026). Home has them in full."""
+    built = article.build()
+    assert '<h4 id="license">' in built.html and 'class="sitefoot"' not in built.html
+    assert 'href="index.html#license"' in built.pages["trend.html"]
+    report = next(html for name, html in built.pages.items() if name.startswith("results/"))
+    assert 'href="../index.html#license"' in report
+    assert built.html.count('<div class="legal">') == 1
+    # one design on every page: Silver and 13 px (owner, 25-12-2026)
+    css = article.STYLE.read_text(encoding="utf-8")
+    assert re.search(r"\.legal, \.legal h4 \{ color: silver; font-size: 13px; \}", css)
+    assert all(re.search(r"\.sitefoot p \{[^}]*color: ?silver; font-size: ?13px;", text) for text in (css, report))
+    for html in built.pages.values():
+        assert html.count('class="sitefoot"') == 1 and "Nagi logo &copy; 2026 D-Ogi, used with permission." in html
+
+
+def test_without_versions_the_trend_says_the_start_is_still_to_be_measured(tmp_path):
+    assert "The start is still to be measured." in trend_page(tmp_path, trend_data())[1].pages["trend.html"]

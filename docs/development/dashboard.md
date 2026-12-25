@@ -710,8 +710,9 @@ The recorder uses about 2 percent of one thread. Its log is `recorder.log` in it
 **Nexus Website for Windows** (`dev/website/`) writes the suite's website. It has three pages with one menu bar:
 
 - **Home**, `index.html`: the article that presents the portal and every app in it
-- **Driver trend**, `trend.html`: how the benchmark games run on each newer GPU driver
-- **Bazzite vs Windows**: the newest benchmark report in `dev/website/results/`, with the menu bar on top
+- **Driver trends**, `trend.html`: how the benchmark games run on each newer GPU driver
+- **h-12/21/2026**: the newest benchmark report in `dev/website/results/`, with the menu bar on top. The report names
+  its own tab, in the `tab` line of its head. This one compares Windows with Bazzite, once.
 
 The menu bar also links the wiki and GitHub. All three pages have the look of the benchmark report. That is
 near-black with the font Saira, Bazzite's orange and Windows' blue. The article covers the portal and its apps only,
@@ -721,7 +722,7 @@ never the development apps. It has these parts:
 - the run lines of the newest benchmark report under the buttons, with its caption and a link to it
 - a card with the newest report's frame rates and a card with the trend, each linking its page
 - the board's numbers, when `copy.md` has them
-- the number of apps, categories and quickfixes
+- the lines of **Ecosystem**, with the note of the asterisk
 - the portal, with a picture of its Settings page
 - each category with a picture of its tab and a card per app
 - **And more...**, the small touches of the portal and the apps
@@ -729,8 +730,7 @@ never the development apps. It has these parts:
 - the license and the disclaimer from the suite's README, then the notes on the board's numbers
 
 In **Headline**, each line in `copy.md` is a line on the page. Words between `**` show in Bazzite's
-orange, words between single `*` in Windows' blue. In **Slogan**, `{apps}` becomes the number of apps.
-
+orange, words between single `*` in Windows' blue.
 The board's numbers come from the **Specs** part of `copy.md`. Each line is a number, a space and its label.
 A label that ends in `*` or `**` gets a small mark. Its note under **Spec notes** starts with the same mark.
 The notes show at the bottom of the page.
@@ -754,16 +754,29 @@ are **Current**. It says **Out of date** when the portal changed since. Then the
 again. For the hero's background, put a picture named `hero.webp` in the app's `images` folder. Without one, the
 hero has the report's blue glow.
 
-The trend page reads `dev/website/results/trend.json`. The oldest version comes first in `versions`. The first is
-the baseline, at 100% in each game. Each version has a name, a date and per game its `fps` and `low`, the 1% low.
+The page **Driver trends** is a template. Everything on it comes from `dev/website/results/trend.json`. A new
+benchmark is one more version at the end of `versions`. The page puts it on top by itself.
 
-- a line per game shows its frame rate as a percentage of its own baseline
-- the thick line is the average of all games, only for the versions measured in every game
-- a bar per game sets the newest version against the baseline
-- the page shows the baseline and the 10 newest versions after it
+Each version has a `name`, a `date` and its `games`. Each game has its `fps` and `low`, the 1% low. These may be added:
 
-Older versions stay in the benchmark apps, never on the website. Without versions, the page says the baseline is
-still to be measured.
+- `start` marks the version that is 100%, else it is the oldest one
+- `with` is the second half of the name, in blue
+- `short` is the name in the graphs
+- `note` is a sentence for the foot of the page
+
+The page shows these parts:
+
+- the newest version has three boxes, a graph per game and a bar per game
+- the versions before it follow, newest first
+- the average of all games is only for the versions measured in every game
+- the page shows the start and the 10 newest versions beside it
+
+`slogan` holds the short lines above the title. `next` is the line in the blue box. `lines` holds the runs drawn
+under the title, with their game and version. Each run is a list of its frame rate in every second. `seconds()` in
+`trend.py` reads that list from the files Shadow of the Tomb Raider writes.
+
+Older versions stay in the benchmark apps, never on the website. Without versions, the page says the start is
+still to be measured. The trend and the report end with a line that links the license and the disclaimer on Home.
 
 The pills:
 

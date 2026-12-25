@@ -7,8 +7,9 @@
 
 A text color shows a sample sentence, any other color a block, each an SVG in design/colors/; a sample no
 color uses any more is removed. The listing is the data below: change it here and run the script, not DESIGN.md
-itself. The wiki's stylesheet is compared with its listing (STYLESHEETS): a color in the stylesheet that the
-listing lacks, or a listed color the stylesheet no longer has, is reported by --check and by tools/tests."""
+itself. The wiki's and the website's stylesheets are compared with their listings (STYLESHEETS): a color in the
+stylesheet that the listing lacks, or a listed color the stylesheet no longer has, is reported by --check and by
+tools/tests."""
 
 from __future__ import annotations
 
@@ -360,9 +361,104 @@ def families() -> str:
     return "\n".join(out)
 
 
-# The wiki's stylesheet and the listing of its colors: the two must name the same colors.
+WEBSITE = "dev/website/nexus_website/article.css"   # the website's stylesheet, compared with its listing too
+WEBSITE_TEXT = [
+    ("#f3f6ff", "Headings, numbers, links and the open page in the menu bar."),
+    ("#ffffff", "A link and a button under the pointer, the blue button's text, the hover tip and the end of a bar."),
+    ("#b9c1d4", "Running text."),
+    ("#8791a8", "Captions, the menu bar and the small words over a part."),
+    ("#c0c0c0", "Silver: the license and the disclaimer, on every page (owner, 25-12-2026)."),
+    ("#4a5570", "A result that is still to come. It is also the dashed 100% line, and a version a game was not measured on."),
+]
+WEBSITE_BLOCKS = [
+    ("#05060a", "Page background, near-black."),
+    ("#1c2130", "The edge of a box and the line between two parts."),
+    ("#1e9bff", "Windows' blue: the main button, marks, the open page's line and Windows in every result."),
+    ("#ff5a00", "Bazzite's orange: Bazzite in every result and the orange words of the headline."),
+    ("#ef6c00", "Changes the board: the portal's orange."),
+    ("#2a3245", "The edge of a button."),
+    ("#2f3850", "The edge of a box under the pointer."),
+    ("#222a3d", "The floor under the run lines."),
+    ("#141925", "The lines of a graph's grid."),
+    ("#10131d", "The track behind a bar."),
+    ("#0b0d14", "The band with the safety notice."),
+    ("#0d1018", "The hover tip."),
+    ("#323a50", "The hover tip's edge."),
+    ("#05060ab2", "Behind the play symbol on the video (70 %)."),
+    ("#00000099", "The shadow under a picture (60 %)."),
+    ("#ffffff05", "A box (2 %)."),
+    ("#ffffff06", "An app's card (2.5 %)."),
+    ("#ffffff08", "A small touch under And more, and a step of Get it (3 %)."),
+    ("#ffffff0f", "A button under the pointer (6 %)."),
+    ("#ff5a0014", "The orange glow behind the title and And more (8 %)."),
+    ("#1e9bff12", "The box with the line on what comes next (7 %)."),
+    ("#1e9bff59", "That box's edge (35 %)."),
+    ("#1e9bff1a", "The blue glow behind a part (10 %)."),
+    ("#1e9bff1f", "The blue glow around a picture (12 %)."),
+    ("#1e9bff26", "The glow of a box under the pointer (15 %)."),
+    ("#1e9bff29", "The blue glow behind the title (16 %)."),
+    ("#1e9bff2e", "The glow of an app's card under the pointer (18 %)."),
+    ("#1e9bff80", "The glow of the main button (50 %)."),
+    ("#1e9bffb2", "The glow of the play symbol (70 %)."),
+    ("#1e9bffcc", "The glow of the main button under the pointer (80 %)."),
+]
+# The colors the trend page's code draws with (dev/website/nexus_website/trend.py)
+WEBSITE_GRAPHS = [
+    ("#2bb88c", "The first game."),
+    ("#b8891a", "The second game."),
+    ("#a77bdb", "The third game."),
+    ("#cfe9ff", "The ring of a point in Home's small graph."),
+    ("#9fd4ff", "The bright middle of a run line."),
+]
+# The website's font sizes, read from its stylesheet: the selector and what it is
+WEBSITE_SIZES = [
+    ("body", "Running text"),
+    (".site .name", "The suite's name in the menu bar"),
+    (".site a", "The menu bar's links"),
+    (".slogan", "The slogan over Home's title"),
+    (".hero--trend .slogan", "The slogan over the title of Driver trends"),
+    (".hero h1", "Home's title"),
+    (".trend h1", "The trend page's title"),
+    (".hero__claim", "The words under Home's title"),
+    ("section h2", "The title of a part"),
+    (".kicker", "The small words over a part"),
+    (".tile b", "The large number in a box"),
+    (".tile .game", "A game's frame rate in a box"),
+    (".tile small", "The caption in a box"),
+    (".legal, .legal h4", "The license and the disclaimer on Home"),
+    (".sitefoot p", "The line with the license and the disclaimer on the other pages"),
+]
+WEBSITE_RULES = """`dev/website/nexus_website/article.css`, the website of the BC250 Windows Suite. It has the look of the benchmark
+report. The page is near-black, with one blue for Windows and one orange for Bazzite, and both glow. The font is Saira,
+in `dev/website/nexus_website/fonts/`. Titles are wide and heavy. The report keeps its own style inside its file, with
+the same colors and font.
+
+These parts are the same on every page:
+
+- The menu bar is on top, with the suite's name at the left. The open page has a blue line under it.
+- A box has a thin edge, corners of 18 px and a black that is a step lighter than the page.
+- A game has one color, in every graph and bar.
+- The runs are drawn as lines behind each other, from the games' own frame times.
+
+These are the owner's decisions:
+
+- The website gives no counts of apps, categories or quickfixes, as they go out of date (25-12-2026). Home has the lines
+  "A Smart Ecosystem." in their place.
+- A slogan is a row of short lines, each with an exclamation mark.
+- The license and the disclaimer are silver and smaller than the text around them (25-12-2026). Home has them in full. The
+  other pages end with one line that links them.
+- On Driver trends, the title's second line starts one letter to the right. The newest driver is on top, with the
+  others under it (25-12-2026).
+- No result is dropped from Driver trends while its version is on it. The start and the 10 newest versions are.
+- "Powered by" with the Nagi logo is on this website only. On Driver trends it is in a box as high as the title's first
+  line.
+- A trial version of a game is named as one, such as Far Cry 6 [Trial version].
+"""
+
+# A stylesheet and the listing of its colors, the wiki's and the website's: the two must name the same colors.
 STYLESHEETS = {
     "docs/stylesheets/suite.css": (WIKI_TEXT, WIKI_BLOCKS),
+    WEBSITE: (WEBSITE_TEXT, WEBSITE_BLOCKS),
 }
 
 OTHER_TEXT = [
@@ -501,6 +597,19 @@ def portal_sizes(root: Path = ROOT) -> str:
     return "\n".join(out)
 
 
+def website_section(root: Path = ROOT) -> str:
+    """DESIGN.md's part on the website: its rules, colors and the font sizes as its stylesheet has them now."""
+    css = re.sub(r"/\*.*?\*/", "", (root / WEBSITE).read_text(encoding="utf-8"), flags=re.S)
+    out = ["## The website\n", WEBSITE_RULES, "### The website's colors\n", "Text colors:\n", text(WEBSITE_TEXT),
+           "Background colors, edges and glows:\n", blocks(WEBSITE_BLOCKS), "The graphs' own colors:\n",
+           blocks(WEBSITE_GRAPHS), "### The website's font sizes\n", "| What it is | Size | In the stylesheet |", "| --- | --- | --- |"]
+    for selector, use in WEBSITE_SIZES:
+        rule = re.search(r"^%s\s*\{([^}]*)\}" % re.escape(selector), css, flags=re.M).group(1)
+        size = re.search(r"font-size:\s*([^;]+);|font:\s*\d+ (\d+px)", rule)
+        out.append(f"| {use} | {size.group(1) or size.group(2)} | `{selector}` |")
+    return "\n".join(out) + "\n"
+
+
 def build() -> dict[str, str]:
     """DESIGN.md and its samples: each path in the checkout with its text."""
     FILES.clear()
@@ -531,6 +640,7 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
                        "the same in every theme.", STATE_TEXT, STATE_BLOCKS))
     out.append("## The wiki\n\n`docs/stylesheets/suite.css`, Material's slate scheme with the suite's amber.\n")
     out.append(section("Wiki", "", WIKI_TEXT, WIKI_BLOCKS))
+    out.append(website_section())
     out.append("## The development apps\n\nNexus's design, in the windows of the apps in `dev/`.\n")
     out.append(section("Nexus Release Tool", "The release tool's window takes Nexus's colors as a theme for core's "
                        "widgets. It sets them with `create_app(theme=NEXUS)`. Its style is in "
@@ -565,11 +675,15 @@ def stylesheet_colours(css: str) -> set[str]:
         if len(hex_) in (4, 5):                         # #rgb and #rgba, written out
             hex_ = "#" + "".join(c + c for c in hex_[1:])
         found.add(hex_)
+    for red, green, blue, seen in re.findall(r"rgba\((\d+), (\d+), (\d+), ([\d.]+)\)", code):
+        found.add(f"#{int(red):02x}{int(green):02x}{int(blue):02x}{round(float(seen) * 255):02x}")
+    if re.search(r":\s*silver\b", code):
+        found.add("#c0c0c0")
     return found
 
 
 def unlisted(root: Path = ROOT) -> list[str]:
-    """What the wiki's stylesheet and its listing disagree on: a color in the one but not in the other."""
+    """What a stylesheet, the wiki's or the website's, and its listing disagree on: a color in the one but not in the other."""
     out = []
     for path, (text_rows, block_rows) in STYLESHEETS.items():
         sheet = root / path

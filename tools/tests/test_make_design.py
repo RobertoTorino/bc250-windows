@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """tools/make_design.py: DESIGN.md and its samples are what the script writes, each sample on a backdrop its color
-reads on, a translucent color over a checkerboard; and the wikis' stylesheets have exactly the colors their
-listings name, so a color added to a wiki is added to DESIGN.md too."""
+reads on, a translucent color over a checkerboard; and the stylesheets of the wiki and the website have exactly the
+colors their listings name, so a color added to one of them is added to DESIGN.md too."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def test_a_translucent_colour_shows_over_a_checkerboard():
     assert "<pattern" not in solid and "fill-opacity" not in solid.split("stroke")[0]
 
 
-def test_every_colour_of_the_wikis_is_listed():
+def test_every_colour_of_the_wiki_and_the_website_is_listed():
     assert make_design.unlisted() == [], "change the listing in tools/make_design.py and run it"
 
 
@@ -46,7 +46,21 @@ def test_unlisted_reports_both_directions(tmp_path):
     assert "docs/stylesheets/suite.css has #112233, which the listing lacks" in report
     assert "#abcdef" not in "\n".join(report) and "#cd8b22" not in "\n".join(report)
     assert sum("no longer has" in line for line in report) == len(listed) - 1
-    assert make_design.unlisted(tmp_path / "nowhere") == ["docs/stylesheets/suite.css is missing"]
+    assert make_design.unlisted(tmp_path / "nowhere") == ["docs/stylesheets/suite.css is missing",
+                                                          f"{make_design.WEBSITE} is missing"]
+
+
+def test_the_websites_part_has_its_rules_and_the_sizes_its_stylesheet_has(tmp_path):
+    """The website's design is in DESIGN.md too (owner, 25-12-2026). A size there is read, so it never goes out of date."""
+    part = make_design.website_section()
+    assert part in make_design.build()["DESIGN.md"] and "no counts of apps" in part
+    assert "| The license and the disclaimer on Home | 13px |" in part
+    sheet = tmp_path / make_design.WEBSITE
+    sheet.parent.mkdir(parents=True)
+    css = (make_design.ROOT / make_design.WEBSITE).read_text(encoding="utf-8")
+    sheet.write_text(css.replace("color: silver; font-size: 13px;", "color: silver; font-size: 12px;"), encoding="utf-8")
+    assert "| The license and the disclaimer on Home | 12px |" in make_design.website_section(tmp_path)
+    assert {"#c0c0c0", "#1e9bffcc"} <= make_design.stylesheet_colours("a { color: silver; b: rgba(30, 155, 255, .8); }")
 
 
 def test_check_lists_changed_and_unused_samples(tmp_path):

@@ -1,17 +1,15 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The words of the article that Nexus Website for Windows writes. Each "##" part below is read by its heading.
 The tables have a line for each category and each app of portal/apps.toml, by its key. The app's tests fail when
-one is missing or names something the portal does not have. {apps} becomes the number of apps in the portal.
-Run tools/text_check.py --details on this file to check it. -->
+one is missing or names something the portal does not have. Run tools/text_check.py --details on this file to check it. -->
 
 # Nexus Website copy
 
 ## Slogan
 
-<!-- The short lines above the headline, as the benchmark report has them. {apps} becomes the number of apps. -->
+<!-- The short lines above the headline, as the benchmark report has them. -->
 
 - Real Hardware!
-- {apps} Apps!
 - One Portal!
 - Open Source!
 
@@ -25,8 +23,8 @@ AMD *BC-250.*
 
 ## Claim
 
-Test it, tune it, unlock it and play on it. The BC250 Windows Suite brings {apps} apps running in Windows 11 Pro
-on the AMD BC-250. One portal installs them, opens them and keeps them up to date.
+Test it, tune it, unlock it and play! The BC250 Windows Suite brings multiple dedicated apps running in Windows 11
+Pro on the AMD BC-250. One portal installs them, opens them and keeps them up to date.
 
 ## Specs
 
@@ -45,6 +43,15 @@ that ends in asterisks has its note under "Spec notes", at the bottom of the pag
 
 - * The most the board can unlock in theory. Every board is unique.
 - ** Storage depends on your own setup. This is a real-life example.
+
+## Ecosystem
+
+<!-- Under the board's numbers: the title, the line below it, and the note of the asterisk. No counts of apps: they
+go out of date (owner, 25-12-2026). -->
+
+- A Smart Ecosystem.
+- Powerful Apps. Categories. Instant Fixes and One Unified Portal*.
+- * Developers have access to a second portal.
 
 ## Portal
 

@@ -1,3 +1,14 @@
+Changelog: 25-12-2026 21:30:41
+
+Added. The trend page has a new form and the name Driver trends. The newest driver stands on top, 39v10 with sbl, with 39v10 without sbl as the start at 100% and the earlier drivers under it. It has a slogan, the Nagi logo, the runs of the newest driver under the title, a graph per game and one of the average, and a line on what comes next. Far Cry 6 [Trial version] is new on it. The page is a template: everything comes from results/trend.json, and a new benchmark is one more version there (owner, 25-12-2026).
+Added. The trend page and the benchmark report end with a line that links the license and the disclaimer on Home (owner, 25-12-2026).
+Added. Home gives no numbers of apps, categories and quickfixes anymore, as they go out of date. The slogan and the claim are without the number, and the lines "A Smart Ecosystem." stand in place of the row of counts (owner, 25-12-2026).
+Added. The license and the disclaimer are Silver and in a smaller font on every page, 13 px in place of 15 (owner, 25-12-2026).
+
+Changelog: 25-12-2026 19:22:10
+
+Added. The comparison of Windows and Bazzite has its own name in the menu, h-12/21/2026, which the report names itself in a tab line. A banner on top says that it was a one-time comparison and that the focus is now on Windows. Its header says Windows vs Bazzite, and the line "More will follow." is gone (owner, 25-12-2026).
+
 Changelog: 23-12-2026 09:00:53
 
 Added. The benchmark report says with a star that its results come from the games' own built-in benchmarks, and that no gameplay was recorded or tested (owner, 23-12-2026).

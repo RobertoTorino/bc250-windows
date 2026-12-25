@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4145 test functions (4145 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4149 test functions (4149 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -50,10 +50,10 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
-| [dev/website](#devwebsite) | 2 | 38 |  |
+| [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
-| [tools](#tools) | 51 | 336 |  |
-| **All** | | **4145** | **0 s** |
+| [tools](#tools) | 51 | 337 |  |
+| **All** | | **4149** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3894,7 +3894,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/website
 
-38 tests in 2 files.
+41 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3902,7 +3902,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_article.py` | `test_missing_names_an_app_without_a_line_and_a_line_for_nothing` |  |  | Missing names an app without a line and a line for nothing. |
 | `test_article.py` | `test_every_part_of_the_copy_is_there` |  |  | Every part of the copy is there. |
 | `test_article.py` | `test_the_page_shows_every_portal_app_and_no_development_app` |  |  | The page shows every portal app and no development app. |
-| `test_article.py` | `test_the_count_comes_from_the_portal` |  |  | The count comes from the portal. |
+| `test_article.py` | `test_the_article_gives_no_count_of_apps` |  |  | A count goes out of date (owner, 25-12-2026): the ecosystem's lines stand where the counts stood. |
 | `test_article.py` | `test_the_page_links_the_release_the_wiki_the_video_and_github` |  |  | The page links the release the wiki the video and github. |
 | `test_article.py` | `test_the_license_and_the_disclaimer_are_the_readmes` |  |  | The license and the disclaimer are the readmes. |
 | `test_article.py` | `test_a_readme_link_points_at_the_repository` |  |  | A readme link points at the repository. |
@@ -3922,9 +3922,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_article.py` | `test_the_specs_row_has_its_numbers_and_their_notes` |  |  | The board's numbers sit under the hero, a label with asterisks has its note at the bottom (owner, 26-11-2026), and a copy.md without the "Specs" part has no row. |
 | `test_article.py` | `test_the_newest_report_is_the_third_page_with_the_menu_bar` |  |  | The benchmark reports in results/: the newest is the site's third page, with the menu bar on top, and the article links it (owner, 22-12-2026). |
 | `test_article.py` | `test_every_page_has_the_same_menu_bar` |  |  | Every page has the same menu bar. |
-| `test_article.py` | `test_the_trend_shows_each_game_against_its_baseline_and_the_average_when_all_are_measured` |  |  | One line per game, each against its own baseline, and the average of all games only for a version measured in every game (owner, 22-12-2026). |
-| `test_article.py` | `test_the_trend_keeps_the_baseline_and_the_ten_newest` |  |  | The trend keeps the baseline and the ten newest. |
-| `test_article.py` | `test_without_versions_the_trend_says_the_baseline_is_still_to_be_measured` |  |  | Without versions the trend says the baseline is still to be measured. |
+| `test_article.py` | `test_the_trend_shows_each_game_against_the_start_and_the_average_when_all_are_measured` |  |  | Every version is a percentage of the start, and the average of all games is only for a version measured in every game (owner, 22-12-2026). |
+| `test_article.py` | `test_a_new_benchmark_is_one_more_version_and_comes_on_top` |  |  | The page is a template (owner, 25-12-2026): a version added at the end of trend.json is the newest on the page, with the others under it, newest first. |
+| `test_article.py` | `test_the_trend_keeps_the_start_and_the_ten_newest` |  |  | The trend keeps the start and the ten newest. |
+| `test_article.py` | `test_the_runs_under_the_title_come_from_the_games_own_files` |  |  | The runs under the title come from the games own files. |
+| `test_article.py` | `test_the_trend_and_the_report_end_with_the_disclaimers_line` |  |  | The line links Home's license and disclaimer (owner, 25-12-2026). |
+| `test_article.py` | `test_without_versions_the_trend_says_the_start_is_still_to_be_measured` |  |  | Without versions the trend says the start is still to be measured. |
 | `test_main_window.py` | `test_a_row_for_every_app` |  |  | A row for every app. |
 | `test_main_window.py` | `test_current_stills_cannot_be_taken_again` |  |  | Current stills cannot be taken again. |
 | `test_main_window.py` | `test_export_never_takes_a_folder_that_is_there` |  |  | Export never takes a folder that is there. |
@@ -4212,7 +4215,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-336 tests in 51 files.
+337 tests in 51 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4383,8 +4386,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_make_design.py` | `test_design_is_up_to_date` |  |  | Design is up to date. |
 | `test_make_design.py` | `test_a_text_sample_sits_on_the_backdrop_it_reads_on` |  |  | A text sample sits on the backdrop it reads on. |
 | `test_make_design.py` | `test_a_translucent_colour_shows_over_a_checkerboard` |  |  | A translucent colour shows over a checkerboard. |
-| `test_make_design.py` | `test_every_colour_of_the_wikis_is_listed` |  |  | Every colour of the wikis is listed. |
+| `test_make_design.py` | `test_every_colour_of_the_wiki_and_the_website_is_listed` |  |  | Every colour of the wiki and the website is listed. |
 | `test_make_design.py` | `test_unlisted_reports_both_directions` |  |  | Unlisted reports both directions. |
+| `test_make_design.py` | `test_the_websites_part_has_its_rules_and_the_sizes_its_stylesheet_has` |  |  | The website's design is in DESIGN.md too (owner, 25-12-2026). |
 | `test_make_design.py` | `test_check_lists_changed_and_unused_samples` |  |  | Check lists changed and unused samples. |
 | `test_mkdocs_hooks.py` | `test_webp_copy_keeps_the_picture` |  |  | Webp copy keeps the picture. |
 | `test_mkdocs_hooks.py` | `test_pages_point_at_the_copies_only` |  |  | Pages point at the copies only. |
