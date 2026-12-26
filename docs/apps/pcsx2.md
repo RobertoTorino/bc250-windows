@@ -11,7 +11,8 @@ open-source PS2 emulator. The app does these things for you:
 - It takes your PS2 BIOS.
 - It finds your games and adds them to Steam.
 
-A game then starts from Steam like any other game. You do these things in the app:
+A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
+You do these things in the app:
 
 - the [memory cards](#memory-cards)
 - each game's [screen](#screen)
@@ -391,7 +392,8 @@ next start then says so first, with what the event logs have from that start on.
 ## The play mode
 
 A game's shortcut in Steam does not start PCSX2 itself. It starts the app's own program with `--play`, which starts
-PCSX2 with the game, full screen. **Start game** does the same. The play mode shows no window of the app.
+PCSX2 with the game, full screen. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows no
+window of the app.
 
 - The shortcuts keep working when another PCSX2 build is put in use. The play mode starts whichever build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.

@@ -9,10 +9,10 @@ from pathlib import Path
 
 from conftest import make_disc
 
-from bc250_core import gamelog, gone, recorder
+from bc250_core import gamelog, gone, ps2_games, recorder
 from pcsx2_manager import __main__ as entry, emulator
 
-ARGS = list(emulator.GAME_ARGS)                 # -nogui -fullscreen --
+ARGS = list(ps2_games.GAME_ARGS)               # -nogui -fullscreen --
 
 
 def _install() -> Path:

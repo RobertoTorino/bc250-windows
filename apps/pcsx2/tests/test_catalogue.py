@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""PCSX2's catalog (catalogue.py): the titles read out of a GameIndex.yaml as PCSX2 writes it, the widescreen
+"""PCSX2's catalog (core's pcsx2_catalog.py): the titles read out of a GameIndex.yaml as PCSX2 writes it, the widescreen
 patches looked up as PCSX2 does, and where a build keeps them."""
 
 from __future__ import annotations
@@ -7,7 +7,7 @@ from __future__ import annotations
 import io
 import zipfile
 
-from pcsx2_manager import catalogue
+from bc250_core import pcsx2_catalog as catalogue
 
 GAME_INDEX = '''# ---------------------------------------------
 # PCSX2 Game Database!

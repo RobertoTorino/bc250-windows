@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The game scan (games.py): SYSTEM.CNF read out of an ISO, the serial as PCSX2 shows it, the boot program's CRC as
+"""The game scan (core's ps2_games.py): SYSTEM.CNF read out of an ISO, the serial as PCSX2 shows it, the boot program's CRC as
 PCSX2 computes it, the title from PCSX2's catalog or the file's name without a serial, the compressed formats under
 their own name, a game found twice, and depth."""
 
@@ -11,8 +11,9 @@ from pathlib import Path
 
 from conftest import iso_bytes, make_disc, system_cnf
 
-from pcsx2_manager.games import Game, elf_crc, file_title, iso_file, read_disc, read_system_cnf, scan, serial_of
-from pcsx2_manager import games
+from bc250_core import ps2_games as games
+from bc250_core.ps2_games import (Game, elf_crc, file_title, iso_file, read_disc, read_system_cnf, scan,
+                                  serial_of)
 
 
 def test_system_cnf_is_read():

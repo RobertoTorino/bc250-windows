@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 04:59:50
+
+Added. The list has the PS2 games in Games\PS2, in the user folder and on a USB drive or an SD card. Win PCSX2 Manager plays them with PCSX2, without its window and without Steam. The line under the games says when PCSX2 or the BIOS of a PS2 is missing. Log opens its emulator log.
+
 Changelog: 26-12-2026 04:06:07
 
 Release 0.7.0.

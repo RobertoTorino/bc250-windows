@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The PS2 games: disc images in the chosen folders. An ISO (plain ISO 9660, as a PS2 DVD is laid out) is read for
+"""The PS2 games: disc images in folders. An ISO (plain ISO 9660, as a PS2 DVD is laid out) is read for
 its serial and version: SYSTEM.CNF in the disc's root says which program the console boots
 (BOOT2 = cdrom0:\\SLUS_123.45;1), and that name is the game's serial. A PS2 disc carries no title or pictures the
-way a PSP or PS3 disc does: the title comes from PCSX2's own catalog by the serial (catalogue.py), else from the
+way a PSP or PS3 disc does: the title comes from PCSX2's own catalog by the serial (pcsx2_catalog.py), else from the
 file's name without a serial in it ("SLUS_215.53.Lumines Plus" is "Lumines Plus"). The boot program is read too,
 for its CRC as PCSX2 computes it (every 32-bit word of the file XORed): with the serial it names the game's own
 settings and patches in PCSX2. A CHD, CSO, ZSO or GZ holds the same disc compressed; the app does not look into
 those formats and lists the file under its own name, without a serial or CRC. PCSX2 plays them all the same.
 
 ISO 9660 is read directly: the volume descriptor in sector 16 names the root directory, whose records (length,
-sector, size, flags, name, each little-endian where both byte orders are stored) lead to SYSTEM.CNF."""
+sector, size, flags, name, each little-endian where both byte orders are stored) lead to SYSTEM.CNF.
+
+Win PCSX2 Manager and Win Game Loader list the games with it."""
 
 from __future__ import annotations
 
@@ -19,9 +21,12 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+GAMES_HOME = Path("Games") / "PS2"      # the suite's own game folder, in the home folder and on a removable drive
+GAME_ARGS = ("-nogui", "-fullscreen", "--")     # PCSX2's, before a game: alone, full screen; -nogui ends it with the game
 MAX_DEPTH = 5
 DISC_SUFFIXES = (".iso", ".chd", ".cso", ".zso", ".gz")
 READ_SUFFIXES = (".iso",)
+BIOS_SUFFIXES = (".bin", ".rom")
 SECTOR = 2048
 # "BOOT2 = cdrom0:\SLUS_123.45;1" (a CD boots with BOOT instead); the serial is the file's name.
 _BOOT = re.compile(r"BOOT2?\s*=\s*cdrom0:\\?([^\s;]+)", re.IGNORECASE)
@@ -213,3 +218,12 @@ def scan(folders: list[Path], titles: dict[str, str] | None = None) -> list[Game
             if game is not None:
                 games.append(game)
     return sorted(games, key=lambda g: (g.title.casefold(), g.serial, str(g.file)))
+
+
+def bios_files(folder: Path) -> list[Path]:
+    """The BIOS dumps in PCSX2's bios folder (.bin and .rom files), sorted by name."""
+    try:
+        return sorted(p for p in folder.iterdir()
+                      if p.is_file() and p.suffix.lower() in BIOS_SUFFIXES)
+    except OSError:
+        return []

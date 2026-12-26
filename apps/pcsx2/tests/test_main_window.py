@@ -18,11 +18,11 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 
 from conftest import Pads, make_bios, make_disc
 
-from bc250_core import builds, processes, steam
+from bc250_core import builds, pcsx2_catalog as catalogue, processes, steam
 from bc250_core.platform import private
-from pcsx2_manager import APP_NAME, __version__, library, LOGO_PATH, catalogue, emulator, pcsx2_settings, shortcuts, style
+from bc250_core.ps2_games import Game, elf_crc
+from pcsx2_manager import APP_NAME, __version__, library, LOGO_PATH, emulator, pcsx2_settings, shortcuts, style
 from pcsx2_manager import memcards
-from pcsx2_manager.games import Game
 from pcsx2_manager import main_window as window_module
 from pcsx2_manager.main_window import MainWindow
 from pcsx2_manager.userdata import bios_dir
@@ -316,7 +316,6 @@ def _patches(files: dict[str, str]) -> bytes:
 def test_each_games_screen(qapp, folders, tmp_path):
     """The Screen column: Widescreen only for a game PCSX2 has a widescreen patch for, the choice kept in the game's
     own settings in PCSX2; a compressed image has no choice; nothing is written while PCSX2 runs."""
-    from pcsx2_manager.games import elf_crc
     _install(folders["home"])
     program = b"\x7fELF" + bytes(range(60))
     crc = elf_crc(program)

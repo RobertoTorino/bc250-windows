@@ -9,7 +9,9 @@ widescreen patch is offered.
 
 GameIndex.yaml is read line by line rather than as YAML (the suite's Python has no YAML library): a serial at the
 start of a line, then its "name:" and "name-en:" (the English one, which Japanese games have, is preferred), each a
-string in double quotes, possibly followed by a comment."""
+string in double quotes, possibly followed by a comment.
+
+Win PCSX2 Manager and Win Game Loader name the games with it."""
 
 from __future__ import annotations
 

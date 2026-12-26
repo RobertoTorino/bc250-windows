@@ -5,8 +5,8 @@
 # Win Game Loader
 
 Win Game Loader starts a Windows game directly, without Steam, GOG Galaxy or another launcher open. The game then has
-more of the board's memory. The list holds the GOG games on this PC, your PS4 and XBOX 360 games, and the programs
-you add.
+more of the board's memory. The list holds the GOG games on this PC, your PS4, PS2 and XBOX 360 games, and the
+programs you add.
 
 ## Install
 
@@ -85,7 +85,7 @@ names the chosen game and where it comes from. It also says when the game runs o
 | Remove | Takes an added game off the list. Its files stay. |
 | Refresh | Reads the games again |
 | Info | Says what the app does |
-| Log | Opens the log of the last games. For a PS4 or XBOX 360 game that is the emulator log of its manager. |
+| Log | Opens the log of the last games. For a PS4, PS2 or XBOX 360 game that is the emulator log of its manager. |
 | Exit | Closes the app. It asks first when a game runs, and ends that game without saving. |
 | ☰ | Opens the settings: full screen or a window, the question before a game, and the wiki |
 | Minimize | Hides the window |
@@ -124,6 +124,18 @@ has a folder of its own there. Choose **Refresh** after you add one.
 [Win shadPS4 Manager](shadps4.md) plays the game, without its window. Install the manager first, and then shadPS4 in the
 manager. When one of the two is missing, the line under the games says so. The manager also unpacks packages, and keeps the
 saves and the settings.
+
+In the game, hold **View**, **LB** and **RB** for 2 seconds to quit.
+
+## A PS2 game
+
+The app lists the PS2 games in `Games\PS2` in your user folder, and in `Games\PS2` on a USB drive or an SD card. A game is
+an ISO image, or a compressed CHD, CSO, ZSO or GZ file. The square shows the game's title. Choose **Refresh** after you
+add a game.
+
+[Win PCSX2 Manager](pcsx2.md) plays the game, without its window. Install the manager first, and then PCSX2 in the manager.
+PCSX2 also needs the BIOS of your own PS2. Put it in `Games\PS2\BIOS` and open the manager once. When one of the three is
+missing, the line under the games says so. The manager also keeps the memory cards and the settings.
 
 In the game, hold **View**, **LB** and **RB** for 2 seconds to quit.
 
@@ -170,5 +182,5 @@ The suite uses them only to say what its apps work with. All other product and c
 
 ## License
 
-GPL-3.0-or-later. shadPS4 and Xenia are separate programs under their own licenses
-(GPL-2.0 and BSD-3-Clause).
+GPL-3.0-or-later. shadPS4, PCSX2 and Xenia are separate programs under their own licenses
+(GPL-2.0, GPL-3.0 and BSD-3-Clause).

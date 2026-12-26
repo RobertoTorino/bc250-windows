@@ -4,6 +4,7 @@ removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosi
 
 from __future__ import annotations
 
+from bc250_core.ps2_games import Game
 from pcsx2_manager import library
 
 
@@ -17,7 +18,6 @@ def test_fixed_folders_are_made_and_found(tmp_path):
 
 
 def test_removal_items_are_the_image_and_the_shortcut(tmp_path):
-    from pcsx2_manager.games import Game
     game = Game(tmp_path / "Games" / "PS2" / "Two.iso", "Two", "SLUS-00002")
     items, why = library.removal_items(game, in_steam=False)
     assert why == "" and [(i.key, i.label, i.paths) for i in items] == [(str(game.file), "Two.iso (the disc image)", (game.file,))]

@@ -25,15 +25,17 @@ from . import APP_ID, APP_NAME, INFO, __version__, games, run
 
 WIKI = f"{SUITE_MANUAL_URL}apps/loader/"
 ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the GOG games on this PC, the PS4 games in "
-         "Games\\PS4, the XBOX 360 games in Games\\XBOX360 and the programs you add.<br>A PS4 game plays with shadPS4, "
-         "which Win shadPS4 Manager installs. An XBOX 360 game plays with Xenia, which Win Xenia Manager "
-         "installs.<br>GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.<br>A game "
-         "that needs Steam or the Epic Games Launcher opens it, or does not start.<br>You can close this window while you play."
+         "Games\\PS4, the PS2 games in Games\\PS2, the XBOX 360 games in Games\\XBOX360 and the programs you add.<br>"
+         "A PS4 game plays with shadPS4, which Win shadPS4 Manager installs. A PS2 game plays with PCSX2, which Win "
+         "PCSX2 Manager installs. An XBOX 360 game plays with Xenia, which Win Xenia Manager installs.<br>"
+         "GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.<br>"
+         "A game that needs Steam or the Epic Games Launcher opens it, or does not start.<br>"
+         "You can close this window while you play."
          f'<br><a href="{WIKI}">The wiki</a> has the details.')
 LEGEND = "A / Enter  Play or pause    Y  Stop    PS + Options  Pause in the game    ☰  Settings    B / Esc  Close"
 LOST = "What it did not save is lost."
-NO_GAMES = ("No games yet. Install a GOG game, put a PS4 game in Games\\PS4 or an XBOX 360 game in Games\\XBOX360 in "
-            "your user folder, or choose Add.")
+NO_GAMES = ("No games yet. Install a GOG game, or choose Add. You can also put a PS4 game in Games\\PS4, a PS2 game in "
+            "Games\\PS2 or an XBOX 360 game in Games\\XBOX360 in your user folder.")
 GAMES_KEY = "games"                     # the added games: a JSON list of titles and programs
 ASK_KEY = "ask_before_game"             # whether to ask what to close
 PAUSED = ("Everything",)                # the services that can stop for a game, beside the updaters

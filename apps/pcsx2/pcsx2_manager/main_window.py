@@ -37,21 +37,21 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout,
 from bc250_core import SUITE_MANUAL_URL, applog, covers, steam, upstream, window_title
 from bc250_core import __version__ as CORE_VERSION
 from bc250_core import keep, processes, renamed
-from bc250_core import builds, recorder
+from bc250_core import builds, pcsx2_catalog as catalogue, recorder
 from bc250_core import symbols
 from bc250_core.action_tab import ActionTab
 from bc250_core.builds_dialog import BuildsDialog, fill_menu
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
 from bc250_core.platform import open_path, outside_bundle, private
+from bc250_core.ps2_games import Game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
-from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, catalogue, controllers, emulator, library, memcards
+from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, memcards
 from . import pcsx2_settings
 from . import shortcuts, style, userdata
-from .games import Game, scan
 from .memcard_page import MemcardPage
 from .style import InfoButton
 
@@ -464,7 +464,8 @@ class MainWindow(QMainWindow):
                      f"Install it from {emulator.RUNTIME_PAGE}", ok=False)
 
     def _catalogue(self) -> Path:
-        """Where the build in use keeps PCSX2's catalog (catalogue.py); a folder without it when none is in use."""
+        """Where the build in use keeps PCSX2's catalog (core's pcsx2_catalog.py); a folder without it
+        when none is in use."""
         return catalogue.resources(emulator.build_folder(self.home) or self.home)
 
     def show_steam(self) -> None:

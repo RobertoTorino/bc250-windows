@@ -50,8 +50,8 @@ Keep these things in mind:
 - One recording runs at a time. A second Alt+F8 says where the running one goes.
 
 Start the game from Steam or with **Start game** in its manager. [Win Game Loader](loader.md)
-starts PS4 and XBOX 360 games too. In Win shadPS4 Manager the button is **Start**. All of these use the manager's play mode, which holds the keys. A game that the
-emulator opened from its own window cannot be recorded.
+starts PS4, PS2 and XBOX 360 games too. In Win shadPS4 Manager the button is **Start**. All of these use the manager's
+play mode, which holds the keys. A game that the emulator opened from its own window cannot be recorded.
 
 ## Take a screenshot
 

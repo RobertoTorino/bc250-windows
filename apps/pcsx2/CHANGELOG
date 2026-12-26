@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 04:59:50
+
+Fixed. The list of PS2 games comes from core, so Win Game Loader shows the same games.
+
 Changelog: 26-12-2026 04:06:07
 
 Release 0.14.0.

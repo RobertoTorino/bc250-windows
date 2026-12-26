@@ -24,10 +24,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bc250_core.platform import app_data
+from bc250_core.ps2_games import bios_files
 
 from . import APP_ID
 
-BIOS_SUFFIXES = (".bin", ".rom")
 BIOS_HELP_URL = "https://pcsx2.net/docs/setup/bios"
 
 
@@ -38,15 +38,6 @@ def pcsx2_home() -> Path:
 
 def bios_dir(home: Path) -> Path:
     return home / "bios"
-
-
-def bios_files(folder: Path) -> list[Path]:
-    """The BIOS dumps in PCSX2's bios folder (.bin and .rom files), sorted by name."""
-    try:
-        return sorted(p for p in folder.iterdir()
-                      if p.is_file() and p.suffix.lower() in BIOS_SUFFIXES)
-    except OSError:
-        return []
 
 
 def copy_bios(dump: Path, folder: Path) -> Path:

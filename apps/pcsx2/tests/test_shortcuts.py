@@ -11,8 +11,8 @@ import pytest
 from conftest import make_disc
 
 from bc250_core import play, steam
+from bc250_core.ps2_games import Game, read_disc
 from pcsx2_manager import LOGO_PATH, ROOT, shortcuts
-from pcsx2_manager.games import Game, read_disc
 
 PNG_ICON = LOGO_PATH.with_name(f"{LOGO_PATH.stem}-128.png")      # Steam gets the PNG beside the WebP icon
 OTHER = {"appid": -1234, "AppName": "PCSX2", "Exe": '"C:\\PCSX2\\pcsx2-qt.exe"',

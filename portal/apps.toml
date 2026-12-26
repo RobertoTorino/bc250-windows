@@ -409,7 +409,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-game-benchmark\\app
 
 [apps.loader]
 name = "Win Game Loader"
-summary = "Starts your PS4, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open."
+summary = "Starts your PS4, PS2, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open."
 tag = "win-loader-v0.7.0"
 sha256 = "98ac4e4a044bf613b5e8343e0a160f416733fab385a5e0aa7d38f799b1f90191"
 required = false

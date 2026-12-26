@@ -32,6 +32,33 @@ def test_the_ps4_games_of_the_user_folder_and_a_drive(tmp_path, manager):
     assert beta.root == manager
 
 
+def test_the_ps2_games_of_the_user_folder_and_a_drive(tmp_path, manager):
+    first = samples.put(tmp_path / "home/Games/PS2/SLUS_215.53.Lumines Plus.chd")
+    second = samples.put(tmp_path / "card/Games/PS2/Ico/Ico (Europe).cso")
+    samples.put(tmp_path / "home/Games/PS2/BIOS/SCPH-70012.bin")
+    ico, lumines = games.ps2(tmp_path / "home", lambda: [tmp_path / "card"])
+    root = tmp_path / "data/win-pcsx2"
+    assert (ico.title, ico.file, ico.icon) == ("Ico (Europe)", second, None)
+    assert (lumines.title, lumines.source, lumines.file, lumines.root) == ("Lumines Plus", "PS2", first, root)
+    assert lumines.command == [str(root / "app/Win-PCSX2-Manager.exe"), "--play", "-nogui", "-fullscreen", "--",
+                               str(first)]
+
+
+def test_a_ps2_game_has_the_title_of_pcsx2_and_needs_a_bios(tmp_path, manager, monkeypatch):
+    root, seen, scan = tmp_path / "data/win-pcsx2", [], games.ps2_games.scan
+    samples.put(tmp_path / "Games/PS2/A.chd")
+    samples.put(root / "app/Win-PCSX2-Manager.exe")
+    samples.put(root / "emulator/build/pcsx2-qt.exe")
+    samples.put(root / "emulator" / builds.CURRENT, "build")
+    samples.put(root / "emulator/build/resources/GameIndex.yaml", 'SLUS-21553:\n  name: "Lumines Plus"\n')
+    monkeypatch.setattr(games.ps2_games, "scan", lambda folders, titles: seen.append(titles) or scan(folders, titles))
+    [game] = games.ps2(tmp_path, lambda: [])
+    assert game.problem == "Add the BIOS of a PS2 in Win PCSX2 Manager first"
+    samples.put(root / "PCSX2/bios/SCPH-70012.bin")
+    assert [game.problem for game in games.ps2(tmp_path, lambda: [])] == [""]
+    assert seen[-1] == {"SLUS-21553": "Lumines Plus"}
+
+
 def test_the_xbox_360_games_of_the_user_folder_and_a_drive(tmp_path, manager):
     first = xex(tmp_path / "home/Games/XBOX360/Gears of War/default.xex")
     second = xex(tmp_path / "card/Games/XBOX360/Braid.xex")
@@ -51,6 +78,7 @@ def xex(path):
 
 @pytest.mark.parametrize("emulator, app, manager_exe, program", [
     (games.SHADPS4, "win-shadps4", "Win-shadPS4-Manager.exe", "shadPS4.exe"),
+    (games.PCSX2, "win-pcsx2", "Win-PCSX2-Manager.exe", "pcsx2-qt.exe"),
     (games.XENIA, "win-xenia", "Win-Xenia-Manager.exe", "xenia_canary.exe")])
 def test_it_says_what_is_missing(tmp_path, manager, emulator, app, manager_exe, program):
     root = tmp_path / "data" / app
@@ -64,21 +92,26 @@ def test_it_says_what_is_missing(tmp_path, manager, emulator, app, manager_exe, 
 
 def test_a_game_says_what_is_missing(tmp_path, manager):
     samples.put(tmp_path / "Games/PS4/A/eboot.bin")
+    samples.put(tmp_path / "Games/PS2/C.chd")
     xex(tmp_path / "Games/XBOX360/B.xex")
     assert [game.problem for game in games.ps4(tmp_path, lambda: [])] == ["Install Win shadPS4 Manager first"]
+    assert [game.problem for game in games.ps2(tmp_path, lambda: [])] == ["Install Win PCSX2 Manager first"]
     assert [game.problem for game in games.xbox360(tmp_path, lambda: [])] == ["Install Win Xenia Manager first"]
 
 
 def test_no_folder_is_made(tmp_path, manager):
-    assert games.ps4(tmp_path, lambda: []) == games.xbox360(tmp_path, lambda: []) == []
+    assert [find(tmp_path, lambda: []) for find in (games.ps4, games.ps2, games.xbox360)] == [[], [], []]
     assert not (tmp_path / "Games").exists()
 
 
 def test_the_managers_are_the_apps_of_this_suite():
     """The names here are those of the managers' own code: a program, a folder or an emulator renamed there fails here."""
-    for emulator, app, package in ((games.SHADPS4, "shadps4", "shadps4_manager"), (games.XENIA, "xenia", "xenia_manager")):
+    for emulator, app, package in ((games.SHADPS4, "shadps4", "shadps4_manager"), (games.PCSX2, "pcsx2", "pcsx2_manager"),
+                                   (games.XENIA, "xenia", "xenia_manager")):
         source = SUITE / "apps" / app / package
         own = (source / "__init__.py").read_text(encoding="utf-8")
         assert f'APP_NAME = "{emulator.manager}"' in own and f'APP_ID = "{emulator.app}"' in own
         assert f'EXE_NAME = "{emulator.starts.stem}"' in own
         assert f'MEMBER = "{emulator.program}"' in (source / "emulator.py").read_text(encoding="utf-8")
+    pcsx2 = (SUITE / "apps/pcsx2/pcsx2_manager/userdata.py").read_text(encoding="utf-8")
+    assert 'app_data(APP_ID) / "PCSX2"' in pcsx2 and 'home / "bios"' in pcsx2      # where a BIOS is looked for

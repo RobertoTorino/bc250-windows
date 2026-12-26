@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 04:59:50
+
+Added. ps2_games lists the PS2 games in folders, and pcsx2_catalog gives PCSX2's titles and patches. They come from Win PCSX2 Manager, and Win Game Loader uses them too.
+
 Changelog: 26-12-2026 04:06:08
 
 Version 1.9.0.

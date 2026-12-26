@@ -20,13 +20,12 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from bc250_core import covers, play, steam, steam_art
+from bc250_core.ps2_games import GAME_ARGS, Game
 
-from . import EXE_NAME, ROOT, emulator
-from .games import Game
+from . import EXE_NAME, ROOT
 
 TAGS = ("PS2", "PCSX2 Manager")
 PREFIX = f"[{TAGS[0]}] "    # before each name, so the same title on another system or on Steam itself is told apart
-ARGUMENTS = emulator.GAME_ARGS             # before the game: PCSX2 alone, full screen
 COVERS = covers.ALL         # from SteamGridDB: all four, in place of the drawn ones
 _LAST = re.compile(r'^(.*)\s"([^"]+)"\s*$')     # (what is before it, the path in double quotes at the end)
 
@@ -34,12 +33,12 @@ _LAST = re.compile(r'^(.*)\s"([^"]+)"\s*$')     # (what is before it, the path i
 def launch_options(game: Game) -> str:
     """PCSX2's launch line after its program: -nogui -fullscreen --, then the game's file in double quotes, as Steam
     writes a path on Windows."""
-    return f'{" ".join(ARGUMENTS)} "{game.file}"'
+    return f'{" ".join(GAME_ARGS)} "{game.file}"'
 
 
 def arguments(game: Game) -> list[str]:
     """PCSX2's arguments for *game*, as its shortcut passes them to the play mode."""
-    return [*ARGUMENTS, str(game.file)]
+    return [*GAME_ARGS, str(game.file)]
 
 
 def command(game: Game) -> list[str]:

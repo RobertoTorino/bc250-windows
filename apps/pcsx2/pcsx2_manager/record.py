@@ -8,10 +8,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import gamelog, recorder
+from bc250_core import gamelog, pcsx2_catalog as catalogue, recorder
+from bc250_core.ps2_games import read_disc
 
-from . import APP_ID, catalogue, emulator, userdata
-from .games import read_disc
+from . import APP_ID, emulator, userdata
 
 
 def game_of(args: list[str]) -> Path | None:

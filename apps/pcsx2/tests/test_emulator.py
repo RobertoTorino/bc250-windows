@@ -14,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from pcsx2_manager import catalogue, emulator
+from bc250_core import pcsx2_catalog as catalogue
+from pcsx2_manager import emulator
 
 ARCHIVE = b"the archive: pcsx2-qt.exe and what it comes with"
 

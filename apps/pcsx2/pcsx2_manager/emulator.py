@@ -6,8 +6,8 @@ stable release or another nightly, is downloaded beside it in the version manage
 own launcher has one; core's builds), checked against the SHA-256 GitHub publishes for it.
 
 The Windows build is a .7z with pcsx2-qt.exe and the files it comes with, its catalog in resources\\ among them
-(catalogue.py). Windows' own tar unpacks it (core's builds.tar_unpack; Windows 11's reads a .7z). Each build goes to
-%LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\emulator\\<version>\\, and the file "current" there names the one in
+(core's pcsx2_catalog.py). Windows' own tar unpacks it (core's builds.tar_unpack; Windows 11's reads a .7z).
+Each build goes to %LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\emulator\\<version>\\, and the file "current" there names the one in
 use, with the program's size in the build's build.json, so replaced() knows the size it had. The app's play mode
 starts that one, so the Steam shortcuts keep working when the version changes.
 
@@ -54,7 +54,6 @@ REPO = "PCSX2/pcsx2"
 URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"
 RELEASE_PAGE = f"https://github.com/{REPO}/releases/tag/{TAG}"
 DATA_PATH = "-datapath"                 # PCSX2's option for the folder its PCSX2\ data folder is made in
-GAME_ARGS = ("-nogui", "-fullscreen", "--")     # before a game: PCSX2 alone, full screen; -nogui ends it with the game
 # The Visual C++ runtime's files PCSX2's Windows build needs (the DLLs its program and its own DLLs import, read in
 # the pinned build), and where Microsoft offers them.
 RUNTIME_DLLS = ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll")
