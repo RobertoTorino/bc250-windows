@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 01:49:06
+
+Release 2.0.0. Pins win-check-v0.11.0, win-quickfix-v0.11.0, win-xenia-v0.12.0, win-shadps4-v1.0.0, win-pcsx2-v0.13.0, win-ppsspp-v0.12.0, win-rpcs3-v0.10.0, win-vita3k-v0.14.0, win-sftp-v0.10.0, win-password-v0.10.0, win-quiz-v0.10.0, win-datstation-v0.10.0, win-ssd-v0.10.0, win-overlay-v0.10.0, win-controller-v0.10.0, win-turing-v0.10.0, win-bios-v0.10.0, win-upscaler-v0.10.0, win-clb-v0.10.0, win-bootloader-v0.3.0, win-consoles-v0.10.0, win-kytyps5-v0.10.0, win-webcam-v0.10.0, win-cores-v0.10.0, win-driver-v0.9.0, win-benchmark-v0.8.0, win-loader-v0.6.0, win-settings-v0.8.0.
+
 Changelog: 26-12-2026 01:43:48
 
 Release 1.3.0.

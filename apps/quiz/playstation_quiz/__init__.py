@@ -7,7 +7,7 @@ APP_NAME = "Win PlayStation Quiz"
 APP_ID = "win-playstation-quiz"
 EXE_NAME = "Win-PlayStation-Quiz"     # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.9.1"
+__version__ = "0.10.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 

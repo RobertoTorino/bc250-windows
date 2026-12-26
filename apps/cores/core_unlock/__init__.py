@@ -5,7 +5,7 @@ APP_NAME = "Win Core Unlock"
 APP_ID = "win-core-unlock"
 EXE_NAME = "Win-Core-Unlock"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.9.1"
+__version__ = "0.10.0"
 
 from pathlib import Path
 
