@@ -257,8 +257,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-upscaler\\app\\Win-
 [apps.clb]
 name = "Win XB Remote Play"
 summary = "Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account."
-tag = "win-clb-v0.16.0"
-sha256 = "673a094a59d7fd5336a3152e8533749956db649b197b83cf6b25f9954a322058"
+tag = "win-clb-v0.17.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"

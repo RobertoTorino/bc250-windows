@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 14:28:28
+
+Release 0.17.0.
+
 Changelog: 26-12-2026 13:57:47
 
 Added. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has three pages: Consoles, Cloud and Account.
