@@ -5,7 +5,7 @@ APP_NAME = "Win Xenia Manager"
 APP_ID = "win-xenia"
 EXE_NAME = "Win-Xenia-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 from pathlib import Path
 
