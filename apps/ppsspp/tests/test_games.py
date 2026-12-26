@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The game scan (games.py): PARAM.SFO, the ISO 9660 and CSO readers, EBOOT.PBPs, the memory stick, updates left
+"""The game scan (core's psp_games.py): PARAM.SFO, the ISO 9660 and CSO readers, EBOOT.PBPs, the memory stick, updates left
 out, a game found twice, depth, and the pictures from inside the images."""
 
 from __future__ import annotations
@@ -11,9 +11,10 @@ from pathlib import Path
 from conftest import cso_bytes, game_pictures, game_sfo, iso_bytes, make_disc, make_pbp, make_sfo, \
     pbp_bytes
 
-from ppsspp_manager.games import (Game, installed, iso_file, memstick_game, pbp_part, ppsspp_home, read_disc,
-                                        read_pbp, read_sfo, scan)
-from ppsspp_manager import games
+from bc250_core import psp_games as games
+from bc250_core.psp_games import (Game, PBP_HEAD, installed, iso_file, memstick_game, pbp_part, read_disc, read_pbp,
+                                  read_sfo, scan)
+from ppsspp_manager.emulator import ppsspp_home
 
 
 def test_param_sfo_is_read():
@@ -133,6 +134,24 @@ def test_the_games_own_pictures(tmp_path, qapp):
     assert read_pbp(pbp).picture("PIC1.PNG") == pictures["PIC1.PNG"]
     bare = make_pbp(tmp_path / "bare", "Bare")
     assert read_pbp(bare).picture("ICON0.PNG") is None
+
+
+def test_only_the_start_of_a_pbp_is_read(tmp_path, monkeypatch):
+    """The game after the PARAM.SFO can be a whole disc."""
+    pbp, sizes = make_pbp(tmp_path / "Big", "Big"), []
+    with pbp.open("ab") as file:
+        file.truncate(PBP_HEAD * 4)
+    real = Path.open
+
+    def watched(self, *args, **kwargs):
+        file = real(self, *args, **kwargs)
+        read = file.read
+        monkeypatch.setattr(file, "read", lambda size=-1: sizes.append(size) or read(size), raising=False)
+        return file
+
+    monkeypatch.setattr(Path, "open", watched)
+    assert read_pbp(pbp).title == "Big"
+    assert sizes == [PBP_HEAD]
 
 
 def test_a_pbp_part_by_name():

@@ -3,9 +3,8 @@
 
 from __future__ import annotations
 
-
+from bc250_core.psp_games import Game
 from ppsspp_manager import library
-from ppsspp_manager.games import Game
 
 
 def test_fixed_folders(tmp_path):

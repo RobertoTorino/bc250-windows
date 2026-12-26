@@ -1,3 +1,8 @@
+Changelog: 26-12-2026 05:55:23
+
+Fixed. The list of PSP games comes from core, so Win Game Loader shows the same games.
+Fixed. For the list the app reads only the start of an EBOOT.PBP, not the whole file.
+
 Changelog: 26-12-2026 05:26:18
 
 Release 0.14.0.

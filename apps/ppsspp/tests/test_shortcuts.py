@@ -11,8 +11,8 @@ import pytest
 from conftest import make_disc, make_pbp
 
 from bc250_core import play, steam
+from bc250_core.psp_games import Game, read_disc, read_pbp
 from ppsspp_manager import LOGO_PATH, ROOT, shortcuts
-from ppsspp_manager.games import Game, read_disc, read_pbp
 
 PNG_ICON = LOGO_PATH.with_name(f"{LOGO_PATH.stem}-128.png")      # Steam gets the PNG beside the WebP icon
 OTHER = {"appid": -1234, "AppName": "PPSSPP", "Exe": '"C:\\PPSSPP\\PPSSPPWindows64.exe"',

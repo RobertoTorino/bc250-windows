@@ -15,10 +15,10 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QHBoxLayout,
                              QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from bc250_core import window_title
+from bc250_core.psp_games import Game
 from bc250_core.widgets import hint_label
 
 from . import style
-from .games import Game
 from .renamer import NamingTemplate, formatted_name, rename_file
 
 # The images a click on the picture cycles through.

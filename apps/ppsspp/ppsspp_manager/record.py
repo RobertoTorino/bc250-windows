@@ -9,11 +9,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from bc250_core import gamelog, recorder
+from bc250_core.psp_games import PBP_HEAD, pbp_part, read_disc, read_sfo
 
 from . import APP_ID, emulator
-from .games import pbp_part, read_disc, read_sfo
-
-PBP_HEAD = 1 << 16                      # bytes of an EBOOT.PBP read: its PARAM.SFO comes first, the game after it
 
 
 def game_of(args: list[str]) -> Path | None:
@@ -23,7 +21,7 @@ def game_of(args: list[str]) -> Path | None:
 
 def pbp_title(path: Path) -> str:
     """The title in an EBOOT.PBP's PARAM.SFO, "" without one. Only its start is read, not the whole game into the
-    memory the game needs (games.read_pbp reads it all)."""
+    memory the game needs."""
     try:
         with path.open("rb") as file:
             sfo = read_sfo(pbp_part(file.read(PBP_HEAD), "PARAM.SFO") or b"")

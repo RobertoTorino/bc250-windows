@@ -1,3 +1,11 @@
+Changelog: 26-12-2026 06:04:54
+
+Release 2.3.0.
+
+Changelog: 26-12-2026 05:55:23
+
+Fixed. The summary of Win Game Loader names PSP games.
+
 Changelog: 26-12-2026 05:26:19
 
 Release 2.2.0. Pins win-check-v0.13.0, win-quickfix-v0.13.0, win-xenia-v0.14.0, win-shadps4-v1.2.0, win-pcsx2-v0.15.0, win-ppsspp-v0.14.0, win-rpcs3-v0.12.0, win-vita3k-v0.16.0, win-sftp-v0.12.0, win-password-v0.12.0, win-quiz-v0.12.0, win-datstation-v0.12.0, win-ssd-v0.12.0, win-overlay-v0.12.0, win-controller-v0.12.0, win-turing-v0.12.0, win-bios-v0.12.0, win-upscaler-v0.12.0, win-clb-v0.12.0, win-bootloader-v0.5.0, win-consoles-v0.12.0, win-kytyps5-v0.12.0, win-webcam-v0.12.0, win-cores-v0.12.0, win-driver-v0.11.0, win-benchmark-v0.10.0, win-loader-v0.8.0, win-settings-v0.10.0.

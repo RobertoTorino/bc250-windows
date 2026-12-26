@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4156 test functions (4156 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4158 test functions (4158 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -21,11 +21,11 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
-| [apps/loader](#appsloader) | 3 | 32 |  |
+| [apps/loader](#appsloader) | 3 | 33 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
-| [apps/ppsspp](#appsppsspp) | 12 | 101 |  |
+| [apps/ppsspp](#appsppsspp) | 12 | 102 |  |
 | [apps/quickfix](#appsquickfix) | 6 | 42 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4156** | **0 s** |
+| **All** | | **4158** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1402,13 +1402,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-32 tests in 3 files.
+33 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_games.py` | `test_the_ps4_games_of_the_user_folder_and_a_drive` |  |  | The ps4 games of the user folder and a drive. |
 | `test_games.py` | `test_the_ps2_games_of_the_user_folder_and_a_drive` |  |  | The ps2 games of the user folder and a drive. |
 | `test_games.py` | `test_a_ps2_game_has_the_title_of_pcsx2_and_needs_a_bios` |  |  | A ps2 game has the title of pcsx2 and needs a bios. |
+| `test_games.py` | `test_the_psp_games_of_the_user_folder_a_drive_and_the_memory_stick` |  |  | The psp games of the user folder a drive and the memory stick. |
 | `test_games.py` | `test_the_xbox_360_games_of_the_user_folder_and_a_drive` |  |  | The xbox 360 games of the user folder and a drive. |
 | `test_games.py` | `test_it_says_what_is_missing` |  |  | It says what is missing. |
 | `test_games.py` | `test_a_game_says_what_is_missing` |  |  | A game says what is missing. |
@@ -1651,7 +1652,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ppsspp
 
-101 tests in 12 files.
+102 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1683,6 +1684,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_games.py` | `test_the_memory_stick_games` |  |  | The memory stick games. |
 | `test_games.py` | `test_scan_finds_games_sorted_once_and_not_too_deep` |  |  | Scan finds games sorted once and not too deep. |
 | `test_games.py` | `test_the_games_own_pictures` |  |  | The games own pictures. |
+| `test_games.py` | `test_only_the_start_of_a_pbp_is_read` |  |  | The game after the PARAM.SFO can be a whole disc. |
 | `test_games.py` | `test_a_pbp_part_by_name` |  |  | A pbp part by name. |
 | `test_games.py` | `test_a_failing_card_ends_no_scan` |  |  | A failing card ends no scan. |
 | `test_library.py` | `test_fixed_folders` |  |  | Fixed folders. |

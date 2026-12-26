@@ -42,13 +42,13 @@ from bc250_core.builds_dialog import BuildsDialog, fill_menu
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
 from bc250_core.platform import open_path, outside_bundle, private
+from bc250_core.psp_games import Game, installed, memstick_game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, renamer,
                shortcuts, style, userdata)
-from .games import Game, installed, memstick_game, ppsspp_home, scan
 from .saves_page import SavesPage
 from .style import InfoButton
 
@@ -133,7 +133,7 @@ class MainWindow(QMainWindow):
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
         self.resize(WIDTH, HEIGHT)
         self.home = home or emulator.emulator_home()
-        self.memstick = memstick or ppsspp_home()
+        self.memstick = memstick or emulator.ppsspp_home()
         self.steam_dir = steam_dir if steam_dir is not None else steam.find_steam()
         self.fetch = fetch
         self.unpack = unpack

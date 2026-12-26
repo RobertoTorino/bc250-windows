@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import struct
+
 import pytest
 import samples
 
@@ -59,6 +61,29 @@ def test_a_ps2_game_has_the_title_of_pcsx2_and_needs_a_bios(tmp_path, manager, m
     assert seen[-1] == {"SLUS-21553": "Lumines Plus"}
 
 
+def test_the_psp_games_of_the_user_folder_a_drive_and_the_memory_stick(tmp_path, manager):
+    root = tmp_path / "data/win-ppsspp"
+    first = samples.put(tmp_path / "home/Games/PSP/Lumines (USA).chd")
+    second = samples.put(tmp_path / "card/Games/PSP/Daxter/Daxter.chd")
+    third = root / "PPSSPP/PSP/GAME/Cave/EBOOT.PBP"
+    third.parent.mkdir(parents=True)
+    third.write_bytes(pbp("Cave Story"))
+    cave, daxter, lumines = games.psp(tmp_path / "home", lambda: [tmp_path / "card"])
+    assert (cave.title, cave.file) == ("Cave Story", third)
+    assert (daxter.title, daxter.file, daxter.icon) == ("Daxter", second, None)
+    assert (lumines.title, lumines.source, lumines.file, lumines.root) == ("Lumines (USA)", "PSP", first, root)
+    assert lumines.command == [str(root / "app/Win-PPSSPP-Manager.exe"), "--play", "--fullscreen", "--pause-menu-exit",
+                               str(first)]
+
+
+def pbp(title):
+    """The start of an EBOOT.PBP: its PARAM.SFO with the title."""
+    text = title.encode() + b"\0"
+    sfo = b"\0PSF" + struct.pack("<4I", 0x101, 36, 44, 1) + struct.pack("<HHIII", 0, 0x0204, len(text), len(text), 0)
+    sfo += b"TITLE\0\0\0" + text
+    return b"\0PBP" + struct.pack("<9I", 0x10000, 40, *[40 + len(sfo)] * 7) + sfo
+
+
 def test_the_xbox_360_games_of_the_user_folder_and_a_drive(tmp_path, manager):
     first = xex(tmp_path / "home/Games/XBOX360/Gears of War/default.xex")
     second = xex(tmp_path / "card/Games/XBOX360/Braid.xex")
@@ -79,6 +104,7 @@ def xex(path):
 @pytest.mark.parametrize("emulator, app, manager_exe, program", [
     (games.SHADPS4, "win-shadps4", "Win-shadPS4-Manager.exe", "shadPS4.exe"),
     (games.PCSX2, "win-pcsx2", "Win-PCSX2-Manager.exe", "pcsx2-qt.exe"),
+    (games.PPSSPP, "win-ppsspp", "Win-PPSSPP-Manager.exe", "PPSSPPWindows64.exe"),
     (games.XENIA, "win-xenia", "Win-Xenia-Manager.exe", "xenia_canary.exe")])
 def test_it_says_what_is_missing(tmp_path, manager, emulator, app, manager_exe, program):
     root = tmp_path / "data" / app
@@ -93,21 +119,24 @@ def test_it_says_what_is_missing(tmp_path, manager, emulator, app, manager_exe, 
 def test_a_game_says_what_is_missing(tmp_path, manager):
     samples.put(tmp_path / "Games/PS4/A/eboot.bin")
     samples.put(tmp_path / "Games/PS2/C.chd")
+    samples.put(tmp_path / "Games/PSP/D.chd")
     xex(tmp_path / "Games/XBOX360/B.xex")
     assert [game.problem for game in games.ps4(tmp_path, lambda: [])] == ["Install Win shadPS4 Manager first"]
     assert [game.problem for game in games.ps2(tmp_path, lambda: [])] == ["Install Win PCSX2 Manager first"]
+    assert [game.problem for game in games.psp(tmp_path, lambda: [])] == ["Install Win PPSSPP Manager first"]
     assert [game.problem for game in games.xbox360(tmp_path, lambda: [])] == ["Install Win Xenia Manager first"]
 
 
 def test_no_folder_is_made(tmp_path, manager):
-    assert [find(tmp_path, lambda: []) for find in (games.ps4, games.ps2, games.xbox360)] == [[], [], []]
+    for find in (games.ps4, games.ps2, games.psp, games.xbox360):
+        assert find(tmp_path, lambda: []) == []
     assert not (tmp_path / "Games").exists()
 
 
 def test_the_managers_are_the_apps_of_this_suite():
     """The names here are those of the managers' own code: a program, a folder or an emulator renamed there fails here."""
     for emulator, app, package in ((games.SHADPS4, "shadps4", "shadps4_manager"), (games.PCSX2, "pcsx2", "pcsx2_manager"),
-                                   (games.XENIA, "xenia", "xenia_manager")):
+                                   (games.PPSSPP, "ppsspp", "ppsspp_manager"), (games.XENIA, "xenia", "xenia_manager")):
         source = SUITE / "apps" / app / package
         own = (source / "__init__.py").read_text(encoding="utf-8")
         assert f'APP_NAME = "{emulator.manager}"' in own and f'APP_ID = "{emulator.app}"' in own
@@ -115,3 +144,5 @@ def test_the_managers_are_the_apps_of_this_suite():
         assert f'MEMBER = "{emulator.program}"' in (source / "emulator.py").read_text(encoding="utf-8")
     pcsx2 = (SUITE / "apps/pcsx2/pcsx2_manager/userdata.py").read_text(encoding="utf-8")
     assert 'app_data(APP_ID) / "PCSX2"' in pcsx2 and 'home / "bios"' in pcsx2      # where a BIOS is looked for
+    ppsspp = (SUITE / "apps/ppsspp/ppsspp_manager/emulator.py").read_text(encoding="utf-8")
+    assert 'app_data(APP_ID) / "PPSSPP"' in ppsspp                              # and PPSSPP's memory stick

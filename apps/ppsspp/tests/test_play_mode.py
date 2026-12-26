@@ -9,11 +9,10 @@ from pathlib import Path
 
 from conftest import make_disc
 
-from bc250_core import gamelog, gone, recorder
+from bc250_core import gamelog, gone, psp_games, recorder
 from ppsspp_manager import __main__ as entry, emulator
-from ppsspp_manager.games import ppsspp_home
 
-ARGS = list(emulator.GAME_OPTIONS)              # --fullscreen --pause-menu-exit
+ARGS = list(psp_games.GAME_ARGS)                # --fullscreen --pause-menu-exit
 
 
 def _install() -> Path:
@@ -39,7 +38,7 @@ def test_play_starts_ppsspp_with_the_game(tmp_path):
     assert command == emulator.command(home, *emulator.log_args(), *ARGS, str(game))
     assert command[1] == f"--log={emulator.ppsspp_log()}" and cwd == home / emulator.VERSION
     pointer = home / emulator.VERSION / emulator.POINTER                                # the shared memory stick
-    assert pointer.read_bytes() == b"\xef\xbb\xbf" + str(ppsspp_home()).encode("utf-8")
+    assert pointer.read_bytes() == b"\xef\xbb\xbf" + str(emulator.ppsspp_home()).encode("utf-8")
 
 
 def test_a_game_that_is_gone_starts_nothing(tmp_path, monkeypatch):

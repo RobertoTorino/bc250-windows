@@ -11,7 +11,7 @@ import pytest
 
 from conftest import make_disc, make_pbp
 
-from ppsspp_manager.games import Game, read_disc
+from bc250_core.psp_games import Game, read_disc
 from ppsspp_manager.renamer import NamingTemplate, formatted_name, renamable, rename_file
 
 

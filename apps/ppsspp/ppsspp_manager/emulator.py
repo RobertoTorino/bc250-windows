@@ -15,7 +15,7 @@ PPSSPP on Windows keeps its memory stick in memstick\\ beside its program, which
 an installed.txt beside the program, it takes the folder on that file's first line instead (Windows/main.cpp,
 InitMemstickDirectory, at the pinned version), the way PPSSPP's own "Memory Stick in installed.txt" setting writes it:
 a UTF-8 byte order mark, then the folder. The app writes it into the build in use before PPSSPP starts (command()),
-so every build shares %LOCALAPPDATA%\\bc250-windows-suite\\win-ppsspp\\PPSSPP\\ (games.ppsspp_home): the settings,
+so every build shares %LOCALAPPDATA%\\bc250-windows-suite\\win-ppsspp\\PPSSPP\\ (ppsspp_home): the settings,
 the saves and the memory stick games. PPSSPP's own window only says when a newer release is out."""
 
 from __future__ import annotations
@@ -51,7 +51,6 @@ URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"
 RELEASE_PAGE = f"https://github.com/{REPO}/releases/tag/{TAG}"
 POINTER = "installed.txt"               # beside the program: the folder of PPSSPP's memory stick
 LOG_OPTION = "--log="                   # PPSSPP's option for the file it writes its log to, from its start
-GAME_OPTIONS = ("--fullscreen", "--pause-menu-exit")     # before the game, in Steam and in Start game
 CHUNK = 1 << 20
 TIMEOUT = 30
 
@@ -65,6 +64,11 @@ class EmulatorError(Exception):
 
 def emulator_home() -> Path:
     return app_data(APP_ID) / "emulator"
+
+
+def ppsspp_home() -> Path:
+    """PPSSPP's own folder, its memory stick: settings, saves and memory stick games, in the app's folder."""
+    return app_data(APP_ID) / "PPSSPP"
 
 
 def emulator_log() -> Path:
@@ -109,7 +113,6 @@ def command(home: Path, *args: str, memstick: Path | None = None) -> list[str]:
     if found is None:
         raise EmulatorError("PPSSPP is not installed. Open the app and press Install.")
     if memstick is None:
-        from .games import ppsspp_home
         memstick = ppsspp_home()
     try:
         memstick.mkdir(parents=True, exist_ok=True)

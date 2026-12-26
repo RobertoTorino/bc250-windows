@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What the app writes in PPSSPP's settings: PSP/SYSTEM/ppsspp.ini on PPSSPP's memory stick (the app's PPSSPP
-folder, games.ppsspp_home). Never while PPSSPP runs: it keeps its settings in memory and writes the whole file back when it
+folder, emulator.ppsspp_home). Never while PPSSPP runs: it keeps its settings in memory and writes the whole file back when it
 closes.
 
 PPSSPP writes "Key = Value" under [Section], keys matched whatever their case, booleans as True and False, with a

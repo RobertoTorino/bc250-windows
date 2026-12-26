@@ -19,13 +19,12 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from bc250_core import covers, play, steam
+from bc250_core.psp_games import GAME_ARGS, Game
 
-from . import EXE_NAME, ROOT, emulator
-from .games import Game
+from . import EXE_NAME, ROOT
 
 TAGS = ("PSP", "PPSSPP Manager")
 PREFIX = f"[{TAGS[0]}] "    # before each name, so the same title on another system or on Steam itself is told apart
-GAME_OPTIONS = emulator.GAME_OPTIONS     # before the game, in Steam and in Start game
 COVERS = covers.PORTRAIT    # from SteamGridDB: the portrait alone, the game's own pictures are the rest
 _LAST = re.compile(r'^(.*)\s"([^"]+)"\s*$')     # (what is before it, the path in double quotes at the end)
 
@@ -33,12 +32,12 @@ _LAST = re.compile(r'^(.*)\s"([^"]+)"\s*$')     # (what is before it, the path i
 def launch_options(game: Game) -> str:
     """PPSSPP's launch line after its program: its options, then the game's file in double quotes, as Steam writes a
     path on Windows."""
-    return f'{" ".join(GAME_OPTIONS)} "{game.file}"'
+    return f'{" ".join(GAME_ARGS)} "{game.file}"'
 
 
 def arguments(game: Game) -> list[str]:
     """PPSSPP's arguments for *game*, as its shortcut passes them to the play mode."""
-    return [*GAME_OPTIONS, str(game.file)]
+    return [*GAME_ARGS, str(game.file)]
 
 
 def command(game: Game) -> list[str]:

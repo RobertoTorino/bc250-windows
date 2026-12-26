@@ -16,7 +16,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from .games import read_sfo
+from bc250_core.psp_games import read_sfo
 
 SFO = "PARAM.SFO"
 ICON = "ICON0.PNG"

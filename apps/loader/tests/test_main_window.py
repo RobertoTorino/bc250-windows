@@ -31,6 +31,7 @@ def board(tmp_path, monkeypatch):
     monkeypatch.setattr(pc_games, "registered", lambda: entries)
     monkeypatch.setattr(games, "ps4", lambda: [])
     monkeypatch.setattr(games, "ps2", lambda: [])
+    monkeypatch.setattr(games, "psp", lambda: [])
     monkeypatch.setattr(games, "xbox360", lambda: [])
     monkeypatch.setattr(pc_games, "running", lambda games: {games[0].key: list(runs)} if runs and games else {})
     monkeypatch.setattr(main_window.programs, "programs", lambda: [])

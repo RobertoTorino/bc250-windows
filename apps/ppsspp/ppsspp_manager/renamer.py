@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Renaming the disc images after what their PARAM.SFO says: the owner's UMD File Renamer, absorbed into this app
 15-10-2026. The eight naming templates, the character cleaning, the translated title and the careful rename are the
-standalone's (renamerlogic.cpp); the reading is this app's own (games.py), so a CSO renames the same way, which the
+standalone's (renamerlogic.cpp); the reading is core's (psp_games.py), so a CSO renames the same way, which the
 standalone did not read. A memory stick game is never renamed: its file must stay EBOOT.PBP."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from enum import Enum
 from pathlib import Path
 
-from .games import Game
+from bc250_core.psp_games import Game
 
 RENAMABLE = ("iso", "cso")                          # what can carry the name (a CHD is not read, a PBP must not)
 

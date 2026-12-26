@@ -20,8 +20,8 @@ from conftest import Pads, make_disc, make_memstick, make_pbp
 
 from bc250_core import steam
 from bc250_core.platform import private
+from bc250_core.psp_games import Game, memstick_game
 from ppsspp_manager import APP_NAME, LOGO_PATH, __version__, emulator, shortcuts, style, userdata
-from ppsspp_manager.games import Game, memstick_game
 from ppsspp_manager.main_window import MainWindow
 
 

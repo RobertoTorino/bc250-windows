@@ -11,7 +11,8 @@ open-source PSP emulator. The app does these things for you:
 - It finds your games and adds them to Steam.
 - It renames your disc images after their own titles.
 
-A game then starts from Steam like any other game. You do these things in the app:
+A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
+You do these things in the app:
 
 - the [saves](#memory-cards) on PPSSPP's memory stick
 - each game's [screen](#screen-setting)
@@ -356,7 +357,8 @@ because its shortcut names the file.
 ## The play mode
 
 A game's shortcut in Steam does not start PPSSPP itself. It starts the app's own program with `--play`, which starts
-PPSSPP with the game, full screen. **Start game** does the same. The play mode shows no window of the app.
+PPSSPP with the game, full screen. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows no
+window of the app.
 
 - The shortcuts keep working when another PPSSPP build is put in use. The play mode starts whichever build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.

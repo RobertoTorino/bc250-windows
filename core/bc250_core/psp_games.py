@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The PSP games: disc images and EBOOT.PBP files, with the title, disc ID (ULUS10041) and version from the
+"""The PSP games in folders: disc images and EBOOT.PBP files, with the title, disc ID (ULUS10041) and version from the
 PARAM.SFO inside them. There are two kinds, as PPSSPP lists them:
 
 * a disc image, dumped from its UMD: an ISO (plain ISO 9660) or a CSO (the same ISO, compressed block by block),
@@ -10,9 +10,9 @@ PARAM.SFO inside them. There are two kinds, as PPSSPP lists them:
   PARAM.SFO first, then ICON0.PNG, ICON1.PMF, PIC0.PNG, PIC1.PNG, SND0.AT3 and the program itself. A folder whose
   PARAM.SFO says category "PG" is a game's update, not a game: PPSSPP lays it over the disc game by itself.
 
-PPSSPP's memory stick is the app's PPSSPP folder (emulator.py: installed.txt points every build at it), with the
-PSP's own layout in PSP/: GAME with the memory stick games, SAVEDATA, and the settings in SYSTEM/ppsspp.ini. The app reads it and
-never writes it; PPSSPP does that. UMD video discs have no /PSP_GAME, so they are no games here either.
+PPSSPP's memory stick is Win PPSSPP Manager's PPSSPP folder (installed.txt points every build at it), with the
+PSP's own layout in PSP/: GAME with the memory stick games, SAVEDATA, and the settings in SYSTEM/ppsspp.ini. The games are
+only read here. UMD video discs have no /PSP_GAME, so they are no games here either.
 
 PARAM.SFO is the PSF format of the PSP (and the PS3 and PS4): a 20-byte header ("\\0PSF", version, start of the key
 table, start of the data table, number of entries), then 16 bytes per entry (key offset u16, format u16, length u32,
@@ -21,7 +21,9 @@ room u32, data offset u32), little-endian. Format 0x0204 (and 0x0004) is UTF-8 t
 ISO 9660 is read directly: the volume descriptor in sector 16 names the root directory, whose records (length,
 sector, size, flags, name, each little-endian where both byte orders are stored) lead to /PSP_GAME and its files.
 A CSO (v1) starts "CISO" with the block size and an index of u32s: each block's position shifted by the alignment,
-the top bit set when the block is stored as it is instead of deflated."""
+the top bit set when the block is stored as it is instead of deflated.
+
+Win PPSSPP Manager and Win Game Loader list the games with it."""
 
 from __future__ import annotations
 
@@ -31,21 +33,15 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from bc250_core.platform import app_data
-
-from . import APP_ID
-
+GAMES_HOME = Path("Games") / "PSP"      # the suite's own game folder, in the home folder and on a removable drive
+GAME_ARGS = ("--fullscreen", "--pause-menu-exit")       # PPSSPP's, before a game's file
 MAX_DEPTH = 5
 TEXT, TEXT_SPECIAL, NUMBER = 0x0204, 0x0004, 0x0404
 PATCH = "PG"                            # a game's update on the memory stick, not a game
 DISC_SUFFIXES = (".iso", ".cso", ".chd")
 SECTOR = 2048
 PBP_PARTS = ("PARAM.SFO", "ICON0.PNG", "ICON1.PMF", "PIC0.PNG", "PIC1.PNG", "SND0.AT3", "DATA.PSP", "DATA.PSAR")
-
-
-def ppsspp_home() -> Path:
-    """PPSSPP's own folder, its memory stick: settings, saves and memory stick games, in the app's folder."""
-    return app_data(APP_ID) / "PPSSPP"
+PBP_HEAD = 1 << 16                      # bytes of an EBOOT.PBP read: its PARAM.SFO comes first, the game after it
 
 
 def memstick_game(home: Path) -> Path:
@@ -220,9 +216,11 @@ def pbp_part(data: bytes, name: str) -> bytes | None:
 
 
 def read_pbp(path: Path) -> Game | None:
-    """The memory stick game of an EBOOT.PBP; None for a game's update (category "PG"), or anything unreadable."""
+    """The memory stick game of an EBOOT.PBP; None for a game's update (category "PG"), or anything unreadable. Only
+    its start is read: the whole file can be larger than a disc."""
     try:
-        sfo = read_sfo(pbp_part(path.read_bytes(), "PARAM.SFO") or b"")
+        with path.open("rb") as file:
+            sfo = read_sfo(pbp_part(file.read(PBP_HEAD), "PARAM.SFO") or b"")
     except OSError:
         return None
     if not sfo or sfo.get("CATEGORY") == PATCH:

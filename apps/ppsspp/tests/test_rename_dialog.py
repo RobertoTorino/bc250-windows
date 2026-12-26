@@ -9,8 +9,8 @@ import pytest
 
 from conftest import game_pictures, make_disc
 
+from bc250_core.psp_games import read_disc
 from ppsspp_manager import INFO
-from ppsspp_manager.games import read_disc
 from ppsspp_manager.main_window import PpssppSettings
 from ppsspp_manager.rename_dialog import RenameDialog
 from ppsspp_manager.renamer import NamingTemplate, renamable
