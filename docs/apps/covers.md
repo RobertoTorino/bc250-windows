@@ -20,7 +20,7 @@ A game rarely brings these itself, so the managers draw them. With a SteamGridDB
 | Managers | What comes from SteamGridDB |
 |---|---|
 | KytyPS5, RPCS3, Vita3K, PPSSPP | The cover. The banner, the wide picture and the logo stay the game's own pictures. |
-| PCSX2, Xenia | All four. Their games bring no pictures, so the app draws them from its own icon and the game's title. |
+| PCSX2 | All four. Its games bring no pictures, so the app draws them from its own icon and the game's title. |
 
 ## The key
 

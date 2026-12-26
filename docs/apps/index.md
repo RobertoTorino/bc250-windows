@@ -47,7 +47,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 
 | App | What it does |
 |---|---|
-| ![](../assets/apps/xenia.webp){ .app-icon } [Win Xenia Manager](xenia.md) | Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam. |
+| ![](../assets/apps/xenia.webp){ .app-icon } [Win Xenia Manager](xenia.md) | Plays XBOX 360 games with Xenia Canary. It installs a pinned build and finds your games. |
 | ![](../assets/apps/shadps4.webp){ .app-icon } [Win shadPS4 Manager](shadps4.md) | Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games and unpacks them from .pkg files. |
 | ![](../assets/apps/pcsx2.webp){ .app-icon } [Win PCSX2 Manager](pcsx2.md) | Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam. |
 | ![](../assets/apps/ppsspp.webp){ .app-icon } [Win PPSSPP Manager](ppsspp.md) | Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam. |

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4165 test functions (4165 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4156 test functions (4156 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -37,7 +37,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/upscaler](#appsupscaler) | 7 | 77 |  |
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
-| [apps/xenia](#appsxenia) | 8 | 85 |  |
+| [apps/xenia](#appsxenia) | 8 | 76 |  |
 | [core](#core) | 50 | 430 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4165** | **0 s** |
+| **All** | | **4156** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2705,7 +2705,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/xenia
 
-85 tests in 8 files.
+76 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2744,31 +2744,25 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_remove` |  |  | Remove. |
 | `test_main_window.py` | `test_install_needs_a_tar_that_reads_7z_and_xenia_its_runtime` |  |  | Windows 10's tar cannot unpack Xenia's archive: Install says so and asks nothing. |
 | `test_main_window.py` | `test_xenias_window` |  |  | Xenia settings opens Xenia's own window: the build in use with the app's storage folder, without a game. |
-| `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes and Start game do, and Steam in it is a link the app opens itself. |
-| `test_main_window.py` | `test_steam_added_and_taken_out` |  |  | Steam added and taken out. |
-| `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
-| `test_main_window.py` | `test_games_in_steam_need_xenia` |  |  | Games in steam need xenia. |
-| `test_main_window.py` | `test_no_steam` |  |  | No steam. |
 | `test_main_window.py` | `test_the_look_in_the_suites_accent` |  |  | BC-250 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, a third of the width each, the tabs. |
 | `test_main_window.py` | `test_a_newer_build_is_mentioned` |  |  | A newer build is mentioned. |
 | `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
 | `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
-| `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, BC-250 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more (no Play time: Xenia counts none); the six tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
-| `test_main_window.py` | `test_covers_with_the_suites_key` |  |  | Steam artwork… keeps the suite's key; Update Steam then looks up the game by its title and puts SteamGridDB's pictures in place of all four drawn ones, and a game in Steam not looked up yet makes the button do something again. |
+| `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, BC-250 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more (no Play time: Xenia counts none); the five tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  |  | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
 | `test_main_window.py` | `test_more_settings` |  |  | More settings (owner, 29-11-2026: the Settings tab became a button beside Xenia settings) opens the settings Xenia's own window does not have, in core's SettingsDialog: Xenia's defaults while there is no file, a change written into Xenia's own folder at once, and nothing while Xenia runs. |
 | `test_main_window.py` | `test_each_games_screen` |  |  | The Screen setting column (owner, 29-11-2026): Keep the shape or Fill screen, in the game's own file in Xenia (config/<title ID>.config.toml); Xenia's own file's value for a game without one; off for a game whose title ID the app cannot read; nothing written while Xenia runs. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode with what the game's shortcut in Steam gives it, not through Steam, and waits until Xenia runs; a game need not be in Steam. |
-| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game until 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode, as Win Game Loader does, and waits until Xenia runs. |
 | `test_main_window.py` | `test_the_controller_state_beside_the_title` |  |  | Controller connected or No controller (owner, 18-11-2026: as the other managers show it), from SDL's list of controllers, looked at again every few seconds; a reader that cannot read them is said too. |
 | `test_main_window.py` | `test_the_controller_reader_asks_sdl` |  |  | The controller reader asks sdl. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in BC-250 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
-| `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in BC-250 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 06-12-2026: green while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_xenia_is_on_while_xenia_runs_and_ends_it_at_once` |  |  | Exit Xenia (owner, 22-11-2026): the first button beside Xenia settings, on only while Xenia runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_xenia_processes_are_found_and_ended_with_what_they_started` |  |  | The matcher finds Xenia's process; end() ends what it started first, then Xenia. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what Xenia printed (emulator.log beside it, which the play mode writes with Xenia's own log copied in: core's gamelog). |
+| `test_main_window.py` | `test_clean_up_takes_every_shortcut_of_the_app_out_of_steam` |  |  | Steam Clean up (owner, 26-12-2026: Win Game Loader starts the games): there only while Steam has shortcuts this app made. |
+| `test_main_window.py` | `test_clean_up_says_why_steam_was_not_changed` |  |  | Clean up says why steam was not changed. |
+| `test_main_window.py` | `test_without_steam_there_is_nothing_to_clean_up` |  |  | Without steam there is nothing to clean up. |
+| `test_main_window.py` | `test_games_uninstall_takes_the_old_shortcut_too` |  |  | Games uninstall takes the old shortcut too. |
 | `test_play_mode.py` | `test_play_starts_xenia_with_the_game` |  |  | Play starts xenia with the game. |
 | `test_play_mode.py` | `test_a_game_that_is_gone_starts_nothing` |  |  | A game that is gone starts nothing. |
 | `test_play_mode.py` | `test_xenia_that_cannot_start_is_an_error` |  |  | Xenia that cannot start is an error. |
@@ -2779,13 +2773,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_saves.py` | `test_delete_takes_the_header_too` |  |  | Delete takes the header too. |
 | `test_saves.py` | `test_the_tab_lists_exports_imports_and_deletes` |  |  | The tab lists exports imports and deletes. |
 | `test_saves.py` | `test_no_profile_yet_and_nothing_changed_while_xenia_runs` |  |  | No profile yet and nothing changed while xenia runs. |
-| `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
-| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_runs_the_play_mode_through_powershell` |  |  | A shortcut from the checkout runs the play mode through powershell. |
-| `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
-| `test_shortcuts.py` | `test_add_then_take_out` |  |  | Add then take out. |
-| `test_shortcuts.py` | `test_a_shortcut_taken_out_under_the_name_it_has` |  |  | A shortcut taken out under the name it has. |
-| `test_shortcuts.py` | `test_the_drawn_artwork` |  |  | The drawn artwork. |
-| `test_shortcuts.py` | `test_pictures_from_steamgriddb_in_place_of_the_drawn_ones` |  |  | Pictures from steamgriddb in place of the drawn ones. |
+| `test_shortcuts.py` | `test_the_launch_line` |  |  | The launch line. |
+| `test_shortcuts.py` | `test_whose_shortcut_it_is` |  |  | Whose shortcut it is. |
+| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_is_the_apps_too` |  |  | A shortcut from the checkout is the apps too. |
+| `test_shortcuts.py` | `test_taken_out_with_their_artwork_beside_other_shortcuts` |  |  | Taken out with their artwork beside other shortcuts. |
 | `test_xenia_settings.py` | `test_the_defaults_without_a_file` |  |  | The defaults without a file. |
 | `test_xenia_settings.py` | `test_a_value_written_in_xenias_layout` |  |  | A value written in xenias layout. |
 | `test_xenia_settings.py` | `test_a_key_or_a_section_the_file_lacks` |  |  | A key or a section the file lacks. |

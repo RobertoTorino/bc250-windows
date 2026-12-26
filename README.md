@@ -46,7 +46,7 @@ This list follows the portal's categories.
 
 **Gaming**: apps for playing.
 
-- <img src="portal/images/apps/xenia.webp" width="20" height="20" alt=""/> **[Win Xenia Manager](apps/xenia)**: Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam.
+- <img src="portal/images/apps/xenia.webp" width="20" height="20" alt=""/> **[Win Xenia Manager](apps/xenia)**: Plays XBOX 360 games with Xenia Canary. It installs a pinned build and finds your games.
 - <img src="portal/images/apps/shadps4.webp" width="20" height="20" alt=""/> **[Win shadPS4 Manager](apps/shadps4)**: Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games and unpacks them from .pkg files.
 - <img src="portal/images/apps/pcsx2.webp" width="20" height="20" alt=""/> **[Win PCSX2 Manager](apps/pcsx2)**: Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam.
 - <img src="portal/images/apps/ppsspp.webp" width="20" height="20" alt=""/> **[Win PPSSPP Manager](apps/ppsspp)**: Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam.

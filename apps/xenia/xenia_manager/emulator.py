@@ -11,7 +11,7 @@ against the SHA-256 GitHub publishes for it.
 The Windows build is a .7z with xenia_canary.exe and the files it comes with. Windows' own tar unpacks it (core's
 builds.tar_unpack; Windows 11's reads a .7z). Each build goes to
 %LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\emulator\\<build>\\, and the file "current" there names the one in use.
-The app's play mode starts that one, so the Steam shortcuts keep working when the build changes.
+The app's play mode starts that one, so a game starts whichever build is in use.
 
 Xenia on Windows keeps its settings, saves and installed content beside its program, which would give every build
 its own. So the app starts Xenia with --storage_root=<xenia_home()>, Xenia's own option for that folder (xenia_main.cc

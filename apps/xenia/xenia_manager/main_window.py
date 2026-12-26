@@ -1,22 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The main window, built as BC-250 RPCS3 Manager's (owner, 07-11-2026: BC-250 RPCS3 Manager's design is every manager's): the header
-with the Refresh pill and the state boxes, a row of action pills (Install and Uninstall for Xenia), the state of each
-(Xenia, the game folder) in a line, then the tabs: the games found, each with a box for Steam and its Screen setting;
-the saved games Xenia keeps (Memory cards, saves_page.py); and the app's log, with Clear logs beside it. Downloading
-Xenia, asking GitHub for a newer one and changing Steam's files run off the GUI thread; nothing here needs an administrator. The
-look is the managers' black design with the amber (core's gaming.py, through style.py). Steam artwork… takes the suite's SteamGridDB API key, with which Update Steam
-looks up each game's pictures first (core's covers).
+with the Refresh pill and the state symbols, a row of action pills (Install and Uninstall for Xenia), the state of
+each (Xenia, the game folder) in a line, then the tabs: the games found, each with its Screen setting; the saved
+games Xenia keeps (Memory cards, saves_page.py); and the app's log, with Clear logs beside it. Downloading Xenia,
+asking GitHub for a newer one and changing Steam's files run off the GUI thread; nothing here needs an administrator.
+The look is the managers' black design with the amber (core's gaming.py, through style.py).
 
-Start game starts the chosen game directly, without Steam, in the app's play mode as its shortcut in Steam does, and
-Start in Steam through Steam (owner, 29-11-2026, as BC-250 KytyPS5 Manager's). Xenia's own window (Xenia settings, under the games) holds Xenia's settings; More settings
-beside it opens a window with the ones Xenia's own window does not offer (owner, 29-11-2026: in place of the Settings
-tab, core's SettingsDialog over xenia_settings). What the window says it also writes to the app's log (core's applog),
-shown in the View logs tab.
+Nothing goes into Steam any more: Win Game Loader starts the games (owner, 26-12-2026). Steam Clean up, a pill beside
+Games Uninstall, takes out the shortcuts that earlier versions made, and is there only while Steam has some.
 
-The owner's order of 20-11-2026, BC-250 shadPS4 Manager's, replaces the one above: the header's pills are Xenia's (its
-version, Install, Uninstall) and Refresh; the row under them the games' pills and Available in Steam, with Play
-time where the emulator counts it; then two columns, the state lines and the installed version beside them; then the
-tabs, Memory cards before the log's, View logs."""
+Start game starts the chosen game directly, in the app's play mode (owner, 29-11-2026). Xenia's own window (Xenia
+settings, under the games) holds Xenia's settings; More settings beside it opens a window with the ones Xenia's own
+window does not offer (owner, 29-11-2026: in place of the Settings tab, core's SettingsDialog over xenia_settings).
+What the window says it also writes to the app's log (core's applog), shown in the View logs tab.
+
+The owner's order of 20-11-2026, BC-250 shadPS4 Manager's: the header's pills are Xenia's (its version, Install,
+Uninstall) and Refresh; the row under them the games' pills; then two columns, the state lines and the installed
+version beside them; then the tabs, Memory cards before the log's, View logs."""
 
 from __future__ import annotations
 
@@ -31,42 +31,38 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout,
                              QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bc250_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
+from bc250_core import SUITE_MANUAL_URL, applog, steam, window_title
 from bc250_core import __version__ as CORE_VERSION
-from bc250_core import keep, processes, renamed
+from bc250_core import keep, processes
 from bc250_core import builds, recorder
 from bc250_core import symbols
 from bc250_core.action_tab import ActionTab
 from bc250_core.builds_dialog import BuildsDialog, fill_menu
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
-from bc250_core.platform import open_path, outside_bundle, private
+from bc250_core.platform import private
 from bc250_core.settings import SettingsStore
 from bc250_core.settings_page import SettingsDialog
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
-from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
+from bc250_core.widgets import AppHeader, WrappedLabel
 from bc250_core.xbox360_games import Game, scan
 
-from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, shortcuts, style,
+from . import (APP_ID, APP_NAME, INFO, __version__, controllers, emulator, library, shortcuts, style,
                xenia_settings)
 from .saves_page import SavesPage
 from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/xenia/"
-STEAM_TIP = "Add the checked games to Steam and take out the others. Steam closes for it and starts again"
+CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. When Steam runs, it closes for it and "
+             "starts again")
 START_TIP = "Start the game chosen under Your games directly, without Steam"
-START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
 MORE_TIP = "Open the settings Xenia's own window does not have, such as the resolution scale, VSync and the frame limit"
 EXIT_TIP = "End Xenia at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
-STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
-STEAM_OFF = "Steam does not run or is not signed in. Start Steam and sign in before you start a game."
-STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it does not run
 KINDS = {"iso": "ISO", "xex": "XEX", "zar": "ZAR", "god": "Games on Demand", "xbla": "Arcade"}
-STEAM, GAME, SERIAL, KIND, FILE, SCREEN = range(6)          # the table's columns
+GAME, SERIAL, KIND, FILE, SCREEN = range(5)          # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
 HEIGHT = 606                            # the window opens this high (owner, 18-11-2026); it was 800
-GAMES, START, START_STEAM, SAVES, LOG = range(5)            # the tabs
 # The emulator's line: the state alone, the same words in every manager (owner, 07-11-2026); the version and the
 # advice are in its tip.
 NOT_INSTALLED = "Not installed. Install it with the Install button."
@@ -80,11 +76,9 @@ START_WAIT = 30                         # seconds Start game waits for Xenia to 
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk. A window first lists what would go, "
                       "and you uncheck what to keep. Nothing is deleted before you confirm")
 
-def open_outside(url: str) -> bool:
-    """A steam:// address handed to Windows, which gives it to Steam. A Steam it starts does not see what the app set
-    up for itself (core's outside_bundle)."""
-    with outside_bundle():
-        return open_path(url)
+
+def _several(count: int) -> str:
+    return "1 shortcut" if count == 1 else f"{count} shortcuts"
 
 
 class XeniaSettings(SettingsStore):
@@ -114,25 +108,21 @@ class MainWindow(QMainWindow):
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = builds.tar_unpack,
                  steam_closed=steam.with_steam_closed,
                  steam_running=steam.steam_running, newer_release=emulator.newer_release,
-                 covers_home: Path | None = None, covers_get: covers.Get = covers._get, covers_key: Path | None = None,
                  user_home: Path | None = None, drives: Callable[[], list[Path]] = library.removable_drives,
                  xenia_home: Path | None = None, xenia_running=emulator.running, xenia_end=emulator.end,
-                 log_path: Path | None = None, open_url=open_outside,
+                 log_path: Path | None = None,
                  pads: controllers.Reader | None = None,
-                 steam_play=steam.play, game_start=processes.start,
+                 game_start=processes.start,
                  tar_ready: Callable[[], str] = lambda: builds.tar_ready(seven_zip=True),
                  runtime_missing: Callable[[], list[str]] = emulator.runtime_missing):
         """*home*: where the app installs Xenia; *xenia_home*: Xenia's own folder, with its settings file;
         *xenia_running*: whether Xenia runs (its settings are left alone then); *steam_dir*: Steam's folder (None:
-        looked up); *fetch*: the download of Xenia and *unpack*: how its archive is unpacked; the download of Xenia; *steam_closed* and
+        looked up); *fetch*: the download of Xenia and *unpack*: how its archive is unpacked; *steam_closed* and
         *steam_running*: closing Steam for a change and asking whether it runs; *newer_release*: asks GitHub for a
-        newer Xenia; *covers_home*, *covers_get* and *covers_key*: where the pictures from SteamGridDB are kept, how
-        SteamGridDB is asked and the suite's key file (tests never touch the real ones); *user_home*: the home folder
-        with the app's own game folder (library.fixed); *drives*: the removable drives looked at for one;
-        *log_path*: the app's log file, as the View logs tab shows it (__main__ set it up); *open_url*: opens a URL on the
-        desktop (the Steam link); *pads*: the controller reader behind the controller state.
-        *steam_play*: starts a game by its Steam address and waits until it runs (Start in Steam); *game_start*:
-        starts a command directly, without Steam (Start game); *tar_ready*: why Windows' tar cannot unpack Xenia's
+        newer Xenia; *user_home*: the home folder with the app's own game folder (library.fixed); *drives*: the
+        removable drives looked at for one; *log_path*: the app's log file, as the View logs tab shows it (__main__ set
+        it up); *pads*: the controller reader behind the controller state.
+        *game_start*: starts a command directly (Start game); *tar_ready*: why Windows' tar cannot unpack Xenia's
         archive ("" when it can); *runtime_missing*: the Visual C++ runtime's files Xenia needs that are missing."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
@@ -148,12 +138,7 @@ class MainWindow(QMainWindow):
         self.drives = drives
         self.steam_closed = steam_closed
         self.steam_running = steam_running
-        self.covers_home = covers_home or covers.covers_home(APP_ID)
-        self.covers_get = covers_get
-        self.covers_key = covers_key
         self.log_path = log_path or applog.log_file(APP_ID)
-        self.open_url = open_url
-        self.steam_play = steam_play
         self.game_start = game_start
         self.tar_ready = tar_ready
         self.runtime_missing = runtime_missing
@@ -171,12 +156,8 @@ class MainWindow(QMainWindow):
         self.worker.finished.connect(self._job_done)
         self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
-        self.in_steam: dict[str, str] = {}
-        self.moved: dict[str, str] = {}               # a game found again under another name: its file in Steam
-        self._moved_said: set[str] = set()
-        self.no_cover: set[str] = set()               # games in Steam not yet looked up on SteamGridDB, with a key
-        self.doubles: dict[str, int] = {}             # games in Steam more than once: how many shortcuts too many
-        self._doubles_said: dict[str, int] = {}
+        self.in_steam: set[str] = set()                 # the games Steam has a shortcut of this app for, by their file
+        self.shortcuts = self._shortcuts_said = 0       # how many shortcuts of this app Steam has, and as last said
         self.version = ""                               # the installed Xenia, "" when none is
         self.folders: list[Path] = []
 
@@ -187,15 +168,10 @@ class MainWindow(QMainWindow):
         header.add_action(self.pill)
         self.controller = style.state_symbol("Controller", symbols.gamepad)    # whether a controller is connected
         header.add_action(self.controller)
-        self.steam_state = style.state_symbol("Steam", symbols.steam)    # whether Steam runs and is signed in
-        header.add_action(self.steam_state)                 # (owner, 22-11-2026): a game in Steam starts only then
-        self._steam_on: bool | None = None
         self.controller_timer = QTimer(self)
         self.controller_timer.setInterval(self.CONTROLLER_POLL)
         self.controller_timer.timeout.connect(self.show_controller)
-        self.controller_timer.timeout.connect(self.show_steam)
         self.controller_timer.timeout.connect(self.show_exit)
-        self.show_steam()
         self.controller_timer.start()
         self.refresh_pill = style.action_pill("Refresh", "Click to refresh", "Read the state again and look for games")
         self.refresh_pill.clicked.connect(self.refresh)
@@ -204,7 +180,6 @@ class MainWindow(QMainWindow):
         self.emulator_box = style.action_pill("—", "Xenia version", VERSIONS_TIP)
         self.versions_menu = QMenu(self)
         self.emulator_box.clicked.connect(self.on_versions_menu)
-        self.steam_box = MetricBox("Available in Steam", style.ACCENT)
         # The info symbol (owner, 06-12-2026): the app's version, the release notes and
         # the wiki, which were a line under the pills (owner, 18-11-2026: the two links alone; what the app is for is
         # in the wiki).
@@ -225,21 +200,26 @@ class MainWindow(QMainWindow):
         # Games Uninstall (owner, 20-11-2026): a pill in place of the Remove game… button under the table
         self.remove_game_pill = style.action_pill("Games", "Uninstall", UNINSTALL_GAME_TIP)
         self.remove_game_pill.clicked.connect(self.on_remove_game)
+        # Steam Clean up (owner, 26-12-2026): there only while Steam has shortcuts that this app made
+        self.clean_pill = style.action_pill("Steam", "Clean up", CLEAN_TIP)
+        self.clean_pill.clicked.connect(self.on_clean_steam)
         # The owner's order (20-11-2026), as BC-250 shadPS4 Manager's. The header: Xenia's version, Install and
-        # Uninstall, then Refresh. The row under it: the games' Uninstall and Available in Steam
+        # Uninstall, then Refresh. The row under it: the games' Uninstall and Steam's Clean up
         # (the Your games box went: the table lists them). Each row's pills share the width in equal parts.
         self.header_pills = [self.emulator_box, self.install_pill, self.remove_pill, self.refresh_pill]
         for box in self.header_pills:
             box.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             header.add_second(box, 1)
-        self.actions = [self.remove_game_pill]    # the row's pills that act
-        self.second_row = [self.remove_game_pill, self.steam_box]
+        self.actions = [self.remove_game_pill, self.clean_pill]    # the row's pills that act
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        for pill in self.second_row:                    # each a third of the width, whatever the window's
+        for pill in self.actions:                       # each a third of the width, whatever the window's
             pill.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             actions.addWidget(pill, 1)
         actions.addStretch(1)
+        kept = self.clean_pill.sizePolicy()
+        kept.setRetainSizeWhenHidden(True)              # Games Uninstall keeps its third without it
+        self.clean_pill.setSizePolicy(kept)
 
         grid = QGridLayout()        # the state of each: Xenia, the game folder
         grid.setColumnStretch(1, 1)
@@ -274,8 +254,8 @@ class MainWindow(QMainWindow):
         columns.addLayout(grid, 1)
         columns.addLayout(second, 1)
 
-        self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "Title ID", "Kind", "File", "Screen setting"])
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["Game title", "Title ID", "Kind", "File", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -283,12 +263,10 @@ class MainWindow(QMainWindow):
         self.table.setAlternatingRowColors(True)
         self.table.setShowGrid(False)
         head = self.table.horizontalHeader()
-        for column, mode in enumerate((QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
-                                       QHeaderView.ResizeMode.ResizeToContents,
+        for column, mode in enumerate((QHeaderView.ResizeMode.Stretch, QHeaderView.ResizeMode.ResizeToContents,
                                        QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
                                        QHeaderView.ResizeMode.ResizeToContents)):
             head.setSectionResizeMode(column, mode)
-        self.table.itemChanged.connect(lambda _item: self._update_buttons())
         self.table.itemSelectionChanged.connect(self._update_buttons)
 
         # Exit Xenia (owner, 22-11-2026): the first button of the row, on while Xenia runs; a click ends it at once
@@ -304,27 +282,16 @@ class MainWindow(QMainWindow):
         self.more_button = QPushButton("More settings")
         self.more_button.setToolTip(MORE_TIP)
         self.more_button.clicked.connect(self.on_more_settings)
-        self.covers_button = QPushButton("Steam artwork…")
-        self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite. With it, Update Steam "
-                                      "gives each game its cover, banner and logo from SteamGridDB in Steam")
-        self.covers_button.clicked.connect(self.on_covers)
-        self.steam_button = style.primary_button("Update Steam", STEAM_TIP)
-        self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
-        # What the boxes and Start game do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When you click Start in "
-                                     f"Steam, the game starts from {style.link(self, STEAM_URL, 'Steam')}. Start "
-                                     "game starts it directly, without Steam. Screen setting sets how a game fills "
-                                     "the screen. Keep the shape adds bars where the screen's shape differs. Fill "
-                                     "screen stretches the picture.", "About the games and Steam")
-        self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
-        buttons.addWidget(self.steam_info)
+        # What Start game and Screen setting do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
+        self.games_info = InfoButton("Start game starts the chosen game directly. Win Game Loader starts your games too. "
+                                     "Screen setting sets how a game fills the screen. Keep the shape adds bars where "
+                                     "the screen's shape differs. Fill screen stretches the picture.", "About the games")
+        buttons.addWidget(self.games_info)
         buttons.addStretch(1)
         buttons.addWidget(self.exit_button)
         buttons.addWidget(self.xenia_button)
         buttons.addWidget(self.more_button)
-        buttons.addWidget(self.covers_button)
-        buttons.addWidget(self.steam_button)
         games_page = QWidget()
         games = QVBoxLayout(games_page)
         games.setContentsMargins(0, 8, 0, 0)
@@ -337,15 +304,14 @@ class MainWindow(QMainWindow):
                                 "Everything the app said and did, newest last.")
         self.output = self.log_page.output
         self.tabs = QTabWidget()
-        # The six tabs share the whole width, the last one up to the window\'s margin (owner, 18-11-2026)
+        # The five tabs share the whole width, the last one up to the window\'s margin (owner, 18-11-2026)
         self.tabs.setDocumentMode(True)
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
-        # Start game starts the chosen game directly, Start in Steam through Steam (owner, 29-11-2026, as BC-250
-        # KytyPS5 Manager's); beside Your games, where the game is chosen (owner, 18-11-2026)
+        # Start game starts the chosen game directly (owner, 29-11-2026); beside Your games, where the game is chosen
+        # (owner, 18-11-2026)
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         # Memory cards (owner, 18-11-2026): the saved games Xenia keeps, each under its game's title
         # (saves_page.py)
         self.saves_page = SavesPage(self.xenia_home,
@@ -406,34 +372,16 @@ class MainWindow(QMainWindow):
         self.folders = library.fixed(self.user_home, self.drives)
         self.games = scan(self.folders)
         try:
-            self.in_steam = shortcuts.in_steam(self.steam_dir) if self.steam_dir else {}
-            self.doubles = shortcuts.doubles(self.steam_dir) if self.steam_dir else {}
-            self.no_cover = ({str(g.file) for g in self.games if str(g.file) in self.in_steam
-                              and not covers.known(self.covers_home, shortcuts.cover_name(g))}
-                             if covers.read_key(self.covers_key) else set())
+            self.in_steam = shortcuts.in_steam(self.steam_dir) if self.steam_dir else set()
+            self.shortcuts = shortcuts.count(self.steam_dir) if self.steam_dir else 0
         except OSError:
-            self.in_steam, self.no_cover = {}, set()
-            self.doubles = {}
-        # A game renamed or moved after it was put in Steam keeps its mark (owner, 03-11-2026, from the Windows
-        # Portable Suite's managers, 01-11-2026; core's renamed): known by its code, else its file's size.
-        found = {str(g.file): renamed.identity(g.title_id, g.file) for g in self.games}
-        known = renamed.load(self.settings.qsettings)
-        self.moved = renamed.follow(known, found, self.in_steam)
-        renamed.remember(self.settings.qsettings, known, found, self.in_steam)
+            self.in_steam, self.shortcuts = set(), 0
         self._show_state()
         self._fill_table()
-        # The same game in Steam more than once (owner, 20-11-2026): said once, and Update Steam leaves one
-        if self.doubles and self.doubles != self._doubles_said:
-            titles = {str(g.file): g.title for g in self.games}
-            names = [f"{titles.get(key) or self.in_steam.get(key) or key} ({extra + 1} times)"
-                     for key, extra in self.doubles.items()]
-            self.say(f"In Steam more than once: {', '.join(names)}. Update Steam leaves one of each.", ok=False)
-        self._doubles_said = dict(self.doubles)
-        if self.moved and set(self.moved) != self._moved_said:
-            self._moved_said = set(self.moved)
-            titles = [g.title for g in self.games if str(g.file) in self.moved]
-            self.say(f"Found again under a new name or in another folder, with its Steam mark: {', '.join(titles)}. "
-                     "Update Steam brings the shortcut in Steam up to date.")
+        if self.shortcuts and self.shortcuts != self._shortcuts_said:       # said once, and Clean up takes them out
+            self.say(f"Steam still has {_several(self.shortcuts)} that this app made. Clean up takes "
+                     f"{'it' if self.shortcuts == 1 else 'them'} out. Your games stay, and Win Game Loader starts them.")
+        self._shortcuts_said = self.shortcuts
         self.saves_page.load()
         # The Visual C++ runtime Xenia's Windows build needs (after the Windows Portable Suite's Xenia Manager)
         missing = self.runtime_missing() if self.version and not self._runtime_said else []
@@ -442,17 +390,8 @@ class MainWindow(QMainWindow):
             self.say(f"Xenia needs Microsoft's Visual C++ runtime, and {', '.join(missing)} is missing from Windows. "
                      f"Install it from {emulator.RUNTIME_PAGE}", ok=False)
 
-    def show_steam(self) -> None:
-        """Steam's state beside the title, green while it runs and is signed in, orange otherwise."""
-        on = steam.signed_in(self.steam_dir)
-        if on == self._steam_on:
-            return
-        self._steam_on = on
-        self.steam_state.set_status("Steam signed in" if on else "Steam not signed in", "ok" if on else "bad",
-                                    STEAM_ON if on else STEAM_OFF)
-
     def show_controller(self) -> None:
-        """The controller state beside the title: a game started from Steam reads the controller that is there
+        """The controller state beside the title: a game reads the controller that is there
         when it starts, so the window says when none is (switched off, asleep, not paired)."""
         found = self.pads.connected()
         if found == self.controllers:
@@ -467,12 +406,11 @@ class MainWindow(QMainWindow):
                 self.log.warning("The controllers could not be read.")
         elif found:
             self.controller.set_status("Controller connected" if len(found) == 1 else f"{len(found)} controllers",
-                                       "ok", "Connected: " + ", ".join(found) + ". A game started from Steam "
-                                       "reads it.")
+                                       "ok", "Connected: " + ", ".join(found) + ". A game reads it when it starts.")
         else:
             self.controller.set_status("No controller", "warn",
                                        "No controller is connected. Switch it on, or wake it, before you start a "
-                                       "game from Steam.")
+                                       "game.")
             if first:
                 self.log.warning("No controller was connected when the window opened.")
 
@@ -533,8 +471,7 @@ class MainWindow(QMainWindow):
                                    "Arcade packages. The app also looks in a Games/XBOX360 folder on a USB drive or SD "
                                    "card.")
         self.folders_state.setToolTip("\n".join(private(f) for f in self.folders))
-        found = {str(g.file) for g in self.games}
-        self.steam_box.set_value(str(len(found & set(self.in_steam))))
+        self.clean_pill.setVisible(self.shortcuts > 0)
 
         if not self.version:
             self.pill.set_status("Not installed", "warn", "Install Xenia first.")
@@ -558,14 +495,6 @@ class MainWindow(QMainWindow):
         self.table.blockSignals(True)
         self.table.setRowCount(len(self.games))
         for row, game in enumerate(self.games):
-            box = QTableWidgetItem()
-            box.setFlags(Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
-            box.setCheckState(Qt.CheckState.Checked if str(game.file) in self.in_steam or str(game.file) in self.moved
-                              else Qt.CheckState.Unchecked)
-            box.setToolTip(f"In Steam {self.doubles[str(game.file)] + 1} times: Update Steam leaves one"
-                           if str(game.file) in self.doubles else "In Steam" if str(game.file) in self.in_steam else
-                           "Not in Steam")
-            self.table.setItem(row, STEAM, box)
             kind = KINDS.get(game.kind, game.kind)
             for column, text in ((GAME, game.title), (SERIAL, game.title_id), (KIND, kind),
                                  (FILE, private(game.file))):          # no user name on the screen
@@ -591,22 +520,9 @@ class MainWindow(QMainWindow):
         box.currentIndexChanged.connect(lambda _index, g=game, b=box: self.set_screen(g, b.currentData()))
         return box
 
-    def ticked(self) -> list[Game]:
-        return [g for row, g in enumerate(self.games)
-                if self.table.item(row, STEAM).checkState() == Qt.CheckState.Checked]
-
     def chosen(self) -> Game | None:
         rows = self.table.selectionModel().selectedRows()
         return self.games[rows[0].row()] if rows and rows[0].row() < len(self.games) else None
-
-    def steam_plan(self) -> tuple[list[Game], list[Game]]:
-        """(games to add or bring up to date, games to take out): the ticked ones in, the others out, and the
-        shortcuts of games no longer found out too."""
-        add = self.ticked()
-        found = {str(g.file) for g in self.games}
-        remove = [g for g in self.games if str(g.file) in self.in_steam and g not in add]
-        remove += [Game(Path(file), name) for file, name in self.in_steam.items() if file not in found]
-        return add, remove
 
     def _update_buttons(self) -> None:
         idle = not self.worker.running
@@ -615,19 +531,10 @@ class MainWindow(QMainWindow):
         self.install_pill.setEnabled(idle and self.version != emulator.VERSION)
         self.emulator_box.setEnabled(idle)
         self.remove_pill.setEnabled(idle and installed_)
-        self.covers_button.setEnabled(idle)
+        self.clean_pill.setEnabled(idle)
         self.remove_game_pill.setEnabled(idle and self.chosen() is not None)
         self.xenia_button.setEnabled(idle and installed_)
         self.more_button.setEnabled(idle)
-        add, remove = self.steam_plan()
-        named = shortcuts.names(add)        # a name in Steam that differs is renamed
-        changed = bool(remove) or bool(self.doubles) or any(self.in_steam.get(str(g.file)) != named[g.file]
-                                      or str(g.file) in self.no_cover for g in add)
-        self.steam_button.setEnabled(idle and changed and self.steam_dir is not None)
-        if self.steam_dir is None:
-            self.steam_button.setToolTip("Steam was never started on this system. Start it once first")
-        else:
-            self.steam_button.setToolTip(STEAM_TIP)
 
     # --- Actions ----------------------------------------------------------------------------------------------
 
@@ -729,13 +636,6 @@ class MainWindow(QMainWindow):
             return
         self.note("Xenia's own window was opened.")
 
-    def open_steam(self) -> None:
-        """The Steam link: Steam's library on the desktop (Steam starts when it does not run)."""
-        if self.open_url(STEAM_URL):
-            self.note("Steam was opened.")
-        else:
-            self.say("Steam could not be opened.", ok=False)
-
     def on_remove_game(self) -> None:
         """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026, from the Windows Portable Suite's managers: before deleting anything, let
         the user decide what to keep): a window lists what of the chosen game would go, a row each with its size,
@@ -756,7 +656,7 @@ class MainWindow(QMainWindow):
         kept = [item.label for item in items if not item.delete]
         paths = [path for item in chosen for path in item.paths]
         take_out = any(item.key == library.STEAM_ITEM for item in chosen)
-        folder, closed, existing = self.steam_dir, self.steam_closed, self.in_steam
+        folder, closed = self.steam_dir, self.steam_closed
         title = game.title
 
         def job() -> tuple[bool, str]:
@@ -766,7 +666,7 @@ class MainWindow(QMainWindow):
                                                                                 for f in failed)]
             if take_out and folder is not None:
                 try:
-                    closed(lambda: steam.write_shortcuts(folder, shortcuts.changes([], [game], LOGO_PATH, existing)))
+                    closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.for_game(game))]))
                     gone.append("its shortcut in Steam")
                 except (steam.SteamError, steam.ShortcutError, OSError) as error:
                     failed.append(f"its Steam shortcut ({error})")
@@ -806,8 +706,7 @@ class MainWindow(QMainWindow):
 
     def on_start_game(self) -> None:
         """The Start game tab (owner, 29-11-2026, as BC-250 KytyPS5 Manager's): the chosen game started directly,
-        without Steam, in the app's play mode as its shortcut in Steam starts it (core's processes.start). Off the
-        window's thread, the line says the game runs once Xenia does."""
+        in the app's play mode (core's processes.start). Off the window's thread, the line says the game runs once Xenia does."""
         game = self.chosen()
         if game is None:
             self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
@@ -837,97 +736,27 @@ class MainWindow(QMainWindow):
                            "says why.")
         self._start(f"Starting {title}…", job)
 
-    def on_start_in_steam(self) -> None:
-        """The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026): the chosen game started through Steam,
-        as its shortcut there starts it (steam://rungameid/ with the shortcut's number). Off the window's thread,
-        with core's play(): a Steam that does not run is started and waited for before the game's address is given,
-        and the line says the game runs only once Xenia does (owner, 20-11-2026, first in BC-250 shadPS4 Manager:
-        Steam, started with the address, came up and never started the game)."""
-        game = self.chosen()
-        if game is None:
-            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
+    def on_clean_steam(self) -> None:
+        """Steam Clean up (owner, 26-12-2026): every shortcut this app made goes out of Steam, with its artwork. The
+        games and the other shortcuts stay."""
+        if self.steam_dir is None or not self.shortcuts or self.worker.running:
             return
-        if self.worker.running:
-            self.say("Wait until what runs now has finished, then start the game.", ok=False)
-            return
-        number = (steam.shortcut_number(self.steam_dir, shortcuts.for_game(game))
-                  if self.steam_dir is not None and str(game.file) in self.in_steam else None)
-        if number is None:
-            self.say(f"{game.title} is not in Steam yet: check it and press Update Steam first.", ok=False)
-            return
-        if self.xenia_running():
-            self.say(RUNNING_START, ok=False)
-            return
-        url, title = steam.play_url(number), game.title
-        play, open_url, started = self.steam_play, self.open_url, self.xenia_running
-
-        def job() -> tuple[bool, str]:
-            try:
-                play(url, open_url, started)
-            except steam.SteamError as error:
-                return False, f"{title} was not started: {error}"
-            return True, f"{title} runs, started through Steam."
-        self._start(f"Starting {title} through Steam, which starts first when it does not run…", job)
-
-    def on_update_steam(self) -> None:
-        if self.steam_dir is None:
-            return
-        add, remove = self.steam_plan()
-        if add and not self.version:
-            self.say("Install Xenia first: the games in Steam start it.", ok=False)
-            return
-        text = f"{len(add)} game(s) in Steam" + (f", {len(remove)} taken out." if remove else ".")
-        if self.doubles:
-            text += f"\n{sum(self.doubles.values())} double shortcut(s) taken out: each game stays in Steam once."
+        count = _several(self.shortcuts)
+        text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
         if self.steam_running():
             text += "\n\nSteam closes for it and starts again in the background."
-        if not self._ask("Steam", text):
+        if not self._ask("Clean up Steam", text):
             return
-        folder, closed, existing = self.steam_dir, self.steam_closed, self.in_steam
-        key, home, get = covers.read_key(self.covers_key), self.covers_home, self.covers_get
+        folder, closed = self.steam_dir, self.steam_closed
 
         def job() -> tuple[bool, str]:
-            # The pictures first, off the GUI thread; the artwork is drawn here too, on QImage only.
-            notes = (covers.fetch([(shortcuts.cover_name(g), g.title) for g in add], shortcuts.COVERS, key, home,
-                                  get) if key else [])
-            changes = shortcuts.changes(add, remove, LOGO_PATH, existing,
-                                        found=lambda g: covers.art(home, shortcuts.cover_name(g), shortcuts.COVERS))
-            found: dict[str, str] | None = {}
-            extra: list[str] = []
-
-            def change() -> None:
-                # Read back right after the write, while Steam is still closed (owner, 03-11-2026, from the Windows
-                # Portable Suite's managers: "it still says 0 games in Steam"): whether the shortcuts were written
-                # as the app reads them, before Steam touches the file. A failed read is said, not passed over.
-                nonlocal found
-                steam.write_shortcuts(folder, changes)
-                try:
-                    found = shortcuts.in_steam(folder)
-                except OSError as error:
-                    found = None
-                    extra.append(f"Steam's file could not be read back: {error}")
-
             try:
-                restarted = closed(change)
+                restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
-                return False, "\n".join([*notes, f"Steam was not changed: {error}"])
-            if found is not None:
-                missing = [g.title for g in add if str(g.file) not in found]
-                if missing:
-                    extra.append(f"Read back from Steam's file, {len(add) - len(missing)} of the {len(add)} game(s) "
-                                 f"are there. Not there: {', '.join(missing)}.")
+                return False, f"Steam was not changed: {error}"
             again = " Steam was closed for it and starts again in the background." if restarted else ""
-            return True, "\n".join([*notes, f"{len(add)} game(s) in Steam, under Non-Steam in the library"
-                                              f"{f'; {len(remove)} taken out' if remove else ''}.{again}", *extra])
-        self._start("Looking up covers and changing Steam's shortcuts…" if key else "Changing Steam's shortcuts…",
-                    job)
-
-    def on_covers(self) -> None:
-        """Asks for the suite's SteamGridDB API key; empty turns the lookup off (the pictures kept stay in use)."""
-        if covers.edit_key(self, self.covers_key, "Update Steam"):
-            self.refresh()
-            self.say("The SteamGridDB key was changed." if covers.read_key(self.covers_key) else
-                     "The SteamGridDB key was taken out. The pictures the app already has stay in use.")
+            return True, f"{count} taken out of Steam.{again}"
+        self._start("Taking the shortcuts out of Steam…", job)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         if self.worker.running and not self._ask("Close", "A download or a change to Steam is still running. "

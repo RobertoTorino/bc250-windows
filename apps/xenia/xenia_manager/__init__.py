@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam."""
+"""Plays XBOX 360 games with Xenia Canary. It installs a pinned build and finds your games."""
 
 APP_NAME = "Win Xenia Manager"
 APP_ID = "win-xenia"

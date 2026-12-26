@@ -70,6 +70,21 @@ def make_package(folder: Path, name: str = "Halo 3", content_type: int = 0x00007
     return path
 
 
+def put_in_steam(steam_dir: Path, games, others=()) -> Path:
+    """The games as shortcuts in Steam, as versions of the app before 26-12-2026 made them, beside *others*. Returns
+    Steam's shortcuts.vdf."""
+    from bc250_core import play, steam
+    from xenia_manager import ROOT
+    program = play.launcher(ROOT)[0]
+    items = [steam.shortcut_entry(f'"{program}"', f"[X360] {game.title}", "", "",
+                                  f'--play --fullscreen=true "{game.file}"', ("X360",))
+             for game in games]
+    path = steam_dir / "userdata" / "1000" / "config" / "shortcuts.vdf"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(steam.write_vdf({"shortcuts": {str(n): item for n, item in enumerate([*others, *items])}}))
+    return path
+
+
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtGui import QFont
