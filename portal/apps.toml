@@ -87,7 +87,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\app\\Win-PCS
 
 [apps.ppsspp]
 name = "Win PPSSPP Manager"
-summary = "Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam."
+summary = "Plays PSP games with PPSSPP. It installs a pinned release and finds your games."
 tag = "win-ppsspp-v0.18.0"
 sha256 = "3a7dd2177027ac97453d8ef98c470320391a4a250947be57457139009e2d8b7c"
 required = false

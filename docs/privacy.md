@@ -81,9 +81,8 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
   sign-in happens in your browser. Its window and log mask the account ID, the online ID and the consoles' addresses.
 - **Firmware page** in [Win SSD Check](apps/ssd.md#firmware-updates) opens your default browser at the drive maker's firmware page. For
   another maker it opens a Google search (`www.google.com`). The drive's model goes there.
-- Most emulator managers take the games' pictures for Steam from SteamGridDB (`www.steamgriddb.com`). They do this
+- Some emulator managers take the games' pictures for Steam from SteamGridDB (`www.steamgriddb.com`). They do this
   only with an API key you enter. **Covers** in
-  [Win PPSSPP Manager](apps/ppsspp.md#covers),
   [Win RPCS3 Manager](apps/rpcs3.md#covers), [Win Vita3K Manager](apps/vita3k.md#covers)
   and [Win KytyPS5 Manager](apps/kytyps5.md#covers) has the details. [Covers from SteamGridDB](apps/covers.md) has the
   rest.

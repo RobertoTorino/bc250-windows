@@ -8,17 +8,18 @@ Win PPSSPP Manager plays **PSP games** on the **AMD BC-250** under Windows with 
 open-source PSP emulator. The app does these things for you:
 
 - It installs the PPSSPP release it was made with.
-- It finds your games and adds them to Steam.
+- It finds your games.
 - It renames your disc images after their own titles.
 
-A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
+[**Start game**](#start-game) starts the chosen game. [Win Game Loader](loader.md) lists and starts them too. The app puts
+no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
+
 You do these things in the app:
 
 - the [saves](#memory-cards) on PPSSPP's memory stick
 - each game's [screen](#screen-setting)
 
-PPSSPP's own window holds its settings. **PPSSPP settings** under the games opens it. [**Start game**](#start-game)
-starts the chosen game directly, without Steam. [**Start in Steam**](#start-in-steam) starts it through Steam.
+PPSSPP's own window holds its settings. **PPSSPP settings** under the games opens it.
 
 PPSSPP decides whether a game runs, and how well. Its [compatibility list](https://report.ppsspp.org) shows what
 others found.
@@ -27,7 +28,6 @@ others found.
 
 - **Your games**, dumped from your own discs. These are ISO, CSO or CHD images. Homebrew and games bought digitally
   come as a folder with the file `EBOOT.PBP`. The app never downloads games.
-- **Steam**, started at least once, to start the games from Steam.
 - About 40 MB for each PPSSPP build.
 - **ffmpeg**, to [record a game](#record-a-game) or [take a screenshot](#take-a-screenshot). Install it with
   `winget install --id Gyan.FFmpeg`. The app uses the `ffmpeg` it finds on the PATH.
@@ -48,21 +48,19 @@ well, and orange when not. Hold the pointer over a symbol to read its state in f
 
 - **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
 - **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**, Steam's logo, is green while Steam runs and is signed in, and orange when it is not
 - **Info**, an *i*, shows the app's version and the links to PPSSPP's release notes and to this wiki on a click
 
 The window is black with silver text, whatever theme you choose in the portal.
 
-A game started from Steam reads the controller that is connected when it starts. So switch your controller on
-first. A game in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
+A game reads the controller that is connected when it starts. So switch your controller on first.
 
-Under the header is a second row of four pills.
+Under the header is a second row of pills.
 Each pill shows what it is for on top and what it does under it:
 
 - **Games Rename**
 - **Games Uninstall**
-- **Available in Steam**, which counts your games in Steam
 - **Play time**, the time spent in all your games together, as PPSSPP counts it. The tooltip shows each game's time.
+- **Steam Clean up**, only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
 
 Your games go into the app's own folder. See [Where your games go](#where-your-games-go). You never choose or browse
 to a folder.
@@ -73,16 +71,15 @@ PPSSPP. Under it, **Recording** and **Screenshot** name the keys of [Record a ga
 [Take a screenshot](#take-a-screenshot). A long game folder never makes the window wider. It is cut at the column's
 edge, and its tooltip names every folder.
 
-Then comes a row of six tabs:
+Then comes a row of five tabs:
 
 - **Your games**
 - **Start game**
-- **Start in Steam**
 - **Memory cards**
 - **View logs**
 - **Clear logs**
 
-**Start game**, **Start in Steam** and **Clear logs** are buttons.
+**Start game** and **Clear logs** are buttons.
 
 The two state lines say this:
 
@@ -104,7 +101,7 @@ The two state lines say this:
 ### Versions
 
 The version box in the header is a pill. A click opens the list of the PPSSPP builds you installed. A check mark
-shows the one in use. Pick another build to put it in use. The games in Steam start whichever build is in use. Every
+shows the one in use. Pick another build to put it in use. A game starts in whichever build is in use. Every
 build shares PPSSPP's memory stick, with your saves, settings and memory stick games.
 
 **Manage versions…** under the list opens the version manager. It has two parts:
@@ -150,8 +147,8 @@ from the `PARAM.SFO` inside the image. The table also shows the game's kind, its
 [screen setting](#screen-setting). There are two kinds of games:
 
 - **Disc images** in the game folders. The app reads an ISO or CSO for its title, ID and pictures. A **CHD** is
-  listed under its file name. The app does not look into this MAME archive format. So Steam gets no pictures from a
-  CHD, but PPSSPP plays it the same.
+  listed under its file name. The app does not look into this MAME archive format. PPSSPP plays
+  it the same.
 - **Memory stick games**, which are folders with the file `EBOOT.PBP`. They sit in the game folders and in
   `PSP\GAME` on PPSSPP's memory stick. PPSSPP keeps homebrew and installed games there. A game's update there is not
   a game to start. Its `PARAM.SFO` says category PG. PPSSPP lays the update over the disc game by itself.
@@ -166,50 +163,24 @@ question. A game that is running ends without saving.
 **Games Uninstall**, the pill above, deletes the chosen game from the disk.
 
 1. A window first lists what would go, a row each with its size. That is the disc image, or a memory stick game's
-   own folder. It is also the game's Steam shortcut when the game is in Steam.
+   own folder. It is also the game's old shortcut in Steam, when there is one.
 2. Every row is checked. Uncheck what you want to keep.
 3. Press **Delete marked**. **Cancel** deletes nothing.
 
 The saves on the memory stick stay. The app will not delete some games, such as one at the top of a drive, or one in
 a folder that holds another game. The line under the tabs then says so. Delete such a game by hand.
 
-#### Steam
+The **i** under the list says in short what **Start game** and **Screen setting** do.
 
-Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games. Each
-game gets its own pictures from inside the image:
+#### Old shortcuts in Steam
 
-- the game's icon and background as its pictures
-- its icon (`ICON0.PNG`) as the logo on the banner
+Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
+to Steam anymore. The shortcuts it made before keep working until you take them out.
 
-The app takes out the games you unchecked and the games it no longer finds. Steam keeps these files in memory. So
-Steam closes for the change and starts again.
-
-The info symbol under the list says in short what the boxes, the two start tabs and **Screen setting** do.
-**Steam** in its text is a link. It opens Steam's library, and Steam starts when it does not run.
-
-In Steam, each game's name starts with its system, for example **[PSP] Lumines**. So it stands apart in Steam's
-menus from the same title on Steam or on another system. A game whose name in Steam differs from its title in the
-app is renamed the next time you press **Update Steam**. Until then, **Update Steam** is on for it. Steam sees the
-renamed game as a new one. Its play time stays. A controller layout or collection you set for it in Steam has to be
-set again.
-
-The games are in the library under **Non-Steam**. Each one starts the game full screen in PPSSPP, in the
-[play mode](#the-play-mode). PPSSPP's pause menu then has an **Exit** entry.
-
-##### Covers
-
-A PSP game has no cover in the shape Steam's library uses. So the app draws one, with the game's icon and its title
-on a dark background. You can enter a SteamGridDB API key under **Steam artwork…**. One key serves the whole suite.
-With the key, the app takes a cover from SteamGridDB for each game instead. The background and the logo on the game's
-page stay the game's own. The app looks up a game by its title as the list shows it.
-[Covers from SteamGridDB](covers.md) has the key, how the app looks up a game and how to use a picture of your own.
-
-#### A game in Steam more than once
-
-The app checks whether a game has more than one shortcut in Steam. When one has, the line under the tabs names the
-game and says how often it is there. The tooltip of its **In Steam** box says the same. **Update Steam** is then on
-for it. It leaves one shortcut of each game, with the latest play time, and takes the others out. Its question says
-how many double shortcuts go.
+While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** is there. It asks
+first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts
+in Steam. Steam keeps these files in memory. So Steam closes for the change, and starts again in the background when it
+was running.
 
 #### Screen setting
 
@@ -232,23 +203,11 @@ PPSSPP runs.
 #### Start game
 
 The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
-directly in PPSSPP, without Steam. It starts full screen in the [play mode](#the-play-mode), as its shortcut in Steam
-starts it. The game need not be in Steam.
+directly in PPSSPP. It starts full screen in the [play mode](#the-play-mode), as [Win Game Loader](loader.md) starts it.
+PPSSPP's pause menu then has an **Exit** entry.
 
 The line under the tabs says **Starting…** until PPSSPP runs. When PPSSPP does not run within 30 seconds, the line
 says so. The emulator log under **View logs** then says why. While PPSSPP already runs, the app starts no second game.
-
-#### Start in Steam
-
-The tab beside Start game, **Start in Steam**, is a button. Choose a game in the table and click it. The game starts
-through Steam, as its shortcut in Steam starts it.
-
-When Steam does not run, the app starts Steam first and waits until it is signed in. That takes a while. Then the
-app starts the game. The line under the tabs says **Starting…** until PPSSPP runs. It says so when Steam did not
-start the game. While PPSSPP already runs, the app starts no second game. The tab you were on stays open.
-
-The app does not start a game that is not in Steam yet. The line under the tabs then says to check it and press
-**Update Steam** first.
 
 #### Record a game
 
@@ -265,7 +224,7 @@ managers have the same keys.
 A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
 lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
-Start the game from Steam or with **Start game**. A game that PPSSPP opened from its own window cannot be recorded.
+Start the game from Win Game Loader or with **Start game**. A game that PPSSPP opened from its own window cannot be recorded.
 
 #### Take a screenshot
 
@@ -305,8 +264,8 @@ This tab shows everything the app said and did, with the time. The log holds the
 
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\win-ppsspp.log`. The file turns over at 1 MB.
 The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
-tab. It also removes the three older files. The log holds what the app did. It holds neither your SteamGridDB key
-nor anything personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
+tab. It also removes the three older files. The log holds what the app did. It holds nothing
+personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
 
 Two buttons sit above the log. **Win PPSSPP Manager** shows the app's own log. **PPSSPP** shows what PPSSPP wrote
 while the last games ran. The [play mode](#the-play-mode) writes it to
@@ -351,16 +310,16 @@ Translate. The app never takes over a name that another file already has. It rem
 file names.
 
 The app never renames a memory stick game, because its file must stay `EBOOT.PBP`. It does not read a CHD. With no
-ISO or CSO image found, **Games Rename** is off. A renamed game that is in Steam needs **Update Steam** afterward,
-because its shortcut names the file.
+ISO or CSO image found, **Games Rename** is off. An [old shortcut in Steam](#old-shortcuts-in-steam) does not start
+a renamed game, because it names the file. Win Game Loader does.
 
 ## The play mode
 
-A game's shortcut in Steam does not start PPSSPP itself. It starts the app's own program with `--play`, which starts
-PPSSPP with the game, full screen. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows no
+**Start game** and [Win Game Loader](loader.md) do not start PPSSPP itself. They start the app's own program with
+`--play`, which starts PPSSPP with the game, full screen. An old shortcut in Steam does the same. The play mode shows no
 window of the app.
 
-- The shortcuts keep working when another PPSSPP build is put in use. The play mode starts whichever build is in use.
+- The play mode starts whichever PPSSPP build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.
   PPSSPP then has ten seconds to close before the app ends it.
 - The play mode points the build at PPSSPP's memory stick, with your saves and settings.
@@ -412,15 +371,11 @@ default sound output. What ffmpeg says goes to `recording.log` beside the app's 
 [Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
 manager.
 
-### A game renamed, moved or gone
+### A game that is gone
 
-A game you rename or move after it is in Steam keeps its mark. The app knows each game in Steam by its code. A game
-without a code it knows by its file's size. So on **Refresh** the app finds the game again under its new name,
-checked. The line under the tabs says so. **Update Steam** then takes the old shortcut out and puts the game in
-under its new name.
-
-A shortcut to a game that is no longer there does not start PPSSPP. The game may be deleted, or on a drive that is
-not in. A window then says which file is missing and what to do. It closes by itself, so Steam sees the game end.
+A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam
+then does not start PPSSPP. A window says which file is missing and what to do. The window closes by itself, so Steam sees
+the game end.
 
 ## What goes where
 
@@ -437,11 +392,10 @@ not in. A window then says which file is missing and what to do. It closes by it
 | PPSSPP's own log of its last run | `%LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\ppsspp.log` |
 | What ffmpeg said in the last recording | `%LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\recording.log` |
 | Recordings and screenshots | Your **Videos** and **Pictures** folders |
-| The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
-| The pictures found on SteamGridDB | `%LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\covers` |
-| The SteamGridDB key | `%APPDATA%\bc250-windows-suite\steamgriddb-key` |
+| The old shortcuts in Steam | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
+| The covers an earlier version kept | `%LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\covers` |
 
-Nothing goes in the registry. The app only reads Steam's folder and sign-in state there.
+Nothing goes in the registry. The app only reads Steam's folder there.
 
 ## Install and remove
 
@@ -464,8 +418,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the PPSSPP it installed. PPSSPP's memory stick always stays, with your saves, settings
-and memory stick games. Your games stay too. The games in Steam then no longer start. So take them out first.
-Uncheck them and press **Update Steam**.
+and memory stick games. Your games stay too. Win Game Loader then no longer starts your PSP games. Old
+shortcuts in Steam no longer start either. So press **Steam Clean up** first when it is there.
 
 ## Disclaimer
 

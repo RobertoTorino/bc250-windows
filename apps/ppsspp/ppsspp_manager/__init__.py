@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam."""
+"""Plays PSP games with PPSSPP. It installs a pinned release and finds your games."""
 
 APP_NAME = "Win PPSSPP Manager"
 APP_ID = "win-ppsspp"

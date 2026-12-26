@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4146 test functions (4146 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4138 test functions (4138 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -25,7 +25,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 136 |  |
-| [apps/ppsspp](#appsppsspp) | 12 | 102 |  |
+| [apps/ppsspp](#appsppsspp) | 12 | 94 |  |
 | [apps/quickfix](#appsquickfix) | 6 | 42 |  |
 | [apps/quiz](#appsquiz) | 4 | 29 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4146** | **0 s** |
+| **All** | | **4138** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1648,7 +1648,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ppsspp
 
-102 tests in 12 files.
+94 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1695,30 +1695,25 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_install_runs_off_the_window` |  |  | Install downloads PPSSPP's zip off the window's thread and unpacks it into the build's folder. |
 | `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_ppsspps_window` |  |  | PPSSPP settings: PPSSPP's own window, the build in use pointed at the app's memory stick and without a game; off until PPSSPP is installed. |
-| `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes and Start game do, and Steam in it is a link the app opens itself. |
-| `test_main_window.py` | `test_steam_added_and_taken_out` |  |  | Steam added and taken out. |
-| `test_main_window.py` | `test_a_shortcut_named_before_the_system_prefix_is_renamed` |  |  | A shortcut named by the title alone, as before "[PSP] ": Update Steam is on for it and renames it, with its play time; the artwork under its old number goes. |
-| `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
-| `test_main_window.py` | `test_no_steam` |  |  | No steam. |
 | `test_main_window.py` | `test_the_look_in_the_suites_accent` |  |  | The managers' design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, the tabs, in the suite's accent. |
 | `test_main_window.py` | `test_a_newer_ppsspp_is_mentioned` |  |  | A newer ppsspp is mentioned. |
 | `test_main_window.py` | `test_another_ppsspp_is_installed` |  |  | Another release than the app brings: the line stays the state, the tip says Install puts the app's in, and the log says it once. |
 | `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
 | `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
 | `test_main_window.py` | `test_the_play_time_ppsspp_counts` |  |  | Play time, the last pill of the second row (owner, 18-11-2026: the header is full): all games together, from [PlayTime] in PPSSPP's settings, each game's time in the tip under its title. |
-| `test_main_window.py` | `test_the_window_keeps_its_width` |  |  | The window's width (owner, 18-11-2026): 900 when it opens, which is also its narrowest, and what is in it asks for no more than the header's four pills do; the six tabs share the whole width, the last one up to the margin; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
-| `test_main_window.py` | `test_covers_with_the_suites_key` |  |  | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
+| `test_main_window.py` | `test_the_window_keeps_its_width` |  |  | The window's width (owner, 18-11-2026): 900 when it opens, which is also its narrowest, and what is in it asks for no more than the header's four pills do; the five tabs share the whole width, the last one up to the margin; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  |  | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
 | `test_main_window.py` | `test_the_screen_setting` |  |  | The Screen setting column (owner, 29-11-2026): Original or Fill screen per game, in the game's own settings beside ppsspp.ini; a game without one follows ppsspp.ini. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode with the arguments of the game's shortcut, not through Steam, and waits until PPSSPP runs; a game need not be in Steam. |
-| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode, as Win Game Loader does, and waits until PPSSPP runs. |
 | `test_main_window.py` | `test_the_controller_state_beside_the_title` |  |  | Controller connected or No controller (owner, 18-11-2026: as the other managers show it), from SDL's list, looked at again every few seconds; a reader that cannot read them is said too. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in BC-250 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
-| `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in BC-250 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_ppsspp_is_on_while_ppsspp_runs_and_ends_it_at_once` |  |  | Exit PPSSPP (owner, 22-11-2026): the first button beside PPSSPP settings, on only while PPSSPP runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what PPSSPP printed (emulator.log beside it, which the play mode writes with PPSSPP's own log copied in: core's gamelog). |
+| `test_main_window.py` | `test_clean_up_takes_every_shortcut_of_the_app_out_of_steam` |  |  | Steam Clean up (owner, 26-12-2026: Win Game Loader starts the games): there only while Steam has shortcuts this app made. |
+| `test_main_window.py` | `test_clean_up_says_why_steam_was_not_changed` |  |  | Clean up says why steam was not changed. |
+| `test_main_window.py` | `test_without_steam_there_is_nothing_to_clean_up` |  |  | Without steam there is nothing to clean up. |
+| `test_main_window.py` | `test_games_uninstall_takes_the_old_shortcut_too` |  |  | Games uninstall takes the old shortcut too. |
+| `test_main_window.py` | `test_a_rename_says_what_old_shortcuts_do` |  |  | An old shortcut in Steam names the file, so it does not start a renamed game. |
 | `test_play_mode.py` | `test_play_starts_ppsspp_with_the_game` |  |  | Play starts ppsspp with the game. |
 | `test_play_mode.py` | `test_a_game_that_is_gone_starts_nothing` |  |  | A game that is gone starts nothing. |
 | `test_play_mode.py` | `test_ppsspp_that_cannot_start_is_an_error` |  |  | Ppsspp that cannot start is an error. |
@@ -1743,13 +1738,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_saves.py` | `test_the_tab_lists_the_saves_with_the_picture` |  |  | The tab lists the saves with the picture. |
 | `test_saves.py` | `test_the_tab_exports_imports_and_deletes` |  |  | The tab exports imports and deletes. |
 | `test_saves.py` | `test_nothing_is_changed_while_ppsspp_runs` |  |  | Nothing is changed while ppsspp runs. |
-| `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
-| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_runs_the_play_mode_through_powershell` |  |  | A shortcut from the checkout runs the play mode through powershell. |
-| `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
-| `test_shortcuts.py` | `test_add_then_take_out` |  |  | Add then take out. |
-| `test_shortcuts.py` | `test_a_shortcut_taken_out_under_the_name_it_has` |  |  | A shortcut taken out under the name it has. |
-| `test_shortcuts.py` | `test_artwork_sizes_with_and_without_the_games_pictures` |  |  | Artwork sizes with and without the games pictures. |
-| `test_shortcuts.py` | `test_a_cover_from_steamgriddb_in_place_of_the_drawn_portrait` |  |  | A cover from steamgriddb in place of the drawn portrait. |
+| `test_shortcuts.py` | `test_the_launch_line` |  |  | The launch line. |
+| `test_shortcuts.py` | `test_whose_shortcut_it_is` |  |  | Whose shortcut it is. |
+| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_is_the_apps_too` |  |  | A shortcut from the checkout is the apps too. |
+| `test_shortcuts.py` | `test_taken_out_with_their_artwork_beside_other_shortcuts` |  |  | Taken out with their artwork beside other shortcuts. |
 | `test_userdata.py` | `test_prepare_turns_the_notice_off_and_keeps_the_rest` |  |  | Prepare turns the notice off and keeps the rest. |
 | `test_userdata.py` | `test_the_byte_order_mark_ppsspp_writes_is_kept` |  |  | PPSSPP writes the file with a UTF-8 byte order mark: the first section is still found behind it, and the mark stays. |
 | `test_userdata.py` | `test_ini_lines` |  |  | Ini lines. |

@@ -8,8 +8,8 @@ checked against the SHA-256 GitHub publishes for it.
 The Windows build is a zip with PPSSPPWindows64.exe and its assets\\ folder beside it; the program imports only
 Windows' own DLLs (read in the pinned build), so it needs no Visual C++ runtime. Each build goes to
 %LOCALAPPDATA%\\bc250-windows-suite\\win-ppsspp\\emulator\\<version>\\, and the file "current" there names the one in
-use, with the program's size in the build's build.json. The app's play mode starts that one, so the Steam shortcuts
-keep working when the version changes.
+use, with the program's size in the build's build.json. The app's play mode starts that one, so a game
+starts whichever build is in use.
 
 PPSSPP on Windows keeps its memory stick in memstick\\ beside its program, which would give every build its own. With
 an installed.txt beside the program, it takes the folder on that file's first line instead (Windows/main.cpp,

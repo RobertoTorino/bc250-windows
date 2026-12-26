@@ -4,7 +4,7 @@
 
 # Covers from SteamGridDB
 
-Most game managers put your games in Steam, so they start from there, also from Steam's Big Picture Mode. Steam shows
+Some game managers put your games in Steam, so they start from there, also from Steam's Big Picture Mode. Steam shows
 every game with four pictures:
 
 | Picture | Where Steam shows it |
@@ -19,7 +19,7 @@ A game rarely brings these itself, so the managers draw them. With a SteamGridDB
 
 | Managers | What comes from SteamGridDB |
 |---|---|
-| KytyPS5, RPCS3, Vita3K, PPSSPP | The cover. The banner, the wide picture and the logo stay the game's own pictures. |
+| KytyPS5, RPCS3, Vita3K | The cover. The banner, the wide picture and the logo stay the game's own pictures. |
 
 ## The key
 

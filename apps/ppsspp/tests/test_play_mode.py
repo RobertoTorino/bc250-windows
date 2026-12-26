@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The play mode (python -m ppsspp_manager --play ...), as a game's Steam shortcut starts it: PPSSPP's build in use
+"""The play mode (python -m ppsspp_manager --play ...), as Start game and Win Game Loader start it: PPSSPP's build in use
 pointed at the app's memory stick, with its log and the shortcut's arguments, in PPSSPP's folder; no PPSSPP, or a game
 that is gone, starts nothing."""
 

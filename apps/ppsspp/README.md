@@ -7,7 +7,7 @@
 
 # Win PPSSPP Manager
 
-Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam.
+Plays PSP games with PPSSPP. It installs a pinned release and finds your games.
 
 How to install and use it: [Win PPSSPP Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/ppsspp/).
 
