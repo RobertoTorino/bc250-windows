@@ -5,7 +5,7 @@ APP_NAME = "Win SSD Check"
 APP_ID = "win-ssd-check"
 EXE_NAME = "Win-SSD-Check"            # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 
