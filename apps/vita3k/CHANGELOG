@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 11:58:43
+
+Release 1.0.0.
+
 Changelog: 26-12-2026 11:32:09
 
 Breaking. The app no longer puts games in Steam. Win Game Loader starts them, and Start game in this app does too. The In Steam boxes, Update Steam, Start in Steam, Steam artwork and Available in Steam are gone.

@@ -6,7 +6,7 @@ APP_NAME = "Win Vita3K Manager"
 APP_ID = "win-vita3k"
 EXE_NAME = "Win-Vita3K-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.20.0"
+__version__ = "1.0.0"
 
 from pathlib import Path
 
