@@ -6,7 +6,7 @@ APP_NAME = "Win RPCS3 Manager"
 APP_ID = "win-rpcs3"
 EXE_NAME = "Win-RPCS3-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.14.0"
+__version__ = "0.15.0"
 
 from pathlib import Path
 
