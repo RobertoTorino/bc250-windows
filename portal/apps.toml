@@ -153,8 +153,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-password\\app\\Win-
 [apps.quiz]
 name = "Win PlayStation Quiz"
 summary = "Play a PlayStation quiz against the clock, and keep your scores and trophies."
-tag = "win-quiz-v0.16.0"
-sha256 = "cfeacf03d0cd0954b373e246f25adb7755fc9d8b57eddd63f6d42103d97128a9"
+tag = "win-quiz-v0.17.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -166,8 +166,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-playstation-quiz\\a
 [apps.datstation]
 name = "Win DatStation"
 summary = "PlayStation console history, system versions, region codes, user guides and news."
-tag = "win-datstation-v0.16.0"
-sha256 = "bb7c6ca4c823e7e5aae995070330797c715baee4a7eb187908bcfd5cc58d58b6"
+tag = "win-datstation-v0.17.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"

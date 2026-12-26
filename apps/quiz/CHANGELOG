@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 15:28:38
+
+Release 0.17.0.
+
 Changelog: 26-12-2026 15:17:20
 
 Added. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has two pages: Quiz and Scores.
