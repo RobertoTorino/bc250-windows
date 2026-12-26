@@ -7,7 +7,7 @@ APP_NAME = "Win Controller Manager"
 APP_ID = "win-controller"
 EXE_NAME = "Win-Controller-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.10.0"
+__version__ = "0.11.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 

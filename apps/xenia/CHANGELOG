@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 04:06:08
+
+Release 0.13.0.
+
 Changelog: 26-12-2026 02:00:24
 
 Fixed. The list of XBOX 360 games comes from core, so Win Game Loader shows the same games.
