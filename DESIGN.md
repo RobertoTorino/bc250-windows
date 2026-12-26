@@ -595,25 +595,9 @@ Background colors:
 
 ### Win PlayStation Quiz
 
-The game managers' design from `core/bc250_core/gaming.py`, with the amber on a tile's left edge, the primary button, the time bar and the selection. These colors come on top of it.
+The full-screen design from `core/bc250_core/full/`, with the suite's amber. These colors come on top of it.
 
 Text colors:
-
-- `#3dbf9c` Triangle: the Quick Quiz symbol. The four symbols take the PlayStation face buttons' colors.
-
-  ![Sample text in #3dbf9c](design/colors/text-3dbf9c.svg)
-
-- `#e8505b` Circle: the Scores & Trophies symbol.
-
-  ![Sample text in #e8505b](design/colors/text-e8505b.svg)
-
-- `#6f9fe8` Cross: the Music symbol.
-
-  ![Sample text in #6f9fe8](design/colors/text-6f9fe8.svg)
-
-- `#e48fc0` Square: the Menu symbol.
-
-  ![Sample text in #e48fc0](design/colors/text-e48fc0.svg)
 
 - `#ffd700` Gold: a perfect round, gold stars.
 
@@ -627,20 +611,12 @@ Text colors:
 
   ![Sample text in #cd7f32](design/colors/text-cd7f32.svg)
 
-- `#2e7d32` Right answers: the count and the feedback.
-
-  ![Sample text in #2e7d32](design/colors/text-2e7d32.svg)
-
-- `#ef6c00` Wrong answers: the count. It also shows that little time is left.
-
-  ![Sample text in #ef6c00](design/colors/text-ef6c00.svg)
-
 Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The beta banner over the headline, and a wrong answer's button. |
-| ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | A right answer's button. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The frame of a wrong answer, and the time when little is left. |
+| ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | The frame of the right answer. |
 
 ### The portal and the development apps
 
@@ -954,7 +930,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Win Game Benchmark | ■ |
 | Win Game Loader | ☰ |
 | Win PS Remote Play | ✓ ✗ |
-| Win PlayStation Quiz | ← △ ○ □ ★ |
+| Win PlayStation Quiz | ★ |
 | Win SFTP Manager | ↓ ↑ |
 | Win Screen Manager | ↓ ↑ |
 | Win Settings Manager | ☰ |

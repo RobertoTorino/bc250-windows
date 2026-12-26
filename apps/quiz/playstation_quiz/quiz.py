@@ -35,6 +35,9 @@ DATA_CATEGORIES = {"PS1": "PlayStation1", "PS2": "PlayStation2", "PS3": "PlaySta
                    "PS5": "PlayStation5", "PSVITA": "PlayStationVita", "PSP": "PlayStationPortable",
                    "CONTROLLER": "Controller", "GENERAL": "General", "DIALOGUE": "Dialogue", "APPS": "App"}
 
+NAMES = {QUICK: "Quick quiz", ALL: "All", TRUE_FALSE: "True or false", "PSVITA": "PS Vita", "CONTROLLER": "Controller",
+         "GENERAL": "General", "DIALOGUE": "Dialogue", "APPS": "Apps"}           # as the window shows them
+
 START_TIME = 42
 QUICK_QUESTIONS = 6
 ROUND_QUESTIONS = 10
@@ -43,7 +46,6 @@ BONUS = 5                               # seconds for a right answer
 PENALTY = 5                             # seconds for a wrong answer or a skip
 CORRECT_DELAY_MS = 2000                 # how long a right answer is shown before the next question
 WRONG_DELAY_MS = 4000
-LETTERS = "ABCDEFGH"
 
 # The review of a complete round, by the share of right answers, and the star that goes with it.
 REVIEWS = ((25, "You can do better try again.", ""),
@@ -112,6 +114,10 @@ def matches(question: Question, category: str) -> bool:
     if category == TRUE_FALSE:
         return question.type == "TF"
     return question.category == DATA_CATEGORIES.get(category, category)
+
+
+def category_name(category: str) -> str:
+    return NAMES.get(category, category)
 
 
 def review(percentage: int) -> tuple[str, str]:
@@ -241,12 +247,6 @@ class Quiz:
     def delay_ms(self) -> int:
         """How long the current feedback is shown."""
         return CORRECT_DELAY_MS if self.feedback and self.feedback[1] else WRONG_DELAY_MS
-
-    def letter(self, option: str) -> str:
-        """A, B, C ... of an option of the current question."""
-        if self.current is None or option not in self.current.options:
-            return ""
-        return LETTERS[self.current.options.index(option)]
 
     # -- the results --------------------------------------------------------------------------------------------
 

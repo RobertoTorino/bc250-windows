@@ -55,7 +55,6 @@ def test_a_round_scores_and_keeps_time(questions):
     assert game.submit(wrong) is False
     assert game.wrong == 1 and game.perfect is False and game.time_left == START_TIME + 4 - PENALTY
     assert game.delay_ms == quiz.WRONG_DELAY_MS
-    assert game.letter(game.current.correct) in "ABCD" and game.letter("nothing") == ""
     game.advance()
     assert game.answered == 2
     assert len(game.asked) == 3                                    # no question twice in a game

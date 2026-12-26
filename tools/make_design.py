@@ -473,21 +473,15 @@ OTHER_BLOCKS = [
     ("#80808028", "Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`."),
 ]
 
-# Win PlayStation Quiz: the game managers' design (gaming.py), and these on top of it.
+# Win PlayStation Quiz: the full-screen design with the suite's amber, and these on top of it.
 QUIZ_TEXT = [
-    ("#3dbf9c", "Triangle: the Quick Quiz symbol. The four symbols take the PlayStation face buttons' colors."),
-    ("#e8505b", "Circle: the Scores & Trophies symbol."),
-    ("#6f9fe8", "Cross: the Music symbol."),
-    ("#e48fc0", "Square: the Menu symbol."),
     ("#ffd700", "Gold: a perfect round, gold stars."),
     ("#c0c0c0", "Silver stars."),
     ("#cd7f32", "Bronze stars."),
-    ("#2e7d32", "Right answers: the count and the feedback."),
-    ("#ef6c00", "Wrong answers: the count. It also shows that little time is left."),
 ]
 QUIZ_BLOCKS = [
-    ("#ef6c00", "The beta banner over the headline, and a wrong answer's button."),
-    ("#2e7d32", "A right answer's button."),
+    ("#ef6c00", "The frame of a wrong answer, and the time when little is left."),
+    ("#2e7d32", "The frame of the right answer."),
 ]
 
 GAMING_TEXT = [
@@ -635,9 +629,8 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
                        "Manager, Win Vita3K Manager and Win Xenia Manager take their look from `core/bc250_core/gaming.py`. It is a black design of their own, "
                        "whatever the theme, in five colors: black, the amber, green, orange and silver.", GAMING_TEXT,
                        GAMING_BLOCKS))
-    out.append(section("Win PlayStation Quiz", "The game managers' design from `core/bc250_core/gaming.py`, with the "
-                       "amber on a tile's left edge, the primary button, the time bar and the selection. These colors "
-                       "come on top of it.", QUIZ_TEXT, QUIZ_BLOCKS))
+    out.append(section("Win PlayStation Quiz", "The full-screen design from `core/bc250_core/full/`, with the "
+                       "suite's amber. These colors come on top of it.", QUIZ_TEXT, QUIZ_BLOCKS))
     out.append(section("The portal and the development apps", "", OTHER_TEXT, OTHER_BLOCKS))
     out.append(portal_sizes())
     out.append(design_icons.section(ROOT))

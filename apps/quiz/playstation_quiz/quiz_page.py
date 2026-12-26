@@ -1,31 +1,35 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The quiz page: the categories, a round in play and the results, on the Quiz engine (quiz.py). The page owns the
-clocks (a tick a second, the delay after an answer), the music (the Android app's sea_breeze, looped while a game
-is on and not muted) and hands every finished round to the score store."""
+"""The Quiz page: the categories, a round in play and its results, on the Quiz engine (quiz.py). The page owns the
+clocks (a tick a second, the delay after an answer) and the music (the Android app's sea_breeze, looped while a game
+is on and not muted), and hands every finished round to the score store."""
 
 from __future__ import annotations
 
 import html
+from collections.abc import Sequence
 from pathlib import Path
 
 from PyQt6.QtCore import QSettings, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QKeySequence, QShortcut
-from PyQt6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy,
-                             QStackedWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import QGridLayout, QStackedWidget, QVBoxLayout, QWidget
+
+from bc250_core.full.pages import ActionButton
+from bc250_core.theme import GREEN, ORANGE
 
 from . import SOUNDS_DIR
-from .pages import Page
-from .quiz import CATEGORIES, QUICK, QUICK_QUESTIONS, START_TIME, Question, Quiz, Result, State, load_questions, review
+from .parts import Answer, Card, Tile, TimeBar, Value, Write
+from .quiz import (CATEGORIES, PENALTY, QUICK, QUICK_QUESTIONS, ROUND_GROWTH, START_TIME, Question, Quiz, Result, State,
+                   category_name, load_questions, review)
 from .scores import ScoreStore, Trophy
-from .style import BRONZE, GOLD, GREEN, MUTED, RED, SILVER, TEXT, card, flag, label, link_button, primary_button, quiet_button
-from .tiles import CROSS, TRIANGLE, Tile
 
 MUSIC_FILE = SOUNDS_DIR / "sea_breeze.ogg"
 MUSIC_VOLUME = 0.35
 MUTED_KEY = "quiz/muted"
-CATEGORY_COLUMNS = 3
+COLUMNS = 5                             # of the categories; the quick quiz takes two places
 MAX_OPTIONS = 4
-STAR_COLOURS = {"bronze": BRONZE, "silver": SILVER, "gold": GOLD}
+LITTLE_TIME = 10                        # seconds: from here on the time is orange
+STAR_COLORS = {"bronze": "#cd7f32", "silver": "#c0c0c0", "gold": "#ffd700"}
+CHOOSING, PLAYING, RESULTS = range(3)   # the screens
 
 
 class Music:
@@ -77,33 +81,27 @@ class Music:
         return self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
 
 
-def _stat(caption: str) -> tuple[QWidget, QLabel]:
-    box = QWidget()
-    layout = QVBoxLayout(box)
-    layout.setContentsMargins(0, 0, 0, 0)
-    layout.setSpacing(0)
-    small = label(caption, muted=True, align=Qt.AlignmentFlag.AlignCenter)
-    small.setStyleSheet("font-size:11px; font-weight:700;")
-    value = label("0", align=Qt.AlignmentFlag.AlignCenter)
-    value.setStyleSheet("font-size:22px; font-weight:900;")
-    layout.addWidget(small)
-    layout.addWidget(value)
-    return box, value
+def _line(text: str, size: int, color: str = "", bold: bool = True) -> str:
+    style = f"font-size:{size}px; font-weight:{700 if bold else 400};" + (f" color:{color};" if color else "")
+    return f"<div style='{style}'>{html.escape(text)}</div>"
 
 
-def _button_text(text: str) -> str:
-    return text.replace("&", "&&")      # a lone & would make a mnemonic of the letter after it
+def _row(widgets: Sequence[QWidget]) -> QGridLayout:
+    """Equal places. A grid, because the template gives every grid its gaps."""
+    row = QGridLayout()
+    for x, widget in enumerate(widgets):
+        row.addWidget(widget, 0, x)
+        row.setColumnStretch(x, 1)
+    return row
 
 
-class QuizPage(Page):
-    round_saved = pyqtSignal(object, list)  # the Result and the trophies it earned
+class QuizPage(QWidget):
+    changed = pyqtSignal()                  # another screen, a pause or its end
 
     def __init__(self, store: ScoreStore, settings: QSettings, questions: list[Question] | None = None,
-                 music: Music | None = None, parent: QWidget | None = None):
-        super().__init__("PlayStation Quiz", parent)
-        self.store = store
-        self.settings = settings
-        self.music = music or Music()
+                 music: Music | None = None) -> None:
+        super().__init__()
+        self.store, self.settings, self.music = store, settings, music or Music()
         self.quiz = Quiz(questions if questions is not None else load_questions(), on_finished=self._on_finished)
         self.earned: list[Trophy] = []
         self.tick_timer = QTimer(self)
@@ -112,195 +110,119 @@ class QuizPage(Page):
         self.feedback_timer = QTimer(self)
         self.feedback_timer.setSingleShot(True)
         self.feedback_timer.timeout.connect(self._advance)
-
-        # The Quick Quiz and Music tiles stand in the window's row of tiles, above the pages (owner, 02-12-2026).
-        self.title.hide()
-        self.quick_button = Tile("△", TRIANGLE, "Quick Quiz", f"{QUICK_QUESTIONS} questions from every category. "
-                                 "No score, no trophies.", f"{self.quiz.count(QUICK)} questions to draw from")
-        self.mute_button = Tile("×", CROSS, "", "", "Music on or off (kept for next time)")
-        self.mute_button.clicked.connect(self.toggle_mute)
-
         self.screens = QStackedWidget()
-        self.body.addWidget(self.screens, 1)
-        self.screens.addWidget(self._build_categories())
-        self.screens.addWidget(self._build_playing())
-        self.screens.addWidget(self._build_results())
-        self.screens.currentChanged.connect(self._sync_quick)
-        self._show_mute()
-        self.show_categories()
+        for screen in (self._build_categories(), self._build_playing(), self._build_results()):
+            screen.layout().setContentsMargins(0, 0, 0, 0)
+            self.screens.addWidget(screen)
+        QVBoxLayout(self).addWidget(self.screens)
 
-    # -- building -----------------------------------------------------------------------------------------------
+    # --- Building ---------------------------------------------------------------------------------------------
 
     def _build_categories(self) -> QWidget:
-        page = QWidget()
-        layout = QVBoxLayout(page)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
-        layout.addWidget(label("SELECT A CATEGORY", muted=True, align=Qt.AlignmentFlag.AlignCenter))
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(12)
-        self.category_buttons: dict[str, QPushButton] = {}
-        for n, category in enumerate(CATEGORIES):
-            button = QPushButton(category)
-            button.setMinimumHeight(56)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.setToolTip(f"{self.quiz.count(category)} questions")
-            button.clicked.connect(lambda _checked=False, c=category: self.start(c))
-            grid.addWidget(button, n // CATEGORY_COLUMNS, n % CATEGORY_COLUMNS)
+        screen = QWidget()
+        grid = QGridLayout(screen)
+        self.quick_button = Tile("Quick quiz", f"{QUICK_QUESTIONS} questions, no score saved")
+        self.quick_button.clicked.connect(lambda: self.start(QUICK))
+        grid.addWidget(self.quick_button, 0, 0, 1, 2)
+        self.category_buttons: dict[str, Tile] = {}
+        for place, category in enumerate(CATEGORIES, 2):
+            button = Tile(category_name(category), f"{self.quiz.count(category):,} questions")
+            button.clicked.connect(lambda _checked=False, category=category: self.start(category))
+            grid.addWidget(button, place // COLUMNS, place % COLUMNS)
             self.category_buttons[category] = button
-        layout.addLayout(grid)
-        layout.addStretch(1)
-        return page
+        for x in range(COLUMNS):
+            grid.setColumnStretch(x, 1)
+        for y in range(grid.rowCount()):
+            grid.setRowStretch(y, 1)
+        return screen
 
     def _build_playing(self) -> QWidget:
-        page = QWidget()
-        layout = QVBoxLayout(page)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
-        stats = QHBoxLayout()
-        boxes = {}
-        for key, caption in (("score", "SCORE"), ("round", "ROUND"), ("question", "QUESTION"), ("time", "TIME")):
-            box, value = _stat(caption)
-            boxes[key] = value
-            stats.addWidget(box, 1)
+        screen = QWidget()
+        grid = QGridLayout(screen)
         self.score_value, self.round_value, self.question_value, self.time_value = (
-            boxes["score"], boxes["round"], boxes["question"], boxes["time"])
-        layout.addLayout(stats)
-        self.time_bar = QProgressBar()
-        self.time_bar.setRange(0, START_TIME)
-        self.time_bar.setTextVisible(False)
-        self.time_bar.setFixedHeight(8)
-        layout.addWidget(self.time_bar)
-
-        self.play_stack = QStackedWidget()
-        layout.addWidget(self.play_stack, 1)
-
-        question_page = QWidget()
-        question_layout = QVBoxLayout(question_page)
-        question_layout.setContentsMargins(0, 8, 0, 0)
-        question_layout.setSpacing(12)
-        frame = card()
-        frame_layout = QVBoxLayout(frame)
-        frame_layout.setContentsMargins(20, 20, 20, 20)
-        self.question_label = label("", wrap=True, align=Qt.AlignmentFlag.AlignCenter)
-        self.question_label.setStyleSheet("font-size:18px; font-weight:700;")
-        self.question_label.setTextFormat(Qt.TextFormat.PlainText)
-        self.question_label.ensurePolished()                # its font comes from the style sheet
-        self.question_label.setMinimumHeight(2 * self.question_label.fontMetrics().lineSpacing())   # two lines
-        frame_layout.addWidget(self.question_label)
-        question_layout.addWidget(frame)
-        self.option_buttons: list[QPushButton] = []
-        for n in range(MAX_OPTIONS):
-            button = QPushButton()
-            button.setProperty("option", True)
-            button.setMinimumHeight(52)
-            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.clicked.connect(lambda _checked=False, index=n: self._answer(index))
-            shortcut = QShortcut(QKeySequence(str(n + 1)), page)
-            shortcut.activated.connect(lambda index=n: self._answer(index))
-            question_layout.addWidget(button)
-            self.option_buttons.append(button)
-        self.feedback_label = label("", wrap=True, align=Qt.AlignmentFlag.AlignCenter)
-        self.feedback_label.setStyleSheet("font-size:16px; font-weight:700;")
-        self.feedback_label.setMinimumHeight(48)
-        question_layout.addWidget(self.feedback_label)
-        question_layout.addStretch(1)
-        controls = QHBoxLayout()
-        self.pause_button = quiet_button("Pause", "Stop the clock")
+            Value(caption) for caption in ("Score", "Round", "Question", "Time"))
+        self.pause_button = ActionButton("Pause", "The clock stops")
         self.pause_button.clicked.connect(self.toggle_pause)
-        self.skip_button = quiet_button("Skip (-5s)", "On to the next question; counts as a wrong answer")
+        self.skip_button = ActionButton("Skip", f"Costs {PENALTY} seconds",
+                                        "On to the next question. It counts as a wrong answer.")
         self.skip_button.clicked.connect(self._skip)
-        self.exit_button = quiet_button("Exit quiz", "Back to the categories; the round is lost")
-        self.exit_button.clicked.connect(self.show_categories)
-        for button in (self.pause_button, self.skip_button, self.exit_button):
-            controls.addWidget(button)
-        question_layout.addLayout(controls)
-        self.play_stack.addWidget(question_page)
-
-        paused_page = QWidget()
-        paused_layout = QVBoxLayout(paused_page)
-        paused_layout.addStretch(1)
-        paused_layout.addWidget(label("PAUSED", big=True, align=Qt.AlignmentFlag.AlignCenter))
-        self.resume_button = primary_button("Resume")
-        self.resume_button.setMinimumHeight(48)
-        self.resume_button.clicked.connect(self.toggle_pause)
-        paused_layout.addWidget(self.resume_button, 0, Qt.AlignmentFlag.AlignHCenter)
-        self.paused_exit_button = link_button("Exit quiz")
-        self.paused_exit_button.clicked.connect(self.show_categories)
-        paused_layout.addWidget(self.paused_exit_button, 0, Qt.AlignmentFlag.AlignHCenter)
-        paused_layout.addStretch(1)
-        self.play_stack.addWidget(paused_page)
-        return page
+        self.stop_button = ActionButton("Stop", "The round is lost", "Back to the categories")
+        self.stop_button.clicked.connect(self.show_categories)
+        grid.addLayout(_row((self.score_value, self.round_value, self.question_value, self.time_value,
+                             self.pause_button, self.skip_button, self.stop_button)), 0, 0)
+        self.time_bar = TimeBar(START_TIME)
+        grid.addWidget(self.time_bar, 1, 0)
+        self.question_card = Card()
+        grid.addWidget(self.question_card, 2, 0)
+        grid.setRowStretch(2, 1)
+        answers = QGridLayout()
+        self.option_buttons = [Answer() for _ in range(MAX_OPTIONS)]
+        for n, button in enumerate(self.option_buttons):
+            button.clicked.connect(lambda _checked=False, n=n: self._answer(n))
+            QShortcut(QKeySequence(str(n + 1)), screen).activated.connect(lambda n=n: self._answer(n))
+            answers.addWidget(button, n // 2, n % 2)
+            answers.setColumnStretch(n % 2, 1)
+        grid.addLayout(answers, 3, 0)
+        return screen
 
     def _build_results(self) -> QWidget:
-        page = QWidget()
-        layout = QVBoxLayout(page)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(10)
-        layout.addStretch(1)
-        self.perfect_label = label("★ PERFECT ROUND! ★", big=True, align=Qt.AlignmentFlag.AlignCenter)
-        self.perfect_label.setStyleSheet(f"color:{GOLD}; font-size:26px; font-weight:900;")
-        layout.addWidget(self.perfect_label)
-        self.results_title = label("", muted=True, align=Qt.AlignmentFlag.AlignCenter)
-        self.results_title.setStyleSheet("font-size:15px; font-weight:700;")
-        layout.addWidget(self.results_title)
-        self.results_category = label("", big=True, align=Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.results_category)
-        stats = QHBoxLayout()
-        box, self.correct_value = _stat("CORRECT")
-        self.correct_value.setStyleSheet(f"color:{GREEN}; font-size:22px; font-weight:900;")
-        stats.addWidget(box, 1)
-        box, self.wrong_value = _stat("WRONG")
-        self.wrong_value.setStyleSheet(f"color:{RED}; font-size:22px; font-weight:900;")
-        stats.addWidget(box, 1)
-        box, self.left_value = _stat("TIME LEFT")
-        stats.addWidget(box, 1)
-        layout.addLayout(stats)
-        layout.addWidget(label("TOTAL SCORE", muted=True, align=Qt.AlignmentFlag.AlignCenter))
-        self.total_label = label("", huge=True, align=Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.total_label)
-        self.review_label = label("", wrap=True, align=Qt.AlignmentFlag.AlignCenter)
-        self.review_label.setStyleSheet("font-size:16px; font-weight:700;")
-        layout.addWidget(self.review_label)
-        self.star_label = label("★", align=Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.star_label)
-        self.trophy_label = label("", muted=True, wrap=True, align=Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.trophy_label)
-        buttons = QHBoxLayout()
-        buttons.addStretch(1)
-        self.again_button = primary_button("")
-        self.again_button.setMinimumSize(200, 48)
+        screen = QWidget()
+        grid = QGridLayout(screen)
+        self.total_value, self.right_value, self.wrong_value, self.left_value = (
+            Value(caption) for caption in ("Score", "Right", "Wrong", "Time left"))
+        grid.addLayout(_row((self.total_value, self.right_value, self.wrong_value, self.left_value)), 0, 0)
+        self.result_card = Card()
+        grid.addWidget(self.result_card, 1, 0)
+        grid.setRowStretch(1, 1)
+        self.again_button = ActionButton("Retry", "This category from the start")
         self.again_button.clicked.connect(self._again)
-        buttons.addWidget(self.again_button)
-        self.change_button = QPushButton("Change")
-        self.change_button.setMinimumSize(200, 48)
-        self.change_button.setToolTip("Another category")
+        self.change_button = ActionButton("Categories", "Choose another one")
         self.change_button.clicked.connect(self.show_categories)
-        buttons.addWidget(self.change_button)
-        buttons.addStretch(1)
-        layout.addLayout(buttons)
-        self.quit_button = link_button("Quit to menu")
-        self.quit_button.clicked.connect(self.show_categories)
-        layout.addWidget(self.quit_button, 0, Qt.AlignmentFlag.AlignHCenter)
-        layout.addStretch(1)
-        return page
+        grid.addLayout(_row((self.again_button, self.change_button)), 2, 0)
+        return screen
 
-    # -- the page -----------------------------------------------------------------------------------------------
+    # --- The page ---------------------------------------------------------------------------------------------
 
-    def activate(self) -> None:
-        self.show_categories()
-        self._music()
+    def set_scale(self, scale: float) -> None:
+        """What the template does not scale itself."""
+        for part in (self.question_card, self.result_card, self.time_bar):
+            part.set_scale(scale)
 
-    def deactivate(self) -> None:
+    @property
+    def screen_(self) -> int:
+        return self.screens.currentIndex()
+
+    @property
+    def in_game(self) -> bool:
+        return self.quiz.state is not State.SELECTING
+
+    def first(self) -> QWidget:
+        if self.screen_ == CHOOSING:
+            return self.quick_button
+        if self.screen_ == RESULTS:
+            return self.again_button
+        return self.pause_button if self.quiz.paused or self.quiz.feedback is not None else self.option_buttons[0]
+
+    def _show(self, screen: int) -> None:
+        self.screens.setCurrentIndex(screen)
+        self._focus()
+        self.play_music()
+        self.changed.emit()
+
+    def _focus(self) -> None:
+        if self.isVisible():
+            self.first().setFocus()
+
+    def leave(self) -> None:
+        """Another page opens: a round waits for the player."""
+        if self.quiz.state is State.PLAYING and not self.quiz.paused:
+            self.toggle_pause()
+
+    def close_down(self) -> None:
         self._stop_clocks()
-        self.quiz.to_selection()
-        self._sync_quick()
         self.music.stop()
 
-    def first_focus(self) -> QWidget:
-        return self.quick_button
+    # --- The music --------------------------------------------------------------------------------------------
 
     @property
     def muted(self) -> bool:
@@ -309,201 +231,179 @@ class QuizPage(Page):
     def toggle_mute(self) -> None:
         self.settings.setValue(MUTED_KEY, not self.muted)
         self.settings.sync()
-        self._show_mute()
-        self._music()
+        self.play_music()
 
-    def _show_mute(self) -> None:
-        self.mute_button.setText("Music Off" if self.muted else "Music On")
-        self.mute_button.set_line("No music during a round." if self.muted else "The music plays during a round.")
-
-    def _music(self) -> None:
+    def play_music(self) -> None:
         """The music plays while the page is open and a game is on, not paused and not muted."""
-        on = self.isVisible() and self.quiz.state is not State.SELECTING and not self.quiz.paused and not self.muted
-        if on:
+        if self.isVisible() and self.in_game and not self.quiz.paused and not self.muted:
             self.music.play()
         else:
             self.music.pause()
 
-    # -- the categories -----------------------------------------------------------------------------------------
+    # --- The categories ---------------------------------------------------------------------------------------
 
     def show_categories(self) -> None:
         self._stop_clocks()
         self.quiz.to_selection()
-        self.screens.setCurrentIndex(0)
-        self._sync_quick()
-        self._music()
-        self.quick_button.setFocus()
-
-    def _sync_quick(self) -> None:
-        """One quiz at a time (owner, 02-12-2026): the Quick Quiz tile is off during a round, its pause and its
-        results. Exit quiz, Change or Escape go back to the categories, where it is on again."""
-        self.quick_button.setEnabled(self.quiz.state is State.SELECTING)
+        self._show(CHOOSING)
 
     def start(self, category: str) -> None:
         self.quiz.start(category)
+        self._enter_round()
+
+    # --- A round ----------------------------------------------------------------------------------------------
+
+    def _enter_round(self) -> None:
         self.earned = []
-        self._enter_playing()
-
-    # -- a round ------------------------------------------------------------------------------------------------
-
-    def _enter_playing(self) -> None:
-        if self.quiz.state is State.RESULTS:      # a category with no question at all
+        if self.quiz.state is State.RESULTS:        # a category with no question at all
             self._show_results()
             return
-        self.screens.setCurrentIndex(1)
-        self.play_stack.setCurrentIndex(0)
         self._show_question()
         self.tick_timer.start()
-        self._music()
+        self._show(PLAYING)
 
-    def _show_question(self) -> None:
-        question = self.quiz.current
+    def _show_question(self, feedback: str = "") -> None:
+        """The question with its answers, or the pause. With *feedback* the right answer and the chosen one are framed,
+        and none can be chosen."""
+        quiz, question = self.quiz, self.quiz.current
         if question is None:
             return
-        self.question_label.setText(question.text)
         for n, button in enumerate(self.option_buttons):
+            button.setVisible(n < len(question.options) and not quiz.paused)
             if n < len(question.options):
                 option = question.options[n]
-                button.setText(_button_text(f"{self.quiz.letter(option)}: {option.upper()}"))
-                button.setToolTip(f"Key {n + 1}")
-                button.setEnabled(True)
-                button.show()
-                flag(button, "result", "")
-            else:
-                button.hide()
-        self.feedback_label.setText("")
-        self.skip_button.setEnabled(True)
-        self._refresh_stats()
-        self.option_buttons[0].setFocus()
+                right = bool(feedback) and option == question.correct
+                chosen = bool(feedback) and quiz.feedback is not None and option == quiz.feedback[0]
+                button.show_answer(option, n + 1)
+                button.setEnabled(not feedback or right or chosen)
+                button.setFocusPolicy(Qt.FocusPolicy.NoFocus if feedback else Qt.FocusPolicy.StrongFocus)
+                if right or chosen:
+                    button.show_state(f"{n + 1}, {'the right answer' if right else 'your answer'}",
+                                      GREEN if right else ORANGE)
+        self.question_card.show_text(self._paused_text if quiz.paused else self._question_text(question.text, feedback))
+        self.skip_button.setEnabled(not feedback and not quiz.paused)
+        self.pause_button.setText("Resume" if quiz.paused else "Pause")
+        self.pause_button.caption = "The clock goes on" if quiz.paused else "The clock stops"
+        self.pause_button.setAccessibleName(f"{self.pause_button.text()}, {self.pause_button.caption}")
+        self.pause_button.update()
+        self._show_values()
 
-    def _refresh_stats(self) -> None:
-        quiz = self.quiz
-        self.score_value.setText(str(quiz.score))
-        self.round_value.setText(str(quiz.round))
-        self.question_value.setText(f"{min(quiz.answered + 1, quiz.in_round)}/{quiz.in_round}")
-        self.time_value.setText(f"{quiz.time_left}s")
-        low = quiz.time_left < 10
-        self.time_value.setStyleSheet(f"color:{RED if low else TEXT}; font-size:22px; font-weight:900;")
-        self.time_bar.setValue(min(quiz.time_left, START_TIME))
-        flag(self.time_bar, "low", low)
+    @staticmethod
+    def _paused_text(px, dim) -> str:
+        return _line("Paused", px(44)) + _line("The clock stands still.", px(24), dim, False)
+
+    @staticmethod
+    def _question_text(text: str, feedback: str) -> Write:
+        def write(px, _dim):
+            return _line(text, px(34)) + "".join(_line(line, px(26), bold=False) for line in feedback.splitlines())
+        return write
+
+    def _show_values(self) -> None:
+        quiz, low = self.quiz, self.quiz.time_left < LITTLE_TIME
+        self.score_value.set_value(str(quiz.score))
+        self.round_value.set_value(str(quiz.round))
+        self.question_value.set_value(f"{min(quiz.answered + 1, quiz.in_round)} of {quiz.in_round}")
+        self.time_value.set_value(f"{quiz.time_left} s", color=ORANGE if low else None)
+        self.time_bar.show_time(quiz.time_left, low)
 
     def _tick(self) -> None:
         ended = self.quiz.tick()
-        self._refresh_stats()
+        self._show_values()
         if ended:
             self._show_results()
 
     def _answer(self, index: int) -> None:
         question = self.quiz.current
-        if question is None or index >= len(question.options) or self.screens.currentIndex() != 1 \
-                or self.play_stack.currentIndex() != 0:
+        if self.screen_ != PLAYING or question is None or index >= len(question.options):
             return
-        option = question.options[index]
-        right = self.quiz.submit(option)
+        right = self.quiz.submit(question.options[index])
         if right is None:
             return
-        for n, button in enumerate(self.option_buttons[:len(question.options)]):
-            button.setEnabled(False)
-            if question.options[n] == question.correct:
-                flag(button, "result", "right")
-            elif n == index:
-                flag(button, "result", "wrong")
-        self.skip_button.setEnabled(False)
-        self.feedback_label.setStyleSheet(f"color:{GREEN if right else TEXT}; font-size:16px; font-weight:700;")
-        self.feedback_label.setText(self._feedback(question, option, right))
-        self._refresh_stats()
+        self.pause_button.setFocus()                # before the answers let go of the focus
+        self._show_question(self._feedback(question, right))
         self.feedback_timer.start(self.quiz.delay_ms)
 
-    def _feedback(self, question: Question, option: str, right: bool) -> str:
+    @staticmethod
+    def _feedback(question: Question, right: bool) -> str:
         if right:
-            text = "Correct!"
-        elif question.type == "TF":
-            text = f"Incorrect: {question.text}"
-        else:
-            text = (f"{self.quiz.letter(option)} is incorrect. The correct answer is "
-                    f"{self.quiz.letter(question.correct)}: {question.correct}.")
-        if question.explanation and not right:
-            text += f"\n{question.explanation}"
-        return text
+            return "Right!"
+        number = question.options.index(question.correct) + 1
+        end = "" if question.correct.endswith((".", "!", "?")) else "."
+        return f"Not right. The right answer is {number}: {question.correct}{end}\n{question.explanation}".rstrip()
 
     def _advance(self) -> None:
         self.quiz.advance()
-        if self.quiz.state is State.PLAYING:
-            self._show_question()
-        else:
-            self._show_results()
+        self._next()
 
     def _skip(self) -> None:
         if self.quiz.skip():
-            if self.quiz.state is State.PLAYING:
-                self._show_question()
-            else:
-                self._show_results()
+            self._next()
+
+    def _next(self) -> None:
+        if self.quiz.state is State.PLAYING:
+            self._show_question()
+            self._focus()
+        else:
+            self._show_results()
 
     def toggle_pause(self) -> None:
-        paused = self.quiz.toggle_pause()
-        self.play_stack.setCurrentIndex(1 if paused else 0)
+        quiz, paused = self.quiz, self.quiz.toggle_pause()
+        self.pause_button.setFocus()                # before the answers hide
+        feedback = ""
         if paused:
             self.feedback_timer.stop()
-            self.resume_button.setFocus()
-        elif self.quiz.feedback is not None:
-            self.feedback_timer.start(self.quiz.delay_ms)
-        else:
-            self.option_buttons[0].setFocus()
-        self._music()
+        elif quiz.feedback is not None:
+            feedback = self._feedback(quiz.current, quiz.feedback[1])
+            self.feedback_timer.start(quiz.delay_ms)
+        self._show_question(feedback)
+        self._show(PLAYING)
 
     def _stop_clocks(self) -> None:
         self.tick_timer.stop()
         self.feedback_timer.stop()
 
-    # -- the results --------------------------------------------------------------------------------------------
+    # --- The results ------------------------------------------------------------------------------------------
 
     def _on_finished(self, result: Result) -> None:
         self.earned = self.store.add(result)
-        self.round_saved.emit(result, self.earned)
 
     def _show_results(self) -> None:
         self._stop_clocks()
-        quiz = self.quiz
-        result = quiz.result
+        quiz, result = self.quiz, self.quiz.result
         if result is None:
             return
-        self.screens.setCurrentIndex(2)
-        self.perfect_label.setVisible(result.perfect)
-        self.results_title.setText("ROUND NOT FINISHED" if not result.completed and result.time_left == 0
-                                   else "ROUND COMPLETE")
-        self.results_category.setText(result.category)
-        self.correct_value.setText(str(result.correct))
-        self.wrong_value.setText(str(result.wrong))
-        self.left_value.setText(f"{result.time_left}s")
-        self.left_value.setStyleSheet(f"color:{TEXT if result.time_left else RED}; font-size:22px; "
-                                      "font-weight:900;")
-        self.total_label.setText(f"{result.score}  <span style='font-size:22px; color:{MUTED};'>"
-                                 f"({quiz.percentage}%)</span>")
-        reviewed = result.category != QUICK and result.completed
-        text, star = review(quiz.percentage) if reviewed else ("", "")
-        self.review_label.setText(text)
-        self.review_label.setVisible(reviewed)
-        self.star_label.setVisible(reviewed and bool(star))
-        if star:
-            self.star_label.setStyleSheet(f"color:{STAR_COLOURS[star]}; font-size:40px;")
+        self.total_value.set_value(str(result.score))
+        self.right_value.set_value(f"{result.correct} of {result.in_round}")
+        self.wrong_value.set_value(str(result.wrong))
+        self.left_value.set_value(f"{result.time_left} s", color=None if result.time_left else ORANGE)
+        self.result_card.show_text(self._result_text(result))
+        again = quiz.retry_needed
+        self.again_button.setText("Retry" if again else "Next round")
+        self.again_button.caption = ("This category from the start" if again else
+                                     f"{result.in_round + ROUND_GROWTH} questions, your score and time stay")
+        self.again_button.setAccessibleName(f"{self.again_button.text()}, {self.again_button.caption}")
+        self.again_button.update()
+        self._show(RESULTS)
+
+    def _result_text(self, result: Result) -> Write:
+        words, star = review(self.quiz.percentage) if result.saves and result.completed else ("", "")
+        title = ("Perfect round!" if result.perfect else "Time is up" if not result.completed and not result.time_left
+                 else "Round complete")
+        name = category_name(result.category)
         if self.earned:
-            self.trophy_label.setText(f"Trophy earned: {', '.join(t.kind for t in self.earned)} "
-                                      f"({html.escape(result.category)}). Saved to your scores.")
-        elif result.saves:
-            self.trophy_label.setText("Score saved.")
+            saved = f"Trophy earned: {', '.join(trophy.kind for trophy in self.earned)}, {name}. Your score is saved."
         else:
-            self.trophy_label.setText("Quick quiz: nothing saved.")
-        self.again_button.setText("Retry" if quiz.retry_needed else "Next round")
-        self.again_button.setToolTip("A new game in this category" if quiz.retry_needed
-                                     else "Five questions more, the score and the clock kept")
-        self.again_button.setFocus()
-        self._music()
+            saved = f"{name}. Your score is saved." if result.saves else f"{name}. No score saved."
+        color = STAR_COLORS.get("gold" if result.perfect else star, "")
+
+        def write(px, dim):
+            return ((_line("★", px(64), color) if color else "") + _line(title, px(44))
+                    + (_line(words, px(28), bold=False) if words else "") + _line(saved, px(24), dim, False))
+        return write
 
     def _again(self) -> None:
         if self.quiz.retry_needed:
             self.quiz.restart()
         else:
             self.quiz.next_round()
-        self.earned = []
-        self._enter_playing()
+        self._enter_round()

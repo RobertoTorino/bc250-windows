@@ -1,3 +1,12 @@
+Changelog: 26-12-2026 15:17:20
+
+Added. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has two pages: Quiz and Scores.
+Added. The categories say how many questions they have.
+Added. Opening the Scores page pauses a round. B or Escape goes back to it.
+Added. The settings have the music, and Add to Steam, or Remove from Steam once the app is there.
+Fixed. The answers have the numbers 1 to 4, the keys that choose them. The letters A and B are buttons on a controller.
+Fixed. The beta banner and the four colored symbols are gone. The app looks like the others now.
+
 Changelog: 26-12-2026 08:36:01
 
 Release 0.16.0.

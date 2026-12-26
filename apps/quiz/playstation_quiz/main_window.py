@@ -1,259 +1,165 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The main window: the headline, the row of tiles (Quick Quiz, Scores & Trophies, Music and Menu), then the quiz,
-or the scores when they were opened. The quiz has no Back of its own: Escape in a round returns to the categories,
-and on the categories it closes the window. The scores' Back, or Escape, returns to the quiz. The Menu tile adds the
-app to Steam (a non-Steam game, for Big Picture Mode) and takes it out again."""
+"""The main window, in core's full-screen template, on two pages:
+
+  Quiz    the categories, a round and its results (quiz_page.py).
+  Scores  the ten best rounds and the trophies (scores_page.py).
+
+Escape and a controller's B leave a round for the categories, and the Scores page for a round that waits. Else they
+close the window. The settings menu has the music, and adds the app to Steam (a non-Steam game, for Big Picture Mode)
+and takes it out again."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
 
-from PyQt6.QtCore import QThread, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QMenu, QMessageBox, QStackedWidget, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QCloseEvent, QKeyEvent
+from PyQt6.QtWidgets import QWidget
 
-from bc250_core import steam, theme
-from bc250_core.platform import open_path
-from bc250_core.settings import open_settings, restore_geometry, save_geometry
+from bc250_core import SUITE_MANUAL_URL, steam
+from bc250_core.full import glyphs, popups
+from bc250_core.full.pages import LEGEND_PAGES, Page, PagedWindow
+from bc250_core.full.view import InfoSymbol, SymbolButton
+from bc250_core.updates import UpdateChecker, failure_text
+from bc250_core.widgets import about
 
-from . import APP_NAME, INFO, LOGO_PATH, REPO_URL, __version__
-from . import steam_shortcut
-from .pages import Page
-from .quiz import CATEGORIES, QUICK, State
-from .quiz_page import QuizPage
+from . import APP_NAME, INFO, LOGO_PATH, __version__, parts, steam_shortcut
+from .quiz import BONUS, PENALTY, ROUND_QUESTIONS, START_TIME
+from .quiz_page import CHOOSING, RESULTS, QuizPage
 from .scores import ScoreStore
 from .scores_page import ScoresPage
-from .style import label
-from .tiles import CIRCLE, SQUARE, Tile
 
-ABOUT = (f"<b>{APP_NAME} {__version__}</b><br><br>"
-         "PlayStation questions in rounds against the clock. The app keeps your scores and the trophies of "
-         "perfect rounds.<br><br>"
-         f"<a href='{REPO_URL}'>{REPO_URL}</a><br><br>GPL-3.0-or-later.")
-
-
-class SteamWorker(QThread):
-    """Steam's shortcut file is changed with Steam closed, which takes a while: off the window's thread."""
-
-    done = pyqtSignal(str)
-    failed = pyqtSignal(str)
-
-    def __init__(self, action: Callable[[], bool], verb: str, parent=None):
-        super().__init__(parent)
-        self.action = action
-        self.verb = verb
-
-    def run(self) -> None:
-        try:
-            restarted = self.action()
-        except (steam_shortcut.NotInstalled, steam.SteamError, steam.ShortcutError, OSError) as error:
-            self.failed.emit(str(error))
-            return
-        self.done.emit(f"{APP_NAME} {self.verb} Steam." + (" Steam was started again." if restarted else ""))
+QUIZ, SCORES = range(2)                             # the pages
+MANUAL_URL = f"{SUITE_MANUAL_URL}apps/quiz/"
+CLOCK = f"A right answer adds {BONUS} seconds, a wrong one takes {PENALTY}."
+HINT_CHOOSING = f"Ten questions in {START_TIME} seconds. {CLOCK}"
+HINT_RESULTS = "A perfect round goes on with five questions more."
+HINT_SCORES = "The ten best rounds, and a trophy for every perfect round. A quick quiz does not count."
+HINT_EMPTY = "No scores yet. Every finished round comes here, but a quick quiz does not count."
+STEAM_CLOSES = "Steam closes while its shortcut file changes and starts again afterward."
+ABOUT = (f"PlayStation questions in rounds of {ROUND_QUESTIONS}, against the clock. The app keeps your scores and the "
+         "trophies of perfect rounds.<br><br>"
+         f"<a href='{MANUAL_URL}'>{APP_NAME} in the wiki</a><br><br>License: GPL-3.0-or-later.")
 
 
-class MainWindow(QMainWindow):
-    def __init__(self, store: ScoreStore | None = None, steam_dir: Path | None = None, opener=open_path,
-                 launcher: Path | None = None):
-        super().__init__()
-        self.setWindowTitle(f"{APP_NAME} {__version__}")
-        self.resize(1120, 920)
-        self.setMinimumSize(1040, 880)                  # a round's question on two lines under the banner and tiles
-        self.opener = opener
-        self.steam_dir = steam_dir
-        self.launcher = launcher
-        self.worker: SteamWorker | None = None
-        self.settings = open_settings(INFO)
-        self.store = store or ScoreStore()
+class MainWindow(PagedWindow):
+    FULL_WIDTH = 1600
 
-        central = QWidget()
-        self.setCentralWidget(central)
-        root = QVBoxLayout(central)
-        root.setContentsMargins(12, 12, 12, 12)
-        root.setSpacing(10)
+    def __init__(self, store: ScoreStore | None = None, steam_dir: Path | None = None, launcher: Path | None = None,
+                 confirm: Callable[..., bool] = popups.confirm) -> None:
+        """Tests pass their own scores, Steam folder, program and answers to the questions."""
+        super().__init__(INFO, MANUAL_URL)
+        self.steam_dir, self.launcher, self.confirm = steam_dir, launcher, confirm
+        self.steam_worker = UpdateChecker(self)         # Steam closes for it, which takes a while
+        self.steam_worker.finished.connect(self.say)
+        self.steam_worker.failed.connect(lambda error: self.say(failure_text(error)))
+        store = store or ScoreStore()
+        self.quiz, self.scores = QuizPage(store, self.settings), ScoresPage(store)
+        info = about(APP_NAME, __version__, ABOUT)
+        self.clear_symbol = SymbolButton(glyphs.delete, "Remove every score and trophy")
+        self.clear_symbol.clicked.connect(self.clear_scores)
+        self.set_pages(Page("Quiz", [InfoSymbol(info)], self.quiz, HINT_CHOOSING),
+                       Page("Scores", [self.clear_symbol, InfoSymbol(info)], self.scores, HINT_SCORES))
+        self.quiz.changed.connect(self.show_words)
 
-        # No icon, no name and no Steam state (owner, 02-12-2026): one big headline with a line under it, then a row
-        # of four tiles: Quick Quiz, Scores & Trophies, Music and Menu.
-        # Beta (owner, 03-12-2026): an orange banner over the window while the quiz is being improved.
-        self.beta_banner = label("Beta: in active development")
-        self.beta_banner.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.beta_banner.setStyleSheet(f"background:{theme.ORANGE}; color:white; font-size:16px; font-weight:800; "
-                                       "border-radius:8px; padding:6px;")
-        root.addWidget(self.beta_banner)
-        titles = QVBoxLayout()
-        titles.setSpacing(2)
-        self.headline = label("PlayStation Quiz", headline=True)
-        titles.addWidget(self.headline)
-        titles.addWidget(label(f"Ten questions a round, against the clock, in {len(CATEGORIES)} categories. "
-                               "A perfect round earns a trophy.", muted=True, wrap=True))
-        titles.itemAt(1).widget().setStyleSheet("font-size:15px;")
-        root.addLayout(titles)
-        root.addSpacing(8)
+    # --- The pages --------------------------------------------------------------------------------------------
 
-        self.quiz = QuizPage(self.store, self.settings)
-        self.quiz.back_button.hide()                    # the quiz is the home page: nothing to go back to
-        self.quiz.quick_button.clicked.connect(self.quick_quiz)
-        self.scores_button = Tile("○", CIRCLE, "Scores & Trophies", "Your best rounds and the trophies of "
-                                  "perfect rounds.", "Your best scores and the trophies you earned")
-        self.scores_button.clicked.connect(lambda: self.open("scores"))
-        self.settings_button = Tile("□", SQUARE, "Menu", "Add to Steam, the project page and About.",
-                                    "Add to Steam, the project page, about the app")
-        self.settings_menu = QMenu(self.settings_button)
-        self.add_steam_action = self.settings_menu.addAction("Add to Steam (Big Picture)", self.add_to_steam)
-        self.remove_steam_action = self.settings_menu.addAction("Remove from Steam", self.remove_from_steam)
-        self.settings_menu.addSeparator()
-        self.settings_menu.addAction("Project page", lambda: self.open_url(REPO_URL))
-        self.settings_menu.addAction("About", self.about)
-        self.settings_button.set_tile_menu(self.settings_menu)
-        tiles = QHBoxLayout()
-        tiles.setSpacing(16)
-        for tile in (self.quiz.quick_button, self.scores_button, self.quiz.mute_button, self.settings_button):
-            tiles.addWidget(tile, 1)
-        root.addLayout(tiles)
+    def open_page(self, number: int) -> None:
+        if number == SCORES:
+            self.quiz.leave()                           # a round waits, paused
+            self.show_scores()
+        super().open_page(number)
+        self.show_words()
+        self.quiz.play_music()
 
-        self.stack = QStackedWidget()
-        root.addWidget(self.stack, 1)
-        self.pages: dict[str, Page] = {
-            "quiz": self.quiz,
-            "scores": ScoresPage(self.store),
-        }
-        for page in self.pages.values():
-            page.back.connect(self.back)
-            page.status.connect(self.show_status)
-            self.stack.addWidget(page)
-        self.statusBar().showMessage("Ready.")
+    def first(self) -> QWidget:
+        return self.quiz.first() if self.page == QUIZ else self.scores.scores_table
 
-        if not restore_geometry(self, self.settings):
-            self.resize(1120, 920)
-        QApplication.instance().aboutToQuit.connect(self._save_settings)
-        self.refresh_steam_state()
-        QTimer.singleShot(0, lambda: self.open("quiz"))
+    def rescale(self, px: Callable[[int], int]) -> None:
+        super().rescale(px)
+        self.quiz.set_scale(self.scale)
 
-    # -- navigation ---------------------------------------------------------------------------------------------
+    def show_words(self) -> None:
+        """The hint and the keys: what they say depends on the round."""
+        if self.page == SCORES:
+            self.hint = HINT_EMPTY if self.scores.empty else HINT_SCORES
+            back = "Quiz" if self.quiz.in_game else "Close"
+        else:
+            self.hint = {CHOOSING: HINT_CHOOSING, RESULTS: HINT_RESULTS}.get(self.quiz.screen_, CLOCK)
+            back = "Categories" if self.quiz.in_game else "Close"
+        self.keys.setText(LEGEND_PAGES.replace("Close", back))
+        self.say("")
 
-    @property
-    def current_page(self) -> Page | None:
-        widget = self.stack.currentWidget()
-        return widget if isinstance(widget, Page) else None
-
-    def open(self, key: str) -> None:
-        """Open a page: the quiz (on its categories) or the scores."""
-        page = self.pages[key]
-        current = self.current_page
-        if current is not None and current is not page:
-            current.deactivate()
-        self.stack.setCurrentWidget(page)
-        page.activate()
-        page.first_focus().setFocus(Qt.FocusReason.OtherFocusReason)
-
-    def quick_quiz(self) -> None:
-        """The Quick Quiz tile: a quick round, from the scores too."""
-        if self.current_page is not self.quiz:
-            self.open("quiz")
-        self.quiz.start(QUICK)
-
-    def back(self) -> None:
-        """From the scores, back to the quiz's categories."""
-        self.open("quiz")
-        self.statusBar().showMessage("Ready.")
-
-    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802  (Qt's name)
-        """Escape leaves the scores, or a round for the categories; on the categories it is left to core's exit_keys,
-        which closes the window."""
-        if event.key() == Qt.Key.Key_Escape:
-            if self.current_page is not self.quiz:
-                self.back()
-                event.accept()
-                return
-            if self.quiz.quiz.state is not State.SELECTING:
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802 (Qt override)
+        """Escape, and a controller's B, one step back. Without a round core's keys close the window."""
+        if event.key() == Qt.Key.Key_Escape and self.quiz.in_game:
+            if self.page == SCORES:
+                self.open_page(QUIZ)
+            else:
                 self.quiz.show_categories()
-                event.accept()
-                return
+            event.accept()
+            return
         super().keyPressEvent(event)
 
-    def show_status(self, text: str) -> None:
-        self.statusBar().showMessage(text, 8000)
+    # --- The scores -------------------------------------------------------------------------------------------
 
-    def open_url(self, url: str) -> None:
-        if self.opener(url):
-            self.show_status(f"Opened {url} in the browser.")
-        else:
-            self.show_status("No browser could be started.")
+    def show_scores(self) -> None:
+        self.scores.refresh()
+        self.clear_symbol.setEnabled(not self.scores.empty)
 
-    def about(self) -> None:
-        QMessageBox.about(self, f"About {APP_NAME}", ABOUT)
+    def clear_scores(self) -> None:
+        if self.confirm(self, "Remove every score and trophy?", "This cannot be undone.", "Remove"):
+            self.scores.scores_table.setFocus()         # the symbol is muted without scores
+            self.scores.store.clear()
+            self.show_scores()
+            self.show_words()
+            self.say("The scores and trophies are removed.")
 
-    # -- Steam --------------------------------------------------------------------------------------------------
+    # --- The settings menu ------------------------------------------------------------------------------------
 
-    def _steam_folder(self) -> Path | None:
-        return self.steam_dir or steam.find_steam()
-
-    def refresh_steam_state(self) -> None:
-        """The Menu's Steam items: off without Steam or while Steam's file changes, Remove only for an app in Steam.
-        The window shows no Steam state of its own (owner, 02-12-2026)."""
-        folder = self._steam_folder()
-        if folder is None:
-            self.add_steam_action.setEnabled(False)
-            self.remove_steam_action.setEnabled(False)
+    def fill_menu(self, menu: popups.Menu) -> None:
+        menu.add(parts.music, "Music", self.quiz.toggle_mute, on=not self.quiz.muted)
+        folder = self.steam_dir or steam.find_steam()
+        if folder is None or self.steam_worker.running:
             return
-        present = steam_shortcut.in_steam(folder)
-        self.add_steam_action.setEnabled(self.worker is None)
-        self.remove_steam_action.setEnabled(present and self.worker is None)
+        if self._in_steam(folder):
+            menu.add(glyphs.remove, "Remove from Steam", self.remove_from_steam)
+        else:
+            menu.add(glyphs.add, "Add to Steam", self.add_to_steam)
 
-    def _confirm_steam(self, outcome: str) -> bool:
-        text = f"{APP_NAME} will be {outcome} for every Steam user."
-        if steam.steam_running():
-            text += " Steam closes while its shortcut file changes and starts again afterward."
-        answer = QMessageBox.question(self, APP_NAME, text + " Continue?",
-                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                      QMessageBox.StandardButton.Yes)
-        return answer == QMessageBox.StandardButton.Yes
+    @staticmethod
+    def _in_steam(folder: Path) -> bool:
+        """Not when Steam's files cannot be read: adding then says why."""
+        try:
+            return steam_shortcut.in_steam(folder)
+        except (steam.ShortcutError, OSError):
+            return False
 
     def add_to_steam(self) -> None:
-        if self.worker is not None or not self._confirm_steam("added as a non-Steam game"):
-            return
-        self._run_steam(lambda: steam_shortcut.add(LOGO_PATH, self.launcher, self._steam_folder()), "was added to")
+        self._change_steam(f"Add {APP_NAME} to Steam?", "It becomes a non-Steam game for every Steam user on this "
+                           "computer, to start it from Big Picture Mode.", "Add", steam_shortcut.add, "was added to")
 
     def remove_from_steam(self) -> None:
-        if self.worker is not None or not self._confirm_steam("removed from the non-Steam games"):
+        self._change_steam(f"Remove {APP_NAME} from Steam?", "It leaves the non-Steam games of every Steam user on "
+                           "this computer.", "Remove", steam_shortcut.remove, "was removed from")
+
+    def _change_steam(self, question: str, facts: str, yes: str, change: Callable[..., bool], verb: str) -> None:
+        if steam.steam_running():
+            facts += f" {STEAM_CLOSES}"
+        if not self.confirm(self, question, facts, yes):
             return
-        self._run_steam(lambda: steam_shortcut.remove(LOGO_PATH, self.launcher, self._steam_folder()),
-                        "was removed from")
 
-    def _run_steam(self, action: Callable[[], bool], verb: str) -> None:
-        self.add_steam_action.setEnabled(False)
-        self.remove_steam_action.setEnabled(False)
-        self.show_status("Changing Steam's shortcuts...")
-        self.worker = SteamWorker(action, verb, self)
-        self.worker.done.connect(self._steam_done)
-        self.worker.failed.connect(self._steam_failed)
-        self.worker.finished.connect(self._steam_finished)
-        self.worker.start()
+        def job() -> str:
+            try:
+                restarted = change(LOGO_PATH, self.launcher, self.steam_dir)
+            except (steam_shortcut.NotInstalled, steam.SteamError, steam.ShortcutError, OSError) as error:
+                return f"{error}"
+            return f"{APP_NAME} {verb} Steam." + (" Steam was started again." if restarted else "")
+        if self.steam_worker.start(job):
+            self.say("Changing Steam's shortcuts…")
 
-    def _steam_done(self, message: str) -> None:
-        self.show_status(message)
-
-    def _steam_failed(self, message: str) -> None:
-        self.show_status(message)
-        QMessageBox.warning(self, APP_NAME, message)
-
-    def _steam_finished(self) -> None:
-        if self.worker is not None:
-            self.worker.deleteLater()
-            self.worker = None
-        self.refresh_steam_state()
-
-    # -- settings -----------------------------------------------------------------------------------------------
-
-    def _save_settings(self) -> None:
-        save_geometry(self, self.settings)
-        self.settings.sync()
-
-    def closeEvent(self, event) -> None:  # noqa: N802  (Qt's name)
-        current = self.current_page
-        if current is not None:
-            current.deactivate()
-        self._save_settings()
+    def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
+        self.quiz.close_down()
+        self.steam_worker.stop()
         super().closeEvent(event)

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4127 test functions (4127 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4132 test functions (4132 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -27,7 +27,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/pcsx2](#appspcsx2) | 14 | 136 |  |
 | [apps/ppsspp](#appsppsspp) | 12 | 94 |  |
 | [apps/quickfix](#appsquickfix) | 6 | 42 |  |
-| [apps/quiz](#appsquiz) | 4 | 29 |  |
+| [apps/quiz](#appsquiz) | 4 | 34 |  |
 | [apps/rpcs3](#appsrpcs3) | 11 | 109 |  |
 | [apps/settings](#appssettings) | 2 | 35 |  |
 | [apps/sftp](#appssftp) | 11 | 109 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4127** | **0 s** |
+| **All** | | **4132** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1803,24 +1803,29 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quiz
 
-29 tests in 4 files.
+34 tests in 4 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_main_window.py` | `test_it_opens_on_the_quiz_and_the_scores_return_to_it` |  |  | It opens on the quiz and the scores return to it. |
-| `test_main_window.py` | `test_escape_in_a_round_returns_to_the_categories` |  |  | Escape in a round returns to the categories. |
-| `test_main_window.py` | `test_the_headline_and_the_four_tiles` |  |  | No icon, no name and no Steam state at the top (owner, 02-12-2026): the headline, then the four tiles. |
-| `test_main_window.py` | `test_the_beta_banner_and_the_tiles_symbols` |  |  | An orange beta banner over the headline, and the four symbols drawn alike, as high as the tiles' names (owner, 03-12-2026). |
-| `test_main_window.py` | `test_the_quick_quiz_tile_starts_a_round_from_the_scores` |  |  | The quick quiz tile starts a round from the scores. |
-| `test_main_window.py` | `test_one_quiz_at_a_time` |  |  | The Quick Quiz tile is off from a round's start to its results, and on again on the categories and the scores (owner, 02-12-2026). |
-| `test_main_window.py` | `test_the_menu_tile_and_adding_to_steam` |  |  | The menu tile and adding to steam. |
-| `test_main_window.py` | `test_the_question_says_that_a_running_steam_closes` |  |  | Windows has no Game Mode to refuse in: the question says Steam closes, and No changes nothing. |
-| `test_main_window.py` | `test_the_quiz_page_plays_a_round` |  |  | The quiz page plays a round. |
-| `test_main_window.py` | `test_a_perfect_quick_quiz_and_the_mute_setting` |  |  | A perfect quick quiz and the mute setting. |
-| `test_main_window.py` | `test_the_scores_page_shows_the_store` |  |  | The scores page shows the store. |
+| `test_main_window.py` | `test_the_pages_and_the_info_symbol` |  |  | The pages and the info symbol. |
+| `test_main_window.py` | `test_the_categories` |  |  | The categories. |
+| `test_main_window.py` | `test_a_round` |  |  | A round. |
+| `test_main_window.py` | `test_the_number_keys_answer` |  |  | The number keys answer. |
+| `test_main_window.py` | `test_true_or_false_has_two_answers_and_an_explanation` |  |  | True or false has two answers and an explanation. |
+| `test_main_window.py` | `test_a_perfect_round_and_the_next` |  |  | A perfect round and the next. |
+| `test_main_window.py` | `test_a_quick_quiz_saves_nothing` |  |  | A quick quiz saves nothing. |
+| `test_main_window.py` | `test_the_time` |  |  | The time. |
+| `test_main_window.py` | `test_a_pause` |  |  | A pause. |
+| `test_main_window.py` | `test_escape_goes_one_step_back` |  |  | Escape goes one step back. |
+| `test_main_window.py` | `test_the_scores_pause_a_round` |  |  | The scores pause a round. |
+| `test_main_window.py` | `test_the_scores` |  |  | The scores. |
+| `test_main_window.py` | `test_the_music` |  |  | The music. |
+| `test_main_window.py` | `test_adding_to_steam_and_removing` |  |  | Adding to steam and removing. |
+| `test_main_window.py` | `test_the_question_says_that_a_running_steam_closes` |  |  | The question says that a running steam closes. |
+| `test_main_window.py` | `test_every_question_and_answer_has_its_room` |  |  | Every question and answer has its room. |
+| `test_main_window.py` | `test_the_app_starts_with_the_suites_amber` |  |  | The app starts with the suites amber. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
-| `test_main_window.py` | `test_the_quiz_has_the_game_managers_amber_design` |  |  | The managers' black design with the suite's amber (core's gaming) in the place of Bazzite's gaming blue. |
 | `test_quiz.py` | `test_the_shipped_questions_are_complete_and_answerable` |  |  | The shipped questions are complete and answerable. |
 | `test_quiz.py` | `test_matching_categories` |  |  | Matching categories. |
 | `test_quiz.py` | `test_a_round_scores_and_keeps_time` |  |  | A round scores and keeps time. |

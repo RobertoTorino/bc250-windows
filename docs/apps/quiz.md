@@ -43,58 +43,60 @@ It installs:
 
 Install it again to update.
 
-**Steam Big Picture Mode:** in the app, click the **Menu** tile and choose **Add to Steam (Big Picture)**. It adds
-the app as a non-Steam game for every Steam user on this computer, with artwork drawn from the app's icon. The app
-asks first. When Steam runs, it closes while its shortcut file changes and starts again afterward. **Remove from
-Steam** takes it out again, artwork included. You can choose it only while the app is in Steam. Add to Steam needs
-the installed program, so it does not work from a checkout.
+**Steam Big Picture Mode:** in the app, open the settings with ☰ and choose **Add to Steam**. It adds the app as a
+non-Steam game for every Steam user on this computer, with artwork drawn from the app's icon. The app asks first. When
+Steam runs, it closes while its shortcut file changes and starts again afterward. Once the app is in Steam, the
+settings have **Remove from Steam** instead. It takes the app out again, artwork included. Add to Steam needs the
+installed program, so it does not work from a checkout.
 
 ## Using it
 
-The window opens with the **PlayStation Quiz** heading on a black background. Under it is a row of four tiles:
+The app opens full screen, on the **Quiz** page. The other page is **Scores**. LB and RB on a controller go from page
+to page.
 
-- **Quick Quiz** starts a quick round, also from Scores & Trophies.
-- **Scores & Trophies** opens your scores.
-- **Music On** or **Music Off** turns the music on or off.
-- **Menu** holds Add to Steam, Remove from Steam, the project page and About.
+D-pad or the arrow keys move through the window. A or Enter chooses. ☰ opens the settings, with full screen, the
+music, Steam and this page. The line above the keys says what counts at that moment.
 
-Under the tiles the quiz opens on its categories. The tiles stay at the top on every page. You play one quiz at a
-time. Quick Quiz is off during a round and on its results. Exit quiz, Change or Escape turn it on again.
+B or Escape goes one step back. In a round it goes back to the categories, and the round is lost. On the Scores page
+it goes back to a round that waits. Without a round it closes the window.
 
-Escape leaves a round for the categories and goes back from Scores & Trophies. On the categories it closes the
-window. The keys 1 to 4 answer a question.
+### Quiz
 
-### PlayStation Quiz
+Choose a category or **Quick quiz**. The categories are All, True or false, PS1 to PS5, PS Vita, PSP, Controller,
+General, Dialogue and Apps. Each says how many questions it has. The quick quiz asks 6 questions and saves nothing.
 
-Pick a category or the **Quick Quiz** tile. The categories are ALL, TRUE/FALSE, PS1 to PS5, PSVITA, PSP,
-CONTROLLER, GENERAL, DIALOGUE and APPS. A category's tooltip says how many questions it has. The Quick Quiz asks 6
-questions and saves nothing.
+A round starts with 42 seconds on the clock. A right answer adds 5 seconds and the question's points. A wrong answer
+or **Skip** takes 5 seconds. The time turns orange when less than 10 seconds are left. The keys 1 to 4 on a keyboard
+answer a question too.
 
-A round starts with 42 seconds on the clock. A right answer adds 5 seconds and the question's points (10). A wrong
-answer or **Skip (-5s)** takes 5 seconds. The clock stops while an answer is shown. It also stops while the game is
-paused with **Pause**, until **Resume**. The right answer turns green and a wrong choice orange. After a wrong
-answer the app names the right one, with an explanation where the question has one. A question is not asked twice
-in one game until the category's questions are used up.
+After an answer, the right one gets a green frame. If you chose another one, that gets an orange frame. The app names
+the right answer, with an explanation where the question has one. The clock stops while the answer is shown. A
+question is not asked twice in one game until the category's questions are used up.
+
+**Pause** stops the clock and hides the question, until **Resume**. Opening the Scores page pauses the round too.
+**Stop** goes back to the categories, and the round is lost.
 
 The round ends when you have answered all its questions, or when the clock runs out. The results show these:
 
+- the score
 - the right and wrong answers
 - the time left
-- the total score, with the share of right answers
 - for a complete round, a review with a bronze (50 % and more), silver (75 %) or gold (95 %) star
 
 A round with every answer right is a **Perfect round**. **Next round** then asks five questions more, with the
-score and the clock kept. Otherwise, **Retry** starts the category again from zero. **Change** picks another
-category.
+score and the clock kept. Otherwise, **Retry** starts the category again from zero. **Categories** lets you choose
+another one.
 
-Every finished round of a saved game adds a score to Scores & Trophies. A perfect round adds a Perfect trophy. The
-quick quiz adds nothing. The **Music On** and **Music Off** tile turns the music off and on, and the app keeps the
-choice.
+Every finished round adds a score to the Scores page. A perfect round adds a Perfect trophy. The quick quiz adds
+nothing.
 
-### Scores & Trophies
+**Music** in the settings turns the music off and on, and the app keeps the choice. The music plays during a round.
 
-Open it with the **Scores & Trophies** tile. It shows your best score, the top ten rounds with their category,
-round and time, and the trophies. **Clear scores** removes them all, after asking. **Back** returns to the quiz.
+### Scores
+
+The page shows your best score, how many rounds you played and your trophies. The left list has the ten best rounds,
+with their category, round and date. The right list has the trophies. The waste bin removes all scores and trophies,
+after asking.
 
 ## From a terminal
 
@@ -109,19 +111,20 @@ the Desktop shortcut and the Steam shortcut.
 ## Files
 
 - `%LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\scores.json`: the quiz scores and trophies.
-- `%APPDATA%\bc250-windows-suite\win-playstation-quiz.ini`: the window size and the music setting.
+- `%APPDATA%\bc250-windows-suite\win-playstation-quiz.ini`: full screen or not, and the music setting.
 - Steam's `userdata\<user>\config\shortcuts.vdf` and `grid\` folder hold the non-Steam game and its artwork.
   They change only when you choose Add to Steam, and Remove from Steam takes them out again.
 
 ## Privacy
 
 The app collects no personal data and sends none. It has no accounts, no analytics and no crash reporting. It
-makes no network requests of its own. The Menu's project page opens in your browser when you click it. Your scores,
+makes no network requests of its own. The wiki opens in your browser when you choose it in the settings. Your scores,
 trophies and settings stay in the files above. `--uninstall --purge` removes them.
 
 ## When something does not work
 
-- **No music:** the music needs an audio output. Check that the music tile shows **Music On**. The quiz plays the
+- **No music:** the music needs an audio output. Check that **Music** has its
+  check mark in the settings. The quiz plays the
   same without music.
 - **"The program ... does not exist" from Add to Steam:** the app runs from a checkout. Install it with
   `install.ps1` first, so Steam has a program to start.
@@ -136,9 +139,9 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
 - `images/` with the icon, and `tests/`
 - `install.ps1`, `run.ps1`, `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore`
 
-It runs on `bc250_core` for the settings, the Steam shortcuts and the one-instance check. The window's tiles are in
-`tiles.py`. The quiz engine (`quiz.py`) has no Qt in it, so its tests run without a display. The pages are tested
-offscreen.
+It runs on `bc250_core` for the full-screen window, the settings, the Steam shortcuts and the one-instance check. The
+two pages are in `quiz_page.py` and `scores_page.py`, and the quiz's own parts of the window in `parts.py`. The quiz
+engine (`quiz.py`) has no Qt in it, so its tests run without a display. The pages are tested offscreen.
 
 ```powershell
 .venv-windows\Scripts\python.exe -m pytest apps\quiz\tests     # this app's tests only

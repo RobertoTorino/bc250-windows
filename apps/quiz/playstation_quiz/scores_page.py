@@ -1,76 +1,68 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The scores page: the best quiz score, the top ten rounds and the trophies, from the score store."""
+"""The Scores page: the best score, the ten best rounds and the trophies, from the score store."""
 
 from __future__ import annotations
 
-import html
+from datetime import datetime
 
-from PyQt6.QtCore import QUrl
-from PyQt6.QtWidgets import QMessageBox, QWidget
+from PyQt6.QtWidgets import QGridLayout, QTableWidgetItem, QVBoxLayout, QWidget
 
-from .pages import HtmlPage
-from .scores import TOP, ScoreStore
-from .style import CARD, quiet_button
+from bc250_core.full.pages import Table
 
-
-def _when(value: str) -> str:
-    return value.replace("T", " ") if value else ""
+from .parts import Value
+from .quiz import category_name
+from .scores import ScoreStore
 
 
-def page_html(store: ScoreStore) -> str:
-    parts = [f"<h2>Best score: {store.best()}</h2>",
-             f"<p class='muted'>{len(store.scores)} rounds played, {len(store.trophies)} trophies earned. "
-             "The quick quiz is not counted.</p>"]
-    parts.append(f"<h3>Top {TOP}</h3>")
-    top = store.top()
-    if top:
-        rows = "".join(f"<tr><td>{n}</td><td><b>{s.score}</b></td><td>{html.escape(s.category)}</td>"
-                       f"<td>{s.round}</td><td class='muted'>{html.escape(_when(s.when))}</td></tr>"
-                       for n, s in enumerate(top, 1))
-        parts.append(f"<table cellpadding='4' cellspacing='0' bgcolor='{CARD}' width='100%'>"
-                     "<tr><th>#</th><th>Score</th><th>Category</th><th>Round</th><th>When</th></tr>"
-                     f"{rows}</table>")
-    else:
-        parts.append("<p class='muted'>No scores yet. Play a round of the quiz: every finished round of a saved "
-                     "game is listed here.</p>")
-    parts.append("<h3>Trophies</h3>")
-    if store.trophies:
-        rows = "".join(f"<tr><td>★ {html.escape(t.kind)}</td><td>{html.escape(t.category)}</td>"
-                       f"<td class='muted'>{html.escape(_when(t.when))}</td></tr>"
-                       for t in reversed(store.trophies))
-        parts.append(f"<table cellpadding='4' cellspacing='0' bgcolor='{CARD}' width='100%'>"
-                     f"<tr><th>Trophy</th><th>Category</th><th>When</th></tr>{rows}</table>")
-    else:
-        parts.append("<p class='muted'>No trophies yet. A perfect round (every answer right, the round "
-                     "complete) earns one.</p>")
-    return "".join(parts)
+def when(value: str) -> str:
+    try:
+        return datetime.fromisoformat(value).strftime("%d-%m-%Y %H:%M")
+    except ValueError:
+        return value
 
 
-class ScoresPage(HtmlPage):
-    def __init__(self, store: ScoreStore, parent: QWidget | None = None):
-        super().__init__("Scores & Trophies", parent)
+def fill(table: Table, lines: list[tuple[str, ...]]) -> None:
+    table.setRowCount(0)
+    table.setRowCount(len(lines))
+    for y, line in enumerate(lines):
+        for x, text in enumerate(line):
+            table.setItem(y, x, QTableWidgetItem(text))
+
+
+class ScoresPage(QWidget):
+    def __init__(self, store: ScoreStore) -> None:
+        super().__init__()
         self.store = store
-        self.clear_button = quiet_button("Clear scores", "Remove every score and trophy")
-        self.clear_button.clicked.connect(self.clear)
-        self.header_row.addWidget(self.clear_button)
-
-    def activate(self) -> None:
+        self.best_value, self.rounds_value, self.trophies_value = (
+            Value(caption) for caption in ("Best score", "Rounds played", "Trophies"))
+        self.scores_table = Table(("Score", "Category", "Round", "Date"), wide=1)
+        self.trophies_table = Table(("Trophy", "Category", "Date"), wide=1)
+        values, tables = QGridLayout(), QGridLayout()
+        for x, value in enumerate((self.best_value, self.rounds_value, self.trophies_value)):
+            values.addWidget(value, 0, x)
+            values.setColumnStretch(x, 1)
+        for x, table in enumerate((self.scores_table, self.trophies_table)):
+            table.setMinimumHeight(1)
+            tables.addWidget(table, 0, x)
+            tables.setColumnStretch(x, 1)
+        whole = QVBoxLayout(self)
+        whole.addLayout(values)
+        whole.addLayout(tables, 1)
         self.refresh()
 
+    @property
+    def empty(self) -> bool:
+        return not self.store.scores and not self.store.trophies
+
     def refresh(self) -> None:
-        self.store.load()
-        self.set_body(page_html(self.store))
-        self.clear_button.setEnabled(bool(self.store.scores or self.store.trophies))
-
-    def clear(self) -> None:
-        answer = QMessageBox.question(self, "Clear scores",
-                                      "Remove every quiz score and trophy? This cannot be undone.",
-                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                      QMessageBox.StandardButton.No)
-        if answer == QMessageBox.StandardButton.Yes:
-            self.store.clear()
-            self.refresh()
-            self.status.emit("Scores and trophies removed.")
-
-    def on_link(self, url: QUrl) -> None:
-        pass
+        store = self.store
+        store.load()
+        self.best_value.set_value(str(store.best()))
+        self.rounds_value.set_value(str(len(store.scores)))
+        self.trophies_value.set_value(str(len(store.trophies)))
+        fill(self.scores_table, [(str(score.score), category_name(score.category), str(score.round), when(score.when))
+                                 for score in store.top()])
+        fill(self.trophies_table, [(f"★ {trophy.kind}", category_name(trophy.category), when(trophy.when))
+                                   for trophy in reversed(store.trophies)])
+        if store.scores:
+            self.scores_table.setCurrentCell(0, 0)
