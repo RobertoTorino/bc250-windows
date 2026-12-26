@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The games the app can start: the installed GOG games, as core's pc_games.py reads them, the PS4 games in Games/PS4, the
-PS3 games in Games/PS3, the PS2 games in Games/PS2, the PSP games in Games/PSP, the PS Vita games installed in Vita3K,
-the XBOX 360 games in Games/XBOX360 and the programs the user added.
+"""The games the app can start: the installed GOG games, as core's pc_games.py reads them, the PS5 games in Games/PS5, the
+PS4 games in Games/PS4, the PS3 games in Games/PS3, the PS2 games in Games/PS2, the PSP games in Games/PSP, the PS Vita
+games installed in Vita3K, the XBOX 360 games in Games/XBOX360 and the programs the user added.
 
 An emulator is called only when its game starts (owner, 26-12-2026). Its manager's own program does that in its play
 mode, without its window: it starts the emulator, records and closes the game as it always does."""
@@ -12,11 +12,15 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from bc250_core import (builds, pc_games, pcsx2_catalog, play, ps2_games, ps3_games, ps4_games, psp_games, rpcs3_folder,
-                        vita_games, xbox360_games)
+from bc250_core import (builds, pc_games, pcsx2_catalog, play, ps2_games, ps3_games, ps4_games, ps5_games, ps5_screen,
+                        psp_games, rpcs3_folder, vita_games, xbox360_games)
+from bc250_core.appinfo import AppInfo
 from bc250_core.drives import removable_drives
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data
+from bc250_core.settings import open_settings
+
+from . import SUITE
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,7 @@ class Emulator:
         return "" if self.built else f"Install {self.name} in {self.manager} first"
 
 
+KYTYPS5 = Emulator("KytyPS5", "win-kytyps5", "Win KytyPS5 Manager", "kyty_emulator.exe")
 SHADPS4 = Emulator("shadPS4", "win-shadps4", "Win shadPS4 Manager", "shadPS4.exe")
 RPCS3 = Emulator("RPCS3", "win-rpcs3", "Win RPCS3 Manager", "rpcs3.exe")
 PCSX2 = Emulator("PCSX2", "win-pcsx2", "Win PCSX2 Manager", "pcsx2-qt.exe")
@@ -65,6 +70,17 @@ def added(entries: list[dict]) -> list[Game]:
 def _folders(games_home: Path, home: Path | None, drives: Callable[[], list[Path]]) -> list[Path]:
     """The folder of a console's games in the user's folder and on each removable drive. No folder is made."""
     return [place / games_home for place in (home or Path.home(), *drives())]
+
+
+def ps5(home: Path | None = None, drives: Callable[[], list[Path]] = removable_drives) -> list[Game]:
+    """KytyPS5 takes a game's folder, and full screen or a window on its command line: Win KytyPS5 Manager keeps that
+    choice, a game at a time."""
+    needs = KYTYPS5.needs
+    settings = open_settings(AppInfo(KYTYPS5.app, KYTYPS5.manager, "", settings_org=SUITE, settings_ini=True))
+    return [Game(key=f"ps5:{game.eboot}", title=game.title, source="PS5", program=KYTYPS5.starts,
+                 arguments=[play.FLAG, *ps5_screen.arguments(game, ps5_screen.chosen(settings, game))],
+                 root=KYTYPS5.root, icon=game.picture("icon0.png"), file=game.folder, needs=needs)
+            for game in ps5_games.scan(_folders(ps5_games.GAMES_HOME, home, drives))]
 
 
 def ps4(home: Path | None = None, drives: Callable[[], list[Path]] = removable_drives) -> list[Game]:
@@ -134,5 +150,5 @@ def xbox360(home: Path | None = None, drives: Callable[[], list[Path]] = removab
 
 
 def find(entries: list[dict]) -> list[Game]:
-    return sorted(pc_games.gog() + ps4() + ps3() + ps2() + psp() + vita() + xbox360() + added(entries),
+    return sorted(pc_games.gog() + ps5() + ps4() + ps3() + ps2() + psp() + vita() + xbox360() + added(entries),
                   key=lambda game: game.title.lower())

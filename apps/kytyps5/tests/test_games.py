@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The game scan (games.py) on folders made in a temp folder: the title, ID and version from param.json, the
+"""The game scan (core's ps5_games.py) on folders made in a temp folder: the title, ID and version from param.json, the
 folder's name without one, depth, doubles and a folder that cannot be read."""
 
 from __future__ import annotations
@@ -8,8 +8,8 @@ import json
 
 from conftest import make_game
 
-from kytyps5_manager import games
-from kytyps5_manager.games import Game, scan
+from bc250_core import ps5_games as games
+from bc250_core.ps5_games import Game, scan
 
 
 def test_a_game_is_read_from_its_param_json(tmp_path):

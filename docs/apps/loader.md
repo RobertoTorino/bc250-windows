@@ -5,7 +5,7 @@
 # Win Game Loader
 
 Win Game Loader starts a Windows game directly, without Steam, GOG Galaxy or another launcher open. The game then has
-more of the board's memory. The list holds the GOG games on this PC, your PS4, PS3, PS2, PSP, PS Vita and
+more of the board's memory. The list holds the GOG games on this PC, your PS5, PS4, PS3, PS2, PSP, PS Vita and
 XBOX 360 games, and the programs you add.
 
 ## Install
@@ -85,7 +85,7 @@ names the chosen game and where it comes from. It also says when the game runs o
 | Remove | Takes an added game off the list. Its files stay. |
 | Refresh | Reads the games again |
 | Info | Says what the app does |
-| Log | Opens the log of the last games. For a PS4, PS3, PS2, PSP, PS Vita or XBOX 360 game that is the emulator log of its manager. |
+| Log | Opens the log of the last games. For a PS5, PS4, PS3, PS2, PSP, PS Vita or XBOX 360 game that is the emulator log of its manager. |
 | Exit | Closes the app. It asks first when a game runs, and ends that game without saving. |
 | ☰ | Opens the settings: full screen or a window, the question before a game, and the wiki |
 | Minimize | Hides the window |
@@ -115,6 +115,19 @@ The app reads where GOG installed the game and which program is the game itself.
 the one of Cyberpunk 2077. It changes nothing in GOG's files.
 
 GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.
+
+## A PS5 game
+
+The app lists the PS5 games in `Games\PS5` in your user folder, and in `Games\PS5` on a USB drive or an SD card. Each game
+has a folder of its own there. Choose **Refresh** after you add one.
+
+[Win KytyPS5 Manager](kytyps5.md) plays the game, without its window. Install the manager first, and then KytyPS5 in the
+manager. When one of the two is missing, the line under the games says so. The manager also keeps the saves and the
+**Screen setting** of each game: full screen or a window. A game starts here with that setting too.
+
+KytyPS5 is early work, so not every game starts.
+
+In the game, hold **View**, **LB** and **RB** for 2 seconds to quit.
 
 ## A PS4 game
 
@@ -219,5 +232,5 @@ The suite uses them only to say what its apps work with. All other product and c
 
 ## License
 
-GPL-3.0-or-later. shadPS4, RPCS3, PCSX2, PPSSPP, Vita3K and Xenia are separate programs under their own licenses
-(GPL-2.0, GPL-2.0, GPL-3.0, GPL-2.0-or-later, GPL-2.0 and BSD-3-Clause).
+GPL-3.0-or-later. KytyPS5, shadPS4, RPCS3, PCSX2, PPSSPP, Vita3K and Xenia are separate programs under their own
+licenses (GPL-2.0, GPL-2.0, GPL-2.0, GPL-3.0, GPL-2.0-or-later, GPL-2.0 and BSD-3-Clause).

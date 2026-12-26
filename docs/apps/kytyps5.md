@@ -6,7 +6,8 @@
 
 Win KytyPS5 Manager lets you play **PS5 games** on the **AMD BC-250** under Windows. It uses
 [KytyPS5](https://github.com/KytyPS5/KytyPS5), a PS5 emulator. The app installs a pinned build. It finds your games
-and adds them to Steam. They then start from Steam like any other game.
+and adds them to Steam. They then start from Steam like any other game. [Win Game Loader](loader.md) lists and
+starts them too, without Steam.
 
 KytyPS5 is early work. Not every game starts. Whether a game runs, and how well, is up to KytyPS5.
 
@@ -123,8 +124,8 @@ The **Screen setting** column sets how each game fills the screen:
 - **Window 1280x720** shows the game in a window of that size.
 
 The app keeps the choice in its own settings. It puts the choice on the line that starts the game. **Start game**
-uses it at once. For a game in Steam, the line under the tabs says to click **Update Steam**. That gives the game
-in Steam the same setting.
+and [Win Game Loader](loader.md) use it at once. For a game in Steam, the line under the tabs says to click
+**Update Steam**. That gives the game in Steam the same setting.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a
 row each with its size:
@@ -270,7 +271,8 @@ It ends with these lines:
 ## The play mode
 
 A game's shortcut in Steam does not start KytyPS5 itself. It starts the app's own program with `--play`, which
-starts KytyPS5 with the game. **Start game** does the same. The play mode shows no window of the app.
+starts KytyPS5 with the game. **Start game** and [Win Game Loader](loader.md) do the same. The play
+mode shows no window of the app.
 
 - The shortcuts keep working when another KytyPS5 build is put in use. The play mode starts whichever build is in
   use.

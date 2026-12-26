@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4162 test functions (4162 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4165 test functions (4165 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -21,7 +21,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
-| [apps/loader](#appsloader) | 3 | 37 |  |
+| [apps/loader](#appsloader) | 3 | 39 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
@@ -38,7 +38,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 50 | 429 |  |
+| [core](#core) | 50 | 430 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4162** | **0 s** |
+| **All** | | **4165** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1402,11 +1402,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-37 tests in 3 files.
+39 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_games.py` | `test_the_ps4_games_of_the_user_folder_and_a_drive` |  |  | The ps4 games of the user folder and a drive. |
+| `test_games.py` | `test_the_ps5_games_of_the_user_folder_and_a_drive` |  |  | The ps5 games of the user folder and a drive. |
+| `test_games.py` | `test_a_ps5_game_starts_with_the_screen_setting_of_its_manager` |  |  | The settings are those of the manager's own INFO: the same file, the same key. |
 | `test_games.py` | `test_the_ps3_games_of_the_user_folder_a_drive_and_rpcs3` |  |  | The ps3 games of the user folder a drive and rpcs3. |
 | `test_games.py` | `test_a_ps3_game_needs_the_firmware_and_a_whole_disc` |  |  | A ps3 game needs the firmware and a whole disc. |
 | `test_games.py` | `test_the_ps2_games_of_the_user_folder_and_a_drive` |  |  | The ps2 games of the user folder and a drive. |
@@ -2795,7 +2797,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-429 tests in 50 files.
+430 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3005,6 +3007,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pc_games.py` | `test_a_game_is_every_program_in_its_folder` |  |  | A game is every program in its folder. |
 | `test_pc_games.py` | `test_an_added_program_is_itself_and_what_it_started` |  |  | An added program is itself and what it started. |
 | `test_pc_games.py` | `test_an_emulators_program_counts_for_the_game_it_plays` |  |  | An emulators program counts for the game it plays. |
+| `test_pc_games.py` | `test_a_folder_that_starts_with_the_name_of_another_is_another_game` |  |  | A folder that starts with the name of another is another game. |
 | `test_pc_games.py` | `test_only_what_is_not_in_that_state_yet_changes` |  |  | Only what is not in that state yet changes. |
 | `test_pc_games.py` | `test_a_real_process_is_held_goes_on_and_ends` |  |  | A real process is held goes on and ends. |
 | `test_platform.py` | `test_expand` |  |  | Expand. |

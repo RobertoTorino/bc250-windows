@@ -18,9 +18,10 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 from conftest import Pads, make_game
 
 from bc250_core import processes, steam
+from bc250_core import ps5_screen as screen
 from bc250_core.platform import private
-from kytyps5_manager import APP_NAME, __version__, emulator, screen, shortcuts, style
-from kytyps5_manager.games import Game
+from bc250_core.ps5_games import Game
+from kytyps5_manager import APP_NAME, __version__, emulator, shortcuts, style
 from kytyps5_manager.main_window import MainWindow
 
 

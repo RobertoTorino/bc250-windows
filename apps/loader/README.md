@@ -7,7 +7,7 @@
 
 # Win Game Loader
 
-Starts your PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open.
+Starts your PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open.
 
 How to install and use it: [Win Game Loader in the wiki](https://robertotorino.github.io/bc250-windows/apps/loader/).
 

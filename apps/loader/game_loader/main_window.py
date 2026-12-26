@@ -24,10 +24,12 @@ from bc250_core.widgets import about
 from . import APP_ID, APP_NAME, INFO, __version__, games, run
 
 WIKI = f"{SUITE_MANUAL_URL}apps/loader/"
-ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the GOG games on this PC, the PS4 games in "
-         "Games\\PS4, the PS3 games in Games\\PS3, the PS2 games in Games\\PS2, the PSP games in Games\\PSP, the PS Vita "
-         "games installed in Vita3K, the XBOX 360 games in Games\\XBOX360 and the programs you add.<br>"
-         "A PS4 game plays with shadPS4, which Win shadPS4 Manager installs. A PS3 game plays with RPCS3, which Win "
+ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the GOG games on this PC, the PS5 games in "
+         "Games\\PS5, the PS4 games in Games\\PS4, the PS3 games in Games\\PS3, the PS2 games in Games\\PS2, the PSP "
+         "games in Games\\PSP, the PS Vita games installed in Vita3K, the XBOX 360 games in Games\\XBOX360 and the "
+         "programs you add.<br>"
+         "A PS5 game plays with KytyPS5, which Win KytyPS5 Manager installs. A PS4 game plays with "
+         "shadPS4, which Win shadPS4 Manager installs. A PS3 game plays with RPCS3, which Win "
          "RPCS3 Manager installs. A PS2 game plays with PCSX2, which Win PCSX2 Manager installs. A PSP game plays with "
          "PPSSPP, which Win PPSSPP Manager installs. A PS Vita game plays with Vita3K, which Win Vita3K Manager "
          "installs. An XBOX 360 game plays with Xenia, which Win Xenia Manager installs.<br>"
@@ -37,9 +39,9 @@ ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the 
          f'<br><a href="{WIKI}">The wiki</a> has the details.')
 LEGEND = "A / Enter  Play or pause    Y  Stop    PS + Options  Pause in the game    ☰  Settings    B / Esc  Close"
 LOST = "What it did not save is lost."
-NO_GAMES = ("No games yet. Install a GOG game, or choose Add. You can also put a PS4 game in Games\\PS4, a PS3 game in "
-            "Games\\PS3, a PS2 game in Games\\PS2, a PSP game in Games\\PSP or an XBOX 360 game in "
-            "Games\\XBOX360 in your user folder. Win Vita3K Manager installs a PS Vita game.")
+NO_GAMES = ("No games yet. Install a GOG game, or choose Add. You can also put a PS5 game in Games\\PS5, a PS4 game in "
+            "Games\\PS4, a PS3 game in Games\\PS3, a PS2 game in Games\\PS2, a PSP game in Games\\PSP or an XBOX 360 "
+            "game in Games\\XBOX360 in your user folder. Win Vita3K Manager installs a PS Vita game.")
 GAMES_KEY = "games"                     # the added games: a JSON list of titles and programs
 ASK_KEY = "ask_before_game"             # whether to ask what to close
 PAUSED = ("Everything",)                # the services that can stop for a game, beside the updaters

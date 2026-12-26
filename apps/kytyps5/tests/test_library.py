@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from conftest import make_game
 
+from bc250_core.ps5_games import scan
 from kytyps5_manager import library
-from kytyps5_manager.games import scan
 
 
 def test_the_own_folder_is_made_and_a_drives_is_added(tmp_path):

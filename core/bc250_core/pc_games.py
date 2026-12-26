@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -132,6 +133,11 @@ def _same(path: str | Path) -> str:
     return os.path.normcase(os.path.normpath(str(path)))
 
 
+def _plays(line: str, file: Path) -> bool:
+    """Whether *file* is one of the arguments in a command line, whole: the folder "Game 2" is not the game "Game"."""
+    return _same(file) in {os.path.normcase(quoted or bare) for quoted, bare in re.findall(r'"([^"]*)"|(\S+)', line)}
+
+
 def running(games: Iterable[Game], take: Callable[[], list[processes.Detail]] = processes.details,
             program: Callable[[int], str] = processes.program,
             line: Callable[[int], str] = processes.command_line) -> dict[str, list[processes.Detail]]:
@@ -144,7 +150,7 @@ def running(games: Iterable[Game], take: Callable[[], list[processes.Detail]] = 
         if game.root:
             inside = _same(game.root).rstrip("\\/") + os.sep
             pids = [pid for pid, path in paths.items() if path.startswith(inside)
-                    and (not game.file or _same(game.file) in os.path.normcase(line(pid)))]
+                    and (not game.file or _plays(line(pid), game.file))]
         else:
             pids = [pid for pid, path in paths.items() if game.program and path == _same(game.program)]
             pids = processes.tree(pids, lambda: [(one.pid, one.parent, one.name) for one in listed]) if pids else []

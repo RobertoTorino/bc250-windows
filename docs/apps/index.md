@@ -58,7 +58,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. |
 | ![](../assets/apps/consoles.webp){ .app-icon } [Win PS Remote Play](consoles.md) | Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers. |
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [Win KytyPS5 Manager](kytyps5.md) | Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam. |
-| ![](../assets/apps/loader.webp){ .app-icon } [Win Game Loader](loader.md) | Starts your PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open. |
+| ![](../assets/apps/loader.webp){ .app-icon } [Win Game Loader](loader.md) | Starts your PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open. |
 
 The tools for working on the suite run from a checkout of the repository and are not portal tiles. The portal's
 Development tab opens [Nexus Dashboard for Windows](../development/dashboard.md). The dashboard opens them all.

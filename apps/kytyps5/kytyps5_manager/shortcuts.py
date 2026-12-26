@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A Steam shortcut per game: a non-Steam game that runs the app's own program in its play mode, which starts KytyPS5
 with its launch line (Win-KytyPS5-Manager.exe --play --game "<game folder>" --fullscreen; core's play), with the
-game's own pictures as its artwork. What follows the folder is the game's Screen setting (screen.py).
+game's own pictures as its artwork. What follows the folder is the game's Screen setting (core's ps5_screen.py).
 
 The file and its format are core's (bc250_core.steam). The shortcut runs the app's program, not KytyPS5's, so its
 Steam number (from the program and the name) stays the same when the app brings another KytyPS5, and the play mode
@@ -18,40 +18,33 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from bc250_core import covers, play, steam
+from bc250_core import ps5_screen as screens
+from bc250_core.ps5_games import GAME, Game
 
-from . import EXE_NAME, ROOT, emulator
-from . import screen as screens
-from .games import Game
+from . import EXE_NAME, ROOT
 
 _GAME = re.compile(r'(?:^|\s)--game\s+"([^"]+)"')      # the path in double quotes after --game, as it is written
 TAGS = ("PS5", "KytyPS5 Manager")
 PREFIX = f"[{TAGS[0]}] "    # before each name, so the same title on another system or on Steam itself is told apart
 COVERS = covers.PORTRAIT    # from SteamGridDB: the portrait alone, the game's own pictures are the rest
 
-ScreenOf = Callable[[Game], str]        # a game's Screen setting (screen.py)
+ScreenOf = Callable[[Game], str]        # a game's Screen setting (ps5_screen.py)
 
 
 def _full(_game: Game) -> str:
     return screens.FULL
 
 
-def _folder(game: Game) -> str:
-    """The game's folder as it goes on a line. One that ends in a backslash (a drive's top) gets a dot, since a
-    backslash before the closing quote would take the quote with it."""
-    path = str(game.folder)
-    return path + "." if path.endswith("\\") else path
-
-
 def launch_options(game: Game, screen: str = screens.FULL) -> str:
     """KytyPS5's launch line after its program: --game, the game's folder in double quotes, as Steam writes a path
     on Windows, then what the game's Screen setting adds."""
-    return " ".join([f'{emulator.GAME} "{_folder(game)}"', *screens.options(screen)])
+    return " ".join([f'{GAME} "{screens.folder(game)}"', *screens.options(screen)])
 
 
 def command(game: Game, screen: str = screens.FULL) -> list[str]:
     """The game in the play mode, as its shortcut starts it, for Start game."""
     program, before = play.launcher(ROOT)
-    return [program, *before, emulator.GAME, _folder(game), *screens.options(screen)]
+    return [program, *before, *screens.arguments(game, screen)]
 
 
 def _eboot(item: dict) -> str:

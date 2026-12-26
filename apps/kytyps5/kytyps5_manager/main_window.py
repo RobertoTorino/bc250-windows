@@ -10,7 +10,7 @@ first (core's covers).
 
 Start game starts the chosen game directly, without Steam, in the app's play mode as its shortcut in Steam does, and
 Start in Steam through Steam. Memory cards opens the folder with KytyPS5's saves. A game's Screen setting is kept
-in the app's settings and goes on the line that starts the game (screen.py). What the window says it also writes to
+in the app's settings and goes on the line that starts the game (ps5_screen.py). What the window says it also writes to
 the app's log (core's applog), shown in the View logs tab."""
 
 from __future__ import annotations
@@ -30,18 +30,19 @@ from bc250_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
 from bc250_core import __version__ as CORE_VERSION
 from bc250_core import keep, processes, renamed
 from bc250_core import builds, recorder
+from bc250_core import ps5_screen as screen
 from bc250_core import symbols
 from bc250_core.action_tab import ActionTab
 from bc250_core.builds_dialog import BuildsDialog, fill_menu
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
 from bc250_core.platform import open_path, outside_bundle, private
+from bc250_core.ps5_games import MAX_DEPTH, Game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
-from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, screen, shortcuts, style
-from .games import MAX_DEPTH, Game, scan
+from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, shortcuts, style
 from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/kytyps5/"
@@ -538,8 +539,7 @@ class MainWindow(QMainWindow):
 
     def screen_of(self, game: Game) -> str:
         """The game's Screen setting, as kept in the app's settings; full screen until one is chosen."""
-        kept = str(self.settings.qsettings.value(screen.key(game), screen.FULL))
-        return kept if kept in screen.SCREENS else screen.FULL
+        return screen.chosen(self.settings.qsettings, game)
 
     def _screen_box(self, game: Game) -> QComboBox:
         """How the game fills the screen: full screen, or a window of 1280x720; kept in the app's settings and put

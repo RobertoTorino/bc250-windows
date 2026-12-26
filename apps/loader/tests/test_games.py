@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import json
 import struct
 
 import pytest
 import samples
+from PyQt6.QtCore import QSettings
 
-from bc250_core import builds, pc_games
+from bc250_core import builds, pc_games, ps5_screen
 from bc250_core.processes import Detail
 from game_loader import ROOT, games
 
@@ -33,6 +35,36 @@ def test_the_ps4_games_of_the_user_folder_and_a_drive(tmp_path, manager):
     assert (beta.title, beta.source, beta.file, beta.icon) == ("Beta", "PS4", first, picture)
     assert beta.command == [str(manager / "app/Win-shadPS4-Manager.exe"), "--play", "-f", "true", "-g", str(first)]
     assert beta.root == manager
+
+
+def test_the_ps5_games_of_the_user_folder_and_a_drive(tmp_path, manager):
+    root = tmp_path / "data/win-kytyps5"
+    first = ps5_game(tmp_path / "home/Games/PS5/PPSA00001-app0", "Beta", "PPSA00001")
+    picture = samples.put(first / "sce_sys/icon0.png")
+    second = ps5_game(tmp_path / "card/Games/PS5/Alpha", "Alpha", "PPSA00002")
+    alpha, beta = games.ps5(tmp_path / "home", lambda: [tmp_path / "card"])
+    assert (alpha.title, alpha.file, alpha.icon) == ("Alpha", second, None)
+    assert (beta.title, beta.source, beta.file, beta.root, beta.icon) == ("Beta", "PS5", first, root, picture)
+    assert beta.command == [str(root / "app/Win-KytyPS5-Manager.exe"), "--play", "--game", str(first), "--fullscreen"]
+
+
+def test_a_ps5_game_starts_with_the_screen_setting_of_its_manager(tmp_path, manager):
+    """The settings are those of the manager's own INFO: the same file, the same key."""
+    ps5_game(tmp_path / "Games/PS5/A", "A", "PPSA00001")
+    ps5_game(tmp_path / "Games/PS5/B", "B", "PPSA00002")
+    kept = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "bc250-windows-suite", "win-kytyps5")
+    kept.setValue("screen/PPSA00002", ps5_screen.WINDOW)
+    kept.sync()
+    first, second = games.ps5(tmp_path, lambda: [])
+    assert first.arguments[3:] == ["--fullscreen"]
+    assert second.arguments[3:] == ["--screen-width", "1280", "--screen-height", "720"]
+
+
+def ps5_game(folder, title, title_id):
+    samples.put(folder / "eboot.bin")
+    samples.put(folder / "sce_sys/param.json", json.dumps({"titleId": title_id, "localizedParameters": {
+        "defaultLanguage": "en-US", "en-US": {"titleName": title}}}))
+    return folder
 
 
 def test_the_ps3_games_of_the_user_folder_a_drive_and_rpcs3(tmp_path, manager):
@@ -167,6 +199,7 @@ def xex(path):
 
 
 @pytest.mark.parametrize("emulator, app, manager_exe, program", [
+    (games.KYTYPS5, "win-kytyps5", "Win-KytyPS5-Manager.exe", "kyty_emulator.exe"),
     (games.SHADPS4, "win-shadps4", "Win-shadPS4-Manager.exe", "shadPS4.exe"),
     (games.RPCS3, "win-rpcs3", "Win-RPCS3-Manager.exe", "rpcs3.exe"),
     (games.PCSX2, "win-pcsx2", "Win-PCSX2-Manager.exe", "pcsx2-qt.exe"),
@@ -184,11 +217,13 @@ def test_it_says_what_is_missing(tmp_path, manager, emulator, app, manager_exe, 
 
 
 def test_a_game_says_what_is_missing(tmp_path, manager):
+    samples.put(tmp_path / "Games/PS5/F/eboot.bin")
     samples.put(tmp_path / "Games/PS4/A/eboot.bin")
     ps3_game(tmp_path / "Games/PS3/E/PS3_GAME", "E")
     samples.put(tmp_path / "Games/PS2/C.chd")
     samples.put(tmp_path / "Games/PSP/D.chd")
     xex(tmp_path / "Games/XBOX360/B.xex")
+    assert [game.problem for game in games.ps5(tmp_path, lambda: [])] == ["Install Win KytyPS5 Manager first"]
     assert [game.problem for game in games.ps4(tmp_path, lambda: [])] == ["Install Win shadPS4 Manager first"]
     assert [game.problem for game in games.ps3(tmp_path, lambda: [])] == ["Install Win RPCS3 Manager first"]
     assert [game.problem for game in games.ps2(tmp_path, lambda: [])] == ["Install Win PCSX2 Manager first"]
@@ -197,7 +232,7 @@ def test_a_game_says_what_is_missing(tmp_path, manager):
 
 
 def test_no_folder_is_made(tmp_path, manager):
-    for find in (games.ps4, games.ps3, games.ps2, games.psp, games.xbox360):
+    for find in (games.ps5, games.ps4, games.ps3, games.ps2, games.psp, games.xbox360):
         assert find(tmp_path, lambda: []) == []
     assert games.vita() == []
     assert not (tmp_path / "Games").exists()
@@ -205,7 +240,8 @@ def test_no_folder_is_made(tmp_path, manager):
 
 def test_the_managers_are_the_apps_of_this_suite():
     """The names here are those of the managers' own code: a program, a folder or an emulator renamed there fails here."""
-    for emulator, app, package in ((games.SHADPS4, "shadps4", "shadps4_manager"), (games.RPCS3, "rpcs3", "rpcs3_manager"),
+    for emulator, app, package in ((games.KYTYPS5, "kytyps5", "kytyps5_manager"),
+                                   (games.SHADPS4, "shadps4", "shadps4_manager"), (games.RPCS3, "rpcs3", "rpcs3_manager"),
                                    (games.PCSX2, "pcsx2", "pcsx2_manager"),
                                    (games.PPSSPP, "ppsspp", "ppsspp_manager"),
                                    (games.VITA3K, "vita3k", "vita3k_manager"), (games.XENIA, "xenia", "xenia_manager")):

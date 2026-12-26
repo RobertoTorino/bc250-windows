@@ -4,7 +4,9 @@ sce_sys/param.json with its title, title ID (PPSA00001) and version.
 
 The scan is Win shadPS4 Manager's (an eboot.bin found below a folder, a path found twice counted once). The title
 comes from param.json: localizedParameters holds a titleName per language, and defaultLanguage names the one to take.
-Without param.json the folder's name is the title. KytyPS5 starts the game's folder (--game <folder>)."""
+Without param.json the folder's name is the title. KytyPS5 starts the game's folder (--game <folder>).
+
+Win KytyPS5 Manager and Win Game Loader list the games with it."""
 
 from __future__ import annotations
 
@@ -13,6 +15,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+GAMES_HOME = Path("Games") / "PS5"      # the suite's own game folder, in the home folder and on a removable drive
+GAME = "--game"                         # KytyPS5's, before a game's folder (main.cpp: a folder, an ELF or an archive)
 MAX_DEPTH = 5                           # as deep as Win shadPS4 Manager looks for a game in a game folder
 
 

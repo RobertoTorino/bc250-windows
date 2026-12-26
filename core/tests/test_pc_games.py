@@ -73,6 +73,17 @@ def test_an_emulators_program_counts_for_the_game_it_plays(tmp_path):
     assert {key: [each.pid for each in runs] for key, runs in found.items()} == {"one": [5, 6]}
 
 
+def test_a_folder_that_starts_with_the_name_of_another_is_another_game(tmp_path):
+    root = tmp_path / "manager"
+    names = ("Tony's", "Tony's 2", "Tony's-3")
+    listed_games = [Game(name, name, "PS5", None, root=root, file=tmp_path / name) for name in names]
+    for name in names:
+        written = f'"{tmp_path / name}"' if " " in str(tmp_path / name) else str(tmp_path / name)
+        found = pc_games.running(listed_games, listed((5, 1, False)), lambda pid: str(root / "emulator.exe"),
+                                 lambda pid: f"emulator.exe --game {written} --fullscreen")     # noqa: B023
+        assert list(found) == [name]
+
+
 def test_only_what_is_not_in_that_state_yet_changes(monkeypatch):
     changed = []
     monkeypatch.setattr(pc_games.processes, "hold", lambda pids, on: changed.append((pids, on)))

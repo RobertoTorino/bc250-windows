@@ -50,7 +50,6 @@ URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"
 RELEASE_PAGE = f"https://github.com/{REPO}/releases/tag/{TAG}"
 # The Windows build in a release's files: its version is the date and commit in the name.
 _ASSET = re.compile(r"KytyPS5-(\d{4}-\d\d-\d\d-[0-9a-f]+)-Windows-x64\.zip")
-GAME = "--game"                         # before a game's folder (main.cpp: a folder, an ELF or an archive)
 LOG_ARGS = ("--printf-direction", "File", "--printf-output-file")      # then the file: KytyPS5's log goes there
 SAVES = "_SaveData"                     # the saves, in kyty_home(): a folder for each game by its ID
 OWN_LOG = "kyty.log"

@@ -57,7 +57,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/clb.webp" width="20" height="20" alt=""/> **[Win XB Remote Play](apps/clb)**: Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.
 - <img src="portal/images/apps/consoles.webp" width="20" height="20" alt=""/> **[Win PS Remote Play](apps/consoles)**: Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.
 - <img src="portal/images/apps/kytyps5.webp" width="20" height="20" alt=""/> **[Win KytyPS5 Manager](apps/kytyps5)**: Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
-- <img src="portal/images/apps/loader.webp" width="20" height="20" alt=""/> **[Win Game Loader](apps/loader)**: Starts your PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open.
+- <img src="portal/images/apps/loader.webp" width="20" height="20" alt=""/> **[Win Game Loader](apps/loader)**: Starts your PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open.
 
 ## Before Windows starts
 

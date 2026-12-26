@@ -9,15 +9,15 @@ from collections.abc import Callable
 from pathlib import Path
 
 from bc250_core import gamelog, recorder
+from bc250_core.ps5_games import GAME, read_param, title_of
 
 from . import APP_ID, emulator
-from .games import read_param, title_of
 
 
 def game_of(args: list[str]) -> Path | None:
     """The game in KytyPS5's arguments: the folder that follows --game."""
     for option, value in zip(args, args[1:]):
-        if option == emulator.GAME:
+        if option == GAME:
             return Path(value)
     return None
 
