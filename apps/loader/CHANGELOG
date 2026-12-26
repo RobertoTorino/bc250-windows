@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 06:15:02
+
+Release 0.9.0.
+
 Changelog: 26-12-2026 05:55:23
 
 Added. The list has the PSP games in Games\PSP, in the user folder and on a USB drive or an SD card, and those on PPSSPP's memory stick. Win PPSSPP Manager plays them with PPSSPP, without its window and without Steam. Log opens its emulator log.

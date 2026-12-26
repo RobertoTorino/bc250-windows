@@ -6,7 +6,7 @@ APP_NAME = "Win BIOS Reader"
 APP_ID = "win-bios-reader"
 EXE_NAME = "Win-BIOS-Reader"          # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 

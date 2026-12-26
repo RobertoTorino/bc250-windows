@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 06:15:02
+
+Release 0.15.0.
+
 Changelog: 26-12-2026 05:55:23
 
 Fixed. The list of PSP games comes from core, so Win Game Loader shows the same games.
