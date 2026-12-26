@@ -284,8 +284,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-efi-bootloader\\app
 [apps.consoles]
 name = "Win PS Remote Play"
 summary = "Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers."
-tag = "win-consoles-v0.16.0"
-sha256 = "9cdddf06c8eabd15ab5ee1c84863be819b5e9df40b383b833c01fcb0d983fb27"
+tag = "win-consoles-v0.17.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
