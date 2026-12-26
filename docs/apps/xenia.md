@@ -346,8 +346,8 @@ manager.
 
 ### A game that is gone
 
-A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam then
-does not start Xenia. A window says which file is missing and what to do. The window closes by itself, so Steam sees the
+A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam
+then does not start Xenia. A window says which file is missing and what to do. The window closes by itself, so Steam sees the
 game end.
 
 ## What goes where

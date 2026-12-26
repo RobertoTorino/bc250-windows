@@ -11,7 +11,7 @@ the files beside it, and tells PCSX2 to use it; Remove takes a dump out of that 
 PCSX2 also keeps a log of its last run (logs/emulog.txt, written over at every start): the game's serial and CRC,
 the controllers it opened and, when it shut down by itself, the play time it counted. The app reads it for its own
 log (owner, 24-10-2026: the log should say which game was played, how long and with which controller), since a
-game started from Steam runs without the app. The play time PCSX2 counts per game is in inis/playtime.dat: one
+game Win Game Loader starts runs without the app's window. The play time PCSX2 counts per game is in inis/playtime.dat: one
 line per serial, the serial, the seconds played and when it was last played (Unix time), each left-aligned in a
 fixed width; the app shows the sum in its header (owner, 24-10-2026)."""
 

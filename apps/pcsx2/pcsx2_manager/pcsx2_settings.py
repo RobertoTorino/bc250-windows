@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What the app writes in PCSX2's settings, so a game started from Steam goes straight into the game (owner,
+"""What the app writes in PCSX2's settings, so a game goes straight into the game (owner,
 23-10-2026: the emulator only runs the game, the manager does the rest). Never while PCSX2 runs: it keeps its
 settings in memory and writes them back when it closes.
 

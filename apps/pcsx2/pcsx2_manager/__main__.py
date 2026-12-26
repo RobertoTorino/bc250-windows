@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Entry point: python -m pcsx2_manager, or --play <PCSX2's arguments> (a game's Steam shortcut)"""
+"""Entry point: python -m pcsx2_manager, or --play <PCSX2's arguments> (a game, as Win Game Loader starts it)"""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def play_game(args: list[str], run=play.run) -> int:
     from bc250_core import gone
     from . import emulator
     game = Path(args[-1]) if args and not args[-1].startswith("-") else None     # the disc image, the last argument
-    if game is not None and play.missing(game):     # renamed or moved after it was put in Steam
+    if game is not None and play.missing(game):     # deleted, moved or on a drive that is not in
         log.error(f"Play: {private(game)} is no longer there; PCSX2 was not started.")
         return gone.show_dialog(INFO, APP_NAME, game)
     try:

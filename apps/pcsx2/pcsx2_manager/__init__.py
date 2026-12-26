@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to
-Steam."""
+"""Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS and finds your games."""
 
 APP_NAME = "Win PCSX2 Manager"
 APP_ID = "win-pcsx2"

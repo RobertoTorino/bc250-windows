@@ -57,7 +57,8 @@ or restarts the board from the controller.
 [Win RPCS3 Manager](apps/rpcs3.md), [Win PCSX2 Manager](apps/pcsx2.md), [Win PPSSPP Manager](apps/ppsspp.md) and
 [Win Vita3K Manager](apps/vita3k.md) play PS4, PS5, PS3, PS2, PSP and PS Vita games.
 [Win Xenia Manager](apps/xenia.md) plays XBOX 360 games. Each installs its emulator and finds your games. Win Game
-Loader starts the PS5, PS4, PS3, PS2, PSP, PS Vita and XBOX 360 games. Every manager except Win shadPS4 Manager and Win Xenia Manager also adds its games to Steam.
+Loader starts the PS5, PS4, PS3, PS2, PSP, PS Vita and XBOX 360 games.
+Win KytyPS5 Manager, Win RPCS3 Manager, Win PPSSPP Manager and Win Vita3K Manager also add their games to Steam.
 </div>
 <div class="home-card" markdown>
 #### :material-cast: Remote Play

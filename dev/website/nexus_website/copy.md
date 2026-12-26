@@ -122,7 +122,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | shadps4 | PS4 games with shadPS4, from your .pkg files to a game you can start. |
 | kytyps5 | PS5 games with KytyPS5, added to Steam. |
 | rpcs3 | PS3 games with RPCS3 and your own firmware, added to Steam. |
-| pcsx2 | PS2 games with PCSX2 and your own BIOS, added to Steam. |
+| pcsx2 | PS2 games with PCSX2 and your own BIOS. |
 | ppsspp | PSP games with PPSSPP, added to Steam. |
 | vita3k | PS Vita games with Vita3K, added to Steam. |
 | xenia | XBOX 360 games with Xenia Canary, from your own discs and console. |

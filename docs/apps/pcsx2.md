@@ -9,16 +9,17 @@ open-source PS2 emulator. The app does these things for you:
 
 - It installs the PCSX2 nightly build it was made with, and sets it up.
 - It takes your PS2 BIOS.
-- It finds your games and adds them to Steam.
+- It finds your games.
 
-A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
+[**Start game**](#start-game) starts the chosen game. [Win Game Loader](loader.md) lists and starts them too. The app puts
+no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
+
 You do these things in the app:
 
 - the [memory cards](#memory-cards)
 - each game's [screen](#screen)
 
-PCSX2's own window holds its settings. **PCSX2 settings** under the games opens it. [**Start game**](#start-game)
-starts the chosen game directly, without Steam. [**Start in Steam**](#start-in-steam) starts it through Steam.
+PCSX2's own window holds its settings. **PCSX2 settings** under the games opens it.
 
 PCSX2 decides whether a game runs, and how well. Its [compatibility list](https://pcsx2.net/compat) shows what others
 found.
@@ -30,7 +31,6 @@ found.
 - **The PS2's BIOS**, dumped from your own console. [PCSX2's BIOS page](https://pcsx2.net/docs/setup/bios) says how,
   with the biosdrain homebrew. The app cannot ship the BIOS. Put the dump, a `.bin` file, in `Games\PS2\BIOS` in
   your user folder. PCSX2 needs the BIOS to start any game.
-- **Steam**, started at least once, to start the games from Steam.
 - **Windows 11**. PCSX2 comes as a `.7z` archive, which Windows 11's own `tar` unpacks. The `tar` of Windows 10
   cannot, and **Install** then says so.
 - **Microsoft's Visual C++ runtime**. The app says when its files are missing, with the address of Microsoft's
@@ -52,21 +52,19 @@ well, and orange when not. Hold the pointer over a symbol to read its state in f
 
 - **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed** or **No BIOS**
 - **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**, Steam's logo, is green while Steam runs and is signed in, and orange when it is not
 - **Info**, an *i*, shows the app's version and the links to PCSX2's release notes and to this wiki on a click
 
 The window is black with silver text, whatever theme you choose in the portal.
 
-A game started from Steam reads the controller that is connected when it starts. So switch your controller on
-first. A game in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
+A game reads the controller that is connected when it starts. So switch your controller on first.
 
-Under the header is a second row of four pills.
+Under the header is a second row of pills.
 Each pill shows what it is for on top and what it does under it:
 
 - **Games Uninstall**
-- **Available in Steam**, which counts your games in Steam
 - **BIOS Uninstall**
 - **Play time**, the time spent in all your games together, as PCSX2 counts it. The tooltip shows each game's time.
+- **Steam Clean up**, only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
 
 Your games and your BIOS dump go into the app's own folder. See [Where your games go](#where-your-games-go). You
 never choose or browse to a folder.
@@ -77,16 +75,15 @@ version:** of PCSX2. Under it, **Recording** and **Screenshot** name the keys of
 [Take a screenshot](#take-a-screenshot). A long game folder never makes the window wider. It is cut at the column's
 edge, and its tooltip names every folder.
 
-Then comes a row of six tabs:
+Then comes a row of five tabs:
 
 - **Your games**
 - **Start game**
-- **Start in Steam**
 - **Memory cards**
 - **View logs**
 - **Clear logs**
 
-**Start game**, **Start in Steam** and **Clear logs** are buttons.
+**Start game** and **Clear logs** are buttons.
 
 The three state lines say this:
 
@@ -117,7 +114,7 @@ The three state lines say this:
 ### Versions
 
 The version box in the header is a pill. A click opens the list of the PCSX2 builds you installed. A check mark shows
-the one in use. Pick another build to put it in use. The games in Steam start whichever build is in use. Every build
+the one in use. Pick another build to put it in use. A game starts in whichever build is in use. Every build
 shares PCSX2's own folder, with the BIOS, memory cards, saves and settings.
 
 **Manage versions…** under the list opens the version manager. It has two parts:
@@ -181,8 +178,8 @@ that is running ends without saving.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk.
 
-1. A window first lists what would go, a row each with its size. These are the disc image, and its Steam shortcut
-   when the game is in Steam.
+1. A window first lists what would go, a row each with its size. These are the disc image, and its old
+   shortcut in Steam, when there is one.
 2. Every row is checked. Uncheck what you want to keep.
 3. Press **Delete marked**. **Cancel** deletes nothing.
 
@@ -202,67 +199,27 @@ You set it per game:
 PCSX2 keeps the choice in the game's own settings. A compressed image has no choice here. The app does not look into
 it, so it does not know the game's settings file.
 
-#### Steam
+The **i** under the list says in short what **Start game** and **Screen setting** do.
 
-Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games. It takes
-out the games you unchecked, and the games it no longer finds. Steam keeps these files in memory. So Steam closes for
-the change and starts again.
+#### Old shortcuts in Steam
 
-A PS2 disc gives no pictures of its own. So the app draws the pictures on the tiles from its icon, with the game's
-title, on a background in the icon's color. The icon is the logo on the banner.
+Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
+to Steam anymore. The shortcuts it made before keep working until you take them out.
 
-The info symbol under the list says in short what the boxes, the two start tabs and **Screen setting** do.
-**Steam** in its text is a link. It opens Steam's library, and Steam starts when it does not run.
-
-In Steam, each game's name starts with its system, for example **[PS2] Lumines Plus**. So it stands apart in Steam's
-menus from the same title on Steam or on another system. A game whose name in Steam differs from its title in the app
-is renamed the next time you press **Update Steam**. Until then, **Update Steam** is on for it. Steam sees the renamed
-game as a new one. Its play time stays. A controller layout or collection you set for it in Steam has to be set again.
-
-The games are in the library under **Non-Steam**. Each one starts the game alone in PCSX2, full screen, with the mouse
-pointer hidden. PCSX2 exits when the game does. **Select + Start** on the controller ends the game too. See
-[PCSX2's settings](#pcsx2s-settings).
-
-##### Covers
-
-You can enter a SteamGridDB API key under **Steam artwork…**. One key serves the whole suite. With the key, the app
-takes all four pictures from SteamGridDB instead of drawing them:
-
-- the cover
-- the wide picture
-- the banner
-- the logo
-
-A picture SteamGridDB does not have stays drawn. The app looks up a game by its title as the list shows it.
-[Covers from SteamGridDB](covers.md) has the key, how the app looks up a game and how to use a picture of your own.
-
-#### A game in Steam more than once
-
-The app checks whether a game has more than one shortcut in Steam. When one has, the line under the tabs names the
-game and says how often it is there. The tooltip of its **In Steam** box says the same. **Update Steam** is then on
-for it. It leaves one shortcut of each game, with the latest play time, and takes the others out. Its question says
-how many double shortcuts go.
+While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** is there. It asks
+first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts
+in Steam. Steam keeps these files in memory. So Steam closes for the change, and starts again in the background when it
+was running.
 
 #### Start game
 
 The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
-directly in PCSX2, without Steam. It starts full screen in the [play mode](#the-play-mode), as its shortcut in Steam
-starts it. The game need not be in Steam.
+directly in PCSX2. It starts full screen in the [play mode](#the-play-mode), with the mouse pointer hidden, as
+[Win Game Loader](loader.md) starts it. PCSX2 exits when the game does. **Select + Start** on the controller ends the
+game too. See [PCSX2's settings](#pcsx2s-settings).
 
 The line under the tabs says **Starting…** until PCSX2 runs. When PCSX2 does not run within 30 seconds, the line says
 so. The emulator log under **View logs** then says why. While PCSX2 already runs, the app starts no second game.
-
-#### Start in Steam
-
-The tab beside Start game, **Start in Steam**, is a button. Choose a game in the table and click it. The game starts
-through Steam, as its shortcut in Steam starts it.
-
-When Steam does not run, the app starts Steam first and waits until it is signed in. That takes a while. Then the
-app starts the game. The line under the tabs says **Starting…** until PCSX2 runs. It says so when Steam did not
-start the game. While PCSX2 already runs, the app starts no second game. The tab you were on stays open.
-
-The app does not start a game that is not in Steam yet. The line under the tabs then says to check it and press
-**Update Steam** first.
 
 #### Record a game
 
@@ -279,7 +236,7 @@ managers have the same keys. F8 to F11 without Alt stay PCSX2's own keys.
 A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
 lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
-Start the game from Steam or with **Start game**. A game that PCSX2 opened from its own window cannot be recorded.
+Start the game from Win Game Loader or with **Start game**. A game that PCSX2 opened from its own window cannot be recorded.
 
 #### Take a screenshot
 
@@ -355,8 +312,8 @@ when you play two games before the window looks, the app sums up only the last r
 
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-pcsx2\win-pcsx2.log`. The file turns over at 1 MB.
 The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
-tab. It also removes the three older files. The log holds what the app did. It holds neither your SteamGridDB key
-nor anything personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
+tab. It also removes the three older files. The log holds what the app did. It holds nothing
+personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
 
 Two buttons sit above the log. **Win PCSX2 Manager** shows the app's own log. **PCSX2** shows what PCSX2 wrote
 while the last games ran. The [play mode](#the-play-mode) writes it to
@@ -391,11 +348,11 @@ next start then says so first, with what the event logs have from that start on.
 
 ## The play mode
 
-A game's shortcut in Steam does not start PCSX2 itself. It starts the app's own program with `--play`, which starts
-PCSX2 with the game, full screen. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows no
+**Start game** and [Win Game Loader](loader.md) do not start PCSX2 itself. They start the app's own program with
+`--play`, which starts PCSX2 with the game, full screen. An old shortcut in Steam does the same. The play mode shows no
 window of the app.
 
-- The shortcuts keep working when another PCSX2 build is put in use. The play mode starts whichever build is in use.
+- The play mode starts whichever PCSX2 build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.
   PCSX2 then has ten seconds to close before the app ends it.
 - The play mode gives PCSX2 the folder with its BIOS, memory cards, saves and settings.
@@ -433,7 +390,7 @@ make in PCSX2's own window stays. The app leaves player 1 alone once a controlle
 
 ### PCSX2's settings
 
-The app sets PCSX2 up so that a game started from Steam goes straight into the game. While PCSX2 is installed and
+The app sets PCSX2 up so that a game goes straight into the game. While PCSX2 is installed and
 not running, the app keeps these settings in PCSX2's own settings file, `inis\PCSX2.ini` in PCSX2's folder:
 
 - PCSX2's setup wizard is marked done, so it does not open at the first start.
@@ -462,15 +419,11 @@ default sound output. What ffmpeg says goes to `recording.log` beside the app's 
 [Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
 manager.
 
-### A game renamed, moved or gone
+### A game that is gone
 
-A game you rename or move after it is in Steam keeps its mark. The app knows each game in Steam by its code. A game
-without a code it knows by its file's size. So on **Refresh** the app finds the game again under its new name,
-checked. The line under the tabs says so. **Update Steam** then takes the old shortcut out and puts the game in
-under its new name.
-
-A shortcut to a game that is no longer there does not start PCSX2. The game may be deleted, or on a drive that is
-not in. A window then says which file is missing and what to do. It closes by itself, so Steam sees the game end.
+A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam
+then does not start PCSX2. A window says which file is missing and what to do. The window closes by itself, so Steam sees the
+game end.
 
 ## What goes where
 
@@ -489,11 +442,10 @@ not in. A window then says which file is missing and what to do. It closes by it
 | PCSX2's own log of its last run | `logs\emulog.txt` in PCSX2's folder |
 | What ffmpeg said in the last recording | `%LOCALAPPDATA%\bc250-windows-suite\win-pcsx2\recording.log` |
 | Recordings and screenshots | Your **Videos** and **Pictures** folders |
-| The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
-| The pictures found on SteamGridDB | `%LOCALAPPDATA%\bc250-windows-suite\win-pcsx2\covers` |
-| The SteamGridDB key | `%APPDATA%\bc250-windows-suite\steamgriddb-key` |
+| The old shortcuts in Steam | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
+| The covers an earlier version kept | `%LOCALAPPDATA%\bc250-windows-suite\win-pcsx2\covers` |
 
-Nothing goes in the registry. The app only reads Steam's folder and sign-in state there.
+Nothing goes in the registry. The app only reads Steam's folder there.
 
 ## Install and remove
 
@@ -516,8 +468,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the PCSX2 it installed. PCSX2's own folder always stays, with the BIOS, your memory
-cards, saves and settings. Your games stay too. The games in Steam then no longer start. So take them out first.
-Uncheck them and press **Update Steam**.
+cards, saves and settings. Your games stay too. Win Game Loader then no longer starts your PS2
+games. Old shortcuts in Steam no longer start either. So press **Steam Clean up** first when it is there.
 
 ## Disclaimer
 

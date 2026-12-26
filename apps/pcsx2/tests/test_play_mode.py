@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The play mode (python -m pcsx2_manager --play ...), as a game's Steam shortcut starts it: PCSX2's build in use
+"""The play mode (python -m pcsx2_manager --play ...), as Start game and Win Game Loader start it: PCSX2's build in use
 with the app's data folder and the shortcut's arguments, in PCSX2's folder; no PCSX2, or a game that is gone,
 starts nothing."""
 

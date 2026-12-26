@@ -93,6 +93,21 @@ def make_bios(folder: Path, name: str = "SCPH-70012.bin") -> Path:
     return dump
 
 
+def put_in_steam(steam_dir: Path, games, others=()) -> Path:
+    """The games as shortcuts in Steam, as versions of the app before 26-12-2026 made them, beside *others*. Returns
+    Steam's shortcuts.vdf."""
+    from bc250_core import play, steam
+    from pcsx2_manager import ROOT
+    program = play.launcher(ROOT)[0]
+    items = [steam.shortcut_entry(f'"{program}"', f"[PS2] {game.title}", "", "",
+                                  f'--play -nogui -fullscreen -- "{game.file}"', ("PS2",))
+             for game in games]
+    path = steam_dir / "userdata" / "1000" / "config" / "shortcuts.vdf"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(steam.write_vdf({"shortcuts": {str(n): item for n, item in enumerate([*others, *items])}}))
+    return path
+
+
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtGui import QFont

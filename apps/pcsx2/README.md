@@ -7,7 +7,7 @@
 
 # Win PCSX2 Manager
 
-Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam.
+Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS and finds your games.
 
 How to install and use it: [Win PCSX2 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/pcsx2/).
 

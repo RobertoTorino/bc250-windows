@@ -74,7 +74,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-s
 
 [apps.pcsx2]
 name = "Win PCSX2 Manager"
-summary = "Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam."
+summary = "Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS and finds your games."
 tag = "win-pcsx2-v0.19.0"
 sha256 = "0a081379bedbf62ad54aa5c3074054e6f19400e49a84b27608b6617e5a809403"
 required = false
