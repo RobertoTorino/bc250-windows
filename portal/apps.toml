@@ -49,8 +49,8 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-check\\app\\Win-Boa
 [apps.xenia]
 name = "Win Xenia Manager"
 summary = "Plays XBOX 360 games with Xenia Canary. It installs a pinned build and finds your games."
-tag = "win-xenia-v0.18.0"
-sha256 = "418d00d66a79df49edc2faf9cefdde99eb1c24d04e1e956a5271de3729e13782"
+tag = "win-xenia-v1.0.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
