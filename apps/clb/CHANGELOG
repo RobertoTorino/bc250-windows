@@ -1,3 +1,11 @@
+Changelog: 26-12-2026 13:57:47
+
+Added. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has three pages: Consoles, Cloud and Account.
+Added. The controllers work the window until a stream opens, and again when it closes.
+Added. The code to sign in stands in large type, and Open the page opens Microsoft's page in the browser of the board.
+Added. The first console and the first game are chosen at the start. A refresh keeps what you chose.
+Fixed. The app reads no sensors while a stream runs.
+
 Changelog: 26-12-2026 08:36:00
 
 Release 0.16.0.

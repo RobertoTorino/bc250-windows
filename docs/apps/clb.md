@@ -8,9 +8,9 @@ Win XB Remote Play brings XBOX games to the **AMD BC-250** on **Windows**. Sign 
 the app lists your XBOX consoles and the games of XBOX Cloud Gaming you may play. Stream your own XBOX to the board,
 or play a game from the cloud. Microsoft calls streaming your own XBOX Remote Play.
 
-The app does not change how the board runs. It needs no administrator, and nothing goes in the registry. It talks to
-Microsoft's XBOX services only when you sign in, refresh, wake a console or stream. When it starts signed in, it
-refreshes by itself.
+The window fills the screen and works with a controller, a keyboard and a mouse. The app does not change how the board
+runs. It needs no administrator, and nothing goes in the registry. It talks to Microsoft's XBOX services only when you
+sign in, refresh, wake a console or stream. When it starts signed in, it refreshes by itself.
 
 ## What you need
 
@@ -34,43 +34,59 @@ Nothing else to install. The release's program carries its own Python and Qt, an
 
 ## Using it
 
-The first line shows the name, the app's state and the round arrow that refreshes. The globe beside the name is
-green when the app is signed in, and orange when it is not. Hover it to see the state: **Ready**, **Streaming**,
-**Signing in** or **Signed out**. The info symbol at the right end shows the version and what the app does, with a
-link to this chapter.
+The window has three pages. LB and RB go from one to the next:
 
-The boxes below it show three things:
+- **Consoles:** your own XBOX consoles.
+- **Cloud:** the games of XBOX Cloud Gaming.
+- **Account:** your Microsoft account, and the log.
 
-- **Account**, your gamertag
-- **Consoles**, how many consoles the account has
-- **Cloud**, which cloud games the account may play: **Game Pass** or **Free to play**
+The window opens on **Account** until you sign in. The D-pad or the arrow keys move through the window. A or Enter
+chooses. B or Escape closes the window. ☰ opens the settings. The line above the keys says what the app does and how it
+ended.
 
-**1 Microsoft account:**
+The symbol with the arrows asks XBOX Live again for the consoles and the cloud games. The info symbol shows the version
+and what the app does, with a link to this chapter.
 
-- **Sign in:** the app asks Microsoft for a code and shows it with the address
+### Account
+
+Three boxes show what the app knows:
+
+- **Account:** your gamertag
+- **Consoles:** how many consoles the account has
+- **Cloud:** which cloud games the account may play, **Game Pass** or **Free to play**
+
+These are the buttons:
+
+- **Sign in:** the app asks Microsoft for a code. The boxes then show the code and the address
   [microsoft.com/link](https://www.microsoft.com/link). Open that address on a phone or any computer, enter the code
-  and sign in there. The window goes on by itself once you are signed in. The code is valid for 15 minutes.
-  **Cancel** stops waiting. You sign in on Microsoft's own page, so the app never sees your password.
-- **Sign out:** forgets the account on this board.
+  and sign in there. **Open the page** opens it in the browser of this board. The window goes on by itself once you are
+  signed in. The code is valid for 15 minutes. **Cancel** stops waiting. You sign in on Microsoft's own page, so the
+  app never sees your password.
+- **Sign out:** forgets the account on this board, after it asks.
 
-The app stays signed in after it closes, so you sign in once.
+The app stays signed in after it closes, so you sign in once. The log is under the buttons, the newest line last.
 
-**Consoles** is the first tab. It lists the account's consoles with their model, their power state and whether
-remote play is on. The power state is **On**, **Sleep**, **Off**, **Updating** or **Unknown**.
+### Consoles
 
-- **Wake:** wakes the selected console from sleep. Give it a few seconds, then click the round arrow at the top
-  right or **Stream**.
-- **Stream:** streams the console to the board. Double-clicking the console does the same.
+The list shows the account's consoles with their model, their power state and whether remote play is on. The power state
+is **On**, **Sleep**, **Off**, **Updating** or **Unknown**. Choose a console, then press a button:
 
-**Cloud games** is the second tab. It lists the games the account may play from the cloud, by name. Type in **Find a
-game** to narrow the list. **Stream** starts the selected game, and so does double-clicking it. When many people
-play, the cloud may put you in a queue first. The stream's window then shows the expected wait.
+- **Stream:** streams the console to the board. A, Enter or a double click on the console does the same.
+- **Wake:** wakes the console from sleep. Give it a few seconds, then refresh or press **Stream**.
 
-The round arrow at the top right asks XBOX Live for the consoles and the cloud games again.
+### Cloud
+
+The list shows the games the account may play from the cloud, by name.
+
+- **Stream:** starts the chosen game. A, Enter or a double click on the game does the same. When many people play, the
+  cloud may put you in a queue first. The stream's window then shows the expected wait.
+- **Find a game:** shows only the games with your words in their name. An empty line shows all games again. You need a
+  keyboard to type.
 
 ## The stream
 
-The stream opens full screen. Only one stream runs at a time.
+The stream opens full screen. Only one stream runs at a time. The controllers belong to the stream until its window
+closes. Then they work the app's window again.
 
 - The picture scales to fit the screen
 - The sound plays on Windows' default output
@@ -116,7 +132,7 @@ Install it again to update. The program carries these parts:
 
 - PyQt6
 - aiortc, for the stream's WebRTC, with PyAV for the video and sound
-- pygame-ce, for the controllers
+- pygame-ce, for the controllers in the window and in a stream
 
 ## From a terminal
 
@@ -133,7 +149,7 @@ The window opens once. A second launch brings the open window to the front.
   Anyone with this file can use your account with the XBOX services. Windows opens this folder only to you, to
   SYSTEM and to the administrators. It stays on this computer and does not roam with your Windows account. **Sign
   out** removes it.
-- `%APPDATA%\bc250-windows-suite\win-console-linkb.ini`: the window size.
+- `%APPDATA%\bc250-windows-suite\win-console-linkb.ini`: whether the window is full screen.
 
 ## Privacy
 
@@ -164,7 +180,7 @@ before you share it.
 - **The app says to sign in again:** Microsoft no longer accepts the saved sign-in. That happens after a password
   change, or when the app went unused for a long time. Sign in again with a new code.
 - **No consoles:** sign in on the console with the same account. Check remote features on the console (see
-  [What you need](#what-you-need)), then click the round arrow at the top right.
+  [What you need](#what-you-need)), then refresh with the symbol under the title.
 - **Wake does nothing:** the console's power mode must be **Sleep**, not shut down, and remote features must be on.
 - **Remote play is off:** turn on remote features on the console (see [What you need](#what-you-need)).
 - **No cloud games:** XBOX Cloud Gaming is not open to the account, or not in its country. The free-to-play games
@@ -199,8 +215,8 @@ console_linkb/
   stream.py         one stream from start to end, off the window's thread
   stream_window.py  the stream's window: picture, sound, controller and keyboard
   privacy.py        the masks for the log
-  main_window.py    the account, the consoles and the cloud games
-  style.py          the game managers' amber, from core's gaming.py
+  main_window.py    the pages Consoles, Cloud and Account
+  dialogs.py        the line to type in of Find a game
 ```
 
 ```powershell

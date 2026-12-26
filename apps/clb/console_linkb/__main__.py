@@ -8,9 +8,10 @@ import sys
 
 from bc250_core import __version__ as CORE_VERSION, instance
 from bc250_core.app import create_app, exec_app
-from bc250_core import exit_keys
+from bc250_core.full.keys import Keys
+from bc250_core.gaming import THEME
 
-from . import APP_NAME, INFO, __version__, style
+from . import APP_NAME, INFO, __version__
 
 
 def main() -> int:
@@ -18,14 +19,15 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     _args, qt_args = parser.parse_known_args()
 
-    app = create_app(INFO, qt_args, theme=style.THEME)     # the black design of core's gaming.py, whatever the theme
-    exit_keys.install(app, controller=False)    # Escape closes the window; not B:
-                                                # the controller is the game's while it streams
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app)                        # Escape and the controllers, which the window lends to a stream
     if instance.already_running(INFO.app_id):
         return 0
     from .main_window import MainWindow
     window = MainWindow()
-    window.show()
+    window.moved.connect(keys.move)
+    window.pad = keys
+    window.open()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     return exec_app(app)
 

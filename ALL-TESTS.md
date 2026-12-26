@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4116 test functions (4116 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4122 test functions (4122 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -14,7 +14,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/bios](#appsbios) | 6 | 60 |  |
 | [apps/bootloader](#appsbootloader) | 2 | 42 |  |
 | [apps/check](#appscheck) | 21 | 234 |  |
-| [apps/clb](#appsclb) | 12 | 90 |  |
+| [apps/clb](#appsclb) | 12 | 96 |  |
 | [apps/consoles](#appsconsoles) | 24 | 232 |  |
 | [apps/controller](#appscontroller) | 12 | 163 |  |
 | [apps/cores](#appscores) | 10 | 127 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4116** | **0 s** |
+| **All** | | **4122** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -622,7 +622,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/clb
 
-90 tests in 12 files.
+96 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -662,9 +662,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_inputs.py` | `test_vibration_and_server_size_from_the_service` |  |  | Vibration and server size from the service. |
 | `test_main_window.py` | `test_locale_name` |  |  | Locale name. |
 | `test_main_window.py` | `test_signed_out_window` |  |  | Signed out window. |
-| `test_main_window.py` | `test_the_header_has_a_state_symbol_and_the_intro_behind_the_info_symbol` |  |  | No text beside the title: the account's state is a symbol, and what the app does opens from the info symbol, with the wiki. |
+| `test_main_window.py` | `test_the_info_symbol_says_what_the_app_does` |  |  | The info symbol says what the app does. |
 | `test_main_window.py` | `test_signed_in_window_lists_consoles_and_games` |  |  | Signed in window lists consoles and games. |
-| `test_main_window.py` | `test_search_filters_the_games` |  |  | Search filters the games. |
+| `test_main_window.py` | `test_find_a_game` |  |  | Find a game. |
+| `test_main_window.py` | `test_a_refresh_keeps_what_was_chosen` |  |  | A refresh keeps what was chosen. |
 | `test_main_window.py` | `test_buttons_follow_the_chosen_console` |  |  | Buttons follow the chosen console. |
 | `test_main_window.py` | `test_wake` |  |  | Wake. |
 | `test_main_window.py` | `test_streaming_a_console_with_remote_play_off_is_refused` |  |  | Streaming a console with remote play off is refused. |
@@ -675,6 +676,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_sign_out` |  |  | Sign out. |
 | `test_main_window.py` | `test_without_cloud_gaming_the_consoles_still_show` |  |  | Without cloud gaming the consoles still show. |
 | `test_main_window.py` | `test_a_refused_sign_in_signs_out` |  |  | A refused sign in signs out. |
+| `test_main_window.py` | `test_without_game_pass_the_cloud_page_says_why_the_list_is_short` |  |  | Without game pass the cloud page says why the list is short. |
+| `test_main_window.py` | `test_the_controllers_are_the_streams_while_it_is_open` |  |  | The controllers are the streams while it is open. |
+| `test_main_window.py` | `test_the_focus_comes_back_after_a_job` |  |  | The focus comes back after a job. |
+| `test_main_window.py` | `test_the_menu_has_no_settings_of_its_own` |  |  | The menu has no settings of its own. |
+| `test_main_window.py` | `test_no_word_is_cut_off` |  |  | No word is cut off. |
 | `test_pads.py` | `test_the_first_pad_as_the_xbox_pad` |  |  | The first pad as the xbox pad. |
 | `test_pads.py` | `test_pads_connected_later_and_taken_out` |  |  | Pads connected later and taken out. |
 | `test_pads.py` | `test_rumble_goes_to_the_pad` |  |  | Rumble goes to the pad. |
