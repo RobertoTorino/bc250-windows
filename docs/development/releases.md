@@ -271,7 +271,7 @@ The window has these tabs:
 portal, each with its own installer (`tools\check-release.ps1 remove`). It asks for no password. The apps' shared
 cache of upstream versions goes too. Settings, history and results stay. Tick **Also remove settings, history and
 results** beside the button to leave nothing of the suite (`tools\check-release.ps1 remove --purge`). Then those go
-too, with the SteamGridDB key and the theme, which the apps share.
+too, with the theme, which the apps share.
 
 **Device test** and the other tests of `tools\check-release.ps1` clean up after themselves. What they do depends on
 the computer:

@@ -76,7 +76,6 @@ Small touches that make the board a joy to use, everywhere you look.
 - Everything the board reports, in one Sys info window
 - The battery of your controller, mouse or headset, right in the header
 - You pick an emulator version or add your own, the tested one is marked
-- Steam covers for your games from SteamGridDB, with your own API key
 - Share + Options brings up the quit menu in PS3 and PS4 games
 - The weather for your own place, with the forecast one click away
 - The on-screen keyboard at a press of R3

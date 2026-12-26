@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 16:28:06
+
+Fixed. The texts of Remove suite no longer name a key for game covers. The suite has none anymore.
+
 Changelog: 22-12-2026 14:14:48
 
 Fixed. Closing the window while a command runs raised a NameError, because STOP_GRACE_MS was gone from command_line.py. The constant is back.
@@ -40,7 +44,7 @@ Fixed. Record new video now runs tools/record-tour.sh --wiki-only, as in the Baz
 
 Changelog: 15-12-2026 10:25:37
 
-Added. Remove suite has the box Also remove settings, history and results beside its button, as in the Bazzite suite. Ticked, it runs check-release.ps1 remove --purge, which leaves nothing of the suite: every app's settings, history and results go too, with the SteamGridDB key and the theme, which the apps share. It is not ticked at the start.
+Added. Remove suite has the box Also remove settings, history and results beside its button, as in the Bazzite suite. Ticked, it runs check-release.ps1 remove --purge, which leaves nothing of the suite: every app's settings, history and results go too, with the theme, which the apps share. It is not ticked at the start.
 
 Changelog: 15-12-2026 10:06:17
 

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4132 test functions (4132 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4119 test functions (4119 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -38,7 +38,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 83 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 76 |  |
-| [core](#core) | 50 | 430 |  |
+| [core](#core) | 49 | 417 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4132** | **0 s** |
+| **All** | | **4119** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2764,7 +2764,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-430 tests in 50 files.
+417 tests in 49 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2814,19 +2814,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_console.py` | `test_the_terminal_hides_and_comes_back` |  |  | The terminal hides and comes back. |
 | `test_console.py` | `test_a_console_window_of_its_own_hides_too` |  |  | A console window of its own hides too. |
 | `test_console.py` | `test_nothing_happens_without_a_terminal_on_screen` |  |  | Nothing happens without a terminal on screen. |
-| `test_covers.py` | `test_the_key_and_the_pictures_on_windows` |  |  | The key and the pictures on windows. |
-| `test_covers.py` | `test_the_key_for_the_whole_suite` |  |  | The key for the whole suite. |
-| `test_covers.py` | `test_the_key_dialog` |  |  | The key dialog. |
-| `test_covers.py` | `test_the_key_dialog_of_a_full_screen_window` |  |  | With *ask* (full/popups.py) the key is asked in a dialog of the window's own, with fewer words and a link. |
-| `test_covers.py` | `test_names_and_titles` |  |  | Names and titles. |
-| `test_covers.py` | `test_the_exact_name_else_the_first_found` |  |  | The exact name else the first found. |
-| `test_covers.py` | `test_the_picture_with_the_highest_score_of_the_kinds_kept` |  |  | The picture with the highest score of the kinds kept. |
-| `test_covers.py` | `test_pictures_are_kept_and_not_asked_for_again` |  |  | Pictures are kept and not asked for again. |
-| `test_covers.py` | `test_only_the_kinds_asked_for` |  |  | Only the kinds asked for. |
-| `test_covers.py` | `test_a_game_with_no_pictures_is_not_asked_for_again` |  |  | A game with no pictures is not asked for again. |
-| `test_covers.py` | `test_no_lookup_after_a_refused_key_or_no_network` |  |  | No lookup after a refused key or no network. |
-| `test_covers.py` | `test_a_picture_that_does_not_download_is_asked_for_again` |  |  | A picture that does not download is asked for again. |
-| `test_covers.py` | `test_the_pictures_fitted_to_steams_sizes` |  |  | The pictures fitted to steams sizes. |
 | `test_drift.py` | `test_only_once_shown_and_in_gunmetal_alone` |  |  | Nothing until the pill turns them on, and nothing in another theme. |
 | `test_drift.py` | `test_they_come_in_different_sizes` |  |  | A picture for each size, each wider than the one before; the view shows several of them. |
 | `test_drift.py` | `test_they_drift_without_a_controller` |  |  | Without a motion sensor each goes its own slow way. |

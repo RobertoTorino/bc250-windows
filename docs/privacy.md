@@ -14,9 +14,8 @@ what they show and save where they can.
 
 ## What goes over the network
 
-Each request names the app and its version, for example `win-shadps4/<version>`. It says nothing about you. A request
-for cover art names only the suite, as `bc250-windows-suite`. The servers see your IP address, as any website you
-open does.
+Each request names the app and its version, for example `win-shadps4/<version>`. It says nothing about you. The
+servers see your IP address, as any website you open does.
 
 **GitHub** (`github.com`, `api.github.com`, `raw.githubusercontent.com`) serves the releases:
 

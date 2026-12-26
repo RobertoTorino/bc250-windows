@@ -206,7 +206,7 @@ class RemovePage(QWidget):
         self.remove_button.clicked.connect(self.remove)
         self.purge_box = QCheckBox("Also remove settings, history and results")
         self.purge_box.setToolTip(f"Leave nothing of the suite on this computer ({SCRIPT} remove --purge). Every "
-                                  "app's settings, history and results go too, with the SteamGridDB key and the "
+                                  "app's settings, history and results go too, with the "
                                   "theme, which the apps share. It cannot be undone")
         self.output = StepLog(self, "Remove suite", window.step_wrote, opens=False)   # lines while you click
         row = QHBoxLayout()
@@ -220,7 +220,7 @@ class RemovePage(QWidget):
             f"({SCRIPT} status). Then it removes {PARTS}, each with its own "
             f"uninstaller ({SCRIPT} remove). The cache of upstream versions the apps share goes too. "
             "Settings, history and results stay. Tick <b>Also remove settings, history and results</b> to leave "
-            f"nothing (<code>{SCRIPT} remove --purge</code>). Then those go too, with the SteamGridDB key and "
+            f"nothing (<code>{SCRIPT} remove --purge</code>). Then those go too, with "
             "the theme, which the apps share. A test on a board without the suite removes what it "
             "installed when the portal closes. A board that had the suite gets its own install back then. "
             f"<code>{SCRIPT} restore</code> does it by hand."))

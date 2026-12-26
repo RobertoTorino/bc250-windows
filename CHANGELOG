@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 16:28:06
+
+Fixed. The pictures service for game covers is gone from the wiki, the Privacy page, the tools and the old changelog entries. No app has used it since the game managers stopped adding games to Steam.
+
 Changelog: 26-12-2026 15:17:20
 
 Fixed. DESIGN.md has the new colors of Win PlayStation Quiz: the four symbols and the beta banner are gone.
@@ -497,7 +501,7 @@ Changelog: 08-12-2026 21:35:40
 
 Added. Win KytyPS5 Manager is in the suite, on the Gaming tab. It has its wiki chapter, its installer test, its icons and its line in the README, the home page, the apps tables and the bug report's list.
 Added. tools/move_pin.py also moves Win KytyPS5 Manager's pin to KytyPS5's latest release.
-Added. The Privacy page, Covers from SteamGridDB and Recording and screenshots name Win KytyPS5 Manager.
+Added. The Privacy page and Recording and screenshots name Win KytyPS5 Manager.
 Fixed. The disclaimer names KytyPS5. It named KytyPS5-Native, which no app of this suite works with.
 Fixed. COMPARISON.md lists KytyPS5 Manager as ported, and ACTIONS.md row 53 is now the try on the board.
 
@@ -508,10 +512,6 @@ Added. tools/move_pin.py puts an emulator manager's pin on its upstream's newest
 Changelog: 08-12-2026 20:07:08
 
 Added. The wiki has the chapter Recording and screenshots, as BC-250 Bazzite Suite's wiki has it, written from the Windows code. It has the keys, what the video and the picture hold, how the recording works and where the files go. The six game managers' chapters link to it.
-
-Changelog: 08-12-2026 19:54:33
-
-Added. The wiki has the chapter Covers from SteamGridDB, as BC-250 Bazzite Suite's wiki has it, written from the Windows code. It has the key, how a game is looked up and how to use a picture of your own. The six game managers' chapters and the Privacy page link to it.
 
 Changelog: 08-12-2026 18:42:52
 
@@ -702,7 +702,7 @@ Fixed. tools/portal-tour.stamp is current again. The new tile picture for SFTP c
 Changelog: 07-12-2026 21:20:11
 
 Added. Win Vita3K Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
-Added. The wiki has a chapter for Win Vita3K Manager. The Privacy page names its download from GitHub and its covers from SteamGridDB. The Dashboard and Development chapters name its pinned build.
+Added. The wiki has a chapter for Win Vita3K Manager. The Privacy page names its download from GitHub. The Dashboard and Development chapters name its pinned build.
 Added. tools/installer-tests/vita3k.ps1 tests the app's installer. Its uninstall removes a build with its portable junction and keeps the app's Vita3K folder.
 Fixed. DESIGN.md names Win Vita3K Manager among the game managers.
 Fixed. tools/portal-tour.stamp is current again. The new tile picture for Vita3K changed the fingerprint, and the tour does not show it, since the portal does not list the app.
@@ -710,7 +710,7 @@ Fixed. tools/portal-tour.stamp is current again. The new tile picture for Vita3K
 Changelog: 07-12-2026 19:34:10
 
 Added. Win RPCS3 Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
-Added. The wiki has a chapter for Win RPCS3 Manager. The Privacy page names its download from GitHub, its covers from SteamGridDB and RPCN, RPCS3's online service. The Dashboard and Development chapters name its pinned build.
+Added. The wiki has a chapter for Win RPCS3 Manager. The Privacy page names its download from GitHub and RPCN, RPCS3's online service. The Dashboard and Development chapters name its pinned build.
 Added. tools/installer-tests/rpcs3.ps1 tests the app's installer.
 Fixed. DESIGN.md names Win RPCS3 Manager among the game managers.
 Fixed. tools/portal-tour.stamp is current again. The new tile picture for RPCS3 changed the fingerprint, and the tour does not show it, since the portal does not list the app.
@@ -718,14 +718,14 @@ Fixed. tools/portal-tour.stamp is current again. The new tile picture for RPCS3 
 Changelog: 07-12-2026 18:55:08
 
 Added. Win PPSSPP Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
-Added. The wiki has a chapter for Win PPSSPP Manager. The Privacy page names its download from GitHub, its covers from SteamGridDB and its Translate button, which opens Google Translate. The Dashboard and Development chapters name its pinned release.
+Added. The wiki has a chapter for Win PPSSPP Manager. The Privacy page names its download from GitHub and its Translate button, which opens Google Translate. The Dashboard and Development chapters name its pinned release.
 Added. tools/installer-tests/ppsspp.ps1 tests the app's installer.
 Fixed. DESIGN.md names Win PPSSPP Manager among the game managers.
 
 Changelog: 07-12-2026 18:30:04
 
 Added. Win PCSX2 Manager joins the Gaming category. The README, the wiki's home page, the apps list, the categories page, the navigation, the bug report form, IMPROVEMENTS.md and the root requirements-dev.txt list it. icons/categories.toml gives it the gaming icon.
-Added. The wiki has a chapter for Win PCSX2 Manager. The Privacy page names its download from GitHub and its covers from SteamGridDB. The Dashboard and Development chapters name its pinned nightly.
+Added. The wiki has a chapter for Win PCSX2 Manager. The Privacy page names its download from GitHub. The Dashboard and Development chapters name its pinned nightly.
 Fixed. The Xenia and shadPS4 chapters say the other game managers have the same recording keys. They named only each other.
 Fixed. DESIGN.md names Win PCSX2 Manager among the game managers.
 Fixed. ALL-TESTS.md is written again from the tests. It still listed the Linux installer tests.
@@ -734,7 +734,7 @@ Fixed. The bug report form lists the portal and Win Board Test first, then the a
 Changelog: 07-12-2026 16:38:11
 
 Fixed. The wiki's Portal, Privacy and Security pages and the Architecture chapter describe the Windows code. They named a terminal, ~/.config, ~/.local and sudo, the Linux apps' undo commands and a shared venv.
-Fixed. The Privacy page names the shadPS4 and Xenia Managers' downloads from GitHub, shadNet and the covers from SteamGridDB. It said that installing an app downloads Python packages from PyPI, which a Windows app does not.
+Fixed. The Privacy page names the shadPS4 and Xenia Managers' downloads from GitHub, and shadNet. It said that installing an app downloads Python packages from PyPI, which a Windows app does not.
 Fixed. The Security page checks a download with PowerShell's Get-FileHash, and says how an administrator's rights are asked for.
 Fixed. The wiki's commands use .venv-windows/Scripts/python.exe, not python3, which on Windows is the Microsoft Store's alias.
 Fixed. tools/stage_app.py's description says PyInstaller builds the program from its tree. It spoke of a tarball and of installing from a checkout.
