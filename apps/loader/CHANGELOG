@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 07:22:19
+
+Release 0.10.0.
+
 Changelog: 26-12-2026 06:56:00
 
 Added. The list has the PS3 games in Games\PS3, in the user folder and on a USB drive or an SD card, the games installed in RPCS3 and the disc games it knows. Win RPCS3 Manager plays them with RPCS3, without its window and without Steam. The line under the games says when RPCS3 or the firmware of a PS3 is missing. Log opens its emulator log.

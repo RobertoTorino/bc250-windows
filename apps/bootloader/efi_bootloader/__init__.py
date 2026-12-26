@@ -5,7 +5,7 @@ APP_NAME = "EFI Bootloader"
 APP_ID = "win-efi-bootloader"
 EXE_NAME = "EFI-Bootloader"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 from pathlib import Path
 

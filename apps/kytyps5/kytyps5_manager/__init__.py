@@ -5,7 +5,7 @@ APP_NAME = "Win KytyPS5 Manager"
 APP_ID = "win-kytyps5"
 EXE_NAME = "Win-KytyPS5-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 
 from pathlib import Path
 

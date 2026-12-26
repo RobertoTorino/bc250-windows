@@ -6,7 +6,7 @@ APP_NAME = "Win Quickfix"
 APP_ID = "win-quickfix"
 EXE_NAME = "Win-Quickfix"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.14.0"
+__version__ = "0.15.0"
 
 from pathlib import Path
 

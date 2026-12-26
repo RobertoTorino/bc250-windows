@@ -5,7 +5,7 @@ APP_NAME = "Win GPU Driver"
 APP_ID = "win-gpu-driver"
 EXE_NAME = "Win-GPU-Driver"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 from pathlib import Path
 
