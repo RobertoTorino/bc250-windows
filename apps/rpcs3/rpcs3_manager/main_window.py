@@ -1,31 +1,24 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The main window, built as BC-250 PCSX2 Manager's (owner, 24-10-2026: the manager that works is the pattern for the others):
-the header with the Refresh pill and the state boxes, a row of action pills (Install and Uninstall for RPCS3, Install
-for the firmware, Install and Add folder for the games, Account for RPCN) in place of the three numbered steps with buttons, the state of
-each (RPCS3, the firmware, the disc games, the PKG games) in a line, then the tabs: the games found, each with a box
-for Steam and how it fills the screen; the saves on its hard disk (Memory cards, saves_page.py); and the app's log,
-with Clear logs beside it. Downloading RPCS3, asking GitHub for a newer one and
+"""The main window, built as BC-250 PCSX2 Manager's (owner, 24-10-2026: the manager that works is the pattern for the
+others). The owner's order of 20-11-2026, BC-250 shadPS4 Manager's: the header with RPCS3's pills (its version, Install,
+Uninstall) and Refresh; the row under it with the games' Install and Uninstall, RPCN's Account and Play time; two
+columns, the state of each (RPCS3, the firmware, the disc games, the PKG games, RPCN) and the installed version beside
+them; then the tabs: the games found, each with how it fills the screen; the saves on its hard disk (Memory cards,
+saves_page.py); and the app's log, with Clear logs beside it. Downloading RPCS3, asking GitHub for a newer one and
 changing Steam's files run off the GUI thread; nothing here needs an administrator. The look is the managers' black
-design with the amber (core's gaming.py, through style.py). Steam artwork… takes the suite's SteamGridDB API key, with which Update Steam looks up the cover for each game first
-(core's covers).
+design with the amber (core's gaming.py, through style.py).
 
-A game runs from Steam: the tab beside Your games, Start game, starts the chosen one there (owner, 12-11-2026). While
-RPCS3 is installed and not running, the window keeps what the app owns in RPCS3's files (userdata.py): its welcome
+Nothing goes into Steam any more: Win Game Loader starts the games (owner, 26-12-2026). Steam Clean up, a fifth pill at
+the end of the second row, takes out the shortcuts that earlier versions made, and is there only while Steam has some.
+
+Start game, the tab beside Your games, starts the chosen game directly, in the app's play mode (owner, 29-11-2026).
+While RPCS3 is installed and not running, the window keeps what the app owns in RPCS3's files (userdata.py): its welcome
 dialog and update check off, player 1 on the first controller. RPCS3's own window is opened only for RPCS3's settings
 (RPCS3 settings, under the games). The packages RPCS3 installs without its window (--headless --installpkg, one run per
 file, the window's job meanwhile; owner, 24-10-2026), and the firmware too (--headless --installfw; owner, 11-11-2026:
 RPCS3's window and its Success! box came up when the firmware was dropped in its folder); the result is read from
 RPCS3's log. Every RPCS3 the window starts gets the app's RPCS3 folder (emulator.environment). What the window says it
-also writes to the app's log (core's applog), shown in the View logs tab.
-
-The owner's order of 20-11-2026, BC-250 shadPS4 Manager's, replaces the one above: the header's pills are RPCS3's (its
-version, Install, Uninstall) and Refresh; the row under them the games' pills and Available in Steam, with Play
-time where the emulator counts it; then two columns, the state lines and the installed version beside them; then the
-tabs, Memory cards before Settings and the log's as View logs.
-
-The owner's change of 29-11-2026, as BC-250 KytyPS5 Manager's: the Settings tab went, RPCS3's own window (RPCS3
-settings) holds its settings; Start game starts the chosen game directly, without Steam, in the app's play mode as
-its shortcut in Steam does, and Start in Steam through Steam."""
+also writes to the app's log (core's applog), shown in the View logs tab."""
 
 from __future__ import annotations
 
@@ -42,23 +35,22 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog,
                              QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton,
                              QSizePolicy, QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bc250_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
+from bc250_core import SUITE_MANUAL_URL, applog, steam, window_title
 from bc250_core import __version__ as CORE_VERSION
-from bc250_core import keep, processes, renamed, rpcs3_folder
+from bc250_core import keep, processes, rpcs3_folder
 from bc250_core import builds, recorder
 from bc250_core import symbols
 from bc250_core.action_tab import ActionTab
 from bc250_core.builds_dialog import BuildsDialog, fill_menu
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
-from bc250_core.platform import open_path, outside_bundle, private
+from bc250_core.platform import outside_bundle, private
 from bc250_core.ps3_games import Game, installed, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
-from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, rpcn, shortcuts, style,
-               userdata)
+from . import (APP_ID, APP_NAME, INFO, __version__, controllers, emulator, library, rpcn, shortcuts, style, userdata)
 from .rpcn_dialog import RpcnDialog
 from .saves_page import SavesPage
 from .style import InfoButton
@@ -66,23 +58,20 @@ from .style import InfoButton
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/rpcs3/"
-STEAM_TIP = "Add the checked games to Steam and take out the others. Steam closes for it and starts again"
+CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. When Steam runs, it closes for it and "
+             "starts again")
 START_TIP = "Start the game chosen under Your games directly, without Steam"
-START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
 START_WAIT = 30                         # seconds Start game waits for RPCS3 to run
 EXIT_TIP = "End RPCS3 at once, with no question. A game that is running ends without saving"
 RPCN_WATCH_MS = 5000
 CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
-STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
-STEAM_OFF = "Steam does not run or is not signed in. Start Steam and sign in before you start a game."
 NO_SFB = "PS3_DISC.SFB is missing or damaged in this disc game's folder: RPCS3 does not start it without"
 RUNNING = "RPCS3 is running. Close it first, because it writes its own settings over the change when it closes."
 RUNNING_INSTALL = "RPCS3 is running. Close it first. The app installs packages only while RPCS3 is closed."
-STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it does not run
-STEAM, GAME, SERIAL, VERSION, FOLDER, SCREEN = range(6)     # the table's columns (the screen last; owner)
+GAME, SERIAL, VERSION, FOLDER, SCREEN = range(5)     # the table's columns (the screen last; owner)
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
 HEIGHT = 606                            # the window opens this high (owner, 18-11-2026); it was 800
-GAMES, START, START_STEAM, SAVES, LOG = range(5)            # the tabs
+GAMES, START, SAVES, LOG = range(4)     # the tabs
 # The emulator's line: the state alone, the same words in every manager (owner, 07-11-2026); the version and the
 # advice are in its tip.
 NOT_INSTALLED = "Not installed. Install it with the Install button."
@@ -130,11 +119,8 @@ UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk. A 
                       "Uncheck what you want to keep. Nothing is deleted before you confirm")
 
 
-def open_outside(url: str) -> bool:
-    """A steam:// address handed to Windows, which gives it to Steam. A Steam it starts does not see what the app set
-    up for itself (core's outside_bundle)."""
-    with outside_bundle():
-        return open_path(url)
+def _several(count: int) -> str:
+    return "1 shortcut" if count == 1 else f"{count} shortcuts"
 
 
 def run_headless(command: list[str]) -> None:
@@ -180,28 +166,23 @@ class MainWindow(QMainWindow):
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = builds.tar_unpack,
                  steam_closed=steam.with_steam_closed, steam_running=steam.steam_running,
                  newer_release=emulator.newer_release, rpcn_connect: rpcn.Connect = rpcn._connect,
-                 covers_home: Path | None = None,
-                 covers_get: covers.Get = covers._get, covers_key: Path | None = None,
                  log_path: Path | None = None, pads: controllers.Reader | None = None,
-                 rpcs3_running=userdata.rpcs3_running, rpcs3_end=userdata.rpcs3_end, open_url=open_outside,
+                 rpcs3_running=userdata.rpcs3_running, rpcs3_end=userdata.rpcs3_end,
                  rpcs3_log: Path | None = None,
                  user_home: Path | None = None, drives: Callable[[], list[Path]] = library.removable_drives,
-                 steam_play=steam.play, game_start=processes.start,
+                 game_start=processes.start,
                  headless: Callable[[list[str]], None] = run_headless,
                  tar_ready: Callable[[], str] = lambda: builds.tar_ready(seven_zip=True),
                  runtime_missing: Callable[[], list[str]] = emulator.runtime_missing):
         """*home*: where the app installs RPCS3; *rpcs3_home*: RPCS3's own folder; *steam_dir*: Steam's folder
         (None: looked up); *fetch*: the download and *unpack*: how its archive is unpacked; *steam_closed* and
         *steam_running*: closing Steam for a change and asking whether it runs; *newer_release*: asks GitHub for a
-        newer RPCS3; *covers_home*, *covers_get* and *covers_key*: where the covers are kept, how SteamGridDB is asked
-        and the suite's key file (tests never touch the real ones); *log_path*: the app's log file, as the View logs tab
-        shows it (__main__ set it up); *pads*: the controller reader behind the controller state and RPCS3's pad
-        file; *rpcs3_running*: whether RPCS3 runs (its files are not written then); *open_url*: opens a URL on the
-        desktop (the Steam link); *rpcs3_log*: RPCS3's own log, read for what a headless install did; *user_home*: the home
-        folder with the app's own game folder, Games/PS3 (library.fixed); *drives*: the removable drives looked at
-        for one.
-        *steam_play*: starts a game by its Steam address and waits until it runs (Start in Steam); *game_start*:
-        starts a command directly, without Steam (the play mode and its arguments, Start game, and RPCS3 settings);
+        newer RPCS3; *log_path*: the app's log file, as the View logs tab shows it (__main__ set it up); *pads*: the
+        controller reader behind the controller state and RPCS3's pad file; *rpcs3_running*: whether RPCS3 runs (its
+        files are not written then); *rpcs3_log*: RPCS3's own log, read for what a headless install did; *user_home*:
+        the home folder with the app's own game folder, Games/PS3 (library.fixed); *drives*: the removable drives
+        looked at for one. *game_start*:
+        starts a command directly (the play mode and its arguments, Start game, and RPCS3 settings);
         *headless*: runs RPCS3 without its window to its end (the firmware and the packages); *tar_ready*: why
         Windows' tar cannot unpack RPCS3's archive ("" when it can); *runtime_missing*: the Visual C++ runtime's files
         RPCS3 needs that are missing."""
@@ -217,14 +198,9 @@ class MainWindow(QMainWindow):
         self.drives = drives
         self.steam_closed = steam_closed
         self.steam_running = steam_running
-        self.covers_home = covers_home or covers.covers_home(APP_ID)
-        self.covers_get = covers_get
-        self.covers_key = covers_key
         self.log_path = log_path or applog.log_file(APP_ID)
         self.rpcs3_running = rpcs3_running
         self.rpcs3_end = rpcs3_end
-        self.open_url = open_url
-        self.steam_play = steam_play
         self.game_start = game_start
         self.headless = headless
         self.tar_ready = tar_ready
@@ -255,12 +231,8 @@ class MainWindow(QMainWindow):
         self.worker.finished.connect(self._job_done)
         self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
-        self.in_steam: dict[str, str] = {}
-        self.moved: dict[str, str] = {}               # a game found again under another name: its file in Steam
-        self._moved_said: set[str] = set()
-        self.no_cover: set[str] = set()               # games in Steam not yet looked up on SteamGridDB, with a key
-        self.doubles: dict[str, int] = {}             # games in Steam more than once: how many shortcuts too many
-        self._doubles_said: dict[str, int] = {}
+        self.in_steam: set[str] = set()                 # the games Steam has a shortcut of this app for, by EBOOT.BIN
+        self.shortcuts = self._shortcuts_said = 0       # how many shortcuts of this app Steam has, and as last said
         self.version = ""
         self.replaced = False                       # RPCS3 updated itself to a build the app does not install
         self.firmware = ""
@@ -273,17 +245,12 @@ class MainWindow(QMainWindow):
         header.add_action(self.pill)
         self.controller = style.state_symbol("Controller", symbols.gamepad)    # whether a controller is connected
         header.add_action(self.controller)
-        self.steam_state = style.state_symbol("Steam", symbols.steam)    # whether Steam runs and is signed in
-        header.add_action(self.steam_state)                 # (owner, 22-11-2026): a game in Steam starts only then
         self.rpcn_pill = style.state_symbol("RPCN", symbols.globe)     # RPCN Online, Offline or Off (owner, 18-11-2026)
         header.add_action(self.rpcn_pill)
-        self._steam_on: bool | None = None
         self.controller_timer = QTimer(self)
         self.controller_timer.setInterval(self.CONTROLLER_POLL)
         self.controller_timer.timeout.connect(self.show_controller)
-        self.controller_timer.timeout.connect(self.show_steam)
         self.controller_timer.timeout.connect(self.show_exit)
-        self.show_steam()
         self.controller_timer.start()
         self.refresh_pill = style.action_pill("Refresh", "Click to refresh", "Read the state again and look for games")
         self.refresh_pill.clicked.connect(self.refresh)
@@ -292,7 +259,6 @@ class MainWindow(QMainWindow):
         self.emulator_box = style.action_pill("—", "RPCS3 version", VERSIONS_TIP)
         self.versions_menu = QMenu(self)
         self.emulator_box.clicked.connect(self.on_versions_menu)
-        self.steam_box = MetricBox("Available in Steam", style.ACCENT)
         # The info symbol (owner, 06-12-2026): the app's version, the release notes and the wiki, which were a
         # line under the pills (owner, 18-11-2026: the two links alone; what the app is for is in the wiki).
         self.about = style.about_symbol(APP_NAME, __version__,
@@ -324,19 +290,23 @@ class MainWindow(QMainWindow):
         self.remove_game_pill.clicked.connect(self.on_remove_game)
         # Play time (owner, 18-11-2026): all games together, as RPCS3 counts it
         self.time_box = MetricBox("Play time", style.ACCENT)
+        # Steam Clean up (owner, 26-12-2026): there only while Steam has shortcuts that this app made
+        self.clean_pill = style.action_pill("Steam", "Clean up", CLEAN_TIP)
+        self.clean_pill.clicked.connect(self.on_clean_steam)
         # The owner's order (20-11-2026), as BC-250 shadPS4 Manager's. The header: RPCS3's version, Install and
-        # Uninstall, then Refresh. The row under it: the games' Install and Uninstall, Available in Steam, RPCN's Account and Play time
-        # (the Your games box went: the table lists them). Each row's pills share the width in equal parts.
+        # Uninstall, then Refresh. The row under it: the games' Install and Uninstall, RPCN's Account and Play
+        # time, and Steam's Clean up while it is there (the Your games box went: the table lists them).
+        # Each row's pills share the width in equal parts.
         self.header_pills = [self.emulator_box, self.install_pill, self.remove_pill, self.refresh_pill]
         for box in self.header_pills:
             box.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             header.add_second(box, 1)
-        self.actions = [self.package_pill, self.remove_game_pill, self.account_pill]    # the row's pills that act
-        self.second_row = [self.package_pill, self.remove_game_pill, self.steam_box, self.account_pill,
-                           self.time_box]
+        self.actions = [self.package_pill, self.remove_game_pill, self.account_pill, self.clean_pill]    # those that act
+        self.second_row = [self.package_pill, self.remove_game_pill, self.account_pill, self.time_box,
+                           self.clean_pill]
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        for pill in self.second_row:                    # each a fifth of the width, whatever the window's
+        for pill in self.second_row:                    # each a quarter of the width, or a fifth with Clean up
             pill.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             actions.addWidget(pill, 1)
 
@@ -380,8 +350,8 @@ class MainWindow(QMainWindow):
         columns.addLayout(grid, 1)
         columns.addLayout(second, 1)
 
-        self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Version", "Folder", "Screen setting"])
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["Game title", "ID", "Version", "Folder", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -390,12 +360,10 @@ class MainWindow(QMainWindow):
         self.table.setAlternatingRowColors(True)
         self.table.setShowGrid(False)
         head = self.table.horizontalHeader()
-        for column, mode in enumerate((QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
-                                       QHeaderView.ResizeMode.ResizeToContents,
+        for column, mode in enumerate((QHeaderView.ResizeMode.Stretch, QHeaderView.ResizeMode.ResizeToContents,
                                        QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
                                        QHeaderView.ResizeMode.ResizeToContents)):
             head.setSectionResizeMode(column, mode)
-        self.table.itemChanged.connect(lambda _item: self._update_buttons())
 
         # Exit RPCS3 (owner, 22-11-2026): the first button of the row, on while RPCS3 runs; a click ends it at once
         self.exit_button = QPushButton("Exit RPCS3")
@@ -406,27 +374,14 @@ class MainWindow(QMainWindow):
         self.rpcs3_button.setToolTip("Open RPCS3's own window for its settings, the controllers (Pads) and game "
                                      "updates (File > Install Packages)")
         self.rpcs3_button.clicked.connect(self.on_open_rpcs3)
-        self.covers_button = QPushButton("Steam artwork…")
-        self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite. With it, Update Steam "
-                                      "gives each game in Steam its cover from SteamGridDB. The wide picture, the "
-                                      "banner and the logo stay the game's own")
-        self.covers_button.clicked.connect(self.on_covers)
-        self.steam_button = style.primary_button("Update Steam", STEAM_TIP)
-        self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
-        # What the boxes, Screen setting and Start game do, behind an info symbol (owner, 18-11-2026, in place of a
-        # line of text)
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. Screen setting sets how it "
-                                     "fills the screen. When you click Start in Steam, the game starts from "
-                                     f"{style.link(self, STEAM_URL, 'Steam')}. Start game starts it directly, without "
-                                     "Steam.", "About the games and Steam")
-        self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
-        buttons.addWidget(self.steam_info)
+        # What Start game and Screen setting do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
+        self.games_info = InfoButton("Start game starts the chosen game directly. Win Game Loader starts your games too. "
+                                     "Screen setting sets how a game fills the screen.", "About the games")
+        buttons.addWidget(self.games_info)
         buttons.addStretch(1)
         buttons.addWidget(self.exit_button)
         buttons.addWidget(self.rpcs3_button)
-        buttons.addWidget(self.covers_button)
-        buttons.addWidget(self.steam_button)
         games_page = QWidget()
         games = QVBoxLayout(games_page)
         games.setContentsMargins(0, 8, 0, 0)
@@ -436,19 +391,17 @@ class MainWindow(QMainWindow):
         # View logs (owner, 26-11-2026): the app's own log or what RPCS3 printed, chosen above it (core's
         # log_page)
         self.log_page = LogPage(APP_NAME, "RPCS3", self.log_path,
-                                "Everything the app said and did, newest last. Each game started from Steam is here too.")
+                                "Everything the app said and did, newest last. Each game started is here too.")
         self.output = self.log_page.output
         self.tabs = QTabWidget()
-        # The six tabs share the whole width, the last one up to the window\'s margin (owner, 18-11-2026)
+        # The five tabs share the whole width, the last one up to the window's margin (owner, 18-11-2026)
         self.tabs.setDocumentMode(True)
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
         # Start game (owner, 12-11-2026): a tab that is a button, beside Your games, where the game is chosen (owner,
-        # 18-11-2026). It starts the game directly, Start in Steam through Steam (owner, 29-11-2026, as BC-250
-        # KytyPS5 Manager's).
+        # 18-11-2026). It starts the game directly (owner, 29-11-2026, as BC-250 KytyPS5 Manager's).
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         # Memory cards (owner, 18-11-2026): the saves on RPCS3's hard disk (saves_page.py)
         self.saves_page = SavesPage(lambda: getattr(self, "hdd0_game", self.rpcs3_home / "dev_hdd0" / "game").parent,
                                     self.rpcs3_running, self.log)
@@ -516,36 +469,18 @@ class MainWindow(QMainWindow):
         self.prepare_rpcs3()
         self.sync_firmware()
         try:
-            self.in_steam = shortcuts.in_steam(self.steam_dir) if self.steam_dir else {}
-            self.doubles = shortcuts.doubles(self.steam_dir) if self.steam_dir else {}
-            self.no_cover = ({str(g.eboot) for g in self.games if str(g.eboot) in self.in_steam
-                              and not covers.known(self.covers_home, shortcuts.cover_name(g))}
-                             if covers.read_key(self.covers_key) else set())
+            self.in_steam = shortcuts.in_steam(self.steam_dir) if self.steam_dir else set()
+            self.shortcuts = shortcuts.count(self.steam_dir) if self.steam_dir else 0
         except OSError:
-            self.in_steam, self.no_cover = {}, set()
-            self.doubles = {}
-        # A game renamed or moved after it was put in Steam keeps its mark (owner, 03-11-2026, from the Windows
-        # Portable Suite's managers, 01-11-2026; core's renamed): known by its code, else its file's size.
-        found = {str(g.eboot): renamed.identity(g.title_id, g.eboot) for g in self.games}
-        known = renamed.load(self.settings.qsettings)
-        self.moved = renamed.follow(known, found, self.in_steam)
-        renamed.remember(self.settings.qsettings, known, found, self.in_steam)
+            self.in_steam, self.shortcuts = set(), 0
         self._show_state()
         self._fill_table()
-        # The same game in Steam more than once (owner, 20-11-2026): said once, and Update Steam leaves one
-        if self.doubles and self.doubles != self._doubles_said:
-            titles = {str(g.eboot): g.title for g in self.games}
-            names = [f"{titles.get(key) or self.in_steam.get(key) or key} ({extra + 1} times)"
-                     for key, extra in self.doubles.items()]
-            self.say(f"In Steam more than once: {', '.join(names)}. Update Steam leaves one of each.", ok=False)
-        self._doubles_said = dict(self.doubles)
-        if self.moved and set(self.moved) != self._moved_said:
-            self._moved_said = set(self.moved)
-            titles = [g.title for g in self.games if str(g.eboot) in self.moved]
-            self.say(f"Found again under a new name or in another folder, with its Steam mark: {', '.join(titles)}. "
-                     "Update Steam brings the shortcut in Steam up to date.")
         self.saves_page.load()
         self.show_controller()
+        if self.shortcuts and self.shortcuts != self._shortcuts_said:       # said once, and Clean up takes them out
+            self.say(f"Steam still has {_several(self.shortcuts)} that this app made. Clean up takes "
+                     f"{'it' if self.shortcuts == 1 else 'them'} out. Your games stay, and Win Game Loader starts them.")
+        self._shortcuts_said = self.shortcuts
         # The Visual C++ runtime RPCS3's Windows build needs
         missing = self.runtime_missing() if self.version and not self._runtime_said else []
         if missing:
@@ -553,17 +488,8 @@ class MainWindow(QMainWindow):
             self.say(f"RPCS3 needs Microsoft's Visual C++ runtime, and {', '.join(missing)} is missing from Windows. "
                      f"Install it from {emulator.RUNTIME_PAGE}", ok=False)
 
-    def show_steam(self) -> None:
-        """Steam's state beside the title, green while it runs and is signed in, orange otherwise."""
-        on = steam.signed_in(self.steam_dir)
-        if on == self._steam_on:
-            return
-        self._steam_on = on
-        self.steam_state.set_status("Steam signed in" if on else "Steam not signed in", "ok" if on else "bad",
-                                    STEAM_ON if on else STEAM_OFF)
-
     def show_controller(self) -> None:
-        """The controller state beside the title: a game started from Steam reads the controller that is there
+        """The controller state beside the title: a game reads the controller that is there
         when it starts, so the window says when none is (switched off, asleep, not paired)."""
         found = self.pads.connected()
         if found == self.controllers:
@@ -578,8 +504,8 @@ class MainWindow(QMainWindow):
                 self.log.warning("The controllers could not be read.")
         elif found:
             self.controller.set_status("Controller connected" if len(found) == 1 else f"{len(found)} controllers",
-                                       "ok", "Connected: " + ", ".join(found) + ". A game started from Steam "
-                                       "reads it. Share + Options together open RPCS3's menu in the game, with "
+                                       "ok", "Connected: " + ", ".join(found) + ". A game reads "
+                                       "it when it starts. Share + Options together open RPCS3's menu in the game, with "
                                        "Exit Game in it. A controller can switch off or fall asleep during a "
                                        "game, from its idle timer or its battery. This RPCS3 build does not pick "
                                        "it up again when it comes back. Then quit the game and start it again.")
@@ -587,8 +513,7 @@ class MainWindow(QMainWindow):
         else:
             self.controller.set_status("No controller", "warn",
                                        "No controller is connected. Switch it on, or wake it, before you start a "
-                                       "game from Steam. Without one, RPCS3 plays with the "
-                                       "keyboard only.")
+                                       "game. Without one, RPCS3 plays with the keyboard only.")
             if first:
                 self.log.warning("No controller was connected when the window opened.")
 
@@ -714,8 +639,7 @@ class MainWindow(QMainWindow):
         self.pkg_state.setToolTip(f"{len(pkgs)} game(s) installed in RPCS3's games folder: {private(self.hdd0_game)}\n"
                                   "Install takes the folder with your .pkg files. A PSN game also needs its .rap "
                                   "license beside them. RPCS3 installs them without opening its window.")
-        found = {str(g.eboot) for g in self.games}
-        self.steam_box.set_value(str(len(found & set(self.in_steam))))
+        self.clean_pill.setVisible(self.shortcuts > 0)
         self._show_play_time()
         self._show_rpcn()
 
@@ -770,15 +694,6 @@ class MainWindow(QMainWindow):
         self.table.blockSignals(True)
         self.table.setRowCount(len(self.games))
         for row, game in enumerate(self.games):
-            box = QTableWidgetItem()
-            box.setFlags(Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
-            box.setCheckState(Qt.CheckState.Checked if str(game.eboot) in self.in_steam or str(game.eboot) in self.moved
-                              else Qt.CheckState.Unchecked)
-            box.setToolTip(f"In Steam {self.doubles[str(game.eboot)] + 1} times: Update Steam leaves one"
-                           if str(game.eboot) in self.doubles else "In Steam" if str(game.eboot) in self.in_steam else
-                           f"Found again under a new name. In Steam as {self.in_steam.get(self.moved[str(game.eboot)], '?')}. "
-                           "Update Steam brings the shortcut up to date" if str(game.eboot) in self.moved else "Not in Steam")
-            self.table.setItem(row, STEAM, box)
             for column, text in ((GAME, game.title), (SERIAL, game.title_id), (VERSION, game.version),
                                  (FOLDER, game.folder.name or str(game.folder))):
                 self.table.setItem(row, column, QTableWidgetItem(text))
@@ -808,19 +723,6 @@ class MainWindow(QMainWindow):
         box.currentIndexChanged.connect(lambda _index, g=game, b=box: self.set_screen(g, b.currentData()))
         return box
 
-    def ticked(self) -> list[Game]:
-        return [g for row, g in enumerate(self.games)
-                if self.table.item(row, STEAM).checkState() == Qt.CheckState.Checked]
-
-    def steam_plan(self) -> tuple[list[Game], list[Game]]:
-        """(games to add or bring up to date, games to take out): the ticked ones in, the others out, and the
-        shortcuts of games no longer found out too."""
-        add = self.ticked()
-        found = {str(g.eboot) for g in self.games}
-        remove = [g for g in self.games if str(g.eboot) in self.in_steam and g not in add]
-        remove += [Game(Path(eboot), name) for eboot, name in self.in_steam.items() if eboot not in found]
-        return add, remove
-
     def _update_buttons(self) -> None:
         idle = not self.worker.running
         installed_ = bool(self.version)
@@ -830,17 +732,8 @@ class MainWindow(QMainWindow):
         self.remove_pill.setEnabled(idle and installed_)
         self.package_pill.setEnabled(idle and installed_)
         self.rpcs3_button.setEnabled(idle and installed_)
-        self.covers_button.setEnabled(idle)
+        self.clean_pill.setEnabled(idle)
         self.remove_game_pill.setEnabled(idle and self.chosen() is not None)
-        add, remove = self.steam_plan()
-        named = shortcuts.names(add)        # a name in Steam that differs (one from before the prefix) is renamed
-        changed = bool(remove) or bool(self.doubles) or any(self.in_steam.get(str(g.eboot)) != named[g.eboot]
-                                      or str(g.eboot) in self.no_cover for g in add)
-        self.steam_button.setEnabled(idle and changed and self.steam_dir is not None)
-        if self.steam_dir is None:
-            self.steam_button.setToolTip("Steam was never started on this system. Start it once first")
-        else:
-            self.steam_button.setToolTip(STEAM_TIP)
 
     # --- Actions ----------------------------------------------------------------------------------------------
 
@@ -1032,13 +925,6 @@ class MainWindow(QMainWindow):
             return
         self.say(f"{game.title}: {userdata.SCREENS[screen]}.")
 
-    def open_steam(self) -> None:
-        """The Steam link: Steam's library on the desktop (Steam starts when it does not run)."""
-        if self.open_url(STEAM_URL):
-            self.note("Steam was opened.")
-        else:
-            self.say("Steam could not be opened.", ok=False)
-
     def rpcs3_command(self, *args: str) -> list[str]:
         """The build of RPCS3 in use (emulator.command); it gets the app's RPCS3 folder where it is started."""
         return emulator.command(self.home, *args)
@@ -1138,18 +1024,19 @@ class MainWindow(QMainWindow):
         self.note("RPCS3's own window was opened.")
 
     def on_remove_game(self) -> None:
-        """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026, from the Windows Portable Suite's managers: before deleting anything, let
-        the user decide what to keep): a window lists what of the chosen game would go, a row each with its size,
-        every row ticked; unticking keeps it, Delete marked deletes the rows still ticked (read-only files too) off
-        the window's thread, its Steam shortcut through Steam, and Cancel deletes nothing. The saves and the licenses
-        stay."""
+        """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026, from the Windows Portable Suite's
+        managers: before deleting anything, let the user decide what to keep): a window lists what of the chosen game
+        would go, a row each with its size, every row ticked; unticking keeps it, Delete marked deletes the rows still
+        ticked (read-only files too) off the window's thread, its Steam shortcut through Steam, and Cancel deletes
+        nothing. The saves and the licenses stay."""
         game = self.chosen()
         if game is None:
             return
         if self.rpcs3_running():
             self.say(RUNNING_REMOVE, ok=False)
             return
-        items, why = library.removal_items(game, self.folders, self.games, self.hdd0_game, str(game.eboot) in self.in_steam)
+        items, why = library.removal_items(game, self.folders, self.games, self.hdd0_game,
+                                           str(game.eboot) in self.in_steam)
         if not items:
             self.say(why, ok=False)
             return
@@ -1160,7 +1047,7 @@ class MainWindow(QMainWindow):
         kept = [item.label for item in items if not item.delete]
         paths = [path for item in chosen for path in item.paths]
         take_out = any(item.key == library.STEAM_ITEM for item in chosen)
-        folder, closed, existing = self.steam_dir, self.steam_closed, self.in_steam
+        folder, closed = self.steam_dir, self.steam_closed
         title = game.title
 
         def job() -> tuple[bool, str]:
@@ -1169,7 +1056,8 @@ class MainWindow(QMainWindow):
                                                                                 for f in failed)]
             if take_out and folder is not None:
                 try:
-                    closed(lambda: steam.write_shortcuts(folder, shortcuts.changes([], [game], LOGO_PATH, existing)))
+                    closed(lambda: steam.write_shortcuts(
+                        folder, [shortcuts.removal(shortcuts.for_game(game))]))
                     gone.append("its shortcut in Steam")
                 except (steam.SteamError, steam.ShortcutError, OSError) as error:
                     failed.append(f"its Steam shortcut ({error})")
@@ -1183,8 +1071,8 @@ class MainWindow(QMainWindow):
 
     def on_start_game(self) -> None:
         """The Start game tab (owner, 29-11-2026, as BC-250 KytyPS5 Manager's): the chosen game started directly,
-        without Steam, in the app's play mode as its shortcut in Steam starts it (core's processes.start). Off the
-        window's thread, the line says the game runs once RPCS3 does."""
+        in the app's play mode (core's processes.start). Off the window's thread, the line says the game runs once RPCS3
+        does."""
         game = self.chosen()
         if game is None:
             self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
@@ -1214,97 +1102,27 @@ class MainWindow(QMainWindow):
                            "says why.")
         self._start(f"Starting {title}…", job)
 
-    def on_start_in_steam(self) -> None:
-        """The Start in Steam tab (owner, 12-11-2026, Start game until 29-11-2026): the chosen game started through
-        Steam, as its shortcut there starts it (steam://rungameid/ with the shortcut's number). Off the window's thread, with core's play(): a
-        Steam that does not run is started and waited for before the game's address is given, and the line says
-        the game runs only once RPCS3 does (owner, 20-11-2026, first in BC-250 shadPS4 Manager: Steam, started with
-        the address, came up and never started the game)."""
-        game = self.chosen()
-        if game is None:
-            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
+    def on_clean_steam(self) -> None:
+        """Steam Clean up (owner, 26-12-2026): every shortcut this app made goes out of Steam, with its artwork. The
+        games and the other shortcuts stay."""
+        if self.steam_dir is None or not self.shortcuts or self.worker.running:
             return
-        if self.worker.running:
-            self.say("Wait until what runs now has finished, then start the game.", ok=False)
-            return
-        number = (steam.shortcut_number(self.steam_dir, shortcuts.for_game(game))
-                  if self.steam_dir is not None and str(game.eboot) in self.in_steam else None)
-        if number is None:
-            self.say(f"{game.title} is not in Steam yet. Check it and press Update Steam first.", ok=False)
-            return
-        if self.rpcs3_running():
-            self.say(RUNNING_START, ok=False)
-            return
-        url, title = steam.play_url(number), game.title
-        play, open_url, started = self.steam_play, self.open_url, self.rpcs3_running
-
-        def job() -> tuple[bool, str]:
-            try:
-                play(url, open_url, started)
-            except steam.SteamError as error:
-                return False, f"{title} was not started: {error}"
-            return True, f"{title} runs, started through Steam."
-        self._start(f"Starting {title} through Steam, which starts first when it does not run…", job)
-
-    def on_update_steam(self) -> None:
-        if self.steam_dir is None:
-            return
-        add, remove = self.steam_plan()
-        if add and not self.version:
-            self.say("Install RPCS3 first. The games in Steam start it.", ok=False)
-            return
-        text = f"{len(add)} game(s) in Steam" + (f", {len(remove)} taken out." if remove else ".")
-        if self.doubles:
-            text += f"\n{sum(self.doubles.values())} double shortcut(s) taken out. Each game stays in Steam once."
+        count = _several(self.shortcuts)
+        text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
         if self.steam_running():
             text += "\n\nSteam closes for it and starts again in the background."
-        if not self._ask("Steam", text):
+        if not self._ask("Clean up Steam", text):
             return
-        folder, closed, existing = self.steam_dir, self.steam_closed, self.in_steam
-        key, home, get = covers.read_key(self.covers_key), self.covers_home, self.covers_get
+        folder, closed = self.steam_dir, self.steam_closed
 
         def job() -> tuple[bool, str]:
-            # The covers first, off the GUI thread; the artwork is drawn here too, on QImage only.
-            notes = (covers.fetch([(shortcuts.cover_name(g), g.title) for g in add], shortcuts.COVERS, key, home,
-                                  get) if key else [])
-            changes = shortcuts.changes(add, remove, LOGO_PATH, existing,
-                                        found=lambda g: covers.art(home, shortcuts.cover_name(g), shortcuts.COVERS))
-            found: dict[str, str] | None = {}
-            extra: list[str] = []
-
-            def change() -> None:
-                # Read back right after the write, while Steam is still closed (owner, 03-11-2026, from the Windows
-                # Portable Suite's managers: "it still says 0 games in Steam"): whether the shortcuts were written
-                # as the app reads them, before Steam touches the file. A failed read is said, not passed over.
-                nonlocal found
-                steam.write_shortcuts(folder, changes)
-                try:
-                    found = shortcuts.in_steam(folder)
-                except OSError as error:
-                    found = None
-                    extra.append(f"Steam's file could not be read back: {error}")
-
             try:
-                restarted = closed(change)
+                restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
-                return False, "\n".join([*notes, f"Steam was not changed: {error}"])
-            if found is not None:
-                missing = [g.title for g in add if str(g.eboot) not in found]
-                if missing:
-                    extra.append(f"Read back from Steam's file, {len(add) - len(missing)} of the {len(add)} game(s) "
-                                 f"are there. Missing: {', '.join(missing)}.")
+                return False, f"Steam was not changed: {error}"
             again = " Steam was closed for it and starts again in the background." if restarted else ""
-            return True, "\n".join([*notes, f"{len(add)} game(s) in Steam, under Non-Steam in the library"
-                                              f"{f'; {len(remove)} taken out' if remove else ''}.{again}", *extra])
-        self._start("Looking up covers and changing Steam's shortcuts…" if key else "Changing Steam's shortcuts…",
-                    job)
-
-    def on_covers(self) -> None:
-        """Asks for the suite's SteamGridDB API key; empty turns the lookup off (the covers kept stay in use)."""
-        if covers.edit_key(self, self.covers_key, "Update Steam"):
-            self.refresh()
-            self.say("The SteamGridDB key was changed." if covers.read_key(self.covers_key) else
-                     "The SteamGridDB key was taken out. The app keeps using the covers it already has.")
+            return True, f"{count} taken out of Steam.{again}"
+        self._start("Taking the shortcuts out of Steam…", job)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         if self.worker.running and not self._ask("Close", "A download, an install of packages or a change to "

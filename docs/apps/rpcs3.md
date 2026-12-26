@@ -9,11 +9,10 @@ open-source PS3 emulator. The app does these things for you:
 
 - It installs the RPCS3 build it was made with.
 - It takes the PS3's firmware.
-- It finds your games and adds them to Steam.
+- It finds your games.
 
-A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
-[**Start game**](#start-game) starts the chosen game directly,
-without Steam. [**Start in Steam**](#start-in-steam) starts it through Steam.
+[**Start game**](#start-game) starts the chosen game. [Win Game Loader](loader.md) lists and starts them too. The app puts
+no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
 
 The app sets RPCS3 up for that:
 
@@ -34,7 +33,6 @@ what others found.
   cannot ship it. Download the firmware from
   [PlayStation's firmware page](https://www.playstation.com/en-us/support/hardware/ps3/system-software/). Then put
   it in `Games\PS3\Firmware` in your user folder. The app gives it to RPCS3.
-- **Steam**, started at least once, to start the games from Steam.
 - About 145 MB for each RPCS3 build.
 - **Windows 11**. RPCS3 comes as a `.7z` archive, which Windows 11's own `tar` unpacks. The `tar` of Windows 10
   cannot, and **Install** then says so.
@@ -57,23 +55,21 @@ well, and orange when not. Hold the pointer over a symbol to read its state in f
 
 - **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
 - **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**, Steam's logo, is green while Steam runs and is signed in, and orange when it is not
 - **RPCN**, a globe, shows the state of RPCS3's online service, see [RPCN](#rpcn)
 - **Info**, an *i*, shows the app's version and the links to RPCS3's release notes and to this wiki on a click
 
 The window is black with silver text, whatever theme you choose in the portal.
 
-A game started from Steam reads the controller that is connected when it starts. So switch your controller on
-first. A game in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
+A game reads the controller that is connected when it starts. So switch your controller on first.
 
-Under the header is a second row of five pills.
+Under the header is a second row of pills.
 Each pill shows what it is for on top and what it does under it:
 
 - **Games Install**
 - **Games Uninstall**
-- **Available in Steam**, which counts your games in Steam
 - **RPCN Account**. See [RPCN](#rpcn).
 - **Play time**, the time spent in all your games together, as RPCS3 counts it. The tooltip shows each game's time.
+- **Steam Clean up**, only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
 
 Your disc games and the firmware go into the app's own folder. See [Where your games go](#where-your-games-go). You
 never choose or browse to a folder for them.
@@ -83,16 +79,15 @@ Below the pills are two columns. The first column has five lines: **RPCS3:**, **
 column shows the **Installed version:** of RPCS3. Under it, **Recording** and **Screenshot** name the keys of
 [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot).
 
-Then comes a row of six tabs:
+Then comes a row of five tabs:
 
 - **Your games**
 - **Start game**
-- **Start in Steam**
 - **Memory cards**
 - **View logs**
 - **Clear logs**
 
-**Start game**, **Start in Steam** and **Clear logs** are buttons.
+**Start game** and **Clear logs** are buttons.
 
 The state lines say this:
 
@@ -138,7 +133,7 @@ The state lines say this:
 ### Versions
 
 The version box in the header is a pill. A click opens the list of the RPCS3 builds you installed. A check mark shows
-the one in use. Pick another build to put it in use. The games in Steam start whichever build is in use. Every build
+the one in use. Pick another build to put it in use. A game starts in whichever build is in use. Every build
 shares RPCS3's own folder, with the firmware, saves, settings and installed games.
 
 **Manage versions…** under the list opens the version manager. It has two parts:
@@ -208,13 +203,25 @@ A game that is running ends without saving.
 **Games Uninstall**, the pill above, deletes the chosen game from the disk.
 
 1. A window first lists what would go, a row each with its size. For a disc game, that is its folder and its update
-   in RPCS3's games folder. For a package game, it is the game's folder there. The game's Steam shortcut is in the
-   list too, when the game is in Steam.
+   in RPCS3's games folder. For a package game, it is the game's folder there. The game's old shortcut in Steam
+   is in the list too, when there is one.
 2. Every row is checked. Uncheck what you want to keep.
 3. Press **Delete marked**. **Cancel** deletes nothing.
 
 The saves and the licenses stay. The app will not delete a game at the top of a drive, or one in a folder that
 holds another game. The line under the tabs then says so. Delete such a game by hand.
+
+The **i** under the list says in short what **Start game** and **Screen setting** do.
+
+#### Old shortcuts in Steam
+
+Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
+to Steam anymore. The shortcuts it made before keep working until you take them out.
+
+While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** is there. It asks
+first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts
+in Steam. Steam keeps these files in memory. So Steam closes for the change, and starts again in the background when it
+was running.
 
 #### Screen setting
 
@@ -230,61 +237,15 @@ configuration. The app changes its two lines and leaves the rest.
 The app writes the choice the moment you change it, while RPCS3 does not run. RPCS3 writes its own settings when it
 closes, over any change made meanwhile.
 
-#### Steam
-
-Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games. Their
-pictures are the game's own icon and background. Its icon (`ICON0.PNG`) is the logo on the banner. The app takes out
-the games you unchecked, and the games it no longer finds. Steam keeps these files in memory. So Steam closes for the
-change and starts again.
-
-The info symbol under the list says in short what the boxes, **Screen setting** and **Start game** do. **Steam** in
-its text is a link. It opens Steam's library, and Steam starts when it does not run.
-
-In Steam, each game's name starts with its system, for example **[PS3] Demon's Souls**. So it stands apart in
-Steam's menus from the same title on Steam or on another system. A game whose name in Steam differs from its title
-in the app is renamed the next time you press **Update Steam**. Until then, **Update Steam** is on for it. Steam sees
-the renamed game as a new one. Its play time stays. A controller layout or collection you set for it in Steam has to
-be set again.
-
-The games are in the library under **Non-Steam**. Each one starts the game alone in RPCS3, full screen, in the
-[play mode](#the-play-mode). On the controller, **Share + Options** together open RPCS3's own menu with **Exit
-Game**. See [Controllers](#controllers).
-
-##### Covers
-
-A PS3 game has no cover in the shape Steam's library uses. So the app draws one, with the game's icon and its title
-on a dark background. You can enter a SteamGridDB API key under **Steam artwork…**. One key serves the whole suite.
-With the key, the app takes a cover from SteamGridDB for each game instead. The background and the logo on the game's
-page stay the game's own. The app looks up a game by its title as the list shows it.
-[Covers from SteamGridDB](covers.md) has the key, how the app looks up a game and how to use a picture of your own.
-
-#### A game in Steam more than once
-
-The app checks whether a game has more than one shortcut in Steam. When one has, the line under the tabs names the
-game and says how often it is there. The tooltip of its **In Steam** box says the same. **Update Steam** is then on
-for it. It leaves one shortcut of each game, with the latest play time, and takes the others out. Its question says
-how many double shortcuts go.
-
 #### Start game
 
 The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
-directly in RPCS3, without Steam. It starts full screen in the [play mode](#the-play-mode), as its shortcut in Steam
-starts it. The game need not be in Steam.
+directly in RPCS3. It starts full screen in the [play mode](#the-play-mode), as [Win Game Loader](loader.md) starts it.
+On the controller, **Share + Options** together open RPCS3's own menu with **Exit Game**. See
+[Controllers](#controllers).
 
 The line under the tabs says **Starting…** until RPCS3 runs. When RPCS3 does not run within 30 seconds, the line
 says so. The emulator log under **View logs** then says why. While RPCS3 already runs, the app starts no second game.
-
-#### Start in Steam
-
-The tab beside Start game, **Start in Steam**, is a button. Choose a game in the table and click it. The game starts
-through Steam, as its shortcut in Steam starts it.
-
-When Steam does not run, the app starts Steam first and waits until it is signed in. That takes a while. Then the
-app starts the game. The line under the tabs says **Starting…** until RPCS3 runs. It says so when Steam did not
-start the game. While RPCS3 already runs, the app starts no second game. The tab you were on stays open.
-
-The app does not start a game that is not in Steam yet. The line under the tabs then says to check it and press
-**Update Steam** first.
 
 #### Record a game
 
@@ -301,7 +262,8 @@ managers have the same keys.
 A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
 lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
-Start the game from Steam or with **Start game**. A game that RPCS3 opened from its own window cannot be recorded.
+Start the game from Win Game Loader or with **Start game**. A game that RPCS3 opened from its own window cannot be
+recorded.
 
 #### Take a screenshot
 
@@ -319,7 +281,7 @@ without a recording.
 The app sets these by itself, before RPCS3's window first opens:
 
 - RPCS3's welcome dialog off. It would first wait for a check in "I have read the Quickstart guide".
-- RPCS3's question before a game's window closes off ("Exit Game?"). A game closed from Steam would stop at it.
+- RPCS3's question before a game's window closes off ("Exit Game?"). A game that the play mode closes would stop at it.
 - RPCS3's own update check off. See [New RPCS3 builds](#new-rpcs3-builds).
 - RPCS3's dark style when the suite's theme is dark. The welcome dialog would have offered it.
 - Player 1 on your controller. See [Controllers](#controllers).
@@ -364,8 +326,8 @@ This tab shows everything the app said and did, with the time. The log holds the
 
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\win-rpcs3.log`. The file turns over at 1 MB.
 The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
-tab. It also removes the three older files. The log holds what the app did. It holds neither your SteamGridDB key
-nor anything personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
+tab. It also removes the three older files. The log holds what the app did. It holds nothing
+personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
 
 Two buttons sit above the log. **Win RPCS3 Manager** shows the app's own log. **RPCS3** shows what RPCS3 wrote
 while the last games ran. The [play mode](#the-play-mode) writes it to
@@ -434,11 +396,11 @@ address to the server once, and does not keep it.
 
 ## The play mode
 
-A game's shortcut in Steam does not start RPCS3 itself. It starts the app's own program with `--play`, which starts
-RPCS3 with the game alone, full screen. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows
-no window of the app.
+**Start game** and [Win Game Loader](loader.md) do not start RPCS3 itself. They start the app's own program with
+`--play`, which starts RPCS3 with the game alone, full screen. An old shortcut in Steam does the same. The play mode
+shows no window of the app.
 
-- The shortcuts keep working when another RPCS3 build is put in use. The play mode starts whichever build is in use.
+- The play mode starts whichever RPCS3 build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.
   RPCS3 then has ten seconds to close before the app ends it.
 - The play mode gives RPCS3 its own folder, with the firmware, saves, settings and installed games.
@@ -510,16 +472,11 @@ default sound output. What ffmpeg says goes to `recording.log` beside the app's 
 [Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
 manager.
 
-### A game renamed, moved or gone
+### A game that is gone
 
-A game keeps its mark when you rename or move it after it was put in Steam. The app knows each game in Steam by its
-code. When a game has no code, the app knows it by its file's size.
-
-- On **Refresh**, the app finds the game again under its new name, checked, and says so under the tabs.
-- **Update Steam** then takes the old shortcut out and puts the game in under its new name.
-
-A shortcut to a game that is no longer there does not start RPCS3. The game may be deleted, or on a drive that is not
-in. A window then says which file is missing and what to do. It closes by itself, so Steam sees the game end.
+A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam
+then does not start RPCS3. A window says which file is missing and what to do. The window closes by itself, so Steam sees
+the game end.
 
 ## What goes where
 
@@ -541,13 +498,12 @@ in. A window then says which file is missing and what to do. It closes by itself
 | The emulator log | `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\emulator.log` |
 | What ffmpeg said in the last recording | `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\recording.log` |
 | Recordings and screenshots | Your **Videos** and **Pictures** folders |
-| The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
-| The pictures found on SteamGridDB | `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\covers` |
-| The SteamGridDB key | `%APPDATA%\bc250-windows-suite\steamgriddb-key` |
+| The old shortcuts in Steam | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
+| The covers an earlier version kept | `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\covers` |
 
 RPCS3 can keep its drives elsewhere, in its **Configuration > Virtual File System**. The app reads where they are.
 
-Nothing goes in the registry. The app only reads Steam's folder and sign-in state there.
+Nothing goes in the registry. The app only reads Steam's folder there.
 
 ## Install and remove
 
@@ -570,8 +526,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the RPCS3 it installed. RPCS3's own folder always stays, with the firmware, your saves,
-settings and installed games. Your games stay too. The games in Steam then no longer start. So take them out first.
-Uncheck them and press **Update Steam**.
+settings and installed games. Your games stay too. Win Game Loader then no longer starts your PS3
+games. Old shortcuts in Steam no longer start either. So press **Steam Clean up** first when it is there.
 
 ## Disclaimer
 

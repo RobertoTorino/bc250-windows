@@ -11,7 +11,7 @@ The Windows build is a .7z with rpcs3.exe and the files it comes with (its Qt DL
 Windows' own tar unpacks it (core's builds.tar_unpack; Windows 11's reads a .7z). Each build goes to
 %LOCALAPPDATA%\\bc250-windows-suite\\win-rpcs3\\emulator\\<version>\\, and the file "current" there names the one in
 use, with the program's size in the build's build.json, so replaced() knows the size it had. The app's play mode
-starts that one, so the Steam shortcuts keep working when the version changes.
+starts that one, so a game starts whichever build is in use.
 
 RPCS3 on Windows keeps its data beside its program, which would give every build its own. So the app starts RPCS3
 with RPCS3_CONFIG_DIR set to the app's RPCS3 folder, RPCS3's own variable for that folder (fs::get_config_dir in

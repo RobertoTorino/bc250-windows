@@ -100,7 +100,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-ppsspp\\app\\Win-PP
 
 [apps.rpcs3]
 name = "Win RPCS3 Manager"
-summary = "Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, finds your games and adds them to Steam."
+summary = "Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, and finds your games."
 tag = "win-rpcs3-v0.16.0"
 sha256 = "73bb9fe0621a3b673cb893502cb5be668f3a522010c89ffd2597b515b98e9abe"
 required = false

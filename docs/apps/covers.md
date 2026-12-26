@@ -19,7 +19,7 @@ A game rarely brings these itself, so the managers draw them. With a SteamGridDB
 
 | Managers | What comes from SteamGridDB |
 |---|---|
-| KytyPS5, RPCS3, Vita3K | The cover. The banner, the wide picture and the logo stay the game's own pictures. |
+| KytyPS5, Vita3K | The cover. The banner, the wide picture and the logo stay the game's own pictures. |
 
 ## The key
 
@@ -51,7 +51,7 @@ title is not its name, or when it shares its name with another game.
 ## Your own pictures
 
 The app looks up a game once and keeps what it found in its `covers` folder. That folder is
-`%LOCALAPPDATA%\bc250-windows-suite\<app>\covers`, where `<app>` is the manager's ID, such as `win-rpcs3`. A later
+`%LOCALAPPDATA%\bc250-windows-suite\<app>\covers`, where `<app>` is the manager's ID, such as `win-vita3k`. A later
 change to Steam takes the same pictures, also offline.
 
 The files are named like Steam's own. The name starts with the game's ID, which is its title ID or serial as the

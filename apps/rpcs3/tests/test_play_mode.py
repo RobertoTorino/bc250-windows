@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The play mode (python -m rpcs3_manager --play ...), as a game's Steam shortcut starts it: RPCS3's build in use with
-the shortcut's arguments, in RPCS3's folder, with RPCS3_CONFIG_DIR naming the app's RPCS3 folder while it runs; no
+"""The play mode (python -m rpcs3_manager --play ...), as Start game and Win Game Loader start it: RPCS3's build in
+use with the game's arguments, in RPCS3's folder, with RPCS3_CONFIG_DIR naming the app's RPCS3 folder while it runs; no
 RPCS3, or a game that is gone, starts nothing."""
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The controllers connected, as SDL lists them: core's controller reader (bc250_core.gamepad, pygame-ce), which the
 play mode reads too. The window says when there is none (owner, 24-10-2026: a controller switched off by its idle
-timer left a game without one), since a game started from Steam reads the controller that is there when it starts.
+timer left a game without one), since a game reads the controller that is there when it starts.
 
 The names are also the ones player 1 is written under (userdata.write_pads). RPCS3 names a controller by SDL's
 gamepad name too, with SDL 3.4 built in, where pygame-ce has SDL 2.32. Both name PlayStation, Xbox and Switch Pro

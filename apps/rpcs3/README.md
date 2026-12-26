@@ -7,7 +7,7 @@
 
 # Win RPCS3 Manager
 
-Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, finds your games and adds them to Steam.
+Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, and finds your games.
 
 How to install and use it: [Win RPCS3 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/rpcs3/).
 

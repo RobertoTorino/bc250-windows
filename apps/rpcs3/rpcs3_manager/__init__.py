@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plays PS3 games with RPCS3. It installs a pinned build, takes the PS3 firmware, finds your games and adds them to
-Steam."""
+"""Plays PS3 games with RPCS3. It installs a pinned build, takes the PS3 firmware and finds your games."""
 
 APP_NAME = "Win RPCS3 Manager"
 APP_ID = "win-rpcs3"
