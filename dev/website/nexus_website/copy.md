@@ -120,7 +120,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | consoles | Your PS4 or PS5, streamed to the board. |
 | clb | Your XBOX or XBOX Cloud Gaming, streamed to the board. |
 | shadps4 | PS4 games with shadPS4, from your .pkg files to a game you can start. |
-| kytyps5 | PS5 games with KytyPS5, added to Steam. |
+| kytyps5 | PS5 games with KytyPS5, dumped from your own PS5. |
 | rpcs3 | PS3 games with RPCS3 and your own firmware. |
 | pcsx2 | PS2 games with PCSX2 and your own BIOS. |
 | ppsspp | PSP games with PPSSPP, from your own discs. |

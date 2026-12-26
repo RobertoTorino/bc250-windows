@@ -64,7 +64,6 @@ nav:
   - Apps:
       - apps/index.md
       - App categories: apps/categories.md
-      - Covers from SteamGridDB: apps/covers.md
       - Recording and screenshots: apps/recording.md
       - Sustainable:
           - EFI Bootloader: apps/bootloader.md

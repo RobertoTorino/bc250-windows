@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam."""
+"""Plays PS5 games with the KytyPS5 emulator. It installs a pinned build and finds your games."""
 
 APP_NAME = "Win KytyPS5 Manager"
 APP_ID = "win-kytyps5"

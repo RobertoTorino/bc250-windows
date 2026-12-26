@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The play mode (python -m kytyps5_manager --play ...), as a game's Steam shortcut starts it: KytyPS5's build in use
-with its log file and the shortcut's arguments, started in the folder that holds its saves; no KytyPS5, or a game
+"""The play mode (python -m kytyps5_manager --play ...), as Start game and Win Game Loader start it: KytyPS5's build
+in use with its log file and the game's arguments, started in the folder that holds its saves; no KytyPS5, or a game
 that is gone, starts nothing."""
 
 from __future__ import annotations

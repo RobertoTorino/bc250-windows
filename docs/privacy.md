@@ -81,9 +81,6 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
   sign-in happens in your browser. Its window and log mask the account ID, the online ID and the consoles' addresses.
 - **Firmware page** in [Win SSD Check](apps/ssd.md#firmware-updates) opens your default browser at the drive maker's firmware page. For
   another maker it opens a Google search (`www.google.com`). The drive's model goes there.
-- [Win KytyPS5 Manager](apps/kytyps5.md#covers) takes the games' pictures for Steam from SteamGridDB
-  (`www.steamgriddb.com`). It does this only with an API key you enter. [Covers from SteamGridDB](apps/covers.md) has the
-  rest.
 - **Translate** in [Win PPSSPP Manager](apps/ppsspp.md#renaming-the-files) opens your default browser at Google
   Translate (`translate.google.com`). The game's title goes there.
 - The [portal](portal.md) shows the weather in its status only for a place you choose on its Settings page. The

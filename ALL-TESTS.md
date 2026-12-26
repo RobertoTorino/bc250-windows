@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4122 test functions (4122 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4113 test functions (4113 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -20,7 +20,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/cores](#appscores) | 10 | 127 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
-| [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
+| [apps/kytyps5](#appskytyps5) | 6 | 58 |  |
 | [apps/loader](#appsloader) | 3 | 39 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4122** | **0 s** |
+| **All** | | **4113** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1328,7 +1328,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/kytyps5
 
-67 tests in 6 files.
+58 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1360,45 +1360,36 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_a_failed_install_says_so` |  |  | A failed install says so. |
 | `test_main_window.py` | `test_remove` |  |  | Remove. |
-| `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes and Start game do, and Steam in it is a link the app opens itself. |
-| `test_main_window.py` | `test_steam_added_and_taken_out` |  |  | Steam added and taken out. |
-| `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
-| `test_main_window.py` | `test_games_in_steam_need_kyty` |  |  | Games in steam need kyty. |
-| `test_main_window.py` | `test_no_steam` |  |  | No steam. |
-| `test_main_window.py` | `test_the_look_in_the_suites_accent` |  |  | BC-250 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, a third of the width each, the tabs. |
+| `test_main_window.py` | `test_the_look_in_the_suites_accent` |  |  | BC-250 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, a quarter of the width each, the tabs. |
 | `test_main_window.py` | `test_a_newer_build_is_mentioned` |  |  | A newer build is mentioned. |
 | `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
 | `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
-| `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, BC-250 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more (no Play time: KytyPS5 counts none); the six tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
-| `test_main_window.py` | `test_covers_with_the_suites_key` |  |  | Steam artwork… keeps the suite's key; Update Steam then looks up the game by its title and puts SteamGridDB's cover in place of the drawn portrait, and a game in Steam not looked up yet makes the button do something again. |
+| `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, BC-250 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more (no Play time: KytyPS5 counts none); the five tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  |  | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode with what the game's shortcut in Steam gives it, not through Steam, and waits until KytyPS5 runs; a game need not be in Steam. |
-| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game until 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode, as Win Game Loader does, and waits until KytyPS5 runs. |
 | `test_main_window.py` | `test_the_controller_state_beside_the_title` |  |  | Controller connected or No controller (owner, 18-11-2026: as the other managers show it), from SDL's list of controllers, looked at again every few seconds; a reader that cannot read them is said too. |
 | `test_main_window.py` | `test_the_controller_reader_asks_sdl` |  |  | The controller reader asks sdl. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in BC-250 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
-| `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in BC-250 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 06-12-2026: green while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_kyty_is_on_while_kyty_runs_and_ends_it_at_once` |  |  | Exit KytyPS5 (owner, 22-11-2026): the first button beside KytyPS5 settings, on only while KytyPS5 runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_kyty_processes_are_found_and_ended_with_what_they_started` |  |  | The matcher finds KytyPS5's process; end() ends what it started first, then KytyPS5. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what KytyPS5 printed (emulator.log beside it, which the play mode writes with KytyPS5's own log copied in: core's gamelog). |
-| `test_main_window.py` | `test_each_games_screen_setting` |  |  | The Screen setting column: full screen until another is chosen, kept in the app's settings per game, on Start game's line at once and on a game in Steam's with Update Steam, which lights up for it. |
+| `test_main_window.py` | `test_each_games_screen_setting` |  |  | The Screen setting column: full screen until another is chosen, kept in the app's settings per game, and on Start game's line at once. |
 | `test_main_window.py` | `test_memory_cards_opens_the_save_folder` |  |  | Memory cards, a tab that is a button: the folder with KytyPS5's saves in Explorer, once there is one. |
+| `test_main_window.py` | `test_clean_up_takes_every_shortcut_of_the_app_out_of_steam` |  |  | Steam Clean up (owner, 26-12-2026: Win Game Loader starts the games): there only while Steam has shortcuts this app made. |
+| `test_main_window.py` | `test_clean_up_says_why_steam_was_not_changed` |  |  | Clean up says why steam was not changed. |
+| `test_main_window.py` | `test_without_steam_there_is_nothing_to_clean_up` |  |  | Without steam there is nothing to clean up. |
+| `test_main_window.py` | `test_games_uninstall_takes_the_old_shortcut_too` |  |  | Games uninstall takes the old shortcut too. |
 | `test_play_mode.py` | `test_play_starts_kytyps5_with_the_game` |  |  | Play starts kytyps5 with the game. |
 | `test_play_mode.py` | `test_a_game_that_is_gone_starts_nothing` |  |  | A game that is gone starts nothing. |
 | `test_play_mode.py` | `test_kytyps5_that_cannot_start_is_an_error` |  |  | Kytyps5 that cannot start is an error. |
 | `test_play_mode.py` | `test_the_game_in_the_arguments` |  |  | The game in the arguments. |
 | `test_play_mode.py` | `test_the_emulator_log_and_the_recording_keys_go_with_the_game` |  |  | While the game runs, KytyPS5's own log (kyty.log, --printf-output-file) is copied into the emulator log beside the app's log (core's gamelog, View logs shows it), and Alt+F8 to Alt+F11 record the game, named after its title (core's recorder; record.py). |
 | `test_shortcuts.py` | `test_the_screen_settings_options` |  |  | The screen settings options. |
-| `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
-| `test_shortcuts.py` | `test_a_game_at_the_top_of_a_drive_keeps_its_closing_quote` |  |  | A backslash before the closing quote would take the quote with it, so the folder gets a dot. |
-| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_runs_the_play_mode_through_powershell` |  |  | A shortcut from the checkout runs the play mode through powershell. |
-| `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
-| `test_shortcuts.py` | `test_add_then_take_out` |  |  | Add then take out. |
-| `test_shortcuts.py` | `test_a_line_that_is_not_the_screen_settings` |  |  | A game in Steam whose Screen setting changed: Update Steam has its line to bring up to date. |
-| `test_shortcuts.py` | `test_the_artwork_from_the_games_own_pictures` |  |  | The artwork from the games own pictures. |
-| `test_shortcuts.py` | `test_a_cover_from_steamgriddb_in_place_of_the_drawn_portrait` |  |  | A cover from steamgriddb in place of the drawn portrait. |
+| `test_shortcuts.py` | `test_the_launch_line` |  |  | The launch line. |
+| `test_shortcuts.py` | `test_whose_shortcut_it_is` |  |  | Whose shortcut it is. |
+| `test_shortcuts.py` | `test_a_game_at_the_top_of_a_drive` |  |  | The folder gets a dot there, for the closing quote in a shortcut (core's ps5_screen.folder). |
+| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_is_the_apps_too` |  |  | A shortcut from the checkout is the apps too. |
+| `test_shortcuts.py` | `test_taken_out_with_their_artwork_beside_other_shortcuts` |  |  | Taken out with their artwork beside other shortcuts. |
 
 ## apps/loader
 

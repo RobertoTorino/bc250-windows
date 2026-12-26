@@ -296,7 +296,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-console-link\\app\\
 
 [apps.kytyps5]
 name = "Win KytyPS5 Manager"
-summary = "Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam."
+summary = "Plays PS5 games with the KytyPS5 emulator. It installs a pinned build and finds your games."
 tag = "win-kytyps5-v0.16.0"
 sha256 = "37f55ccf8bbfb650e94f567e84073a83942868681dee35be0c534b6258163f12"
 required = false

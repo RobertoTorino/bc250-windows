@@ -9,7 +9,7 @@ checked against the SHA-256 GitHub publishes for it.
 
 The zip holds kyty_emulator.exe and the files it comes with. Each build goes to
 %LOCALAPPDATA%\\bc250-windows-suite\\win-kytyps5\\emulator\\<build>\\, and the file "current" there names the one in
-use. The app's play mode starts that one, so the Steam shortcuts keep working when the build changes.
+use. The app's play mode starts that one, so a game starts whichever build is in use.
 
 KytyPS5 keeps its saves and caches in the folder it is started from (_SaveData and the others, libSaveData.cpp at
 the pinned commit), which would give every build its own when started beside its program. So the app starts it

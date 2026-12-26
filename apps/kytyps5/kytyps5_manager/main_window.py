@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The main window, built as Win Xenia Manager's (every manager's design): the header with KytyPS5's pills (its
-version, Install, Uninstall) and Refresh, and the state symbols; a row with the games' Uninstall pill and Available
-in Steam; the state of each (KytyPS5, the game folder) in a line, with the installed version beside them; then the
-tabs: the games found, each with a box for Steam and its Screen setting, and the app's log, with Clear logs beside
-it. Downloading KytyPS5, asking GitHub for a newer one and changing Steam's files run off the GUI thread; nothing
-here needs an administrator. The look is the managers' black design with the amber (core's gaming.py, through
-style.py). Steam artwork… takes the suite's SteamGridDB API key, with which Update Steam looks up each game's cover
-first (core's covers).
+version, Install, Uninstall) and Refresh, and the state symbols; a row with the games' Uninstall pill; the state of each
+(KytyPS5, the game folder) in a line, with the installed version beside them; then the tabs: the games found, each with
+its Screen setting, and the app's log, with Clear logs beside it. Downloading KytyPS5, asking GitHub for a newer one and
+changing Steam's files run off the GUI thread; nothing here needs an administrator. The look is the managers' black
+design with the amber (core's gaming.py, through style.py).
 
-Start game starts the chosen game directly, without Steam, in the app's play mode as its shortcut in Steam does, and
-Start in Steam through Steam. Memory cards opens the folder with KytyPS5's saves. A game's Screen setting is kept
-in the app's settings and goes on the line that starts the game (ps5_screen.py). What the window says it also writes to
-the app's log (core's applog), shown in the View logs tab."""
+Nothing goes into Steam any more: Win Game Loader starts the games (owner, 26-12-2026). Steam Clean up, the last pill of
+the second row, takes out the shortcuts that earlier versions made, and is there only while Steam has some.
+
+Start game starts the chosen game directly, in the app's play mode. Memory cards opens the folder with KytyPS5's saves. A
+game's Screen setting is kept in the app's settings and goes on the line that starts the game (ps5_screen.py). What the
+window says it also writes to the app's log (core's applog), shown in the View logs tab."""
 
 from __future__ import annotations
 
@@ -26,9 +26,9 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout,
                              QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bc250_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
+from bc250_core import SUITE_MANUAL_URL, applog, steam, window_title
 from bc250_core import __version__ as CORE_VERSION
-from bc250_core import keep, processes, renamed
+from bc250_core import keep, processes
 from bc250_core import builds, recorder
 from bc250_core import ps5_screen as screen
 from bc250_core import symbols
@@ -40,22 +40,19 @@ from bc250_core.platform import open_path, outside_bundle, private
 from bc250_core.ps5_games import MAX_DEPTH, Game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
-from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
+from bc250_core.widgets import AppHeader, WrappedLabel
 
-from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, shortcuts, style
+from . import APP_ID, APP_NAME, INFO, __version__, controllers, emulator, library, shortcuts, style
 from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/kytyps5/"
-STEAM_TIP = "Add the checked games to Steam and take out the others. Steam closes for it and starts again"
+CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. When Steam runs, it closes for it and "
+             "starts again")
 START_TIP = "Start the game chosen under Your games directly, without Steam"
-START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
 SAVES_TIP = "Open the folder with KytyPS5's saves, a folder for each game by its ID"
 EXIT_TIP = "End KytyPS5 at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
-STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
-STEAM_OFF = "Steam does not run or is not signed in. Start Steam and sign in before you start a game."
-STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it does not run
-STEAM, GAME, SERIAL, VERSION, FOLDER, SCREEN = range(6)     # the table's columns
+GAME, SERIAL, VERSION, FOLDER, SCREEN = range(5)     # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower
 HEIGHT = 606                            # the window opens this high; it was 800
 # The emulator's line: the state alone, the same words in every manager; the version and the
@@ -68,11 +65,16 @@ START_WAIT = 30                         # seconds Start game waits for KytyPS5 t
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk. A window first lists what would go, "
                       "and you uncheck what to keep. Nothing is deleted before you confirm")
 
-def open_outside(url: str) -> bool:
-    """A steam:// address handed to Windows, which gives it to Steam. A Steam it starts does not see what the app set
-    up for itself (core's outside_bundle)."""
+
+def open_outside(path: str) -> bool:
+    """A folder handed to Windows, which opens it in Explorer. What it starts does not see what the app set up for
+    itself (core's outside_bundle)."""
     with outside_bundle():
-        return open_path(url)
+        return open_path(path)
+
+
+def _several(count: int) -> str:
+    return "1 shortcut" if count == 1 else f"{count} shortcuts"
 
 
 class KytyPS5Settings(SettingsStore):
@@ -102,23 +104,19 @@ class MainWindow(QMainWindow):
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = emulator.unpack,
                  steam_closed=steam.with_steam_closed,
                  steam_running=steam.steam_running, newer_release=emulator.newer_release,
-                 covers_home: Path | None = None, covers_get: covers.Get = covers._get, covers_key: Path | None = None,
                  user_home: Path | None = None, drives: Callable[[], list[Path]] = library.removable_drives,
                  kyty_home: Path | None = None, kyty_running=emulator.running, kyty_end=emulator.end,
                  log_path: Path | None = None, open_url=open_outside,
                  pads: controllers.Reader | None = None,
-                 steam_play=steam.play, game_start=processes.start):
+                 game_start=processes.start):
         """*home*: where the app installs KytyPS5; *kyty_home*: the folder KytyPS5 is started from, with its saves;
         *kyty_running*: whether KytyPS5 runs; *kyty_end*: ends it; *steam_dir*: Steam's folder (None: looked up);
         *fetch*: the download of KytyPS5 and *unpack*: how its archive is unpacked; *steam_closed* and
         *steam_running*: closing Steam for a change and asking whether it runs; *newer_release*: asks GitHub for a
-        newer KytyPS5; *covers_home*, *covers_get* and *covers_key*: where the pictures from SteamGridDB are kept, how
-        SteamGridDB is asked and the suite's key file (tests never touch the real ones); *user_home*: the home folder
-        with the app's own game folder (library.fixed); *drives*: the removable drives looked at for one;
-        *log_path*: the app's log file, as the View logs tab shows it (__main__ set it up); *open_url*: opens a URL or
-        a folder on the desktop (the Steam link, the save folder); *pads*: the controller reader behind the
-        controller state. *steam_play*: starts a game by its Steam address and waits until it runs (Start in Steam);
-        *game_start*: starts a command directly, without Steam (Start game)."""
+        newer KytyPS5; *user_home*: the home folder with the app's own game folder (library.fixed); *drives*: the
+        removable drives looked at for one; *log_path*: the app's log file, as the View logs tab shows it (__main__ set
+        it up); *open_url*: opens a folder on the desktop (the save folder); *pads*: the controller reader behind the
+        controller state. *game_start*: starts a command directly (Start game)."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower
         self.resize(WIDTH, HEIGHT)
@@ -133,12 +131,8 @@ class MainWindow(QMainWindow):
         self.drives = drives
         self.steam_closed = steam_closed
         self.steam_running = steam_running
-        self.covers_home = covers_home or covers.covers_home(APP_ID)
-        self.covers_get = covers_get
-        self.covers_key = covers_key
         self.log_path = log_path or applog.log_file(APP_ID)
         self.open_url = open_url
-        self.steam_play = steam_play
         self.game_start = game_start
         self.pads = pads or controllers.Reader()        # SDL's list of controllers, for the controller state
         self.controllers: list[str] | None | bool = False   # the controllers last seen; False before the first look
@@ -153,13 +147,8 @@ class MainWindow(QMainWindow):
         self.worker.finished.connect(self._job_done)
         self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
-        self.in_steam: dict[str, str] = {}
-        self.moved: dict[str, str] = {}               # a game found again under another name: its file in Steam
-        self._moved_said: set[str] = set()
-        self.no_cover: set[str] = set()               # games in Steam not yet looked up on SteamGridDB, with a key
-        self.doubles: dict[str, int] = {}             # games in Steam more than once: how many shortcuts too many
-        self.old_lines: set[str] = set()              # games in Steam whose launch line is not their Screen setting's
-        self._doubles_said: dict[str, int] = {}
+        self.in_steam: set[str] = set()                 # the games Steam has a shortcut of this app for, by eboot.bin
+        self.shortcuts = self._shortcuts_said = 0       # how many shortcuts of this app Steam has, and as last said
         self.version = ""                               # the installed KytyPS5, "" when none is
         self.folders: list[Path] = []
 
@@ -170,15 +159,10 @@ class MainWindow(QMainWindow):
         header.add_action(self.pill)
         self.controller = style.state_symbol("Controller", symbols.gamepad)    # whether a controller is connected
         header.add_action(self.controller)
-        self.steam_state = style.state_symbol("Steam", symbols.steam)    # whether Steam runs and is signed in
-        header.add_action(self.steam_state)                 #: a game in Steam starts only then
-        self._steam_on: bool | None = None
         self.controller_timer = QTimer(self)
         self.controller_timer.setInterval(self.CONTROLLER_POLL)
         self.controller_timer.timeout.connect(self.show_controller)
-        self.controller_timer.timeout.connect(self.show_steam)
         self.controller_timer.timeout.connect(self.show_exit)
-        self.show_steam()
         self.controller_timer.start()
         self.refresh_pill = style.action_pill("Refresh", "Click to refresh", "Read the state again and look for games")
         self.refresh_pill.clicked.connect(self.refresh)
@@ -187,7 +171,6 @@ class MainWindow(QMainWindow):
         self.emulator_box = style.action_pill("—", "KytyPS5 version", VERSIONS_TIP)
         self.versions_menu = QMenu(self)
         self.emulator_box.clicked.connect(self.on_versions_menu)
-        self.steam_box = MetricBox("Available in Steam", style.ACCENT)
         # The info symbol: the app's version, the release notes and
         # the wiki, which were a line under the pills.
         self.about = style.about_symbol(APP_NAME, __version__,
@@ -196,8 +179,7 @@ class MainWindow(QMainWindow):
         header.add_action(self.about)
 
         # What there is to do, as pills the size of the header's: what it is for in large type (KytyPS5), what the pill
-        # does under it (Install, Uninstall). A third of the width each, as in the other managers: the last third
-        # stays empty.
+        # does under it (Install, Uninstall). A quarter of the width each, as in the other managers.
         self.install_pill = style.action_pill("KytyPS5", "Install", f"Download KytyPS5 {emulator.VERSION} from GitHub "
                                                                   "and check it")
         self.install_pill.clicked.connect(self.on_install)
@@ -206,21 +188,30 @@ class MainWindow(QMainWindow):
         # Games Uninstall: a pill in place of the Remove game… button under the table
         self.remove_game_pill = style.action_pill("Games", "Uninstall", UNINSTALL_GAME_TIP)
         self.remove_game_pill.clicked.connect(self.on_remove_game)
+        # Steam Clean up (owner, 26-12-2026): there only while Steam has shortcuts that this app made
+        self.clean_pill = style.action_pill("Steam", "Clean up", CLEAN_TIP)
+        self.clean_pill.clicked.connect(self.on_clean_steam)
         # The order, as Win shadPS4 Manager's. The header: KytyPS5's version, Install and
-        # Uninstall, then Refresh. The row under it: the games' Uninstall and Available in Steam
+        # Uninstall, then Refresh. The row under it: the games' Uninstall and Steam's Clean up
         # (the Your games box went: the table lists them). Each row's pills share the width in equal parts.
         self.header_pills = [self.emulator_box, self.install_pill, self.remove_pill, self.refresh_pill]
         for box in self.header_pills:
             box.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             header.add_second(box, 1)
-        self.actions = [self.remove_game_pill]    # the row's pills that act
-        self.second_row = [self.remove_game_pill, self.steam_box]
+        self.actions = [self.remove_game_pill, self.clean_pill]    # the row's pills that act
+        self.second_row = [self.remove_game_pill, self.clean_pill]
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        for pill in self.second_row:                    # each a third of the width, whatever the window's
+        for pill in self.second_row:                    # each a quarter of the width, whatever the window's
             pill.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             actions.addWidget(pill, 1)
-        actions.addStretch(1)
+        kept = self.clean_pill.sizePolicy()
+        kept.setRetainSizeWhenHidden(True)              # its place stays
+        self.clean_pill.setSizePolicy(kept)
+        for _ in range(2):                              # the half that stays empty, so each pill is as wide as above it
+            gap = QWidget()
+            gap.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            actions.addWidget(gap, 1)
 
         grid = QGridLayout()        # the state of each: KytyPS5, the game folder
         grid.setColumnStretch(1, 1)
@@ -255,8 +246,8 @@ class MainWindow(QMainWindow):
         columns.addLayout(grid, 1)
         columns.addLayout(second, 1)
 
-        self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "Title ID", "Version", "Folder", "Screen setting"])
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["Game title", "Title ID", "Version", "Folder", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -264,12 +255,10 @@ class MainWindow(QMainWindow):
         self.table.setAlternatingRowColors(True)
         self.table.setShowGrid(False)
         head = self.table.horizontalHeader()
-        for column, mode in enumerate((QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
-                                       QHeaderView.ResizeMode.ResizeToContents,
+        for column, mode in enumerate((QHeaderView.ResizeMode.Stretch, QHeaderView.ResizeMode.ResizeToContents,
                                        QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
                                        QHeaderView.ResizeMode.ResizeToContents)):
             head.setSectionResizeMode(column, mode)
-        self.table.itemChanged.connect(lambda _item: self._update_buttons())
         self.table.itemSelectionChanged.connect(self._update_buttons)
 
         # Exit KytyPS5: the first button of the row, on while KytyPS5 runs; a click ends it at once
@@ -277,25 +266,13 @@ class MainWindow(QMainWindow):
         self.exit_button.setToolTip(EXIT_TIP)
         self.exit_button.clicked.connect(self.on_exit_kyty)
         self.show_exit()
-        self.covers_button = QPushButton("Steam artwork…")
-        self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite. With it, Update Steam "
-                                      "gives each game its cover from SteamGridDB in Steam")
-        self.covers_button.clicked.connect(self.on_covers)
-        self.steam_button = style.primary_button("Update Steam", STEAM_TIP)
-        self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
-        # What the boxes and Start game do, behind an info symbol
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. Screen setting sets how it "
-                                     "fills the screen. When you click Start in "
-                                     f"Steam, the game starts from {style.link(self, STEAM_URL, 'Steam')}. Start "
-                                     "game starts it directly, without Steam.",
-                                     "About the games and Steam")
-        self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
-        buttons.addWidget(self.steam_info)
+        # What Start game and Screen setting do, behind an info symbol
+        self.games_info = InfoButton("Start game starts the chosen game directly. Win Game Loader starts your games too. "
+                                     "Screen setting sets how a game fills the screen.", "About the games")
+        buttons.addWidget(self.games_info)
         buttons.addStretch(1)
         buttons.addWidget(self.exit_button)
-        buttons.addWidget(self.covers_button)
-        buttons.addWidget(self.steam_button)
         games_page = QWidget()
         games = QVBoxLayout(games_page)
         games.setContentsMargins(0, 8, 0, 0)
@@ -308,14 +285,13 @@ class MainWindow(QMainWindow):
                                 "Everything the app said and did, newest last.")
         self.output = self.log_page.output
         self.tabs = QTabWidget()
-        # The six tabs share the whole width, the last one up to the window\'s margin
+        # The five tabs share the whole width, the last one up to the window's margin
         self.tabs.setDocumentMode(True)
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
-        # Start game starts the chosen game directly, Start in Steam through Steam; beside Your games, where the game is chosen
+        # Start game starts the chosen game directly; beside Your games, where the game is chosen
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         # Memory cards: the folder with KytyPS5's saves, a tab that is a button
         self.saves_tab = ActionTab(self.tabs, "Memory cards", SAVES_TIP, self.on_memory_cards)
         # The log's tab is View logs
@@ -372,50 +348,19 @@ class MainWindow(QMainWindow):
         self.folders = library.fixed(self.user_home, self.drives)
         self.games = scan(self.folders)
         try:
-            self.in_steam = shortcuts.in_steam(self.steam_dir) if self.steam_dir else {}
-            self.doubles = shortcuts.doubles(self.steam_dir) if self.steam_dir else {}
-            self.no_cover = ({str(g.eboot) for g in self.games if str(g.eboot) in self.in_steam
-                              and not covers.known(self.covers_home, shortcuts.cover_name(g))}
-                             if covers.read_key(self.covers_key) else set())
+            self.in_steam = shortcuts.in_steam(self.steam_dir) if self.steam_dir else set()
+            self.shortcuts = shortcuts.count(self.steam_dir) if self.steam_dir else 0
         except OSError:
-            self.in_steam, self.no_cover = {}, set()
-            self.doubles = {}
-        try:
-            self.old_lines = (shortcuts.old_lines(self.steam_dir, self.games, LOGO_PATH, self.screen_of)
-                              if self.steam_dir else set())
-        except OSError:
-            self.old_lines = set()
-        # A game renamed or moved after it was put in Steam keeps its mark: known by its code, else its file's size.
-        found = {str(g.eboot): renamed.identity(g.title_id, g.eboot) for g in self.games}
-        known = renamed.load(self.settings.qsettings)
-        self.moved = renamed.follow(known, found, self.in_steam)
-        renamed.remember(self.settings.qsettings, known, found, self.in_steam)
+            self.in_steam, self.shortcuts = set(), 0
         self._show_state()
         self._fill_table()
-        # The same game in Steam more than once: said once, and Update Steam leaves one
-        if self.doubles and self.doubles != self._doubles_said:
-            titles = {str(g.eboot): g.title for g in self.games}
-            names = [f"{titles.get(key) or self.in_steam.get(key) or key} ({extra + 1} times)"
-                     for key, extra in self.doubles.items()]
-            self.say(f"In Steam more than once: {', '.join(names)}. Update Steam leaves one of each.", ok=False)
-        self._doubles_said = dict(self.doubles)
-        if self.moved and set(self.moved) != self._moved_said:
-            self._moved_said = set(self.moved)
-            titles = [g.title for g in self.games if str(g.eboot) in self.moved]
-            self.say(f"Found again under a new name or in another folder, with its Steam mark: {', '.join(titles)}. "
-                     "Update Steam brings the shortcut in Steam up to date.")
-
-    def show_steam(self) -> None:
-        """Steam's state beside the title, green while it runs and is signed in, orange otherwise."""
-        on = steam.signed_in(self.steam_dir)
-        if on == self._steam_on:
-            return
-        self._steam_on = on
-        self.steam_state.set_status("Steam signed in" if on else "Steam not signed in", "ok" if on else "bad",
-                                    STEAM_ON if on else STEAM_OFF)
+        if self.shortcuts and self.shortcuts != self._shortcuts_said:       # said once, and Clean up takes them out
+            self.say(f"Steam still has {_several(self.shortcuts)} that this app made. Clean up takes "
+                     f"{'it' if self.shortcuts == 1 else 'them'} out. Your games stay, and Win Game Loader starts them.")
+        self._shortcuts_said = self.shortcuts
 
     def show_controller(self) -> None:
-        """The controller state beside the title: a game started from Steam reads the controller that is there
+        """The controller state beside the title: a game reads the controller that is there
         when it starts, so the window says when none is (switched off, asleep, not paired)."""
         found = self.pads.connected()
         if found == self.controllers:
@@ -430,12 +375,12 @@ class MainWindow(QMainWindow):
                 self.log.warning("The controllers could not be read.")
         elif found:
             self.controller.set_status("Controller connected" if len(found) == 1 else f"{len(found)} controllers",
-                                       "ok", "Connected: " + ", ".join(found) + ". A game started from Steam "
-                                       "reads it.")
+                                       "ok", "Connected: " + ", ".join(found) + ". A game reads "
+                                       "it when it starts.")
         else:
             self.controller.set_status("No controller", "warn",
                                        "No controller is connected. Switch it on, or wake it, before you start a "
-                                       "game from Steam.")
+                                       "game.")
             if first:
                 self.log.warning("No controller was connected when the window opened.")
 
@@ -496,8 +441,7 @@ class MainWindow(QMainWindow):
                                    "Games/PS5 folder is also checked for content.")
         self.folders_state.setToolTip("\n".join(private(f) for f in self.folders)
                                       + f"\n{len(self.games)} game(s) found, up to {MAX_DEPTH} folders deep.")
-        found = {str(g.eboot) for g in self.games}
-        self.steam_box.set_value(str(len(found & set(self.in_steam))))
+        self.clean_pill.setVisible(self.shortcuts > 0)
 
         if not self.version:
             self.pill.set_status("Not installed", "warn", "Install KytyPS5 first.")
@@ -521,14 +465,6 @@ class MainWindow(QMainWindow):
         self.table.blockSignals(True)
         self.table.setRowCount(len(self.games))
         for row, game in enumerate(self.games):
-            box = QTableWidgetItem()
-            box.setFlags(Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
-            box.setCheckState(Qt.CheckState.Checked if str(game.eboot) in self.in_steam or str(game.eboot) in self.moved
-                              else Qt.CheckState.Unchecked)
-            box.setToolTip(f"In Steam {self.doubles[str(game.eboot)] + 1} times: Update Steam leaves one"
-                           if str(game.eboot) in self.doubles else "In Steam" if str(game.eboot) in self.in_steam else
-                           "Not in Steam")
-            self.table.setItem(row, STEAM, box)
             for column, text in ((GAME, game.title), (SERIAL, game.title_id), (VERSION, game.version),
                                  (FOLDER, game.folder.name or private(game.folder))):
                 self.table.setItem(row, column, QTableWidgetItem(text))
@@ -553,37 +489,14 @@ class MainWindow(QMainWindow):
         return box
 
     def set_screen(self, game: Game, chosen: str) -> None:
-        """The Screen setting chosen for *game*: kept, and said. It counts from the game's next start; a game in
-        Steam gets it with Update Steam, which lights up for it."""
+        """The Screen setting chosen for *game*: kept, and said. It counts from the game's next start."""
         self.settings.qsettings.setValue(screen.key(game), chosen)
         self.settings.sync()
-        text = f"{game.title}: {screen.SCREENS[chosen]}."
-        if str(game.eboot) in self.in_steam and self.steam_dir is not None:
-            try:
-                self.old_lines = shortcuts.old_lines(self.steam_dir, self.games, LOGO_PATH, self.screen_of)
-            except OSError:
-                pass
-            if str(game.eboot) in self.old_lines:
-                text += " Click Update Steam to give the game in Steam the same."
-        self.say(text)
-        self._update_buttons()
-
-    def ticked(self) -> list[Game]:
-        return [g for row, g in enumerate(self.games)
-                if self.table.item(row, STEAM).checkState() == Qt.CheckState.Checked]
+        self.say(f"{game.title}: {screen.SCREENS[chosen]}.")
 
     def chosen(self) -> Game | None:
         rows = self.table.selectionModel().selectedRows()
         return self.games[rows[0].row()] if rows and rows[0].row() < len(self.games) else None
-
-    def steam_plan(self) -> tuple[list[Game], list[Game]]:
-        """(games to add or bring up to date, games to take out): the ticked ones in, the others out, and the
-        shortcuts of games no longer found out too."""
-        add = self.ticked()
-        found = {str(g.eboot) for g in self.games}
-        remove = [g for g in self.games if str(g.eboot) in self.in_steam and g not in add]
-        remove += [Game(Path(file), name) for file, name in self.in_steam.items() if file not in found]
-        return add, remove
 
     def _update_buttons(self) -> None:
         idle = not self.worker.running
@@ -592,18 +505,8 @@ class MainWindow(QMainWindow):
         self.install_pill.setEnabled(idle and self.version != emulator.VERSION)
         self.emulator_box.setEnabled(idle)
         self.remove_pill.setEnabled(idle and installed_)
-        self.covers_button.setEnabled(idle)
+        self.clean_pill.setEnabled(idle)
         self.remove_game_pill.setEnabled(idle and self.chosen() is not None)
-        add, remove = self.steam_plan()
-        named = shortcuts.names(add)        # a name in Steam that differs is renamed
-        stale = self.no_cover | self.old_lines
-        changed = bool(remove) or bool(self.doubles) or any(self.in_steam.get(str(g.eboot)) != named[g.eboot]
-                                                            or str(g.eboot) in stale for g in add)
-        self.steam_button.setEnabled(idle and changed and self.steam_dir is not None)
-        if self.steam_dir is None:
-            self.steam_button.setToolTip("Steam was never started on this system. Start it once first")
-        else:
-            self.steam_button.setToolTip(STEAM_TIP)
 
     # --- Actions ----------------------------------------------------------------------------------------------
 
@@ -702,17 +605,11 @@ class MainWindow(QMainWindow):
         else:
             self.say("The save folder could not be opened.", ok=False)
 
-    def open_steam(self) -> None:
-        """The Steam link: Steam's library on the desktop (Steam starts when it does not run)."""
-        if self.open_url(STEAM_URL):
-            self.note("Steam was opened.")
-        else:
-            self.say("Steam could not be opened.", ok=False)
-
     def on_remove_game(self) -> None:
-        """Games Uninstall (before deleting anything, the user decides what to keep): a window lists what of the chosen game would go, a row each with its size,
-        every row ticked; unticking keeps it, Delete marked deletes the rows still ticked (read-only files too) off
-        the window's thread, its Steam shortcut through Steam, and Cancel deletes nothing. The saves stay."""
+        """Games Uninstall (before deleting anything, the user decides what to keep): a window lists what of the chosen
+        game would go, a row each with its size, every row ticked; unticking keeps it, Delete marked deletes the rows
+        still ticked (read-only files too) off the window's thread, its Steam shortcut through Steam, and Cancel
+        deletes nothing. The saves stay."""
         game = self.chosen()
         if game is None:
             return
@@ -727,7 +624,7 @@ class MainWindow(QMainWindow):
         kept = [item.label for item in items if not item.delete]
         paths = [path for item in chosen for path in item.paths]
         take_out = any(item.key == library.STEAM_ITEM for item in chosen)
-        folder, closed, existing = self.steam_dir, self.steam_closed, self.in_steam
+        folder, closed = self.steam_dir, self.steam_closed
         title = game.title
 
         def job() -> tuple[bool, str]:
@@ -736,7 +633,8 @@ class MainWindow(QMainWindow):
                                                                                 for f in failed)]
             if take_out and folder is not None:
                 try:
-                    closed(lambda: steam.write_shortcuts(folder, shortcuts.changes([], [game], LOGO_PATH, existing)))
+                    closed(lambda: steam.write_shortcuts(
+                        folder, [shortcuts.removal(shortcuts.for_game(game))]))
                     gone.append("its shortcut in Steam")
                 except (steam.SteamError, steam.ShortcutError, OSError) as error:
                     failed.append(f"its Steam shortcut ({error})")
@@ -749,9 +647,8 @@ class MainWindow(QMainWindow):
         self._start(f"Deleting {title}…", job)
 
     def on_start_game(self) -> None:
-        """The Start game tab: the chosen game started directly,
-        without Steam, in the app's play mode as its shortcut in Steam starts it (core's processes.start). Off the
-        window's thread, the line says the game runs once KytyPS5 does."""
+        """The Start game tab: the chosen game started directly, in the app's play mode (core's processes.start). Off
+        the window's thread, the line says the game runs once KytyPS5 does."""
         game = self.chosen()
         if game is None:
             self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
@@ -781,97 +678,27 @@ class MainWindow(QMainWindow):
                            "says why.")
         self._start(f"Starting {title}…", job)
 
-    def on_start_in_steam(self) -> None:
-        """The Start in Steam tab: the chosen game started through Steam,
-        as its shortcut there starts it (steam://rungameid/ with the shortcut's number). Off the window's thread,
-        with core's play(): a Steam that does not run is started and waited for before the game's address is given,
-        and the line says the game runs only once KytyPS5 does."""
-        game = self.chosen()
-        if game is None:
-            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
+    def on_clean_steam(self) -> None:
+        """Steam Clean up (owner, 26-12-2026): every shortcut this app made goes out of Steam, with its artwork. The
+        games and the other shortcuts stay."""
+        if self.steam_dir is None or not self.shortcuts or self.worker.running:
             return
-        if self.worker.running:
-            self.say("Wait until what runs now has finished, then start the game.", ok=False)
-            return
-        number = (steam.shortcut_number(self.steam_dir, shortcuts.for_game(game))
-                  if self.steam_dir is not None and str(game.eboot) in self.in_steam else None)
-        if number is None:
-            self.say(f"{game.title} is not in Steam yet: check it and press Update Steam first.", ok=False)
-            return
-        if self.kyty_running():
-            self.say(RUNNING_START, ok=False)
-            return
-        url, title = steam.play_url(number), game.title
-        play, open_url, started = self.steam_play, self.open_url, self.kyty_running
-
-        def job() -> tuple[bool, str]:
-            try:
-                play(url, open_url, started)
-            except steam.SteamError as error:
-                return False, f"{title} was not started: {error}"
-            return True, f"{title} runs, started through Steam."
-        self._start(f"Starting {title} through Steam, which starts first when it does not run…", job)
-
-    def on_update_steam(self) -> None:
-        if self.steam_dir is None:
-            return
-        add, remove = self.steam_plan()
-        if add and not self.version:
-            self.say("Install KytyPS5 first: the games in Steam start it.", ok=False)
-            return
-        text = f"{len(add)} game(s) in Steam" + (f", {len(remove)} taken out." if remove else ".")
-        if self.doubles:
-            text += f"\n{sum(self.doubles.values())} double shortcut(s) taken out: each game stays in Steam once."
+        count = _several(self.shortcuts)
+        text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
         if self.steam_running():
             text += "\n\nSteam closes for it and starts again in the background."
-        if not self._ask("Steam", text):
+        if not self._ask("Clean up Steam", text):
             return
-        folder, closed, existing = self.steam_dir, self.steam_closed, self.in_steam
-        key, home, get = covers.read_key(self.covers_key), self.covers_home, self.covers_get
-        screen_of = self.screen_of
+        folder, closed = self.steam_dir, self.steam_closed
 
         def job() -> tuple[bool, str]:
-            # The pictures first, off the GUI thread; the artwork is drawn here too, on QImage only.
-            notes = (covers.fetch([(shortcuts.cover_name(g), g.title) for g in add], shortcuts.COVERS, key, home,
-                                  get) if key else [])
-            changes = shortcuts.changes(add, remove, LOGO_PATH, existing,
-                                        found=lambda g: covers.art(home, shortcuts.cover_name(g), shortcuts.COVERS),
-                                        screen_of=screen_of)
-            found: dict[str, str] | None = {}
-            extra: list[str] = []
-
-            def change() -> None:
-                # Read back right after the write, while Steam is still closed: whether the shortcuts were written
-                # as the app reads them, before Steam touches the file. A failed read is said, not passed over.
-                nonlocal found
-                steam.write_shortcuts(folder, changes)
-                try:
-                    found = shortcuts.in_steam(folder)
-                except OSError as error:
-                    found = None
-                    extra.append(f"Steam's file could not be read back: {error}")
-
             try:
-                restarted = closed(change)
+                restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
-                return False, "\n".join([*notes, f"Steam was not changed: {error}"])
-            if found is not None:
-                missing = [g.title for g in add if str(g.eboot) not in found]
-                if missing:
-                    extra.append(f"Read back from Steam's file, {len(add) - len(missing)} of the {len(add)} game(s) "
-                                 f"are there. Not there: {', '.join(missing)}.")
+                return False, f"Steam was not changed: {error}"
             again = " Steam was closed for it and starts again in the background." if restarted else ""
-            return True, "\n".join([*notes, f"{len(add)} game(s) in Steam, under Non-Steam in the library"
-                                              f"{f'; {len(remove)} taken out' if remove else ''}.{again}", *extra])
-        self._start("Looking up covers and changing Steam's shortcuts…" if key else "Changing Steam's shortcuts…",
-                    job)
-
-    def on_covers(self) -> None:
-        """Asks for the suite's SteamGridDB API key; empty turns the lookup off (the pictures kept stay in use)."""
-        if covers.edit_key(self, self.covers_key, "Update Steam"):
-            self.refresh()
-            self.say("The SteamGridDB key was changed." if covers.read_key(self.covers_key) else
-                     "The SteamGridDB key was taken out. The pictures the app already has stay in use.")
+            return True, f"{count} taken out of Steam.{again}"
+        self._start("Taking the shortcuts out of Steam…", job)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         if self.worker.running and not self._ask("Close", "A download or a change to Steam is still running. "

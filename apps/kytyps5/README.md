@@ -7,7 +7,7 @@
 
 # Win KytyPS5 Manager
 
-Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
+Plays PS5 games with the KytyPS5 emulator. It installs a pinned build and finds your games.
 
 How to install and use it: [Win KytyPS5 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/kytyps5/).
 

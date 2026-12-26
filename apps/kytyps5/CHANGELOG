@@ -1,3 +1,8 @@
+Changelog: 26-12-2026 12:10:34
+
+Breaking. The app no longer puts games in Steam. Win Game Loader starts them, and Start game in this app does too. The In Steam boxes, Update Steam, Start in Steam, Steam artwork and Available in Steam are gone.
+Added. Steam Clean up, the last button of the second row, takes the shortcuts that earlier versions made out of Steam. Your games stay. The button is there only while Steam has such shortcuts.
+
 Changelog: 26-12-2026 08:36:00
 
 Release 0.16.0.
