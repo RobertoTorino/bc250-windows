@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 17:14:51
+
+Release 8.3.1. Pins win-check-v0.17.1, win-quickfix-v0.17.1, win-xenia-v1.0.2, win-shadps4-v1.6.1, win-pcsx2-v1.0.1, win-ppsspp-v1.0.1, win-rpcs3-v1.0.1, win-vita3k-v1.0.1, win-sftp-v0.16.1, win-password-v0.16.1, win-quiz-v0.17.1, win-datstation-v0.17.1, win-ssd-v0.16.1, win-overlay-v0.16.1, win-controller-v0.16.1, win-turing-v0.16.1, win-bios-v0.16.1, win-upscaler-v0.16.1, win-clb-v0.17.1, win-bootloader-v0.9.1, win-consoles-v0.17.1, win-kytyps5-v1.0.1, win-webcam-v0.16.1, win-cores-v0.16.1, win-driver-v0.15.1, win-benchmark-v0.14.1, win-loader-v0.12.1, win-settings-v0.14.1.
+
 Changelog: 26-12-2026 15:28:39
 
 Release 8.3.0. Pins win-quiz-v0.17.0, win-datstation-v0.17.0.

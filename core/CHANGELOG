@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 17:14:51
+
+Version 1.14.1.
+
 Changelog: 26-12-2026 16:28:06
 
 Fixed. covers.py is gone, with its tests. It looked up game covers on the internet, and no app used it anymore.
