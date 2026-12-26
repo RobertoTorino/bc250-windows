@@ -30,6 +30,7 @@ def board(tmp_path, monkeypatch):
     entries, runs = samples.cyberpunk(tmp_path), []
     monkeypatch.setattr(pc_games, "registered", lambda: entries)
     monkeypatch.setattr(games, "ps4", lambda: [])
+    monkeypatch.setattr(games, "ps3", lambda: [])
     monkeypatch.setattr(games, "ps2", lambda: [])
     monkeypatch.setattr(games, "psp", lambda: [])
     monkeypatch.setattr(games, "xbox360", lambda: [])

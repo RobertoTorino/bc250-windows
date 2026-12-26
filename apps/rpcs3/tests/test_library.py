@@ -4,8 +4,8 @@
 from __future__ import annotations
 
 from bc250_core.platform import private
+from bc250_core.ps3_games import Game
 from rpcs3_manager import library
-from rpcs3_manager.games import Game
 
 
 def test_fixed_folders_and_the_firmware_file(tmp_path):

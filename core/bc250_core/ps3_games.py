@@ -7,13 +7,15 @@ the program RPCS3 starts. There are two kinds, as RPCS3 0.0.43 lists them (game_
 * an installed game (from a package): a folder in RPCS3's dev_hdd0/game with PARAM.SFO and USRDIR.
 
 The games found are those in dev_hdd0/game, the disc games RPCS3 knows (its games.yml) and the disc games in the
-folders chosen in the app (up to five folders deep). Updates are not games to start: they install into
+folders given (up to five folders deep). Updates are not games to start: they install into
 dev_hdd0/game in a folder named by the game's ID, with category "GD" (game data), and RPCS3 starts the update's
 EBOOT.BIN by itself when it starts the disc game.
 
 PARAM.SFO is the PSF format of the PS3 and PS4: a 20-byte header ("\\0PSF", version, start of the key table, start
 of the data table, number of entries), then 16 bytes per entry (key offset u16, format u16, length u32, room u32,
-data offset u32), little-endian. Format 0x0204 (and 0x0004) is UTF-8 text, 0x0404 a u32."""
+data offset u32), little-endian. Format 0x0204 (and 0x0004) is UTF-8 text, 0x0404 a u32.
+
+Win RPCS3 Manager and Win Game Loader list the games with it."""
 
 from __future__ import annotations
 
@@ -22,6 +24,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+GAMES_HOME = Path("Games") / "PS3"      # the suite's own game folder, in the home folder and on a removable drive
+GAME_ARGS = ("--no-gui", "--fullscreen")        # RPCS3's, before a game: alone, full screen; it ends with the game
 MAX_DEPTH = 5
 TEXT, TEXT_SPECIAL, NUMBER = 0x0204, 0x0004, 0x0404
 GAME_DATA = "GD"                        # an update or other game data, not a game

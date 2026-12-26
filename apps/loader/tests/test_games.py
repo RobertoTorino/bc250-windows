@@ -34,6 +34,38 @@ def test_the_ps4_games_of_the_user_folder_and_a_drive(tmp_path, manager):
     assert beta.root == manager
 
 
+def test_the_ps3_games_of_the_user_folder_a_drive_and_rpcs3(tmp_path, manager):
+    root = tmp_path / "data/win-rpcs3"
+    first = ps3_game(tmp_path / "home/Games/PS3/Souls/PS3_GAME", "Demon's Souls")
+    second = ps3_game(tmp_path / "card/Games/PS3/Ico/PS3_GAME", "Ico")
+    third = ps3_game(root / "RPCS3/dev_hdd0/game/NPUB30001", "Flower")
+    fourth = ps3_game(tmp_path / "elsewhere/Vice/PS3_GAME", "Vice")
+    samples.put(root / "RPCS3/config/games.yml", f"BLUS00004: {(tmp_path / 'elsewhere/Vice').as_posix()}/\n")
+    souls, flower, ico, vice = games.ps3(tmp_path / "home", lambda: [tmp_path / "card"])
+    assert (ico.file, flower.file, vice.file) == (second, third, fourth)
+    assert (souls.title, souls.source, souls.file, souls.root, souls.icon) == ("Demon's Souls", "PS3", first, root, None)
+    assert souls.command == [str(root / "app/Win-RPCS3-Manager.exe"), "--play", "--no-gui", "--fullscreen", str(first)]
+
+
+def test_a_ps3_game_needs_the_firmware_and_a_whole_disc(tmp_path, manager):
+    root = tmp_path / "data/win-rpcs3"
+    ps3_game(tmp_path / "Games/PS3/A/PS3_GAME", "A")
+    samples.put(root / "app/Win-RPCS3-Manager.exe")
+    samples.put(root / "emulator/build/rpcs3.exe")
+    samples.put(root / "emulator" / builds.CURRENT, "build")
+    problem = lambda: [game.problem for game in games.ps3(tmp_path, lambda: [])]                    # noqa: E731
+    assert problem() == ["Install the firmware of a PS3 in Win RPCS3 Manager first"]
+    samples.put(root / "RPCS3/dev_flash/vsh/etc/version.txt", "release:04.9200:")
+    assert problem() == ["Its PS3_DISC.SFB is missing or damaged"]
+    samples.put(tmp_path / "Games/PS3/A/PS3_DISC.SFB", ".SFB")
+    assert problem() == [""]
+
+
+def ps3_game(content, title):
+    samples.put(content / "PARAM.SFO").write_bytes(sfo(title))
+    return samples.put(content / "USRDIR/EBOOT.BIN")
+
+
 def test_the_ps2_games_of_the_user_folder_and_a_drive(tmp_path, manager):
     first = samples.put(tmp_path / "home/Games/PS2/SLUS_215.53.Lumines Plus.chd")
     second = samples.put(tmp_path / "card/Games/PS2/Ico/Ico (Europe).cso")
@@ -76,12 +108,17 @@ def test_the_psp_games_of_the_user_folder_a_drive_and_the_memory_stick(tmp_path,
                                str(first)]
 
 
-def pbp(title):
-    """The start of an EBOOT.PBP: its PARAM.SFO with the title."""
+def sfo(title):
+    """A PARAM.SFO with the title alone."""
     text = title.encode() + b"\0"
-    sfo = b"\0PSF" + struct.pack("<4I", 0x101, 36, 44, 1) + struct.pack("<HHIII", 0, 0x0204, len(text), len(text), 0)
-    sfo += b"TITLE\0\0\0" + text
-    return b"\0PBP" + struct.pack("<9I", 0x10000, 40, *[40 + len(sfo)] * 7) + sfo
+    head = b"\0PSF" + struct.pack("<4I", 0x101, 36, 44, 1) + struct.pack("<HHIII", 0, 0x0204, len(text), len(text), 0)
+    return head + b"TITLE\0\0\0" + text
+
+
+def pbp(title):
+    """The start of an EBOOT.PBP: its PARAM.SFO."""
+    first = sfo(title)
+    return b"\0PBP" + struct.pack("<9I", 0x10000, 40, *[40 + len(first)] * 7) + first
 
 
 def test_the_xbox_360_games_of_the_user_folder_and_a_drive(tmp_path, manager):
@@ -103,6 +140,7 @@ def xex(path):
 
 @pytest.mark.parametrize("emulator, app, manager_exe, program", [
     (games.SHADPS4, "win-shadps4", "Win-shadPS4-Manager.exe", "shadPS4.exe"),
+    (games.RPCS3, "win-rpcs3", "Win-RPCS3-Manager.exe", "rpcs3.exe"),
     (games.PCSX2, "win-pcsx2", "Win-PCSX2-Manager.exe", "pcsx2-qt.exe"),
     (games.PPSSPP, "win-ppsspp", "Win-PPSSPP-Manager.exe", "PPSSPPWindows64.exe"),
     (games.XENIA, "win-xenia", "Win-Xenia-Manager.exe", "xenia_canary.exe")])
@@ -118,24 +156,27 @@ def test_it_says_what_is_missing(tmp_path, manager, emulator, app, manager_exe, 
 
 def test_a_game_says_what_is_missing(tmp_path, manager):
     samples.put(tmp_path / "Games/PS4/A/eboot.bin")
+    ps3_game(tmp_path / "Games/PS3/E/PS3_GAME", "E")
     samples.put(tmp_path / "Games/PS2/C.chd")
     samples.put(tmp_path / "Games/PSP/D.chd")
     xex(tmp_path / "Games/XBOX360/B.xex")
     assert [game.problem for game in games.ps4(tmp_path, lambda: [])] == ["Install Win shadPS4 Manager first"]
+    assert [game.problem for game in games.ps3(tmp_path, lambda: [])] == ["Install Win RPCS3 Manager first"]
     assert [game.problem for game in games.ps2(tmp_path, lambda: [])] == ["Install Win PCSX2 Manager first"]
     assert [game.problem for game in games.psp(tmp_path, lambda: [])] == ["Install Win PPSSPP Manager first"]
     assert [game.problem for game in games.xbox360(tmp_path, lambda: [])] == ["Install Win Xenia Manager first"]
 
 
 def test_no_folder_is_made(tmp_path, manager):
-    for find in (games.ps4, games.ps2, games.psp, games.xbox360):
+    for find in (games.ps4, games.ps3, games.ps2, games.psp, games.xbox360):
         assert find(tmp_path, lambda: []) == []
     assert not (tmp_path / "Games").exists()
 
 
 def test_the_managers_are_the_apps_of_this_suite():
     """The names here are those of the managers' own code: a program, a folder or an emulator renamed there fails here."""
-    for emulator, app, package in ((games.SHADPS4, "shadps4", "shadps4_manager"), (games.PCSX2, "pcsx2", "pcsx2_manager"),
+    for emulator, app, package in ((games.SHADPS4, "shadps4", "shadps4_manager"), (games.RPCS3, "rpcs3", "rpcs3_manager"),
+                                   (games.PCSX2, "pcsx2", "pcsx2_manager"),
                                    (games.PPSSPP, "ppsspp", "ppsspp_manager"), (games.XENIA, "xenia", "xenia_manager")):
         source = SUITE / "apps" / app / package
         own = (source / "__init__.py").read_text(encoding="utf-8")
@@ -146,3 +187,5 @@ def test_the_managers_are_the_apps_of_this_suite():
     assert 'app_data(APP_ID) / "PCSX2"' in pcsx2 and 'home / "bios"' in pcsx2      # where a BIOS is looked for
     ppsspp = (SUITE / "apps/ppsspp/ppsspp_manager/emulator.py").read_text(encoding="utf-8")
     assert 'app_data(APP_ID) / "PPSSPP"' in ppsspp                              # and PPSSPP's memory stick
+    rpcs3 = (SUITE / "apps/rpcs3/rpcs3_manager/emulator.py").read_text(encoding="utf-8")
+    assert 'app_data(APP_ID) / "RPCS3"' in rpcs3                                # and RPCS3's own folder

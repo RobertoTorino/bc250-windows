@@ -63,7 +63,6 @@ TAG = f"build-{COMMIT}"                 # the build's release in BUILDS (Nexus D
 URL = f"https://github.com/{BUILDS}/releases/download/{TAG}/{ASSET}"
 RELEASE_PAGE = f"https://github.com/{REPO}/releases/tag/v{LANDMARK}"
 CONFIG_DIR = "RPCS3_CONFIG_DIR"         # RPCS3's variable for the folder it keeps its data in
-GAME_ARGS = ("--no-gui", "--fullscreen")        # before a game: RPCS3 alone, full screen; it ends with the game
 # The Visual C++ runtime's files RPCS3's Windows build needs (the DLLs its Qt DLLs import, read in the pinned build),
 # and where Microsoft offers them.
 RUNTIME_DLLS = ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll")

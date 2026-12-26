@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The games the app can start: the installed GOG games, as core's pc_games.py reads them, the PS4 games in Games/PS4, the
-PS2 games in Games/PS2, the PSP games in Games/PSP, the XBOX 360 games in Games/XBOX360 and the programs the user added.
+PS3 games in Games/PS3, the PS2 games in Games/PS2, the PSP games in Games/PSP, the XBOX 360 games in Games/XBOX360 and
+the programs the user added.
 
 An emulator is called only when its game starts (owner, 26-12-2026). Its manager's own program does that in its play
 mode, without its window: it starts the emulator, records and closes the game as it always does."""
@@ -11,7 +12,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from bc250_core import builds, pc_games, pcsx2_catalog, play, ps2_games, ps4_games, psp_games, xbox360_games
+from bc250_core import (builds, pc_games, pcsx2_catalog, play, ps2_games, ps3_games, ps4_games, psp_games, rpcs3_folder,
+                        xbox360_games)
 from bc250_core.drives import removable_drives
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data
@@ -46,6 +48,7 @@ class Emulator:
 
 
 SHADPS4 = Emulator("shadPS4", "win-shadps4", "Win shadPS4 Manager", "shadPS4.exe")
+RPCS3 = Emulator("RPCS3", "win-rpcs3", "Win RPCS3 Manager", "rpcs3.exe")
 PCSX2 = Emulator("PCSX2", "win-pcsx2", "Win PCSX2 Manager", "pcsx2-qt.exe")
 PPSSPP = Emulator("PPSSPP", "win-ppsspp", "Win PPSSPP Manager", "PPSSPPWindows64.exe")
 XENIA = Emulator("Xenia", "win-xenia", "Win Xenia Manager", "xenia_canary.exe")
@@ -69,6 +72,22 @@ def ps4(home: Path | None = None, drives: Callable[[], list[Path]] = removable_d
                  arguments=[play.FLAG, *ps4_games.GAME_ARGS, str(game.eboot)], root=SHADPS4.root,
                  icon=game.picture("icon0.png"), file=game.eboot, needs=needs)
             for game in ps4_games.scan(_folders(ps4_games.GAMES_HOME, home, drives))]
+
+
+def ps3(home: Path | None = None, drives: Callable[[], list[Path]] = removable_drives) -> list[Game]:
+    """With the games installed in RPCS3 and the disc games it knows. Their pictures are small and wide, no good for a
+    square, so each shows its title. Without the firmware of a PS3, RPCS3 starts none of them."""
+    own, needs = RPCS3.root / "RPCS3", RPCS3.needs
+    places = rpcs3_folder.read_map(own / rpcs3_folder.VFS)
+    if not needs and not rpcs3_folder.firmware_version(rpcs3_folder.drive(own, places, "/dev_flash/")):
+        needs = f"Install the firmware of a PS3 in {RPCS3.manager} first"
+    found = ps3_games.scan(_folders(ps3_games.GAMES_HOME, home, drives),
+                           rpcs3_folder.drive(own, places, "/dev_hdd0/") / "game",
+                           list(rpcs3_folder.known_games(own).values()))
+    return [Game(key=f"ps3:{game.eboot}", title=game.title, source="PS3", program=RPCS3.starts,
+                 arguments=[play.FLAG, *ps3_games.GAME_ARGS, str(game.eboot)], root=RPCS3.root, file=game.eboot,
+                 needs=needs or ("" if game.startable else "Its PS3_DISC.SFB is missing or damaged"))
+            for game in found]
 
 
 def ps2(home: Path | None = None, drives: Callable[[], list[Path]] = removable_drives) -> list[Game]:
@@ -104,5 +123,5 @@ def xbox360(home: Path | None = None, drives: Callable[[], list[Path]] = removab
 
 
 def find(entries: list[dict]) -> list[Game]:
-    return sorted(pc_games.gog() + ps4() + ps2() + psp() + xbox360() + added(entries),
+    return sorted(pc_games.gog() + ps4() + ps3() + ps2() + psp() + xbox360() + added(entries),
                   key=lambda game: game.title.lower())

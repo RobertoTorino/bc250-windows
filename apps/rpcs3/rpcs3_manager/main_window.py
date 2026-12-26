@@ -44,7 +44,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog,
 
 from bc250_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
 from bc250_core import __version__ as CORE_VERSION
-from bc250_core import keep, processes, renamed
+from bc250_core import keep, processes, renamed, rpcs3_folder
 from bc250_core import builds, recorder
 from bc250_core import symbols
 from bc250_core.action_tab import ActionTab
@@ -52,13 +52,13 @@ from bc250_core.builds_dialog import BuildsDialog, fill_menu
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
 from bc250_core.platform import open_path, outside_bundle, private
+from bc250_core.ps3_games import Game, installed, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, rpcn, shortcuts, style,
                userdata)
-from .games import Game, installed, scan
 from .rpcn_dialog import RpcnDialog
 from .saves_page import SavesPage
 from .style import InfoButton
@@ -506,11 +506,11 @@ class MainWindow(QMainWindow):
     def refresh(self) -> None:
         self.version = emulator.installed_version(self.home)
         self.replaced = bool(self.version) and emulator.replaced(self.home)
-        vfs = userdata.read_map(self.rpcs3_home / userdata.VFS)
-        self.dev_flash = userdata.drive(self.rpcs3_home, vfs, "/dev_flash/")
-        self.hdd0_game = userdata.drive(self.rpcs3_home, vfs, "/dev_hdd0/") / "game"
-        self.firmware = userdata.firmware_version(self.dev_flash)
-        self.known = list(userdata.known_games(self.rpcs3_home).values())
+        vfs = rpcs3_folder.read_map(self.rpcs3_home / rpcs3_folder.VFS)
+        self.dev_flash = rpcs3_folder.drive(self.rpcs3_home, vfs, "/dev_flash/")
+        self.hdd0_game = rpcs3_folder.drive(self.rpcs3_home, vfs, "/dev_hdd0/") / "game"
+        self.firmware = rpcs3_folder.firmware_version(self.dev_flash)
+        self.known = list(rpcs3_folder.known_games(self.rpcs3_home).values())
         self.folders = library.fixed(self.user_home, self.drives)
         self.games = scan(self.folders, self.hdd0_game, self.known)
         self.prepare_rpcs3()
@@ -968,7 +968,7 @@ class MainWindow(QMainWindow):
             except OSError as error:
                 return False, f"RPCS3 could not be started: {error}"
             installed, error = userdata.read_firmware_report(log_path)
-            now = userdata.firmware_version(dev_flash)
+            now = rpcs3_folder.firmware_version(dev_flash)
             if installed and now:
                 return True, f"PS3 firmware {now} is installed."
             detail = error or "see RPCS3's log"

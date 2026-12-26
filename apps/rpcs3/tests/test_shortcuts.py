@@ -11,8 +11,8 @@ import pytest
 from conftest import make_disc_game, make_hdd_game
 
 from bc250_core import play, steam
+from bc250_core.ps3_games import Game, read_game
 from rpcs3_manager import LOGO_PATH, ROOT, shortcuts
-from rpcs3_manager.games import Game, read_game
 
 PNG_ICON = LOGO_PATH.with_name(f"{LOGO_PATH.stem}-128.png")      # Steam gets the PNG beside the WebP icon
 OTHER = {"appid": -1234, "AppName": "RPCS3", "Exe": '"C:\\RPCS3\\rpcs3.exe"',

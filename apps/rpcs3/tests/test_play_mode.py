@@ -10,10 +10,10 @@ from pathlib import Path
 
 from conftest import make_hdd_game
 
-from bc250_core import gamelog, gone, recorder
+from bc250_core import gamelog, gone, ps3_games, recorder
 from rpcs3_manager import __main__ as entry, emulator, userdata
 
-ARGS = list(emulator.GAME_ARGS)                 # --no-gui --fullscreen
+ARGS = list(ps3_games.GAME_ARGS)                # --no-gui --fullscreen
 
 
 def _install() -> Path:

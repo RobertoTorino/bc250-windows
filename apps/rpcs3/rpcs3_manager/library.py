@@ -12,10 +12,8 @@ from pathlib import Path
 from bc250_core import keep
 from bc250_core.drives import game_folders, removable_drives
 from bc250_core.platform import private
+from bc250_core.ps3_games import GAMES_HOME, Game
 
-from .games import Game
-
-GAMES_HOME = Path("Games") / "PS3"      # the app's own game folder, in the home folder and on a removable drive
 FIRMWARE = "Firmware"                   # the firmware's folder in it
 FIRMWARE_SUFFIXES = (".pup",)
 FIRMWARE_NAME = "ps3updat.pup"          # the PS3's own name for it, taken first

@@ -29,6 +29,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core.rpcs3_folder import CONFIG, read_map
+
 from . import userdata
 
 DEFAULT_HOST = "np.rpcs3.net"                   # RPCS3's own default (rpcn_config.h)
@@ -258,19 +260,19 @@ def resend_token(server: Server, npid: str, password: str, connect: Connect = _c
 
 def account_path(home: Path) -> Path:
     """rpcn.yml, beside RPCS3's config.yml in its config folder."""
-    return home / userdata.CONFIG / "rpcn.yml"
+    return home / CONFIG / "rpcn.yml"
 
 
 def _config_lines(home: Path) -> list[str]:
     try:
-        return (home / userdata.CONFIG / "config.yml").read_text(encoding="utf-8").splitlines()
+        return (home / CONFIG / "config.yml").read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeDecodeError):
         return []
 
 
 def read_account(home: Path) -> Account:
     """The account RPCS3 has, and whether it signs in with it when a game starts."""
-    found = userdata.read_map(account_path(home))
+    found = read_map(account_path(home))
     lines = _config_lines(home)
     on = (userdata.yaml_value(lines, "Net", INTERNET) == CONNECTED
           and userdata.yaml_value(lines, "Net", PSN) == PSN_RPCN)
@@ -305,7 +307,7 @@ def save_account(home: Path, server: Server, npid: str, password: str, token: st
     if on:
         userdata.yaml_set(config, "Net", INTERNET, CONNECTED)
     userdata.yaml_set(config, "Net", PSN, PSN_RPCN if on else DISCONNECTED)
-    userdata.write_lines(home / userdata.CONFIG / "config.yml", config)
+    userdata.write_lines(home / CONFIG / "config.yml", config)
 
 
 LOGGED_IN = re.compile(r"rpcn: You are now logged in RPCN\(([^ |)]*)")

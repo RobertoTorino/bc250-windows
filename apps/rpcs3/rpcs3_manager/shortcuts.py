@@ -20,13 +20,12 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from bc250_core import covers, play, steam
+from bc250_core.ps3_games import GAME_ARGS, Game
 
-from . import EXE_NAME, ROOT, emulator
-from .games import Game
+from . import EXE_NAME, ROOT
 
 TAGS = ("PS3", "RPCS3 Manager")
 PREFIX = f"[{TAGS[0]}] "    # before each name, so the same title on another system or on Steam itself is told apart
-GAME_ARGS = emulator.GAME_ARGS      # before the game, in Steam and in Start game
 COVERS = covers.PORTRAIT    # from SteamGridDB: the portrait alone, the game's own pictures are the rest
 _LAST = re.compile(r'^(.*)\s"([^"]+)"\s*$')     # (what is before it, the path in double quotes at the end)
 

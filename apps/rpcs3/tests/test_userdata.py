@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""RPCS3's own folder (userdata.py): vfs.yml and games.yml as RPCS3 writes them in its config folder, its drives
+"""RPCS3's own folder (userdata.py and core's rpcs3_folder.py): vfs.yml and games.yml as RPCS3 writes them in its config folder, its drives
 where they were moved, the firmware's version as RPCS3 shows it, and the play time it counted."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from conftest import write_rpcs3_files
 
-from bc250_core import processes
+from bc250_core import processes, rpcs3_folder
 from rpcs3_manager import userdata
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -22,12 +22,12 @@ def test_rpcs3s_folder_is_in_the_apps_folder(tmp_path):
 
 
 def test_vfs_yml_and_the_default_drives(rpcs3_files):
-    vfs = userdata.read_map(rpcs3_files / userdata.VFS)
+    vfs = rpcs3_folder.read_map(rpcs3_files / rpcs3_folder.VFS)
     assert vfs["/dev_hdd0/"] == "$(EmulatorDir)dev_hdd0/" and vfs["$(EmulatorDir)"] == ""
     assert "/dev_usb***/" not in vfs and "Path" not in vfs                       # the nested map is left out
-    assert userdata.drive(rpcs3_files, vfs, "/dev_hdd0/") == rpcs3_files / "dev_hdd0"
-    assert userdata.drive(rpcs3_files, vfs, "/dev_flash/") == rpcs3_files / "dev_flash"
-    assert userdata.drive(rpcs3_files, {}, "/games/") == rpcs3_files / "games"     # no vfs.yml: RPCS3's defaults
+    assert rpcs3_folder.drive(rpcs3_files, vfs, "/dev_hdd0/") == rpcs3_files / "dev_hdd0"
+    assert rpcs3_folder.drive(rpcs3_files, vfs, "/dev_flash/") == rpcs3_files / "dev_flash"
+    assert rpcs3_folder.drive(rpcs3_files, {}, "/games/") == rpcs3_files / "games"     # no vfs.yml: RPCS3's defaults
 
 
 def test_drives_moved_elsewhere(tmp_path):
@@ -35,32 +35,32 @@ def test_drives_moved_elsewhere(tmp_path):
     home = write_rpcs3_files(tmp_path / "rpcs3", vfs=(
         "$(EmulatorDir): D:/Emulators/rpcs3\n/dev_hdd0/: 'E:/Games/PS3 hdd0/'\n"
         '/dev_flash/: "$(EmulatorDir)flash/"\n'))
-    vfs = userdata.read_map(home / userdata.VFS)
-    assert userdata.drive(home, vfs, "/dev_hdd0/") == Path("E:/Games/PS3 hdd0")
-    assert userdata.drive(home, vfs, "/dev_flash/") == Path("D:/Emulators/rpcs3/flash")
-    assert userdata.drive(home, vfs, "/games/") == Path("D:/Emulators/rpcs3/games")
+    vfs = rpcs3_folder.read_map(home / rpcs3_folder.VFS)
+    assert rpcs3_folder.drive(home, vfs, "/dev_hdd0/") == Path("E:/Games/PS3 hdd0")
+    assert rpcs3_folder.drive(home, vfs, "/dev_flash/") == Path("D:/Emulators/rpcs3/flash")
+    assert rpcs3_folder.drive(home, vfs, "/games/") == Path("D:/Emulators/rpcs3/games")
 
 
 def test_games_yml(tmp_path):
     home = write_rpcs3_files(tmp_path / "rpcs3", games={"BLUS30443": "/run/media/games/PS3/Demon's Souls/",
                                                         "BLES00932": "'/games/it''s: here/'"})
-    assert userdata.known_games(home) == {"BLUS30443": "/run/media/games/PS3/Demon's Souls/",
+    assert rpcs3_folder.known_games(home) == {"BLUS30443": "/run/media/games/PS3/Demon's Souls/",
                                           "BLES00932": "/games/it's: here/"}
-    assert userdata.known_games(tmp_path / "none") == {}
+    assert rpcs3_folder.known_games(tmp_path / "none") == {}
     (home / "config" / "games.yml").write_bytes(b"\xff\xfe")
-    assert userdata.known_games(home) == {}                                       # not text: nothing, no error
+    assert rpcs3_folder.known_games(home) == {}                                       # not text: nothing, no error
 
 
 def test_the_firmware_version(tmp_path):
     flash = tmp_path / "dev_flash"
-    assert userdata.firmware_version(flash) == ""
+    assert rpcs3_folder.firmware_version(flash) == ""
     version = flash / "vsh" / "etc" / "version.txt"
     version.parent.mkdir(parents=True)
     for text, shown in (("release:04.9200:\nbuild:...", "4.92"), ("release:04.9000:", "4.90"),
                         ("release:04.8900:", "4.89"), ("release:00.3100:", "0.31"), ("nonsense", ""),
                         ("release:x.y:", "")):
         version.write_text(text)
-        assert userdata.firmware_version(flash) == shown, text
+        assert rpcs3_folder.firmware_version(flash) == shown, text
 
 
 def test_the_play_time_rpcs3_counted(tmp_path):

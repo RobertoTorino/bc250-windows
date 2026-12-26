@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The game scan (games.py): PARAM.SFO, disc games and installed games, updates left out, games RPCS3 knows, a game
+"""The game scan (core's ps3_games.py): PARAM.SFO, disc games and installed games, updates left out, games RPCS3 knows, a game
 found twice, depth, and PS3_DISC.SFB."""
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ from pathlib import Path
 
 from conftest import make_disc_game, make_hdd_game, make_sfo
 
-from rpcs3_manager.games import Game, installed, known, read_game, read_sfo, scan
-from rpcs3_manager import games
+from bc250_core import ps3_games as games
+from bc250_core.ps3_games import Game, installed, known, read_game, read_sfo, scan
 
 
 def test_param_sfo_is_read():

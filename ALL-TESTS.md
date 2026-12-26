@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4158 test functions (4158 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4160 test functions (4160 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -21,7 +21,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
-| [apps/loader](#appsloader) | 3 | 33 |  |
+| [apps/loader](#appsloader) | 3 | 35 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4158** | **0 s** |
+| **All** | | **4160** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1402,11 +1402,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-33 tests in 3 files.
+35 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_games.py` | `test_the_ps4_games_of_the_user_folder_and_a_drive` |  |  | The ps4 games of the user folder and a drive. |
+| `test_games.py` | `test_the_ps3_games_of_the_user_folder_a_drive_and_rpcs3` |  |  | The ps3 games of the user folder a drive and rpcs3. |
+| `test_games.py` | `test_a_ps3_game_needs_the_firmware_and_a_whole_disc` |  |  | A ps3 game needs the firmware and a whole disc. |
 | `test_games.py` | `test_the_ps2_games_of_the_user_folder_and_a_drive` |  |  | The ps2 games of the user folder and a drive. |
 | `test_games.py` | `test_a_ps2_game_has_the_title_of_pcsx2_and_needs_a_bios` |  |  | A ps2 game has the title of pcsx2 and needs a bios. |
 | `test_games.py` | `test_the_psp_games_of_the_user_folder_a_drive_and_the_memory_stick` |  |  | The psp games of the user folder a drive and the memory stick. |

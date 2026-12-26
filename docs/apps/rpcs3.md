@@ -11,7 +11,8 @@ open-source PS3 emulator. The app does these things for you:
 - It takes the PS3's firmware.
 - It finds your games and adds them to Steam.
 
-A game then starts from Steam like any other game. [**Start game**](#start-game) starts the chosen game directly,
+A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
+[**Start game**](#start-game) starts the chosen game directly,
 without Steam. [**Start in Steam**](#start-in-steam) starts it through Steam.
 
 The app sets RPCS3 up for that:
@@ -434,7 +435,8 @@ address to the server once, and does not keep it.
 ## The play mode
 
 A game's shortcut in Steam does not start RPCS3 itself. It starts the app's own program with `--play`, which starts
-RPCS3 with the game alone, full screen. **Start game** does the same. The play mode shows no window of the app.
+RPCS3 with the game alone, full screen. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows
+no window of the app.
 
 - The shortcuts keep working when another RPCS3 build is put in use. The play mode starts whichever build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.

@@ -23,8 +23,8 @@ from conftest import Pads, make_disc_game, make_hdd_game, write_rpcs3_files
 
 from bc250_core import builds, steam
 from bc250_core.platform import private
+from bc250_core.ps3_games import Game
 from rpcs3_manager import APP_NAME, __version__, library, LOGO_PATH, emulator, shortcuts, style, userdata
-from rpcs3_manager.games import Game
 from rpcs3_manager.main_window import RUNNING, RUNNING_INSTALL, STEAM_URL, MainWindow, install_message
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
