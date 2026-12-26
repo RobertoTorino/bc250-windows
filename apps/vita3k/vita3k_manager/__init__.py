@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Plays PS Vita games with Vita3K. It installs a pinned build, installs the PS Vita firmware and the games through
-it, finds the games Vita3K has installed and adds them to Steam."""
+it, and finds the games Vita3K has installed."""
 
 APP_NAME = "Win Vita3K Manager"
 APP_ID = "win-vita3k"

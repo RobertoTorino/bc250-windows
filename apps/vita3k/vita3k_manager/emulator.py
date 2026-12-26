@@ -10,7 +10,7 @@ The Windows build is a .7z with Vita3K.exe and the files it comes with (its Qt a
 Windows' own tar unpacks it (core's builds.tar_unpack; Windows 11's reads a .7z). Each build goes to
 %LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\emulator\\<build>\\, and the file "current" there names the one in
 use, with the program's size in the build's build.json, so replaced() knows the size it had. The app's play mode
-starts that one, so the Steam shortcuts keep working when the build changes.
+starts that one, so a game starts whichever build is in use.
 
 Vita3K on Windows keeps its settings and its log beside its program, which would give every build its own. With a
 folder named portable beside the program, it keeps everything in that folder instead (app::init_paths at the pinned

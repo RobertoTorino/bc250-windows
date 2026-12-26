@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The play mode (python -m vita3k_manager --play ...), as a game's Steam shortcut starts it: Vita3K's build in use
-with the shortcut's arguments, in Vita3K's folder, its portable junction pointing at the app's Vita3K folder; no
+"""The play mode (python -m vita3k_manager --play ...), as Start game and Win Game Loader start it: Vita3K's build
+in use with the game's arguments, in Vita3K's folder, its portable junction pointing at the app's Vita3K folder; no
 Vita3K starts nothing."""
 
 from __future__ import annotations

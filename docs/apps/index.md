@@ -52,7 +52,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/pcsx2.webp){ .app-icon } [Win PCSX2 Manager](pcsx2.md) | Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS and finds your games. |
 | ![](../assets/apps/ppsspp.webp){ .app-icon } [Win PPSSPP Manager](ppsspp.md) | Plays PSP games with PPSSPP. It installs a pinned release and finds your games. |
 | ![](../assets/apps/rpcs3.webp){ .app-icon } [Win RPCS3 Manager](rpcs3.md) | Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, and finds your games. |
-| ![](../assets/apps/vita3k.webp){ .app-icon } [Win Vita3K Manager](vita3k.md) | Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam. |
+| ![](../assets/apps/vita3k.webp){ .app-icon } [Win Vita3K Manager](vita3k.md) | Plays PS Vita games with Vita3K. It installs a pinned build, and installs your PS Vita firmware and games through it. |
 | ![](../assets/apps/quiz.webp){ .app-icon } [Win PlayStation Quiz](quiz.md) | Play a PlayStation quiz against the clock, and keep your scores and trophies. |
 | ![](../assets/apps/datstation.webp){ .app-icon } [Win DatStation](datstation.md) | PlayStation console history, system versions, region codes, user guides and news. |
 | ![](../assets/apps/clb.webp){ .app-icon } [Win XB Remote Play](clb.md) | Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account. |

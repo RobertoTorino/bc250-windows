@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Entry point: python -m vita3k_manager, or --play <Vita3K's arguments> (a game's Steam shortcut)"""
+"""Entry point: python -m vita3k_manager, or --play <Vita3K's arguments> (a game, as Win Game Loader starts it)"""
 
 from __future__ import annotations
 

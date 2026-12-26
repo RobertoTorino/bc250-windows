@@ -124,7 +124,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | rpcs3 | PS3 games with RPCS3 and your own firmware. |
 | pcsx2 | PS2 games with PCSX2 and your own BIOS. |
 | ppsspp | PSP games with PPSSPP, from your own discs. |
-| vita3k | PS Vita games with Vita3K, added to Steam. |
+| vita3k | PS Vita games with Vita3K, dumped from your own PS Vita. |
 | xenia | XBOX 360 games with Xenia Canary, from your own discs and console. |
 | loader | Starts PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games without Steam or GOG Galaxy open, so the game has more memory. |
 | quiz | A PlayStation quiz against the clock, with scores and trophies. |

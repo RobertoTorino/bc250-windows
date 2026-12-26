@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The controllers connected, as SDL lists them: core's controller reader (bc250_core.gamepad, pygame-ce), which the
 play mode reads too. The window says when there is none (owner, 24-10-2026: a controller switched off by its idle
-timer left a game without one), since a game started from Steam reads the controller that is there when it starts.
+timer left a game without one), since a game reads the controller that is there when it starts.
 
 A Reader is opened once and asked again and again: SDL tells it of a controller that comes or goes. Without the
 reader (no pygame-ce, no SDL) there is no answer, and the window says so."""

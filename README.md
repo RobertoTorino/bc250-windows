@@ -51,7 +51,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/pcsx2.webp" width="20" height="20" alt=""/> **[Win PCSX2 Manager](apps/pcsx2)**: Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS and finds your games.
 - <img src="portal/images/apps/ppsspp.webp" width="20" height="20" alt=""/> **[Win PPSSPP Manager](apps/ppsspp)**: Plays PSP games with PPSSPP. It installs a pinned release and finds your games.
 - <img src="portal/images/apps/rpcs3.webp" width="20" height="20" alt=""/> **[Win RPCS3 Manager](apps/rpcs3)**: Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, and finds your games.
-- <img src="portal/images/apps/vita3k.webp" width="20" height="20" alt=""/> **[Win Vita3K Manager](apps/vita3k)**: Plays PS Vita games with Vita3K. It installs a pinned build, installs your PS Vita firmware and games through it and adds them to Steam.
+- <img src="portal/images/apps/vita3k.webp" width="20" height="20" alt=""/> **[Win Vita3K Manager](apps/vita3k)**: Plays PS Vita games with Vita3K. It installs a pinned build, and installs your PS Vita firmware and games through it.
 - <img src="portal/images/apps/quiz.webp" width="20" height="20" alt=""/> **[Win PlayStation Quiz](apps/quiz)**: Play a PlayStation quiz against the clock, and keep your scores and trophies.
 - <img src="portal/images/apps/datstation.webp" width="20" height="20" alt=""/> **[Win DatStation](apps/datstation)**: PlayStation console history, system versions, region codes, user guides and news.
 - <img src="portal/images/apps/clb.webp" width="20" height="20" alt=""/> **[Win XB Remote Play](apps/clb)**: Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.

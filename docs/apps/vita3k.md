@@ -9,11 +9,10 @@ open-source PS Vita emulator. The app does these things for you:
 
 - It installs the Vita3K build it was made with.
 - It installs the PS Vita's firmware and your games through Vita3K.
-- It adds the games to Steam.
+- It finds the games Vita3K has installed.
 
-A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
-[**Start game**](#start-game) starts the chosen game directly,
-without Steam. [**Start in Steam**](#start-in-steam) starts it through Steam.
+[**Start game**](#start-game) starts the chosen game. [Win Game Loader](loader.md) lists and starts them too. The app puts
+no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
 
 Whether a game runs, and how well, is up to Vita3K. Its [compatibility list](https://vita3k.org/compatibility.html)
 shows what others found.
@@ -35,7 +34,6 @@ shows what others found.
 
     Then put the files in `Games\Vita\Firmware` in your user folder. The app gives them to Vita3K by itself, as
     [Using it](#using-it) explains.
-- **Steam**, started at least once, to start the games from Steam.
 - About 95 MB for each Vita3K build.
 - **Windows 11**. Vita3K comes as a `.7z` archive, which Windows 11's own `tar` unpacks. The `tar` of Windows 10
   cannot, and **Install** then says so.
@@ -58,37 +56,34 @@ well, and orange when not. Hold the pointer over a symbol to read its state in f
 
 - **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
 - **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**, Steam's logo, is green while Steam runs and is signed in, and orange when it is not
 - **Info**, an *i*, shows the app's version and the links to Vita3K's release notes and to this wiki on a click
 
 The window is black with silver text, whatever theme you choose in the portal.
 
-A game started from Steam reads the controller that is connected when it starts. So switch your controller on
-first. A game in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
+A game reads the controller that is connected when it starts. So switch your controller on first.
 
-Under the header is a second row of four pills.
+Under the header is a second row of pills.
 Each pill shows what it is for on top and what it does under it:
 
 - **Games Install**
 - **Games Uninstall**
-- **Available in Steam**, which counts your games in Steam
 - **Play time**, the time spent in all your games together, as Vita3K counts it. The tooltip shows each game's time.
+- **Steam Clean up**, only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
 
 Below the pills are two columns. The first column has three short lines, **Vita3K:**, **Firmware:** and **Game
 folder:**. Their tooltips say more. The second column shows the **Installed version:** of Vita3K.
 Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and
 [Take a screenshot](#take-a-screenshot).
 
-Then comes a row of six tabs:
+Then comes a row of five tabs:
 
 - **Your games**
 - **Start game**
-- **Start in Steam**
 - **Memory cards**
 - **View logs**
 - **Clear logs**
 
-**Start game**, **Start in Steam** and **Clear logs** are buttons.
+**Start game** and **Clear logs** are buttons.
 
 The three state lines say this:
 
@@ -137,7 +132,7 @@ Vita3K's log.
 ### Versions
 
 The version box in the header is a pill. A click opens the list of the Vita3K builds you installed. A check mark
-shows the one in use. Pick another build to put it in use. The games in Steam start whichever build is in use. Every
+shows the one in use. Pick another build to put it in use. A game starts in whichever build is in use. Every
 build shares the app's Vita3K folder, with the firmware, games, saves and settings.
 
 **Manage versions…** under the list opens the version manager. It has two parts:
@@ -173,7 +168,7 @@ The table lists every game Vita3K has installed. For each game it shows these th
 **Games Uninstall**, the pill above, deletes the chosen game from the disk.
 
 1. A window first lists what would go, a row each with its size. That is the game in Vita3K's storage, its update and
-   extra content when they are there, and its Steam shortcut when the game is in Steam.
+   extra content when they are there, and its old shortcut in Steam when there is one.
 2. Every row is checked. Uncheck what you want to keep.
 3. Press **Delete marked**. **Cancel** deletes nothing.
 
@@ -186,6 +181,18 @@ list.
 **Exit Vita3K**, the first button under the games, closes Vita3K from the app. Use it when the line under the tabs
 asks you to close Vita3K first. The button is on only while Vita3K runs. A click ends Vita3K at once, with no
 question. A game that is running ends without saving.
+
+The **i** under the list says in short what **Start game** and **Screen setting** do.
+
+#### Old shortcuts in Steam
+
+Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
+to Steam anymore. The shortcuts it made before keep working until you take them out.
+
+While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** is there. It asks
+first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts
+in Steam. Steam keeps these files in memory. So Steam closes for the change, and starts again in the background when it
+was running.
 
 #### Screen setting
 
@@ -205,62 +212,15 @@ You install an update or extra content (DLC) as a game. Press **Games Install** 
 key. Vita3K puts an update in `ux0\patch` and extra content in `ux0\addcont`. It uses them when it starts the game.
 The table lists the game once.
 
-#### Steam
-
-Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games. Each
-game gets its own pictures:
-
-- the game's icon and its LiveArea picture as its pictures
-- its icon (`icon0.png`) as the logo on the banner
-
-The app takes out the games you unchecked and the games no longer installed. Steam keeps these files in memory. So
-Steam closes for the change and starts again.
-
-The info symbol under the list says in short what the boxes, **Screen setting** and **Start game** do. **Steam** in
-its text is a link. It opens Steam's library, and Steam starts when it does not run.
-
-In Steam each game's name starts with its system, for example **[PS Vita] Gravity Rush**. So it stands apart in
-Steam's menus from the same title on Steam or on another system.
-
-The games are in the library under **Non-Steam**. Each one starts the game alone in Vita3K, full screen, in the
-[play mode](#the-play-mode). Vita3K quits when the game ends.
-
-##### Covers
-
-A PS Vita game has no cover in the shape Steam's library uses. So the app draws one, with the game's icon and its
-title on a dark background. You can enter a SteamGridDB API key under **Steam artwork…**. One key serves the whole
-suite. With the key, the app takes a cover from SteamGridDB for each game instead. The background and the logo on the
-game's page stay the game's own. The app looks up a game by its title as the list shows it.
-[Covers from SteamGridDB](covers.md) has the key, how the app looks up a game and how to use a picture of your own.
-
-#### A game in Steam more than once
-
-The app checks whether a game has more than one shortcut in Steam. When one has, the line under the tabs names the
-game and says how often it is there. The tooltip of its **In Steam** box says the same. **Update Steam** is then on
-for it. It leaves one shortcut of each game, with the latest play time, and takes the others out. Its question says
-how many double shortcuts go.
-
 #### Start game
 
 The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
-directly in Vita3K, without Steam. It starts full screen in the [play mode](#the-play-mode), as its shortcut in Steam
-starts it. The game need not be in Steam.
+directly in Vita3K. It starts full screen in the [play mode](#the-play-mode), as [Win Game Loader](loader.md) starts it.
+Vita3K quits when the game ends.
 
 The line under the tabs says **Starting…** until Vita3K runs. When Vita3K does not run within 30 seconds, the line
 says so. The emulator log under **View logs** then says why. While Vita3K already runs, the app starts no second
 game. The tab you were on stays open.
-
-#### Start in Steam
-
-The tab beside Start game, **Start in Steam**, is a button. Choose a game in the table and click it. The game starts
-through Steam, as its shortcut in Steam starts it.
-
-When Steam does not run, the app starts Steam first and waits until it is signed in. That takes a while. Then the
-app starts the game. The line under the tabs says **Starting…** until Vita3K runs. It says so when Steam did not
-start the game. While Vita3K already runs, the app starts no second game. The tab you were on stays open.
-
-The app does not start a game that is not in Steam yet. The line under the tabs then says to check it and press
-**Update Steam** first.
 
 #### Record a game
 
@@ -277,7 +237,8 @@ managers have the same keys.
 A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
 lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
-Start the game from Steam or with **Start game**. A game that Vita3K opened from its own window cannot be recorded.
+Start the game from Win Game Loader or with **Start game**. A game that Vita3K opened from its own window cannot be
+recorded.
 
 #### Take a screenshot
 
@@ -317,8 +278,8 @@ This tab shows everything the app said and did, with the time. The log holds the
 
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-vita3k\win-vita3k.log`. The file turns over at 1 MB.
 The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
-tab. It also removes the three older files. The log holds what the app did. It holds neither your SteamGridDB key
-nor anything personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
+tab. It also removes the three older files. The log holds what the app did. It holds nothing
+personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
 
 Two buttons sit above the log. **Win Vita3K Manager** shows the app's own log. **Vita3K** shows what Vita3K wrote
 while the last games ran. The [play mode](#the-play-mode) writes it to
@@ -353,12 +314,11 @@ next start then says so first, with what the event logs have from that start on.
 
 ## The play mode
 
-A game's shortcut in Steam does not start Vita3K itself. It starts the app's own program with `--play`, which starts
-Vita3K with its plain game window, the game alone, full screen. That is `--frontend sdl -r` with the game's title
-ID. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows no window of the app.
+**Start game** and [Win Game Loader](loader.md) do not start Vita3K itself. They start the app's own program with
+`--play`, which starts Vita3K with its plain game window, the game alone, full screen. That is `--frontend sdl -r` with
+the game's title ID. An old shortcut in Steam does the same. The play mode shows no window of the app.
 
-- The shortcuts keep working when another Vita3K build is put in use. The play mode starts whichever build is in
-  use.
+- The play mode starts whichever Vita3K build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.
   Vita3K then has ten seconds to close before the app ends it.
 - The play mode copies Vita3K's log into the emulator log under [View logs](#view-logs).
@@ -440,11 +400,10 @@ manager.
 | The emulator log | `%LOCALAPPDATA%\bc250-windows-suite\win-vita3k\emulator.log` |
 | What ffmpeg said in the last recording | `%LOCALAPPDATA%\bc250-windows-suite\win-vita3k\recording.log` |
 | Recordings and screenshots | Your **Videos** and **Pictures** folders |
-| The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
-| The pictures found on SteamGridDB | `%LOCALAPPDATA%\bc250-windows-suite\win-vita3k\covers` |
-| The SteamGridDB key | `%APPDATA%\bc250-windows-suite\steamgriddb-key` |
+| The old shortcuts in Steam | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
+| The covers an earlier version kept | `%LOCALAPPDATA%\bc250-windows-suite\win-vita3k\covers` |
 
-Nothing goes in the registry. The app only reads Steam's folder and sign-in state there.
+Nothing goes in the registry. The app only reads Steam's folder there.
 
 ## Install and remove
 
@@ -467,8 +426,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the Vita3K it installed. The app's Vita3K folder always stays, with the firmware, your
-games, saves and settings. The games in Steam then no longer start. So take them out first. Uncheck them and press
-**Update Steam**.
+games, saves and settings. Win Game Loader then no longer starts your PS Vita games. Old shortcuts in Steam no
+longer start either. So press **Steam Clean up** first when it is there.
 
 ## Disclaimer
 
