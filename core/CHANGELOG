@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 08:36:02
+
+Version 1.14.0.
+
 Changelog: 26-12-2026 08:20:28
 
 Added. ps5_games lists the PS5 games and ps5_screen has their Screen setting. Both come from Win KytyPS5 Manager, and Win Game Loader uses them too. pc_games knows a running game of an emulator by a whole argument, so a game whose folder name starts with the name of another is not taken for it.

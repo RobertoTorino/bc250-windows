@@ -5,7 +5,7 @@ APP_NAME = "Win Webcam Manager"
 APP_ID = "win-webcam"
 EXE_NAME = "Win-Webcam-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.15.0"
+__version__ = "0.16.0"
 
 from pathlib import Path
 

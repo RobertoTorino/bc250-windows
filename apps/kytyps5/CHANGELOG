@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 08:36:00
+
+Release 0.16.0.
+
 Changelog: 26-12-2026 08:20:28
 
 Fixed. The list of PS5 games and the Screen setting come from core, so Win Game Loader shows the same games and starts them the same way.
