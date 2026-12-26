@@ -7,7 +7,10 @@ from __future__ import annotations
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QSpinBox,
                              QVBoxLayout, QWidget)
 
+from bc250_core.full import popups
+
 from .consoles import RegisteredConsole
+from .dialogs import field_style
 from .stream_options import AUDIO_DELAY_MAX, AUTO, BITRATE_RANGE, FRAME_RATES, RESOLUTIONS, SCREENS, StreamOptions
 
 
@@ -16,7 +19,12 @@ class StreamOptionsDialog(QDialog):
         super().__init__(parent)
         self.console = console
         self.setWindowTitle(f"Stream settings · {name}")
-        form = QFormLayout()
+        body = QWidget()                    # its own style: the dialog's belongs to popups.py
+        body.setStyleSheet(field_style())
+        form = QFormLayout(body)
+        form.setContentsMargins(0, 0, 0, 0)
+        form.setVerticalSpacing(popups.px(14))
+        form.setHorizontalSpacing(popups.px(28))
 
         self.resolution = QComboBox()
         self.resolution.addItem("Automatic (1080p from a PS5 or PS4 Pro, 720p from a PS4)", AUTO)
@@ -63,7 +71,6 @@ class StreamOptionsDialog(QDialog):
 
         hint = QLabel("They apply from the next stream, the Steam entry's too.")
         hint.setWordWrap(True)
-        hint.setStyleSheet("color:palette(placeholder-text);")
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
                                    | QDialogButtonBox.StandardButton.RestoreDefaults)
         buttons.accepted.connect(self.accept)
@@ -71,7 +78,7 @@ class StreamOptionsDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(
             lambda: self.show_options(StreamOptions()))
         lay = QVBoxLayout(self)
-        lay.addLayout(form)
+        lay.addWidget(body)
         lay.addWidget(hint)
         lay.addWidget(buttons)
         self.show_options(console.options)

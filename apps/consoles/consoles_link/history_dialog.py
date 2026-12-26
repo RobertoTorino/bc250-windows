@@ -5,9 +5,13 @@ and a button that clears it all."""
 from __future__ import annotations
 
 import datetime
+from collections.abc import Callable
 
-from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHeaderView, QLabel, QMessageBox,
-                             QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QPushButton, QTableWidgetItem, QVBoxLayout,
+                             QWidget)
+
+from bc250_core.full import popups
+from bc250_core.full.pages import Table
 
 from .history import HistoryStore, duration, newest_first
 
@@ -15,25 +19,19 @@ COLUMNS = ["Game", "Console", "Time played", "Last played"]
 
 
 class HistoryDialog(QDialog):
-    def __init__(self, store: HistoryStore, parent: QWidget | None = None):
+    def __init__(self, store: HistoryStore, parent: QWidget | None = None,
+                 confirm: Callable[..., bool] = popups.confirm):
         super().__init__(parent)
-        self.store = store
+        self.store, self.confirm = store, confirm
         self.setWindowTitle("History")
-        self.resize(720, 420)
-        self.table = QTableWidget(0, len(COLUMNS))
-        self.table.setHorizontalHeaderLabels(COLUMNS)
-        self.table.verticalHeader().setVisible(False)
-        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        for column in range(1, len(COLUMNS)):
-            self.table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        self.table = Table(COLUMNS, wide=0)
+        self.table.set_scale(popups.px(1000) / 1000)
+        self.table.setMinimumSize(popups.px(1200), popups.px(360))
         self.total = QLabel()
         note = QLabel("Counted while a console streams to this board, the Steam entry included. Play on the "
                       "console itself is not seen. Kept only on this board, in "
                       "history.json in the app's own folder.")
         note.setWordWrap(True)
-        note.setStyleSheet("color:palette(placeholder-text);")
         self.clear_button = QPushButton("Clear history")
         self.clear_button.setToolTip("Forget every game and its time")
         self.clear_button.clicked.connect(self.clear)
@@ -64,8 +62,7 @@ class HistoryDialog(QDialog):
         self.clear_button.setEnabled(bool(games))
 
     def clear(self) -> None:
-        if QMessageBox.question(self, "History", "Forget every game and its time?") != \
-                QMessageBox.StandardButton.Yes:
+        if not self.confirm(self, "Clear the history?", "The app forgets every game and its time.", "Clear"):
             return
         self.store.clear()
         self.refresh()

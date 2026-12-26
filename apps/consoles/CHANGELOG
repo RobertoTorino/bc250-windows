@@ -1,3 +1,13 @@
+Changelog: 26-12-2026 12:47:30
+
+Added. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has three pages: Play, Register and Tests.
+Added. The controllers work the window until a stream or the controller test starts, and again when it ends.
+Added. The window opens on the Register page while no console is registered.
+Added. The first registered console is chosen at the start. After a search, the first console that is not registered is chosen.
+Added. A symbol on the Tests page copies the log, with your personal details masked.
+Added. Add to Steam always asks first.
+Fixed. The app reads no sensors while a stream runs.
+
 Changelog: 26-12-2026 08:36:00
 
 Release 0.16.0.

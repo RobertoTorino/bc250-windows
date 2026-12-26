@@ -278,8 +278,8 @@ class Session:
             self.enable_features()
         elif msg_type == LOGIN_PIN_REQ:
             if not self.login_pin:
-                raise SessionError("The console asks for the PSN account's login passcode. Enter it in the "
-                                   "console's settings in this app and try again.")
+                raise SessionError("The console asks for the PSN account's login passcode. Set it with "
+                                   "Login passcode on the Play page and try again.")
             if self.login_pin_sent:
                 raise SessionError("The console did not accept the login passcode.")
             self.send(LOGIN_PIN_REP, self.login_pin.encode())

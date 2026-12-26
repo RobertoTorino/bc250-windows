@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4113 test functions (4113 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4116 test functions (4116 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -15,7 +15,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/bootloader](#appsbootloader) | 2 | 42 |  |
 | [apps/check](#appscheck) | 21 | 234 |  |
 | [apps/clb](#appsclb) | 12 | 90 |  |
-| [apps/consoles](#appsconsoles) | 24 | 229 |  |
+| [apps/consoles](#appsconsoles) | 24 | 232 |  |
 | [apps/controller](#appscontroller) | 12 | 163 |  |
 | [apps/cores](#appscores) | 10 | 127 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4113** | **0 s** |
+| **All** | | **4116** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -719,7 +719,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/consoles
 
-229 tests in 24 files.
+232 tests in 24 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -797,6 +797,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_search_lists_both_consoles` |  |  | Search lists both consoles. |
 | `test_main_window.py` | `test_an_unexpected_error_in_a_job_is_shown` |  |  | An unexpected error in a job is shown. |
 | `test_main_window.py` | `test_search_at_an_address_is_remembered` |  |  | Search at an address is remembered. |
+| `test_main_window.py` | `test_search_at_no_address` |  |  | Search at no address. |
 | `test_main_window.py` | `test_register_needs_a_selection_and_valid_input` |  |  | Register needs a selection and valid input. |
 | `test_main_window.py` | `test_register_stores_the_console` |  |  | Register stores the console. |
 | `test_main_window.py` | `test_registered_consoles_are_loaded` |  |  | Registered consoles are loaded. |
@@ -804,6 +805,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_personal_details_are_masked_until_shown` |  |  | Personal details are masked until shown. |
 | `test_main_window.py` | `test_wake_test_and_rest` |  |  | Wake test and rest. |
 | `test_main_window.py` | `test_stream_window` |  |  | Stream window. |
+| `test_main_window.py` | `test_the_controllers_are_the_streams_while_it_runs` |  |  | The controllers are the streams while it runs. |
 | `test_main_window.py` | `test_closing_the_main_window_stops_the_stream` |  |  | Closing the main window stops the stream. |
 | `test_main_window.py` | `test_passcode_and_remove` |  |  | Passcode and remove. |
 | `test_main_window.py` | `test_stream_settings_are_kept_with_the_console` |  |  | Stream settings are kept with the console. |
@@ -812,6 +814,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_find_account_id_fills_the_field` |  |  | Find account id fills the field. |
 | `test_main_window.py` | `test_account_dialog` |  |  | Account dialog. |
 | `test_main_window.py` | `test_account_dialog_takes_the_redirect_from_the_clipboard` |  |  | Account dialog takes the redirect from the clipboard. |
+| `test_main_window.py` | `test_the_account_button_has_a_menu` |  |  | The account button has a menu. |
 | `test_main_window.py` | `test_steam_ps_button_setting` |  |  | Steam ps button setting. |
 | `test_main_window.py` | `test_steam_setting_hidden_without_steam` |  |  | Steam setting hidden without steam. |
 | `test_main_window.py` | `test_controller_test_opens_from_the_window` |  |  | Controller test opens from the window. |
@@ -819,9 +822,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_add_to_steam` |  |  | Add to steam. |
 | `test_main_window.py` | `test_remove_offers_to_remove_the_steam_entry` |  |  | Remove offers to remove the steam entry. |
 | `test_main_window.py` | `test_console_box_shows_model_software_and_what_runs` |  |  | Console box shows model software and what runs. |
-| `test_main_window.py` | `test_settings_box_opens_the_app_settings` |  |  | Settings box opens the app settings. |
-| `test_main_window.py` | `test_address_field_searches_on_enter` |  |  | Address field searches on enter. |
-| `test_main_window.py` | `test_the_window_looks_like_the_other_gaming_apps` |  |  | As the game managers here: their black design with the amber, numbered steps with their buttons the same size, no words in the header beside the name (owner, 08-12-2026: the state and the settings are symbols at its right end), both lists as tables, Stream the filled main button; a double click on a registered console streams it. |
+| `test_main_window.py` | `test_the_window_is_cores_full_screen_template` |  |  | Three pages, the menu with the app's own settings, and A on a registered console streams it. |
+| `test_main_window.py` | `test_the_focus_comes_back_after_a_job` |  |  | The focus comes back after a job. |
+| `test_main_window.py` | `test_no_word_is_cut_off` |  |  | At the smallest size a TV has, every button shows its words whole. |
 | `test_native.py` | `test_gkcrypt` |  |  | Gkcrypt. |
 | `test_native.py` | `test_ecdh` |  |  | Ecdh. |
 | `test_native.py` | `test_ecdh_both_sides_agree_and_bad_keys` |  |  | Ecdh both sides agree and bad keys. |

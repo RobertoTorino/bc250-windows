@@ -618,6 +618,10 @@ owner = "loader"
 specifier = ">=2.5,<3"
 
 [[dependency.source]]
+owner = "consoles"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
 owner = "driver"
 specifier = ">=2.5,<3"
 

@@ -15,9 +15,12 @@ from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import (QComboBox, QDialog, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QProgressBar,
                              QPushButton, QVBoxLayout, QWidget)
 
+from bc250_core.full import popups
+from bc250_core.gaming import ACCENT
 from bc250_core.widgets import hint_label
 
-from . import APP_NAME, gamepad, genuine, style
+from . import gamepad, genuine
+from .dialogs import PRESSED as GREEN, field_style
 from .gamepad import PadInfo, Reading
 
 REFRESH_MS = 30
@@ -31,7 +34,7 @@ BUTTON_NAMES = [
     (gamepad.RIGHT_STICK, "R3"), (gamepad.BACK, "Share"), (gamepad.START, "Options"), (gamepad.GUIDE, "PS"),
     (gamepad.TOUCHPAD, "Touchpad click"),
 ]
-PRESSED = "background:#2e7d32;color:white;border-radius:4px;padding:4px;"
+PRESSED = f"background:{GREEN};color:white;border-radius:4px;padding:4px;"
 SEEN = "background:palette(midlight);border-radius:4px;padding:4px;"
 UNSEEN = "border:1px solid palette(mid);border-radius:4px;padding:4px;"
 
@@ -45,7 +48,7 @@ class StickView(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setFixedSize(110, 110)
+        self.setFixedSize(popups.px(150), popups.px(150))
         self.position = (0, 0)
 
     def set_position(self, x: int, y: int) -> None:
@@ -62,7 +65,7 @@ class StickView(QWidget):
         painter.drawEllipse(centre, r, r)
         painter.drawEllipse(centre, r * DRIFT, r * DRIFT)
         x, y = (v / 32768 for v in self.position)
-        painter.setBrush(QColor(style.MARK))
+        painter.setBrush(QColor(ACCENT))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.drawEllipse(QPointF(centre.x() + x * r, centre.y() + y * r), 6, 6)
 
@@ -72,7 +75,7 @@ class TouchView(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setFixedSize(220, 100)
+        self.setFixedSize(popups.px(330), popups.px(150))
         self.fingers: list[tuple[float, float]] = []
 
     def set_fingers(self, fingers: list[tuple[float, float]]) -> None:
@@ -86,7 +89,7 @@ class TouchView(QWidget):
         area = QRectF(2, 2, self.width() - 4, self.height() - 4)
         painter.setPen(QPen(self.palette().mid().color(), 1))
         painter.drawRoundedRect(area, 6, 6)
-        painter.setBrush(QColor(style.MARK))
+        painter.setBrush(QColor(ACCENT))
         painter.setPen(Qt.PenStyle.NoPen)
         for x, y in self.fingers:
             painter.drawEllipse(QPointF(area.x() + x * area.width(), area.y() + y * area.height()), 7, 7)
@@ -98,7 +101,7 @@ class ControllerTest(QDialog):
 
     def __init__(self, parent: QWidget | None = None, backend=gamepad.Sdl, check=genuine.check_device):
         super().__init__(parent)
-        self.setWindowTitle(f"Controller test · {APP_NAME}")
+        self.setWindowTitle("Controller test")
         self.check = check
         self.lock = threading.Lock()
         self.latest: dict[int, tuple[PadInfo, Reading, tuple[str, int]]] = {}
@@ -172,16 +175,22 @@ class ControllerTest(QDialog):
         outputs.addWidget(close)
 
         middle = QHBoxLayout()
-        middle.addWidget(sticks)
-        middle.addWidget(touch)
-        lay = QVBoxLayout(self)
+        middle.setSpacing(popups.px(36))
+        for box, stretch in ((buttons, 5), (sticks, 4), (touch, 4)):
+            middle.addWidget(box, stretch)
+        body = QWidget()                    # its own style: the dialog's belongs to popups.py
+        body.setStyleSheet(field_style())
+        body.setMinimumWidth(popups.px(1640))
+        lay = QVBoxLayout(body)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self.pad_box)
         lay.addWidget(self.info_label)
         lay.addWidget(self.genuine_label)
-        lay.addWidget(buttons)
         lay.addLayout(middle)
         lay.addWidget(self.status_label)
         lay.addLayout(outputs)
+        whole = QVBoxLayout(self)
+        whole.addWidget(body)
 
         self.reader = gamepad.Reader(lambda **state: None, False, self._note, backend, watch=self._watch).start()
         self.timer = QTimer(self)

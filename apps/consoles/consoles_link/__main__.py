@@ -9,8 +9,10 @@ import sys
 from bc250_core import __version__ as CORE_VERSION, instance
 from bc250_core.app import create_app, exec_app
 from bc250_core import exit_keys
+from bc250_core.full.keys import Keys
+from bc250_core.gaming import THEME
 
-from . import APP_NAME, INFO, __version__, style
+from . import APP_NAME, INFO, __version__
 
 
 def main() -> int:
@@ -32,17 +34,19 @@ def main() -> int:
         except ValueError as error:
             parser.error(f"--player-experiment: {error}")
 
-    app = create_app(INFO, qt_args, theme=style.THEME)     # the black design of core's gaming.py, whatever the theme
-    exit_keys.install(app, controller=False)    # Escape closes the window; not B:
-                                                # the controller is the game's while it streams, and the controller test's
+    app = create_app(INFO, qt_args, theme=THEME)     # the black design of core's gaming.py, whatever the theme
     if args.stream:
+        exit_keys.install(app, controller=False)    # Escape closes the window; not B: the controller is the game's
         from . import direct
         return direct.run(args.stream, app, players=players, simulated_loss=max(0.0, min(args.simulate_loss, 100.0)))
+    keys = Keys(app)                        # Escape and a controller's B close the window
     if instance.already_running(INFO.app_id):
         return 0
     from .main_window import MainWindow
     window = MainWindow()
-    window.show()
+    window.moved.connect(keys.move)         # the arrow keys and a controller move the focus
+    window.pad = keys                       # a stream and the controller test get the controllers
+    window.open()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     return exec_app(app)
 

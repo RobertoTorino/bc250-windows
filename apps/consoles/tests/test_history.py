@@ -7,8 +7,6 @@ import os
 import stat
 import threading
 
-from PyQt6.QtWidgets import QMessageBox
-
 from consoles_link import discovery, history, jobs
 from consoles_link.consoles import RegisteredConsole
 from consoles_link.discovery import Console
@@ -111,9 +109,10 @@ def test_watch_stream_keeps_the_history(tmp_path, monkeypatch):
                                                                           "Lumines")
 
 
-def test_dialog_lists_newest_first_and_clears(qapp, tmp_path, monkeypatch):
+def test_dialog_lists_newest_first_and_clears(qapp, tmp_path):
     store = HistoryStore(tmp_path)
-    dialog = HistoryDialog(store)
+    answers = [False, True]
+    dialog = HistoryDialog(store, confirm=lambda *args: answers.pop(0))
     assert dialog.table.rowCount() == 0 and not dialog.clear_button.isEnabled()
     assert dialog.total.text() == "No games played through the app yet."
     store.add("ps4", "PS4-728", "CUSA00001", "Lumines Remastered", 3900, WHEN)
@@ -124,10 +123,8 @@ def test_dialog_lists_newest_first_and_clears(qapp, tmp_path, monkeypatch):
                     ["Lumines Remastered", "PS4-728", "1 h 05 min", "13-10-2026 21:30"]]
     assert dialog.table.item(0, 0).toolTip() == "Title ID CUSA00002"
     assert dialog.total.text() == "2 games, 1 h 15 min in all."
-    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.No)
     dialog.clear()
     assert dialog.table.rowCount() == 2
-    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
     dialog.clear()
     assert dialog.table.rowCount() == 0 and store.load() == []
     dialog.close()

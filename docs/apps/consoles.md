@@ -10,8 +10,9 @@ picture and plays its sound in a window on the board. You play with the controll
 The app finds the consoles, wakes them from rest mode and registers the board with them. Then it starts a session and
 its stream. The consoles' own name for this is Remote Play, and it has to be switched on there.
 
-The app does not change how the board runs. It needs no administrator, and nothing goes in the registry. It talks to
-a console, or to PSN for your account ID, only when you press a button.
+The window fills the screen and works with a controller, a keyboard and a mouse. The app does not change how the board
+runs. It needs no administrator, and nothing goes in the registry. It talks to a console, or to PSN for your account
+ID, only when you press a button.
 
 ## What you need
 
@@ -34,53 +35,46 @@ a console, or to PSN for your account ID, only when you press a button.
 
 ## Using it
 
-The first line shows the app's name. Three symbols stand at its right end:
+The window has three pages. LB and RB go from one to the next:
 
-- The console symbol shows the app's state. Hover it to see the state, such as **Ready** or **Failed**. Click it to
-  read the last message with it.
-- The gear opens the app's own settings.
-- The info symbol shows the version and what the app does, with a link to this chapter.
+- **Play:** the consoles the board is registered with. Here you start the stream.
+- **Register:** the consoles on the network, and what the board needs to register with one.
+- **Tests:** a test of the session, of the stream and of your controllers, above the log.
 
-The boxes below it show four things:
+The window opens on **Register** when the board is not registered with a console yet. The D-pad or the arrow keys move
+through the window. A or Enter chooses. B or Escape closes the window. The line above the keys says what the app does
+and how it ended.
 
-- how many consoles answered the last search
-- how many consoles the board is registered with
-- how the last session went, under **Last session**
-- the selected registered console's model and system software, under **Console type**
+The controllers work the window until a stream or the controller test starts. Then they belong to that, and they work
+the window again when it ends.
 
-**Console type** reads **PS4 Pro · 14.00**, for example. It shows the exact model once a session has run. A PS5 does
-not report its system software this way, so for a PS5 the box shows the model only. Hold the mouse over the box for
-more:
+☰ opens the settings, with **Show personal details** and **Steam opens on the PS button**. [Privacy](#privacy) explains
+the first. [When it does not work](#when-it-does-not-work) explains the second. The symbol with the arrows on the Play
+page searches the network again. The info symbol shows the version and what the app does, with a link to this chapter.
 
-- the console's state, as the last search found it
-- what runs on it, with the game's name and title ID, as the last search found it
-- its Remote Play version
-- the last stream's network test
+### Register a console
 
-The window then has four numbered steps, each with its buttons on the right:
+1. **Search** asks every PS4 and PS5 on the network to answer. Each one is in the list with its name, model, address,
+   state and system software. The list also says whether the board is registered with it. The state is **On** or **Rest
+   mode**. A PS4 reports its system software, 14.00 for example. A PS5 reports a code instead.
+2. Choose the console in the list. After a search, the first one that is not registered is chosen already.
+3. Press the button with **Account ID** under it. **Find my account ID…** reads it, as described below. **Type it in…**
+   is for an ID you have.
+4. Open the PIN screen on the console. On a PS5, that is Settings > System > Remote Play > **Link Device**. On a PS4, it
+   is Settings > Remote Play Connection Settings > **Add Device**. The console shows an 8-digit PIN for a few minutes.
+5. Press the button with **PIN of the console** under it, and type the PIN.
+6. Press **Register**.
 
-- **1 Find** the console
-- **2 Register** the board with it
-- **3 Console**, for the selected console's login passcode and for removing it
-- **4 Steam**
+The console hands the board its keys. It is then in the list on the Play page, with its name, model, address and Remote
+Play version. That list also says whether a login passcode is set. The line above the keys reports a wrong PIN or a
+wrong account ID.
 
-Below them are two lists, **Consoles on the network** and **Registered consoles**. Under those are the buttons for
-the selected console, with **Stream** on the right.
+**Search address** asks one address. Use it when the search finds nothing, for example on a network that does not pass
+broadcasts. Some mesh systems, a guest network and a VPN are such networks. The app remembers the address.
 
-The gear's settings are **Show personal details** and **Steam comes to the front on the PS button**.
-[Privacy](#privacy) explains the first. [When it does not work](#when-it-does-not-work) explains the second.
+For the ID, the PIN and an address you need a keyboard.
 
-**1 Find:**
-
-- **Search network:** asks every PS4 and PS5 on the network to answer. Each one is listed under **Consoles on the
-  network** with its name, model, address, state and system software. The list also says whether the board is
-  registered with it. The state is **On** or **Rest mode**. A PS4 reports its system software, 14.00 for example. A
-  PS5 reports a code instead.
-- **Search address:** asks one address. Type the address in the field, then press the button or Enter. Use it when
-  the search finds nothing, for example on a network that does not pass broadcasts. Some mesh systems, a guest
-  network and a VPN are such networks. The app remembers the address.
-
-**Find my account ID…** (step 2) reads your account ID:
+**Find my account ID…** reads your account ID:
 
 1. Press **Open the PlayStation sign-in**. Your browser opens the PlayStation sign-in page. Sign in with the PSN
    account you use on the console. **Copy the link** is for a browser on another device.
@@ -97,45 +91,26 @@ was on the clipboard before. The sign-in stays in your own browser, so the app n
 sends the code in that address to PSN once, reads your account ID and fills it in. It keeps only the account ID,
 nothing of the sign-in. The code works for a few minutes and only once. If PSN refuses it, sign in again.
 
-**2 Register:**
+### Play
 
-1. On a PS5, open Settings > System > Remote Play > **Link Device**. On a PS4, open Settings > Remote Play
-   Connection Settings > **Add Device**. The console shows an 8-digit PIN for a few minutes.
-2. In the app, select the console under **Consoles on the network**, enter your account ID and the PIN, and press
-   **Register**.
+Choose a console in the list, then press a button. A, Enter or a double click on the console starts **Stream**. The
+boxes at the top show how things stand:
 
-The console hands the board its keys. The console then appears under **Registered consoles**, with its name, model,
-address and Remote Play version. The list also says whether a login passcode is set. Click it to select the console.
-The buttons of steps 3 and 4 and the ones under the lists stay grayed out until one is selected. Then they act on
-it. A double click on it starts **Stream**. The log at the bottom reports a wrong PIN or a wrong account ID.
+- **State:** **On** or **Rest mode**, as the last search found it.
+- **Console type:** the model and the system software, **PS4 Pro · 14.00** for example. It shows the exact model once a
+  session has run. A PS5 does not report its system software this way, so for a PS5 the box shows the model only.
+- **On the network:** how many consoles answered the last search.
+- **Last session:** how the last session went.
 
-**The buttons for the selected console** are under the lists, and in steps 3 and 4:
+Hold the mouse over **Console type** for more:
 
-- **Wake:** turns the console on from rest mode. It takes about 20 seconds. A search then shows it as **On**.
-- **Test session:** starts a Remote Play session, keeps it for 3 seconds and closes it. When it works, the board's
-  registration and the connection to the console are in order. The log shows each step.
-- **Test stream:** starts a session, runs a short network test, then the stream for 5 seconds, and closes it all. It
-  needs the app's native core, which a release carries.
+- what runs on the console, with the game's name and title ID, as the last search found it
+- its Remote Play version
+- the last stream's network test
 
-    The network test measures the round trip and the largest packets that pass each way. The stream asks for those.
-    When the network test fails, the stream still runs, with safe values.
+These are the buttons:
 
-    The board asks for what the console's **Stream settings…** say. By default, that is 1080p at 60 frames per
-    second from a PS5 and a PS4 Pro, and 720p from a PS4. All of it is in H.264.
-
-    When it works, the log shows the network test's results and the resolutions the console offers. The message says
-    how many frames and sound packets arrived.
-
-    The console sends spare packets along. Frames with a few packets lost are rebuilt from them. The message counts
-    those and the frames lost.
-
-    When a frame cannot be rebuilt, the board asks the console for a fresh key frame, a picture that needs no
-    earlier one. It leaves out the frames until the key frame comes. It also leaves out any frame whose earlier
-    frame was lost. So the picture freezes for a moment instead of smearing. The message counts those too.
-
-    The frames are decoded but not shown. The graphics driver decodes them when it offers video decoding through
-    Direct3D 11. Otherwise, the processor does. The log names which one, and how long a frame takes.
-- **Stream:** the same start, then the console's picture in a window of its own, until you close it.
+- **Stream:** starts a session and shows the console's picture in a window of its own, until you close it.
 
     **F11** or a double click switches to full screen, **Escape** back. The mouse pointer hides over the picture
     after 2 seconds without moving. It comes back when you move the mouse. The line under the picture shows its size
@@ -148,8 +123,8 @@ it. A double click on it starts **Stream**. The log at the bottom reports a wron
     each one. Several controllers act as one. Without a controller, the console sees one lying still with nothing
     pressed.
 
-    When Steam comes to the front on the PS button, switch that off with **Steam comes to the front on the PS
-    button** in the gear's settings. See [When it does not work](#when-it-does-not-work).
+    When Steam comes to the front on the PS button, turn off **Steam opens on the PS button** in the settings. See
+    [When it does not work](#when-it-does-not-work).
 
     The motion sensors play too, on a controller that has them, a DualShock 4 or DualSense. Games that steer or aim
     by tilting the controller see the tilt. The other way, the controllers rumble when the game makes them. The
@@ -158,7 +133,9 @@ it. A double click on it starts **Stream**. The log at the bottom reports a wron
 
     Closing the window ends the stream. The log then has the same counts as Test stream, and how many controller
     packets went out.
-- **Stream settings…:** how the selected console streams, from its next stream on. That holds for the stream of its
+- **Wake:** turns the console on from rest mode. It takes about 20 seconds. A search then shows it as **On**.
+- **Rest mode:** puts the console in rest mode, through a short session.
+- **Stream settings:** how the selected console streams, from its next stream on. That holds for the stream of its
   Steam entry too. Each console keeps its own.
     - **Resolution:** Automatic asks for 1080p from a PS5 or a PS4 Pro and 720p from a PS4. You can also choose
       360p, 540p, 720p or 1080p. Lower is lighter for the network and the board. A PS4 that is not a Pro streams at
@@ -175,11 +152,59 @@ it. A double click on it starts **Stream**. The log at the bottom reports a wron
       with more risk of short gaps in the sound on a busy network or board.
 
     **Restore Defaults** puts back the automatic settings.
-- **Controller test…:** every button, stick, trigger and the touchpad of the controllers on the board, live, and the
+- **Login passcode** is for a PSN account with a 4-digit login passcode on the console. The console then
+  asks for it at the start of a session. Enter it here once. An empty line removes it.
+- **History:** the games played through the app, per console, the newest first. Each has the time played and when
+  it was last played, and the total is below. During a stream the app asks the console every 30 seconds what it
+  runs. It adds the time to that game. Time on the home screen is not counted. Streams from a Steam entry count too.
+  Play on the console itself does not. **Clear history** forgets it all.
+- **Add to Steam** makes a Steam entry for the selected console, so you can play it from Steam's library like a game.
+  The entry is in the library under **Non-Steam**. Its artwork is drawn from the app's icon, with the console's name and
+  model on it. Starting it wakes the console when it is in rest mode and streams it full screen. The app asks first.
+  When Steam runs, the app closes it for the change and starts it again. After a change of the console's name, press
+  **Update in Steam**. The button is grayed out when Steam is not installed. The entry runs the installed program with
+  `--stream`, as [From a terminal](#from-a-terminal) shows.
+- **Remove** forgets the console's keys on the board, after it asks. When the console has a Steam entry, the app offers
+  to remove it from Steam too. When Steam runs, it closes for that and starts again.
+
+    A PS5 lists the board under Link Device. Remove it there too to undo the registration completely. A PS4 has no
+    such list. It keeps a history of the connections under Settings > Remote Play Connection Settings >
+    **Connection History**. An entry has the date, the account, nearby or over the internet, and the device, which
+    shows as PC. The OPTIONS button there clears all entries at once.
+
+### Tests
+
+The first two tests use the console you chose on the Play page.
+
+- **Test session:** starts a Remote Play session, keeps it for 3 seconds and closes it. When it works, the board's
+  registration and the connection to the console are in order. The log shows each step.
+- **Test stream:** starts a session, runs a short network test, then the stream for 5 seconds, and closes it all. It
+  needs the app's native core, which a release carries.
+
+    The network test measures the round trip and the largest packets that pass each way. The stream asks for those.
+    When the network test fails, the stream still runs, with safe values.
+
+    The board asks for what the console's **Stream settings** say. By default, that is 1080p at 60 frames per
+    second from a PS5 and a PS4 Pro, and 720p from a PS4. All of it is in H.264.
+
+    When it works, the log shows the network test's results and the resolutions the console offers. The message says
+    how many frames and sound packets arrived.
+
+    The console sends spare packets along. Frames with a few packets lost are rebuilt from them. The message counts
+    those and the frames lost.
+
+    When a frame cannot be rebuilt, the board asks the console for a fresh key frame, a picture that needs no
+    earlier one. It leaves out the frames until the key frame comes. It also leaves out any frame whose earlier
+    frame was lost. So the picture freezes for a moment instead of smearing. The message counts those too.
+
+    The frames are decoded but not shown. The graphics driver decodes them when it offers video decoding through
+    Direct3D 11. Otherwise, the processor does. The log names which one, and how long a frame takes.
+- **Controller test:** every button, stick, trigger and the touchpad of the controllers on the board, live, and the
   motion sensors.
 
-    The window checks each button once you have pressed it. A stick drifts when it does not come back inside the
-    small circle after you let go. **Rumble left**, **Rumble right** and **Light bar** try the motors and the light.
+    The controllers work nothing else while this window is open. Close it with **Escape** or the mouse. The window
+    checks each button once you have pressed it. A stick drifts when it does not come back inside the small circle after you
+    let go. **Rumble left**, **Rumble right** and **Light bar** try the motors and the light.
     The line above them says whether the app sent the rumble. If it was sent, and you feel nothing, try another
     controller. When that one rumbles, the first one's motor is faulty. A button or stick that does nothing here is
     the controller's fault, not the app's.
@@ -196,26 +221,9 @@ it. A double click on it starts **Stream**. The log at the bottom reports a wron
     information, its build date and versions. It also comes from the calibration of its motion sensors, which fake
     controllers get wrong. A controller whose answers do not match is shown as fake. The check only reads from the
     controller.
-- **History…:** the games played through the app, per console, the newest first. Each has the time played and when
-  it was last played, and the total is below. During a stream the app asks the console every 30 seconds what it
-  runs. It adds the time to that game. Time on the home screen is not counted. Streams from a Steam entry count too.
-  Play on the console itself does not. **Clear history** forgets it all.
-- **Add to Steam** (step 4) makes a Steam entry for the selected console, so you can play it from Steam's library
-  like a game. The entry is in the library under **Non-Steam**. Its artwork is drawn from the app's icon, with the
-  console's name and model on it. Starting it wakes the console when it is in rest mode and streams it full screen.
-  Steam has to close for the change. The app asks, closes it and starts it again. After a change of the console's
-  name, press **Update in Steam**. The button is grayed out when Steam is not installed. The entry runs the
-  installed program with `--stream`, as [From a terminal](#from-a-terminal) shows.
-- **Rest mode:** puts the console in rest mode, through a short session.
-- **Login passcode…** (step 3) is for a PSN account with a 4-digit login passcode on the console. The console then
-  asks for it at the start of a session. Enter it here once.
-- **Remove** (step 3) forgets the console's keys on the board. When the console has a Steam entry, the app offers to
-  remove it from Steam too. Steam closes for it and starts again.
 
-    A PS5 lists the board under Link Device. Remove it there too to undo the registration completely. A PS4 has no
-    such list. It keeps a history of the connections under Settings > Remote Play Connection Settings >
-    **Connection History**. An entry has the date, the account, nearby or over the internet, and the device, which
-    shows as PC. The OPTIONS button there clears all entries at once.
+The log is under the buttons, the newest line last. The symbol above it copies the log, with your personal details
+masked.
 
 When a console gets another address from the router, the next search finds it, and the app updates the address of
 the registered console.
@@ -249,7 +257,8 @@ Install it again to update. The program carries these parts:
 
 - PyQt6 and cryptography
 - the app's native core, written in Rust, with FFmpeg inside for the video and the sound
-- SDL3, for the controllers
+- SDL3, for the controllers in a stream
+- pygame-ce, for the controllers in the window
 
 From a checkout, searching, registering and **Test session** work without the native core and SDL3. **Test stream**
 and **Stream** need the native core. [Development](#development) says how to build it.
@@ -270,22 +279,22 @@ window to the front.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\consoles.json`: the registered consoles, their keys and
   their stream settings. Anyone with these keys can start a session with your account on the console.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\history.json`: the games played through the app and their
-  time (**History…**). **Clear history** removes it.
+  time (**History**). **Clear history** removes it.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\streams\`: a statistics file for each stream, one line per
   second. The app keeps the newest 20. They hold no account details, and the console's address only masked.
   [When it does not work](#when-it-does-not-work) says what a line shows.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\win-console-link.log`: the log.
-- `%APPDATA%\bc250-windows-suite\win-console-link.ini`: your account ID, the last address you searched and the
-  window size. The account ID only identifies the account. It gives no access to it.
+- `%APPDATA%\bc250-windows-suite\win-console-link.ini`: your account ID, the last address you searched and
+  whether the window is full screen. The account ID only identifies the account. It gives no access to it.
 
 ## Privacy
 
 Your PSN account ID, your PSN online ID and the consoles' addresses are personal details. They identify you and your
 home network. The window masks them. The account ID shows only its last four characters, an address only its last
-part (`•••.•••.•••.20`), the online ID nothing at all. That holds for the fields, the tables and the log.
+part (`•••.•••.•••.20`), the online ID nothing at all. That holds for the buttons, the lists and the log.
 
-**Show personal details** in the gear's settings shows them in full until you switch it off again, for example to
-type or correct the account ID. The app starts with them masked every time. Whatever you copy from the log is
+**Show personal details** in the settings (☰) shows them in full until you turn it off again, for example to correct the
+account ID. The app starts with them masked every time. Whatever you copy from the log is
 masked, even while the window shows the details in full. So a log you send with a question keeps them to yourself.
 The consoles' names are not masked, for example PS4-728 or Living room PS5. Check them before you share a log if you
 gave a console your own name.
@@ -316,21 +325,21 @@ into Steam's list of non-Steam games on the board. Nothing of it leaves the boar
   For the board to reach it in rest mode, its rest-mode settings need two switches on. They are **Stay Connected to
   the Internet** and turning it on from the network, see [What you need](#what-you-need).
 - **Remote Play is already in use:** another device has a session with the console. Close it there.
-- **The console asks for the login passcode:** enter it with **Login passcode…**.
+- **The console asks for the login passcode:** enter it with **Login passcode** on the Play page.
 - **Test stream: no answer on the stream port:** the stream uses UDP port 9296 of the console, the network test
   port 9297. Test session working but Test stream not points to a firewall or router between the two that blocks
   them.
 - **Test stream: the native core is not installed:** install the app again from its release. From a checkout, build
   the native core, see [Development](#development).
-- **The controller does nothing in the stream:** try it in **Controller test…** first. A button that does nothing
+- **The controller does nothing in the stream:** try it in **Controller test** first. A button that does nothing
   there is the controller's fault. The log names each controller it found. When it names none, check that the
   controller is connected to the board and not to the console. Its light bar is on, and it has a cable or a
   Bluetooth pairing with the board. When the log says SDL3 is not there, install the app again from its release.
 - **From Steam the controller has no touchpad or motion, or acts twice:** Steam gives a game it starts a virtual
   controller in place of the real one. The app reads the real one and leaves Steam's out while a real one is there.
   The log names the controllers it uses.
-- **The PS button brings up Steam:** Steam reads the controllers too and comes to the front on the PS button. Switch
-  off **Steam comes to the front on the PS button** in the gear's settings. That changes Steam's own setting **Guide
+- **The PS button brings up Steam:** Steam reads the controllers too and comes to the front on the PS button. Turn
+  off **Steam opens on the PS button** in the settings. That changes Steam's own setting **Guide
   Button Focus Steam**, under Settings > Controller > Show Advanced Settings. The app closes Steam for the change,
   after asking, and starts it again.
 - **The sound stutters, or the picture or the controller lags:** every stream writes a statistics file, one line per
