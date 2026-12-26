@@ -72,7 +72,7 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
   browser. The app uploads nothing. You drag the results file into Google Drive yourself.
 - [Win SFTP Manager](apps/sftp.md) connects only to the host you enter. Its profiles keep the host, port, username
   and key path, never a password.
-- [Win DatStation](apps/datstation.md#privacy) loads the PlayStation Blog's feed on its PS News page.
+- [Win DatStation](apps/datstation.md#privacy) loads the PlayStation Blog's feed on its News page.
 - [Win XB Remote Play](apps/clb.md#privacy) talks to Microsoft's XBOX services when you sign in, refresh, wake a
   console or stream. The sign-in happens in your browser. Its log masks the account's tokens, your gamertag, the
   consoles' IDs and network addresses.

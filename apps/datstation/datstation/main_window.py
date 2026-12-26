@@ -1,255 +1,285 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The main window: the suite's header (the logo, the name with the version, the Steam state and the settings
-menu), then the front page of tiles or the page that was opened. Escape, or a page's Back, returns to the tiles.
+"""The main window, in core's full-screen template, on four pages:
+
+  History   every console; the box beside the list tells its story.
+  Versions  the systems, the versions of the chosen one, and what changed in the chosen version.
+  Regions   the region codes per system.
+  News      the PlayStation Blog, and PlayStation's pages in the browser.
+
 The settings menu adds the app to Steam (a non-Steam game, for Big Picture Mode) and takes it out again."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from datetime import datetime, timezone
 from pathlib import Path
 
-from PyQt6.QtCore import QThread, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QMessageBox, QStackedWidget, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtGui import QCloseEvent
+from PyQt6.QtWidgets import QHBoxLayout, QTableWidgetItem, QWidget
 
-from bc250_core import steam
+from bc250_core import SUITE_MANUAL_URL, steam
+from bc250_core.full import glyphs, popups
+from bc250_core.full.pages import ActionButton, Page, PagedWindow, Table, rows
+from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import open_path
-from bc250_core.settings import open_settings, restore_geometry, save_geometry
-from bc250_core.symbols import StateSymbol
-from bc250_core.symbols import steam as steam_sign
-from bc250_core.theme import GREEN, ORANGE
-from bc250_core.widgets import AppHeader
+from bc250_core.updates import UpdateChecker, failure_text
+from bc250_core.widgets import about
 
-from . import APP_NAME, INFO, LOGO_PATH, REPO_URL, __version__
-from . import steam_shortcut
-from .front_page import FrontPage
-from .history_page import HistoryPage
-from .news_page import NewsPage
-from .pages import Page
-from .regions_page import RegionsPage
-from .style import label
-from .versions_page import VersionsPage
+from . import APP_NAME, DATA_DIR, INFO, LOGO_PATH, __version__, history, news, steam_shortcut, versions
+from .regions import SECTIONS
+from .text import Text, console_html, region_html, version_html
 
+HISTORY, VERSIONS, REGIONS, NEWS = range(4)         # the pages
+MANUAL_URL = f"{SUITE_MANUAL_URL}apps/datstation/"
 GUIDES_URL = "https://manuals.playstation.net/document/en/products.html"
-ABOUT = (f"<b>{APP_NAME} {__version__}</b><br><br>"
-         "The PlayStation knowledge part of the DatStation Android app, on Windows: the PlayStation history, the "
+PS5 = 1                                             # its row in the lists of systems, chosen at the start
+HINTS = ("A on a console shows pictures of it on the web, in the browser.",
+         "Choose a system, then a version. The right side shows what changed.",
+         "What the letters of a title ID say about the region and the publisher.",
+         "The PlayStation Blog. A on an announcement opens it in the browser.")
+STEAM_CLOSES = "Steam closes while its shortcut file changes and starts again afterward."
+ABOUT = ("The PlayStation knowledge part of the DatStation Android app, on Windows: the PlayStation history, the "
          "system version history, the region codes explained, the user guides and the PlayStation news.<br><br>"
-         f"<a href='{REPO_URL}'>{REPO_URL}</a><br>"
+         f"The numbers on the History page come from the internet, updated {history.UPDATED}.<br><br>"
+         f"<a href='{MANUAL_URL}'>{APP_NAME} in the wiki</a><br>"
          "<a href='https://github.com/RobertoTorino/DatStation'>github.com/RobertoTorino/DatStation</a> "
-         "(the Android app)<br><br>GPL-3.0-or-later.")
+         "(the Android app)<br><br>License: GPL-3.0-or-later.")
 
 
-class SteamWorker(QThread):
-    """Steam's shortcut file is changed with Steam closed, which takes a while: off the window's thread."""
-
-    done = pyqtSignal(str)
-    failed = pyqtSignal(str)
-
-    def __init__(self, action: Callable[[], bool], verb: str, parent=None):
-        super().__init__(parent)
-        self.action = action
-        self.verb = verb
-
-    def run(self) -> None:
-        try:
-            restarted = self.action()
-        except (steam_shortcut.NotInstalled, steam.SteamError, steam.ShortcutError, OSError) as error:
-            self.failed.emit(str(error))
-            return
-        self.done.emit(f"{APP_NAME} {self.verb} Steam." + (" Steam was started again." if restarted else ""))
+def beside(*parts: tuple[QWidget, int]) -> QWidget:
+    """The contents of a page: each widget over the whole height, with its share of the width."""
+    page = QWidget()
+    line = QHBoxLayout(page)
+    for widget, share in parts:
+        line.addWidget(widget, share)
+    return page
 
 
-class MainWindow(QMainWindow):
-    def __init__(self, steam_dir: Path | None = None, opener=open_path,
-                 launcher: Path | None = None):
-        super().__init__()
-        self.setWindowTitle(f"{APP_NAME} {__version__}")
-        self.resize(1120, 760)
-        self.setMinimumSize(1040, 620)                  # four tiles on a row, each name on one line
-        self.opener = opener
-        self.steam_dir = steam_dir
-        self.launcher = launcher
-        self.worker: SteamWorker | None = None
-        self.settings = open_settings(INFO)
-        self.last_key = "history"
+def fill(table: Table, lines: Sequence[tuple[str, ...]], row: int = 0) -> None:
+    """The rows of *table*, with *row* chosen. The table says nothing meanwhile: the caller shows what is chosen."""
+    table.blockSignals(True)
+    table.setRowCount(len(lines))
+    for y, line in enumerate(lines):
+        for x, text in enumerate(line):
+            table.setItem(y, x, QTableWidgetItem(text))
+    if lines:
+        table.setCurrentCell(row, 0)
+    table.blockSignals(False)
 
-        central = QWidget()
-        self.setCentralWidget(central)
-        root = QVBoxLayout(central)
-        root.setContentsMargins(12, 12, 12, 12)
-        root.setSpacing(10)
 
-        # The first line, as in every suite app: the logo, the title with the version, the Steam state and the
-        # settings menu; the second row says what the app is.
-        self.header = AppHeader(APP_NAME, __version__)
-        # The Steam state is a symbol beside the title, never text (owner, 08-12-2026): green in Steam, orange
-        # otherwise; hovering it gives the state
-        self.steam_state = StateSymbol("Steam", steam_sign, GREEN, ORANGE)
-        self.header.add_state(self.steam_state)
-        self.settings_button = QToolButton()
-        self.settings_button.setText("Menu")
-        self.settings_button.setProperty("quiet", True)         # the look of the pages' Back button
-        self.settings_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.settings_button.setToolTip("Add to Steam, about the app")
-        self.settings_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.settings_menu = QMenu(self.settings_button)
-        self.add_steam_action = self.settings_menu.addAction("Add to Steam (Big Picture)", self.add_to_steam)
-        self.remove_steam_action = self.settings_menu.addAction("Remove from Steam", self.remove_from_steam)
-        self.settings_menu.addSeparator()
-        self.settings_menu.addAction("Project page", lambda: self.open_url(REPO_URL))
-        self.settings_menu.addAction("About", self.about)
-        self.settings_button.setMenu(self.settings_menu)
-        self.header.add_action(self.settings_button)
-        self.header.add_second(label("PlayStation knowledge from DatStation: the history, the system versions, "
-                                     "the region codes, the user guides and the news.", muted=True,
-                                     wrap=True), 1)
-        root.addLayout(self.header)
+class MainWindow(PagedWindow):
+    FULL_WIDTH = 1600
 
-        self.stack = QStackedWidget()
-        root.addWidget(self.stack, 1)
-        self.front = FrontPage()
-        self.front.opened.connect(self.open)
-        self.stack.addWidget(self.front)
-        self.pages: dict[str, Page] = {
-            "history": HistoryPage(opener=opener),
-            "versions": VersionsPage(),
-            "regions": RegionsPage(),
-            "news": NewsPage(opener=opener),
-        }
-        for page in self.pages.values():
-            page.back.connect(self.back)
-            page.status.connect(self.show_status)
-            self.stack.addWidget(page)
-        self.statusBar().showMessage("Ready.")
-
-        if not restore_geometry(self, self.settings):
-            self.resize(1120, 760)
-        QApplication.instance().aboutToQuit.connect(self._save_settings)
-        self.refresh_steam_state()
-        QTimer.singleShot(0, self.front.focus_tile)
-
-    # -- navigation ---------------------------------------------------------------------------------------------
+    def __init__(self, steam_dir: Path | None = None, opener: Callable[[str], bool] = open_path,
+                 launcher: Path | None = None, feed_url: str = news.FEED_URL, folder: Path = DATA_DIR,
+                 confirm: Callable[..., bool] = popups.confirm) -> None:
+        """Tests pass their own Steam folder, browser, program, feed and answers to the questions."""
+        super().__init__(INFO, MANUAL_URL)
+        self.steam_dir, self.opener, self.launcher = steam_dir, opener, launcher
+        self.feed_url, self.folder, self.confirm = feed_url, folder, confirm
+        self.items: list[news.NewsItem] = []
+        self.entries: list[tuple[versions.Series, versions.Entry]] = []     # of the chosen system
+        self.news_worker = UpdateChecker(self)
+        self.news_worker.finished.connect(self._news_done)
+        self.news_worker.failed.connect(lambda error: self._news_done(failure_text(error)))
+        self.steam_worker = UpdateChecker(self)         # Steam closes for it, which takes a while
+        self.steam_worker.finished.connect(self.say)
+        self.steam_worker.failed.connect(lambda error: self.say(failure_text(error)))
+        info = about(APP_NAME, __version__, ABOUT)
+        self.refresh_symbol = SymbolButton(glyphs.refresh, "Load the announcements again")
+        self.refresh_symbol.clicked.connect(lambda: self.load_news())
+        self.set_pages(Page("History", [InfoSymbol(info)], self._history_page(), HINTS[HISTORY]),
+                       Page("Versions", [InfoSymbol(info)], self._versions_page(), HINTS[VERSIONS]),
+                       Page("Regions", [InfoSymbol(info)], self._regions_page(), HINTS[REGIONS]),
+                       Page("News", [self.refresh_symbol, InfoSymbol(info)], self._news_page(), HINTS[NEWS]))
+        for text in self.texts:
+            text.moved.connect(self.moved)
 
     @property
-    def current_page(self) -> Page | None:
-        widget = self.stack.currentWidget()
-        return widget if isinstance(widget, Page) else None
+    def texts(self) -> tuple[Text, Text, Text]:
+        return self.console_text, self.version_text, self.region_text
 
-    def open(self, key: str) -> None:
-        """Open a feature from its tile (or the menu). The user guides open in the browser."""
+    # --- The pages --------------------------------------------------------------------------------------------
+
+    def _table(self, columns: Sequence[str], chosen: Callable[[], None] | None = None,
+               opened: Callable[[], None] | None = None) -> Table:
+        table = Table(columns, wide=0)
+        table.setMinimumHeight(1)
+        if chosen is not None:
+            table.itemSelectionChanged.connect(chosen)
+        if opened is not None:
+            table.activated.connect(lambda _index: opened())
+        return table
+
+    def _history_page(self) -> QWidget:
+        self.console_table = self._table(("Console", "Year", "Sold"), self.show_console, self.search_console)
+        self.console_text = Text()
+        fill(self.console_table, [(c.short_name, c.year, c.sold.replace(" sold", "")) for c in history.CONSOLES])
+        self.show_console()
+        return beside((self.console_table, 1), (self.console_text, 1))
+
+    def _versions_page(self) -> QWidget:
+        self.system_table = self._table(("System",), self.show_system)
+        self.version_table = self._table(("Version", "Model", "Released"), self.show_version)
+        self.version_text = Text()
+        fill(self.system_table, [(page.system,) for page in versions.PAGES], PS5)
+        self.show_system()
+        return beside((self.system_table, 9), (self.version_table, 17), (self.version_text, 19))
+
+    def _regions_page(self) -> QWidget:
+        self.region_table = self._table(("System",), self.show_region)
+        self.region_text = Text()
+        fill(self.region_table, [(section.console,) for section in SECTIONS], PS5)
+        self.show_region()
+        return beside((self.region_table, 5), (self.region_text, 18))
+
+    def _news_page(self) -> QWidget:
+        self.links = []
+        for word, tooltip, url in (("Upcoming games", "PlayStation's page of the games to come", news.UPCOMING_URL),
+                                   ("New releases", "PlayStation's page of the newest games", news.NEW_RELEASES_URL),
+                                   ("User guides", "Sony's manuals for every PlayStation product", GUIDES_URL)):
+            button = ActionButton(word, "In the browser", tooltip)
+            button.clicked.connect(lambda _checked=False, url=url: self.open_url(url))
+            self.links.append(button)
+        self.news_table = self._table(("Announcement", "Date"), opened=self.open_item)
+        return rows(self.links, rest=self.news_table)
+
+    def open_page(self, number: int) -> None:
+        super().open_page(number)
+        if number == NEWS and self.news_worker.running:
+            self.say("Loading the PlayStation Blog…")
+        elif number == NEWS and not self.items:
+            self.load_news()
+
+    def first(self) -> QWidget:
+        """The page's list, so the first press of a key moves through it."""
+        return (self.console_table, self.version_table, self.region_table, self.news_table)[self.page]
+
+    def rescale(self, px: Callable[[int], int]) -> None:
+        super().rescale(px)
+        for text in self.texts:
+            text.set_scale(self.scale)
+
+    def open_key(self, key: str) -> None:
+        """What a launch with --page asks for."""
         if key == "guides":
             self.open_url(GUIDES_URL)
-            return
-        page = self.pages[key]
-        self.last_key = key
-        current = self.current_page
-        if current is not None and current is not page:
-            current.deactivate()
-        self.stack.setCurrentWidget(page)
-        page.activate()
-        page.first_focus().setFocus(Qt.FocusReason.OtherFocusReason)
+        else:
+            self.open_page({"history": HISTORY, "versions": VERSIONS, "regions": REGIONS, "news": NEWS}[key])
 
-    def back(self) -> None:
-        current = self.current_page
-        if current is not None:
-            current.deactivate()
-        self.stack.setCurrentWidget(self.front)
-        self.front.focus_tile(self.last_key)
-        self.statusBar().showMessage("Ready.")
+    # --- What is chosen ---------------------------------------------------------------------------------------
 
-    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802  (Qt's name)
-        if event.key() == Qt.Key.Key_Escape and self.current_page is not None:
-            self.back()
-            event.accept()
-            return
-        super().keyPressEvent(event)
+    def show_console(self) -> None:
+        self.console_text.show_text(console_html(history.CONSOLES[max(0, self.console_table.currentRow())]))
 
-    def show_status(self, text: str) -> None:
-        self.statusBar().showMessage(text, 8000)
+    def search_console(self) -> None:
+        name = history.CONSOLES[max(0, self.console_table.currentRow())].name
+        self._browse(history.search_url(name), f"Searching the web for pictures of {name}.")
+
+    def show_system(self) -> None:
+        page = versions.PAGES[max(0, self.system_table.currentRow())]
+        self.entries = [(series, entry) for series in versions.load_page(page, self.folder)
+                        for entry in series.entries]
+        fill(self.version_table, [(entry.short_version, entry.model, entry.release_date) for _, entry in self.entries])
+        self.version_table.setColumnHidden(1, not any(entry.model for _, entry in self.entries))
+        self.version_table.scrollToTop()
+        self.show_version()
+
+    def show_version(self) -> None:
+        row = max(0, self.version_table.currentRow())
+        if row < len(self.entries):
+            self.version_text.show_text(version_html(*self.entries[row]))
+        else:
+            self.version_text.show_text(lambda _px, _dim: "No system software data available.")
+
+    def show_region(self) -> None:
+        self.region_text.show_text(region_html(SECTIONS[max(0, self.region_table.currentRow())]))
+
+    # --- The news ---------------------------------------------------------------------------------------------
+
+    def load_news(self) -> None:
+        def job() -> list[news.NewsItem] | str:
+            try:
+                return news.load(INFO.user_agent, self.feed_url)
+            except news.NewsError as error:
+                return f"{error}"
+        if self.news_worker.start(job):
+            if self.refresh_symbol.hasFocus():
+                self.news_table.setFocus()              # the symbol is muted while it loads
+            self.refresh_symbol.setEnabled(False)
+            self.say("Loading the PlayStation Blog…")
+
+    def _news_done(self, result: list[news.NewsItem] | str) -> None:
+        self.refresh_symbol.setEnabled(True)
+        failed = isinstance(result, str)
+        self.items = [] if failed else result
+        now = datetime.now(timezone.utc)
+        fill(self.news_table, [(item.title, news.format_date(item.published, now)) for item in self.items])
+        if self.page == NEWS:
+            self.say(f"Could not load announcements. {result} Refresh tries again." if failed
+                     else "" if self.items else "No announcements found.")
+
+    def open_item(self) -> None:
+        row = self.news_table.currentRow()
+        if 0 <= row < len(self.items):
+            self.open_link(self.items[row].link)
+
+    def open_link(self, url: str) -> None:
+        """A link from the feed: only to PlayStation's own sites."""
+        if news.allowed(url):
+            self.open_url(url)
+        else:
+            self.say("Blocked unexpected link.")
 
     def open_url(self, url: str) -> None:
-        if self.opener(url):
-            self.show_status(f"Opened {url} in the browser.")
-        else:
-            self.show_status("No browser could be started.")
+        self._browse(url, f"Opened {url} in the browser.")
 
-    def about(self) -> None:
-        QMessageBox.about(self, f"About {APP_NAME}", ABOUT)
+    def _browse(self, url: str, done: str) -> None:
+        self.say(done if self.opener(url) else "No browser could be started.")
 
-    # -- Steam --------------------------------------------------------------------------------------------------
+    # --- Steam ------------------------------------------------------------------------------------------------
 
-    def _steam_folder(self) -> Path | None:
-        return self.steam_dir or steam.find_steam()
-
-    def refresh_steam_state(self) -> None:
-        folder = self._steam_folder()
-        if folder is None:
-            self.steam_state.set_status("No Steam", "neutral", "Steam was not found on this system.")
-            self.add_steam_action.setEnabled(False)
-            self.remove_steam_action.setEnabled(False)
+    def fill_menu(self, menu: popups.Menu) -> None:
+        folder = self.steam_dir or steam.find_steam()
+        if folder is None or self.steam_worker.running:
             return
-        present = steam_shortcut.in_steam(folder)
-        if present:
-            self.steam_state.set_status("In Steam", "ok", "The app is a non-Steam game: start it from Big Picture Mode.")
+        if self._in_steam(folder):
+            menu.add(glyphs.remove, "Remove from Steam", self.remove_from_steam)
         else:
-            self.steam_state.set_status("Not in Steam", "neutral",
-                                        "Add it to Steam from the settings menu to start it from Big Picture Mode.")
-        self.add_steam_action.setEnabled(self.worker is None)
-        self.remove_steam_action.setEnabled(present and self.worker is None)
+            menu.add(glyphs.add, "Add to Steam", self.add_to_steam)
 
-    def _confirm_steam(self, outcome: str) -> bool:
-        text = f"{APP_NAME} will be {outcome} for every Steam user."
-        if steam.steam_running():
-            text += " Steam closes while its shortcut file changes and starts again afterward."
-        answer = QMessageBox.question(self, APP_NAME, text + " Continue?",
-                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                      QMessageBox.StandardButton.Yes)
-        return answer == QMessageBox.StandardButton.Yes
+    @staticmethod
+    def _in_steam(folder: Path) -> bool:
+        """Not when Steam's files cannot be read: adding then says why."""
+        try:
+            return steam_shortcut.in_steam(folder)
+        except (steam.ShortcutError, OSError):
+            return False
 
     def add_to_steam(self) -> None:
-        if self.worker is not None or not self._confirm_steam("added as a non-Steam game"):
-            return
-        self._run_steam(lambda: steam_shortcut.add(LOGO_PATH, self.launcher, self._steam_folder()), "was added to")
+        self._change_steam(f"Add {APP_NAME} to Steam?", "It becomes a non-Steam game for every Steam user on this "
+                           "computer, to start it from Big Picture Mode.", "Add", steam_shortcut.add, "was added to")
 
     def remove_from_steam(self) -> None:
-        if self.worker is not None or not self._confirm_steam("removed from the non-Steam games"):
+        self._change_steam(f"Remove {APP_NAME} from Steam?", "It leaves the non-Steam games of every Steam user on "
+                           "this computer.", "Remove", steam_shortcut.remove, "was removed from")
+
+    def _change_steam(self, question: str, facts: str, yes: str, change: Callable[..., bool], verb: str) -> None:
+        if steam.steam_running():
+            facts += f" {STEAM_CLOSES}"
+        if not self.confirm(self, question, facts, yes):
             return
-        self._run_steam(lambda: steam_shortcut.remove(LOGO_PATH, self.launcher, self._steam_folder()),
-                        "was removed from")
 
-    def _run_steam(self, action: Callable[[], bool], verb: str) -> None:
-        self.add_steam_action.setEnabled(False)
-        self.remove_steam_action.setEnabled(False)
-        self.steam_state.set_status("Working", "info", "Steam's shortcut file is being changed.")
-        self.show_status("Changing Steam's shortcuts...")
-        self.worker = SteamWorker(action, verb, self)
-        self.worker.done.connect(self._steam_done)
-        self.worker.failed.connect(self._steam_failed)
-        self.worker.finished.connect(self._steam_finished)
-        self.worker.start()
+        def job() -> str:
+            try:
+                restarted = change(LOGO_PATH, self.launcher, self.steam_dir)
+            except (steam_shortcut.NotInstalled, steam.SteamError, steam.ShortcutError, OSError) as error:
+                return f"{error}"
+            return f"{APP_NAME} {verb} Steam." + (" Steam was started again." if restarted else "")
+        if self.steam_worker.start(job):
+            self.say("Changing Steam's shortcuts…")
 
-    def _steam_done(self, message: str) -> None:
-        self.show_status(message)
-
-    def _steam_failed(self, message: str) -> None:
-        self.show_status(message)
-        QMessageBox.warning(self, APP_NAME, message)
-
-    def _steam_finished(self) -> None:
-        if self.worker is not None:
-            self.worker.deleteLater()
-            self.worker = None
-        self.refresh_steam_state()
-
-    # -- settings -----------------------------------------------------------------------------------------------
-
-    def _save_settings(self) -> None:
-        save_geometry(self, self.settings)
-        self.settings.sync()
-
-    def closeEvent(self, event) -> None:  # noqa: N802  (Qt's name)
-        current = self.current_page
-        if current is not None:
-            current.deactivate()
-        self._save_settings()
+    def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
+        self.news_worker.stop()
+        self.steam_worker.stop()
         super().closeEvent(event)

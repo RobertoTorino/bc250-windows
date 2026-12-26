@@ -13,10 +13,18 @@ IMAGE_SEARCH = "https://www.google.com/search?q={query}&tbm=isch"
 
 @dataclass(frozen=True)
 class Console:
-    name: str                           # with its launch year, as the page shows it
+    name: str                           # with its launch year
     sold: str
     titles: str                         # the title count and, after a line break, a note
     legacy: str
+
+    @property
+    def short_name(self) -> str:
+        return self.name.rpartition(" (")[0]
+
+    @property
+    def year(self) -> str:
+        return self.name.rpartition("(")[2].rstrip(")")
 
 
 CONSOLES = (

@@ -4,8 +4,7 @@
 
 # Win DatStation
 
-Win DatStation is the PlayStation knowledge part of the DatStation Android app, on **Windows**. A front page of
-tiles opens these:
+Win DatStation is the PlayStation knowledge part of the DatStation Android app, on **Windows**. It has these:
 
 - the history of every PlayStation console
 - every system software release
@@ -15,12 +14,13 @@ tiles opens these:
 
 The quiz is an app of its own, [Win PlayStation Quiz](quiz.md).
 
-The app does not change how the board runs. It needs no administrator, and nothing goes in the registry.
+The window fills the screen and works with a controller, a keyboard and a mouse. The app does not change how the board
+runs. It needs no administrator, and nothing goes in the registry.
 
 ## What it needs
 
 - Nothing else to install. The release's program carries its own Python and Qt.
-- A network connection for PS News and for the links to PlayStation's pages. Everything else works offline. The
+- A network connection for News and for the links to PlayStation's pages. Everything else works offline. The
   history, the system versions and the region codes ship with the app.
 - For Big Picture Mode: Steam, for the non-Steam game the app adds.
 
@@ -51,71 +51,74 @@ It installs:
 
 Install it again to update.
 
-**Steam Big Picture Mode:** in the app, open the **Menu** beside the title and choose **Add to Steam (Big
-Picture)**. It adds the app as a non-Steam game for every Steam user on this computer, with artwork drawn from the
-app's icon. The Steam symbol beside the title then turns green. Hover it to see **In Steam**. The app asks first. When Steam runs, it closes while its
-shortcut file changes and starts again afterward. **Remove from Steam** takes it out again, artwork included. Add
+**Steam Big Picture Mode:** in the app, open the settings with ☰ and choose **Add to Steam**. It adds the app as a
+non-Steam game for every Steam user on this computer, with artwork drawn from the app's icon. The app asks first. When
+Steam runs, it closes while its shortcut file changes and starts again afterward. Once the app is in Steam, the settings
+have **Remove from Steam** in its place. That takes it out again, artwork included. Without Steam, neither is there. Add
 to Steam needs the installed program, so it does not work from a checkout.
 
 ## Using it
 
-The first line shows the name and version, whether the app is in Steam, and the **Menu**. The Menu holds Add to
-Steam, Remove from Steam, the project page and About. Under it is the front page, four rows of four tiles with one
-per feature. The other tiles say Coming Soon and are grayed out. A tile opens its page. **Back** or Escape returns
-to the tiles. The arrow keys move between the tiles.
+The window has four pages: **History**, **Versions**, **Regions** and **News**. LB and RB go from one to the next. The
+D-pad or the arrow keys move through the window. A or Enter chooses. B or Escape closes the window. ☰ opens the
+settings. The line above the keys says what the app does and how it ended. The info symbol shows the version and what the app is,
+with a link to this chapter.
 
-### PlayStation History
+What you choose in a list shows in the box beside it. When a text is too long for its box, go to the box and scroll with
+up and down.
 
-Every console since 1994 with its launch year, what it sold and how many titles it had. These are the PlayStation,
-PlayStation 2, Sony PSX, PlayStation Portable, PlayStation 3, PlayStation Vita, PlayStation 4, PlayStation 5 and the
-PlayStation Portal. Under the totals is a brief overview of each console's legacy. Click a console's name, in
-either list, for pictures of it on the web, in your browser.
+### History
 
-### System Version History
+Every console since 1994 with its launch year and what it sold. These are the PlayStation, PlayStation 2, Sony PSX,
+PlayStation Portable, PlayStation 3, PlayStation Vita, PlayStation 4, PlayStation 5 and the PlayStation Portal. The box
+says how many titles the chosen console has and tells its story. A, Enter or a double click on a console opens pictures
+of it on the web, in your browser.
 
-The systems are on the left, and the versions of the chosen one on the right. Every system software release has
-its release date and its notes. Where the data has them, it also has its region, model, color, size and hardware
-facts. The PlayStation 6 entry is a placeholder until there is one.
+### Versions
 
-### Region Codes Explained
+The systems are on the left, and the versions of the chosen one are beside them. The box shows the release date and the
+notes of the chosen version. Where the data has them, it also shows the region, model, color, size and hardware facts.
+The PlayStation 6 entry is a placeholder until there is one.
 
-A table per PlayStation says what the prefix of a title ID says about the market and the publisher. Examples are
-PPSA, ELJM, BCES and SLUS. For the PS1 and PS2, it also says what the last digit of the model number says about
-the region.
+### Regions
 
-### PlayStation User Guides
+Choose a PlayStation. The box says what the prefix of a title ID says about the market and the publisher. Examples are
+PPSA, ELJM, BCES and SLUS. Under PlayStation 1, it also says what the last digit of a model number says about the
+region.
 
-Opens Sony's online manuals for every PlayStation product (`manuals.playstation.net`) in your browser.
+### News
 
-### PS News
+The latest announcements from the PlayStation.Blog feed, with the newest first and their date. A, Enter or a double
+click opens the post in your browser. The symbol with the arrows loads the feed again. Three buttons open pages in your
+browser:
 
-The latest announcements from the PlayStation.Blog feed, with the newest first and their date. A click opens the
-post in your browser. **Upcoming Games** and **New Releases** open PlayStation's pages. **Refresh** loads the feed
-again.
+- **Upcoming games** and **New releases:** PlayStation's pages.
+- **User guides:** Sony's online manuals for every PlayStation product (`manuals.playstation.net`).
+
 The app opens only links to PlayStation's own sites:
 
 - `playstation.com`
 - `blog.playstation.com`
 - `store.playstation.com`
 
-It blocks anything else in the feed, and the status line says so.
+It blocks anything else in the feed, and the line above the keys says so.
 
 ## From a terminal
 
 ```powershell
 & "$env:LOCALAPPDATA\bc250-windows-suite\win-datstation\app\Win-DatStation.exe"                # the window
 & "$env:LOCALAPPDATA\bc250-windows-suite\win-datstation\app\Win-DatStation.exe" --version      # the app's and core's version
-& "$env:LOCALAPPDATA\bc250-windows-suite\win-datstation\app\Win-DatStation.exe" --page news    # the window on the PS News page
+& "$env:LOCALAPPDATA\bc250-windows-suite\win-datstation\app\Win-DatStation.exe" --page news    # the window on the News page
 ```
 
 The window opens once. A second launch brings the open window to the front. That goes for the Start-menu entry, the
 Desktop shortcut and the Steam shortcut. A second launch with `--page` also opens that page.
 
-`--page` takes a tile's name: `history`, `versions`, `regions`, `guides` or `news`.
+`--page` takes `history`, `versions`, `regions`, `guides` or `news`. With `guides`, Sony's manuals open in the browser.
 
 ## Files
 
-- `%APPDATA%\bc250-windows-suite\win-datstation.ini`: the window size.
+- `%APPDATA%\bc250-windows-suite\win-datstation.ini`: whether the window is full screen.
 - Steam's `userdata\<user>\config\shortcuts.vdf` and `grid\` folder hold the non-Steam game and its artwork.
   They change only when you choose Add to Steam, and Remove from Steam takes them out again.
 
@@ -124,7 +127,7 @@ Desktop shortcut and the Steam shortcut. A second launch with `--page` also open
 The app collects no personal data and sends none. It has no accounts, no analytics and no crash reporting. It
 makes only the network requests you ask for:
 
-- PS News loads the PlayStation.Blog feed, a plain HTTPS request to `blog.playstation.com`. The request names the
+- News loads the PlayStation.Blog feed, a plain HTTPS request to `blog.playstation.com`. The request names the
   app as `win-datstation/<version>`.
 - A click on a link opens a PlayStation page or a picture search in your browser.
 
@@ -132,8 +135,8 @@ Your settings stay in the file above. `--uninstall --purge` removes them.
 
 ## When something does not work
 
-- **"Could not load announcements":** the computer has no network, or the feed did not answer. The page says why.
-  **Refresh** tries again.
+- **"Could not load announcements":** the computer has no network, or the feed did not answer. The line above
+  the keys says why. The symbol with the arrows tries again.
 - **"Blocked unexpected link":** a link in the feed points outside PlayStation's sites, which the app does not
   open.
 - **"The program ... does not exist" from Add to Steam:** the app runs from a checkout. Install it with
@@ -149,7 +152,7 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
 - `images/` with the icon, and `tests/`
 - `install.ps1`, `run.ps1`, `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore`
 
-It runs on `bc250_core` for the header, the settings, the Steam shortcuts and the one-instance check. The feed
+It runs on `bc250_core` for the window, the settings, the Steam shortcuts and the one-instance check. The feed
 reader (`news.py`) has no Qt in it, so its tests run without a display. The pages are tested offscreen.
 
 ```powershell

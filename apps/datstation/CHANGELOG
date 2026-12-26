@@ -1,3 +1,11 @@
+Changelog: 26-12-2026 14:46:06
+
+Added. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has four pages: History, Versions, Regions and News.
+Added. A list has its text beside it. What you choose shows at once, and a long text scrolls with the controller.
+Added. Upcoming games, New releases and User guides are buttons on the News page.
+Added. The settings have Add to Steam, or Remove from Steam once the app is there.
+Fixed. The PlayStation blue is gone: the app has the suite's amber, as the others do. The tiles that said Coming Soon are gone too.
+
 Changelog: 26-12-2026 08:36:00
 
 Release 0.16.0.

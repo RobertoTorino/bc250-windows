@@ -330,8 +330,6 @@ FAMILIES = [
     ("Blue", [
         ("#1565c0", "family", "Info. A header box or pill in the neutral state has it as its edge."),
         ("#1d4f91", "brand", "Steam artwork drawn from an icon: the accent when the icon gives no bright color."),
-        ("#0072ce", "brand", "PlayStation blue, in Win DatStation, from the DatStation Android app's theme. It is "
-                             "`#1a85e0` under the pointer and `#00589f` pressed. Its links are `#4da3ef`."),
     ]),
     ("Purple", [
         ("#6a1b9a", "family", "A color core offers for the edge of a box."),
@@ -476,22 +474,6 @@ OTHER_BLOCKS = [
 ]
 
 # Win PlayStation Quiz: the game managers' design (gaming.py), and these on top of it.
-# Win DatStation: the suite's theme with the PlayStation blue of the DatStation Android app (a brand color).
-DATSTATION_TEXT = [
-    ("#4da3ef", "Links on a dark window."),
-    ("#0072ce", "Links on a light window."),
-    ("#e8505b", "Circle: the History symbol. The symbols take the PlayStation face buttons' colors."),
-    ("#6f9fe8", "Cross: the System Version History symbol."),
-    ("#e48fc0", "Square: the Region Codes symbol."),
-    ("#ffd166", "The PS News symbol."),
-]
-DATSTATION_BLOCKS = [
-    ("#0072ce", "PlayStation blue: the primary button, a pressed tile's edge, the selection and the table header, "
-                "with white text."),
-    ("#1a85e0", "The blue under the pointer."),
-    ("#00589f", "The blue while pressed."),
-]
-
 QUIZ_TEXT = [
     ("#3dbf9c", "Triangle: the Quick Quiz symbol. The four symbols take the PlayStation face buttons' colors."),
     ("#e8505b", "Circle: the Scores & Trophies symbol."),
@@ -653,9 +635,6 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
                        "Manager, Win Vita3K Manager and Win Xenia Manager take their look from `core/bc250_core/gaming.py`. It is a black design of their own, "
                        "whatever the theme, in five colors: black, the amber, green, orange and silver.", GAMING_TEXT,
                        GAMING_BLOCKS))
-    out.append(section("Win DatStation", "The suite's theme, with the PlayStation blue of the DatStation Android "
-                       "app as its accent. These colors come on top of the theme.", DATSTATION_TEXT,
-                       DATSTATION_BLOCKS))
     out.append(section("Win PlayStation Quiz", "The game managers' design from `core/bc250_core/gaming.py`, with the "
                        "amber on a tile's left edge, the primary button, the time bar and the selection. These colors "
                        "come on top of it.", QUIZ_TEXT, QUIZ_BLOCKS))

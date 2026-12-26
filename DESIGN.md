@@ -114,7 +114,6 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | --- | --- | --- | --- |
 | ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | the family | Info. A header box or pill in the neutral state has it as its edge. |
 | ![#1d4f91](design/colors/block-1d4f91.svg) | `#1d4f91` | brand or icon | Steam artwork drawn from an icon: the accent when the icon gives no bright color. |
-| ![#0072ce](design/colors/block-0072ce.svg) | `#0072ce` | brand or icon | PlayStation blue, in Win DatStation, from the DatStation Android app's theme. It is `#1a85e0` under the pointer and `#00589f` pressed. Its links are `#4da3ef`. |
 
 ### Purple
 
@@ -594,44 +593,6 @@ Background colors:
 | ![#333333](design/colors/block-333333.svg) | `#333333` | The game managers' lines and the round symbols' ring. |
 | ![#80808080](design/colors/block-80808080.svg) | `#80808080` | A disabled button: gray at 50 %. |
 
-### Win DatStation
-
-The suite's theme, with the PlayStation blue of the DatStation Android app as its accent. These colors come on top of the theme.
-
-Text colors:
-
-- `#4da3ef` Links on a dark window.
-
-  ![Sample text in #4da3ef](design/colors/text-4da3ef.svg)
-
-- `#0072ce` Links on a light window.
-
-  ![Sample text in #0072ce](design/colors/text-0072ce.svg)
-
-- `#e8505b` Circle: the History symbol. The symbols take the PlayStation face buttons' colors.
-
-  ![Sample text in #e8505b](design/colors/text-e8505b.svg)
-
-- `#6f9fe8` Cross: the System Version History symbol.
-
-  ![Sample text in #6f9fe8](design/colors/text-6f9fe8.svg)
-
-- `#e48fc0` Square: the Region Codes symbol.
-
-  ![Sample text in #e48fc0](design/colors/text-e48fc0.svg)
-
-- `#ffd166` The PS News symbol.
-
-  ![Sample text in #ffd166](design/colors/text-ffd166.svg)
-
-Background colors:
-
-| Color | Hex | Used for |
-| --- | --- | --- |
-| ![#0072ce](design/colors/block-0072ce.svg) | `#0072ce` | PlayStation blue: the primary button, a pressed tile's edge, the selection and the table header, with white text. |
-| ![#1a85e0](design/colors/block-1a85e0.svg) | `#1a85e0` | The blue under the pointer. |
-| ![#00589f](design/colors/block-00589f.svg) | `#00589f` | The blue while pressed. |
-
 ### Win PlayStation Quiz
 
 The game managers' design from `core/bc250_core/gaming.py`, with the amber on a tile's left edge, the primary button, the time bar and the selection. These colors come on top of it.
@@ -990,7 +951,6 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Win BIOS Reader | ▶ ↓ ↑ ← › |
 | Win Board Test | ✔ ✖ ⚠ |
 | Win Controller Manager | ✕ › △ ○ □ |
-| Win DatStation | ← ○ □ ◇ ◆ |
 | Win Game Benchmark | ■ |
 | Win Game Loader | ☰ |
 | Win PS Remote Play | ✓ ✗ |

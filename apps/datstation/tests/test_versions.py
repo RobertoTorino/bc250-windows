@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import json
 
-from datstation.versions import PAGES, Entry, count, load_page, load_series
-from datstation.versions_page import entry_html, series_html
+from datstation.text import version_html
+from datstation.versions import PAGES, Entry, Series, count, load_page, load_series
 
 
 def test_every_shipped_file_loads():
@@ -43,11 +43,15 @@ def test_the_three_shapes_and_bad_files(tmp_path):
     assert load_series(number) == []
 
 
-def test_the_html_of_an_entry():
+def test_the_text_of_an_entry():
     entry = Entry("System Software v1.0", "2020-01-01", size="1 GB", model="CUH-1000", region="Japan",
                   region_code="NTSC-J", color="Black & White", notes=("A <note>",), region_free="Yes")
-    html = entry_html(entry)
-    for text in ("System Software v1.0", "Release Date: 2020-01-01", "Region: Japan [NTSC-J] (CUH-1000)",
-                 "Color: Black &amp; White", "Size: 1 GB", "Region Free: Yes", "• A &lt;note&gt;"):
-        assert text in html
-    assert "No system software data" in series_html([])
+    text = version_html(Series("one", "First_Series"), entry)(lambda size: size, "#888")
+    for words in ("v1.0", "2020-01-01", "Series: First Series", "Region: Japan [NTSC-J]", "Model: CUH-1000",
+                  "Color: Black &amp; White", "Size: 1 GB", "Region Free: Yes", "A &lt;note&gt;"):
+        assert words in text
+
+
+def test_the_short_name_of_a_version():
+    for text, short in (("System Software Version 14.00", "14.00"), ("System Software v1.0", "v1.0"), ("9.00", "9.00")):
+        assert Entry(text, "").short_version == short

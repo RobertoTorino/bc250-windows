@@ -17,6 +17,10 @@ class Page:
     title: str
     file: str
 
+    @property
+    def system(self) -> str:
+        return self.title.removesuffix(" System Software")
+
 
 # In the order of the Android app's list.
 PAGES = (Page("PlayStation 6 System Software", "ps6_systemsoftware.json"),
@@ -45,6 +49,11 @@ class Entry:
     av_direct_out: str = ""
     parallel_port: str = ""
     serial_port: str = ""
+
+    @property
+    def short_version(self) -> str:
+        """"14.00" of "System Software Version 14.00"."""
+        return self.version.removeprefix("System Software").strip().removeprefix("Version").strip() or self.version
 
     @property
     def specs(self) -> list[tuple[str, str]]:

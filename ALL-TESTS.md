@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4122 test functions (4122 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4127 test functions (4127 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -18,7 +18,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/consoles](#appsconsoles) | 24 | 232 |  |
 | [apps/controller](#appscontroller) | 12 | 163 |  |
 | [apps/cores](#appscores) | 10 | 127 |  |
-| [apps/datstation](#appsdatstation) | 5 | 25 |  |
+| [apps/datstation](#appsdatstation) | 5 | 30 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 58 |  |
 | [apps/loader](#appsloader) | 3 | 39 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4122** | **0 s** |
+| **All** | | **4127** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1268,35 +1268,40 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/datstation
 
-25 tests in 5 files.
+30 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_content.py` | `test_the_history_html_and_links` |  |  | The history html and links. |
+| `test_content.py` | `test_every_console_has_a_name_and_a_year` |  |  | Every console has a name and a year. |
+| `test_content.py` | `test_the_text_of_a_console_is_escaped` |  |  | The text of a console is escaped. |
 | `test_content.py` | `test_no_console_pictures_ship` |  |  | No console pictures ship. |
 | `test_content.py` | `test_the_region_tables_are_square` |  |  | The region tables are square. |
-| `test_main_window.py` | `test_the_tiles_open_their_pages_and_back_returns` |  |  | The tiles open their pages and back returns. |
-| `test_main_window.py` | `test_arrow_keys_move_between_tiles` |  |  | Arrow keys move between tiles. |
-| `test_main_window.py` | `test_four_by_four_with_coming_soon_in_the_empty_slots` |  |  | Four by four with coming soon in the empty slots. |
-| `test_main_window.py` | `test_the_menu_looks_like_back_and_the_steam_state_is_a_symbol` |  |  | The menu looks like back and the steam state is a symbol. |
-| `test_main_window.py` | `test_the_steam_state_and_adding_to_steam` |  |  | The steam state and adding to steam. |
-| `test_main_window.py` | `test_the_question_says_that_a_running_steam_closes` |  |  | Windows has no Game Mode to refuse in: the question says Steam closes, and No changes nothing. |
-| `test_main_window.py` | `test_the_news_page_with_a_test_feed` |  |  | The news page with a test feed. |
+| `test_main_window.py` | `test_the_pages_and_the_info_symbol` |  |  | The pages and the info symbol. |
+| `test_main_window.py` | `test_a_console_tells_its_story_and_opens_pictures` |  |  | A console tells its story and opens pictures. |
+| `test_main_window.py` | `test_a_version_says_what_changed` |  |  | A version says what changed. |
+| `test_main_window.py` | `test_without_data_the_page_says_so` |  |  | Without data the page says so. |
+| `test_main_window.py` | `test_the_region_codes` |  |  | The region codes. |
+| `test_main_window.py` | `test_a_long_text_takes_the_focus_and_scrolls` |  |  | A long text takes the focus and scrolls. |
+| `test_main_window.py` | `test_the_news` |  |  | The news. |
+| `test_main_window.py` | `test_news_that_cannot_be_loaded` |  |  | News that cannot be loaded. |
 | `test_main_window.py` | `test_a_launch_with_page_opens_that_page` |  |  | The portal's PlayStation News symbol starts DatStation with --page news; the open window takes it too. |
-| `test_main_window.py` | `test_the_history_page_links` |  |  | The history page links. |
-| `test_main_window.py` | `test_the_versions_page_switches_systems` |  |  | The versions page switches systems. |
+| `test_main_window.py` | `test_adding_to_steam_and_removing` |  |  | Adding to steam and removing. |
+| `test_main_window.py` | `test_adding_without_the_program_says_so` |  |  | Adding without the program says so. |
+| `test_main_window.py` | `test_the_question_says_that_a_running_steam_closes` |  |  | The question says that a running steam closes. |
+| `test_main_window.py` | `test_without_steam_the_menu_does_not_name_it` |  |  | Without steam the menu does not name it. |
+| `test_main_window.py` | `test_no_column_is_cut_off` |  |  | No column is cut off. |
 | `test_news.py` | `test_the_feed_parses` |  |  | The feed parses. |
 | `test_news.py` | `test_cleaning_and_dates` |  |  | Cleaning and dates. |
 | `test_news.py` | `test_only_playstation_links_are_allowed` |  |  | Only playstation links are allowed. |
 | `test_news.py` | `test_errors_are_sentences` |  |  | Errors are sentences. |
-| `test_news.py` | `test_the_page_html` |  |  | The page html. |
 | `test_steam_shortcut.py` | `test_the_entry_and_recognising_it` |  |  | The entry and recognising it. |
 | `test_steam_shortcut.py` | `test_add_update_and_remove_for_every_user` |  |  | Add update and remove for every user. |
 | `test_steam_shortcut.py` | `test_the_artwork_has_steams_sizes` |  |  | The artwork has steams sizes. |
 | `test_steam_shortcut.py` | `test_refusals` |  |  | Refusals. |
 | `test_versions.py` | `test_every_shipped_file_loads` |  |  | Every shipped file loads. |
 | `test_versions.py` | `test_the_three_shapes_and_bad_files` |  |  | The three shapes and bad files. |
-| `test_versions.py` | `test_the_html_of_an_entry` |  |  | The html of an entry. |
+| `test_versions.py` | `test_the_text_of_an_entry` |  |  | The text of an entry. |
+| `test_versions.py` | `test_the_short_name_of_a_version` |  |  | The short name of a version. |
 
 ## apps/driver
 

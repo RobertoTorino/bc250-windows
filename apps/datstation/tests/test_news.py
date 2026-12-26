@@ -9,7 +9,6 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from datstation import news
-from datstation.news_page import items_html
 from conftest import FIXTURES
 
 FEED = (FIXTURES / "feed.xml").read_bytes()
@@ -77,10 +76,3 @@ def test_errors_are_sentences(monkeypatch):
 
     monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: Response())
     assert len(news.load("test/1.0", count=3)) == 3
-
-
-def test_the_page_html():
-    now = datetime(2026, 10, 15, 12, 0, tzinfo=timezone.utc)
-    html = items_html(news.parse_rss(FEED), now)
-    assert html.count("<hr>") == 10 and "href='https://blog.playstation.com/2026/10/14/example-racing-autumn-update/'" in html
-    assert "No announcements" in items_html([])

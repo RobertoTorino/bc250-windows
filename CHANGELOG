@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 14:46:06
+
+Fixed. DESIGN.md no longer has the PlayStation blue and the section of Win DatStation: the app has the suite's amber now. The Privacy page calls the app's page News, as the app does.
+
 Changelog: 25-12-2026 21:52:58
 
 Added. DESIGN.md has a part on the website: its rules, every color of its stylesheet and its font sizes (owner, 25-12-2026). A test fails when the stylesheet has a color that DESIGN.md does not name.
