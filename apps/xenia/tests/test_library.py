@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
+from bc250_core.xbox360_games import Game
 from xenia_manager import library
-from xenia_manager.games import Game
 
 
 def test_fixed_folders(tmp_path):

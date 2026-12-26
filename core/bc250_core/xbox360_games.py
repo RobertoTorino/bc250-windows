@@ -12,7 +12,9 @@ package names. What is one game here:
 * a package of a game, in STFS (the console's "CON ", "LIVE" or "PIRS" containers): Games on Demand (content type
   0x00007000, a disc installed from the console's store) or an Arcade title (0x000D0000), in the folders the console
   keeps them in (<title ID>/00007000/<file>). Its header has the game's name (UTF-16 at 0x411) and title ID (0x360).
-  Other packages (saves, downloadable content, title updates) are not games."""
+  Other packages (saves, downloadable content, title updates) are not games.
+
+Win Xenia Manager and Win Game Loader list the games with it."""
 
 from __future__ import annotations
 
@@ -30,6 +32,8 @@ EXECUTION_INFO = 0x00040006
 PACKAGE_MAGICS = (b"CON ", b"LIVE", b"PIRS")
 GAME_PACKAGES = {0x00007000: "god", 0x000D0000: "xbla"}
 PACKAGE_FOLDERS = tuple(f"{kind:08X}" for kind in GAME_PACKAGES)
+GAMES_HOME = Path("Games") / "XBOX360"  # the suite's own game folder, in the home folder and on a removable drive
+GAME_ARGS = ("--fullscreen=true",)      # Xenia's, before a game's file: its options take --name=value
 
 
 @dataclass(frozen=True)

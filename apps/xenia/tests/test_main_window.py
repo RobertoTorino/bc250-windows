@@ -19,8 +19,8 @@ from conftest import Pads, make_iso, make_package
 
 from bc250_core import processes, steam
 from bc250_core.platform import private
+from bc250_core.xbox360_games import Game
 from xenia_manager import APP_NAME, __version__, emulator, shortcuts, style, xenia_settings
-from xenia_manager.games import Game
 from xenia_manager.main_window import RUNNING_SETTINGS, MainWindow
 
 

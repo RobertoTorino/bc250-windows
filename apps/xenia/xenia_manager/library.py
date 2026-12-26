@@ -10,10 +10,7 @@ from pathlib import Path
 
 from bc250_core import keep
 from bc250_core.drives import game_folders, removable_drives
-
-from .games import PACKAGE_FOLDERS, Game
-
-GAMES_HOME = Path("Games") / "XBOX360"      # the app's own game folder, in the home folder and on a removable drive
+from bc250_core.xbox360_games import GAMES_HOME, PACKAGE_FOLDERS, Game
 
 
 def fixed(home: Path, drives: Callable[[], list[Path]] = removable_drives) -> list[Path]:

@@ -1,22 +1,48 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The games the app can start: the installed GOG games, as core's pc_games.py reads them, the PS4 games in Games/PS4 and
-the programs the user added.
+"""The games the app can start: the installed GOG games, as core's pc_games.py reads them, the PS4 games in Games/PS4, the
+XBOX 360 games in Games/XBOX360 and the programs the user added.
 
-An emulator is called only when its game starts (owner, 26-12-2026). For a PS4 game that is Win shadPS4 Manager's own
-program in its play mode, without its window: it starts shadPS4, records and closes the game as it always does."""
+An emulator is called only when its game starts (owner, 26-12-2026). Its manager's own program does that in its play
+mode, without its window: it starts the emulator, records and closes the game as it always does."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
-from bc250_core import builds, pc_games, play, ps4_games
+from bc250_core import builds, pc_games, play, ps4_games, xbox360_games
 from bc250_core.drives import removable_drives
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data
 
-SHADPS4 = "win-shadps4"                 # Win shadPS4 Manager's folder, with its program and shadPS4
-MANAGER, EMULATOR = "Win-shadPS4-Manager.exe", "shadPS4.exe"
+
+@dataclass(frozen=True)
+class Emulator:
+    name: str                           # as the user knows it
+    app: str                            # its manager's folder, with the manager's program and the emulator's builds
+    manager: str                        # the manager's name
+    program: str                        # the emulator's own program
+
+    @property
+    def root(self) -> Path:
+        return app_data(self.app)
+
+    @property
+    def starts(self) -> Path:
+        return self.root / "app" / f"{self.manager.replace(' ', '-')}.exe"
+
+    @property
+    def needs(self) -> str:
+        """What to do before a game can start; "" when nothing."""
+        if not self.starts.is_file():
+            return f"Install {self.manager} first"
+        installed = builds.program(self.root / "emulator", self.program)
+        return "" if installed else f"Install {self.name} in {self.manager} first"
+
+
+SHADPS4 = Emulator("shadPS4", "win-shadps4", "Win shadPS4 Manager", "shadPS4.exe")
+XENIA = Emulator("Xenia", "win-xenia", "Win Xenia Manager", "xenia_canary.exe")
 
 
 def added(entries: list[dict]) -> list[Game]:
@@ -26,18 +52,27 @@ def added(entries: list[dict]) -> list[Game]:
             for entry in entries if entry.get("title") and entry.get("program")]
 
 
+def _folders(games_home: Path, home: Path | None, drives: Callable[[], list[Path]]) -> list[Path]:
+    """The folder of a console's games in the user's folder and on each removable drive. No folder is made."""
+    return [place / games_home for place in (home or Path.home(), *drives())]
+
+
 def ps4(home: Path | None = None, drives: Callable[[], list[Path]] = removable_drives) -> list[Game]:
-    """The PS4 games in Games/PS4, in the user's folder and on each removable drive. No folder is made."""
-    root = app_data(SHADPS4)
-    program = root / "app" / MANAGER
-    needs = ("Install Win shadPS4 Manager first" if not program.is_file() else
-             "" if builds.program(root / "emulator", EMULATOR) else "Install shadPS4 in Win shadPS4 Manager first")
-    folders = [place / ps4_games.GAMES_HOME for place in (home or Path.home(), *drives())]
-    return [Game(key=f"ps4:{game.eboot}", title=game.title, source="PS4", program=program,
-                 arguments=[play.FLAG, *ps4_games.GAME_ARGS, str(game.eboot)], root=root,
+    needs = SHADPS4.needs
+    return [Game(key=f"ps4:{game.eboot}", title=game.title, source="PS4", program=SHADPS4.starts,
+                 arguments=[play.FLAG, *ps4_games.GAME_ARGS, str(game.eboot)], root=SHADPS4.root,
                  icon=game.picture("icon0.png"), file=game.eboot, needs=needs)
-            for game in ps4_games.scan(folders)]
+            for game in ps4_games.scan(_folders(ps4_games.GAMES_HOME, home, drives))]
+
+
+def xbox360(home: Path | None = None, drives: Callable[[], list[Path]] = removable_drives) -> list[Game]:
+    """They bring no picture that the app reads, so each shows its title."""
+    needs = XENIA.needs
+    return [Game(key=f"xbox360:{game.file}", title=game.title, source="XBOX 360", program=XENIA.starts,
+                 arguments=[play.FLAG, *xbox360_games.GAME_ARGS, str(game.file)], root=XENIA.root,
+                 file=game.file, needs=needs)
+            for game in xbox360_games.scan(_folders(xbox360_games.GAMES_HOME, home, drives))]
 
 
 def find(entries: list[dict]) -> list[Game]:
-    return sorted(pc_games.gog() + ps4() + added(entries), key=lambda game: game.title.lower())
+    return sorted(pc_games.gog() + ps4() + xbox360() + added(entries), key=lambda game: game.title.lower())

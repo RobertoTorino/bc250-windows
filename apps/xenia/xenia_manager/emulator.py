@@ -56,7 +56,6 @@ URL = f"https://github.com/{REPO}/releases/download/{BUILD}/{ASSET}"
 RELEASE_PAGE = f"https://github.com/{REPO}/releases/tag/{BUILD}"
 STORAGE = "--storage_root"              # Xenia's option for the folder of its settings, saves and content
 LOG_FILE = "--log_file"                 # and for its log, which it writes anew each time it starts (logging.cc)
-GAME_ARGS = ("--fullscreen=true",)      # before a game's file: Xenia's options take --name=value
 # The Visual C++ runtime's files Xenia's Windows build needs, and where Microsoft offers them (after the Windows
 # Portable Suite's Xenia Manager).
 RUNTIME_DLLS = ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_atomic_wait.dll")

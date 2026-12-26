@@ -11,8 +11,8 @@ import pytest
 from conftest import make_iso, make_package
 
 from bc250_core import play, steam
+from bc250_core.xbox360_games import Game, read_game
 from xenia_manager import LOGO_PATH, ROOT, shortcuts
-from xenia_manager.games import Game, read_game
 
 PNG_ICON = LOGO_PATH.with_name(f"{LOGO_PATH.stem}-128.png")      # Steam gets the PNG beside the WebP icon
 OTHER = {"appid": -1234, "AppName": "Xenia", "Exe": '"C:\\Xenia\\xenia_canary.exe"',

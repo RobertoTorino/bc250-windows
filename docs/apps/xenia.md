@@ -7,7 +7,7 @@
 Win Xenia Manager lets you play **XBOX 360 games** on the **AMD BC-250** under Windows. It uses
 [Xenia](https://xenia.jp), an XBOX 360 emulator, in its [Xenia Canary](https://github.com/xenia-canary/xenia-canary)
 builds. The app installs a pinned build. It finds your games and adds them to Steam. They then start from Steam like
-any other game.
+any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
 
 Every Xenia Canary build is marked experimental. Not every game starts. Whether a game runs, and how well, is up to
 Xenia. Its [compatibility list](https://github.com/xenia-canary/game-compatibility/issues) shows what is known.
@@ -350,7 +350,7 @@ first, with what the event logs have from that start on.
 ## The play mode
 
 A game's shortcut in Steam does not start Xenia itself. It starts the app's own program with `--play`, which starts
-Xenia with the game, full screen. **Start game** does the same. The play mode shows no window of the app.
+Xenia with the game, full screen. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows no window of the app.
 
 - The shortcuts keep working when another Xenia build is put in use. The play mode starts whichever build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.

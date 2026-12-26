@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The game scan (games.py): XBOX 360 disc images at each of the game partition's places, XEX files with their title
+"""The game scan (core's xbox360_games.py): XBOX 360 disc images at each of the game partition's places, XEX files with their title
 ID and an unpacked disc's default.xex, .zar archives, Games on Demand and Arcade packages with their name, the other
 packages and files that are no game left out, a game found twice and depth."""
 
@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 from conftest import make_iso, make_package, make_xex, package_bytes, xex_bytes
 
-from xenia_manager.games import GAME_PARTITIONS, Game, package, read_game, scan, xex_title_id
-from xenia_manager import games
+from bc250_core import xbox360_games as games
+from bc250_core.xbox360_games import GAME_PARTITIONS, Game, package, read_game, scan, xex_title_id
 
 
 @pytest.mark.parametrize("partition", GAME_PARTITIONS)

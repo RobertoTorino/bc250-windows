@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4151 test functions (4151 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4154 test functions (4154 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -21,7 +21,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
-| [apps/loader](#appsloader) | 3 | 27 |  |
+| [apps/loader](#appsloader) | 3 | 30 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4151** | **0 s** |
+| **All** | | **4154** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1402,13 +1402,16 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-27 tests in 3 files.
+30 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_games.py` | `test_the_ps4_games_of_the_user_folder_and_a_drive` |  |  | The ps4 games of the user folder and a drive. |
+| `test_games.py` | `test_the_xbox_360_games_of_the_user_folder_and_a_drive` |  |  | The xbox 360 games of the user folder and a drive. |
 | `test_games.py` | `test_it_says_what_is_missing` |  |  | It says what is missing. |
+| `test_games.py` | `test_a_game_says_what_is_missing` |  |  | A game says what is missing. |
 | `test_games.py` | `test_no_folder_is_made` |  |  | No folder is made. |
+| `test_games.py` | `test_the_managers_are_the_apps_of_this_suite` |  |  | The names here are those of the managers' own code: a program, a folder or an emulator renamed there fails here. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_first_game_is_chosen_at_once` |  |  | The first game is chosen at once. |

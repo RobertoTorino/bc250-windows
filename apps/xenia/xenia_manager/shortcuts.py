@@ -16,27 +16,27 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from bc250_core import covers, play, steam, steam_art
+from bc250_core.xbox360_games import GAME_ARGS, Game
 
-from . import EXE_NAME, ROOT, emulator
-from .games import Game
+from . import EXE_NAME, ROOT
 
 COVERS = covers.ALL         # from SteamGridDB: all four, the app draws them from its icon otherwise
 TAGS = ("X360", "Xenia Manager")
 PREFIX = f"[{TAGS[0]}] "    # before each name, so the same title on another system or on Steam itself is told apart
-FULLSCREEN = emulator.GAME_ARGS[0]      # Xenia's options take --name=value
+FULLSCREEN = GAME_ARGS[0]   # Xenia's options take --name=value
 _LAST = re.compile(r'^(.*)\s"([^"]+)"\s*$')     # (what is before it, the path in double quotes at the end)
 
 
 def launch_options(game: Game) -> str:
     """Xenia's launch line after its program: --fullscreen=true, then the game's file in double quotes, as Steam
     writes a path on Windows."""
-    return f'{" ".join(emulator.GAME_ARGS)} "{game.file}"'
+    return f'{" ".join(GAME_ARGS)} "{game.file}"'
 
 
 def command(game: Game) -> list[str]:
     """The game in the play mode, as its shortcut starts it, for Start game."""
     program, before = play.launcher(ROOT)
-    return [program, *before, *emulator.GAME_ARGS, str(game.file)]
+    return [program, *before, *GAME_ARGS, str(game.file)]
 
 
 def _file(item: dict) -> str:

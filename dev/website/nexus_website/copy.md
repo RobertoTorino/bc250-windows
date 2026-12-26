@@ -126,7 +126,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | ppsspp | PSP games with PPSSPP, added to Steam. |
 | vita3k | PS Vita games with Vita3K, added to Steam. |
 | xenia | XBOX 360 games with Xenia Canary, added to Steam. |
-| loader | Starts PS4 games, GOG games and other Windows games without Steam or GOG Galaxy open, so the game has more memory. |
+| loader | Starts PS4, XBOX 360 and GOG games and other Windows games without Steam or GOG Galaxy open, so the game has more memory. |
 | quiz | A PlayStation quiz against the clock, with scores and trophies. |
 | datstation | PlayStation history, system versions, region codes and news. |
 

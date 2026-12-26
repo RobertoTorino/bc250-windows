@@ -45,10 +45,10 @@ from bc250_core.settings import SettingsStore
 from bc250_core.settings_page import SettingsDialog
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
+from bc250_core.xbox360_games import Game, scan
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, shortcuts, style,
                xenia_settings)
-from .games import Game, scan
 from .saves_page import SavesPage
 from .style import InfoButton
 
