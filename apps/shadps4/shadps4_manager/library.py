@@ -12,10 +12,8 @@ from pathlib import Path
 
 from bc250_core import keep
 from bc250_core.drives import game_folders, removable_drives
+from bc250_core.ps4_games import GAMES_HOME, OVERLAYS, Game
 
-from .games import OVERLAYS, Game
-
-GAMES_HOME = Path("Games") / "PS4"      # the app's own game folder, in the home folder and on a removable drive
 MODULES = "Modules"                     # the system modules' folder in it
 
 

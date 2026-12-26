@@ -91,6 +91,23 @@ def test_the_key_dialog(tmp_path, qapp, monkeypatch):
     assert "Update Game Mode looks each game up" in seen[1][0]
 
 
+def test_the_key_dialog_of_a_full_screen_window(tmp_path, qapp):
+    """With *ask* (full/popups.py) the key is asked in a dialog of the window's own, with fewer words and a link."""
+    from PyQt6.QtWidgets import QLabel, QLineEdit
+    path, seen = tmp_path / "key", []
+
+    def ask(dialog) -> int:
+        seen.append(dialog.findChild(QLabel).text())
+        dialog.findChild(QLineEdit).setText(KEY)
+        return 1
+    assert covers.edit_key(None, path, "Update Steam", ask) and covers.read_key(path) == KEY
+    assert "Update Steam gives each game its cover" in seen[0] and covers.KEY_PAGE in seen[0]
+    assert not covers.edit_key(None, path, "Update Steam", ask)                 # unchanged
+    covers.write_key("", path)
+    assert not covers.edit_key(None, path, "Update Steam", lambda dialog: (ask(dialog), 0)[1])      # canceled
+    assert covers.read_key(path) == ""
+
+
 def test_names_and_titles():
     assert covers.name("Ridge Racer", "CUSA01234") == "CUSA01234"
     assert covers.name("Ridge Racer", "SLUS-20001") == "SLUS-20001"

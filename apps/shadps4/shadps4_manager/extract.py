@@ -21,8 +21,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core.ps4_games import read_sfo
+
 from .pkgxtractor.pkg import PKG, PKGError, is_pkg_file, sanitize_folder_name
-from .games import read_sfo
 from .pkgxtractor.psf import PSF, PSFError
 
 PACKAGE_SUFFIXES = (".pkg",)            # what the browser shows when a package is looked for
@@ -35,6 +36,10 @@ Progress = Callable[[int, int], None]   # files done, files in all
 
 class ExtractError(Exception):
     pass
+
+
+class Stopped(ExtractError):
+    """The user stopped it: what was unpacked of this package is gone again."""
 
 
 @dataclass(frozen=True)
@@ -120,13 +125,11 @@ def _version(folder: Path) -> str:
         return ""
 
 
-def waiting(folders: list[Path], unpacked: dict[str, Path], depth: int = 5) -> list[Package]:
-    """The packages in the game folders (and up to *depth* folders below them, as games.scan looks) that wait to be
-    unpacked (owner, 30-10-2026: drop a .pkg in the folder, the manager takes care of it): a game (gd) whose title ID
-    is not in *unpacked* (title ID: its game's folder), an update (gp) unless its game has that version of it beside
-    it already. An add-on (ac) is left out: shadPS4 keeps add-ons elsewhere, which the app does not unpack into; so is
-    a file that is no package. Sorted as Unpack all takes them, the games first. A package is read once while it
-    stays the same."""
+def listed(folders: list[Path], depth: int = 5) -> list[Package]:
+    """The packages with a game (gd) or an update (gp) in the game folders, and up to *depth* folders below them, as
+    games.scan looks. An add-on (ac) is left out: shadPS4 keeps add-ons elsewhere, which the app does not unpack into;
+    so is a file that is no package. Sorted as Unpack all takes them, the games first. A package is read once while
+    it stays the same."""
     found: dict[str, Package] = {}
     for folder in folders:
         for entry in _packages(folder, depth):
@@ -143,14 +146,23 @@ def waiting(folders: list[Path], unpacked: dict[str, Path], depth: int = 5) -> l
             package = _read[key]
             if package is None or package.category not in ORDER or not package.title_id:
                 continue
-            game = unpacked.get(package.title_id)
-            if package.category == "gd" and game is not None:
-                continue
-            if (package.category == "gp" and game is not None and package.version
-                    and _version(update_folder(game)) == package.version):
-                continue
             found.setdefault(key[0], package)
     return sorted(found.values(), key=lambda p: (ORDER[p.category], (p.title or p.path.name).casefold(), str(p.path)))
+
+
+def is_unpacked(package: Package, unpacked: dict[str, Path]) -> bool:
+    """Whether the game of a package (gd) is in *unpacked* (title ID: its game's folder), or the game of an update
+    (gp) has that version of it beside it."""
+    game = unpacked.get(package.title_id)
+    if game is None:
+        return False
+    return package.category == "gd" or bool(package.version and _version(update_folder(game)) == package.version)
+
+
+def waiting(folders: list[Path], unpacked: dict[str, Path], depth: int = 5) -> list[Package]:
+    """The packages in the game folders that wait to be unpacked (owner, 30-10-2026: drop a .pkg in the folder, the
+    manager takes care of it)."""
+    return [package for package in listed(folders, depth) if not is_unpacked(package, unpacked)]
 
 
 def place(package: Package, unpacked: dict[str, Path]) -> tuple[Path, Path | None]:
@@ -196,10 +208,12 @@ def target(output_root: Path, package: Package, beside: Path | None = None) -> t
 
 
 def unpack(package: Package, output_root: Path, replace_update: bool = False, progress: Progress = lambda d, t: None,
-           log: Callable[[str], None] = lambda line: None, beside: Path | None = None) -> tuple[Path, int, int]:
+           log: Callable[[str], None] = lambda line: None, beside: Path | None = None,
+           stop: Callable[[], bool] = lambda: False) -> tuple[Path, int, int]:
     """Unpack *package* into its folder in *output_root* (target). Returns (the folder, the files written, the files
     that failed); ExtractError when nothing could be unpacked, the folder is taken, or a replaced update failed (the
-    old one then stays). *log* gets what the BC250 app's window logs, without a line per file."""
+    old one then stays). *log* gets what the BC250 app's window logs, without a line per file. *stop* is asked before
+    each file: on a yes the folder made here goes again, and Stopped is raised."""
     final, update = target(output_root, package, beside)
     folder = final
     if has_entries(final):
@@ -230,6 +244,9 @@ def unpack(package: Package, output_root: Path, replace_update: bool = False, pr
         log(f"{package.path.name}: {total} file(s) into {folder}.")
         errors: list[str] = []
         for index in range(total):
+            if stop():
+                shutil.rmtree(folder, ignore_errors=True)
+                raise Stopped(f"{package.path.name} was stopped at file {index + 1} of {total}.")
             ok, reason = pkg.can_extract_file(index)
             if not ok:
                 errors.append(f"File {index + 1}: {reason}. The extraction stopped there.")

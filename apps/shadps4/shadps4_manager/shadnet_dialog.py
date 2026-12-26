@@ -11,12 +11,29 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLa
                              QPushButton, QVBoxLayout, QWidget)
 
 from bc250_core import window_title
+from bc250_core.full import design, popups
+from bc250_core.theme import ring
 from bc250_core.updates import UpdateChecker, failure_text
-from bc250_core.widgets import hint_label
+from bc250_core.widgets import accent, current_theme, hint_label
 
 from . import shadnet, style, userdata
 
 SHADNET_PAGE = "https://github.com/shadps4-emu/shadNet"
+
+
+def _fields() -> str:
+    """The fields and buttons in the look of popups.py, a little smaller than its text, so that all of them fit."""
+    theme, px = current_theme(), popups.px
+    font, high = px(design.POPUP_CAPTION), px(48)
+    edge = f"border:2px solid {ring(theme)}; background:{theme.window}; color:{theme.text};"
+    return (f"QLabel, QCheckBox, QLineEdit, QComboBox, QPushButton {{ font-size:{font}px; }}"
+            f"QLineEdit, QComboBox {{ {edge} border-radius:{px(8)}px; min-height:{high}px; padding:0 {px(12)}px; }}"
+            f"QLineEdit:focus, QComboBox:focus {{ border-color:{accent()}; }}"
+            f"QComboBox::drop-down {{ border:none; width:{px(34)}px; }}"
+            f"QComboBox::down-arrow {{ image:url({style.ARROW}); width:{px(18)}px; }}"
+            f"QComboBox QAbstractItemView {{ font-size:{font}px; background:{theme.alt}; color:{theme.text}; "
+            f"selection-background-color:{accent()}; selection-color:{theme.accent_text}; }}"
+            f"QPushButton {{ min-width:{px(150)}px; min-height:{high}px; padding:0 {px(16)}px; }}")
 
 
 class ShadNetDialog(QDialog):
@@ -25,7 +42,6 @@ class ShadNetDialog(QDialog):
         """*connect*: opens the connection to the server, *running*: whether shadPS4 runs (tests pass fakes)."""
         super().__init__(parent)
         self.setWindowTitle(window_title("shadNet"))
-        self.setMinimumWidth(520)
         self.shad_home = shad_home
         self.users = users
         self.connect = connect
@@ -61,7 +77,8 @@ class ShadNetDialog(QDialog):
         self.try_button = QPushButton("Try sign-in")
         self.try_button.setToolTip("Sign in once to the server with this name and password, and out again")
         self.try_button.clicked.connect(self.on_try)
-        self.save_button = style.primary_button("Save", "Keep these settings in shadPS4's own files")
+        self.save_button = QPushButton("Save")
+        self.save_button.setToolTip("Keep these settings in shadPS4's own files")
         self.save_button.clicked.connect(self.on_save)
         cancel = QPushButton("Cancel")
         cancel.clicked.connect(self.reject)
@@ -74,7 +91,12 @@ class ShadNetDialog(QDialog):
 
         self.result_label = QLabel()
         self.result_label.setWordWrap(True)
-        lay = QVBoxLayout(self)
+        body = QWidget()                    # its own style: the dialog's belongs to popups.py
+        body.setStyleSheet(_fields())
+        outer, lay = QVBoxLayout(self), QVBoxLayout(body)
+        outer.addWidget(body)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(popups.px(14))
         lay.addWidget(hint_label(
             "shadNet is shadPS4's online service, for online trophies, friends and online play in the games it "
             "supports. shadPS4 signs in by itself when a game starts. No account yet? Fill in a name, a password "
@@ -86,7 +108,6 @@ class ShadNetDialog(QDialog):
             "unencrypted. Use a password you use nowhere else."))
         lay.addWidget(self.result_label)
         lay.addLayout(buttons)
-        style.apply(self)
 
         self.user.currentIndexChanged.connect(self._show_user)
         self.use.toggled.connect(self._update_buttons)
@@ -136,7 +157,7 @@ class ShadNetDialog(QDialog):
 
     def _worker_failed(self, error: BaseException) -> None:
         """worker's job raised (in the app's log): said through _done's failure path."""
-        self._done((False, failure_text(error, log_tab=True)))
+        self._done((False, failure_text(error)))
 
     def _done(self, result: tuple[bool, str]) -> None:
         ok, message = result

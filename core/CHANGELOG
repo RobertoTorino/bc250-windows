@@ -1,3 +1,13 @@
+Changelog: 26-12-2026 00:50:53
+
+Added. ps4_games lists the PS4 games in folders. It comes from Win shadPS4 Manager, and Win Game Loader uses it too.
+Added. full.view has GameTile, a game as a square for a long list.
+Added. pc_games knows which game an emulator plays, from the file it was started with.
+
+Changelog: 26-12-2026 00:08:52
+
+Added. BuildsDialog takes confirm, and covers.edit_key takes ask. A full-screen window then shows their questions in its own look.
+
 Changelog: 24-12-2026 00:05:54
 
 Version 1.7.1.

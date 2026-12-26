@@ -325,10 +325,10 @@ def manager(qapp, tmp_path, state):
     win.close()
 
 
-def test_extract_pkg_is_games_install(manager):
+def test_extract_pkg_is_another_package(manager):
     win, games = manager
-    assert (win.package_pill.value.text(), win.package_pill.caption.text()) == ("Games", "Install")
-    assert win.package_pill.isEnabled()                                         # needs no shadPS4
+    assert (win.package_button.text(), win.package_button.caption) == ("Another package", "From any folder")
+    assert win.package_button.isEnabled()                                       # needs no shadPS4
 
 
 def test_an_extracted_game_shows_up(qapp, manager, built_pkg, monkeypatch):
@@ -389,7 +389,7 @@ def test_without_cryptography_it_says_what_to_do(manager, monkeypatch):
         return real(name, *args, **kwargs)
     monkeypatch.setattr(builtins, "__import__", no_crypto)
     win.open_extract()
-    assert "needs the cryptography package" in win.output.toPlainText()
+    assert "needs the cryptography package" in win.said
 
 
 def test_several_packages_are_extracted_one_after_the_other(qapp, window, built_pkg, tmp_path, monkeypatch):

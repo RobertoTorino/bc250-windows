@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Starts your GOG and other Windows games directly, without Steam or GOG Galaxy open."""
+"""Starts your PS4 games, GOG games and other Windows games directly, without Steam or GOG Galaxy open."""
 
 APP_NAME = "Win Game Loader"
 APP_ID = "win-loader"

@@ -61,7 +61,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xen
 
 [apps.shadps4]
 name = "Win shadPS4 Manager"
-summary = "Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam."
+summary = "Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games and unpacks them from .pkg files."
 tag = "win-shadps4-v0.12.1"
 sha256 = "354035dea9939ce86a117d3cb1dbe39529adc94019ee991e30b8826274ddf6b8"
 required = false
@@ -409,7 +409,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-game-benchmark\\app
 
 [apps.loader]
 name = "Win Game Loader"
-summary = "Starts your GOG and other Windows games directly, without Steam or GOG Galaxy open."
+summary = "Starts your PS4 games, GOG games and other Windows games directly, without Steam or GOG Galaxy open."
 tag = "win-loader-v0.5.1"
 sha256 = "69ecfa9105eb836596385ee11bf514669fc31f8e6bf134f98e370c3ea103f04c"
 required = false

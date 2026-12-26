@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The GOG games installed on this PC, read from Windows' registry and from GOG's own file beside each game, so a game
+"""The games the suite starts directly. gog(): the GOG games installed on this PC, read from Windows' registry and from GOG's own file beside each game, so a game
 starts without GOG Galaxy, Steam or Heroic open (owner, 19-12-2026: the lowest load on the system). Nothing is changed.
 Epic games are left out: they ask the Epic Games Launcher to sign them in. running() knows a game's processes by the
 folder it is installed in, whoever started it."""
@@ -22,18 +22,20 @@ GOG = r"SOFTWARE\GOG.com\Games"         # in the registry's 32-bit half, where G
 class Game:
     key: str
     title: str
-    source: str                         # "GOG" or "Added"
+    source: str                         # "GOG", "Added", or the console an emulator plays, such as "PS4"
     program: Path | None
     arguments: list[str] = field(default_factory=list)
     folder: Path | None = None          # where it starts; its program's folder when not given
     root: Path | None = None            # the folder it is installed in; None: only its program is known
     build: str = ""
     icon: Path | None = None
+    file: Path | None = None            # what an emulator plays: of the programs under root, only those started with it
+    needs: str = ""                     # what to do before it can start
 
     @property
     def problem(self) -> str:
         """Why it cannot start, as the list says it; "" when it can."""
-        return "" if self.program and self.program.is_file() else "Its program is not there"
+        return self.needs or ("" if self.program and self.program.is_file() else "Its program is not there")
 
     @property
     def command(self) -> list[str]:
@@ -130,16 +132,18 @@ def _same(path: str | Path) -> str:
 
 
 def running(games: Iterable[Game], take: Callable[[], list[processes.Detail]] = processes.details,
-            program: Callable[[int], str] = processes.program) -> dict[str, list[processes.Detail]]:
+            program: Callable[[int], str] = processes.program,
+            line: Callable[[int], str] = processes.command_line) -> dict[str, list[processes.Detail]]:
     """The processes of each game that runs, by the game's key: those in its folder, or for an added program its own
-    and what that started."""
+    and what that started. An emulator plays more than one game, so there the command line says which."""
     games, listed = list(games), take()
     paths = {detail.pid: _same(found) for detail in listed if detail.pid != os.getpid() and (found := program(detail.pid))}
     known, runs = {detail.pid: detail for detail in listed}, {}
     for game in games:
         if game.root:
             inside = _same(game.root).rstrip("\\/") + os.sep
-            pids = [pid for pid, path in paths.items() if path.startswith(inside)]
+            pids = [pid for pid, path in paths.items() if path.startswith(inside)
+                    and (not game.file or _same(game.file) in os.path.normcase(line(pid)))]
         else:
             pids = [pid for pid, path in paths.items() if game.program and path == _same(game.program)]
             pids = processes.tree(pids, lambda: [(one.pid, one.parent, one.name) for one in listed]) if pids else []

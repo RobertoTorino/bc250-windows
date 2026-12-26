@@ -47,7 +47,7 @@ This list follows the portal's categories.
 **Gaming**: apps for playing.
 
 - <img src="portal/images/apps/xenia.webp" width="20" height="20" alt=""/> **[Win Xenia Manager](apps/xenia)**: Plays XBOX 360 games with Xenia Canary. It installs a pinned build, finds your games and adds them to Steam.
-- <img src="portal/images/apps/shadps4.webp" width="20" height="20" alt=""/> **[Win shadPS4 Manager](apps/shadps4)**: Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam.
+- <img src="portal/images/apps/shadps4.webp" width="20" height="20" alt=""/> **[Win shadPS4 Manager](apps/shadps4)**: Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games and unpacks them from .pkg files.
 - <img src="portal/images/apps/pcsx2.webp" width="20" height="20" alt=""/> **[Win PCSX2 Manager](apps/pcsx2)**: Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS, finds your games and adds them to Steam.
 - <img src="portal/images/apps/ppsspp.webp" width="20" height="20" alt=""/> **[Win PPSSPP Manager](apps/ppsspp)**: Plays PSP games with PPSSPP. It installs a pinned release, finds your games and adds them to Steam.
 - <img src="portal/images/apps/rpcs3.webp" width="20" height="20" alt=""/> **[Win RPCS3 Manager](apps/rpcs3)**: Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, finds your games and adds them to Steam.
@@ -57,7 +57,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/clb.webp" width="20" height="20" alt=""/> **[Win XB Remote Play](apps/clb)**: Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.
 - <img src="portal/images/apps/consoles.webp" width="20" height="20" alt=""/> **[Win PS Remote Play](apps/consoles)**: Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.
 - <img src="portal/images/apps/kytyps5.webp" width="20" height="20" alt=""/> **[Win KytyPS5 Manager](apps/kytyps5)**: Plays PS5 games with the KytyPS5 emulator. It installs a pinned build, finds your games and adds them to Steam.
-- <img src="portal/images/apps/loader.webp" width="20" height="20" alt=""/> **[Win Game Loader](apps/loader)**: Starts your GOG and other Windows games directly, without Steam or GOG Galaxy open.
+- <img src="portal/images/apps/loader.webp" width="20" height="20" alt=""/> **[Win Game Loader](apps/loader)**: Starts your PS4 games, GOG games and other Windows games directly, without Steam or GOG Galaxy open.
 
 ## Before Windows starts
 

@@ -62,6 +62,17 @@ def test_an_added_program_is_itself_and_what_it_started(tmp_path):
     assert sorted(one.pid for one in found["a"]) == [5, 6] and not pc_games.paused(found["a"])
 
 
+def test_an_emulators_program_counts_for_the_game_it_plays(tmp_path):
+    root = tmp_path / "manager"
+    one, two = (Game(name, name, "PS4", root / "app/manager.exe", root=root, file=tmp_path / name / "eboot.bin")
+                for name in ("one", "two"))
+    paths = {5: root / "app/manager.exe", 6: root / "emulator/emulator.exe", 7: root / "app/manager.exe"}
+    lines = {5: f'manager.exe --play -g "{one.file}"', 6: f'emulator.exe -g "{one.file}"', 7: "manager.exe"}
+    found = pc_games.running([one, two], listed((5, 1, False), (6, 5, False), (7, 1, False)),
+                             lambda pid: str(paths[pid]), lines.get)
+    assert {key: [each.pid for each in runs] for key, runs in found.items()} == {"one": [5, 6]}
+
+
 def test_only_what_is_not_in_that_state_yet_changes(monkeypatch):
     changed = []
     monkeypatch.setattr(pc_games.processes, "hold", lambda pids, on: changed.append((pids, on)))

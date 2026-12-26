@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 01:34:24
+
+Fixed. The line of Win shadPS4 Manager no longer names Steam, and the line of Win Game Loader names PS4 games.
+
 Changelog: 25-12-2026 21:30:41
 
 Added. The trend page has a new form and the name Driver trends. The newest driver stands on top, 39v10 with sbl, with 39v10 without sbl as the start at 100% and the earlier drivers under it. It has a slogan, the Nagi logo, the runs of the newest driver under the title, a graph per game and one of the average, and a line on what comes next. Far Cry 6 [Trial version] is new on it. The page is a template: everything comes from results/trend.json, and a new benchmark is one more version there (owner, 25-12-2026).

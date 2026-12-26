@@ -7,7 +7,7 @@
 
 # Win shadPS4 Manager
 
-Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games or unpacks them from .pkg files, and adds them to Steam.
+Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games and unpacks them from .pkg files.
 
 How to install and use it: [Win shadPS4 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/shadps4/).
 

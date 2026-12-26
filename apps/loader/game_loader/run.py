@@ -14,8 +14,9 @@ from bc250_core.platform import allow_foreground, app_data
 from . import APP_ID, ROOT
 
 
-def log_file() -> Path:
-    return app_data(APP_ID) / EMULATOR_LOG
+def log_file(game: Game | None = None) -> Path:
+    """The log of the games. A game of an emulator has it in the folder of that emulator's app."""
+    return (game.root if game and game.file and game.root else app_data(APP_ID)) / EMULATOR_LOG
 
 
 def start(game: Game, recorder: bool = False, paused: bool = False,

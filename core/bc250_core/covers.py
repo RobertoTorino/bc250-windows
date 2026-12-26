@@ -82,10 +82,18 @@ def write_key(key: str, path: Path | None = None) -> None:
     part.replace(path)
 
 
-def edit_key(parent=None, path: Path | None = None, button: str = "Update Game Mode") -> bool:
+def edit_key(parent=None, path: Path | None = None, button: str = "Update Game Mode", ask=None) -> bool:
     """Asks for the key in a dialog; True when it was changed. *button*: the app's name for the button that puts
-    the games in Steam, as the text names it (BC-250 PCSX2 Manager's is Update Steam; owner, 24-10-2026)."""
+    the games in Steam, as the text names it (BC-250 PCSX2 Manager's is Update Steam; owner, 24-10-2026). *ask*: shows
+    the dialog in the full-screen window's look (full/popups.py), else as the system draws it."""
     from PyQt6.QtWidgets import QInputDialog, QLabel, QLineEdit
+    old = read_key(path)
+    if ask is not None:
+        key = _ask_large(parent, old, button, ask)
+        if key is None or key == old:
+            return False
+        write_key(key, path)
+        return True
     dialog = QInputDialog(parent)
     dialog.setWindowTitle("Covers")
     dialog.setLabelText(
@@ -102,12 +110,35 @@ def edit_key(parent=None, path: Path | None = None, button: str = "Update Game M
         label.setWordWrap(True)
         label.setMinimumWidth(460)
     dialog.setTextEchoMode(QLineEdit.EchoMode.Password)
-    old = read_key(path)
     dialog.setTextValue(old)
     if not dialog.exec() or dialog.textValue().strip() == old:
         return False
     write_key(dialog.textValue(), path)
     return True
+
+
+def _ask_large(parent, old: str, button: str, ask) -> str | None:
+    """The key asked in a dialog of the full-screen window, which has large text and so fewer words; None: canceled."""
+    from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QLineEdit, QVBoxLayout
+    dialog = QDialog(parent)
+    dialog.setWindowTitle("Covers")
+    text = QLabel(f"With a free SteamGridDB API key, {button} gives each game its cover from SteamGridDB. Without one "
+                  "the app draws it.<br><br>"
+                  f"<a href='{KEY_PAGE}'>Make a key</a> in your SteamGridDB account, under Preferences, API. One key "
+                  "serves every app of the suite. Leave it empty to look nothing up.")
+    text.setWordWrap(True)
+    text.setOpenExternalLinks(True)
+    field = QLineEdit(old)
+    field.setEchoMode(QLineEdit.EchoMode.Password)
+    field.setAccessibleName("SteamGridDB API key")
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+    buttons.accepted.connect(dialog.accept)
+    buttons.rejected.connect(dialog.reject)
+    layout = QVBoxLayout(dialog)
+    for each in (text, field, buttons):
+        layout.addWidget(each)
+    field.setFocus()
+    return field.text().strip() if ask(dialog) else None
 
 
 # --- The pictures kept ------------------------------------------------------------------------------------------

@@ -7,13 +7,13 @@ import datetime
 
 import pytest
 from PyQt6.QtCore import QEvent, Qt
-from PyQt6.QtGui import QIcon, QKeyEvent
+from PyQt6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
 
 from bc250_core import keep, widgets
 from bc250_core.full import design, glyphs, keys, popups, status
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
-from bc250_core.full.view import GameBox, InfoSymbol, SymbolButton
+from bc250_core.full.view import GameBox, GameTile, InfoSymbol, SymbolButton
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.sensors import Reading
 
@@ -248,3 +248,27 @@ def test_the_box_of_a_running_game_draws_its_state(qapp):
     ready = box.grab().toImage()
     box.set_state("Running", True)
     assert box.grab().toImage() != ready
+
+
+def test_a_square_shows_its_picture_or_else_its_title(qapp):
+    def picture(color, round_one=False):
+        found = QPixmap(512, 512)
+        found.fill(QColor(0, 0, 0, 0) if round_one else QColor(color))
+        if round_one:
+            painter = QPainter(found)
+            painter.setBrush(QColor(color))
+            painter.drawEllipse(found.rect())
+            painter.end()
+        return QIcon(found)
+
+    def drawn(icon, title="A game"):
+        tile = GameTile(title, "PS4", icon)
+        tile.set_side(200)
+        assert (tile.width(), tile.height(), tile.accessibleName()) == (200, 200, f"{title}, PS4")
+        return tile.grab().toImage()
+    full, round_one = drawn(picture("#00ff00")), drawn(picture("#00ff00", True))
+    assert all(full.pixelColor(x, y) == QColor("#00ff00") for x, y in ((100, 100), (8, 100), (100, 191)))
+    assert full.pixelColor(4, 4) != QColor("#00ff00")                      # rounded corners
+    assert round_one.pixelColor(100, 100) == QColor("#00ff00") != round_one.pixelColor(8, 100)
+    assert drawn(picture("#00ff00"), "Another") == full                    # a picture stands alone
+    assert drawn(None) != drawn(None, "Another")

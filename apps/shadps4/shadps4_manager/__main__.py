@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QTimer
 
-from bc250_core import __version__ as CORE_VERSION, applog, exit_keys, instance, play
+from bc250_core import __version__ as CORE_VERSION, applog, instance, play
 from bc250_core.app import create_app, exec_app
 from bc250_core.platform import private
 
@@ -60,8 +60,9 @@ def main() -> int:
     # Absolute, as the folder they were given in: the open window of a second launch runs elsewhere.
     args.pkg_file = [os.path.abspath(f) for f in args.pkg_file]
 
+    from bc250_core.full.keys import Keys
     app = create_app(INFO, qt_args, theme=style.THEME)     # the black design of core's gaming.py, whatever the theme
-    exit_keys.install(app)                  # Escape and a controller's B close the window
+    keys = Keys(app)                        # Escape and a controller's B close the window
     # A second launch (opening a package with the app from Explorer) hands its package to the open window.
     if instance.already_running(INFO.app_id, args.pkg_file):
         return 0
@@ -69,7 +70,8 @@ def main() -> int:
     applog.logger(APP_ID).info(f"{APP_NAME} {__version__} started (core {CORE_VERSION}).")
     from .main_window import MainWindow
     window = MainWindow(log_path=log_path)
-    window.show()
+    window.moved.connect(keys.move)         # the arrow keys and a controller move the focus
+    window.open()
     if args.pkg_file:
         QTimer.singleShot(0, lambda: window.open_extract(args.pkg_file))
     server = instance.serve(INFO.app_id, window,  # noqa: F841 (kept alive while the app runs)

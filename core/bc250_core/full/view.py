@@ -5,7 +5,7 @@ about it changed: nothing moves, so a window that stands still costs nothing."""
 from __future__ import annotations
 
 from PyQt6.QtCore import QPointF, QRect, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPen, QPixmap
+from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QAbstractButton, QWidget
 
 from ..theme import YELLOW, muted, ring
@@ -260,3 +260,61 @@ class GameBox(_Focusable, QAbstractButton):
             painter.setFont(font)
             painter.setPen(QColor(color))
             painter.drawText(QRect(x, start + at, width, high), flags, text)
+
+
+class GameTile(GameBox):
+    """A game as a square in a long list: its picture alone, or its title when it has none. What else there is to know
+    about the chosen game is the window's to say. A click or a key plays it."""
+
+    def __init__(self, title: str, source: str, icon: QIcon | None) -> None:
+        self.side = design.TILE_MAX
+        super().__init__(title, source, icon or QIcon(), direct=True)
+        self.setAccessibleName(f"{title}, {source}")
+
+    def set_scale(self, scale: float) -> None:
+        self.scale = scale
+        self.set_side(self.side)
+
+    def set_side(self, side: int) -> None:
+        self.side = side
+        self.setFixedSize(side, side)
+        largest, ratio = self.icon_.pixmap(512, 512), self.devicePixelRatioF()
+        self.picture = largest
+        if largest.isNull():
+            return
+        # A round icon keeps some room to the frame, and a picture without transparent corners fills the square
+        self.pad = round(design.TILE_PAD * self.scale) if largest.toImage().pixelColor(0, 0).alpha() < 128 else 0
+        px = round((side - 2 * self.pad) * ratio)
+        fit = Qt.AspectRatioMode.KeepAspectRatio if self.pad else Qt.AspectRatioMode.KeepAspectRatioByExpanding
+        self.picture = largest.scaled(px, px, fit, Qt.TransformationMode.SmoothTransformation)
+        self.picture.setDevicePixelRatio(ratio)
+
+    def set_state(self, text: str, running: bool) -> None:
+        super().set_state(text, running)
+        self.setAccessibleName(", ".join(part for part in (self.title, self.source, text) if part))
+
+    def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
+        theme, s, over = current_theme(), self.scale, self.underMouse()
+        painter, lit = _painter(self), self.hasFocus() or self.selected
+        place, radius = QRectF(self.rect()).adjusted(3, 3, -3, -3), design.BOX_RADIUS * s
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(_tint(50) if lit else surface(self, over))
+        painter.drawRoundedRect(place, radius, radius)
+        if self.picture.isNull():
+            font, room = QFont(self.font()), round(design.TILE_PAD * s)
+            font.setPixelSize(round(design.TILE_FONT * s))
+            font.setBold(True)
+            painter.setFont(font)
+            painter.setPen(QColor(theme.text))
+            painter.drawText(self.rect().adjusted(room, room, -room, -room),
+                             int(Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap), self.title)
+        else:
+            corners, shown = QPainterPath(), self.picture.deviceIndependentSize()
+            corners.addRoundedRect(place, radius, radius)
+            painter.save()
+            painter.setClipPath(corners)
+            painter.drawPixmap(QPointF((self.width() - shown.width()) / 2, (self.height() - shown.height()) / 2), self.picture)
+            painter.restore()
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor(accent() if lit or over else ring(theme)), design.TILE_LINE * s if lit else 2))
+        painter.drawRoundedRect(place, radius, radius)

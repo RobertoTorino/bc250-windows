@@ -273,6 +273,20 @@ def test_the_version_manager(qapp, tmp_path, monkeypatch):
     assert [b.version for b in dialog.builds] == ["2.0"] and len(changed) == 3
 
 
+def test_the_version_manager_asks_in_the_windows_look(qapp, tmp_path):
+    """*confirm* asks before a delete and a download, in place of the message box."""
+    home = tmp_path / "emulator"
+    tested = _build("1.0", b"one")
+    builds.install(home, tested, MEMBER, _fetch(b"one"))
+    builds.install(home, _build("2.0", b"two"), MEMBER, _fetch(b"two"))
+    asked = []
+    dialog = _dialog(home, tested, list, lambda build: "", confirm=lambda window, *words: asked.append(words) or False)
+    dialog.installed_table.selectRow([b.version for b in dialog.builds].index("1.0"))
+    dialog.on_delete()
+    assert asked == [("Delete Emu 1.0?", "Emu's own folders (saves, settings) stay.", "Delete")]
+    assert len(dialog.builds) == 2                                              # no: nothing deleted
+
+
 def test_the_version_manager_says_what_went_wrong(qapp, tmp_path, monkeypatch):
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     home = tmp_path / "emulator"

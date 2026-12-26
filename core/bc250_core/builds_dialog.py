@@ -26,6 +26,7 @@ from .widgets import ActionPill, WrappedLabel
 USE, VERSION, NAME, DATE, KIND = range(5)               # the installed list's columns
 R_VERSION, R_NAME, R_DATE, R_KIND = range(4)            # the download list's columns
 PillFactory = Callable[[str, str, str], QWidget]        # value, caption, tooltip: the app's action pill
+Confirm = Callable[[QWidget, str, str, str], bool]      # the window, the question, the facts, the word for yes
 
 
 def _pill(value: str, caption: str, tooltip: str) -> QWidget:
@@ -53,7 +54,8 @@ class BuildsDialog(QDialog):
     the build the manager was tried with; *available*: the builds that can be downloaded, newest first (raises
     builds.BuildError; runs off the window's thread); *install*: installs one, not in use (runs off the window's
     thread; raises an exception with what went wrong); *pill*: the app's action pill; *running*: whether the
-    emulator runs. changed is emitted after a build was installed, deleted or put in use."""
+    emulator runs; *confirm*: asks before a download or a delete, in the full-screen window's look (full/popups.py),
+    else in a message box. changed is emitted after a build was installed, deleted or put in use."""
 
     changed = pyqtSignal()
 
@@ -62,13 +64,15 @@ class BuildsDialog(QDialog):
                  parent: QWidget | None = None, pill: PillFactory = _pill,
                  running: Callable[[], bool] = lambda: False, pick_file=None, custom: str = "program",
                  custom_filter: str = "Programs (*.exe)",
-                 add_custom: Callable[[Path, Path, str], Build] = builds.add_custom):
+                 add_custom: Callable[[Path, Path, str], Build] = builds.add_custom,
+                 confirm: Confirm | None = None):
         super().__init__(parent)
         self.setWindowTitle(window_title(f"{emulator} versions"))
         self.setMinimumSize(900, 520)
         self.emulator, self.home, self.member, self.tested = emulator, home, member, tested
         self.available, self.install, self.running = available, install, running
         self.pick_file = pick_file or self._pick_file
+        self.confirm = confirm
         # What a custom build is: the emulator's program, or for an emulator that is a folder of files the archive
         # it comes in, which *add_custom* unpacks; the name, the file dialog's filter and how it is added.
         self.custom, self.custom_filter, self.add_custom = custom, custom_filter, add_custom
@@ -195,6 +199,11 @@ class BuildsDialog(QDialog):
 
     # --- Actions ------------------------------------------------------------------------------------------------
 
+    def _ask(self, title: str, question: str, facts: str, yes: str) -> bool:
+        if self.confirm is not None:
+            return self.confirm(self, question, facts, yes)
+        return QMessageBox.question(self, window_title(title), f"{question}\n\n{facts}") == QMessageBox.StandardButton.Yes
+
     def _start(self, text: str, job, after) -> None:
         if self.worker.start(job):
             self._after = after
@@ -232,10 +241,8 @@ class BuildsDialog(QDialog):
         build = self.chosen()
         if build is None or not self.delete_pill.isEnabled():
             return
-        answer = QMessageBox.question(self, window_title("Delete build"),
-                                      f"Delete {self.emulator} {build.version}?\n\n{self.emulator}'s own folders "
-                                      "(saves, settings) stay.")
-        if answer != QMessageBox.StandardButton.Yes:
+        if not self._ask("Delete build", f"Delete {self.emulator} {build.version}?",
+                         f"{self.emulator}'s own folders (saves, settings) stay.", "Delete"):
             return
         try:
             builds.delete(self.home, build.folder, self.member)
@@ -290,12 +297,11 @@ class BuildsDialog(QDialog):
         if build is None or not self.download_pill.isEnabled():
             return
         size = f" (about {round(build.size / (1 << 20))} MB)" if build.size else ""
-        text = f"Download {self.emulator} {build.version}{size} from GitHub?\n\nThe app checks it against its " \
-               f"SHA-256. Then it installs it beside the other builds."
+        text = "The app checks it against its SHA-256. Then it installs it beside the other builds."
         if self.kind(build) != builds.TESTED:
             text += (f"\n\nThis build was not tried on the board. This version of the app was tried with "
                      f"{self.tested.version}. That build stays one click away.")
-        if QMessageBox.question(self, window_title("Download"), text) != QMessageBox.StandardButton.Yes:
+        if not self._ask("Download", f"Download {self.emulator} {build.version}{size} from GitHub?", text, "Download"):
             return
         install = self.install
 

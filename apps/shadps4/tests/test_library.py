@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
+from bc250_core.ps4_games import Game
 from shadps4_manager import library
-from shadps4_manager.games import Game
 
 
 def test_fixed_folders(tmp_path):

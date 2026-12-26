@@ -9,10 +9,10 @@ Win shadPS4 Manager plays **PS4 games** on the **AMD BC-250** under Windows. It 
 
 - It installs shadPS4's newest nightly build.
 - It finds the games in your game folders.
-- It adds them to Steam.
+- It unpacks package files (`.pkg`) into a game folder. See [Packages](#packages).
 
-A game then starts from Steam like any other. The app also unpacks package files (`.pkg`) into a game folder, with
-**Games Install** (Extract PKG).
+You start a game in [Win Game Loader](loader.md), beside your other games, or in the app itself. The app no longer puts
+games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
 
 shadPS4 decides whether a game runs, and how well. Its
 [compatibility list](https://github.com/shadps4-emu/shadps4-game-compatibility/issues) shows what others found.
@@ -24,7 +24,6 @@ shadPS4 decides whether a game runs, and how well. Its
   app never downloads games.
 - **System modules** for some games. These are libraries of the PS4's firmware (`.sprx` files), from your own
   console. Many games run without them. The app cannot ship them, but it shows which ones are there.
-- **Steam**, started at least once.
 - About 65 MB for shadPS4 itself. Its saves, settings and shader cache go in shadPS4's own folder. See
   [What goes where](#what-goes-where).
 - **Microsoft's Visual C++ runtime**. The app says when its files are missing, with the address of Microsoft's
@@ -34,87 +33,71 @@ shadPS4 decides whether a game runs, and how well. Its
 
 ## Using it
 
-The header has four pills:
+The window fills the screen. It works with a controller, a keyboard and a mouse:
 
-- **shadPS4 version**
-- **shadPS4 Install**
-- **shadPS4 Uninstall**
-- **Refresh**, which reads everything again
+| Controller | Keyboard | What it does |
+|---|---|---|
+| D-pad or left stick | Arrow keys | Moves to another button or row |
+| **A** | **Enter** | Chooses |
+| **LB** and **RB** | | Go to the page before or after |
+| **≡** | | Opens the menu, with **Full screen** and the wiki |
+| **B** | **Esc** | Closes the window |
 
-At the right end of the title row are round symbols. Each one shows a state. A symbol is green when all is
-well, and orange when not. Hold the pointer over a symbol to read its state in full.
+The window has five pages:
 
-- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
-- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**, Steam's logo, is green while Steam runs and is signed in, and orange when it is not
-- **shadNet**, a globe, shows the state of shadPS4's online service, see [shadNet](#shadnet)
-- **Info**, an *i*, shows the app's version and the links to shadPS4's release notes and to this wiki on a click
+- [Games](#your-games) starts your games.
+- [Packages](#packages) unpacks package files.
+- [Saves](#saves) exports, imports and deletes your saves.
+- [shadPS4](#the-shadps4-page) installs the emulator and sets it up. The window opens on this page while shadPS4 is not
+  installed.
+- [Logs](#logs) shows what the app and shadPS4 did.
 
-The window is black with silver text, whatever theme you choose in the portal.
+Three symbols are on every page:
 
-A game started from Steam reads the controller that is connected when it starts. So switch yours on before you
-start a game, or wake it. A game in Steam starts only while Steam is signed in. So start Steam and sign in before
-you start a game.
+- **Refresh**, two arrows, reads everything again and looks for games.
+- **Folder** opens a menu with your game folders, the folder for the system modules, shadPS4's own folder and the logs.
+- **Info**, an *i*, shows the app's version, the keys to record a game and what the screen modes do. It has links to
+  shadPS4's release notes and to this wiki.
 
-Under the header is a second row of five
-pills. Each pill shows what it is for on top, and what it does under it:
+The line at the bottom says what the page is for, and what the app does or did. While a job runs, such as a download,
+the line shows it on every page.
 
-- **Games Install**
-- **Games Uninstall**
-- **Available in Steam**, how many of your games are in Steam
-- **shadNet Account**
-- **Play time**, the time spent in all your games together, as shadPS4 counts it. The tooltip shows each game's
-  time.
+A game reads the controller that is connected when it starts. So switch yours on before you start a game, or wake it.
+On the Games page, the line at the bottom says when no controller is connected.
 
-Your games and the system modules go into the app's own folder. See [Where your games
-go](#where-your-games-go). You never choose or browse to a folder for them.
+The app looks at the controller and shadPS4 every few seconds, and only while its window is in front. When you
+start a game from the app, the window goes out of the way. It comes back when you close the game.
 
-Below the pills are two columns. The first column has four lines: **shadPS4:**, **Sys modules:**, **Game
-folders:** and **shadNet:**. Each line says in short where that part stands, with more in its tooltip. The second
-column shows the **Installed version:** of shadPS4. Under it, **Recording** and **Screenshot** name the keys of
-[Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). Long game folders never make the window
-wider. They are cut at the column's edge, and the tooltip names every folder.
+### The shadPS4 page
 
-Then comes a row of six tabs:
+Four boxes show how things are. An orange frame marks what needs your attention:
 
-- **Your games**
-- **Start game**
-- **Start in Steam**
-- **Memory cards**
-- **View logs**
-- **Clear logs**
+- **shadPS4** shows the build in use. A nightly build shows its date.
+- **Newest nightly** shows the date of the newest nightly on GitHub. Its frame is orange when you use an older one.
+- **System modules** shows how many of the modules that shadPS4 needs are there. Many games run without them. See
+  [Where your games go](#where-your-games-go) for where to put them.
+- **shadNet** shows the state of shadPS4's online service. See [shadNet](#shadnet).
 
-**Start game**, **Start in Steam** and **Clear logs** are buttons.
+The buttons under them:
 
-The four lines say this:
+- **Install** downloads shadPS4's newest nightly from GitHub, about 32 MB. The app checks it against the SHA-256 GitHub
+  publishes, and then unpacks it. **Install** is on when shadPS4 is not installed, or when a newer nightly is out.
+- **Versions** puts another build in use. See [Versions](#versions).
+- **Settings** opens shadPS4's own window (Big Picture). It has the picture, such as VSync, FSR and HDR, the sound, the
+  language, the trophy messages, the controller's buttons and a game's own settings.
+- **Uninstall** takes every build of shadPS4 out, after it asks. shadPS4's own folder stays, with your saves, settings
+  and system modules.
+- **Account** sets up your [shadNet](#shadnet) account.
+- **Clean up Steam** takes the shortcuts that this app made out of Steam. The button is there only while Steam has some.
+  See [Old shortcuts in Steam](#old-shortcuts-in-steam).
 
-- **shadPS4** says **Not installed.** or **Installed.**, with the button to use under it. The version pill in the
-  header shows the version installed. It shows **nightly** for a nightly build. **Install** asks GitHub for
-  shadPS4's newest nightly and downloads it (about 32 MB). Before it unpacks shadPS4, it checks the download against
-  the SHA-256 GitHub publishes for it. **Install** is on when shadPS4 is not
-  installed, or when GitHub's newest nightly is not the build in use. When a newer nightly is out, the tooltip and
-  the log say so. **Install** then puts it in. **Uninstall** takes shadPS4 out again. shadPS4's own folder stays, with
-  your saves, settings and system modules.
-- **Sys modules** says **Ok** in green when every module that shadPS4 cannot do without is in its module folder. It
-  says **Missing sys modules** in orange when one is not. The tooltip shows how many there are, which are missing and
-  the folder's path. Many games run without them. Put the modules (`.sprx` files) from your own PS4's firmware in
-  `Games\PS4\Modules` in your user folder. The app copies them into shadPS4's module folder by itself, when the window opens and on
-  **Refresh**. It copies only what is new or changed.
-- The **Game folders** line shows where the app looks for games. These are `Games\PS4` in your user folder and a removable
-  drive's `Games\PS4`, each game in a folder of its own. The tooltip shows the paths and how many games were found. The
-  **i** beside them says what goes there. The app makes them shadPS4's own game folders too, so shadPS4's window
-  lists the games. A game may sit up to five folders deep. A package file (`.pkg`) in one of them waits under **Your
-  games** to be unpacked. See [Packages](#packages). For a package anywhere else, **Install** opens [Extract
-  PKG](#extract-pkg).
-- **shadNet** shows the name of the account shadPS4 signs in with. It says **Off** while no account is set up, and
-  **—** while shadPS4 has not run yet. The tooltip shows the server. **Account** sets it up, see [shadNet](#shadnet).
+The text under the buttons says what there is to do, such as which system modules are missing.
 
 ### Versions
 
-The version box in the header is a pill. A click opens the list of the shadPS4 builds installed. A check mark marks
-the one in use. Pick another to put it in use. The games in Steam start whichever build is in use. Every build shares
-shadPS4's own folder, with its saves, settings and system modules. **Manage versions…** under the list opens the
-version manager:
+**Versions** on the shadPS4 page opens the list of the shadPS4 builds installed. A check mark marks the one in use. Pick
+another to put it in use. A game starts with whichever build is in use. Every build shares shadPS4's own folder,
+with its saves, settings and system modules. **Manage versions…** under the list opens the version manager:
 
 - **Installed** lists every build in the app's folder. The one in use has a check mark. The nightly this version of
   the app was made with is marked **Tested**. GitHub deletes it once the next nightly is out. **Use** puts the chosen
@@ -124,8 +107,8 @@ version manager:
   nightly named after its date and commit. **Download** fetches the chosen one and checks it against the SHA-256
   GitHub publishes for it. It then puts the build beside the others. **Use** then puts it in use.
 
-To go back to an earlier build, pick it in the version pill's list. **shadPS4 Install** puts the newest nightly in. It takes no download when that
-build is still in the app's folder.
+To go back to an earlier build, pick it in the list. **Install** puts the newest nightly in. It takes no download when
+that build is still in the app's folder.
 
 Each build has a folder of its own. A small file named `current` beside the folders names the build in use.
 
@@ -134,19 +117,33 @@ Each build has a folder of its own. A small file named `current` beside the fold
 The app has folders of its own, which it makes when it opens. You never choose or browse to a folder for them.
 
 - `Games\PS4` in your user folder. Put your games there, each in a folder of its own with its `eboot.bin`. They
-  then show on **Your games**. On a USB drive or an SD card, make a folder `Games\PS4`. The app looks there too
-  while the drive is in. It takes every drive that Windows names removable. The app makes these shadPS4's own game
+  then show on the **Games** page. On a USB drive or an SD card, make a folder `Games\PS4`. The app looks there too
+  while the drive is in. A game may sit up to five folders deep. It takes every drive that Windows names removable. The app makes these shadPS4's own game
   folders as well, in its `config.json`. So shadPS4's window lists the games too.
 - `Games\PS4\Modules` in your user folder. Put the system modules from your own PS4 there, and the app copies them
-  into shadPS4.
+  into shadPS4's module folder when the window opens and on **Refresh**. It copies only what is new or changed.
 
 ### Your games
 
-The table lists every game found. It shows the game's title and **ID** (CUSA…) from the game's own files. It also
-shows its version and its **Folder**, the folder's name. The tooltip shows the path. Updates and mods are not listed
-as games. See [Game updates and mods](#game-updates-and-mods).
+The **Games** page lists every game found, with:
 
-**Screen setting** sets how a game fills the screen:
+- its title, its **ID** (CUSA…) and its version, from the game's own files
+- **Play time**, as shadPS4 counts it. The line at the bottom adds up all your games.
+- **Screen**, how the game fills the screen
+
+Hold the pointer over a game to see its folder and when you last played it. Updates and mods are not listed as games.
+See [Game updates and mods](#game-updates-and-mods).
+
+Press **A** or **Enter** on a game in the list to start it, or double-click it. The buttons above the list work on the
+chosen game:
+
+- **Start** starts it. See [Start game](#start-game).
+- The second button shows how the game fills the screen, such as **Borderless**. Press it to choose another way.
+- **Exit shadPS4** closes shadPS4 from the app. It is on only while shadPS4 runs. It ends shadPS4 at once, with no
+  question. A game that is running ends without saving.
+- **Delete** takes the game off the disk.
+
+#### How a game fills the screen
 
 - **Full screen** takes the screen over, in the screen's own mode.
 - **Borderless** fills the screen with a window. It switches faster.
@@ -154,20 +151,21 @@ as games. See [Game updates and mods](#game-updates-and-mods).
 
 A PS4 game draws its picture for a wide screen itself, so there is no 4:3 choice. The app writes the choice into the
 game's own settings in shadPS4, `custom_configs/<ID>.json`. Every other setting in that file stays as it is. shadPS4
-reads it when the game starts, from Steam and from **Start game** alike. A game without its own settings shows what
+reads it when the game starts, from Win Game Loader and from the app alike. A game without its own settings shows what
 shadPS4's settings give it. That is **Borderless**, unless shadPS4's full-screen mode is **Fullscreen**. The app
 changes it only while shadPS4 does not run.
 
-**Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a
-row each with its size:
+#### Delete a game
+
+**Delete** first opens a window that lists what would go, a row each with its size:
 
 - the game's folder
 - its update, patch and mods beside it
-- its Steam shortcut, when it is in Steam
+- its old shortcut in Steam, when there is one
 
 Every row is checked. Uncheck what you want to keep, then press **Delete marked**. **Cancel** deletes nothing. The
 saves, the play time and the package stay. The app will not delete a game at the top of a drive, or a game in a
-folder that holds another game. The line under the tabs then says so. Delete such a game by hand.
+folder that holds another game. The line at the bottom then says so. Delete such a game by hand.
 
 #### Game updates and mods
 
@@ -187,67 +185,21 @@ Nothing more is needed, and the table lists the game once. An update found besid
 installed already has the update in it. It does not need a `-UPDATE` folder, and the table lists it with the update's
 version.
 
-#### Steam
+#### Old shortcuts in Steam
 
-Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games. Their
-pictures are the game's own icon and background. Its icon (`sce_sys/icon0.png`) is the logo on the banner. The app
-also takes out the games you unchecked and the games it no longer finds. Steam keeps these files in memory. So Steam
-closes for the change and starts again in the background. A game added before the app set the logo gets it the next
-time you press **Update Steam**. Until then, **Update Steam** is on for it. The info symbol under the list says in
-short what the boxes, **Screen setting**, **Start game** and **Start in Steam** do. **Steam** in its text opens Steam's
-library.
-In Steam, each game's name starts with its system, for example **[PS4] Lumines**. So it stands apart from the same
-title on Steam, or on another system, in Steam's menus. A game added under its title alone is renamed the next time
-you press **Update Steam**. Until then, **Update Steam** is on for it. Steam sees the renamed game as a new one. Its
-play time stays, but you have to set a controller layout or collection for it in Steam again.
+Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
+to Steam anymore. The shortcuts it made before keep working until you take them out.
 
-The games are in the library under **Non-Steam**. They start shadPS4 in the [play mode](#the-play-mode), as the
-game's **Screen setting** says. [Quit a game](#quit-a-game) says how to close one.
-
-##### Covers
-
-A PS4 game has no cover in the shape Steam's library uses. So the app draws one, with the game's icon and its title
-on a dark background. You can enter a SteamGridDB API key under **Steam artwork…**. One key serves the whole suite.
-With it, the app takes a cover from SteamGridDB for each game instead. The background and the logo on the game's
-page stay the game's own.
-[Covers from SteamGridDB](covers.md) has the key, how the app looks up a game and how to use a picture of your own.
-
-**Steam** in the line under the table is a link. It opens Steam's library, and Steam starts when it does not run.
-**shadPS4 settings** beside it opens shadPS4's own window (Big Picture) for its settings:
-
-- the picture, such as VSync, FSR and HDR
-- the sound, the language and the trophy messages
-- the controller's buttons
-- a game's own settings
-- shadPS4's game list
-
-**Exit shadPS4**, the first button under the games, closes shadPS4 from the app. Use it when the line under the tabs
-asks you to close shadPS4 first. The button is on only while shadPS4 runs. A click ends shadPS4 at once, with no
-question. A game that is running ends without saving.
-
-#### A game in Steam more than once
-
-The app checks whether a game has more than one shortcut in Steam. When one has, the line under the tabs names the
-game and says how often it is there. The tooltip of its **In Steam** box says the same. **Update Steam** is then on
-for it. It leaves one shortcut of each game, with the latest play time, and takes the others out. Its question says
-how many double shortcuts go.
+While Steam has such shortcuts, the shadPS4 page says how many, and **Clean up Steam** is there. It asks first. Then it
+takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts in Steam. Steam
+keeps these files in memory. So Steam closes for the change, and starts again in the background when it was running.
 
 #### Start game
 
-**Start game**, the tab beside Your games, is a button. Choose a game in the table and click it. The game starts
-directly in shadPS4, without Steam. It starts in the [play mode](#the-play-mode), as its shortcut in Steam starts
-it. The game need not be in Steam. The line under the tabs says **Starting…** until shadPS4 runs. It also says so
-when shadPS4 did not start within 30 seconds. shadPS4's log under **View logs** then says why. While shadPS4 runs
-already, no second game is started.
+**Start** starts the chosen game in shadPS4, in the [play mode](#the-play-mode). When shadPS4 did not start within 30
+seconds, the window comes back and says so. shadPS4's log on the [Logs](#logs) page then says why.
 
-#### Start in Steam
-
-**Start in Steam**, the tab beside Start game, is a button. Choose a game in the table and click it. The game starts
-through Steam, as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until
-it is signed in. That takes a while, and then the game starts. The line under the tabs says **Starting…** until shadPS4 runs.
-It also says so when Steam did not start the game. While shadPS4 runs already, no second game is started. The tab you
-were on stays open. A game that is not in Steam yet is not started. The line under the tabs then says to check it and
-press **Update Steam** first.
+While shadPS4 runs already, no second game is started.
 
 #### Quit a game
 
@@ -288,17 +240,20 @@ without a recording.
 ### Packages
 
 A package (`.pkg`) is how the PS4 gets a game bought digitally, or its update. Put it in one of the game folders,
-`Games\PS4` in your user folder or a drive's `Games\PS4`. It may sit up to five folders deep. Then press **Refresh**. The package is a
-row of its own under the games:
+`Games\PS4` in your user folder or a drive's `Games\PS4`. It may sit up to five folders deep. Then press **Refresh**. The
+**Packages** page lists every package there, with:
 
-- **PKG** for a game to unpack before it plays
-- **PKG update** for an update of a game you have
+- **Holds**, a game or an update with its version
+- **Size**
+- **State**, which says **Waits**, **Unpacking** or **Unpacked**
 
-Hover over the row to see where it goes.
+Hold the pointer over a package to see where it goes.
 
 - **Unpack all** unpacks every package that waits, one after the other. The games come first, then the updates.
-  **Unpack** unpacks only the chosen one. The line under the tabs says which one of how many, and counts its files. A
+  **Unpack** unpacks only the chosen one. The line at the bottom says which one of how many, and counts its files. A
   large game takes minutes.
+- **Cancel** is in the place of **Unpack** while the app unpacks. It stops after the file the app is writing. What was
+  unpacked of that package goes again, and the packages after it wait. The package itself stays.
 - **A game** goes into a folder named by its ID, `CUSA00001`, beside its package.
 - **An update** goes beside its game, wherever that is. Its folder is named like the game's with `-UPDATE`. shadPS4
   lays it over the game when it starts, and the game's folder stays as it was. An update newer than the one there
@@ -307,43 +262,38 @@ Hover over the row to see where it goes.
   update without its game is unpacked as a game of its own. Add-on content is not listed. Use Extract PKG for it.
 - When the packages are unpacked, a window lists them, each with its size. A package takes as much room as its game,
   and you do not need it to play. Uncheck what you want to keep, then press **Delete marked**. **Cancel** keeps them
-  all. A package that was unpacked whole is no longer listed, kept or not. A package with files that could not be
-  written stays listed. Its folder then has `extraction_errors.txt`, which names those files.
-- **Games Uninstall** on a package row deletes the package itself, after the same window. Some packages cannot be
-  unpacked, such as a download cut short, which says **PKG file size is different**. Such a package stays a row until
-  you delete or replace it.
+  all. A package you keep shows as **Unpacked**. A package with files that could not be written still waits. Its folder
+  then has `extraction_errors.txt`, which names those files.
+- **Delete** deletes the chosen package itself, after the same window. The game stays. Some packages cannot be
+  unpacked, such as a download cut short, which says **PKG file size is different**. Such a package waits until you
+  delete or replace it.
 
-The same extractor works in the [Extract PKG](#extract-pkg) window. That window can also do these things:
+**Another package** opens the [Extract PKG](#extract-pkg) window, for a package in any folder. That window can also do
+these things:
 
 - preview a package
 - salvage a damaged one
 - compare two extractions
 - rename a package to its content ID
 
-### Memory cards
+### Saves
 
-A PS4 game keeps each save as a folder, not on a card file. This tab lists the saves in shadPS4's own folder, in
-`home\1000\savedata`, and those of every other user. For each save, it shows:
+A PS4 game keeps each save as a folder, not on a card file. The **Saves** page lists the saves in shadPS4's own folder,
+in `home\1000\savedata`, and those of every other user. For each save, it shows the game, the save's title, its size and
+when it was last written. Hold the pointer over a save to see its folder. Beside the list are the chosen save's picture
+and what the game says is in it.
 
-- the game
-- the save's title
-- its folder
-- its size
-- when it was last written
-
-Select a save to see its picture and what the game says is in it.
-
-- **Export…** writes the selected saves to one `.zip`, to keep or to share. In it, each save is a folder under its
+- **Export** writes the chosen saves to one `.zip`, to keep or to share. In it, each save is a folder under its
   game's code.
-- **Import…** puts the saves from such a `.zip` in the first user's save folder. The app asks before it replaces a
+- **Import** puts the saves from such a `.zip` in the first user's save folder. The app asks before it replaces a
   save that is there already.
-- **Delete…** deletes the selected saves after it asks. A deleted save is gone. Export it first to keep a copy.
+- **Delete** deletes the chosen saves after it asks. A deleted save is gone. Export it first to keep a copy.
 
 Nothing is imported or deleted while shadPS4 runs. Close shadPS4 first.
 
-### View logs
+### Logs
 
-The tab shows everything the app said and did, with the time:
+The **Logs** page has two logs. **This app** shows everything the app said and did, with the time:
 
 - shadPS4 installed or removed
 - what the app set up in shadPS4
@@ -355,18 +305,16 @@ The tab shows everything the app said and did, with the time:
 - every error
 
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\win-shadps4.log`. The file turns over at 1 MB, and the app
-keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs tab. It
-also removes the three older files. The log holds what the app did. It never holds your SteamGridDB key, your
+keeps the three older files. **Clear** empties the log that is shown and removes its three older files. The log holds what the app did. It never holds your SteamGridDB key, your
 shadNet password or anything else personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%`
 and `%LOCALAPPDATA%`.
 
-Two buttons sit above the log. **Win shadPS4 Manager** shows the app's own log. **shadPS4** shows what shadPS4
+**shadPS4** shows what shadPS4
 wrote while the last games ran. The [play mode](#the-play-mode) writes it to
 `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\emulator.log`. It copies in shadPS4's own log of each run,
 `log\shad_log.txt` in shadPS4's own folder, line by line. Every line starts with its time and a level: INFO,
 WARNING or ERROR. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`. This
-file also turns over at 1 MB, and the app keeps the three older files. With **shadPS4** chosen, **Clear logs**
-empties that log and removes its three older files.
+file also turns over at 1 MB, and the app keeps the three older files.
 
 Each game's part opens with these lines, written before the game starts:
 
@@ -399,7 +347,7 @@ shadPS4 can keep a log for each game, a setting in its own window. It then write
 ### shadNet
 
 shadNet is shadPS4's online service. It offers online trophies, friends and online play, in the games shadPS4
-supports online. shadPS4 signs in by itself when a game starts, once it knows your account. **shadNet Account** opens
+supports online. shadPS4 signs in by itself when a game starts, once it knows your account. **Account** on the shadPS4 page opens
 a window for it:
 
 - **Server**: the shadNet server. It is `srv.shadps4.net:31313`, shadPS4's own, unless you use another one.
@@ -415,15 +363,16 @@ once and out again, to check the name and password. **Save** keeps it all in sha
 shadNet when a game starts** to use the account, or uncheck it to stop. Close shadPS4 before you save, because it
 writes its own settings back when it ends.
 
-In the title row, **shadNet** has a globe that shows its state. Its tooltip says the state in full:
+The **shadNet** box on the shadPS4 page shows the state. The text under the buttons says it in full:
 
-- **shadNet Online** has a green globe. While a game runs, shadPS4 is signed in. Without a game, it means the server
-  answers, so shadPS4 can sign in when a game starts. The app asks the server without signing in.
-- **shadNet Offline** has an orange globe. The server does not answer, or shadPS4's sign-in was refused or dropped. The
-  tooltip says why.
-- **shadNet Off** has an orange globe. No account is set up, or **Sign in to shadNet when a game starts** is off.
+- **Off**: no account is set up, or **Sign in to shadNet when a game starts** is off.
+- **Online**: the server answers, so shadPS4 can sign in when a game starts. The app asks the server without signing in.
+- **Asking**: the app asks the server now.
+- **Waits**: shadPS4 runs and has not signed in yet.
+- **Signed in**: shadPS4 runs and is signed in.
+- **Offline**, with an orange frame: the server does not answer, or shadPS4's sign-in was refused or dropped.
 
-While shadPS4 runs, the app reads shadPS4's log every few seconds to see whether it signed in.
+While shadPS4 runs, the app reads shadPS4's log to see whether it signed in.
 
 shadPS4 keeps the password as plain text in its `users.json`. shadNet sends it over the network unencrypted. Use a
 password you use nowhere else.
@@ -431,10 +380,10 @@ password you use nowhere else.
 ## Extract PKG
 
 Extract PKG is a window that unpacks package files into the folder layout shadPS4 loads. A package file (`.pkg`)
-holds a game, a patch or add-on content. **Games Install** opens the window, and so does a `.pkg` dropped on the main
+holds a game, a patch or add-on content. **Another package** on the [Packages](#packages) page opens the window, and so does a `.pkg` dropped on the main
 window. The layout is a `TITLE_ID` folder, for example `CUSA41215`, with `sce_sys/` and the game's files. When you
-extract a game into one of the game folders, it shows up in the list when the window closes. It is then ready for
-Steam. Extract PKG needs no shadPS4 installed.
+extract a game into one of the game folders, it shows up in the list when the window closes. It is then ready to
+start. Extract PKG needs no shadPS4 installed.
 
 It can only open a package that shadPS4 can use, which is a fake-signed (re-encrypted) PKG. Retail packages that
 still carry their original encryption cannot be opened. The window then says **Failed to find PFSC header**. A game
@@ -583,17 +532,17 @@ The two comparison tools run the same way:
 
 ## The play mode
 
-A game's shortcut in Steam does not start shadPS4 itself. It starts the app's own program with `--play`, which
-starts shadPS4 with the game, full screen. **Start game** does the same. The play mode shows no window of the app.
+**Start** and Win Game Loader do not start shadPS4 itself. They start the app's own program with `--play`, which
+starts shadPS4 with the game, full screen. An old shortcut in Steam does the same. The play mode shows no window of the
+app.
 
-- The shortcuts keep working when another shadPS4 build is put in use. The play mode starts whichever build is in
-  use.
+- The play mode starts whichever shadPS4 build is in use.
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.
   shadPS4 asks before it quits, and the play mode answers that question with Enter. shadPS4 then has ten seconds to
   close before the app ends it.
 - The play mode starts shadPS4 in the folder that holds its own folder. See
   [shadPS4's own folder](#shadps4s-own-folder).
-- The play mode copies shadPS4's log into the emulator log under [View logs](#view-logs).
+- The play mode copies shadPS4's log into the emulator log on the [Logs](#logs) page.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 
@@ -601,8 +550,7 @@ starts shadPS4 with the game, full screen. **Start game** does the same. The pla
 
 shadPS4 keeps only one nightly build on GitHub. It deletes it when the next one comes. So the app cannot pin a
 nightly. **Install** puts in the newest nightly there is. When the window opens, the app asks GitHub for shadPS4's
-newest nightly. When it is not the build in use, the shadPS4 line's tooltip and the log say so, with a link to what
-is new. The app does not install it by itself. **Install** puts it in. The [version manager](#versions) also has
+newest nightly. When it is not the build in use, the shadPS4 page and the log say so. The app does not install it by itself. **Install** puts it in. The [version manager](#versions) also has
 shadPS4's stable releases.
 
 ## How it works
@@ -615,7 +563,7 @@ one, the Windows build uses `%APPDATA%\shadPS4`. So the app makes
 shares that folder.
 
 A shadPS4 you installed yourself keeps its own folder. The app does not read it. To use its saves, export them
-there and import them under [Memory cards](#memory-cards), or copy the folder's content over.
+there and import them on the [Saves](#saves) page, or copy the folder's content over.
 
 ### Recording
 
@@ -628,16 +576,11 @@ loopback of the default sound output. What ffmpeg says goes to `recording.log` b
 [Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
 manager.
 
-### A game renamed, moved or gone
+### A game that is gone
 
-A game renamed or moved after it was put in Steam keeps its mark. The app knows each game in Steam by its code. A
-game without a code it knows by its file's size. So on **Refresh**, the app finds the game again under its new name,
-checked, and says so under the tabs. **Update Steam** then takes the old shortcut out and puts the game in under its
-new name.
-
-A game may be no longer there, because it was deleted or is on a drive that is not in. Its shortcut then does not
-start shadPS4. A window says which file is missing and what to do. The window closes by itself, so Steam sees the
-game end.
+A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam then
+does not start shadPS4. A window says which file is missing and what to do. The window closes by itself, so Steam sees
+the game end.
 
 ## What goes where
 
@@ -647,7 +590,7 @@ game end.
 | shadPS4, a folder for each build | `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\emulator` |
 | shadPS4's saves, settings, system modules | `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\shadPS4\user` (shadPS4's own folder) |
 | shadPS4's settings | `config.json` in shadPS4's own folder |
-| A game's own settings, with its Screen setting | `custom_configs\<ID>.json` in shadPS4's own folder |
+| A game's own settings, with how it fills the screen | `custom_configs\<ID>.json` in shadPS4's own folder |
 | shadPS4's play time per game | `play_time.txt` in shadPS4's own folder |
 | shadPS4's log of the last game | `log\shad_log.txt` in shadPS4's own folder |
 | Your shadNet account | `users.json` in shadPS4's own folder, the server in its `config.json` |
@@ -659,11 +602,10 @@ game end.
 | Recordings and screenshots | Your **Videos** and **Pictures** folders |
 | Extract PKG's log, and its crash marker and progress while it is open | `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\pkgxtractor.log`, `.state`, `.progress` |
 | The app's settings, with Extract PKG's last used folders | `%APPDATA%\bc250-windows-suite\win-shadps4.ini` |
-| The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
-| The covers found on SteamGridDB | `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\covers` |
-| The SteamGridDB key | `%APPDATA%\bc250-windows-suite\steamgriddb-key` |
+| The old shortcuts in Steam | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
+| The covers an earlier version kept | `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\covers` |
 
-Nothing goes in the registry. The app only reads Steam's folder and sign-in state there.
+Nothing goes in the registry. The app only reads Steam's folder there.
 
 ## Install and remove
 
@@ -686,8 +628,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the shadPS4 it installed. shadPS4's own folder always stays, with your settings, saves
-and system modules. Your games stay too. The games in Steam then no longer start. So take them out first. Uncheck
-them and press **Update Steam**.
+and system modules. Your games stay too. Win Game Loader then no longer starts your
+PS4 games. Old shortcuts in Steam no longer start either. So press **Clean up Steam** first when it is there.
 
 ## Disclaimer
 

@@ -1,3 +1,23 @@
+Changelog: 26-12-2026 01:03:33
+
+Breaking. The app no longer puts games in Steam. Win Game Loader starts them, and Start in this app does too. Start in Steam, Update Steam and Artwork are gone.
+Added. Clean up Steam, on the shadPS4 page, takes the shortcuts that earlier versions made out of Steam. Your games stay. The button is there only while Steam has such shortcuts.
+Added. A press on a game in the list starts it.
+
+Changelog: 26-12-2026 00:50:53
+
+Fixed. The list of PS4 games comes from core, so Win Game Loader shows the same games.
+
+Changelog: 26-12-2026 00:08:52
+
+Added. The window has the suite's new design. It fills the screen, has large text and works with a controller. It has five pages: Games, Packages, Saves, shadPS4 and Logs.
+Added. The window goes out of the way when it starts a game, and comes back when the game is closed.
+Added. The window opens on the shadPS4 page while shadPS4 is not installed.
+Fixed. The app looks at the controller and shadPS4 only while its window is in front.
+Added. The Packages page lists every package in the game folders, with its size and whether it is unpacked.
+Added. Cancel stops the unpacking. What was unpacked of that package goes again, and the package stays.
+Added. The list of games shows the play time of each game.
+
 Changelog: 24-12-2026 00:05:53
 
 Release 0.12.1.

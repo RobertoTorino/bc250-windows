@@ -49,8 +49,9 @@ Keep these things in mind:
 - A minimized game window cannot be recorded. The notice says that the window was not found.
 - One recording runs at a time. A second Alt+F8 says where the running one goes.
 
-Start the game from Steam or with **Start game** in its manager. Both start it through the manager's play mode,
-which holds the keys. A game that the emulator opened from its own window cannot be recorded.
+Start the game from Steam or with **Start game** in its manager. A PS4 game starts from [Win Game Loader](loader.md) or
+with **Start** in Win shadPS4 Manager. All of these use the manager's play mode, which holds the keys. A game that the
+emulator opened from its own window cannot be recorded.
 
 ## Take a screenshot
 
@@ -73,7 +74,7 @@ nothing. The keys cannot be changed.
 
 ## How it works
 
-The play mode starts every game of a manager, from its Steam shortcut and from **Start game**. While the game runs,
+The play mode starts every game of a manager, from its Steam shortcut and from the manager itself. While the game runs,
 it holds Alt+F8 to Alt+F11 with Windows' `RegisterHotKey`. That needs no administrator.
 
 The manager finds the emulator's window by the emulator's process, never by a name. It takes the largest window of

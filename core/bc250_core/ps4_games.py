@@ -9,6 +9,8 @@ like the game's with "-UPDATE", "-patch" or "-mods" added (fs.cpp in 0.21.0). An
 "gp", but so does a game with its update already in it (dumped from a PS4 that had the update installed): a "gp"
 folder is left out only when its game, with the same title ID, is found too.
 
+Win shadPS4 Manager and Win Game Loader list the games with it.
+
 param.sfo: a 20-byte header ("\\0PSF", version, start of the key table, start of the data table, number of entries),
 then 16 bytes per entry (key offset u16, format u16, length u32, room u32, data offset u32), little-endian. Format
 0x0204 (and 0x0004) is UTF-8 text, 0x0404 a u32."""
@@ -25,6 +27,8 @@ MAX_DEPTH = 5                           # as deep as shadPS4 itself looks for a 
 TEXT, TEXT_SPECIAL, NUMBER = 0x0204, 0x0004, 0x0404
 _PREFIX = re.compile(r"^\[PS4\]\s*", re.IGNORECASE)
 OVERLAYS = ("-UPDATE", "-patch", "-mods")
+GAMES_HOME = Path("Games") / "PS4"      # the suite's own game folder, in the home folder and on a removable drive
+GAME_ARGS = ("-f", "true", "-g")        # shadPS4's, before a game's eboot.bin: full screen, then the game
 
 
 def is_file(path: Path) -> bool:

@@ -1,3 +1,10 @@
+Changelog: 26-12-2026 00:50:53
+
+Added. The list has the PS4 games in Games\PS4, in the user folder and on a USB drive or an SD card. Win shadPS4 Manager plays them with shadPS4, without its window and without Steam.
+Added. The games are squares with their picture, eight in a row, so a long list fits. A game without a picture shows its title.
+Added. The line under the games names the chosen game, its system and whether it runs.
+Added. Log opens the emulator log for a PS4 game.
+
 Changelog: 24-12-2026 00:05:53
 
 Release 0.5.1.

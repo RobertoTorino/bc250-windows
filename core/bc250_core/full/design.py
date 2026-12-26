@@ -33,6 +33,10 @@ BOX = Box(2 * TILE_W + GAP, TILE_H, 184, 28, 24, 26, 20)
 BOX_MEDIUM = Box(440, 220, 150, 24, 22, 25, 20)         # over a page that needs the room
 BOX_SMALL = Box(430, 92, 64, 16, 16, 21, 17, state=False)
 
+# A game as a square, for a long list (owner, 26-12-2026): TILES fill a row, more on a window so wide that they would be
+# wider than TILE_MAX
+TILES, TILE_MAX, TILE_FONT, TILE_PAD, TILE_LINE = 8, 260, 26, 14, 5
+
 PAGE_W, PAGE_H, PAGE_FONT = 190, 64, 28                 # the button that opens a page
 
 # A page's own parts (pages.py): the boxes with a value, the buttons of two lines, and the line at the bottom right

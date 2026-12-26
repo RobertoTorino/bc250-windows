@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QFileDialog, QInputDialog
 from bc250_core import pc_games
 from bc250_core.full import before, popups, status
 from bc250_core.sensors import Reading
-from game_loader import APP_ID, INFO, LOGO_PATH, ROOT, __version__, main_window, run
+from game_loader import APP_ID, INFO, LOGO_PATH, ROOT, __version__, games, main_window, run
 from game_loader.main_window import MainWindow
 
 
@@ -29,6 +29,7 @@ def board(tmp_path, monkeypatch):
     """This PC's games and processes, as the test has them."""
     entries, runs = samples.cyberpunk(tmp_path), []
     monkeypatch.setattr(pc_games, "registered", lambda: entries)
+    monkeypatch.setattr(games, "ps4", lambda: [])
     monkeypatch.setattr(pc_games, "running", lambda games: {games[0].key: list(runs)} if runs and games else {})
     monkeypatch.setattr(main_window.programs, "programs", lambda: [])
     monkeypatch.setattr(before, "open_programs", lambda: [])
@@ -72,10 +73,51 @@ def test_the_first_game_is_chosen_at_once(window):
     assert not window.stop_button.isEnabled() and not window.remove_button.isEnabled()
 
 
-def test_a_box_is_two_tiles_and_their_gap_wide(window):
-    assert (window.boxes[0].width(), window.boxes[0].height()) == (508, 270) and window.columns == 3
-    window.resize(1280, 720)
-    assert window.scale == 0.72 and window.boxes[0].width() == 366
+def many(count):
+    return [pc_games.Game(f"added:{n}", f"Game {n:02}", "Added", ROOT / "VERSION") for n in range(count)]
+
+
+@pytest.mark.parametrize("size", [(1920, 1080), (1280, 720), (3840, 2160), (1024, 768)])
+@pytest.mark.parametrize("count", [3, 30])
+def test_eight_squares_fill_a_row(window, monkeypatch, size, count):
+    monkeypatch.setattr(games, "find", lambda _entries: many(count))
+    window.resize(*size)
+    window.refresh()
+    QTest.qWait(20)
+    side, gap = window.boxes[0].width(), window.grid.spacing()
+    left = window.scroll.width() - window.columns * side - (window.columns - 1) * gap
+    assert window.boxes[0].height() == side and window.columns >= 8 and side <= 260
+    assert 0 <= left < window.columns + window.scroll.verticalScrollBar().sizeHint().width()
+    assert window.columns == 8 or size[0] > 1920
+
+
+def test_the_line_names_the_chosen_game_and_what_it_does(window, board, monkeypatch):
+    assert window.message.text() == "Cyberpunk 2077  |  GOG"
+    monkeypatch.setattr(main_window.programs, "text", lambda _found: "Uses memory now: Steam 400 MB.")
+    window.look()
+    assert window.message.text() == "Cyberpunk 2077  |  GOG  |  Uses memory now: Steam 400 MB."
+    monkeypatch.setattr(main_window.programs, "text", lambda _found: "")
+    board.append(samples.process(20, "Cyberpunk2077.exe"))
+    window.look()
+    assert window.message.text() == "Cyberpunk 2077  |  GOG  |  Running"
+
+
+def test_a_ps4_game_that_cannot_start_says_what_to_install(window, monkeypatch, tmp_path):
+    game = pc_games.Game("ps4:x", "A PS4 Game", "PS4", tmp_path / "gone.exe", root=tmp_path / "win-shadps4",
+                         file=tmp_path / "eboot.bin", needs="Install Win shadPS4 Manager first")
+    monkeypatch.setattr(games, "find", lambda _entries: [game])
+    monkeypatch.setattr(run, "start", lambda *_: pytest.fail("started"))
+    window.refresh()
+    assert not window.play_button.isEnabled() and not window.remove_button.isEnabled()
+    window.play("ps4:x")
+    assert window.message.text() == "A PS4 Game does not start. Install Win shadPS4 Manager first."
+    assert not window.log_button.isEnabled()
+    opened = []
+    samples.put(tmp_path / "win-shadps4/emulator.log")
+    monkeypatch.setattr(main_window, "open_path", lambda path: opened.append(path) or True)
+    window.look()
+    window.log_button.click()
+    assert opened == [tmp_path / "win-shadps4/emulator.log"]
 
 
 @pytest.mark.parametrize("press", [lambda box: QTest.keyClick(box, Qt.Key.Key_Return),
@@ -187,7 +229,7 @@ def test_an_added_game_is_kept_and_can_be_removed(window, tmp_path, monkeypatch)
 def test_without_games_the_window_says_how_to_get_one(qapp, monkeypatch):
     monkeypatch.setattr(pc_games, "registered", lambda: [])
     window = MainWindow()
-    assert window.message.text() == "No games yet. Install a GOG game, or choose Add."
+    assert window.message.text() == main_window.NO_GAMES
     assert not window.play_button.isEnabled()
     window.close()
 

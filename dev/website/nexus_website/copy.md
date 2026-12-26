@@ -119,14 +119,14 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | password | A strong random password, kept nowhere. |
 | consoles | Your PS4 or PS5, streamed to the board. |
 | clb | Your XBOX or XBOX Cloud Gaming, streamed to the board. |
-| shadps4 | PS4 games with shadPS4, from your .pkg files to Steam. |
+| shadps4 | PS4 games with shadPS4, from your .pkg files to a game you can start. |
 | kytyps5 | PS5 games with KytyPS5, added to Steam. |
 | rpcs3 | PS3 games with RPCS3 and your own firmware, added to Steam. |
 | pcsx2 | PS2 games with PCSX2 and your own BIOS, added to Steam. |
 | ppsspp | PSP games with PPSSPP, added to Steam. |
 | vita3k | PS Vita games with Vita3K, added to Steam. |
 | xenia | XBOX 360 games with Xenia Canary, added to Steam. |
-| loader | Starts GOG and other Windows games without Steam or GOG Galaxy open, so the game has more memory. |
+| loader | Starts PS4 games, GOG games and other Windows games without Steam or GOG Galaxy open, so the game has more memory. |
 | quiz | A PlayStation quiz against the clock, with scores and trophies. |
 | datstation | PlayStation history, system versions, region codes and news. |
 

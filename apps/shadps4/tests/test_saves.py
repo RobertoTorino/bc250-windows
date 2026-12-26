@@ -10,11 +10,10 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from PyQt6.QtWidgets import QMessageBox
 
 from conftest import make_sfo
 
-from shadps4_manager import saves, style
+from shadps4_manager import saves
 from shadps4_manager.saves_page import RUNNING, SavesPage
 
 
@@ -131,59 +130,59 @@ def test_delete_takes_the_games_folder_with_its_last_save(home):
     assert os.listdir(saves.save_folder(home)) == [keep.parent.name]
 
 
-def test_the_tab_lists_the_saves_under_their_games(qapp, home):
+def _page(home, said, titles=dict, running=lambda: False, confirm=lambda *words: True):
+    return SavesPage(home, titles, running, lambda text, ok: said.append((text, ok)), confirm)
+
+
+def test_the_page_lists_the_saves_under_their_games(qapp, home):
     make_save(home, "CUSA11624", "autoSaveData")
-    make_save(home, "CUSA00002", "Slot1", "Alpha", "", "", picture=False)
-    page = SavesPage(home, lambda: {"CUSA11624": "Lumines Remastered"}, lambda: False)
-    page.show()
-    assert [page.table.horizontalHeaderItem(c).text() for c in range(5)] == ["Game", "Save", "Folder", "Size",
-                                                                             "Saved"]
+    make_save(home, "CUSA00002", "Slot1", "Alpha" * 20, "", "", picture=False)
+    page = _page(home, [], lambda: {"CUSA11624": "Lumines Remastered"})
+    assert page.hint() == "No saves yet. A game makes its own."
+    page.load()
+    assert [page.table.horizontalHeaderItem(c).text() for c in range(4)] == ["Game", "Save", "Size", "Saved"]
     assert [page.table.item(r, 0).text() for r in range(2)] == ["CUSA00002", "Lumines Remastered"]
     assert page.table.item(1, 1).text() == "LUMINES REMASTERED · Play Data"
-    assert page.table.item(1, 2).text() == "CUSA11624/autoSaveData"
-    assert page.space.text().startswith("2 save(s), ") and "savedata" in page.hint.text()
-    assert not page.export_button.isEnabled() and not page.delete_button.isEnabled() and not page.side.isVisible()
+    assert page.table.item(0, 1).text().endswith("…")                           # a long title leaves room for the game
+    assert "autoSaveData" in page.table.item(1, 0).toolTip() and " in all" in page.hint()
     page.table.selectRow(1)
-    assert page.export_button.isEnabled() and page.delete_button.isEnabled() and page.side.isVisible()
-    assert not page.picture.pixmap().isNull()
-    assert page.details.text() == "<b>LUMINES REMASTERED · Play Data</b><br>Play Time: 00:58:30"
+    assert page.export_button.isEnabled() and page.delete_button.isEnabled() and not page.picture.pixmap.isNull()
+    assert page.details.toPlainText() == "LUMINES REMASTERED · Play Data\n\nPlay Time: 00:58:30"
     page.table.selectRow(0)
-    assert page.picture.text() == "No picture" and page.details.text() == "<b>Alpha</b>"
+    assert page.picture.pixmap.isNull() and page.details.toPlainText() == "Alpha" * 20
     page.close()
 
 
-def test_the_tab_exports_imports_and_deletes(qapp, home, tmp_path, monkeypatch):
+def test_the_page_exports_imports_and_deletes(qapp, home, tmp_path):
     make_save(home, "CUSA11624", "autoSaveData")
-    page = SavesPage(home, dict, lambda: False)
-    page.table.selectRow(0)
+    said, asked = [], []
+    page = _page(home, said, confirm=lambda *words: (asked.append(words[2]), False)[1])
+    page.load()
     page.export_to(page.chosen(), tmp_path / "one")                             # .zip is added to the name
-    assert (tmp_path / "one.zip").is_file() and page.status.text().startswith("Exported 1 save(s) to ")
-    asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]),
-                                                                  QMessageBox.StandardButton.No)[1])
+    assert (tmp_path / "one.zip").is_file() and said[-1][0].startswith("Exported 1 save(s) to ")
     page.import_file(tmp_path / "one.zip")                                      # there already: it asks first
-    assert "on the disk already" in asked[0] and page.status.text() == "Nothing was imported."
+    assert "on the disk already" in asked[0] and said[-1] == ("Nothing was imported.", True)
     page.on_delete()
     assert "Export it first" in asked[1] and len(page.saves) == 1               # No: nothing deleted
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
-    page.table.selectRow(0)
+    page.confirm = lambda *words: True
     page.on_delete()
-    assert page.saves == [] and page.status.text() == "Deleted 1 save(s)." and page.space.text() == "No saves yet"
+    assert page.saves == [] and said[-1] == ("Deleted 1 save(s).", True) and not page.delete_button.isEnabled()
     page.import_file(tmp_path / "one.zip")
     assert [s.name for s in page.saves] == ["CUSA11624/autoSaveData"] and page.table.rowCount() == 1
     page.import_file(tmp_path / "none.zip")
-    assert "could not be read as a .zip" in page.status.text() and style.BAD in page.status.styleSheet()
+    assert "could not be read as a .zip" in said[-1][0] and not said[-1][1]
     page.close()
 
 
 def test_nothing_is_changed_while_shadps4_runs(qapp, home, tmp_path):
     make_save(home, "CUSA11624", "autoSaveData")
-    page = SavesPage(home, dict, lambda: True)
-    page.table.selectRow(0)
+    said = []
+    page = _page(home, said, running=lambda: True)
+    page.load()
     page.export_to(page.chosen(), tmp_path / "one.zip")                         # reading is fine
     page.delete(page.chosen())
-    assert page.status.text() == RUNNING and len(saves.find_saves(home)) == 1
+    assert said[-1] == (RUNNING, False) and len(saves.find_saves(home)) == 1
     saves.delete_saves(saves.find_saves(home))
     page.import_file(tmp_path / "one.zip")
-    assert page.status.text() == RUNNING and saves.find_saves(home) == []
+    assert said[-1] == (RUNNING, False) and saves.find_saves(home) == []
     page.close()

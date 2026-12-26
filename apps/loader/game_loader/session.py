@@ -34,14 +34,14 @@ def pack(game: Game, recorder: bool, paused: bool = False) -> str:
     """The game as one argument of a command."""
     return json.dumps({"title": game.title, "source": game.source, "program": str(game.program),
                        "arguments": game.arguments, "folder": str(game.starts_in), "root": str(game.root or ""),
-                       "build": game.build, "recorder": recorder, "paused": paused})
+                       "build": game.build, "file": str(game.file or ""), "recorder": recorder, "paused": paused})
 
 
 def unpack(text: str) -> tuple[Game, bool, bool]:
     data = json.loads(text)
     return (Game("game", data["title"], data["source"], Path(data["program"]), data["arguments"], Path(data["folder"]),
-                 Path(data["root"]) if data["root"] else None, data["build"]), bool(data["recorder"]),
-            bool(data.get("paused")))
+                 Path(data["root"]) if data["root"] else None, data["build"],
+                 file=Path(data["file"]) if data.get("file") else None), bool(data["recorder"]), bool(data.get("paused")))
 
 
 class Chord:

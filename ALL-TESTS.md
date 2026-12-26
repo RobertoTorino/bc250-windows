@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4149 test functions (4149 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4151 test functions (4151 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -21,7 +21,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/datstation](#appsdatstation) | 5 | 25 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 67 |  |
-| [apps/loader](#appsloader) | 2 | 21 |  |
+| [apps/loader](#appsloader) | 3 | 27 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 146 |  |
@@ -31,14 +31,14 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/rpcs3](#appsrpcs3) | 11 | 117 |  |
 | [apps/settings](#appssettings) | 2 | 35 |  |
 | [apps/sftp](#appssftp) | 11 | 109 |  |
-| [apps/shadps4](#appsshadps4) | 16 | 161 |  |
+| [apps/shadps4](#appsshadps4) | 16 | 153 |  |
 | [apps/ssd](#appsssd) | 4 | 41 |  |
 | [apps/turing](#appsturing) | 7 | 81 |  |
 | [apps/upscaler](#appsupscaler) | 7 | 77 |  |
 | [apps/vita3k](#appsvita3k) | 10 | 91 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 85 |  |
-| [core](#core) | 50 | 425 |  |
+| [core](#core) | 50 | 429 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
 | [dev/deps](#devdeps) | 6 | 117 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
 | [tools](#tools) | 51 | 337 |  |
-| **All** | | **4149** | **0 s** |
+| **All** | | **4151** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1402,14 +1402,19 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-21 tests in 2 files.
+27 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_games.py` | `test_the_ps4_games_of_the_user_folder_and_a_drive` |  |  | The ps4 games of the user folder and a drive. |
+| `test_games.py` | `test_it_says_what_is_missing` |  |  | It says what is missing. |
+| `test_games.py` | `test_no_folder_is_made` |  |  | No folder is made. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_first_game_is_chosen_at_once` |  |  | The first game is chosen at once. |
-| `test_main_window.py` | `test_a_box_is_two_tiles_and_their_gap_wide` |  |  | A box is two tiles and their gap wide. |
+| `test_main_window.py` | `test_eight_squares_fill_a_row` |  |  | Eight squares fill a row. |
+| `test_main_window.py` | `test_the_line_names_the_chosen_game_and_what_it_does` |  |  | The line names the chosen game and what it does. |
+| `test_main_window.py` | `test_a_ps4_game_that_cannot_start_says_what_to_install` |  |  | A ps4 game that cannot start says what to install. |
 | `test_main_window.py` | `test_one_click_or_key_starts_a_game_once` |  |  | One click or key starts a game once. |
 | `test_main_window.py` | `test_a_click_holds_a_running_game_and_a_right_click_asks_to_stop_it` |  |  | A click holds a running game and a right click asks to stop it. |
 | `test_main_window.py` | `test_a_start_minimizes_the_window_and_the_games_end_brings_it_back` |  |  | A start minimizes the window and the games end brings it back. |
@@ -1424,6 +1429,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_what_is_checked_closes_first_and_the_recorder_stops_for_the_game` |  |  | What is checked closes first and the recorder stops for the game. |
 | `test_main_window.py` | `test_a_pause_lasts_until_the_session_ends_it` |  |  | Everything and the updaters stop before the game; a game that did not start puts them back at once. |
 | `test_session.py` | `test_the_game_reaches_the_session_whole` |  |  | The game reaches the session whole. |
+| `test_session.py` | `test_a_game_of_an_emulator_keeps_its_file` |  |  | A game of an emulator keeps its file. |
 | `test_session.py` | `test_both_buttons_for_a_second_count_once` |  |  | Both buttons for a second count once. |
 | `test_session.py` | `test_holding_them_holds_the_game` |  |  | Holding them holds the game. |
 | `test_session.py` | `test_a_launcher_that_left_is_not_the_games_end` |  |  | A launcher that left is not the games end. |
@@ -2115,7 +2121,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/shadps4
 
-161 tests in 16 files.
+153 tests in 16 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2153,6 +2159,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_extract.py` | `test_files_that_fail_are_counted_and_named` |  |  | Files that fail are counted and named. |
 | `test_extract.py` | `test_the_packages_waiting_in_the_game_folders` |  |  | The packages dropped in the game folders (owner, 30-10-2026: the manager takes care of them): a game whose title ID is not unpacked, an update its game lacks (that version), the games first; no add-on, no file that is no package. |
 | `test_extract.py` | `test_a_package_is_placed_beside_itself_an_update_beside_its_game` |  |  | A package is placed beside itself an update beside its game. |
+| `test_extract.py` | `test_every_package_is_listed_and_whether_it_is_unpacked` |  |  | Every package is listed and whether it is unpacked. |
+| `test_extract.py` | `test_a_stopped_unpacking_leaves_nothing` |  |  | A stopped unpacking leaves nothing. |
 | `test_extract_dialog.py` | `test_preview_shows_sfo_and_icon` |  |  | Preview shows sfo and icon. |
 | `test_extract_dialog.py` | `test_package_given_when_it_opens_or_later` |  |  | Package given when it opens or later. |
 | `test_extract_dialog.py` | `test_extract_guardrail_and_preview_only` |  |  | Extract guardrail and preview only. |
@@ -2166,7 +2174,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_extract_dialog.py` | `test_the_last_output_folder_comes_first` |  |  | The last output folder comes first. |
 | `test_extract_dialog.py` | `test_no_closing_while_it_extracts` |  |  | Its thread would be destroyed under it: Esc does nothing, closing says to wait. |
 | `test_extract_dialog.py` | `test_the_crash_marker_lives_while_it_is_open` |  |  | The crash marker lives while it is open. |
-| `test_extract_dialog.py` | `test_extract_pkg_is_games_install` |  |  | Extract pkg is games install. |
+| `test_extract_dialog.py` | `test_extract_pkg_is_another_package` |  |  | Extract pkg is another package. |
 | `test_extract_dialog.py` | `test_an_extracted_game_shows_up` |  |  | Extract PKG on the game folders: the extraction into the first one, and the games found again after. |
 | `test_extract_dialog.py` | `test_a_later_package_goes_into_the_open_window` |  |  | A later package goes into the open window. |
 | `test_extract_dialog.py` | `test_a_package_dropped_on_the_window` |  |  | A package dropped on the window. |
@@ -2184,49 +2192,44 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_games.py` | `test_the_id_of_a_games_own_settings` |  |  | As shadPS4 names custom_configs/<Id>.json: nine characters of CONTENT_ID from the eighth on, else TITLE_ID. |
 | `test_library.py` | `test_fixed_folders` |  |  | Fixed folders. |
 | `test_library.py` | `test_removal_rows` |  |  | Removal rows. |
-| `test_main_window.py` | `test_before_installing` |  |  | Before installing. |
+| `test_main_window.py` | `test_before_installing` |  |  | The first step is on the page that opens: Install; the rest waits for shadPS4. |
+| `test_main_window.py` | `test_the_pages_and_their_buttons` |  |  | The pages and their buttons. |
+| `test_main_window.py` | `test_a_build_is_named_short` |  |  | A build is named short. |
 | `test_main_window.py` | `test_installed_with_games` |  |  | Installed with games. |
 | `test_main_window.py` | `test_system_modules_are_taken_from_the_apps_folder` |  |  | The .sprx files put in Games/PS4/Modules are copied into shadPS4's module folder when the window opens and on Refresh, only what is new or changed (owner, 03-11-2026); the state follows at once. |
 | `test_main_window.py` | `test_install_runs_off_the_window` |  |  | Install runs off the window. |
 | `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
-| `test_main_window.py` | `test_another_version_installed_than_the_app_brings` |  |  | The line shows the state alone (owner, 07-11-2026), the box the version, the tooltip the build in use. |
-| `test_main_window.py` | `test_steam_added_and_taken_out` |  |  | Steam added and taken out. |
-| `test_main_window.py` | `test_a_shortcut_without_its_logo_is_brought_up_to_date` |  |  | A shortcut made before the app set a logo: Update Steam is on for it until the logo is there. |
-| `test_main_window.py` | `test_a_shortcut_with_other_tags_is_brought_up_to_date` |  |  | A shortcut with other tags than the app gives: Update Steam is on for it until it has the tags of now. |
-| `test_main_window.py` | `test_a_shortcut_named_before_the_system_prefix_is_renamed` |  |  | A shortcut named by the title alone, as before "[PS4] ": Update Steam is on for it and renames it, with its play time; the artwork under its old number goes. |
-| `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
-| `test_main_window.py` | `test_no_steam` |  |  | No steam. |
+| `test_main_window.py` | `test_another_version_installed_than_the_app_brings` |  |  | Install is on when GitHub's newest nightly is another build (owner, 28-11-2026: the nightly builds). |
 | `test_main_window.py` | `test_the_apps_own_game_folders` |  |  | The games are put in Games/PS4 in the home folder, made with its Modules folder when the app opens, and in Games/PS4 on a removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosing); shadPS4's own game folders (config.json) are made the same, so its own window lists the games too, not while it runs. |
-| `test_main_window.py` | `test_the_screen_setting_of_each_game` |  |  | The Screen setting column (owner, 29-11-2026: full-screen mode): what the game's own settings in shadPS4 hold, else config.json's mode; a choice is written into the game's own settings, never while shadPS4 runs. |
-| `test_main_window.py` | `test_the_play_time_in_the_header` |  |  | The time spent in all games together, as shadPS4 counts it in play_time.txt (H:MM:SS and the last start per Id), with each game in the tip; a dash while there is none. |
-| `test_main_window.py` | `test_the_controller_state` |  |  | Beside the title: whether a controller is connected, from SDL's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
+| `test_main_window.py` | `test_the_screen_setting_of_each_game` |  |  | How a game fills the screen (owner, 29-11-2026: full-screen mode): what its own settings in shadPS4 hold, else config.json's mode; a choice is written into the game's own settings, never while shadPS4 runs. |
+| `test_main_window.py` | `test_the_play_time_of_each_game` |  |  | As shadPS4 counts it in play_time.txt (H:MM:SS and the last start per ID), and all games together. |
+| `test_main_window.py` | `test_the_line_says_when_no_controller_is_there` |  |  | Looked at every few seconds, only while the window has the focus (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
 | `test_main_window.py` | `test_the_missing_runtime_is_said_once` |  |  | shadPS4's Windows build needs the Visual C++ runtime: the window names the files missing, once. |
 | `test_main_window.py` | `test_the_quit_hotkeys_are_set_up_and_logged` |  |  | The quit hotkeys are set up and logged. |
-| `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes and Start game do, and Steam in it is a link the app opens itself. |
 | `test_main_window.py` | `test_shadps4s_window` |  |  | shadPS4 settings opens shadPS4's own window (Big Picture): the build in use, started in the folder that holds shadPS4's own folder. |
-| `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
-| `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
-| `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, BC-250 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more; Play time the last pill of the second row; the six tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
-| `test_main_window.py` | `test_the_look` |  |  | The look. |
-| `test_main_window.py` | `test_a_newer_shadps4_is_mentioned` |  |  | GitHub's newest nightly, when it is not the build in use: in the tip and the log, and Install puts it in. |
+| `test_main_window.py` | `test_the_log_page` |  |  | What the window says goes to the Logs page with the time, after what the log file held already. |
+| `test_main_window.py` | `test_clear_empties_the_log` |  |  | The log file emptied, the older ones beside it removed and the page emptied with them. |
+| `test_main_window.py` | `test_every_page_fits` |  |  | At the TV's size and the smallest one: no page asks for more room than the window has. |
+| `test_main_window.py` | `test_a_newer_shadps4_is_mentioned` |  |  | GitHub's newest nightly, when it is not the build in use: its box is framed, and Install puts it in. |
 | `test_main_window.py` | `test_shadnet_set_up_from_the_window` |  |  | Shadnet set up from the window. |
 | `test_main_window.py` | `test_shadnet_not_saved_while_shadps4_runs` |  |  | Shadnet not saved while shadps4 runs. |
 | `test_main_window.py` | `test_shadnet_window_freed_after_an_unexpected_error` |  |  | Shadnet window freed after an unexpected error. |
-| `test_main_window.py` | `test_shadnet_pill_off_online_offline` |  |  | Shadnet pill off online offline. |
-| `test_main_window.py` | `test_shadnet_pill_from_shadps4_while_it_runs` |  |  | Shadnet pill from shadps4 while it runs. |
-| `test_main_window.py` | `test_covers_with_the_suites_key` |  |  | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
-| `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  |  | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
-| `test_main_window.py` | `test_remove_game_on_a_package_row_offers_the_package` |  |  | Remove game… on a PKG row (owner, 11-11-2026: a package that cannot be unpacked stayed a row with no way out): the keep window offers the .pkg file; Cancel keeps it, Delete marked deletes it and the row goes. |
-| `test_main_window.py` | `test_packages_in_a_game_folder_wait_as_rows_and_unpack_all_takes_the_game_first` |  |  | A .pkg put in a game folder (owner, 05-11-2026, as the Windows Portable Suite's): a row of its own, PKG or PKG update, after the games; an update whose game still waits says so; Unpack all unpacks the game first and its update beside it, then the keep window offers the packages: kept ones are no longer rows, deleted ones are gone. |
-| `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 ("multiple entries for the same shadPS4 game in Steam ... |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode with the Steam shortcut's arguments, not through Steam, and waits until shadPS4 runs; a game need not be in Steam. |
-| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
-| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner's board, 20-11-2026: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
-| `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 06-12-2026: green while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
-| `test_main_window.py` | `test_exit_shadps4_is_on_while_shadps4_runs_and_ends_it_at_once` |  |  | Exit shadPS4 (owner, 22-11-2026): the first button beside shadPS4 settings, on only while shadPS4 runs; a click ends it with no question and the line under the tabs says so. |
+| `test_main_window.py` | `test_shadnet_off_online_offline` |  |  | Shadnet off online offline. |
+| `test_main_window.py` | `test_shadnet_from_shadps4_while_it_runs` |  |  | Shadnet from shadps4 while it runs. |
+| `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  |  | Delete (owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
+| `test_main_window.py` | `test_delete_offers_the_package` |  |  | Delete on the Packages page (owner, 11-11-2026: a package that cannot be unpacked needs a way out): the keep window offers the .pkg file; Cancel keeps it, Delete marked deletes it and the row goes. |
+| `test_main_window.py` | `test_packages_in_a_game_folder_wait_as_rows_and_unpack_all_takes_the_game_first` |  |  | A .pkg put in a game folder (owner, 05-11-2026, as the Windows Portable Suite's): a row on the Packages page. |
+| `test_main_window.py` | `test_clean_up_steam_takes_out_every_shortcut_of_the_app` |  |  | Clean up Steam (owner, 26-12-2026: Win Game Loader starts the games): there only while Steam has shortcuts this app made. |
+| `test_main_window.py` | `test_clean_up_steam_says_why_steam_was_not_changed` |  |  | Clean up steam says why steam was not changed. |
+| `test_main_window.py` | `test_without_steam_there_is_nothing_to_clean_up` |  |  | Without steam there is nothing to clean up. |
+| `test_main_window.py` | `test_delete_takes_the_games_old_shortcut_out_of_steam_too` |  |  | Delete takes the games old shortcut out of steam too. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the app's play mode, and waits until shadPS4 runs. |
+| `test_main_window.py` | `test_the_versions_menu` |  |  | Versions lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder, with its questions in the window's look. |
+| `test_main_window.py` | `test_uninstall_asks_first` |  |  | Uninstall asks first. |
+| `test_main_window.py` | `test_cancel_stops_the_unpacking` |  |  | Unpack is Cancel while packages unpack: it stops between two files, the half-made folder goes and the package stays, still waiting; closing the window meanwhile asks first. |
+| `test_main_window.py` | `test_exit_shadps4_is_on_while_shadps4_runs_and_ends_it_at_once` |  |  | On only while shadPS4 runs (owner, 22-11-2026); a click ends it with no question and the line says so. |
 | `test_main_window.py` | `test_shadps4_processes_are_found_and_ended_with_what_they_started` |  |  | The matcher finds shadPS4's process; end() ends what it started first, then shadPS4. |
-| `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what shadPS4 printed (emulator.log beside it, which the play mode writes with shadPS4's own log copied in: core's gamelog). |
+| `test_main_window.py` | `test_the_logs_page_shows_the_emulators_log_too` |  |  | Two buttons choose the app's log or what shadPS4 printed (owner, 26-11-2026; emulator.log beside it, which the play mode writes: core's gamelog). |
 | `test_pkg.py` | `test_sanitize_file_name` |  |  | Sanitize file name. |
 | `test_pkg.py` | `test_find_pfsc_offset_priorities` |  |  | Find pfsc offset priorities. |
 | `test_pkg.py` | `test_decompress_pfsc_roundtrip` |  |  | Decompress pfsc roundtrip. |
@@ -2243,8 +2246,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_saves.py` | `test_export_and_import_again` |  |  | Export and import again. |
 | `test_saves.py` | `test_what_is_no_save_is_refused` |  |  | What is no save is refused. |
 | `test_saves.py` | `test_delete_takes_the_games_folder_with_its_last_save` |  |  | Delete takes the games folder with its last save. |
-| `test_saves.py` | `test_the_tab_lists_the_saves_under_their_games` |  |  | The tab lists the saves under their games. |
-| `test_saves.py` | `test_the_tab_exports_imports_and_deletes` |  |  | The tab exports imports and deletes. |
+| `test_saves.py` | `test_the_page_lists_the_saves_under_their_games` |  |  | The page lists the saves under their games. |
+| `test_saves.py` | `test_the_page_exports_imports_and_deletes` |  |  | The page exports imports and deletes. |
 | `test_saves.py` | `test_nothing_is_changed_while_shadps4_runs` |  |  | Nothing is changed while shadps4 runs. |
 | `test_shadnet.py` | `test_create_an_account` |  |  | Create an account. |
 | `test_shadnet.py` | `test_the_server_refuses_an_account` |  |  | The server refuses an account. |
@@ -2254,15 +2257,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_shadnet.py` | `test_server_address_and_name` |  |  | Server address and name. |
 | `test_shadnet.py` | `test_the_server_answers_without_a_sign_in` |  |  | The server answers without a sign in. |
 | `test_shadnet.py` | `test_shadps4s_session_from_its_newest_log` |  |  | Shadps4s session from its newest log. |
-| `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
-| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_runs_the_play_mode_through_powershell` |  |  | A shortcut from the checkout runs the play mode through powershell. |
-| `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
-| `test_shortcuts.py` | `test_add_then_take_out` |  |  | Add then take out. |
-| `test_shortcuts.py` | `test_a_shortcut_taken_out_under_the_name_it_has` |  |  | A shortcut taken out under the name it has. |
-| `test_shortcuts.py` | `test_artwork_sizes_with_and_without_the_games_pictures` |  |  | Artwork sizes with and without the games pictures. |
-| `test_shortcuts.py` | `test_pictures_from_steamgriddb_in_place_of_the_drawn_ones` |  |  | Pictures from steamgriddb in place of the drawn ones. |
-| `test_shortcuts.py` | `test_a_shortcut_made_without_a_logo` |  |  | A shortcut made without a logo. |
-| `test_shortcuts.py` | `test_a_shortcut_with_other_tags` |  |  | A shortcut with other tags. |
+| `test_shortcuts.py` | `test_the_launch_line` |  |  | The launch line. |
+| `test_shortcuts.py` | `test_whose_shortcut_it_is` |  |  | Whose shortcut it is. |
+| `test_shortcuts.py` | `test_a_shortcut_from_the_checkout_is_the_apps_too` |  |  | A shortcut from the checkout is the apps too. |
+| `test_shortcuts.py` | `test_taken_out_with_their_artwork_beside_other_shortcuts` |  |  | Taken out with their artwork beside other shortcuts. |
 | `test_userdata.py` | `test_game_folders_and_module_folder` |  |  | Game folders and module folder. |
 | `test_userdata.py` | `test_a_config_that_is_not_what_was_expected` |  |  | A config that is not what was expected. |
 | `test_userdata.py` | `test_modules` |  |  | Modules. |
@@ -2786,7 +2784,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-425 tests in 50 files.
+429 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2822,6 +2820,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_builds.py` | `test_the_latest_release_and_merging` |  |  | The latest release and merging. |
 | `test_builds.py` | `test_the_version_pill_menu` |  |  | The version pill menu. |
 | `test_builds.py` | `test_the_version_manager` |  |  | The version manager. |
+| `test_builds.py` | `test_the_version_manager_asks_in_the_windows_look` |  |  | *confirm* asks before a delete and a download, in place of the message box. |
 | `test_builds.py` | `test_the_version_manager_says_what_went_wrong` |  |  | The version manager says what went wrong. |
 | `test_builds.py` | `test_the_version_manager_after_an_unexpected_error` |  |  | The version manager after an unexpected error. |
 | `test_builds.py` | `test_a_custom_build_in_the_version_manager` |  |  | A custom build in the version manager. |
@@ -2838,6 +2837,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_covers.py` | `test_the_key_and_the_pictures_on_windows` |  |  | The key and the pictures on windows. |
 | `test_covers.py` | `test_the_key_for_the_whole_suite` |  |  | The key for the whole suite. |
 | `test_covers.py` | `test_the_key_dialog` |  |  | The key dialog. |
+| `test_covers.py` | `test_the_key_dialog_of_a_full_screen_window` |  |  | With *ask* (full/popups.py) the key is asked in a dialog of the window's own, with fewer words and a link. |
 | `test_covers.py` | `test_names_and_titles` |  |  | Names and titles. |
 | `test_covers.py` | `test_the_exact_name_else_the_first_found` |  |  | The exact name else the first found. |
 | `test_covers.py` | `test_the_picture_with_the_highest_score_of_the_kinds_kept` |  |  | The picture with the highest score of the kinds kept. |
@@ -2910,6 +2910,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_full.py` | `test_the_board_is_read_only_while_the_window_is_looked_at` |  |  | The board is read only while the window is looked at. |
 | `test_full.py` | `test_every_symbol_draws` |  |  | Every symbol draws. |
 | `test_full.py` | `test_the_box_of_a_running_game_draws_its_state` |  |  | The box of a running game draws its state. |
+| `test_full.py` | `test_a_square_shows_its_picture_or_else_its_title` |  |  | A square shows its picture or else its title. |
 | `test_gamelog.py` | `test_the_levels_of_what_the_emulator_wrote` |  |  | The levels of what the emulator wrote. |
 | `test_gamelog.py` | `test_how_a_game_ended` |  |  | How a game ended. |
 | `test_gamelog.py` | `test_a_game_from_start_to_end` |  |  | A game from start to end. |
@@ -2992,6 +2993,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pc_games.py` | `test_an_addition_and_a_game_that_is_gone_are_left_out` |  |  | An addition and a game that is gone are left out. |
 | `test_pc_games.py` | `test_a_game_is_every_program_in_its_folder` |  |  | A game is every program in its folder. |
 | `test_pc_games.py` | `test_an_added_program_is_itself_and_what_it_started` |  |  | An added program is itself and what it started. |
+| `test_pc_games.py` | `test_an_emulators_program_counts_for_the_game_it_plays` |  |  | An emulators program counts for the game it plays. |
 | `test_pc_games.py` | `test_only_what_is_not_in_that_state_yet_changes` |  |  | Only what is not in that state yet changes. |
 | `test_pc_games.py` | `test_a_real_process_is_held_goes_on_and_ends` |  |  | A real process is held goes on and ends. |
 | `test_platform.py` | `test_expand` |  |  | Expand. |

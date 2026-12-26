@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window, full screen and in the portal's look (owner, 19-12-2026), on core's FullWindow: the big symbols and the
-games in wide boxes. Only a game that was just started is still watched while another window has the focus."""
+games as squares, eight in a row (owner, 26-12-2026). Only a game that was just started is still watched while another window has the focus."""
 
 from __future__ import annotations
 
 import json
+import math
 import time
 from pathlib import Path
 
@@ -15,20 +16,21 @@ from PyQt6.QtWidgets import QFileDialog, QFrame, QGridLayout, QInputDialog, QScr
 from bc250_core import pauses, pc_games, programs, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import before, design, glyphs, popups
-from bc250_core.full.view import GameBox, InfoSymbol, SymbolButton
+from bc250_core.full.view import GameTile, InfoSymbol, SymbolButton
 from bc250_core.full.window import EVERY, FullWindow
 from bc250_core.platform import app_data, open_path
 from bc250_core.widgets import about
 
-from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, games, run
+from . import APP_ID, APP_NAME, INFO, __version__, games, run
 
 WIKI = f"{SUITE_MANUAL_URL}apps/loader/"
-ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the GOG games on this PC and the programs you "
-         "add.<br>GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.<br>A game that "
+ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the GOG games on this PC, the PS4 games in "
+         "Games\\PS4 and the programs you add.<br>A PS4 game plays with shadPS4, which Win shadPS4 Manager installs.<br>GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.<br>A game that "
          "needs Steam or the Epic Games Launcher opens it, or does not start.<br>You can close this window while you play."
          f'<br><a href="{WIKI}">The wiki</a> has the details.')
 LEGEND = "A / Enter  Play or pause    Y  Stop    PS + Options  Pause in the game    ☰  Settings    B / Esc  Close"
 LOST = "What it did not save is lost."
+NO_GAMES = "No games yet. Install a GOG game, put a PS4 game in Games\\PS4 in your user folder, or choose Add."
 GAMES_KEY = "games"                     # the added games: a JSON list of titles and programs
 ASK_KEY = "ask_before_game"             # whether to ask what to close
 PAUSED = ("Everything",)                # the services that can stop for a game, beside the updaters
@@ -41,14 +43,15 @@ class MainWindow(FullWindow):
     def __init__(self) -> None:
         super().__init__(INFO, WIKI, LEGEND)
         self.games: list[games.Game] = []
-        self.boxes: list[GameBox] = []
+        self.boxes: list[GameTile] = []
         self.selected = ""                                          # the chosen game's key
         self.runs: dict[str, list[pc_games.processes.Detail]] = {}
         self.held = ""                                              # the paused game's key
         self.started: tuple[games.Game, float] | None = None        # the game this window started, and when
         self.preparing = False                                      # programs close before a game
         self.pauses = pauses.Pauses(app_data(APP_ID))
-        self.columns = 0
+        self.columns = self.side = 0
+        self.large = ""                                             # the line with what uses memory now
         self._build()
         self.start_looking()
         self.refresh()
@@ -90,8 +93,8 @@ class MainWindow(FullWindow):
     def first(self) -> QWidget:
         return self.boxes[0] if self.boxes else self.add_button
 
-    def set_scale(self, scale: float) -> None:
-        super().set_scale(scale)
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().resizeEvent(event)
         self.place_boxes()
 
     def rescale(self, px) -> None:
@@ -100,13 +103,18 @@ class MainWindow(FullWindow):
             box.set_scale(self.scale)
 
     def place_boxes(self, again: bool = False) -> None:
-        """The boxes in as many columns as fit."""
+        """The games as squares that fill the row. The room of the scroll bar stays free, so they keep their size when it
+        comes."""
+        if not self.scale:                          # the window has no size yet
+            return
         gap = self.grid.spacing()
-        room = self.width() - 2 * round(design.MARGIN * self.scale) + gap
-        columns = max(1, room // (round(design.BOX.w * self.scale) + gap))
-        if again or columns != self.columns:
-            self.columns = columns
+        room = self.width() - 2 * round(design.MARGIN * self.scale) - self.scroll.verticalScrollBar().sizeHint().width()
+        columns = max(design.TILES, math.ceil((room + gap) / (round(design.TILE_MAX * self.scale) + gap)))
+        side = (room - (columns - 1) * gap) // columns
+        if again or (columns, side) != (self.columns, self.side):
+            self.columns, self.side = columns, side
             for number, box in enumerate(self.boxes):
+                box.set_side(side)
                 self.grid.addWidget(box, number // columns, number % columns)
 
     def pad_button(self, name: str) -> None:
@@ -132,10 +140,20 @@ class MainWindow(FullWindow):
         return next((game for game in self.games if game.key == self.selected), None)
 
     def select(self, key: str) -> None:
+        if key != self.selected:
+            self.said = ""
         self.selected = key
         for game, box in zip(self.games, self.boxes):
             box.set_selected(game.key == key)
         self.show_buttons()
+        self.show_hint()
+
+    def show_hint(self) -> None:
+        """The line under the games: the chosen game, its system and its state, then what uses memory now."""
+        box = next((box for box in self.boxes if box.selected), None)
+        about_game = (box.title, box.source, box.state) if box else ()
+        self.hint = "  |  ".join(part for part in (*about_game, self.large) if part)
+        self.show_message()
 
     def refresh(self) -> None:
         """Reads the games again."""
@@ -146,7 +164,7 @@ class MainWindow(FullWindow):
             box.deleteLater()
         self.boxes = []
         for game in self.games:
-            box = GameBox(game.title, game.source, QIcon(str(game.icon or LOGO_PATH)), direct=True)
+            box = GameTile(game.title, game.source, QIcon(str(game.icon)) if game.icon else None)
             box.set_scale(self.scale or 1.0)
             box.moved.connect(self.moved)
             box.focused.connect(lambda key=game.key: self.select(key))
@@ -155,7 +173,7 @@ class MainWindow(FullWindow):
             self.boxes.append(box)
         self.place_boxes(again=True)
         self.select(self.selected if self.game() else self.games[0].key if self.games else "")
-        self.say("" if self.games else "No games yet. Install a GOG game, or choose Add.")
+        self.say("" if self.games else NO_GAMES)
         self.tick()
 
     # --- What the games do ------------------------------------------------------------------------------------
@@ -176,8 +194,8 @@ class MainWindow(FullWindow):
                 self.started = None
                 self.say(f"{game.title} ended after {seconds} seconds. Choose Log to see why." if seconds < SHORT else "")
                 self.come_back()
-        self.hint = programs.text([] if self.runs else programs.programs())
-        self.show_message()
+        self.large = programs.text([] if self.runs else programs.programs())
+        self.show_hint()
         self.show_buttons()
 
     def show_buttons(self) -> None:
@@ -189,7 +207,7 @@ class MainWindow(FullWindow):
         self.pause_button.set_lit(held)
         self.stop_button.setEnabled(bool(game and game.key in self.runs))
         self.remove_button.setEnabled(bool(game and game.source == "Added" and game.key not in self.runs))
-        self.log_button.setEnabled(run.log_file().is_file())
+        self.log_button.setEnabled(run.log_file(game).is_file())
 
     # --- The symbols ------------------------------------------------------------------------------------------
 
@@ -321,5 +339,5 @@ class MainWindow(FullWindow):
             self.refresh()
 
     def open_log(self) -> None:
-        if not open_path(run.log_file()):
+        if not open_path(run.log_file(self.game())):
             self.say("Windows did not open the log.")

@@ -5,7 +5,7 @@
 # Win Game Loader
 
 Win Game Loader starts a Windows game directly, without Steam, GOG Galaxy or another launcher open. The game then has
-more of the board's memory. The list holds the GOG games on this PC and the programs you add.
+more of the board's memory. The list holds the GOG games on this PC, your PS4 games and the programs you add.
 
 ## Install
 
@@ -72,6 +72,9 @@ their security updates.
 
 The window fills the screen. The line under the title shows the load, the temperatures, the memory and the time.
 
+Each game is a square with its picture, eight in a row. A game without a picture shows its title. The line under the games
+names the chosen game and where it comes from. It also says when the game runs or is paused, or why it cannot start.
+
 | Symbol | What it does |
 |---|---|
 | Play | Starts the chosen game |
@@ -81,7 +84,7 @@ The window fills the screen. The line under the title shows the load, the temper
 | Remove | Takes an added game off the list. Its files stay. |
 | Refresh | Reads the games again |
 | Info | Says what the app does |
-| Log | Opens the log of the last games |
+| Log | Opens the log of the last games. For a PS4 game that is the emulator log of Win shadPS4 Manager. |
 | Exit | Closes the app. It asks first when a game runs, and ends that game without saving. |
 | ☰ | Opens the settings: full screen or a window, the question before a game, and the wiki |
 | Minimize | Hides the window |
@@ -112,6 +115,17 @@ the one of Cyberpunk 2077. It changes nothing in GOG's files.
 
 GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.
 
+## A PS4 game
+
+The app lists the PS4 games in `Games\PS4` in your user folder, and in `Games\PS4` on a USB drive or an SD card. Each game
+has a folder of its own there. Choose **Refresh** after you add one.
+
+[Win shadPS4 Manager](shadps4.md) plays the game, without its window. Install the manager first, and then shadPS4 in the
+manager. When one of the two is missing, the line under the games says so. The manager also unpacks packages, and keeps the
+saves and the settings.
+
+In the game, hold **View**, **LB** and **RB** for 2 seconds to quit.
+
 ## A game you add
 
 **Add** asks for the game's program and a name. A game that needs Steam or the Epic Games Launcher may open that
@@ -131,3 +145,17 @@ exit code 1.
 | `%LOCALAPPDATA%\bc250-windows-suite\win-loader\emulator.log` | The log of the games |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-loader\win-loader.log` | The log of the app |
 | `%APPDATA%\bc250-windows-suite\win-loader.ini` | The settings, with the games you added |
+
+## Disclaimer
+
+The BC250 Windows Suite is an independent community project, not affiliated with or endorsed by AMD, ASRock, Sony,
+Microsoft, NVIDIA, Valve, or the makers of the emulators and the other programs the apps work with. BC-250 is AMD's
+product name. FSR and FidelityFX are AMD's too. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote
+Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are Microsoft's; NVIDIA and DLSS are
+NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5, RPCS3,
+PPSSPP, PCSX2, Vita3K, Xenia) and of HelixSR, OptiScaler, DirectMesh, Nagi and amdgpu-wddm belong to their owners.
+The suite uses them only to say what its apps work with. All other product and company names belong to their owners.
+
+## License
+
+GPL-3.0-or-later. shadPS4 is a separate program under its own license (GPL-2.0).

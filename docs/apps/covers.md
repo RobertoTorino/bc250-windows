@@ -4,7 +4,7 @@
 
 # Covers from SteamGridDB
 
-The game managers put your games in Steam, so they start from there, also from Steam's Big Picture Mode. Steam shows
+Most game managers put your games in Steam, so they start from there, also from Steam's Big Picture Mode. Steam shows
 every game with four pictures:
 
 | Picture | Where Steam shows it |
@@ -19,7 +19,7 @@ A game rarely brings these itself, so the managers draw them. With a SteamGridDB
 
 | Managers | What comes from SteamGridDB |
 |---|---|
-| shadPS4, KytyPS5, RPCS3, Vita3K, PPSSPP | The cover. The banner, the wide picture and the logo stay the game's own pictures. |
+| KytyPS5, RPCS3, Vita3K, PPSSPP | The cover. The banner, the wide picture and the logo stay the game's own pictures. |
 | PCSX2, Xenia | All four. Their games bring no pictures, so the app draws them from its own icon and the game's title. |
 
 ## The key
@@ -52,7 +52,7 @@ title is not its name, or when it shares its name with another game.
 ## Your own pictures
 
 The app looks up a game once and keeps what it found in its `covers` folder. That folder is
-`%LOCALAPPDATA%\bc250-windows-suite\<app>\covers`, where `<app>` is the manager's ID, such as `win-shadps4`. A later
+`%LOCALAPPDATA%\bc250-windows-suite\<app>\covers`, where `<app>` is the manager's ID, such as `win-rpcs3`. A later
 change to Steam takes the same pictures, also offline.
 
 The files are named like Steam's own. The name starts with the game's ID, which is its title ID or serial as the

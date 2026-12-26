@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The game scan (games.py): param.sfo, titles from it or from the folder, updates and mods left out, depth."""
+"""The game scan (core's ps4_games.py): param.sfo, titles from it or from the folder, updates and mods left out, depth."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from pathlib import Path
 
 from conftest import make_game, make_sfo
 
-from shadps4_manager.games import Game, read_game, read_sfo, scan
-from shadps4_manager import games
+from bc250_core import ps4_games as games
+from bc250_core.ps4_games import Game, read_game, read_sfo, scan
 
 
 def test_param_sfo_is_read():

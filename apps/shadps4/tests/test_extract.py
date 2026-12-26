@@ -134,3 +134,20 @@ def test_a_package_is_placed_beside_itself_an_update_beside_its_game(built_pkg, 
     final, written, missing = extract.unpack(patch, mine.parent, beside=mine)
     assert final == mine.with_name("Galaga [CUSA]-UPDATE") and written and not missing
     assert (final / "eboot.bin").read_bytes() == update.expected_files["eboot.bin"]
+
+
+def test_every_package_is_listed_and_whether_it_is_unpacked(built_pkg, tmp_path):
+    games = tmp_path / "games"
+    games.mkdir()
+    shutil.copy(built_pkg.path, games / "game.pkg")
+    build_pkg(games / "addon.pkg", default_tree(), category="ac")
+    [package] = extract.listed([games])                                       # an add-on is left out
+    assert not extract.is_unpacked(package, {}) and extract.is_unpacked(package, {package.title_id: games})
+    assert extract.waiting([games], {package.title_id: games}) == [] and extract.listed([games]) == [package]
+
+
+def test_a_stopped_unpacking_leaves_nothing(built_pkg, tmp_path):
+    package, asked = extract.read_package(built_pkg.path), []
+    with pytest.raises(extract.Stopped, match="was stopped at file 3 of"):
+        extract.unpack(package, tmp_path / "out", stop=lambda: (asked.append(1), len(asked) == 3)[1])
+    assert not list((tmp_path / "out").glob("*")) and built_pkg.path.is_file()
