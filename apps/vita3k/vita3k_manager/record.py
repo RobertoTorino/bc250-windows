@@ -9,9 +9,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from bc250_core import gamelog, recorder
+from bc250_core.vita_games import read_game
 
 from . import APP_ID, emulator, userdata
-from .games import read_game
 
 
 def game_of(args: list[str]) -> str:

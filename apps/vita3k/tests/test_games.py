@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The games Vita3K has installed (games.py): param.sfo read, the title as Vita3K shows it, a folder without its
+"""The games Vita3K has installed (core's vita_games.py): param.sfo read, the title as Vita3K shows it, a folder without its
 param.sfo or eboot.bin left out, and the sort order."""
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ from pathlib import Path
 
 from conftest import make_game, make_sfo
 
-from vita3k_manager.games import installed, names, read_game, read_sfo
-from vita3k_manager import games
+from bc250_core import vita_games as games
+from bc250_core.vita_games import installed, names, read_game, read_sfo
 
 
 def test_read_sfo():

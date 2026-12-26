@@ -11,8 +11,8 @@ import pytest
 from conftest import make_game
 
 from bc250_core import play, steam
+from bc250_core.vita_games import Game, read_game
 from vita3k_manager import LOGO_PATH, ROOT, shortcuts
-from vita3k_manager.games import Game, read_game
 
 PNG_ICON = LOGO_PATH.with_name(f"{LOGO_PATH.stem}-128.png")      # Steam gets the PNG beside the WebP icon
 OTHER = {"appid": -1234, "AppName": "Vita3K", "Exe": '"C:\\Vita3K\\Vita3K.exe"',

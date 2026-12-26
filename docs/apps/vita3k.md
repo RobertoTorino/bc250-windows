@@ -11,7 +11,8 @@ open-source PS Vita emulator. The app does these things for you:
 - It installs the PS Vita's firmware and your games through Vita3K.
 - It adds the games to Steam.
 
-A game then starts from Steam like any other game. [**Start game**](#start-game) starts the chosen game directly,
+A game then starts from Steam like any other game. [Win Game Loader](loader.md) lists and starts them too, without Steam.
+[**Start game**](#start-game) starts the chosen game directly,
 without Steam. [**Start in Steam**](#start-in-steam) starts it through Steam.
 
 Whether a game runs, and how well, is up to Vita3K. Its [compatibility list](https://vita3k.org/compatibility.html)
@@ -354,7 +355,7 @@ next start then says so first, with what the event logs have from that start on.
 
 A game's shortcut in Steam does not start Vita3K itself. It starts the app's own program with `--play`, which starts
 Vita3K with its plain game window, the game alone, full screen. That is `--frontend sdl -r` with the game's title
-ID. **Start game** does the same. The play mode shows no window of the app.
+ID. **Start game** and [Win Game Loader](loader.md) do the same. The play mode shows no window of the app.
 
 - The shortcuts keep working when another Vita3K build is put in use. The play mode starts whichever build is in
   use.

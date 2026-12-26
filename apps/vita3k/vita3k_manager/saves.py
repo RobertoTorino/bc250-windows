@@ -18,7 +18,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from .games import read_sfo
+from bc250_core.vita_games import read_sfo
 
 SFO = "sce_sys/param.sfo"
 ICON = "sce_sys/icon0.png"

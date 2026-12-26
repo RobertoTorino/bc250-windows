@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The games the app can start: the installed GOG games, as core's pc_games.py reads them, the PS4 games in Games/PS4, the
-PS3 games in Games/PS3, the PS2 games in Games/PS2, the PSP games in Games/PSP, the XBOX 360 games in Games/XBOX360 and
-the programs the user added.
+PS3 games in Games/PS3, the PS2 games in Games/PS2, the PSP games in Games/PSP, the PS Vita games installed in Vita3K,
+the XBOX 360 games in Games/XBOX360 and the programs the user added.
 
 An emulator is called only when its game starts (owner, 26-12-2026). Its manager's own program does that in its play
 mode, without its window: it starts the emulator, records and closes the game as it always does."""
@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bc250_core import (builds, pc_games, pcsx2_catalog, play, ps2_games, ps3_games, ps4_games, psp_games, rpcs3_folder,
-                        xbox360_games)
+                        vita_games, xbox360_games)
 from bc250_core.drives import removable_drives
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data
@@ -51,6 +51,7 @@ SHADPS4 = Emulator("shadPS4", "win-shadps4", "Win shadPS4 Manager", "shadPS4.exe
 RPCS3 = Emulator("RPCS3", "win-rpcs3", "Win RPCS3 Manager", "rpcs3.exe")
 PCSX2 = Emulator("PCSX2", "win-pcsx2", "Win PCSX2 Manager", "pcsx2-qt.exe")
 PPSSPP = Emulator("PPSSPP", "win-ppsspp", "Win PPSSPP Manager", "PPSSPPWindows64.exe")
+VITA3K = Emulator("Vita3K", "win-vita3k", "Win Vita3K Manager", "Vita3K.exe")
 XENIA = Emulator("Xenia", "win-xenia", "Win Xenia Manager", "xenia_canary.exe")
 
 
@@ -113,6 +114,16 @@ def psp(home: Path | None = None, drives: Callable[[], list[Path]] = removable_d
             for game in psp_games.scan(_folders(psp_games.GAMES_HOME, home, drives), stick)]
 
 
+def vita() -> list[Game]:
+    """Vita3K starts only a game it has installed, by the name of its folder. Its firmware is not asked for: most games
+    need it, but not all."""
+    needs = VITA3K.needs
+    return [Game(key=f"vita:{game.name}", title=game.title, source="PS Vita", program=VITA3K.starts,
+                 arguments=[play.FLAG, *vita_games.GAME_ARGS, game.name], root=VITA3K.root,
+                 icon=game.picture("icon0.png"), file=Path(game.name), needs=needs)
+            for game in vita_games.installed(VITA3K.root / "Vita3K" / "fs")]
+
+
 def xbox360(home: Path | None = None, drives: Callable[[], list[Path]] = removable_drives) -> list[Game]:
     """They bring no picture that the app reads, so each shows its title."""
     needs = XENIA.needs
@@ -123,5 +134,5 @@ def xbox360(home: Path | None = None, drives: Callable[[], list[Path]] = removab
 
 
 def find(entries: list[dict]) -> list[Game]:
-    return sorted(pc_games.gog() + ps4() + ps3() + ps2() + psp() + xbox360() + added(entries),
+    return sorted(pc_games.gog() + ps4() + ps3() + ps2() + psp() + vita() + xbox360() + added(entries),
                   key=lambda game: game.title.lower())

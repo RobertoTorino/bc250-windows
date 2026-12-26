@@ -5,8 +5,8 @@
 # Win Game Loader
 
 Win Game Loader starts a Windows game directly, without Steam, GOG Galaxy or another launcher open. The game then has
-more of the board's memory. The list holds the GOG games on this PC, your PS4, PS3, PS2, PSP and XBOX 360
-games, and the programs you add.
+more of the board's memory. The list holds the GOG games on this PC, your PS4, PS3, PS2, PSP, PS Vita and
+XBOX 360 games, and the programs you add.
 
 ## Install
 
@@ -85,7 +85,7 @@ names the chosen game and where it comes from. It also says when the game runs o
 | Remove | Takes an added game off the list. Its files stay. |
 | Refresh | Reads the games again |
 | Info | Says what the app does |
-| Log | Opens the log of the last games. For a PS4, PS3, PS2, PSP or XBOX 360 game that is the emulator log of its manager. |
+| Log | Opens the log of the last games. For a PS4, PS3, PS2, PSP, PS Vita or XBOX 360 game that is the emulator log of its manager. |
 | Exit | Closes the app. It asks first when a game runs, and ends that game without saving. |
 | ☰ | Opens the settings: full screen or a window, the question before a game, and the wiki |
 | Minimize | Hides the window |
@@ -165,6 +165,17 @@ settings.
 
 In the game, hold **View**, **LB** and **RB** for 2 seconds to quit.
 
+## A PS Vita game
+
+The app lists the PS Vita games that are installed in Vita3K, with their own picture. Vita3K starts no other games. So
+first install the game with [Win Vita3K Manager](vita3k.md), and then choose **Refresh** here.
+
+The manager also plays the game, without its window. When the manager or Vita3K is missing, the line under the games says
+so. Most games need the firmware of the PS Vita as well. The app does not check that, but the manager shows whether it is
+installed. The manager also keeps the saves and the settings.
+
+In the game, hold **View**, **LB** and **RB** for 2 seconds to quit.
+
 ## An XBOX 360 game
 
 The app lists the XBOX 360 games in `Games\XBOX360` in your user folder, and in `Games\XBOX360` on a USB drive or an SD
@@ -208,5 +219,5 @@ The suite uses them only to say what its apps work with. All other product and c
 
 ## License
 
-GPL-3.0-or-later. shadPS4, RPCS3, PCSX2, PPSSPP and Xenia are separate programs under their own licenses
-(GPL-2.0, GPL-2.0, GPL-3.0, GPL-2.0-or-later and BSD-3-Clause).
+GPL-3.0-or-later. shadPS4, RPCS3, PCSX2, PPSSPP, Vita3K and Xenia are separate programs under their own licenses
+(GPL-2.0, GPL-2.0, GPL-3.0, GPL-2.0-or-later, GPL-2.0 and BSD-3-Clause).

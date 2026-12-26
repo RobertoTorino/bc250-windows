@@ -21,8 +21,8 @@ from conftest import Pads, install_firmware, make_game, write_vita3k_files
 
 from bc250_core import builds, play, steam
 from bc250_core.platform import private
+from bc250_core.vita_games import Game
 from vita3k_manager import APP_NAME, ROOT, __version__, library, LOGO_PATH, emulator, shortcuts, style
-from vita3k_manager.games import Game
 from vita3k_manager.main_window import MainWindow
 
 

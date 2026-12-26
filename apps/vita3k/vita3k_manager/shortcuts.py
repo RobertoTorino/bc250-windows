@@ -23,13 +23,12 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from bc250_core import covers, play, steam
+from bc250_core.vita_games import GAME_ARGS, Game
 
 from . import EXE_NAME, ROOT
-from .games import Game
 
 TAGS = ("PS Vita", "Vita3K Manager")
 PREFIX = f"[{TAGS[0]}] "    # before each name, so the same title on another system or on Steam itself is told apart
-GAME_ARGS = ("--frontend", "sdl", "-r")     # before the game's folder name, in Steam and in Start game
 COVERS = covers.PORTRAIT    # from SteamGridDB: the portrait alone, the game's own pictures are the rest
 # (what is before it, the game's folder name at the end: in double quotes when it holds a space, else one word)
 _LAST = re.compile(r'^(.*)\s(?:"([^"]+)"|([^\s"]+))\s*$')

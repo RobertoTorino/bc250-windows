@@ -7,7 +7,9 @@ start: Vita3K installs them in ux0/patch and ux0/addcont.
 param.sfo is the PSF format of the PlayStation consoles: a 20-byte header ("\\0PSF", version, start of the key
 table, start of the data table, number of entries), then 16 bytes per entry (key offset u16, format u16, length
 u32, room u32, data offset u32), little-endian. Format 0x0204 (and 0x0004) is UTF-8 text, 0x0404 a u32. Vita3K shows
-TITLE with its line breaks as spaces, and APP_VER without its leading zero ("01.00" as "1.00")."""
+TITLE with its line breaks as spaces, and APP_VER without its leading zero ("01.00" as "1.00").
+
+Win Vita3K Manager and Win Game Loader list the games with it."""
 
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+GAME_ARGS = ("--frontend", "sdl", "-r")         # Vita3K's, before the game's folder name: its plain window, then the game
 TEXT, TEXT_SPECIAL, NUMBER = 0x0204, 0x0004, 0x0404
 
 

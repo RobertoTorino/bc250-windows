@@ -29,7 +29,8 @@ class Game:
     root: Path | None = None            # the folder it is installed in; None: only its program is known
     build: str = ""
     icon: Path | None = None
-    file: Path | None = None            # what an emulator plays: of the programs under root, only those started with it
+    file: Path | None = None            # what an emulator plays, or the name it knows the game by: of the programs under
+    #                                     root, only those started with it
     needs: str = ""                     # what to do before it can start
 
     @property

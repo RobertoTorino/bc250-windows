@@ -13,8 +13,7 @@ from pathlib import Path
 from bc250_core import keep
 from bc250_core.drives import game_folders, removable_drives
 from bc250_core.platform import private
-
-from .games import Game
+from bc250_core.vita_games import Game
 
 GAMES_HOME = Path("Games") / "Vita"     # the app's own folder, in the home folder and on a removable drive
 FIRMWARE = "Firmware"                   # the firmware files' folder in it

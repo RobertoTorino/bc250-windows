@@ -8,7 +8,8 @@ import struct
 import pytest
 import samples
 
-from bc250_core import builds
+from bc250_core import builds, pc_games
+from bc250_core.processes import Detail
 from game_loader import ROOT, games
 
 SUITE = ROOT.parent.parent
@@ -121,6 +122,33 @@ def pbp(title):
     return b"\0PBP" + struct.pack("<9I", 0x10000, 40, *[40 + len(first)] * 7) + first
 
 
+def test_the_ps_vita_games_installed_in_vita3k(tmp_path, manager):
+    root = tmp_path / "data/win-vita3k"
+    picture = samples.put(vita_game(root, "PCSB00245", "Persona 4 Golden") / "sce_sys/icon0.png")
+    vita_game(root, "PCSE00020", "Alpha")
+    samples.put(tmp_path / "Games/Vita/Not installed.vpk")
+    alpha, persona = games.vita()
+    assert (alpha.title, alpha.icon, alpha.problem) == ("Alpha", None, "Install Win Vita3K Manager first")
+    assert (persona.title, persona.source, persona.root, persona.icon) == ("Persona 4 Golden", "PS Vita", root, picture)
+    assert persona.command == [str(root / "app/Win-Vita3K-Manager.exe"), "--play", "--frontend", "sdl", "-r", "PCSB00245"]
+
+
+def test_the_ps_vita_game_that_runs_is_known_by_its_name(tmp_path, manager):
+    root = tmp_path / "data/win-vita3k"
+    vita_game(root, "PCSB00245", "One")
+    vita_game(root, "PCSE00020", "Two")
+    runs = pc_games.running(games.vita(), lambda: [Detail(5, 1, "Vita3K.exe", 5, 0, False)],
+                            lambda pid: str(root / "emulator/build/Vita3K.exe"), lambda pid: "Vita3K.exe -r PCSE00020")
+    assert list(runs) == ["vita:PCSE00020"]
+
+
+def vita_game(root, name, title):
+    folder = root / "Vita3K/fs/ux0/app" / name
+    samples.put(folder / "eboot.bin")
+    samples.put(folder / "sce_sys/param.sfo").write_bytes(sfo(title))
+    return folder
+
+
 def test_the_xbox_360_games_of_the_user_folder_and_a_drive(tmp_path, manager):
     first = xex(tmp_path / "home/Games/XBOX360/Gears of War/default.xex")
     second = xex(tmp_path / "card/Games/XBOX360/Braid.xex")
@@ -143,6 +171,7 @@ def xex(path):
     (games.RPCS3, "win-rpcs3", "Win-RPCS3-Manager.exe", "rpcs3.exe"),
     (games.PCSX2, "win-pcsx2", "Win-PCSX2-Manager.exe", "pcsx2-qt.exe"),
     (games.PPSSPP, "win-ppsspp", "Win-PPSSPP-Manager.exe", "PPSSPPWindows64.exe"),
+    (games.VITA3K, "win-vita3k", "Win-Vita3K-Manager.exe", "Vita3K.exe"),
     (games.XENIA, "win-xenia", "Win-Xenia-Manager.exe", "xenia_canary.exe")])
 def test_it_says_what_is_missing(tmp_path, manager, emulator, app, manager_exe, program):
     root = tmp_path / "data" / app
@@ -170,6 +199,7 @@ def test_a_game_says_what_is_missing(tmp_path, manager):
 def test_no_folder_is_made(tmp_path, manager):
     for find in (games.ps4, games.ps3, games.ps2, games.psp, games.xbox360):
         assert find(tmp_path, lambda: []) == []
+    assert games.vita() == []
     assert not (tmp_path / "Games").exists()
 
 
@@ -177,7 +207,8 @@ def test_the_managers_are_the_apps_of_this_suite():
     """The names here are those of the managers' own code: a program, a folder or an emulator renamed there fails here."""
     for emulator, app, package in ((games.SHADPS4, "shadps4", "shadps4_manager"), (games.RPCS3, "rpcs3", "rpcs3_manager"),
                                    (games.PCSX2, "pcsx2", "pcsx2_manager"),
-                                   (games.PPSSPP, "ppsspp", "ppsspp_manager"), (games.XENIA, "xenia", "xenia_manager")):
+                                   (games.PPSSPP, "ppsspp", "ppsspp_manager"),
+                                   (games.VITA3K, "vita3k", "vita3k_manager"), (games.XENIA, "xenia", "xenia_manager")):
         source = SUITE / "apps" / app / package
         own = (source / "__init__.py").read_text(encoding="utf-8")
         assert f'APP_NAME = "{emulator.manager}"' in own and f'APP_ID = "{emulator.app}"' in own
@@ -189,3 +220,6 @@ def test_the_managers_are_the_apps_of_this_suite():
     assert 'app_data(APP_ID) / "PPSSPP"' in ppsspp                              # and PPSSPP's memory stick
     rpcs3 = (SUITE / "apps/rpcs3/rpcs3_manager/emulator.py").read_text(encoding="utf-8")
     assert 'app_data(APP_ID) / "RPCS3"' in rpcs3                                # and RPCS3's own folder
+    vita3k = SUITE / "apps/vita3k/vita3k_manager"
+    assert 'app_data(APP_ID) / "Vita3K"' in (vita3k / "emulator.py").read_text(encoding="utf-8")     # and Vita3K's
+    assert 'STORAGE = "fs"' in (vita3k / "userdata.py").read_text(encoding="utf-8")

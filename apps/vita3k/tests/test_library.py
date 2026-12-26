@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
+from bc250_core.vita_games import Game
 from vita3k_manager import library
-from vita3k_manager.games import Game
 
 
 def test_fixed_folder_and_the_firmware_files(tmp_path):

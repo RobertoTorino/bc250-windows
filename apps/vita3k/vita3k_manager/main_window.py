@@ -46,11 +46,11 @@ from bc250_core.log_page import LogPage
 from bc250_core.platform import open_path, outside_bundle, private
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
+from bc250_core.vita_games import Game, installed, names
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, shortcuts, style,
                userdata)
-from .games import Game, installed, names
 from .saves_page import SavesPage
 from .style import InfoButton
 
