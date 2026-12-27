@@ -7,8 +7,9 @@ import json
 from pathlib import Path
 
 import pytest
-from PyQt6.QtWidgets import QFileDialog, QMessageBox
+from PyQt6.QtWidgets import QFileDialog
 
+from bc250_core.full.popups import MessageBox
 from bc250_core.platform import private
 from shadps4_manager import INFO, extract_dialog
 from shadps4_manager.extract_dialog import ExtractDialog
@@ -85,7 +86,7 @@ def test_compare_delta_main_writes_out(tmp_path: Path, capsys: pytest.CaptureFix
 def test_window_compare_report_delta(qapp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(extract_dialog, "app_data_dir", lambda: tmp_path / "state")
     (tmp_path / "state").mkdir()
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: pytest.fail(f"unexpected warning: {a[1:3]}"))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: pytest.fail(f"unexpected warning: {a[1:3]}"))
     before = tmp_path / "compare_report_1.json"
     after = tmp_path / "compare_report_2.json"
     before.write_text(json.dumps({"hash_mismatch_count": 3, "hash_mismatch": ["a", "b", "c"]}), encoding="utf-8")

@@ -41,13 +41,13 @@ from bc250_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-BUILD = "dad0401"                       # the build's tag: the commit it was built from
-COMMIT = "dad0401839a4f533ccc3297db30c00069193f3e8"
-PUBLISHED = "2026-12-20T21:43:15Z"      # when GitHub published it: a later release is a newer build
+BUILD = "9f27f98"                       # the build's tag: the commit it was built from
+COMMIT = "9f27f985e48f4732891073d14dc2b10e4cd31c0d"
+PUBLISHED = "2026-12-24T20:49:32Z"      # when GitHub published it: a later release is a newer build
 VERSION = BUILD                         # how the app names it; also the folder it is installed in
 ASSET = "xenia_canary_windows.7z"       # the same name in every build's release
-SHA256 = "53a4b60fc6d4a91345436395c4e981925dc03a9c526e3b18187d5b8128b89a35"
-SIZE = 4056704                          # bytes of the archive
+SHA256 = "1488a97b1120285320ee687b6ec6c8df50046992385f643dcc256315b385058c"
+SIZE = 4055320                          # bytes of the archive
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "xenia_canary.exe"             # Xenia's program, the same name in every build
 CONFIG = "xenia-canary.config.toml"     # Xenia's settings file, in xenia_home()

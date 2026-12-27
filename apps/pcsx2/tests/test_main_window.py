@@ -13,10 +13,11 @@ from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QLabel, QMessageBox
+from PyQt6.QtWidgets import QLabel
 
 from conftest import Pads, make_bios, make_disc, put_in_steam
 
+from bc250_core.full.popups import MessageBox
 from bc250_core import builds, pcsx2_catalog as catalogue, processes, steam
 from bc250_core.platform import private
 from bc250_core.ps2_games import Game, elf_crc
@@ -377,7 +378,7 @@ def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     payload = b"the archive"
     monkeypatch.setattr(emulator, "SHA256", hashlib.sha256(payload).hexdigest())
     monkeypatch.setattr(emulator, "SIZE", len(payload))
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders, fetch=lambda url, dest, progress=None: dest.write_bytes(payload))
     window.on_install()
     assert not window.install_pill.isEnabled() and not window.refresh_pill.isEnabled()        # busy
@@ -394,7 +395,7 @@ def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
         raise RuntimeError("no network")
     monkeypatch.setattr(emulator, "install", broken)
     monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders)
     window.on_install()
     _wait(window, qapp)
@@ -408,7 +409,7 @@ def test_install_needs_a_tar_that_reads_7z_and_pcsx2_its_runtime(qapp, folders, 
     """Windows 10's tar cannot unpack PCSX2's archive: Install says so and asks nothing. An installed PCSX2 without
     the Visual C++ runtime is said once, with where Microsoft offers it."""
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(1) or QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: asked.append(1) or MessageBox.Button.Yes)
     window = _window(folders, tar_ready=lambda: "The tar of this Windows cannot unpack the emulator's archive.")
     window.on_install()
     assert window.running.text() == ("PCSX2 was not installed. The tar of this Windows cannot unpack the emulator's "
@@ -818,8 +819,8 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     """Steam Clean up (owner, 26-12-2026: Win Game Loader starts the games): there only while Steam has shortcuts this
     app made. A double, and one of a game that is gone, count and go too. Other shortcuts and the games stay."""
     _install(folders["home"])
-    closed, asked, answer = [], [], [QMessageBox.StandardButton.No]
-    monkeypatch.setattr(QMessageBox, "question", lambda *words, **k: (asked.append(words[2]), answer[0])[1])
+    closed, asked, answer = [], [], [MessageBox.Button.No]
+    monkeypatch.setattr(MessageBox, "question", lambda *words, **k: (asked.append(words[2]), answer[0])[1])
     window = _window(folders, closed=closed, steam_running=lambda: True)
     assert window.clean_pill.isHidden() and "Steam" not in window.running.text()
     other = {"AppName": "Other", "Exe": '"C:\\other.exe"', "LaunchOptions": ""}
@@ -836,7 +837,7 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     window.clean_pill.clicked.emit()
     assert closed == [] and window.shortcuts == 3                               # asked first, and the answer was no
     assert asked[0].startswith("The app takes 3 shortcuts out of Steam.") and "Steam closes for it" in asked[0]
-    answer[0] = QMessageBox.StandardButton.Yes
+    answer[0] = MessageBox.Button.Yes
     window.clean_pill.clicked.emit()
     _wait(window, qapp)
     assert closed == [1] and window.running.text() == "3 shortcuts taken out of Steam."
@@ -846,7 +847,7 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
 
 
 def test_clean_up_says_why_steam_was_not_changed(qapp, folders, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders)
     put_in_steam(folders["steam_dir"], window.games[:1])
     window.refresh()

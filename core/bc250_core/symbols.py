@@ -6,8 +6,7 @@ share symbols too (owner, 05-12-2026). This module adds the drawn signs. The emu
 color while all is well and another otherwise (gaming.py: the green and the orange). An info symbol opens its text
 on a click, as core's InfoButton does. Each sign is drawn to the same square in the ring's center, so a letter and a
 drawing are one size and centered alike. The drawings are the portal's glyphs (install, globe, Steam) on the same
-64 x 64 grid, and a gamepad, a monitor, a drive, a clipboard, a chip, a board, a check mark, a gear and a console of their
-kind."""
+64 x 64 grid, and a gamepad, a monitor, a drive, a clipboard, a chip, a board, a check mark and a gear of their kind."""
 
 from __future__ import annotations
 
@@ -82,13 +81,6 @@ def gear(painter: QPainter, colour: QColor) -> None:
     for dx, dy in ((1, 0), (0.7071, 0.7071), (0, 1), (-0.7071, 0.7071), (-1, 0), (-0.7071, -0.7071), (0, -1),
                    (0.7071, -0.7071)):
         _line(painter, (32 + 18 * dx, 32 + 18 * dy), (32 + 24 * dx, 32 + 24 * dy))
-
-
-def console(painter: QPainter, colour: QColor) -> None:
-    """A game console lying flat, with its light: a PlayStation on the network (Win PS Remote Play's state)."""
-    painter.drawRoundedRect(QRectF(6, 22, 52, 20), 5, 5)
-    _line(painter, (6, 32), (40, 32))
-    painter.drawPoint(QPointF(49, 32))
 
 
 def check(painter: QPainter, colour: QColor) -> None:

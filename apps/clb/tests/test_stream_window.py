@@ -157,8 +157,8 @@ def test_status_and_end(window):
 
 def test_dialogs_and_rumble(window, monkeypatch):
     view, stream, source, _clock = window
-    from PyQt6.QtWidgets import QMessageBox
-    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    from bc250_core.full.popups import MessageBox
+    monkeypatch.setattr(MessageBox, "question", lambda *args: MessageBox.Button.Yes)
     dialog = Dialog("D1", "Quit?", "Sure?")
     stream.dialog.emit(dialog)
     assert stream.answers == [(dialog, True)]

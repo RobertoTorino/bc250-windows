@@ -12,10 +12,11 @@ import time
 from pathlib import Path
 
 import pytest
-from PyQt6.QtWidgets import QLabel, QMessageBox
+from PyQt6.QtWidgets import QLabel
 
 from conftest import Pads, make_game, put_in_steam
 
+from bc250_core.full.popups import MessageBox
 from bc250_core import processes, steam
 from bc250_core import ps5_screen as screen
 from bc250_core.platform import private
@@ -63,6 +64,7 @@ def _window(folders, **kwargs) -> MainWindow:
     kwargs.setdefault("newer_release", lambda: None)                         # never GitHub in a test
     kwargs.setdefault("kyty_running", lambda: False)
     kwargs.setdefault("steam_running", lambda: False)
+    kwargs.setdefault("runtime_missing", lambda: [])
     return MainWindow(**folders, steam_closed=lambda change: (closed.append(1), change())[0] and False,
                       **kwargs)
 
@@ -106,6 +108,18 @@ def test_installed_with_games(qapp, folders, tmp_path):
     window.close()
 
 
+def test_a_missing_runtime_is_said_once(qapp, folders):
+    """An installed KytyPS5 without the Visual C++ runtime, with where Microsoft offers it."""
+    _install(folders["home"])
+    window = _window(folders, runtime_missing=lambda: ["msvcp140_2.dll"])
+    assert window.running.text() == ("KytyPS5 needs Microsoft's Visual C++ runtime, and msvcp140_2.dll is missing "
+                                     f"from Windows. Install it from {emulator.RUNTIME_PAGE}")
+    window.say("something else")
+    window.refresh()
+    assert window.running.text() == "something else"
+    window.close()
+
+
 def test_an_older_build_is_offered_the_pinned_one(qapp, folders):
     (folders["home"] / "f42147a").mkdir(parents=True)
     (folders["home"] / "f42147a" / emulator.MEMBER).write_text("")
@@ -144,7 +158,7 @@ def test_the_apps_own_game_folders(qapp, folders, tmp_path, monkeypatch):
 def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     payload = b"the archive"
     monkeypatch.setattr(emulator, "SHA256", hashlib.sha256(payload).hexdigest())
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders, fetch=lambda url, dest, progress=None: dest.write_bytes(payload))
     window.on_install()
     assert not window.install_pill.isEnabled()                                    # busy
@@ -160,7 +174,7 @@ def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
         raise RuntimeError("no network")
     monkeypatch.setattr(emulator, "install", broken)
     monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders)
     window.on_install()
     _wait(window, qapp)
@@ -171,7 +185,7 @@ def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
 
 
 def test_a_failed_install_says_so(qapp, folders, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders, fetch=lambda url, dest, progress=None: dest.write_bytes(b"other"))
     window.on_install()
     _wait(window, qapp)
@@ -182,7 +196,7 @@ def test_a_failed_install_says_so(qapp, folders, monkeypatch):
 
 def test_remove(qapp, folders, monkeypatch):
     _install(folders["home"])
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders)
     window.on_remove()
     assert not window.version and not window.home.exists() and window.pill.text() == "Not installed"
@@ -565,8 +579,8 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     """Steam Clean up (owner, 26-12-2026: Win Game Loader starts the games): there only while Steam has shortcuts this
     app made. A double, and one of a game that is gone, count and go too. Other shortcuts and the games stay."""
     _install(folders["home"])
-    closed, asked, answer = [], [], [QMessageBox.StandardButton.No]
-    monkeypatch.setattr(QMessageBox, "question", lambda *words, **k: (asked.append(words[2]), answer[0])[1])
+    closed, asked, answer = [], [], [MessageBox.Button.No]
+    monkeypatch.setattr(MessageBox, "question", lambda *words, **k: (asked.append(words[2]), answer[0])[1])
     window = _window(folders, closed=closed, steam_running=lambda: True)
     assert window.clean_pill.isHidden() and "Steam" not in window.running.text()
     other = {"AppName": "Other", "Exe": '"C:\\other.exe"', "LaunchOptions": ""}
@@ -583,7 +597,7 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     window.clean_pill.clicked.emit()
     assert closed == [] and window.shortcuts == 3                               # asked first, and the answer was no
     assert asked[0].startswith("The app takes 3 shortcuts out of Steam.") and "Steam closes for it" in asked[0]
-    answer[0] = QMessageBox.StandardButton.Yes
+    answer[0] = MessageBox.Button.Yes
     window.clean_pill.clicked.emit()
     _wait(window, qapp)
     assert closed == [1] and window.running.text() == "3 shortcuts taken out of Steam."
@@ -593,7 +607,7 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
 
 
 def test_clean_up_says_why_steam_was_not_changed(qapp, folders, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     window = _window(folders)
     put_in_steam(folders["steam_dir"], window.games[:1])
     window.refresh()

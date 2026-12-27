@@ -13,8 +13,9 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from PyQt6.QtWidgets import QMenu, QMessageBox
+from PyQt6.QtWidgets import QMenu
 
+from bc250_core.full import popups
 from bc250_core import builds
 from bc250_core.builds import Build
 from bc250_core.builds_dialog import BuildsDialog, fill_menu
@@ -238,7 +239,7 @@ def _wait(dialog, qapp) -> None:
 
 
 def test_the_version_manager(qapp, tmp_path, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(popups, "confirm", lambda *a, **k: True)
     home = tmp_path / "emulator"
     tested = _build("1.0", b"one", published="2026-10-01")
     builds.install(home, tested, MEMBER, _fetch(b"one"))
@@ -288,7 +289,7 @@ def test_the_version_manager_asks_in_the_windows_look(qapp, tmp_path):
 
 
 def test_the_version_manager_says_what_went_wrong(qapp, tmp_path, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(popups, "confirm", lambda *a, **k: True)
     home = tmp_path / "emulator"
     tested = _build("1.0", b"one")
 

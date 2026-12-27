@@ -170,6 +170,15 @@ def test_catalog_tools_are_used_by_the_apps_that_list_them():
                 f"{tool.name} is not used by {source.owner}"
 
 
+def test_every_manager_that_checks_for_the_runtime_is_in_the_catalog():
+    """A manager whose emulator needs the Visual C++ runtime names its files (RUNTIME_DLLS). Win KytyPS5 Manager was in
+    neither place (27-12-2026)."""
+    needs = {path.parents[1].name for path in (SUITE / "apps").glob("*/*_manager/emulator.py")
+             if "RUNTIME_DLLS" in path.read_text(encoding="utf-8")}
+    runtime = next(tool for tool in load_tools(CATALOG) if tool.name == "Visual C++ runtime")
+    assert needs == {source.owner for source in runtime.sources if source.need == "required"}
+
+
 def test_unknown_owner_and_need_are_catalog_errors(tmp_path):
     catalog = tmp_path / "dependencies.toml"
     catalog.write_text('[app.a]\nname = "A"\n\n[[tool]]\nname = "t"\ndescription = "d"\nexecutables = ["t"]\n\n'
@@ -249,17 +258,18 @@ def test_the_catalogs_tour_needs_ffmpeg_and_the_speech_engine():
 
 
 def test_the_speech_engine_is_found_only_with_every_part(tmp_path):
-    """Its Python, its two packages and the model's two files, as Nexus TTS checks them (engine_setup.installed());
+    """Its Python, its three packages and the model's two files, as Nexus TTS checks them (engine_setup.installed());
     %LOCALAPPDATA% is a temp folder here."""
     engine = next(tool for tool in load_tools(CATALOG) if tool.name == "Speech engine")
     root = Path(os.environ["LOCALAPPDATA"]) / "bc250-windows-suite" / "nexus-text-to-speech"
     parts = [root / "venv" / "Scripts" / "python.exe", root / "venv" / "Lib" / "site-packages" / "kokoro_onnx",
-             root / "venv" / "Lib" / "site-packages" / "soundfile.py", root / "models" / "kokoro-v1.0.fp16.onnx",
+             root / "venv" / "Lib" / "site-packages" / "soundfile.py",
+             root / "venv" / "Lib" / "site-packages" / "msvc_runtime.dist-info", root / "models" / "kokoro-v1.0.fp16.onnx",
              root / "models" / "voices-v1.0.bin"]
     for part in parts:
         assert check_tools([engine])[0].path == ""
         part.parent.mkdir(parents=True, exist_ok=True)
-        part.mkdir() if part.suffix == "" else part.write_bytes(b"")
+        part.mkdir() if part.suffix in ("", ".dist-info") else part.write_bytes(b"")
     assert check_tools([engine])[0].path == str(parts[0])
 
 

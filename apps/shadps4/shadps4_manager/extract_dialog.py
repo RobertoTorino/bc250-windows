@@ -24,10 +24,12 @@ from PyQt6.QtCore import (QByteArray, QDir, QFileInfo, QObject, QSize, QStandard
                           QTimer, QUrl, Qt, pyqtSignal, pyqtSlot)
 from PyQt6.QtGui import (QCloseEvent, QContextMenuEvent, QDesktopServices, QDragEnterEvent, QDropEvent,
                          QGuiApplication, QImage, QKeyEvent, QMouseEvent, QPixmap, QResizeEvent)
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMenu,
-                             QMessageBox, QProgressBar, QPushButton, QTextEdit, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+                             QProgressBar, QPushButton, QTextEdit, QVBoxLayout, QWidget)
 
 from bc250_core import window_title
+from bc250_core.full import popups
+from bc250_core.full.popups import MessageBox
 from bc250_core.platform import app_data, private
 
 from . import APP_ID, LOGO_PATH, style
@@ -204,8 +206,7 @@ class FullScreenImageViewer(QWidget):
         event.accept()
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:  # noqa: N802
-        menu = QMenu(self)
-        menu.setStyleSheet("QMenu { font-size: 14pt; } QMenu::item { padding: 12px 28px; }")
+        menu = popups.Menu(self, symbols=False, keep=True)
         action = menu.addAction("save as wallpaper")
         action.setEnabled(not self._pixmap.isNull())
         action.triggered.connect(self._save_as_wallpaper)
@@ -237,7 +238,7 @@ class FullScreenImageViewer(QWidget):
 def save_as_wallpaper(parent: QWidget, pixmap: QPixmap, content_id: str) -> None:
     """Saves pic0/pic1 where the user chooses: the Pictures folder, named after the content id, by default."""
     if pixmap.isNull():
-        QMessageBox.information(parent, "Nothing to save", "No image is currently available.")
+        MessageBox.information(parent, "Nothing to save", "No image is currently available.")
         return
     base_dir = QStandardPaths.writableLocation(
         QStandardPaths.StandardLocation.PicturesLocation) or str(Path.home())
@@ -248,9 +249,9 @@ def save_as_wallpaper(parent: QWidget, pixmap: QPixmap, content_id: str) -> None
     if not selected:
         return
     if not pixmap.toImage().save(selected):
-        QMessageBox.warning(parent, "Save failed", "Could not save wallpaper image.")
+        MessageBox.warning(parent, "Save failed", "Could not save wallpaper image.")
         return
-    QMessageBox.information(parent, "Wallpaper saved", f"Saved to:\n{selected}")
+    MessageBox.information(parent, "Wallpaper saved", f"Saved to:\n{selected}")
 
 
 # ---------------------------------------------------------------------------
@@ -281,7 +282,7 @@ class ClickableIconLabel(QLabel):
         if not self.pkg_loaded and not self.output_path and not self.pkg_path:
             event.ignore()
             return
-        menu = QMenu(self)
+        menu = popups.Menu(self, symbols=False, keep=True)
         menu.addAction("show full screen").triggered.connect(self.show_full_screen)
         menu.addAction("save as wallpaper").triggered.connect(self._save_as_wallpaper)
         menu.exec(event.globalPos())
@@ -294,7 +295,7 @@ class ClickableIconLabel(QLabel):
 
     def show_full_screen(self) -> None:
         if not self.pkg_loaded and not self.output_path and not self.pkg_path:
-            QMessageBox.information(self, "No package loaded", "Select a PKG file first.")
+            MessageBox.information(self, "No package loaded", "Select a PKG file first.")
             return
 
         if self._viewer is not None:
@@ -354,7 +355,7 @@ class ClickableIconLabel(QLabel):
                 pass
 
         if image.isNull():
-            QMessageBox.information(
+            MessageBox.information(
                 self, "Image not found", "pic0.png or pic1.png is not available in this package.")
             return None
         return image, content_id
@@ -381,7 +382,7 @@ class SfoPreview(QTextEdit):
     """Read-only text box; right click copies everything or the clicked line."""
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:  # noqa: N802
-        menu = QMenu(self)
+        menu = popups.Menu(self, symbols=False, keep=True)
         line = self.cursorForPosition(event.pos()).block().text()
         copy_line = menu.addAction("Copy line")
         copy_line.setEnabled(bool(line.strip()))
@@ -785,7 +786,7 @@ class ExtractDialog(QDialog):
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         if self.is_busy():
-            QMessageBox.information(self, window_title(TITLE), "An extraction is running. Close this window when "
+            MessageBox.information(self, window_title(TITLE), "An extraction is running. Close this window when "
                                                                "it has finished.")
             event.ignore()
             return
@@ -914,7 +915,7 @@ class ExtractDialog(QDialog):
         self.preview_btn.clicked.connect(self.on_preview_only)
         action_row.addWidget(self.preview_btn)
         self.compare_btn = QPushButton("Compare Extractions")
-        compare_menu = QMenu(self.compare_btn)
+        compare_menu = popups.Menu(self.compare_btn, symbols=False, keep=True)
         compare_menu.addAction("Compare two extraction folders…", self.on_compare_extractions)
         compare_menu.addAction("Delta between two compare reports…", self.on_compare_report_delta)
         self.compare_btn.setMenu(compare_menu)
@@ -946,7 +947,7 @@ class ExtractDialog(QDialog):
                    f"Check {self._log_path} for the last recorded step.")
         if details:
             message += "\n\nLast progress checkpoint:\n" + details
-        QMessageBox.warning(self, "Previous crash detected", message)
+        MessageBox.warning(self, "Previous crash detected", message)
         self._write_log_file("WARNING: Previous unclean shutdown detected.")
 
     def _write_crash_marker(self) -> None:
@@ -1073,10 +1074,10 @@ class ExtractDialog(QDialog):
         if self._thread is not None:
             return
         if not self.pkg_input.text().strip():
-            QMessageBox.warning(self, "Error", "Please select a PKG file first.")
+            MessageBox.warning(self, "Error", "Please select a PKG file first.")
             return
         if not self.output_input.text().strip():
-            QMessageBox.warning(self, "Error", "Please select a destination folder.")
+            MessageBox.warning(self, "Error", "Please select a destination folder.")
             return
 
         pkg_path, output_root = Path(self.pkg_input.text().strip()), Path(self.output_input.text().strip())
@@ -1114,11 +1115,11 @@ class ExtractDialog(QDialog):
             target, update = extraction_target(output_root, pkg.title_id.replace("\x00", ""), pkg_category(pkg))
         if not update or not directory_has_entries(target)[0]:
             return False
-        answer = QMessageBox.question(
+        answer = MessageBox.question(
             self, "Replace the update",
             f"{target} holds an update for this game already.\n\nReplace it with this one? The new update is "
             "extracted first; the old one is removed only when that worked.")
-        return True if answer == QMessageBox.StandardButton.Yes else None
+        return True if answer == MessageBox.Button.Yes else None
 
     @pyqtSlot(str)
     def open_folder(self, folder: str) -> None:
@@ -1142,10 +1143,10 @@ class ExtractDialog(QDialog):
         right = QFileDialog.getExistingDirectory(self, "Select LibOrbisPkg Extraction Folder")
         if not right:
             return
-        choice = QMessageBox.question(
+        choice = MessageBox.question(
             self, "Deep Comparison",
             "Enable SHA-256 hash comparison?\n\nYes = slower but more accurate\nNo = fast path/size comparison")
-        use_hash = choice == QMessageBox.StandardButton.Yes
+        use_hash = choice == MessageBox.Button.Yes
 
         report_path = Path(left) / f"compare_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         self.on_log("=== Starting extraction comparison ===")
@@ -1175,7 +1176,7 @@ class ExtractDialog(QDialog):
         try:
             text = summarize_delta(load_report(Path(before)), load_report(Path(after)))
         except (OSError, ValueError) as exc:
-            QMessageBox.warning(self, "Compare Report Delta", f"Could not read the reports: {exc}")
+            MessageBox.warning(self, "Compare Report Delta", f"Could not read the reports: {exc}")
             return
 
         self.on_log(f"Before: {before}")
@@ -1192,11 +1193,11 @@ class ExtractDialog(QDialog):
     @pyqtSlot(bool, str)
     def _on_compare_finished(self, ok: bool, report_path: str) -> None:
         if not ok:
-            QMessageBox.warning(self, "Compare Extractions",
+            MessageBox.warning(self, "Compare Extractions",
                                           "Comparison failed. See the log panel for details.")
             return
         self.on_log(f"Comparison JSON report: {report_path}")
-        QMessageBox.information(self, "Compare Extractions",
+        MessageBox.information(self, "Compare Extractions",
                                           f"Comparison completed successfully.\n\nReport:\n{private(report_path)}")
 
     # -- rename -------------------------------------------------------------------
@@ -1204,25 +1205,25 @@ class ExtractDialog(QDialog):
     def on_rename_pkg_to_content_id(self) -> None:
         current = self.pkg_input.text().strip()
         if not current:
-            QMessageBox.warning(self, "Rename PKG", "Please select a PKG file first.")
+            MessageBox.warning(self, "Rename PKG", "Please select a PKG file first.")
             return
         pkg_path = Path(current)
         if not pkg_path.exists():
-            QMessageBox.warning(self, "Rename PKG", "Selected PKG file does not exist.")
+            MessageBox.warning(self, "Rename PKG", "Selected PKG file does not exist.")
             return
         if not is_pkg_file(pkg_path):
-            QMessageBox.warning(self, "Rename PKG", "Selected file is not a valid PKG.")
+            MessageBox.warning(self, "Rename PKG", "Selected file is not a valid PKG.")
             return
 
         target_scheme = "CONTENT_ID"
         with PKG() as pkg:
             ok, reason = open_pkg_with_retry(pkg, pkg_path, 2, 60)
             if not ok:
-                QMessageBox.warning(self, "Rename PKG", f"Failed to open PKG: {reason}")
+                MessageBox.warning(self, "Rename PKG", f"Failed to open PKG: {reason}")
                 return
             content_id = pkg.content_id.replace("\x00", "").strip()
             if not content_id:
-                QMessageBox.warning(self, "Rename PKG",
+                MessageBox.warning(self, "Rename PKG",
                                               "CONTENT_ID is empty or not found in PKG header.")
                 return
             target_base = content_id
@@ -1247,17 +1248,17 @@ class ExtractDialog(QDialog):
         target_path = pkg_path.with_name(target_base + extension)
 
         if same_path(pkg_path, target_path):
-            QMessageBox.information(self, "Rename PKG",
+            MessageBox.information(self, "Rename PKG",
                                               f"PKG is already named after {target_scheme}.")
             return
         if target_path.exists():
-            QMessageBox.warning(
+            MessageBox.warning(
                 self, "Rename PKG", f"A file with that {target_scheme} name already exists in this folder.")
             return
         try:
             pkg_path.rename(target_path)
         except OSError as exc:
-            QMessageBox.warning(
+            MessageBox.warning(
                 self, "Rename PKG",
                 f"Failed to rename file: {exc.strerror or exc}. "
                 "Ensure it is not in use and you have write permission.")

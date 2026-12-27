@@ -17,6 +17,8 @@ KytyPS5 is early work. Not every game starts. Whether a game runs, and how well,
 - **Your games**, from your own console. A game is a folder with its `eboot.bin` and its `sce_sys` folder. The app
   never downloads games.
 - **What KytyPS5 asks**. Its README names Windows 10 version 1803 or later and a graphics driver with Vulkan 1.3.
+- **Microsoft's Visual C++ runtime**. The app says when its files are missing, with the address of Microsoft's
+  installer.
 - No firmware. The app installs none.
 - **ffmpeg**, to [record a game](#record-a-game) or [take a screenshot](#take-a-screenshot). Install it with
   `winget install --id Gyan.FFmpeg`. The app uses the `ffmpeg` it finds on the PATH.

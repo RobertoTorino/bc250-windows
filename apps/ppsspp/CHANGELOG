@@ -1,3 +1,11 @@
+Changelog: 26-12-2026 19:44:05
+
+Added. Install puts in PPSSPP 2.0.2, where it put in 2.0.1. Not tried on a board yet.
+
+Changelog: 26-12-2026 18:22:13
+
+Added. The menus and questions have large text on black, to read from the couch. The button names the action, such as Install, with Cancel beside it.
+
 Changelog: 26-12-2026 17:14:50
 
 Release 1.0.1.

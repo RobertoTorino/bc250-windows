@@ -1,3 +1,11 @@
+Changelog: 27-12-2026 07:27:16
+
+Fixed. The catalog lists KytyPS5 with the emulators that need Microsoft's Visual C++ runtime.
+
+Changelog: 26-12-2026 19:55:34
+
+Fixed. The speech engine counts as installed only with Microsoft's Visual C++ runtime in its folder.
+
 Changelog: 22-12-2026 19:40:58
 
 Fixed. The catalog lists EFI Bootloader in the place of Win Persistent ACPI.

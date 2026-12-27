@@ -11,9 +11,9 @@ from typing import Any
 import paramiko
 from PyQt6 import sip
 from PyQt6.QtCore import QObject, Qt, QThread, pyqtSignal
-from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QGridLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QGridLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
 
-from bc250_core.full import popups
+from bc250_core.full.popups import MessageBox as PlainMessageBox     # its text is never read as HTML
 from bc250_core.full.pages import ActionButton, StateButton
 from bc250_core.platform import private
 
@@ -61,44 +61,6 @@ def plain_label(text: str) -> QLabel:
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)
     return label
-
-
-class PlainMessageBox:
-    """Questions and messages in the look of the full-screen window. They never read server-supplied text as HTML."""
-
-    @staticmethod
-    def _show(parent, title, text, buttons, default) -> QMessageBox.StandardButton:
-        dialog = QDialog(parent)
-        dialog.setWindowTitle(title)
-        box = QDialogButtonBox(QDialogButtonBox.StandardButton(buttons.value))
-        chosen: list[int] = []
-
-        def clicked(button) -> None:
-            chosen.append(box.standardButton(button).value)
-            dialog.accept()
-        box.clicked.connect(clicked)
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(plain_label(text))
-        layout.addWidget(box)
-        if default != QMessageBox.StandardButton.NoButton:
-            first = box.button(QDialogButtonBox.StandardButton(default.value))
-            first.setDefault(True)
-            first.setFocus()
-        popups.ask(dialog)
-        return QMessageBox.StandardButton(chosen[0]) if chosen else QMessageBox.StandardButton.Cancel
-
-    @staticmethod
-    def critical(parent, title, text, buttons=QMessageBox.StandardButton.Ok,
-                 default=QMessageBox.StandardButton.NoButton):
-        return PlainMessageBox._show(parent, title, text, buttons, default)
-
-    information = critical
-
-    @staticmethod
-    def question(parent, title, text,
-                 buttons=QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                 default=QMessageBox.StandardButton.No):
-        return PlainMessageBox._show(parent, title, text, buttons, default)
 
 
 # The list of profiles. Until 0.9.0 the Server Manager had a list of its own (profiles.merge()).

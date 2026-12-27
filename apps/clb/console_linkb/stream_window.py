@@ -15,9 +15,10 @@ from collections.abc import Callable
 from PyQt6.QtCore import QIODevice, QRect, Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QColor, QFont, QImage, QKeyEvent, QPainter, QPaintEvent
 from PyQt6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
-from PyQt6.QtWidgets import QMessageBox, QWidget
+from PyQt6.QtWidgets import QWidget
 
 from bc250_core import window_title
+from bc250_core.full.popups import MessageBox
 
 from . import pads
 from .channels import Dialog
@@ -120,8 +121,8 @@ class StreamWindow(QWidget):
             self.sound.write(data)
 
     def _dialog(self, dialog: Dialog) -> None:
-        answer = QMessageBox.question(self, window_title(dialog.title or self.title), dialog.text or dialog.title)
-        self.stream.answer_dialog(dialog, answer == QMessageBox.StandardButton.Yes)
+        answer = MessageBox.question(self, dialog.title or self.title, dialog.text or dialog.title)
+        self.stream.answer_dialog(dialog, answer == MessageBox.Button.Yes)
 
     def _vibration(self, vibration) -> None:
         if self.source is not None:

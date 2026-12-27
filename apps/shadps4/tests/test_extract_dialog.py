@@ -14,8 +14,9 @@ import pytest
 from conftest import Pads
 from PyQt6.QtCore import QElapsedTimer, QEvent, QEventLoop, QMimeData, QPointF, Qt, QThread, QUrl
 from PyQt6.QtGui import QColor, QContextMenuEvent, QDesktopServices, QDropEvent, QImage, QMouseEvent
-from PyQt6.QtWidgets import QDialog, QFileDialog, QMenu, QMessageBox
+from PyQt6.QtWidgets import QDialog, QFileDialog, QMenu
 
+from bc250_core.full.popups import MessageBox
 from bc250_core.platform import private
 from shadps4_manager import INFO, extract_dialog
 from shadps4_manager.extract_dialog import OUTPUT_FOLDER_KEY, ExtractDialog
@@ -39,7 +40,7 @@ def state(tmp_path, monkeypatch):
 
 @pytest.fixture
 def window(qapp, state, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: pytest.fail(f"unexpected warning: {a[1:3]}"))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: pytest.fail(f"unexpected warning: {a[1:3]}"))
     win = ExtractDialog(ShadSettings(INFO), [])
     win.show()
     yield win
@@ -121,8 +122,8 @@ def test_an_update_goes_beside_its_game(qapp, window, built_pkg, tmp_path, monke
     from pkg_builder import build_pkg, default_tree
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: None)
     asked: list[str] = []
-    answer = [QMessageBox.StandardButton.Yes]
-    monkeypatch.setattr(QMessageBox, "question", lambda _p, _t, text, *a: asked.append(text) or answer[0])
+    answer = [MessageBox.Button.Yes]
+    monkeypatch.setattr(MessageBox, "question", lambda _p, _t, text, *a: asked.append(text) or answer[0])
     out = tmp_path / "games"
     out.mkdir()
     game, update = out / built_pkg.title_id, out / f"{built_pkg.title_id}-UPDATE"
@@ -149,11 +150,11 @@ def test_an_update_goes_beside_its_game(qapp, window, built_pkg, tmp_path, monke
 
     # A newer update: the user says no, nothing changes; yes, it takes the old one's place.
     second = build_pkg(tmp_path / "update2.pkg", default_tree(), category="gp", app_ver="01.02")
-    answer[0] = QMessageBox.StandardButton.No
+    answer[0] = MessageBox.Button.No
     extract(second.path)
     assert len(asked) == 1 and str(update) in asked[0]
     assert (update / "eboot.bin").read_bytes() == first.expected_files["eboot.bin"]
-    answer[0] = QMessageBox.StandardButton.Yes
+    answer[0] = MessageBox.Button.Yes
     log = extract(second.path)
     assert "The new update replaced the old one" in log, log
     assert (update / "eboot.bin").read_bytes() == second.expected_files["eboot.bin"]
@@ -227,7 +228,7 @@ def test_right_click_on_the_icon_offers_the_menu(qapp, window, tmp_path, monkeyp
 
     saved = tmp_path / "saved.png"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (str(saved), ""))
-    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
+    monkeypatch.setattr(MessageBox, "information", lambda *a, **k: None)
     label._save_as_wallpaper()
     assert QImage(str(saved)).pixelColor(1, 1).name() == "#0000ff"
 
@@ -238,7 +239,7 @@ def test_right_click_on_the_icon_offers_the_menu(qapp, window, tmp_path, monkeyp
 
 def test_empty_inputs_warn_instead_of_starting(qapp, window, monkeypatch):
     warnings: list[str] = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda parent, title, text, *a: warnings.append(text))
+    monkeypatch.setattr(MessageBox, "warning", lambda parent, title, text, *a: warnings.append(text))
     window.output_input.clear()
     window.on_extract()
     assert warnings == ["Please select a PKG file first."]
@@ -283,7 +284,7 @@ def test_the_last_output_folder_comes_first(qapp, state, tmp_path):
 def test_no_closing_while_it_extracts(qapp, window, built_pkg, tmp_path, monkeypatch):
     """Its thread would be destroyed under it: Esc does nothing, closing says to wait."""
     told: list[str] = []
-    monkeypatch.setattr(QMessageBox, "information", lambda parent, title, text, *a: told.append(text))
+    monkeypatch.setattr(MessageBox, "information", lambda parent, title, text, *a: told.append(text))
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: None)
     window.pkg_input.setText(str(built_pkg.path))
     window.output_input.setText(str(tmp_path))
@@ -305,7 +306,7 @@ def test_the_crash_marker_lives_while_it_is_open(qapp, state, monkeypatch):
     (state / "pkgxtractor.state").write_text("running\n")       # a run that did not end
     (state / "pkgxtractor.progress").write_text("current=3\ntotal=9\n")
     warned: list[str] = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda parent, title, text, *a: warned.append(text))
+    monkeypatch.setattr(MessageBox, "warning", lambda parent, title, text, *a: warned.append(text))
     ExtractDialog(ShadSettings(INFO), []).reject()
     assert warned and "Extract PKG appears to have crashed" in warned[0] and "current=3" in warned[0]
 

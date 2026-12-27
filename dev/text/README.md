@@ -28,5 +28,6 @@ How to use it: [Nexus TTS in the wiki](https://robertotorino.github.io/bc250-win
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). The speech engine's packages and the model are downloaded. They are not
-part of this repository. [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) is MIT, and the
+part of this repository. [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) is MIT, Microsoft's
+Visual C++ runtime comes with its own license, and the
 [Kokoro model](https://huggingface.co/hexgrad/Kokoro-82M) is Apache-2.0.

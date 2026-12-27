@@ -476,7 +476,7 @@ class Tour(Recorder):
 
     def picker(self, dialog) -> None:
         """The Wallpaper picker: the next picture, the one before, and a click that applies it."""
-        from PyQt6.QtWidgets import QMessageBox
+        from PyQt6.QtWidgets import QDialogButtonBox
 
         self.hold(1.5)
         self.say("The arrows go to the next picture and back. Left and right on a controller do the same.")
@@ -493,7 +493,7 @@ class Tour(Recorder):
 
         def answer(box) -> None:
             self.hold(1.5)
-            yes = box.button(QMessageBox.StandardButton.Yes)
+            yes = box.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Yes)
             self.move(self.over(yes), 0.6)
             self.wait()
             self.click(yes.click)
@@ -665,7 +665,7 @@ class Tour(Recorder):
     def open_tile_menu(self, tile) -> None:
         self.note("show", "a menu opens")
         self.popup = self.window.tile_menu(self.window.states[tile.key].entry)
-        self.popup.popup(tile.mapToGlobal(tile.rect().bottomLeft()))
+        self.popup.popup(tile.mapToGlobal(tile.rect().center()))    # below the tile it would reach under the caption
         self.pump()
 
     def close_popup(self) -> None:

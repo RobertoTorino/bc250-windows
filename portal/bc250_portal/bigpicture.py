@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 )
 
 from bc250_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, muted, outline
+from bc250_core.full import popups
 from bc250_core.widgets import InfoButton, Pill, accent, current_theme
 
 from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, NAGI_LOGO, NEXUS_ICON, glyphs
@@ -1077,6 +1078,7 @@ class BigPicture(Backdrop):
         """Everything at *scale* of its size for a 1080 p screen: a handheld's 1280 x 720 or 1280 x 800 shows the
         same view smaller, so a row of icons and a second row both fit."""
         self.scale = scale
+        popups.set_scale(scale)                         # what opens over the view, as in the apps
         s = scale
         self.outer.setContentsMargins(round(MARGIN * s), round(MARGIN_TOP * s), round(MARGIN * s),
                                       round(MARGIN_BOTTOM * s))

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The screen for a game that is no longer there: the BC250 suite's desktop wording (gone.py; owner, 03-11-2026)."""
+"""The window for a game that is no longer there: its wording (gone.py)."""
 
 from __future__ import annotations
 
@@ -16,4 +16,5 @@ def test_the_desktop_message_names_the_file_and_what_to_do(tmp_path, monkeypatch
     # the home folder masked, as platform.private() does
     masked = r"%USERPROFILE%\Games\PS2\Two.iso" if sys.platform == "win32" else "~/Games/PS2/Two.iso"
     assert text.startswith(f"{masked}\n\n") and str(tmp_path) not in text
-    assert "Open PCSX2 Manager: Refresh finds the game again" in text and "Update Steam" in text
+    assert "PCSX2 Manager did not start it" in text and "Open Win Game Loader and choose Refresh" in text
+    assert "Update Steam" not in text                           # no manager has that button since 26-12-2026

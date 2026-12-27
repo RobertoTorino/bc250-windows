@@ -23,10 +23,10 @@ from pathlib import Path
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-                             QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QTableWidget,
+                             QMainWindow, QPushButton, QSizePolicy, QTabWidget, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bc250_core import SUITE_MANUAL_URL, applog, steam, window_title
+from bc250_core import SUITE_MANUAL_URL, applog, steam
 from bc250_core import __version__ as CORE_VERSION
 from bc250_core import keep, processes
 from bc250_core import builds, recorder
@@ -34,6 +34,8 @@ from bc250_core import ps5_screen as screen
 from bc250_core import symbols
 from bc250_core.action_tab import ActionTab
 from bc250_core.builds_dialog import BuildsDialog, fill_menu
+from bc250_core.full import popups
+from bc250_core.full.popups import MessageBox
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
 from bc250_core.platform import open_path, outside_bundle, private
@@ -108,7 +110,8 @@ class MainWindow(QMainWindow):
                  kyty_home: Path | None = None, kyty_running=emulator.running, kyty_end=emulator.end,
                  log_path: Path | None = None, open_url=open_outside,
                  pads: controllers.Reader | None = None,
-                 game_start=processes.start):
+                 game_start=processes.start,
+                 runtime_missing: Callable[[], list[str]] = emulator.runtime_missing):
         """*home*: where the app installs KytyPS5; *kyty_home*: the folder KytyPS5 is started from, with its saves;
         *kyty_running*: whether KytyPS5 runs; *kyty_end*: ends it; *steam_dir*: Steam's folder (None: looked up);
         *fetch*: the download of KytyPS5 and *unpack*: how its archive is unpacked; *steam_closed* and
@@ -116,10 +119,12 @@ class MainWindow(QMainWindow):
         newer KytyPS5; *user_home*: the home folder with the app's own game folder (library.fixed); *drives*: the
         removable drives looked at for one; *log_path*: the app's log file, as the View logs tab shows it (__main__ set
         it up); *open_url*: opens a folder on the desktop (the save folder); *pads*: the controller reader behind the
-        controller state. *game_start*: starts a command directly (Start game)."""
+        controller state. *game_start*: starts a command directly (Start game); *runtime_missing*: the Visual
+        C++ runtime's files KytyPS5 needs that are missing."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower
         self.resize(WIDTH, HEIGHT)
+        popups.fit_screen()                             # the hover text, the menus and the questions, read from the couch
         self.home = home or emulator.emulator_home()
         self.kyty_home = kyty_home or emulator.kyty_home()
         self.kyty_running = kyty_running
@@ -134,6 +139,8 @@ class MainWindow(QMainWindow):
         self.log_path = log_path or applog.log_file(APP_ID)
         self.open_url = open_url
         self.game_start = game_start
+        self.runtime_missing = runtime_missing
+        self._runtime_said = False                      # the missing runtime: said once
         self.pads = pads or controllers.Reader()        # SDL's list of controllers, for the controller state
         self.controllers: list[str] | None | bool = False   # the controllers last seen; False before the first look
         self.log = applog.logger(APP_ID)
@@ -169,7 +176,7 @@ class MainWindow(QMainWindow):
         # The version is a pill: its menu puts another installed
         # build in use, or opens the version manager (core's builds_dialog).
         self.emulator_box = style.action_pill("—", "KytyPS5 version", VERSIONS_TIP)
-        self.versions_menu = QMenu(self)
+        self.versions_menu = popups.Menu(self, symbols=False, keep=True)
         self.emulator_box.clicked.connect(self.on_versions_menu)
         # The info symbol: the app's version, the release notes and
         # the wiki, which were a line under the pills.
@@ -358,6 +365,12 @@ class MainWindow(QMainWindow):
             self.say(f"Steam still has {_several(self.shortcuts)} that this app made. Clean up takes "
                      f"{'it' if self.shortcuts == 1 else 'them'} out. Your games stay, and Win Game Loader starts them.")
         self._shortcuts_said = self.shortcuts
+        # The Visual C++ runtime KytyPS5's Windows build needs
+        missing = self.runtime_missing() if self.version and not self._runtime_said else []
+        if missing:
+            self._runtime_said = True
+            self.say(f"KytyPS5 needs Microsoft's Visual C++ runtime, and {', '.join(missing)} is missing from Windows. "
+                     f"Install it from {emulator.RUNTIME_PAGE}", ok=False)
 
     def show_controller(self) -> None:
         """The controller state beside the title: a game reads the controller that is there
@@ -511,8 +524,7 @@ class MainWindow(QMainWindow):
     # --- Actions ----------------------------------------------------------------------------------------------
 
     def _ask(self, title: str, text: str) -> bool:
-        answer = QMessageBox.question(self, window_title(title), text)
-        return answer == QMessageBox.StandardButton.Yes
+        return MessageBox.question(self, title, text, yes=title, no="Cancel") == MessageBox.Button.Yes
 
     def _start(self, text: str, job) -> None:
         if self.worker.start(job):
@@ -617,7 +629,7 @@ class MainWindow(QMainWindow):
         if not items:
             self.say(why, ok=False)
             return
-        if KeepDialog(f"Remove {game.title}", items, self).exec() != QDialog.DialogCode.Accepted:
+        if popups.ask(KeepDialog(f"Remove {game.title}", items, self)) != QDialog.DialogCode.Accepted:
             self.say("Nothing was deleted.")
             return
         chosen = keep.chosen(items)

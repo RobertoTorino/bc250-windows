@@ -1,5 +1,5 @@
 {
- "next": 300,
+ "next": 302,
  "apps": [
   {
    "number": 0,
@@ -612,7 +612,8 @@
     {
      "id": 265,
      "text": "Give the hover text, the right-click menu and the warnings the large text of the new design.",
-     "note": "Reported by the owner, 22-12-2026, on Windows on BC-250, while going through the apps. Three places still have the old design with tiny, unreadable text:\n\n1. The text that pops up when the mouse is on something.\n2. The menu of a right click.\n3. The warning notices.\n\nFrom the code, 22-12-2026: core has the large text already, in `core/bc250_core/full/popups.py`: 30 px for the text and the menus, 42 px for a title. Only a window of the new design turns it on. The portal never does: its hover text has core's small default (`Popups` in `core/bc250_core/widgets.py`, the app's own font), its menus are plain `QMenu` and its notices plain `QMessageBox` (`portal/bc250_portal/main_window.py`). An app that does not have the new design yet has the same small text. Issue 18 is closed since 26-12-2026, so these still have it: Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager and Win KytyPS5 Manager. In the new design, the Extract PKG window of Win shadPS4 Manager and the question during a stream in Win XB Remote Play still use a plain `QMessageBox`.\n\nTo do: the portal uses core's large hover text, `popups.Menu` and `popups.confirm`. A test fails for the portal, and for each app with the new design, when it opens a plain `QMenu` or `QMessageBox`.\n\nIt is a design change, so a picture comes first."
+     "done": "26-12-2026",
+     "note": "Reported by the owner, 22-12-2026, on Windows on BC-250, while going through the apps. Three places still have the old design with tiny, unreadable text:\n\n1. The text that pops up when the mouse is on something.\n2. The menu of a right click.\n3. The warning notices.\n\nFrom the code, 22-12-2026: core has the large text already, in `core/bc250_core/full/popups.py`: 30 px for the text and the menus, 42 px for a title. Only a window of the new design turns it on. The portal never does: its hover text has core's small default (`Popups` in `core/bc250_core/widgets.py`, the app's own font), its menus are plain `QMenu` and its notices plain `QMessageBox` (`portal/bc250_portal/main_window.py`). An app that does not have the new design yet has the same small text. Issue 18 is closed since 26-12-2026, so these still have it: Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager and Win KytyPS5 Manager. In the new design, the Extract PKG window of Win shadPS4 Manager and the question during a stream in Win XB Remote Play still use a plain `QMessageBox`.\n\nTo do: the portal uses core's large hover text, `popups.Menu` and `popups.confirm`. A test fails for the portal, and for each app with the new design, when it opens a plain `QMenu` or `QMessageBox`.\n\nIt is a design change, so a picture comes first.\n\nBuilt 26-12-2026, after the owner approved the picture and asked for a dark background. The background is the window's own black, in every app that uses core's popups. The button names the action, such as Install. A long hover text and a long question go wider, so nothing is cut off.\n\nThese keep their size: the portal's own windows for Sys info, a place, the changelog and the wallpaper, the small input windows of the game managers, the menu of the portal's icon beside the clock, and Win BIOS Reader. Not tried on the TV yet."
     },
     {
      "id": 268,
@@ -638,7 +639,14 @@
     {
      "id": 295,
      "text": "Core still has Steam parts for the game managers that nothing uses anymore.",
-     "note": "Found on 26-12-2026, when Steam went out of Win KytyPS5 Manager, the last game manager with it.\n\n- The window for a game that is gone, `core/bc250_core/gone.py`, still says to press **Update Steam**. No manager has that button now. Win shadPS4 Manager, Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager and Win KytyPS5 Manager show that window.\n- `core/bc250_core/renamed.py` has no app that uses it. Its tests are the only users. `covers.py` was the same and is gone since 26-12-2026.\n- `symbols.console` in `core/bc250_core/symbols.py` has no app that draws it since Win PS Remote Play got its new window, 26-12-2026.\n\nTo do: correct the text, and take `renamed.py` and that symbol out with their tests. It is a change to core, so every app gets it with its next release."
+     "done": "26-12-2026",
+     "note": "Found on 26-12-2026, when Steam went out of Win KytyPS5 Manager, the last game manager with it.\n\n- The window for a game that is gone, `core/bc250_core/gone.py`, still says to press **Update Steam**. No manager has that button now. Win shadPS4 Manager, Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager and Win KytyPS5 Manager show that window.\n- `core/bc250_core/renamed.py` has no app that uses it. Its tests are the only users. `covers.py` was the same and is gone since 26-12-2026.\n- `symbols.console` in `core/bc250_core/symbols.py` has no app that draws it since Win PS Remote Play got its new window, 26-12-2026.\n\nTo do: correct the text, and take `renamed.py` and that symbol out with their tests. It is a change to core, so every app gets it with its next release.\n\nDone 26-12-2026. The message says to open Win Game Loader and choose Refresh. The module and the symbol are out, with their tests. bc250-bazzite and ps5-bazzite keep theirs while their game managers put games in Steam."
+    },
+    {
+     "id": 300,
+     "text": "The hover text, the menus and the questions have large text on black in the portal and the game managers.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 26-12-2026. The owner approved the picture and asked for a dark background. The button of a question names the action, and Cancel is chosen first on a warning.\n\n**Copy from:** `core/bc250_core/full/popups.py`, `core/bc250_core/widgets.py`, `core/bc250_core/builds_dialog.py`, `core/bc250_core/gone.py`, `portal/bc250_portal/main_window.py`, `portal/bc250_portal/bigpicture.py`, the `main_window.py` and `saves_page.py` of the game managers, `tools/portal_tour.py`, `tools/tour_frames.py` and `tools/tests/test_large_popups.py`, with their tests"
     }
    ]
   },
@@ -1160,6 +1168,12 @@
      "id": 60,
      "text": "Check Nexus Dependencies for Windows against Nexus Dependencies for BC-250 and correct what differs without a Windows reason.",
      "note": "Asked for by the owner, 22-12-2026. The Windows suite was meant as a 1:1 copy of bc250-bazzite: the logic, the app and the design where possible.\n\nWhat it is: Packages, tools and their updates. `COMPARISON.md` marked this port as not finished or not checked against bc250-bazzite.\n\nFrom the code, 22-12-2026, the folder `dev/deps` without its tests: the same as in bc250-bazzite 0, different 11, only in bc250-bazzite 3, only in bc250-windows 1. These are counts of code files. Which of these differences Windows needs is not checked yet.\n\nTo do: go through every difference. Keep what Windows needs. Correct the rest, the window and its design too. Write each thing found as an issue of its own.\n\nSource: COMPARISON.md row T1-28.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 301,
+     "text": "Check in the other suites that Nexus Dependencies lists every system file the emulators and the speech engine need.",
+     "copy": true,
+     "note": "**For:** Windows on PS5 when it is started, and Windows on ROG XBOX Ally X when it goes on. bc250-bazzite and ps5-bazzite need only the check.\n\nAsked for by the owner, 27-12-2026, for later.\n\nWhy: on Windows on BC-250, 26-12-2026, the speech engine did not start after the reset, because Microsoft's Visual C++ runtime was missing. The catalog of Nexus Dependencies named the runtime for five emulators, but not for the speech engine and KytyPS5. The catalog is filled in by hand.\n\nThe two Windows suites need all of it:\n\n1. The Visual C++ runtime in the catalog, for shadPS4, Xenia, PCSX2, RPCS3, Vita3K and KytyPS5.\n2. The message in each manager when the runtime is missing.\n3. The speech engine's own copy of the runtime, through `msvc-runtime` in its requirements.\n4. The test that compares the managers with the catalog.\n\nThe two Bazzite suites do not need the runtime: it is a part of Windows programs, and their emulators and speech engine are Linux programs. To check there: read which system libraries each pinned emulator and the speech engine need, and compare them with Bazzite and with the catalog. Nothing is known to be missing there.\n\n**Copy from:** `dev/deps/nexus_deps/catalogs/bc250-windows.toml`, `dev/deps/tests/test_dependencies.py`, `dev/text/engine-requirements.txt`, `dev/text/textspeech/engine.py`, `dev/text/textspeech/engine_setup.py`, `apps/kytyps5/kytyps5_manager/emulator.py` and `main_window.py`, with their tests"
     }
    ]
   },

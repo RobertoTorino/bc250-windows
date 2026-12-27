@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from PyQt6.QtWidgets import QMessageBox
+from bc250_core.full.popups import MessageBox
 
 from conftest import _png, make_memstick, make_sfo
 
@@ -135,13 +135,13 @@ def test_the_tab_exports_imports_and_deletes(qapp, stick, tmp_path, monkeypatch)
     page.export_to(page.chosen(), tmp_path / "one")                             # .zip is added to the name
     assert (tmp_path / "one.zip").is_file() and page.status.text().startswith("Exported 1 save(s) to ")
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]),
-                                                                  QMessageBox.StandardButton.No)[1])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(a[2]),
+                                                                  MessageBox.Button.No)[1])
     page.import_file(tmp_path / "one.zip")                                      # there already: it asks first
     assert "on the memory stick already" in asked[0] and page.status.text() == "Nothing was imported."
     page.on_delete()
     assert "Export it first" in asked[1] and len(page.saves) == 1               # No: nothing deleted
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     page.table.selectRow(0)
     page.on_delete()
     assert page.saves == [] and page.status.text() == "Deleted 1 save(s)." and page.space.text() == "No saves yet"

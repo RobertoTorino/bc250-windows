@@ -28,7 +28,7 @@ from pathlib import Path
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-                             QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QTableWidget,
+                             QMainWindow, QPushButton, QSizePolicy, QTabWidget, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bc250_core import SUITE_MANUAL_URL, applog, steam, window_title
@@ -38,6 +38,8 @@ from bc250_core import builds, recorder
 from bc250_core import symbols
 from bc250_core.action_tab import ActionTab
 from bc250_core.builds_dialog import BuildsDialog, fill_menu
+from bc250_core.full import popups
+from bc250_core.full.popups import MessageBox
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
 from bc250_core.platform import private
@@ -127,6 +129,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
         self.resize(WIDTH, HEIGHT)
+        popups.fit_screen()                             # the hover text, the menus and the questions, read from the couch
         self.home = home or emulator.emulator_home()
         self.xenia_home = xenia_home or emulator.xenia_home()
         self.xenia_running = xenia_running
@@ -178,7 +181,7 @@ class MainWindow(QMainWindow):
         # The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu puts another installed
         # build in use, or opens the version manager (core's builds_dialog).
         self.emulator_box = style.action_pill("—", "Xenia version", VERSIONS_TIP)
-        self.versions_menu = QMenu(self)
+        self.versions_menu = popups.Menu(self, symbols=False, keep=True)
         self.emulator_box.clicked.connect(self.on_versions_menu)
         # The info symbol (owner, 06-12-2026): the app's version, the release notes and
         # the wiki, which were a line under the pills (owner, 18-11-2026: the two links alone; what the app is for is
@@ -539,8 +542,7 @@ class MainWindow(QMainWindow):
     # --- Actions ----------------------------------------------------------------------------------------------
 
     def _ask(self, title: str, text: str) -> bool:
-        answer = QMessageBox.question(self, window_title(title), text)
-        return answer == QMessageBox.StandardButton.Yes
+        return MessageBox.question(self, title, text, yes=title, no="Cancel") == MessageBox.Button.Yes
 
     def _start(self, text: str, job) -> None:
         if self.worker.start(job):
@@ -649,7 +651,7 @@ class MainWindow(QMainWindow):
         if not items:
             self.say(why, ok=False)
             return
-        if KeepDialog(f"Remove {game.title}", items, self).exec() != QDialog.DialogCode.Accepted:
+        if popups.ask(KeepDialog(f"Remove {game.title}", items, self)) != QDialog.DialogCode.Accepted:
             self.say("Nothing was deleted.")
             return
         chosen = keep.chosen(items)

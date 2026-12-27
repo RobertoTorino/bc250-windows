@@ -195,6 +195,21 @@ def test_long_tooltip_wraps(qapp):
     assert tip.label.wordWrap() and tip.label.width() == Popups().width
 
 
+def test_a_long_tooltip_goes_wider_and_shows_all_of_its_text(qapp):
+    """The window keeps the whole text: Qt cut it at two thirds of the screen's height (found 26-12-2026)."""
+    tip, owner = RoundedToolTip(qapp), QWidget()
+    room = QApplication.primaryScreen().availableGeometry()
+    count = 200
+    while tip.label.width() <= Popups().width and count < 20000:
+        tip.show_text(QPoint(0, 0), "word " * count, owner)
+        QApplication.processEvents()
+        assert tip.popup.size() == tip.label.size()
+        assert tip.label.height() >= tip.label.heightForWidth(tip.label.width())
+        count *= 2
+    assert Popups().width < tip.label.width() <= room.width()
+    tip.hide()
+
+
 def test_tooltip_border_is_the_outline(qapp):
     """Framed in the theme's outline, silver in the suite's themes, not the accent (owner, 07-11-2026); a theme
     without an outline of its own (the Windows design's amber, Nexus's) keeps its accent."""

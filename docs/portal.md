@@ -160,16 +160,17 @@ work as the arrow keys do.
 
 **Exiting.** The **✕** symbol in the top right corner closes the portal. B and Escape do so too, when no menu,
 question or Settings page is open. The portal closes at once, without a question. Only while a download or an
-install runs, it first asks *Do you really want to exit the Portal?* It also says what exiting does to the job. A
-download stops. An installer finishes in its PowerShell window, but the portal does not record it. **No** has the focus
-there. To exit, move to **Yes** with the arrow keys, the d-pad or the joystick, and press Enter or A. B or Escape
-answers No.
+install runs, it first asks *Exit the portal?* It also says what exiting does to the job. A
+download stops. An installer finishes in its PowerShell window, but the portal does not record it. **Stay** has the focus
+there. To exit, move to **Exit** with the arrow keys, the d-pad or the joystick, and press Enter or A. B or Escape
+keeps the portal open.
 
 Win Game Benchmark may ask the portal to close before a series. The portal then closes as **✕** does, without a
 question. While a download or an install runs, it stays open.
 
-**Questions.** A question has buttons such as Yes and No, or Install and Cancel. The arrow keys, the d-pad and the
-joystick move between the buttons. Press Enter or A for the button with the focus.
+**Questions.** A question stands in large text on black, and the window behind it goes darker. Its button names what
+it does, such as **Install**, with **Cancel** beside it. The arrow keys, the d-pad and the joystick move between the
+buttons. Press Enter or A for the button with the focus. The menus and the hover text have the same large text.
 
 **The on-screen keyboard.** R3 shows Windows' touch keyboard, so you can type with the controller. You need it for
 a file name when you choose a wallpaper, for example. R3 again hides it. The first R3 may take a few seconds, while

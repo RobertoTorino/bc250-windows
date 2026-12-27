@@ -1,3 +1,8 @@
+Changelog: 26-12-2026 18:22:13
+
+Added. The hover text, the menus and the questions have large text on black in the portal and in every app but Win BIOS Reader. tools/tests/test_large_popups.py fails on an app that uses Qt's own small menu or message.
+Fixed. tools/portal_tour.py presses the button of the portal's new question, and draws no second frame around it.
+
 Changelog: 26-12-2026 16:28:06
 
 Fixed. The pictures service for game covers is gone from the wiki, the Privacy page, the tools and the old changelog entries. No app has used it since the game managers stopped adding games to Steam.

@@ -12,7 +12,8 @@ from pathlib import Path, PureWindowsPath
 
 import pytest
 from PyQt6.QtCore import QEventLoop, QTimer
-from PyQt6.QtWidgets import QMessageBox
+from bc250_core.full import popups
+from bc250_core.full.popups import MessageBox
 
 from bc250_portal import main_window as mw
 from bc250_portal.manifest import load
@@ -21,7 +22,7 @@ from bc250_core.platform import expand
 from bc250_core.updates import ReleaseInfo
 from conftest import SAMPLE, install_program
 
-YES, CANCEL = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.Cancel
+YES, CANCEL = MessageBox.Button.Yes, MessageBox.Button.Cancel
 INSTALL = "powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"         # the fixture's installer
 CHECK = 'if ($LASTEXITCODE -ne 0) { throw "ended with exit status $LASTEXITCODE" }'    # after each command
 
@@ -112,7 +113,7 @@ def test_the_quickfixes_are_tiles_of_their_own(window, home, launched, monkeypat
     window.big.tiles["quickfix/tools"].click()
     assert opened == [("Quickfix", "%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe tools")]
     monkeypatch.undo()
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: (asked.append(a[2]), CANCEL)[1])
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), CANCEL)[1])
     monkeypatch.setattr(mw.subprocess, "Popen", lambda *a, **k: pytest.fail("canceled: nothing starts"))
     window.big.tiles["quickfix/metrics"].click()
     assert asked and "Fix GPU Metrics changes how your BC-250 runs" in asked[0]
@@ -124,7 +125,7 @@ def test_a_quickfixes_tile_installs_its_app(window, launched, monkeypatch, home)
     window.refresh()
     tile = window.big.entries["quickfix/crashdump"]
     assert window.states["quickfix/crashdump"].reinstall                 # installed, but not by this portal
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: pytest.fail("installing changes nothing"))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: pytest.fail("installing changes nothing"))
     assert window.update_action(tile)
     assert wait_for(lambda: launched)
     assert window.pending.entry is entry_of(window, "quickfix")
@@ -138,9 +139,10 @@ def test_open_menu_shows_each_window_icon(qapp, home, settings_dir, tmp_path, la
     monkeypatch.setattr(mw, "LAUNCH_ICON_FILES", {("cores", "Unlock"): "cores"})
     w = mw.MainWindow(entries, FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"))
     try:
-        actions = w.tile_menu(entry_of(w, "cores")).actions()[:2]
+        menu = w.tile_menu(entry_of(w, "cores"))
+        actions = menu.actions()[:2]
         assert [a.text() for a in actions] == ["Bisect", "Unlock"]
-        assert all(not a.icon().isNull() for a in actions)
+        assert all(not menu.glyphs[a].isNull() for a in actions)
     finally:
         w.close()
 
@@ -176,7 +178,7 @@ def test_a_tile_opens_only_an_installed_program(qapp, home, settings_dir, tmp_pa
     assert "Open" not in menu_texts(w, "gpu")
     opened = []
     monkeypatch.setattr(w, "open_app", lambda entry, command: opened.append(command))
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: YES)
     w.big.tiles["acpi"].click()
     assert opened == ["%LOCALAPPDATA%\\bc250-windows-suite\\win-acpi\\app\\Win-Persistent-ACPI.exe"]
     w.close()
@@ -237,14 +239,14 @@ def test_board_test_has_only_reinstall(window, home):
 
 def test_board_change_needs_confirmation(window, launched, monkeypatch):
     asked = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: (asked.append(a[2]), CANCEL)[1])
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), CANCEL)[1])
     window.install(entry_of(window, "acpi"))
     assert asked and "changes how your BC-250 runs" in asked[0]
     assert window.sources.prepared == [] and launched == []                 # canceled: nothing happens
 
 
 def test_no_warning_for_board_test(window, launched, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: pytest.fail("no board warning expected"))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: pytest.fail("no board warning expected"))
     window.install(window.entries[0])
     assert wait_for(lambda: launched)
     line, exit_file = launched[0]
@@ -256,7 +258,7 @@ def test_no_warning_for_board_test(window, launched, monkeypatch):
 
 
 def test_install_success_records_tag(window, launched, monkeypatch, home):
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: YES)
     entry = entry_of(window, "gpu")
     window.install(entry)
     assert wait_for(lambda: launched)
@@ -273,12 +275,12 @@ def test_install_success_records_tag(window, launched, monkeypatch, home):
 
 
 def test_failed_install_warns_and_records_nothing(window, launched, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: YES)
     entry = entry_of(window, "upscaler")
     window.install(entry)
     assert wait_for(lambda: launched)
     shown = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: shown.append(a[2]))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: shown.append(f"{a[1]}\n\n{a[2]}"))
     launched[0][1].write_text("1\n")
     window._check_pending()
     assert window.records.get("upscaler") == "" and shown and "exit status 1" in shown[0]
@@ -289,7 +291,7 @@ def test_uninstall_forgets_release(window, launched, monkeypatch, home):
     install_program("upscaler")
     window.records.set("upscaler", entry.tag)
     window.refresh()
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: YES)
     [a for a in window.tile_menu(entry).actions() if a.text() == "Uninstall"][0].trigger()
     assert wait_for(lambda: launched)
     line, exit_file = launched[0]
@@ -303,7 +305,7 @@ def test_uninstall_forgets_release(window, launched, monkeypatch, home):
 def test_closed_terminal_can_be_abandoned(window, launched, monkeypatch):
     window.install(window.entries[0])
     assert wait_for(lambda: launched)
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: YES)
     window._on_refresh()
     assert window.pending is None
     assert [a for a in window.tile_menu(entry_of(window, "gpu")).actions() if a.text() == "Install"][0].isEnabled()
@@ -372,12 +374,15 @@ def test_install_all_updates_one_after_the_other(window, launched, monkeypatch, 
     pill = window.updates_button
     assert pill.badge == "3" and pill.isEnabled() and "all 3" in pill.toolTip()
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]), CANCEL)[1])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), CANCEL)[1])
     pill.click()
     assert "Install these 3 updates" in asked[0] and "change how your BC-250 runs" in asked[0]   # acpi
     assert window.batch is None and launched == []                          # canceled: nothing happens
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: YES)
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: pytest.fail("one question only"))
+    assert "<li>" in asked[0]
+    window._start_batch([entry for entry, _ in window.marked] * 3, "apps", pill)
+    assert "<li>" not in asked[1] and "Install these 9 apps" in asked[1]     # a long list fits as a sentence
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: pytest.fail("one question only"))
     pill.click()
     assert wait_for(lambda: len(launched) == 1)
     assert window.sources.prepared == [keys[0]] and pill.badge == "1/3" and not pill.isEnabled()
@@ -391,7 +396,7 @@ def test_install_all_updates_one_after_the_other(window, launched, monkeypatch, 
     window._check_pending()
     assert wait_for(lambda: len(launched) == 3) and pill.badge == "3/3"
     shown = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: shown.append(a[2]))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: shown.append(f"{a[1]}\n\n{a[2]}"))
     launched[2][1].write_text("0\n")
     window._check_pending()
     assert window.batch is None and not window.busy() and window.sources.prepared == keys
@@ -407,9 +412,9 @@ def test_stop_waiting_ends_the_batch(window, launched, monkeypatch, home):
     window.records.set("gpu", "gpu-v0.0.9")
     window.records.set("upscaler", "upscaler-v0.0.1")
     window.refresh()
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: YES)
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]), YES)[1])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), YES)[1])
     window.install_all()
     assert wait_for(lambda: launched)
     window._on_refresh()                                     # its terminal was closed
@@ -429,12 +434,12 @@ def test_install_all_apps_is_a_symbol_that_fills_the_open_category(window, launc
     assert pill.badge == "" and pill.toolTip().startswith("Install all apps.") and pill.isEnabled()
     assert f"all {len(expected)} apps on Sustainable" in pill.toolTip()
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]), CANCEL)[1])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), CANCEL)[1])
     pill.click()
     assert f"Install these {len(expected)} apps on Sustainable" in asked[0] and "change how your BC-250 runs" in asked[0]
     assert "Fan Control" in asked[0] and "Upscaler" not in asked[0]
     assert window.batch is None and launched == []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: YES)
     pill.click()
     assert wait_for(lambda: len(launched) == 1)
     assert window.sources.prepared == [expected[0].key]
@@ -620,8 +625,8 @@ def test_the_exit_asks_nothing(window, monkeypatch):
     or an install runs they ask, No the default, and say what exiting does to it."""
     closed, asked = [], []
     window.close = lambda: closed.append(1)
-    answer = [QMessageBox.StandardButton.No]
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a), answer[0])[1])
+    answer = [MessageBox.Button.No]
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(a), answer[0])[1])
     window.escape()
     assert closed == [1] and asked == [] and window.exit_confirmed
     window.close_button.click()
@@ -635,9 +640,9 @@ def test_the_exit_asks_nothing(window, monkeypatch):
     window.big.show_settings(False)
     window._job = (entry_of(window, "gpu"), "install")
     window.escape()
-    assert closed == [1, 1, 1] and asked[-1][2] == mw.EXIT_QUESTION + "\n\nThe download stops."
-    assert asked[-1][3] == QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-    assert asked[-1][4] == QMessageBox.StandardButton.No
+    assert closed == [1, 1, 1] and asked[-1][1:3] == (mw.EXIT_QUESTION, "The download stops.")
+    assert asked[-1][3] == MessageBox.Button.Yes | MessageBox.Button.No
+    assert asked[-1][4] == MessageBox.Button.No
     answer[0] = YES
     window.close_button.click()
     assert closed == [1, 1, 1, 1] and len(asked) == 2
@@ -655,7 +660,7 @@ def test_another_app_can_ask_the_portal_to_close(window, monkeypatch):
 def test_the_desktops_close_asks_only_while_something_runs(window, monkeypatch):
     from PyQt6.QtGui import QCloseEvent
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a), QMessageBox.StandardButton.No)[1])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(a), MessageBox.Button.No)[1])
     window._job = (entry_of(window, "gpu"), "install")
     event = QCloseEvent()
     monkeypatch.setattr(event, "spontaneous", lambda: True)
@@ -679,8 +684,8 @@ def test_a_shortcut_starts_its_program(window, monkeypatch, tmp_path):
     started, opened, said = [], [], []
     window.launch = lambda argv: (started.append(argv), True)[1]
     window.open_target = lambda target: (opened.append(target), True)[1]
-    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: said.append(a[2]))
-    monkeypatch.setattr(QMessageBox, "critical", lambda *a, **k: said.append(a[2]))
+    monkeypatch.setattr(MessageBox, "information", lambda *a, **k: said.append(f"{a[1]}\n\n{a[2]}"))
+    monkeypatch.setattr(MessageBox, "critical", lambda *a, **k: said.append(f"{a[1]}\n\n{a[2]}"))
     (tmp_path / "steam.exe").write_bytes(b"")
     brave = tmp_path / "brave.exe"
     monkeypatch.setattr(shortcuts.core_steam, "windows_steam", lambda: tmp_path)
@@ -713,7 +718,7 @@ def test_a_shortcut_starts_its_program(window, monkeypatch, tmp_path):
     window.files_button.click()
     assert "The file manager could not be started" in said[-1]
     window.bluetooth_button.click()
-    assert "The Bluetooth settings could not be started (ms-settings:bluetooth)" in said[-1]
+    assert "The Bluetooth settings could not be started\n\nms-settings:bluetooth" in said[-1]
 
 
 def test_a_key_for_each_controller_action(window, monkeypatch):
@@ -735,27 +740,33 @@ def test_the_s_key_opens_the_settings(window):
     assert not window.big.in_settings()
 
 
-def test_the_arrow_keys_move_between_a_questions_buttons(window, qapp):
-    """With Steam's desktop layout a controller is the arrow keys and Enter: Qt's questions take them as they are."""
+def test_the_arrow_keys_move_between_a_questions_buttons(window, qapp, monkeypatch):
+    """With Steam's desktop layout a controller is the arrow keys and Enter: the portal's questions take them as they
+    are. No has the focus at first, and Escape is no."""
     from PyQt6.QtCore import Qt
     from PyQt6.QtTest import QTest
-    box = QMessageBox(QMessageBox.Icon.Question, "Portal", mw.EXIT_QUESTION,
-                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, window)
-    box.setDefaultButton(QMessageBox.StandardButton.No)
-    box.show()
-    qapp.processEvents()
-    no, yes = box.button(QMessageBox.StandardButton.No), box.button(QMessageBox.StandardButton.Yes)
-    no.setFocus()
-    qapp.processEvents()
-    for key, now in ((Qt.Key.Key_Left, yes), (Qt.Key.Key_Right, no), (Qt.Key.Key_Up, yes)):
-        QTest.keyClick(qapp.focusWidget(), key)
+    from PyQt6.QtWidgets import QPushButton
+
+    def shown(dialog):
+        popups.dress(dialog)
+        dialog.show()
         qapp.processEvents()
-        assert qapp.focusWidget() is now
-    clicked = []
-    box.buttonClicked.connect(clicked.append)
-    QTest.keyClick(yes, Qt.Key.Key_Return)                              # Enter (A) presses the focused button
-    assert clicked == [yes]
-    box.close()
+        return {button.text(): button for button in dialog.findChildren(QPushButton)}
+
+    def enter(dialog):
+        buttons = shown(dialog)
+        assert buttons["Stay"].hasFocus()
+        for key, now in ((Qt.Key.Key_Left, "Exit"), (Qt.Key.Key_Right, "Stay"), (Qt.Key.Key_Up, "Exit")):
+            QTest.keyClick(qapp.focusWidget(), key)
+            qapp.processEvents()
+            assert qapp.focusWidget() is buttons[now]
+        QTest.keyClick(buttons["Exit"], Qt.Key.Key_Return)              # Enter (A) presses the focused button
+
+    monkeypatch.setattr(window, "busy", lambda: True)
+    monkeypatch.setattr(popups, "ask", enter)
+    assert window.confirm_exit()
+    monkeypatch.setattr(popups, "ask", lambda dialog: QTest.keyClick(shown(dialog)["Stay"], Qt.Key.Key_Escape))
+    assert not window.confirm_exit()
 
 
 @pytest.mark.parametrize("release", [ReleaseInfo(version="0.0.1", tag="portal-v0.0.1"),
@@ -845,10 +856,10 @@ def test_the_dashboards_tile_without_its_start_menu_entry(window, monkeypatch):
     """Without Nexus Dashboard's Start-menu entry the tile is gray, and a press says how to install it."""
     opened, told = [], []
     window.open_target = lambda target: (opened.append(target), True)[1]
-    monkeypatch.setattr(mw.QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    monkeypatch.setattr(mw.MessageBox, "information", lambda *a, **k: told.append(f"{a[1]}\n\n{a[2]}"))
     assert window.big.dashboard.toolTip() == mw.DASHBOARD_MISSING
     window.big.dashboard.click()
-    assert told == [mw.DASHBOARD_MISSING] and opened == []
+    assert told == [f"{mw.DASHBOARD_NAME} is missing\n\n{mw.DASHBOARD_MISSING}"] and opened == []
 
 
 def test_the_dashboards_tile_opens_its_start_menu_entry(window, monkeypatch):
@@ -874,10 +885,10 @@ def test_the_dashboard_that_cannot_be_opened_says_so(window, monkeypatch):
     entry.write_bytes(b"")
     told = []
     window.open_target = lambda target: False                    # Windows could not open it
-    monkeypatch.setattr(mw.QMessageBox, "critical", lambda *a, **k: told.append(a[2]))
+    monkeypatch.setattr(mw.MessageBox, "critical", lambda *a, **k: told.append(f"{a[1]}\n\n{a[2]}"))
     window.refresh()
     window.open_dashboard()
-    assert told and told[0].startswith("Nexus Dashboard for Windows could not be started (")
+    assert told and told[0].startswith("Nexus Dashboard for Windows could not be started\n\n")
 
 
 def test_no_category_without_its_apps(qapp, home, settings_dir, tmp_path, launched):
@@ -933,9 +944,9 @@ def test_y_downloads_checks_and_installs_the_portal_then_restarts(qapp, home, se
     monkeypatch.setattr(mw.QApplication, "activeWindow", staticmethod(lambda: w))
     w.pending = object()                                     # an app installs: the portal waits for it
     told = []
-    monkeypatch.setattr(mw.QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    monkeypatch.setattr(mw.MessageBox, "information", lambda *a, **k: told.append(f"{a[1]}\n\n{a[2]}"))
     w._gamepad_action("update")
-    assert told == [mw.WAIT_UPDATE] and asked == []
+    assert told == [f"The update waits\n\n{mw.WAIT_UPDATE}"] and asked == []
     w.pending = None
     quit_asked = []
     monkeypatch.setattr(mw.QCoreApplication, "quit", staticmethod(lambda: quit_asked.append(True)))
@@ -971,7 +982,7 @@ def test_a_portal_update_that_fails_says_so(qapp, home, settings_dir, tmp_path, 
     w.sources.download = lambda url, dest: shutil.copy(archive, dest)
     w._portal_checked(PortalUpdate(ReleaseInfo("99.0.0", tag, "https://example.invalid/r"), [], "0" * 64))
     errors = []
-    monkeypatch.setattr(mw.QMessageBox, "critical", lambda *a, **k: errors.append(a[2]))
+    monkeypatch.setattr(mw.MessageBox, "critical", lambda *a, **k: errors.append(f"{a[1]}\n\n{a[2]}"))
     w.portal_update_action()
     assert wait_for(lambda: not w.portal_stage)
     assert "does not match its checksum" in errors[0] and launched == []
@@ -1004,8 +1015,8 @@ def icons_window(tmp_path, desktop, names=("Win HDMI-CEC.lnk", "Win GPU Manager.
 
 def test_first_start_asks_about_app_icons(qapp, home, settings_dir, tmp_path, launched, desktop, monkeypatch):
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]),
-                                                                  QMessageBox.StandardButton.No)[1])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"),
+                                                                  MessageBox.Button.No)[1])
     w = icons_window(tmp_path, desktop)
     w.settle_icons()
     assert len(asked) == 1 and "Keep the app icons on the Desktop?" in asked[0]
@@ -1019,7 +1030,7 @@ def test_first_start_asks_about_app_icons(qapp, home, settings_dir, tmp_path, la
 
 
 def test_keeping_the_icons(qapp, home, settings_dir, tmp_path, launched, desktop, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: YES)
     w = icons_window(tmp_path, desktop)
     w.settle_icons()
     assert w.icons_box.isChecked() and (desktop / "Win HDMI-CEC.lnk").is_file()
@@ -1027,7 +1038,7 @@ def test_keeping_the_icons(qapp, home, settings_dir, tmp_path, launched, desktop
 
 
 def test_no_question_without_app_icons(qapp, home, settings_dir, tmp_path, launched, desktop, monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: pytest.fail("nothing to ask"))
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: pytest.fail("nothing to ask"))
     w = icons_window(tmp_path, desktop, names=())
     w.settle_icons()
     assert not w.icons_box.isChecked()
@@ -1036,7 +1047,7 @@ def test_no_question_without_app_icons(qapp, home, settings_dir, tmp_path, launc
 
 def test_an_install_with_icons_off_removes_the_new_icon(qapp, home, settings_dir, tmp_path, launched, desktop,
                                                         monkeypatch):
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.No)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.No)
     w = icons_window(tmp_path, desktop)
     w.settle_icons()
     entry = next(e for e in w.entries if e.key == "cec")
@@ -1058,7 +1069,7 @@ def test_a_shortcut_to_desktop_stays_with_icons_off(qapp, home, settings_dir, tm
     written = []
     monkeypatch.setattr(desktop_icons, "make_shortcut", lambda link, target, arguments="", **kw: (
         written.append((link.name, target, arguments, kw["description"])), link.write_text("shortcut"))[0])
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.No)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.No)
     w = icons_window(tmp_path, desktop, names=("Win CEC Manager.lnk",))
     program = install_program("cec")
     entry = entry_of(w, "cec")
@@ -1076,7 +1087,7 @@ def test_a_shortcut_to_desktop_stays_with_icons_off(qapp, home, settings_dir, tm
     w.icons_box.setChecked(True)
     w.icons_box.setChecked(False)
     assert icon.is_file()
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: YES)
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: YES)
     w.uninstall(entry)
     assert wait_for(lambda: launched)
     launched[-1][1].write_text("0\n")
@@ -1115,7 +1126,7 @@ def test_a_withdrawn_app_is_not_available(qapp, home, settings_dir, tmp_path, la
 
 def test_the_portal_removes_a_withdrawn_app(qapp, home, settings_dir, tmp_path, launched, monkeypatch):
     told = []
-    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    monkeypatch.setattr(MessageBox, "information", lambda *a, **k: told.append(f"{a[1]}\n\n{a[2]}"))
     w = _withdrawn_window(home, tmp_path, installed=True)
     try:
         assert wait_for(lambda: launched)                   # at start, after telling why
@@ -1136,9 +1147,9 @@ def test_the_portal_removes_a_withdrawn_app(qapp, home, settings_dir, tmp_path, 
 
 def test_a_withdrawn_app_that_could_not_be_removed_stays_removable(qapp, home, settings_dir, tmp_path, launched,
                                                                      monkeypatch):
-    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
+    monkeypatch.setattr(MessageBox, "information", lambda *a, **k: None)
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: warned.append(f"{a[1]}\n\n{a[2]}"))
     w = _withdrawn_window(home, tmp_path, installed=True)
     try:
         assert wait_for(lambda: launched)
@@ -1268,7 +1279,7 @@ def test_the_wallpaper(window, home, tmp_path, monkeypatch):
     assert wallpaper.problem(picture("odd.png", 1920, 1082)) == ""          # a few pixels off
     assert "not a PNG" in wallpaper.problem(tmp_path / "notes.txt")
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: warned.append(f"{a[1]}\n\n{a[2]}"))
     assert not window.apply_wallpaper(small) and window.apply_wallpaper(good)
     assert len(warned) == 1 and "smaller than" in warned[0] and wallpaper.RULES in warned[0]
     # kept as WebP at quality 85 (owner, 14-12-2026), with where it came from
@@ -1400,9 +1411,9 @@ def test_the_wallpaper_picker(window, home, monkeypatch):
     dialog.back_button.click()
     dialog.back_button.click()                              # round the start
     assert dialog.index == 3 and dialog.name.text() == "wallpaper-example.webp   4 of 4"
-    answers = [QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes]
+    answers = [MessageBox.Button.No, MessageBox.Button.Yes]
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]), answers.pop(0))[1])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), answers.pop(0))[1])
     dialog.preview.click()                                  # No: nothing changes
     assert asked[0].startswith("Apply this wallpaper?\n\nwallpaper-example.webp goes behind")
     assert wallpaper.current() is None
@@ -1503,7 +1514,7 @@ def test_a_running_app_comes_to_the_front_without_a_second_warning(qapp, home, s
     monkeypatch.setattr(mw.subprocess, "Popen", lambda argv, **kw: started.append(FakeProcess(argv, **kw))
                         or started[-1])
     warnings = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warnings.append(a[2]) or YES)
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: warnings.append(f"{a[1]}\n\n{a[2]}") or YES)
     gpu = w.states["gpu"].entry
     command = gpu.launch[0][1]
     w.open_app(gpu, command)
@@ -1620,7 +1631,7 @@ def test_a_click_on_the_weather_opens_its_forecast(window, monkeypatch):
     from bc250_portal import shortcuts
     started, said = [], []
     window.launch = lambda argv: (started.append(argv), True)[1]
-    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: said.append(a[2]))
+    monkeypatch.setattr(MessageBox, "information", lambda *a, **k: said.append(f"{a[1]}\n\n{a[2]}"))
     installed = [Path("brave.exe")]
     monkeypatch.setattr(shortcuts, "app_path", lambda program: installed[0])
     monkeypatch.setattr(window, "update_weather", lambda: None)            # nothing is asked of Open-Meteo
@@ -1714,13 +1725,13 @@ def test_an_unexpected_error_while_preparing_frees_the_window(window, monkeypatc
         raise RuntimeError("no folder")
     said = []
     monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the portal's log takes it: not in a test
-    monkeypatch.setattr(QMessageBox, "critical", lambda _parent, _title, text: said.append(text))
+    monkeypatch.setattr(MessageBox, "critical", lambda _parent, title, text: said.append(f"{title}\n\n{text}"))
     monkeypatch.setattr(window, "_confirm_board_change", lambda *args: True)
     window.sources.prepare = broken
     entry = entry_of(window, "rpcs3")
     window.install(entry)
     assert window.busy()
     assert wait_for(lambda: not window.worker.running and said)
-    assert said == [f"{entry.name} could not be prepared:\n\nIt stopped on an error: no folder. The app's log has "
+    assert said == [f"{entry.name} could not be prepared\n\nIt stopped on an error: no folder. The app's log has "
                     "the details."]
     assert not window.busy() and not window.progress_timer.isActive()

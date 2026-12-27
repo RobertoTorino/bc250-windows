@@ -1,3 +1,7 @@
+Changelog: 26-12-2026 19:55:34
+
+Fixed. Set up the speech engine also brings Microsoft's Visual C++ runtime, in the engine's own folder. On a fresh Windows the engine did not start without it. When it is missing, the window shows Set up the speech engine again.
+
 Changelog: 19-12-2026 00:10:07
 
 Fixed. A command the app runs in the background shows no console window anymore.

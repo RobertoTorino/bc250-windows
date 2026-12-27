@@ -130,6 +130,13 @@ def desktop(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_dialog_waits(monkeypatch):
+    """A question or a message nobody answers would hold the tests forever: it fails the test instead."""
+    from bc250_core.full import popups
+    monkeypatch.setattr(popups, "ask", lambda dialog: pytest.fail(f"nobody answers: {dialog.windowTitle()}"))
+
+
+@pytest.fixture(autouse=True)
 def no_touch_keyboard(monkeypatch):
     """R3's keyboard never reaches the machine's real touch keyboard: Windows' calls fail. A test that wants the
     keyboard gives it fakes."""

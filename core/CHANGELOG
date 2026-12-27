@@ -1,3 +1,15 @@
+Changelog: 26-12-2026 18:47:47
+
+Fixed. The message about a game that is no longer there says to choose Refresh in Win Game Loader. It named Update Steam, a button no game manager has anymore.
+Fixed. renamed.py and the console sign of symbols.py are gone, since no app used them.
+
+Changelog: 26-12-2026 18:22:13
+
+Added. full/popups.py has MessageBox, with the calls of Qt's QMessageBox, and fit_screen(), for an app without FullWindow. Its Menu takes an icon and can open again.
+Added. The menus and dialogs of full/popups.py have the window's own black behind them, in every app with the new design.
+Added. The questions of the builds dialog and the message about a game that is gone have the large text too.
+Fixed. A long tooltip or question goes wider, so all of its text and its buttons are on the screen.
+
 Changelog: 26-12-2026 17:14:51
 
 Version 1.14.1.

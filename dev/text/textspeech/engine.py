@@ -287,6 +287,8 @@ def serve(models: Path) -> int:
     os.dup2(2, 1)
     sys.stdout = sys.stderr
     try:
+        if hasattr(os, "add_dll_directory"):        # msvc-runtime puts Microsoft's files in the venv's own folder
+            os.add_dll_directory(sys.prefix)
         import onnxruntime
         from kokoro_onnx import Kokoro
         options = onnxruntime.SessionOptions()

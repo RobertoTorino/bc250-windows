@@ -95,7 +95,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QGridLayout,
-    QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSlider, QTabBar,
+    QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu, QPlainTextEdit, QPushButton, QSlider, QTabBar,
     QSystemTrayIcon, QTextBrowser, QTextEdit, QToolButton, QVBoxLayout, QWidget, QWidgetAction,
 )
 
@@ -106,6 +106,9 @@ from bc250_core.theme import BLUE, ORANGE, RED, muted, save_theme_name, theme_na
 from bc250_core.theme import PORTAL_THEMES as THEMES   # the portal's own design (owner, 05-12-2026)
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text, version_tuple
 from bc250_core.app import switch_theme
+from bc250_core.full import popups
+from bc250_core.full.design import POPUP_FONT
+from bc250_core.full.popups import MessageBox
 from bc250_core.widgets import Pill, current_theme
 
 from . import audio, batteries, desktop_icons, glyphs, keyboard, music, pointer, shortcuts, status, sysinfo, tour
@@ -121,7 +124,7 @@ from .portal_update import PortalUpdate
 PROGRESS_MS = 500                       # how often a download's size is shown (a 90 MB release looked like a hang)
 # Asked only while a download or an install runs, with what exiting does to it; else the portal closes at once
 # (owner, 12-11-2026: no question on exit).
-EXIT_QUESTION = "Do you really want to exit the Portal?"
+EXIT_QUESTION = "Exit the portal?"
 # B counts once the portal has had the focus this long (owner, 12-11-2026: B closes an app): the portal reads the
 # controller too, and gets the focus back the moment the app closes, so the press that closed the app would close
 # the portal with it.
@@ -197,10 +200,12 @@ DASHBOARD_MISSING = ("Nexus Dashboard for Windows is not installed. Run dev\\das
                      "the suite.")
 
 BOARD_WARNING = (
-    "<p><b>{name} changes how your BC-250 runs</b> (clocks, voltages, unlocked units or firmware tables).</p>"
-    "<p>A wrong setting can make the board unstable or stop it from booting until the change is undone. Read the "
-    "app's manual first, know how to undo the change, and keep a way to reach the board without its desktop.</p>"
-    "<p>{action}?</p>")
+    "It changes clocks, voltages, unlocked units or firmware tables.\n\n"
+    "A wrong setting can make the board unstable or stop it from booting until the change is undone. Read the "
+    "app's manual first, know how to undo the change, and keep a way to reach the board without its desktop.")
+BATCH_LINES = 6                                     # apps a question lists one under the other
+YES_NO = MessageBox.Button.Yes | MessageBox.Button.No
+YES_CANCEL = MessageBox.Button.Yes | MessageBox.Button.Cancel
 
 
 @dataclass
@@ -653,10 +658,10 @@ class WallpaperDialog(QDialog):
         if not self.pictures:
             return
         path = self.pictures[self.index]
-        answer = QMessageBox.question(self, APP_NAME, f"Apply this wallpaper?\n\n{path.name} goes behind the "
-                                      "portal.\nThe portal keeps its own copy of it.",
-                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-        if answer == QMessageBox.StandardButton.Yes:
+        answer = MessageBox.question(self, "Apply this wallpaper?", f"{path.name} goes behind the portal.\n"
+                                     "The portal keeps its own copy of it.", YES_NO, MessageBox.Button.Yes,
+                                     yes="Apply", no="Cancel")
+        if answer == MessageBox.Button.Yes:
             self.applied.emit(path)
 
 
@@ -1150,9 +1155,9 @@ class MainWindow(QMainWindow):
         return self._lines_menu(self.notice_lines)
 
     def _lines_menu(self, lines: list[tuple[str, str]]) -> QMenu:
-        menu = QMenu(self)
+        menu = popups.Menu(self, keep=True)
         for key, line in lines:
-            menu.addAction(self.states[key].icon, line).setData(("show", key, ""))
+            menu.add_icon(self.states[key].icon, line).setData(("show", key, ""))
         menu.triggered.connect(self._menu_action)
         return menu
 
@@ -1238,7 +1243,7 @@ class MainWindow(QMainWindow):
         if not self.update_available() or self.portal_stage:
             return
         if self.busy():
-            QMessageBox.information(self, APP_NAME, WAIT_UPDATE)
+            MessageBox.information(self, "The update waits", WAIT_UPDATE)
             return
         self.install_portal_update()
 
@@ -1272,7 +1277,7 @@ class MainWindow(QMainWindow):
             self.progress_timer.stop()
         if isinstance(result, Exception) or result is None:
             self.portal_stage = ""
-            QMessageBox.critical(self, APP_NAME, f"The portal's update could not be prepared:\n\n{result}")
+            MessageBox.critical(self, "The update could not be prepared", str(result))
             self.refresh()
             return
         folder = Path(result)
@@ -1280,7 +1285,7 @@ class MainWindow(QMainWindow):
             launch_in_terminal(restart_line(folder, self.exe), keep_open="on_error")
         except (RuntimeError, OSError) as exc:
             self.portal_stage = ""
-            QMessageBox.critical(self, APP_NAME, f"The portal's installer could not be started:\n\n{exc}\n\nRun "
+            MessageBox.critical(self, "The installer could not be started", f"{exc}\n\nRun "
                                  f"install.ps1 in {private(folder)} by hand instead.")
             self.refresh()
             return
@@ -1316,7 +1321,7 @@ class MainWindow(QMainWindow):
             self.tray = QSystemTrayIcon(QApplication.windowIcon(), self)
             self.tray.setToolTip(f"{APP_NAME}: click to show the portal.")
             self.tray.activated.connect(self._tray_activated)
-            menu = QMenu(self)
+            menu = QMenu(self)                          # Windows draws the tray's menu itself
             menu.addAction("Show the portal", self.show_from_tray)
             menu.addAction("Exit", self._exit_from_tray)
             self.tray.setContextMenu(menu)
@@ -1428,21 +1433,19 @@ class MainWindow(QMainWindow):
     def _confirm_board_change(self, entry: AppEntry, action: str) -> bool:
         if not entry.changes_board:
             return True
-        answer = QMessageBox.warning(
-            self, APP_NAME, BOARD_WARNING.format(name=entry.name, action=action),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
-        return answer == QMessageBox.StandardButton.Yes
+        answer = MessageBox.warning(self, f"{entry.name} changes how your BC-250 runs", BOARD_WARNING, YES_CANCEL,
+                                    MessageBox.Button.Cancel, yes=action.partition(" ")[0])
+        return answer == MessageBox.Button.Yes
 
     def settle_icons(self) -> None:
         """At start: ask the first time, when app icons are on the Desktop, whether to keep them; then, when they are
         switched off, remove the ones installers added since (an update of the portal puts Board Test's back)."""
         if not self.settings.contains(DESKTOP_ICONS_KEY):
-            show = bool(desktop_icons.on_desktop(self.desktop, self.menu)) and QMessageBox.question(
-                self, APP_NAME, "Keep the app icons on the Desktop?\n\nThe portal starts every app, so its own icon "
+            show = bool(desktop_icons.on_desktop(self.desktop, self.menu)) and MessageBox.question(
+                self, "Keep the app icons on the Desktop?", "The portal starts every app, so its own icon "
                 "is enough. The apps stay in the Start menu either way, and you can change this any time with the "
                 "\"Icons on Desktop\" pill on the portal's Settings page (☰).",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
+                YES_NO, MessageBox.Button.Yes, yes="Keep", no="Remove") == MessageBox.Button.Yes
             self.settings.setValue(DESKTOP_ICONS_KEY, show)
             self.icons_box.blockSignals(True)
             self.icons_box.setChecked(show)
@@ -1459,6 +1462,7 @@ class MainWindow(QMainWindow):
         save_theme_name(name)
         switch_theme(THEMES[name])
         self.big.restyle()
+        popups.set_scale(self.big.scale)                # the hover text in the new theme
         self.big.sync(self.states)
         self.theme_pill.set_value(THEMES[name].label, self.theme_pill.toolTip())
         self._show_particles()
@@ -1488,8 +1492,10 @@ class MainWindow(QMainWindow):
     def _transparency_action(self, menu: QMenu) -> QWidgetAction:
         """The menu's slider for the wallpaper's transparency, which changes the window while it moves."""
         row = QWidget()
+        row.setStyleSheet(f"QLabel {{ font-size:{popups.px(POPUP_FONT)}px; font-weight:600; }}")
         line = QHBoxLayout(row)
-        line.setContentsMargins(12, 4, 12, 4)
+        line.setContentsMargins(popups.px(24), popups.px(12), popups.px(24), popups.px(12))
+        line.setSpacing(popups.px(20))
         line.addWidget(QLabel("Transparency"))
         slider = self.transparency_slider = QSlider(Qt.Orientation.Horizontal)
         slider.setRange(0, VEIL_MAX)
@@ -1497,11 +1503,13 @@ class MainWindow(QMainWindow):
         slider.setPageStep(VEIL_STEP * 2)
         slider.setTickInterval(VEIL_STEP * 2)
         slider.setTickPosition(QSlider.TickPosition.TicksBelow)
-        slider.setMinimumWidth(160)
+        slider.setMinimumWidth(popups.px(320))
         slider.setValue(self.big.veil)
         slider.setToolTip("More: the theme's color over the picture, for a dark or busy one. Less: more of the "
                           "picture.")
         shown = QLabel(f"{slider.value()} %")
+        shown.setStyleSheet(row.styleSheet())
+        shown.ensurePolished()
         shown.setMinimumWidth(shown.fontMetrics().horizontalAdvance("100 %"))
         line.addWidget(slider, 1)
         line.addWidget(shown)
@@ -1532,7 +1540,7 @@ class MainWindow(QMainWindow):
 
     def wallpaper_menu(self) -> QMenu:
         """The Wallpaper pill's menu: the picker for the Wallpapers folder, the example, none, and the slider."""
-        menu = QMenu(self)
+        menu = popups.Menu(self, symbols=False, keep=True)
         menu.addAction("Choose a wallpaper…", self.choose_wallpaper)
         example = menu.addAction("Example wallpaper", self.example_wallpaper)
         example.setCheckable(True)
@@ -1567,7 +1575,7 @@ class MainWindow(QMainWindow):
         """*folder* in Explorer, which may take the front, as the Files shortcut opens the home folder."""
         allow_foreground()
         if not self.open_target(str(folder)):
-            QMessageBox.critical(self, APP_NAME, f"Windows could not open {private(str(folder))}.")
+            MessageBox.critical(self, "The folder did not open", f"Windows could not open {private(str(folder))}.")
 
     def apply_wallpaper(self, path: Path) -> bool:
         """*path* as the wallpaper, saved as WebP when it can be; a warning and False when it cannot be."""
@@ -1576,11 +1584,11 @@ class MainWindow(QMainWindow):
             wallpaper.choose(path)
         except ValueError as exc:
             QApplication.restoreOverrideCursor()
-            QMessageBox.warning(self, APP_NAME, f"This picture cannot be the wallpaper:\n\n{exc}")
+            MessageBox.warning(self, "This picture cannot be the wallpaper", str(exc))
             return False
         except OSError as exc:
             QApplication.restoreOverrideCursor()
-            QMessageBox.warning(self, APP_NAME, f"The wallpaper could not be saved:\n\n{exc}")
+            MessageBox.warning(self, "The wallpaper could not be saved", str(exc))
             return False
         QApplication.restoreOverrideCursor()
         self._show_wallpaper()
@@ -1616,7 +1624,7 @@ class MainWindow(QMainWindow):
     def clock_menu(self) -> QMenu:
         """The Clock pill's menu: 12 or 24 hours, the seconds, and the time zone (the board's, CET or UTC)."""
         style = self.clock_style()
-        menu = QMenu(self)
+        menu = popups.Menu(self, symbols=False, keep=True)
         hours = QActionGroup(menu)
         for value in (12, 24):
             action = menu.addAction(f"{value}-hour clock" + (" (AM/PM)" if value == 12 else ""))
@@ -1629,7 +1637,8 @@ class MainWindow(QMainWindow):
         seconds.setCheckable(True)
         seconds.setChecked(style.seconds)
         seconds.setData(("seconds", not style.seconds))
-        menu.addSection("Time zone")
+        menu.addSeparator()
+        menu.addAction("Time zone").setEnabled(False)   # the heading of what follows
         zones = QActionGroup(menu)
         local = status.clock_text(style=status.ClockStyle()).rpartition(" ")[2]
         for key, label in status.ZONES.items():
@@ -1653,7 +1662,7 @@ class MainWindow(QMainWindow):
 
     def weather_menu(self) -> QMenu:
         """The Weather pill's menu: choose a place, the weather again now, or none."""
-        menu = QMenu(self)
+        menu = popups.Menu(self, symbols=False, keep=True)
         menu.addAction("Choose a place…").setData("choose")
         menu.addAction("Update the weather now").setData("update")
         menu.addAction("No weather").setData("none")
@@ -1787,7 +1796,7 @@ class MainWindow(QMainWindow):
             else:
                 desktop_icons.remove(self.desktop, self.menu, self.kept_shortcuts())
         except OSError as exc:
-            QMessageBox.warning(self, APP_NAME, f"The Desktop icons could not be changed:\n\n{exc}")
+            MessageBox.warning(self, "The Desktop icons could not be changed", str(exc))
 
     def _set_login(self, on: bool) -> None:
         """Start at login: the shortcut in the Startup folder is written or removed. The pill then shows what is
@@ -1798,7 +1807,7 @@ class MainWindow(QMainWindow):
             self.login_box.blockSignals(True)
             self.login_box.setChecked(autostart.enabled())
             self.login_box.blockSignals(False)
-            QMessageBox.warning(self, APP_NAME, f"The Startup shortcut could not be changed:\n\n{private(str(exc))}")
+            MessageBox.warning(self, "The Startup shortcut could not be changed", private(str(exc)))
 
     # --------------------------------------------------------------------------------- sound and the intro
     def _show_sound(self) -> None:
@@ -1888,7 +1897,7 @@ class MainWindow(QMainWindow):
 
     def track_menu(self) -> QMenu:
         """The Music track pill's menu: choose a track, or the portal's own (ticked while it is the one)."""
-        menu = QMenu(self)
+        menu = popups.Menu(self, symbols=False, keep=True)
         menu.addAction("Choose a track…", self.choose_track)
         own = menu.addAction("The portal's track", self.remove_track)
         own.setCheckable(True)
@@ -1906,10 +1915,10 @@ class MainWindow(QMainWindow):
         try:
             music.choose(path)
         except ValueError as exc:
-            QMessageBox.warning(self, APP_NAME, f"This file cannot be the music's track:\n\n{exc}")
+            MessageBox.warning(self, "This file cannot be the music's track", str(exc))
             return
         except OSError as exc:
-            QMessageBox.warning(self, APP_NAME, f"The track could not be saved:\n\n{exc}")
+            MessageBox.warning(self, "The track could not be saved", str(exc))
             return
         self._track_changed()
 
@@ -1951,7 +1960,7 @@ class MainWindow(QMainWindow):
             self._keyboard_problem(str(exc))
 
     def _keyboard_problem(self, text: str) -> None:
-        QMessageBox.information(self, APP_NAME, text)
+        MessageBox.information(self, "The touch keyboard did not open", text)
 
     def toggle_settings(self) -> None:
         """The ☰ symbol or the controller's ☰ button: the Settings page, or back to the tiles."""
@@ -1979,12 +1988,10 @@ class MainWindow(QMainWindow):
         or the installer finishes in its terminal, unrecorded."""
         if not self.busy():
             return True
-        text = EXIT_QUESTION + ("\n\nThe download stops." if self.downloading() else
-                                "\n\nThe installer finishes in its terminal window, but the portal does not record it.")
-        answer = QMessageBox.question(self, APP_NAME, text,
-                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                      QMessageBox.StandardButton.No)
-        return answer == QMessageBox.StandardButton.Yes
+        text = ("The download stops." if self.downloading() else
+                "The installer finishes in its terminal window, but the portal does not record it.")
+        answer = MessageBox.question(self, EXIT_QUESTION, text, YES_NO, MessageBox.Button.No, yes="Exit", no="Stay")
+        return answer == MessageBox.Button.Yes
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         """The window closed by the desktop (its close button, Alt+F4) closes as Escape, B and the close symbol do:
@@ -2010,9 +2017,9 @@ class MainWindow(QMainWindow):
         if len(entry.launch) == 1:
             self.open_app(entry, entry.launch[0][1])
             return
-        menu = QMenu(self)
+        menu = popups.Menu(self, keep=True)
         for label, command in entry.launch:
-            menu.addAction(state.launch_icon(label), label).setData(("open", entry.tile, command))
+            menu.add_icon(state.launch_icon(label), label).setData(("open", entry.tile, command))
         menu.triggered.connect(self._menu_action)
         tile = self.big.tiles[entry.tile]
         menu.exec(tile.mapToGlobal(tile.rect().bottomLeft()))
@@ -2027,11 +2034,10 @@ class MainWindow(QMainWindow):
         if entry.changes_board:
             self.install(entry)
             return
-        answer = QMessageBox.question(
-            self, APP_NAME, f"Install {entry.name}?\n\nIts installer runs in a terminal window.\nThe portal refreshes "
-            "when it has ended.", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes)
-        if answer == QMessageBox.StandardButton.Yes:
+        answer = MessageBox.question(
+            self, f"Install {entry.name}?", "Its installer runs in a terminal window.\nThe portal refreshes when it has "
+            "ended.", YES_NO, MessageBox.Button.Yes, yes="Install", no="Cancel")
+        if answer == MessageBox.Button.Yes:
             self._start(entry, "install")
 
     def tile_menu(self, entry: AppEntry) -> QMenu:
@@ -2042,30 +2048,27 @@ class MainWindow(QMainWindow):
         # a menu that is the window's child would keep the window in a reference cycle.
         state = self.state_of(entry)
         ink = self.palette().color(QPalette.ColorRole.WindowText).name()
-        menu = QMenu(self)
-        colors = menu.palette()                         # the window's black, not the lists' gray (owner, 05-12-2026)
-        colors.setColor(QPalette.ColorRole.Base, QColor(current_theme().window))
-        menu.setPalette(colors)
+        menu = popups.Menu(self, keep=True)
         if entry.launch:
             for label, command in entry.launch:
-                action = menu.addAction(state.launch_icon(label), label if len(entry.launch) > 1 else "Open")
+                action = menu.add_icon(state.launch_icon(label), label if len(entry.launch) > 1 else "Open")
                 action.setData(("open", entry.tile, command))
                 action.setEnabled(state.opens)
             menu.addSeparator()
-        install = menu.addAction(glyphs.reinstall(RED) if state.reinstall else
+        install = menu.add_icon(glyphs.reinstall(RED) if state.reinstall else
                                  glyphs.install(RED if state.update else ink), state.action)
         install.setData(("install", entry.tile, ""))
         install.setToolTip(state.action_tip)
         install.setEnabled(not self.busy() and not entry.withdrawn)
         if not entry.required:                          # check and the quickfixes go with the portal (install.ps1)
-            uninstall = menu.addAction(glyphs.uninstall(ink), "Uninstall")
+            uninstall = menu.add_icon(glyphs.uninstall(ink), "Uninstall")
             uninstall.setData(("uninstall", entry.tile, ""))
             uninstall.setEnabled(state.installed and not self.busy())
         if entry.launch:
             menu.addSeparator()
         for label, command in entry.launch:
             found = desktop_icons.shortcut(entry.name, command) if state.installed else None
-            shortcut = menu.addAction(glyphs.screen(ink), "Shortcut to Desktop" if len(entry.launch) == 1
+            shortcut = menu.add_icon(glyphs.screen(ink), "Shortcut to Desktop" if len(entry.launch) == 1
                                       else f"Shortcut to Desktop: {label}")
             shortcut.setData(("shortcut", entry.tile, command))
             shortcut.setEnabled(found is not None and not (self.desktop / found.name).is_file())
@@ -2103,7 +2106,7 @@ class MainWindow(QMainWindow):
         try:
             desktop_icons.add_shortcut(self.desktop, found, entry.summary)
         except (OSError, RuntimeError) as exc:
-            QMessageBox.warning(self, APP_NAME, f"The shortcut could not be put on the Desktop:\n\n{exc}")
+            MessageBox.warning(self, "The shortcut could not be made", str(exc))
             return
         kept = self.settings.value(DESKTOP_SHORTCUTS_KEY, [], type=list)
         if f"{entry.key}|{name}" not in kept:
@@ -2220,8 +2223,8 @@ class MainWindow(QMainWindow):
         for entry in self.entries:
             if entry.withdrawn and is_installed(entry) and entry.key not in self._withdrawal_tried:
                 self._withdrawal_tried.add(entry.key)
-                QMessageBox.information(
-                    self, APP_NAME, f"{entry.name} is not available anymore: its release was withdrawn.\n\n"
+                MessageBox.information(
+                    self, f"{entry.name} is withdrawn", "Its release is not available anymore.\n\n"
                     f"{entry.withdrawn}\n\nThe portal removes it now; its uninstaller runs in a terminal.")
                 self._start(entry, "uninstall")
                 return
@@ -2236,9 +2239,10 @@ class MainWindow(QMainWindow):
         entry = self.app_of(entry)
         if self.busy():
             return
-        answer = QMessageBox.question(self, APP_NAME, f"Uninstall {entry.name}?\n\nIts own uninstaller runs in a "
-                                      "terminal.\nIt keeps your settings and results, unless it asks otherwise.")
-        if answer == QMessageBox.StandardButton.Yes:
+        answer = MessageBox.question(self, f"Uninstall {entry.name}?", "Its own uninstaller runs in a terminal.\nIt "
+                                     "keeps your settings and results, unless it asks otherwise.",
+                                     yes="Uninstall", no="Cancel")
+        if answer == MessageBox.Button.Yes:
             self._start(entry, "uninstall")
 
     def install_all(self) -> None:
@@ -2255,19 +2259,20 @@ class MainWindow(QMainWindow):
     def _start_batch(self, entries: list[AppEntry], what: str, button: SymbolButton, where: str = "") -> None:
         if self.busy() or not entries:
             return
-        names = "".join(f"<li>{escape(entry.name)}"
-                        + (f" <b style='color:{ORANGE};'>(changes the board)</b>" if entry.changes_board else "")
-                        + "</li>" for entry in entries)
+        names = [escape(entry.name) + (f" <b style='color:{ORANGE};'>(changes&nbsp;the&nbsp;board)</b>"
+                                       if entry.changes_board else "") for entry in entries]
+        # One under the other, and a long list as a sentence: at the size for the couch it is higher than the screen.
+        listed = (f"<ul>{''.join(f'<li>{name}</li>' for name in names)}</ul>" if len(names) <= BATCH_LINES
+                  else f"<p>{', '.join(names)}.</p>")
         board = [entry.name for entry in entries if entry.changes_board]
         warning = ("<p><b>Some of them change how your BC-250 runs</b> (clocks, voltages, unlocked units or firmware "
                    "tables). A wrong setting can make the board unstable or stop it from booting until the change is "
                    "undone: read their manuals first.</p>") if board else ""
-        answer = QMessageBox.question(
-            self, APP_NAME, f"<p>Install these {len(entries)} {what}{f' on {where}' if where else ''}, one after the "
-            f"other?</p><ul>{names}</ul>{warning}<p>Each runs its installer in a terminal. The next one waits "
-            "until the one before has ended.</p>",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
-        if answer != QMessageBox.StandardButton.Yes:
+        answer = MessageBox.question(
+            self, f"Install these {len(entries)} {what}{f' on {where}' if where else ''}?",
+            f"{listed}{warning}<p>Each runs its installer in a terminal, one after the other. The next one waits "
+            "until the one before has ended.</p>", YES_CANCEL, MessageBox.Button.Cancel, yes="Install", rich=True)
+        if answer != MessageBox.Button.Yes:
             return
         self.batch, self.batch_size, self.batch_failed = entries, len(entries), []
         self.batch_what, self.batch_button = what, button
@@ -2283,8 +2288,8 @@ class MainWindow(QMainWindow):
         failed, self.batch = self.batch_failed, None
         self.refresh()
         if failed:
-            QMessageBox.warning(self, APP_NAME, f"{len(failed)} of the {self.batch_size} {self.batch_what} did not "
-                                "install:\n\n" + "\n".join(failed) + "\n\nTheir terminal windows show what happened; "
+            MessageBox.warning(self, f"{len(failed)} of the {self.batch_size} {self.batch_what} did not install",
+                               "\n".join(failed) + "\n\nTheir terminal windows show what happened; "
                                 "Install in each tile's menu tries again.")
         self.remove_withdrawn()
 
@@ -2316,7 +2321,7 @@ class MainWindow(QMainWindow):
                 self.batch_failed.append(f"{entry.name}: could not be prepared ({result})")
                 self._next_in_batch()
                 return
-            QMessageBox.critical(self, APP_NAME, f"{entry.name} could not be prepared:\n\n{result}")
+            MessageBox.critical(self, f"{entry.name} could not be prepared", str(result))
             self.refresh()
             return
         folder = Path(result)
@@ -2327,7 +2332,7 @@ class MainWindow(QMainWindow):
             launch_in_terminal(ps_line(folder, commands), exit_file=exit_file, keep_open="on_error")
         except (RuntimeError, OSError) as exc:
             self.batch = None                           # no terminal for the next one either
-            QMessageBox.critical(self, APP_NAME, f"Could not open a terminal for the installer:\n\n{exc}\n\n"
+            MessageBox.critical(self, "No terminal for the installer", f"{exc}\n\n"
                                  f"Run it by hand instead, in PowerShell:\n{ps_line(folder, commands)}")
             self.refresh()
             return
@@ -2365,18 +2370,18 @@ class MainWindow(QMainWindow):
             return
         self.refresh()
         if not ok:
-            QMessageBox.warning(self, APP_NAME, f"The {pending.action} of {entry.name} ended with exit status "
-                                f"{status or '?'}. Its terminal window shows what happened.")
+            MessageBox.warning(self, f"{entry.name}: the {pending.action} failed", "It ended with exit status "
+                               f"{status or '?'}. Its terminal window shows what happened.")
         self.remove_withdrawn()                         # the next withdrawn app, if any
 
     def _on_refresh(self) -> None:
         if self.pending is not None:
             rest = f" The rest of the batch ({len(self.batch)}) is not installed then." if self.batch else ""
-            answer = QMessageBox.question(
-                self, APP_NAME, f"Stop waiting for the {self.pending.action} of {self.pending.entry.name}?"
-                "\n\nIt has not ended in its terminal window yet. Stop waiting if that window was closed, for "
-                f"example.{rest}")
-            if answer == QMessageBox.StandardButton.Yes:
+            answer = MessageBox.question(
+                self, f"Stop waiting for the {self.pending.action}?", f"The {self.pending.action} of "
+                f"{self.pending.entry.name} has not ended in its terminal window yet. Stop waiting if that window was "
+                f"closed, for example.{rest}", yes="Stop waiting", no="Wait")
+            if answer == MessageBox.Button.Yes:
                 self.cancel_pending()
                 return
         self.refresh()
@@ -2404,7 +2409,7 @@ class MainWindow(QMainWindow):
             process = subprocess.Popen(argv, start_new_session=True, stdin=subprocess.DEVNULL,
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except OSError as exc:
-            QMessageBox.critical(self, APP_NAME, f"{entry.name} could not be started:\n\n{exc}")
+            MessageBox.critical(self, f"{entry.name} could not be started", str(exc))
             return
         if running is None or running.poll() is not None:
             self.started[command] = process             # the app's own process: its launcher execs it
@@ -2426,12 +2431,11 @@ class MainWindow(QMainWindow):
         launcher = self.dashboard_launcher()
         if launcher is None:
             self.show_dashboard()
-            QMessageBox.information(self, APP_NAME, DASHBOARD_MISSING)
+            MessageBox.information(self, f"{DASHBOARD_NAME} is missing", DASHBOARD_MISSING)
             return
         allow_foreground()
         if not self.open_target(launcher):
-            QMessageBox.critical(self, APP_NAME,
-                                 f"{DASHBOARD_NAME} could not be started ({private(launcher)}).")
+            MessageBox.critical(self, f"{DASHBOARD_NAME} could not be started", private(launcher))
 
     def _shortcut_clicked(self) -> None:
         self.open_shortcut(self.shortcuts[self.sender()])
@@ -2442,10 +2446,10 @@ class MainWindow(QMainWindow):
         try:
             start = find()
         except shortcuts.Missing as exc:
-            QMessageBox.information(self, APP_NAME, str(exc))
+            MessageBox.information(self, f"{name} did not open", str(exc))
             return
         if not self.start_shortcut(start):
-            QMessageBox.critical(self, APP_NAME, f"{name} could not be started ({start.line()}).")
+            MessageBox.critical(self, f"{name} could not be started", start.line())
 
     def open_weather(self) -> None:
         """A click on the weather: the place's forecast at yr.no in Brave Browser, or what is needed for it."""
@@ -2454,10 +2458,10 @@ class MainWindow(QMainWindow):
         try:
             start = shortcuts.weather(self.place.latitude, self.place.longitude)
         except shortcuts.Missing as exc:
-            QMessageBox.information(self, APP_NAME, str(exc))
+            MessageBox.information(self, "The weather did not open", str(exc))
             return
         if not self.start_shortcut(start):
-            QMessageBox.critical(self, APP_NAME, f"The weather could not be opened ({start.line()}).")
+            MessageBox.critical(self, "The weather could not be opened", start.line())
 
     def start_shortcut(self, start: shortcuts.Start) -> bool:
         """A program started with its arguments, or a folder, an address or a page of Settings opened as Windows

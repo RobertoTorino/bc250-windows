@@ -6,8 +6,9 @@ from __future__ import annotations
 
 
 import pytest
+from bc250_core.full.popups import MessageBox
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication
 
 from bc250_portal import music, state_dir
 from bc250_portal import main_window as mw
@@ -206,7 +207,7 @@ def test_the_music_track_pill(make, home, tmp_path, monkeypatch):
     assert window.track_pill.value.text() == "Custom" and window.music.playing
     assert menu()["The portal's track"] == (False, True)
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda _p, _t, text, *a: warned.append(text))
+    monkeypatch.setattr(MessageBox, "warning", lambda _p, _t, text, *a: warned.append(text))
     window.apply_track(tmp_path / "notes.txt")
     assert len(warned) == 1 and "not an Ogg" in warned[0] and window.track_pill.value.text() == "Custom"
     window.remove_track()

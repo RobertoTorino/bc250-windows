@@ -116,6 +116,62 @@ def test_a_dialog_darkens_its_window_only_while_it_is_open(full_size, monkeypatc
     QApplication.processEvents()
 
 
+def test_what_opens_over_the_view_is_as_dark_as_the_window(full_size):
+    """Black in the suite's themes, not the lists' gray (owner, 26-12-2026)."""
+    window = widgets.current_theme().window
+    assert widgets._popups.background == window
+    parent = QWidget()
+    assert f"QMenu {{ background:{window};" in popups.Menu(parent).styleSheet()
+    dialog = QDialog()
+    dialog.resize(400, 300)
+    popups._round(dialog)
+    look = popups._Look(dialog)
+    dialog.installEventFilter(look)
+    assert dialog.grab().toImage().pixelColor(200, 150).name() == window
+
+
+def test_a_menu_takes_an_icon_and_opens_again(full_size):
+    icon = QIcon(QPixmap(16, 16))
+    window = QWidget()
+    menu = popups.Menu(window, keep=True)
+    action = menu.add_icon(icon, "Open")
+    action.setEnabled(False)
+    menu.grab()
+    assert menu.glyphs[action] is icon and not menu.testAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+
+
+def test_a_message_and_a_question_in_the_views_look(full_size, monkeypatch):
+    seen = []
+
+    def press(words):
+        def opened(dialog):
+            buttons = {b.text().replace("&", ""): b for b in dialog.findChildren(QPushButton)}
+            seen.append((dialog.windowTitle(), dialog.findChild(QLabel).textFormat(), sorted(buttons),
+                         [text for text, b in buttons.items() if b.isDefault()]))
+            if words:
+                buttons[words].click()
+        return opened
+    box, yes = popups.MessageBox, popups.MessageBox.Button.Yes
+    monkeypatch.setattr(popups, "ask", press("Remove"))
+    assert box.question(None, "Remove it?", "<b>it</b>", yes="Remove", no="Cancel") == yes
+    monkeypatch.setattr(popups, "ask", press(""))
+    assert box.question(None, "Remove it?", "it", rich=True) != yes              # closed without an answer
+    monkeypatch.setattr(popups, "ask", press("OK"))
+    assert box.warning(None, "It failed", "why") == box.Button.Ok
+    assert seen[0] == ("Remove it?", Qt.TextFormat.PlainText, ["Cancel", "Remove"], ["Cancel"])
+    assert seen[1][1] == Qt.TextFormat.RichText and seen[2][2] == ["OK"]
+
+
+def test_a_message_closes_by_itself(qapp, full_size):
+    assert popups.MessageBox.warning(None, "Gone", "It is not there.", close_ms=50) == popups.MessageBox.Button.Cancel
+
+
+def test_the_scale_of_an_app_without_a_full_window(qapp, full_size):
+    popups.fit_screen()
+    high = QApplication.primaryScreen().size().height()
+    assert popups.px(1000) == round(1000 * max(design.SMALLEST, min(1.0, high / design.FULL_HEIGHT)))
+
+
 # --- The template (pages.py) -------------------------------------------------------------------------------------
 
 class Sensors:
@@ -272,3 +328,13 @@ def test_a_square_shows_its_picture_or_else_its_title(qapp):
     assert round_one.pixelColor(100, 100) == QColor("#00ff00") != round_one.pixelColor(8, 100)
     assert drawn(picture("#00ff00"), "Another") == full                    # a picture stands alone
     assert drawn(None) != drawn(None, "Another")
+
+
+def test_a_long_question_goes_wider_and_stays_on_the_screen(qapp, full_size, monkeypatch):
+    seen = []
+    monkeypatch.setattr(popups, "ask", lambda dialog: (popups.dress(dialog), seen.append(dialog.size()), 0)[2])
+    room, parent = qapp.primaryScreen().availableGeometry(), QWidget()
+    popups.set_scale(room.height() / 1080 * 0.5)
+    for words in (5, 900):
+        popups.MessageBox.question(parent, "Continue?", "word " * words)
+    assert seen[1].width() > seen[0].width() and seen[1].height() <= room.height()

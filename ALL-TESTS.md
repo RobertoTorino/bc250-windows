@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4119 test functions (4119 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4128 test functions (4128 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -20,7 +20,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/cores](#appscores) | 10 | 127 |  |
 | [apps/datstation](#appsdatstation) | 5 | 30 |  |
 | [apps/driver](#appsdriver) | 4 | 30 |  |
-| [apps/kytyps5](#appskytyps5) | 6 | 58 |  |
+| [apps/kytyps5](#appskytyps5) | 6 | 60 |  |
 | [apps/loader](#appsloader) | 3 | 39 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
@@ -38,9 +38,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 83 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 76 |  |
-| [core](#core) | 49 | 417 |  |
+| [core](#core) | 48 | 421 |  |
 | [dev/dash](#devdash) | 6 | 54 |  |
-| [dev/deps](#devdeps) | 6 | 117 |  |
+| [dev/deps](#devdeps) | 6 | 118 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
@@ -52,8 +52,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
-| [tools](#tools) | 51 | 337 |  |
-| **All** | | **4119** | **0 s** |
+| [tools](#tools) | 52 | 339 |  |
+| **All** | | **4128** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1342,10 +1342,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/kytyps5
 
-58 tests in 6 files.
+60 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_emulator.py` | `test_the_runtime_kytyps5_needs` |  |  | The runtime kytyps5 needs. |
 | `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
@@ -1368,6 +1369,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_library.py` | `test_a_game_folder_itself_is_never_offered` |  |  | A game folder itself is never offered. |
 | `test_main_window.py` | `test_before_installing` |  |  | Before installing. |
 | `test_main_window.py` | `test_installed_with_games` |  |  | Installed with games. |
+| `test_main_window.py` | `test_a_missing_runtime_is_said_once` |  |  | An installed KytyPS5 without the Visual C++ runtime, with where Microsoft offers it. |
 | `test_main_window.py` | `test_an_older_build_is_offered_the_pinned_one` |  |  | An older build is offered the pinned one. |
 | `test_main_window.py` | `test_the_apps_own_game_folders` |  |  | The games are put in Games/PS5 in the home folder, made when the app opens, and in Games/PS5 on a removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosing); no folder is chosen or remembered any more. |
 | `test_main_window.py` | `test_install_runs_off_the_window` |  |  | Install runs off the window. |
@@ -2764,7 +2766,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-417 tests in 49 files.
+421 tests in 48 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2867,6 +2869,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_full.py` | `test_the_menu_shows_what_is_on_and_acts` |  |  | The menu shows what is on and acts. |
 | `test_full.py` | `test_a_menu_of_words_alone_with_a_menu_behind_an_entry` |  |  | A menu of words alone with a menu behind an entry. |
 | `test_full.py` | `test_a_dialog_darkens_its_window_only_while_it_is_open` |  |  | A dialog darkens its window only while it is open. |
+| `test_full.py` | `test_what_opens_over_the_view_is_as_dark_as_the_window` |  |  | Black in the suite's themes, not the lists' gray (owner, 26-12-2026). |
+| `test_full.py` | `test_a_menu_takes_an_icon_and_opens_again` |  |  | A menu takes an icon and opens again. |
+| `test_full.py` | `test_a_message_and_a_question_in_the_views_look` |  |  | A message and a question in the views look. |
+| `test_full.py` | `test_a_message_closes_by_itself` |  |  | A message closes by itself. |
+| `test_full.py` | `test_the_scale_of_an_app_without_a_full_window` |  |  | The scale of an app without a full window. |
 | `test_full.py` | `test_a_page_brings_its_own_symbols_contents_and_hint` |  |  | A page brings its own symbols contents and hint. |
 | `test_full.py` | `test_the_focus_starts_on_what_can_be_done_and_follows_the_page` |  |  | The focus starts on what can be done and follows the page. |
 | `test_full.py` | `test_one_page_has_no_page_buttons` |  |  | One page has no page buttons. |
@@ -2878,6 +2885,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_full.py` | `test_every_symbol_draws` |  |  | Every symbol draws. |
 | `test_full.py` | `test_the_box_of_a_running_game_draws_its_state` |  |  | The box of a running game draws its state. |
 | `test_full.py` | `test_a_square_shows_its_picture_or_else_its_title` |  |  | A square shows its picture or else its title. |
+| `test_full.py` | `test_a_long_question_goes_wider_and_stays_on_the_screen` |  |  | A long question goes wider and stays on the screen. |
 | `test_gamelog.py` | `test_the_levels_of_what_the_emulator_wrote` |  |  | The levels of what the emulator wrote. |
 | `test_gamelog.py` | `test_how_a_game_ended` |  |  | How a game ended. |
 | `test_gamelog.py` | `test_a_game_from_start_to_end` |  |  | A game from start to end. |
@@ -3046,9 +3054,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_recording.py` | `test_an_ffmpeg_that_does_not_close_is_ended_and_its_video_repaired` |  |  | An ffmpeg that does not close is ended and its video repaired. |
 | `test_recording.py` | `test_no_recording_without_gdigrab` |  |  | No recording without gdigrab. |
 | `test_recording.py` | `test_what_ffmpeg_said_last` |  |  | What ffmpeg said last. |
-| `test_renamed.py` | `test_a_game_is_its_code_else_its_size` |  |  | A game is its code else its size. |
-| `test_renamed.py` | `test_the_games_in_steam_are_kept_and_the_ones_no_longer_in_steam_forgotten` |  |  | The games in steam are kept and the ones no longer in steam forgotten. |
-| `test_renamed.py` | `test_a_game_found_again_takes_the_mark_when_it_is_the_only_match` |  |  | A game found again takes the mark when it is the only match. |
 | `test_sensors.py` | `test_a_reading_from_windows_answers` |  |  | A reading from windows answers. |
 | `test_sensors.py` | `test_amds_driver_comes_first` |  |  | Amds driver comes first. |
 | `test_sensors.py` | `test_the_boards_driver_fills_what_amds_driver_does_not` |  |  | The boards driver fills what amds driver does not. |
@@ -3170,6 +3175,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_widgets.py` | `test_text_dialog` |  |  | Text dialog. |
 | `test_widgets.py` | `test_tooltip_follows_window_and_survives_its_deletion` |  |  | Tooltip follows window and survives its deletion. |
 | `test_widgets.py` | `test_long_tooltip_wraps` |  |  | Long tooltip wraps. |
+| `test_widgets.py` | `test_a_long_tooltip_goes_wider_and_shows_all_of_its_text` |  |  | The window keeps the whole text: Qt cut it at two thirds of the screen's height (found 26-12-2026). |
 | `test_widgets.py` | `test_tooltip_border_is_the_outline` |  |  | Framed in the theme's outline, silver in the suite's themes, not the accent (owner, 07-11-2026); a theme without an outline of its own (the Windows design's amber, Nexus's) keeps its accent. |
 | `test_widgets.py` | `test_tooltip_never_covers_the_cursor` |  |  | Tooltip never covers the cursor. |
 | `test_widgets.py` | `test_tooltip_lets_clicks_through` |  |  | Tooltip lets clicks through. |
@@ -3249,7 +3255,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-117 tests in 6 files.
+118 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3260,13 +3266,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_dependencies.py` | `test_every_tool_names_its_need_and_root` |  |  | Every tool names its need and root. |
 | `test_dependencies.py` | `test_the_sample_has_a_tool_of_every_probe` |  |  | The sample has a tool of every probe. |
 | `test_dependencies.py` | `test_catalog_tools_are_used_by_the_apps_that_list_them` |  |  | Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root, or for the Portal Tour its tools/*tour* files. |
+| `test_dependencies.py` | `test_every_manager_that_checks_for_the_runtime_is_in_the_catalog` |  |  | A manager whose emulator needs the Visual C++ runtime names its files (RUNTIME_DLLS). |
 | `test_dependencies.py` | `test_unknown_owner_and_need_are_catalog_errors` |  |  | Unknown owner and need are catalog errors. |
 | `test_dependencies.py` | `test_installed_apps_are_the_ones_whose_launcher_exists` |  |  | A Windows app is a program that carries its Python packages inside: its environment is its program's folder. |
 | `test_dependencies.py` | `test_any_launcher_of_an_app_will_do` |  |  | Any launcher of an app will do. |
 | `test_dependencies.py` | `test_core_is_installed_with_any_app` |  |  | core has no launcher: the tools it runs are needed while any app is installed, and not without one. |
 | `test_dependencies.py` | `test_an_owner_in_the_checkout_counts_while_its_file_is_there` |  |  | The Portal Tour: recording it needs tools, and it is there while the checkout has tools/record-tour.sh. |
 | `test_dependencies.py` | `test_the_catalogs_tour_needs_ffmpeg_and_the_speech_engine` |  |  | The catalogs tour needs ffmpeg and the speech engine. |
-| `test_dependencies.py` | `test_the_speech_engine_is_found_only_with_every_part` |  |  | Its Python, its two packages and the model's two files, as Nexus TTS checks them (engine_setup.installed()); %LOCALAPPDATA% is a temp folder here. |
+| `test_dependencies.py` | `test_the_speech_engine_is_found_only_with_every_part` |  |  | Its Python, its three packages and the model's two files, as Nexus TTS checks them (engine_setup.installed()); %LOCALAPPDATA% is a temp folder here. |
 | `test_dependencies.py` | `test_the_speech_engine_entry_matches_nexus_tts` |  |  | The locations are the ones dev/text's engine_setup.installed() checks: a change there changes the catalog. |
 | `test_dependencies.py` | `test_venv_python_is_in_scripts` |  |  | Venv python is in scripts. |
 | `test_dependencies.py` | `test_an_installed_program_has_the_versions_its_notices_name` |  |  | A Windows app carries its packages; the notices beside its program name each package with its version. |
@@ -4137,7 +4144,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_a_shortcut_starts_its_program` |  |  | The header's shortcuts (owner, 12-11-2026): the file manager, Steam, Discord, YouTube and Twitch in Brave Browser, GitHub, Windows' Bluetooth, network, sound and display settings, and Snipping Tool (owner, 02-12-2026). |
 | `test_window.py` | `test_a_key_for_each_controller_action` |  |  | Steam's desktop layout turns a pad's buttons into keys (owner, 05-11-2026): U, S, K and M do what Y, ☰, R3 and X do, for the buttons it gives no key of their own. |
 | `test_window.py` | `test_the_s_key_opens_the_settings` |  |  | The s key opens the settings. |
-| `test_window.py` | `test_the_arrow_keys_move_between_a_questions_buttons` |  |  | With Steam's desktop layout a controller is the arrow keys and Enter: Qt's questions take them as they are. |
+| `test_window.py` | `test_the_arrow_keys_move_between_a_questions_buttons` |  |  | With Steam's desktop layout a controller is the arrow keys and Enter: the portal's questions take them as they are. |
 | `test_window.py` | `test_no_portal_offer_when_not_newer_or_offline` |  |  | No portal offer when not newer or offline. |
 | `test_window.py` | `test_tiles_flow_in_file_order` |  |  | Tiles flow in file order. |
 | `test_window.py` | `test_a_category_per_tab_in_order` |  |  | A category per tab in order. |
@@ -4185,7 +4192,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-337 tests in 51 files.
+339 tests in 52 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4345,6 +4352,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_installer_tests.py` | `test_every_installer_test_is_for_something_that_exists` |  |  | Every installer test is for something that exists. |
 | `test_installer_tests.py` | `test_ci_runs_every_installer_test` |  |  | CI's installers job runs the tools/installer-tests/*.ps1 its plan job names (tools/ci_matrix.py plan): every one it finds on a full run (stage 2, 04-11-2026: a new app's test runs without an edit to the workflow); no script is named in the workflow, except portal.ps1 on the portal's built zip. |
 | `test_issue_templates.py` | `test_the_bug_reports_apps_are_the_manifests` |  |  | The bug reports apps are the manifests. |
+| `test_large_popups.py` | `test_no_small_menu_or_message` |  |  | No small menu or message. |
+| `test_large_popups.py` | `test_every_window_has_the_large_hover_text` |  |  | A FullWindow sets it itself. |
 | `test_layout.py` | `test_packages_sit_at_the_app_root` |  |  | apps/<name>/<package>/__main__.py, never apps/<name>/<folder>/<package>/__main__.py. |
 | `test_layout.py` | `test_every_app_has_a_package_and_images_at_its_root` |  |  | Every app has a package and images at its root. |
 | `test_layout.py` | `test_every_app_has_an_installer_at_its_root` |  |  | Every app has an installer at its root. |

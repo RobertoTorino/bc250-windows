@@ -15,10 +15,11 @@ from pathlib import Path
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-                             QMenu, QMessageBox, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+                             QMenu, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from . import builds, window_title
 from .builds import Build
+from .full import popups
 from .platform import private
 from .updates import UpdateChecker, failure_text
 from .widgets import ActionPill, WrappedLabel
@@ -200,9 +201,7 @@ class BuildsDialog(QDialog):
     # --- Actions ------------------------------------------------------------------------------------------------
 
     def _ask(self, title: str, question: str, facts: str, yes: str) -> bool:
-        if self.confirm is not None:
-            return self.confirm(self, question, facts, yes)
-        return QMessageBox.question(self, window_title(title), f"{question}\n\n{facts}") == QMessageBox.StandardButton.Yes
+        return (self.confirm or popups.confirm)(self, question, facts, yes)
 
     def _start(self, text: str, job, after) -> None:
         if self.worker.start(job):

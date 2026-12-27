@@ -297,6 +297,12 @@ need = "required"
 usage = "Vita3K does not start without it."
 anchor = "what-you-need"
 
+[[tool.source]]
+owner = "kytyps5"
+need = "required"
+usage = "KytyPS5 does not start without it."
+anchor = "what-you-need"
+
 [[tool]]
 name = "tar"
 description = "Windows' own tar (bsdtar), part of Windows. On Windows 11 it also unpacks a .7z archive."
@@ -351,11 +357,12 @@ anchor = "video-tours"
 
 [[tool]]
 name = "Speech engine"
-description = "Nexus TTS's speech engine. It has a venv of its own with kokoro-onnx, and the two files of the voice model. The Portal Tour's voice reads the captions out with it. Set it up once with Set up the speech engine in Nexus TTS. That needs uv or a Python from 3.10 to 3.13."
+description = "Nexus TTS's speech engine. It has a venv of its own with kokoro-onnx and Microsoft's Visual C++ runtime, and the two files of the voice model. The Portal Tour's voice reads the captions out with it. Set it up once with Set up the speech engine in Nexus TTS. That needs uv or a Python from 3.10 to 3.13."
 locations = [
     "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/venv/Scripts/python.exe",
     "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/venv/Lib/site-packages/kokoro_onnx*",
     "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/venv/Lib/site-packages/soundfile*",
+    "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/venv/Lib/site-packages/msvc_runtime*",
     "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/models/kokoro-v1.0.fp16.onnx",
     "%LOCALAPPDATA%/bc250-windows-suite/nexus-text-to-speech/models/voices-v1.0.bin",
 ]

@@ -12,7 +12,7 @@ The emulators had five ways out (PCSX2's quit chord, shadPS4's and RPCS3's menus
 overlay for Vita3K and Xenia, which have none of their own), and none was on the screen. A press shorter than HOLD
 still does what the emulator does with it.
 
-A game that is no longer there (missing(): renamed, moved or deleted after it was put in Steam) is not started: the
+A game that is no longer there (missing(): renamed, moved or deleted) is not started: the
 app's play mode shows core's gone screen instead (owner, 01-11-2026).
 
 launcher() is what a shortcut starts: the app's program in a release, its run.ps1 from the checkout (in a hidden

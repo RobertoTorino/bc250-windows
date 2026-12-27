@@ -20,8 +20,10 @@ log, emulator.log, between lines of its own (core's gamelog), and the View logs 
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
+import sys
 import urllib.error
 import urllib.request
 import zipfile
@@ -55,6 +57,11 @@ SAVES = "_SaveData"                     # the saves, in kyty_home(): a folder fo
 OWN_LOG = "kyty.log"
 CUSTOM = "archive (.zip)"               # what a custom build is, in the version manager's words
 CUSTOM_FILTER = "KytyPS5 archive (*.zip)"
+# The Visual C++ runtime's files KytyPS5's Windows build needs (the DLLs its program and its own DLLs import, read in
+# the pinned build), and where Microsoft offers them.
+RUNTIME_DLLS = ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll",
+                "msvcp140_atomic_wait.dll", "msvcp140_codecvt_ids.dll")
+RUNTIME_PAGE = "https://aka.ms/vs/17/release/vc_redist.x64.exe"
 CHUNK = 1 << 20
 TIMEOUT = 30
 
@@ -124,6 +131,15 @@ def program(home: Path) -> Path | None:
 def installed_version(home: Path) -> str:
     """The installed KytyPS5 build ("2026-12-04-d3e3251"), "" when none is."""
     return builds.current(home, MEMBER)
+
+
+def runtime_missing(system32: Path | None = None) -> list[str]:
+    """The Visual C++ runtime's files KytyPS5 needs that are not in System32 (the names); [] when all are there."""
+    if system32 is None:
+        if sys.platform != "win32":
+            return []
+        system32 = Path(os.environ.get("SystemRoot") or r"C:\Windows") / "System32"
+    return [name for name in RUNTIME_DLLS if not (system32 / name).is_file()]
 
 
 def download(url: str, dest: Path, progress: Progress | None = None) -> None:

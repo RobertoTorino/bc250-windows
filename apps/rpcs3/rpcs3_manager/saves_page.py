@@ -13,10 +13,11 @@ from pathlib import Path
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPixmap
-from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel, QMessageBox,
+from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
                              QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bc250_core import window_title
+from bc250_core.full.popups import MessageBox
 from bc250_core.platform import private
 from bc250_core.widgets import hint_label
 
@@ -190,7 +191,7 @@ class SavesPage(QWidget):
         return False
 
     def _ask(self, title: str, text: str) -> bool:
-        return QMessageBox.question(self, window_title(title), text) == QMessageBox.StandardButton.Yes
+        return MessageBox.question(self, title, text, yes=title, no="Cancel") == MessageBox.Button.Yes
 
     def on_import(self) -> None:
         file, _ = QFileDialog.getOpenFileName(self, window_title("Import saves"), str(Path.home()),

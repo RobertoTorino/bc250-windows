@@ -220,7 +220,12 @@ focus. An app that has to watch something behind a game says so in `watching()`.
 The app starts it with `create_app(INFO, args, theme=THEME)`, `Keys(app)` of `full/keys.py` and `window.open()`.
 
 Menus and questions come from `full/popups.py`, at a size to read from the couch. `Menu` is a menu with symbols,
-`confirm()` asks one question, and `ask()` shows a dialog of core's. The module `full/before.py` asks before a game what to
+`confirm()` asks one question, and `ask()` shows a dialog of core's.
+
+`MessageBox` has the calls of Qt's QMessageBox,
+for a message or a question. `yes=` and `no=` name its buttons. All of them have the window's own black behind them.
+An app without `FullWindow` calls `fit_screen()` once, which sets their size by the screen. The test
+`tools/tests/test_large_popups.py` fails on an app that uses Qt's own small menu or message instead. The module `full/before.py` asks before a game what to
 close, and closes it.
 
 ### One step as administrator

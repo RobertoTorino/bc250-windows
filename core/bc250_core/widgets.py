@@ -689,9 +689,18 @@ class RoundedToolTip(QObject):
         self.label.setMaximumWidth(16777215)
         if self.label.sizeHint().width() > _popups.width:
             self.label.setWordWrap(True)
-            self.label.setFixedWidth(_popups.width)
-        self.label.adjustSize()
-        self.popup.adjustSize()
+            width, screen = _popups.width, QApplication.screenAt(pos) or QApplication.primaryScreen()
+            if screen is not None:                          # a long text goes wider, not taller than the screen
+                room = screen.availableGeometry()
+                while self.label.heightForWidth(width) > room.height() * 2 // 3 and width + 100 <= room.width():
+                    width += 100
+            self.label.setFixedWidth(width)
+            size = QSize(width, self.label.heightForWidth(width))
+        else:
+            size = self.label.sizeHint()
+        # Not adjustSize(): it keeps a window under two thirds of the screen's height, which cut a long text.
+        self.popup.layout().activate()
+        self.popup.resize(size)
         self.popup.move(self._place(pos, self.popup.size()))
         self.popup.show()
         self.popup.raise_()

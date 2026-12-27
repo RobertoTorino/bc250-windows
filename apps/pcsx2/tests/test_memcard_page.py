@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 import pytest
-from PyQt6.QtWidgets import QMessageBox
+from bc250_core.full.popups import MessageBox
 
 from pcsx2_manager import memcards, pcsx2_settings, style
 from pcsx2_manager.memcard_page import MemcardPage, NewCardDialog, shown
@@ -220,7 +220,7 @@ def test_titles_as_shown():
 
 def test_a_delete_asks_first(page, qapp, monkeypatch):
     asked = []
-    monkeypatch.setattr(QMessageBox, "question",
-                        lambda *a, **k: asked.append(a[2]) or QMessageBox.StandardButton.No)
+    monkeypatch.setattr(MessageBox, "question",
+                        lambda *a, **k: asked.append(a[2]) or MessageBox.Button.No)
     page.on_delete()
     assert asked and asked[0].startswith("Delete 1 save(s) from mc01.ps2?") and page.table.rowCount() == 2

@@ -3,3 +3,4 @@
 # Set up the speech engine; never the checkout's dev venv, whose Python onnxruntime has no wheel for.
 kokoro-onnx>=0.6.1,<0.7         # the Kokoro model on onnxruntime, with eSpeak NG for the phonemes
 soundfile>=0.13,<1              # libsndfile: the saved OGG, MP3, FLAC and WAV
+msvc-runtime>=14.44,<15         # Microsoft's Visual C++ runtime for onnxruntime: a fresh Windows has none

@@ -9,9 +9,10 @@ import sys
 from pathlib import Path
 
 import pytest
+from bc250_core.full.popups import MessageBox
 from PyQt6.QtCore import QEvent, QRect, Qt
 from PyQt6.QtGui import QColor, QKeyEvent
-from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
+from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
 
 from bc250_portal import APP_NAME, audio, bigpicture, design, glyphs
 from bc250_portal import main_window as mw
@@ -504,8 +505,8 @@ def test_escape_and_b_close_the_portal_but_skip_the_intro_first(made, monkeypatc
     a question (owner, 12-11-2026); while the intro plays, either skips it instead."""
     from PyQt6.QtGui import QShortcut
     asked = []
-    monkeypatch.setattr(mw.QMessageBox, "question", lambda *a, **k: (asked.append(a[2]),
-                                                                      mw.QMessageBox.StandardButton.Yes)[1])
+    monkeypatch.setattr(mw.MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"),
+                                                                      mw.MessageBox.Button.Yes)[1])
     window, pad = made()
     window.show()
     window.start_up()
@@ -802,15 +803,15 @@ def test_a_tile_that_is_not_installed_offers_to_install_it(made, monkeypatch):
     overlay = next(e for e in window.entries if e.key == "overlay")       # not installed, no board change
     assert not window.states["overlay"].installed and not overlay.changes_board
     asked = []
-    answers = iter([QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes])
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]), next(answers))[1])
+    answers = iter([MessageBox.Button.No, MessageBox.Button.Yes])
+    monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), next(answers))[1])
     window.big.tiles["overlay"].click()
     assert asked[0].startswith(f"Install {overlay.name}?") and "terminal" in asked[0] and started == []
     window.big.tiles["overlay"].click()
     assert started == [("overlay", "install")]
     # An app that changes the board: its board warning is the question.
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: (warned.append(a[2]), QMessageBox.StandardButton.Yes)[1])
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: (warned.append(f"{a[1]}\n\n{a[2]}"), MessageBox.Button.Yes)[1])
     window.big.tiles["acpi"].click()
     assert len(asked) == 2 and "changes how your BC-250 runs" in warned[0] and started[-1] == ("acpi", "install")
 
@@ -849,7 +850,7 @@ def test_the_tile_menu_holds_every_action(made, monkeypatch, home):
     menu = window.tile_menu(gpu)
     assert names(menu) == [("Open", True), ("Update", True), ("Uninstall", True), ("Shortcut to Desktop", True)]
     assert menu.actions()[2].toolTip().startswith("Update Win GPU Manager v")
-    assert menu.palette().color(mw.QPalette.ColorRole.Base) == QColor(mw.current_theme().window)     # black
+    assert f"QMenu {{ background:{mw.current_theme().window};" in menu.styleSheet()     # black
     check = window.entries[0]                                  # check goes with the portal: no Uninstall
     assert [a.text() for a in window.tile_menu(check).actions() if not a.isSeparator()] == [
         "Open", "Install", "Shortcut to Desktop"]
@@ -1209,13 +1210,13 @@ def test_r3_toggles_the_on_screen_keyboard_in_a_dialog_too(made, monkeypatch):
     assert toggled == [1, 1]
     from bc250_portal import keyboard
     told = []
-    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    monkeypatch.setattr(MessageBox, "information", lambda *a, **k: told.append(f"{a[1]}\n\n{a[2]}"))
 
     def none():
         raise keyboard.KeyboardError(keyboard.NOT_OPENED)
     monkeypatch.setattr(window.keyboard, "toggle", none)
     window._gamepad_action("keyboard")
-    assert told == [keyboard.NOT_OPENED]
+    assert told == [f"The touch keyboard did not open\n\n{keyboard.NOT_OPENED}"]
     assert "R3  Keyboard" in bigpicture.LEGEND
 
 

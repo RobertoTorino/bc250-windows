@@ -326,7 +326,8 @@ class Recorder:
                 top_left = popup.pos() - self.window.pos()
                 place = QRectF(top_left.x() * SCALE, top_left.y() * SCALE, menu.width() / ZOOM, menu.height() / ZOOM)
                 painter.drawPixmap(place, menu, QRectF(menu.rect()))
-                if isinstance(popup, QDialog):      # its frame, which the offscreen platform does not draw
+                # A window's frame, which the offscreen platform does not draw. A question draws its own.
+                if isinstance(popup, QDialog) and not popup.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground):
                     painter.setPen(QPen(QColor("#5a5f66"), 2))
                     painter.setBrush(Qt.BrushStyle.NoBrush)
                     painter.drawRect(place)

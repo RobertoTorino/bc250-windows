@@ -31,6 +31,7 @@ def test_the_engine_lives_in_the_suites_folder_outside_the_checkout():
     assert engine_setup.ENGINE.is_file() and engine_setup.REQUIREMENTS.is_file()
     wanted = engine_setup.REQUIREMENTS.read_text(encoding="utf-8")
     assert "kokoro-onnx" in wanted and "soundfile" in wanted
+    assert "msvc-runtime" in wanted             # a fresh Windows has no Visual C++ runtime (26-12-2026)
 
 
 def test_installed_needs_the_python_the_packages_and_the_model_files(tmp_path):
@@ -43,6 +44,8 @@ def test_installed_needs_the_python_the_packages_and_the_model_files(tmp_path):
     (site / "kokoro_onnx").mkdir(parents=True)
     assert not engine_setup.installed(tmp_path)
     (site / "soundfile.py").touch()
+    assert not engine_setup.installed(tmp_path)
+    (site / "msvc_runtime-14.51.36231.dist-info").mkdir()
     assert not engine_setup.installed(tmp_path)                 # no model files yet
     engine_setup.models(tmp_path).mkdir()
     for name, (size, _digest) in engine.FILES.items():

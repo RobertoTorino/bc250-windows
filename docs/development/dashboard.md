@@ -299,7 +299,8 @@ The setup needs one of these:
   `winget install --id Python.Python.3.13 --scope user`
 
 The engine has its own Python because onnxruntime, one of its packages, has no build for the Python of the
-checkout's venv. The app checks each model file against its SHA-256 before it keeps the file. When a step fails, the
+checkout's venv. It also needs Microsoft's Visual C++ runtime, which a fresh Windows does not have. The setup puts that
+in the engine's own folder, and changes nothing in Windows. The app checks each model file against its SHA-256 before it keeps the file. When a step fails, the
 window says so. Click **Set up the speech engine** again to retry.
 
 The app uses the half-precision model, `kokoro-v1.0.fp16.onnx`, a file of 164 MB. On a BC-250 it makes speech about

@@ -46,6 +46,13 @@ def pinned(monkeypatch):
     return ARCHIVE
 
 
+def test_the_runtime_kytyps5_needs(tmp_path):
+    assert emulator.runtime_missing(tmp_path) == list(emulator.RUNTIME_DLLS)
+    for name in emulator.RUNTIME_DLLS[:-1]:
+        (tmp_path / name).write_bytes(b"")
+    assert emulator.runtime_missing(tmp_path) == [emulator.RUNTIME_DLLS[-1]]
+
+
 def test_the_pin_points_at_the_release():
     """The addresses follow the pinned build, whichever it is: moving the pin changes no test."""
     version = emulator.VERSION

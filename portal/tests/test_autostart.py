@@ -63,7 +63,7 @@ def test_the_pill_goes_back_when_windows_refuses(made, monkeypatch):  # noqa: F8
         raise RuntimeError("Could not write the shortcut")
     said = []
     monkeypatch.setattr(autostart, "set_enabled", refused)
-    monkeypatch.setattr(mw.QMessageBox, "warning", lambda *a, **k: said.append(a[2]))
+    monkeypatch.setattr(mw.MessageBox, "warning", lambda *a, **k: said.append(f"{a[1]}\n\n{a[2]}"))
     window, _ = made()
     start(window)
     window.login_box.click()
