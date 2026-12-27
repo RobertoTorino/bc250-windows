@@ -1,3 +1,7 @@
+Changelog: 27-12-2026 07:48:23
+
+Release 1.1.0.
+
 Changelog: 27-12-2026 07:27:16
 
 Added. The app says when Microsoft's Visual C++ runtime is missing, with where to get it. KytyPS5 does not start without it.
