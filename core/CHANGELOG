@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 06:20:59
+
+Version 1.16.0.
+
 Changelog: 27-12-2026 15:03:16
 
 Added. Every app has a log without a line of its own: create_app() writes the start with the versions, every uncaught error of the window, a thread or Python's cleaning up, and Qt's warnings. exec_app() writes the end. A crash of Python itself is in the log at the app's next start.

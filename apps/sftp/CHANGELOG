@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 06:20:58
+
+Release 0.18.0.
+
 Changelog: 27-12-2026 15:03:16
 
 Fixed. The log is core's now, so an error in a thread and a crash are in it too. Its size and its three old logs stay.

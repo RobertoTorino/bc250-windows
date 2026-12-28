@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 06:20:58
+
+Release 0.1.0.
+
 Changelog: 27-12-2026 15:03:16
 
 Added. Logwatch Manager, the first version. Its service records the driver's log, the sbl's start log, Windows' events and crash reports, the apps' and the emulators' logs, the counters and the network connections to the disk, and the window searches them at once. With findings in plain words, a dashboard over the other windows, a masked zip for sharing, a retention of 1 to 4 weeks and a message for a CRITICAL line. The search shows a line that came more than once in one row, with its number of times. A known issue or a false positive can be ignored, and is then no longer recorded. When the service fails or hangs, Windows starts it again, and a message tells it.
