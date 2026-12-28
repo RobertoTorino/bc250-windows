@@ -424,9 +424,9 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-gpu-driver\\app\\Wi
 [apps.benchmark]
 name = "Win Game Benchmark"
 summary = "Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's."
-tag = "win-benchmark-v0.18.0"
-sha256 = "05d73282c773eb4f2aaa569dc0b29f8a95324ba9fd80af29a27cab452766f1ad"
-small_sha256 = "fdbe1f91ec5a115767f88d6afa2b1488e02f7c3437bf07bbf973f826638e8ff4"
+tag = "win-benchmark-v0.19.0"
+sha256 = ""
+small_sha256 = ""
 required = false
 changes_board = false
 category = "graphics"

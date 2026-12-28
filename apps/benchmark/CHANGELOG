@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 20:07:04
+
+Release 0.19.0.
+
 Changelog: 28-12-2026 19:35:22
 
 Added. The page Driver tests the GPU driver itself. Two scenes each keep one part of the driver busy, five times. The page shows what a new driver made faster or slower, the same for your games, where to look, and a line that shows each stutter. During the test, the top of the page says how far it is and when it is done.
