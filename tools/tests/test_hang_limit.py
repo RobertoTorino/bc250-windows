@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 SUITE = Path(__file__).resolve().parents[2]
@@ -26,10 +27,11 @@ def test_ci_limits_every_pytest_step():
     assert runs and all(all(f"-o {option}" in line for option in LIMIT) for line in runs)
 
 
-def test_ci_tries_a_stalled_checkout_again():
+@pytest.mark.parametrize("name", ["ci.yml", "release.yml"])
+def test_a_workflow_tries_a_stalled_checkout_again(name):
     """git gives up on a connection that stands still, so actions/checkout can try again (it tries three times, up to
     20 seconds apart). All three fit in the checkout's limit of 3 minutes."""
-    workflow = yaml.safe_load((SUITE / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    workflow = yaml.safe_load((SUITE / ".github" / "workflows" / name).read_text(encoding="utf-8"))
     assert int(workflow["env"]["GIT_HTTP_LOW_SPEED_LIMIT"]) > 0
     limit = int(workflow["env"]["GIT_HTTP_LOW_SPEED_TIME"])
     assert 0 < limit and 3 * limit + 2 * 20 < 3 * 60

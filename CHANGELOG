@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 18:01:33
+
+Fixed. A release waited 58 minutes for one app, because its copy of the repository stood still at GitHub. git now gives up after 30 seconds there too, and the checkout tries again, three times in all (.github/workflows/release.yml). tools/tests/test_hang_limit.py checks it.
+
 Changelog: 28-12-2026 15:35:38
 
 Fixed. A CI job whose copy of the repository stood still at GitHub failed after 3 minutes. git now gives up after 30 seconds, and the checkout tries again, three times in all (.github/workflows/ci.yml). tools/tests/test_hang_limit.py checks it.

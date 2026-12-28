@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4358 test functions (4358 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4359 test functions (4359 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -46,7 +46,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 149 |  |
+| [dev/nrt](#devnrt) | 5 | 150 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
@@ -54,7 +54,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 22 | 279 |  |
 | [tools](#tools) | 56 | 355 |  |
-| **All** | | **4358** | **0 s** |
+| **All** | | **4359** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3743,7 +3743,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-149 tests in 5 files.
+150 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3826,6 +3826,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_the_tickers_text_is_copied_and_a_click_opens_nothing` |  |  | Owner, 15-12-2026: a click opened GitHub, so the text of the box could not be copied. |
 | `test_flow.py` | `test_start_follows_by_itself_when_this_window_saw_ci_pass` |  |  | Owner, 20-11-2026: "If CI passes in NRT we autostart". |
 | `test_flow.py` | `test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_commit_waited` |  |  | Start does not follow by itself when the settings say so or another commit waited. |
+| `test_flow.py` | `test_finished_is_green_only_while_nothing_runs_on_github` |  |  | Owner, 28-12-2026: the last pill, Open run, was lit during a release, which looked finished. |
 | `test_flow.py` | `test_the_last_step_waits_until_github_runs_nothing_more` |  |  | Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press. |
 | `test_main.py` | `test_an_uncaught_error_is_shown_without_the_user_name` |  |  | An uncaught error is shown without the user name. |
 | `test_main.py` | `test_an_error_while_the_box_shows_opens_no_second_box` |  |  | An error while the box shows opens no second box. |
@@ -4570,7 +4571,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_free_runners.py` | `test_codeql_does_not_run_in_a_private_repository` |  |  | Codeql does not run in a private repository. |
 | `test_hang_limit.py` | `test_test_sh_limits_every_run` |  |  | Test sh limits every run. |
 | `test_hang_limit.py` | `test_ci_limits_every_pytest_step` |  |  | Ci limits every pytest step. |
-| `test_hang_limit.py` | `test_ci_tries_a_stalled_checkout_again` |  |  | git gives up on a connection that stands still, so actions/checkout can try again (it tries three times, up to 20 seconds apart). |
+| `test_hang_limit.py` | `test_a_workflow_tries_a_stalled_checkout_again` |  |  | git gives up on a connection that stands still, so actions/checkout can try again (it tries three times, up to 20 seconds apart). |
 | `test_icons.py` | `test_icon_copies_match_their_category` |  |  | Every copy in icons/categories.toml is its category's icon: run ../tools/sync_icons.py after changing icons/. |
 | `test_icons.py` | `test_category_has_every_size` |  |  | WebP for Qt and the wiki; the 128 px one PNG, for menu entries, Steam and notifications. |
 | `test_icons.py` | `test_every_app_icon_comes_from_a_category` |  |  | No app icon, portal tile or Big Picture category icon outside icons/categories.toml: one left there keeps an old icon. |

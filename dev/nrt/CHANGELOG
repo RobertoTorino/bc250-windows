@@ -1,3 +1,8 @@
+Changelog: 28-12-2026 18:01:33
+
+Fixed. Finished is gray as long as anything runs on GitHub, for a minute after Publish, and while GitHub does not answer. It turns green all over when the release is out and nothing runs anymore.
+Breaking. The pill Open run is gone. It was lit during a release, which looked finished. The GitHub build pill in the header opens the run.
+
 Changelog: 27-12-2026 15:03:16
 
 Fixed. An uncaught error comes from core's log, so an error in a thread is in the log too.

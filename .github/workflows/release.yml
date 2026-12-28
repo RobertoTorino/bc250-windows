@@ -56,6 +56,12 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+# As in ci.yml: a checkout that stands still for 30 seconds ends, and actions/checkout tries again by itself, three times
+# in all. Without these, one app's checkout held a whole release (28-12-2026).
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"      # bytes a second
+  GIT_HTTP_LOW_SPEED_TIME: "30"         # seconds under it
+
 jobs:
   plan:
     # One job for what was two (ci, then plan; owner, 17-11-2026): every job waits for a runner of its own, and
