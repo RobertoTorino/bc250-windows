@@ -15,7 +15,8 @@ pins with no sha256 yet: the apps this run releases, and those a run before rele
 failed after the apps' releases).
 
 pin writes the sha256 of <TAG>.zip from DIR/<TAG>/SHA256SUMS (the release's own, downloaded) on the sha256 line
-of that app in portal/apps.toml; the tag lines are the release commit's and stay. GitHub is asked with the gh CLI
+of that app in portal/apps.toml, and that of <TAG>-small.zip from small.sha256 beside it on the small_sha256 line
+(empty when the release has none); the tag lines are the release commit's and stay. GitHub is asked with the gh CLI
 (GH_TOKEN)."""
 
 from __future__ import annotations
@@ -111,9 +112,9 @@ def sha256_of(sums: str, asset: str) -> str:
     raise ValueError(f"SHA256SUMS does not list {asset}")
 
 
-def pin(text: str, tag: str, sha256: str) -> str:
+def pin(text: str, tag: str, sha256: str, small: str = "") -> str:
     """apps.toml with the sha256 line of the app that pins *tag* set (one added after its tag line when it has
-    none); everything else stays as it is. ValueError when no app pins *tag*."""
+    none), and its small_sha256 line set to *small*; everything else stays as it is. ValueError when no app pins *tag*."""
     match = _TAG.match(tag)
     start = re.search(rf"^\[apps\.{re.escape(match['app'])}\]\s*$", text, re.M) if match else None
     if start is None:
@@ -126,6 +127,9 @@ def pin(text: str, tag: str, sha256: str) -> str:
     block, count = re.subn(r'^sha256 = ".*"$', f'sha256 = "{sha256}"', block, count=1, flags=re.M)
     if count != 1:
         block = re.sub(r'^(tag = ".*"\n)', rf'\g<1>sha256 = "{sha256}"\n', block, count=1, flags=re.M)
+    block, count = re.subn(r'^small_sha256 = ".*"$', f'small_sha256 = "{small}"', block, count=1, flags=re.M)
+    if count != 1 and small:
+        block = re.sub(r'^(sha256 = ".*"\n)', rf'\g<1>small_sha256 = "{small}"\n', block, count=1, flags=re.M)
     return text[:start.end()] + block + text[end:]
 
 
@@ -148,7 +152,9 @@ def main(argv: list[str]) -> int:
             return 0
         for tag in args.tags:
             sha = sha256_of((args.sums / tag / "SHA256SUMS").read_text(encoding="utf-8"), f"{tag}.zip")
-            text = pin(text, tag, sha)
+            sums = args.sums / tag / "small.sha256"
+            small = sha256_of(sums.read_text(encoding="utf-8"), f"{tag}-small.zip") if sums.is_file() else ""
+            text = pin(text, tag, sha, small)
             print(f"pinned {tag} ({sha[:16]}…)")
     except (OSError, ValueError) as exc:
         print(f"suite_release.py {args.step}: {exc}", file=sys.stderr)

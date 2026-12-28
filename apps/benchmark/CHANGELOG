@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 14:30:52
+
+Added. An update is faster and takes less room: the installer moves the program out of the portal's folder, so the files it shares with the other apps stay one file on the disk.
+
 Changelog: 28-12-2026 12:52:24
 
 Release 0.17.0.

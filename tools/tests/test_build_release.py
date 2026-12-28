@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import sys
 import zipfile
 from pathlib import Path
@@ -289,12 +290,42 @@ def test_a_windows_apps_zip(windows_app, windows, tmp_path):
     assert "engine.ps1" in beside and "install.ps1" not in beside and "run.ps1" not in beside
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     assert (out / "SHA256SUMS").read_bytes() == f"{digest}  {archive.name}\n".encode()
+    small = out / f"{DAT_TAG}-small.zip"
+    digest = hashlib.sha256(small.read_bytes()).hexdigest()
+    assert (out / "small.sha256").read_bytes() == f"{digest}  {small.name}\n".encode()
+    with zipfile.ZipFile(small) as zf:
+        left = json.loads(zf.read(f"{DAT_TAG}/shared.json"))["files"]
+        kept = set(zf.namelist())
+    library = "program/_internal/avcodec-61.dll"
+    assert left == {"_internal/avcodec-61.dll": [hashlib.sha256(b"").hexdigest(), 0]}
+    assert kept == names - {f"{DAT_TAG}/{library}"} | {f"{DAT_TAG}/shared.json"}       # together the whole release
+    assert f"{DAT_TAG}/shared.json" not in names
     notes = (out / "notes.md").read_text()
     assert f"powershell -ExecutionPolicy Bypass -File {DAT_TAG}\\install.ps1" in notes
     assert "use the portal, not this file" in notes and "Added. The app." in notes
     stage, _note = br.portal_stage()
     assert stage == "" or f"**{stage}:**" not in notes                  # only a portal release says the stage
     assert br.build(DAT_TAG, tmp_path / "again").read_bytes() == archive.read_bytes()       # reproducible
+
+
+def test_a_small_zip_holds_only_the_apps_own_files(tmp_path, monkeypatch):
+    """What is the app's stays in: its program, package, images, core, native module and base_library.zip. The rest is
+    named in shared.json. Too much of its own stops the build: then every update would download it."""
+    release = tmp_path / "release"
+    own = ("App.exe", "_internal/base_library.zip", "_internal/images/a.webp", "_internal/plain/sounds/a.ogg",
+           "_internal/bc250_core/fonts/a.ttf", "_internal/link_core/link_core.pyd", "_internal/engine.ps1")
+    shared = ("_internal/python312.dll", "_internal/PyQt6/Qt6/bin/Qt6Core.dll", "_internal/av.libs/x.dll")
+    for name in own + shared:
+        write(release / "program" / name, name)
+    names = {"plain", "images", "bc250_core", "engine.ps1", "link_core"}
+    archive = br.write_small_zip(release, "win-plain-v1.0.0", tmp_path, 0, names)
+    with zipfile.ZipFile(archive) as zf:
+        assert {n.removeprefix("win-plain-v1.0.0/program/") for n in zf.namelist() if "/program/" in n} == set(own)
+        assert set(json.loads(zf.read("win-plain-v1.0.0/shared.json"))["files"]) == set(shared)
+    assert not (release / "shared.json").exists()
+    monkeypatch.setattr(br, "SMALL_LIMIT", 100)
+    with pytest.raises(SystemExit, match="an update would be slow"):
+        br.write_small_zip(release, "win-plain-v1.0.0", tmp_path, 0, names)
 
 
 def test_an_app_without_install_ps1_is_refused(windows, tmp_path):

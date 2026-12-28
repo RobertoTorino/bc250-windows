@@ -208,8 +208,17 @@ Stop-IfOldRuns
 Info "Installing $AppName in $AppDir"
 $New = "$AppDir.new"
 Remove-IfThere $New
-New-Item -ItemType Directory -Force -Path $New | Out-Null
-Copy-Item -Path (Join-Path $Program '*') -Destination $New -Recurse -Force
+# The portal's release folder is on the same disk: its program moves, so the files it shares with other programs stay
+# shared. A download is copied, and so is a program that cannot move.
+$Moved = $false
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $New) | Out-Null
+if ($Src.StartsWith((Join-Path $env:LOCALAPPDATA "$Suite\"), [StringComparison]::OrdinalIgnoreCase)) {
+    try { Move-Item -LiteralPath $Program -Destination $New -ErrorAction Stop; $Moved = $true } catch { Remove-IfThere $New }
+}
+if (-not $Moved) {
+    New-Item -ItemType Directory -Force -Path $New | Out-Null
+    Copy-Item -Path (Join-Path $Program '*') -Destination $New -Recurse -Force
+}
 foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'MANUAL.md') {
     if (Test-Path -LiteralPath (Join-Path $Src $file)) { Copy-Item -LiteralPath (Join-Path $Src $file) -Destination $New }
 }

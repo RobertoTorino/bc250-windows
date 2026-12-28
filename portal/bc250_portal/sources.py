@@ -6,20 +6,26 @@ is pinned yet, the release's SHA256SUMS) and unpacked without ever writing outsi
 installs from releases only (owner, 03-12-2026): a Windows app's installer needs the built program, which a checkout
 does not have. portal\\run.ps1 starts the portal from the checkout, and an app's own run.ps1 starts the app.
 
-The extracted folder is kept under the portal's state dir, so the matching uninstaller is at hand later; after an
-install the app's other folders there (older releases) are removed.
+Every program of the suite carries the same Python and Qt, so most of a release is on the computer already. A release
+also has <tag>-small.zip, without those files: its shared.json names each one with its SHA-256. The portal looks for
+them in the programs that are installed, its own first, and puts them in the release folder as hard links: one file on
+the disk, seen in each program's folder. When one of them is missing, it fetches the whole release.
+
+The extracted folder is kept under the portal's state dir, so the matching uninstaller is at hand later; the installer
+moves the program out of it. After an install the app's other folders there (older releases) are removed.
 Nothing here is Qt: the GUI runs prepare() in a worker thread."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import urllib.request
 import zipfile
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from bc250_core import applog
@@ -32,6 +38,8 @@ Download = Callable[[str, Path], None]          # url, destination file
 # A release folder is named by its tag; one without the prefix an earlier portal kept, before the tags had win-
 _RELEASE_FOLDER = re.compile(r"^(?:win-)?(?P<key>[a-z0-9-]+)-v\d+\.\d+\.\d+$")
 TIMEOUT = 30
+SHARED = "shared.json"                          # in a small release: the files it leaves out, tools/build_release.py
+PROGRAM = "program"
 
 
 class SourceError(RuntimeError):
@@ -76,6 +84,21 @@ def safe_extract(archive: Path, dest: Path) -> None:
         zf.extractall(dest)
 
 
+def shared_files(folder: Path) -> dict[str, tuple[str, int]]:
+    """What a small release leaves out: each file's path in program/, with its SHA-256 and size. SourceError for a
+    list that cannot be read, or that names a path outside program/."""
+    try:
+        data = json.loads((folder / SHARED).read_text(encoding="utf-8"))
+        files = {str(name): (str(sha).lower(), int(size)) for name, (sha, size) in data["files"].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise SourceError(f"{SHARED} could not be read: {exc}") from exc
+    root = (folder / PROGRAM).resolve()
+    for name in files:
+        if root not in (root / name).resolve().parents:
+            raise SourceError(f"{SHARED}: {name} points outside the folder")
+    return files
+
+
 @dataclass
 class Sources:
     """Prepares the folder an app's install/uninstall commands run in."""
@@ -83,21 +106,98 @@ class Sources:
     work: Path                                  # <state dir>/releases
     repo_url: str = SUITE_REPO_URL
     download: Download | None = None
+    suite: Path | None = None                   # the folder with every app's own; None: whole releases only
+    _sums: dict[tuple[int, int, int, int], str] = field(default_factory=dict, repr=False)
 
     def folder(self, entry: AppEntry) -> Path:
         return self.work / entry.tag
 
-    def prepare(self, entry: AppEntry) -> Path:
+    def prepare(self, entry: AppEntry, program: bool = True) -> Path:
         """The folder with the app's installer, fetched when needed. A release folder is reused, since a tag never
-        changes."""
+        changes. An install (*program*) needs the program in it too, which the install before it moved out."""
         folder = self.folder(entry)
-        if (folder / ".complete").is_file():
+        if (folder / ".complete").is_file() and (not program or (folder / PROGRAM).is_dir()):
             return folder
-        return self._fetch(entry, folder)
-
-    def _fetch(self, entry: AppEntry, folder: Path) -> Path:
         if self.download is None:
             raise SourceError("no download function configured")
+        if self.suite is not None and entry.sha256 and entry.small_sha256:
+            try:
+                return self._fetch_small(entry, folder)
+            except (SourceError, OSError) as exc:
+                applog.result(f"{entry.name}: the whole release is downloaded, the small one is not enough: {exc}")
+        return self._fetch(entry, folder)
+
+    def downloaded(self, entry: AppEntry) -> int:
+        """The bytes of the release that have come in."""
+        part = self.work / f".{entry.tag}.part"
+        sizes = []
+        for asset in (entry.asset, entry.small_asset):
+            try:
+                sizes.append((part / asset).stat().st_size)
+            except OSError:
+                continue
+        return max(sizes, default=0)
+
+    def _programs(self) -> Iterator[Path]:
+        """The installed programs' folders: the portal's first, since most files are in it."""
+        portal = self.suite / "portal" / "app"
+        yield portal
+        yield from (path for path in sorted(self.suite.glob("*/app")) if path != portal)
+
+    def _has(self, path: Path, sha: str, size: int) -> bool:
+        """Whether *path* is the file asked for. A file is read once, however many programs share it."""
+        try:
+            stat = path.stat()
+            if stat.st_size != size:
+                return False
+            key = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+            if key not in self._sums:
+                self._sums[key] = sha256_of(path)
+        except OSError:
+            return False
+        return self._sums[key] == sha
+
+    def _fetch_small(self, entry: AppEntry, folder: Path) -> Path:
+        """The release from its small zip and the files that are here already. SourceError when one is missing."""
+        tmp = self.work / f".{entry.tag}.part"
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        tmp.mkdir(parents=True)
+        try:
+            archive = tmp / entry.small_asset
+            self.download(f"{self.repo_url}/releases/download/{entry.tag}/{entry.small_asset}", archive)
+            if sha256_of(archive) != entry.small_sha256:
+                raise SourceError(f"{entry.small_asset} does not match its checksum")
+            unpacked = tmp / "x"
+            safe_extract(archive, unpacked)
+            inner = unpacked / entry.tag
+            programs = [path for path in self._programs() if path.is_dir()]
+            found: dict[str, Path] = {}
+            files = shared_files(inner)
+            for name, (sha, size) in files.items():
+                here = next((path / name for path in programs if self._has(path / name, sha, size)), None)
+                if here is not None:
+                    found[name] = here
+            if len(found) != len(files):
+                missing = next(name for name in files if name not in found)
+                raise SourceError(f"{len(files) - len(found)} of its files are not on this computer, such as "
+                                  f"{Path(missing).name}")
+            for name, here in found.items():
+                target = inner / PROGRAM / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    os.link(here, target)
+                except OSError:                 # another drive, or a file system without hard links
+                    shutil.copy2(here, target)
+            if folder.exists():
+                shutil.rmtree(folder)
+            inner.rename(folder)
+            (folder / ".complete").write_text(entry.sha256 + "\n", encoding="utf-8")
+            return folder
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def _fetch(self, entry: AppEntry, folder: Path) -> Path:
         base = f"{self.repo_url}/releases/download/{entry.tag}"
         tmp = self.work / f".{entry.tag}.part"
         if tmp.exists():

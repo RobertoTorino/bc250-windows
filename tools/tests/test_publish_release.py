@@ -34,7 +34,7 @@ def publish(tmp_path: Path, state: str, *extra: str, tag: str = TAG) -> list[str
     (bin_dir / "gh").write_text(GH, encoding="utf-8", newline="\n")
     (bin_dir / "gh").chmod(0o755)
     dist = tmp_path / "dist"
-    dist.mkdir()
+    dist.mkdir(exist_ok=True)
     for name in (f"{tag}.zip", "SHA256SUMS", "notes.md"):
         (dist / name).write_text("x", encoding="utf-8")
     (dist / "title.txt").write_text("BC250 Windows Suite: Portal 4.1.0", encoding="utf-8")
@@ -58,6 +58,15 @@ def test_a_new_release_is_published_with_its_tag_on_the_commit(tmp_path):
 def test_an_app_release_is_never_latest(tmp_path):
     create = publish(tmp_path, "none", tag="win-gpu-v0.6.2")[-1]
     assert create.startswith("release create win-gpu-v0.6.2 ") and "--latest=false" in create
+
+
+def test_an_apps_small_zip_goes_up_with_it(tmp_path):
+    tag = "win-gpu-v0.6.2"
+    (tmp_path / "dist").mkdir()
+    for name in (f"{tag}-small.zip", "small.sha256"):
+        (tmp_path / "dist" / name).write_text("x", encoding="utf-8")
+    create = publish(tmp_path, "none", tag=tag)[-1]
+    assert f"{tag}-small.zip" in create and "small.sha256" in create
 
 
 def test_a_draft_run_makes_a_draft(tmp_path):

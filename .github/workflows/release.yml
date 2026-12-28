@@ -237,7 +237,7 @@ jobs:
           # A release made a moment ago can be missing from GitHub's lookup for a while: try again, then name the tag
           for tag in "${tags[@]}"; do
             for try in 1 2 3 4 5 6; do
-              gh release download "$tag" --pattern SHA256SUMS --dir "sums/$tag" --clobber && break
+              gh release download "$tag" --pattern SHA256SUMS --pattern small.sha256 --dir "sums/$tag" --clobber && break
               [ "$try" -lt 6 ] || { echo "$tag: GitHub has no release of it" >&2; exit 1; }
               sleep 10
             done

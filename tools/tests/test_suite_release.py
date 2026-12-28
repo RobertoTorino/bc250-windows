@@ -102,6 +102,14 @@ def test_pin_sets_only_the_sha256_line_of_that_app():
     assert text.endswith(f'tag = "win-new-v0.1.0"\nsha256 = "{other}"\n')
 
 
+def test_pin_sets_the_checksum_of_the_small_zip_too():
+    small = "ef" * 32
+    text = sr.pin(MANIFEST, "win-sftp-v3.1.0", SHA, small)
+    assert f'sha256 = "{SHA}"\nsmall_sha256 = "{small}"\n' in text
+    again = sr.pin(text, "win-sftp-v3.1.0", SHA)                         # a release without one: an old pin goes
+    assert 'small_sha256 = ""' in again and small not in again
+
+
 def test_pin_refuses_a_tag_the_manifest_does_not_pin():
     with pytest.raises(ValueError, match="does not pin win-sftp-v3.0.0"):
         sr.pin(MANIFEST, "win-sftp-v3.0.0", SHA)
@@ -124,6 +132,9 @@ def test_pin_on_the_command_line(tmp_path, monkeypatch, capsys):
     (tmp_path / "sums" / "win-sftp-v3.1.0" / "SHA256SUMS").write_text(f"{'12' * 32}  win-sftp-v3.1.0.zip\n")
     assert sr.main(["pin", str(tmp_path / "sums"), "win-sftp-v3.1.0"]) == 0
     assert f'sha256 = "{"12" * 32}"' in manifest.read_text(encoding="utf-8")
+    (tmp_path / "sums" / "win-sftp-v3.1.0" / "small.sha256").write_text(f"{'34' * 32}  win-sftp-v3.1.0-small.zip\n")
+    assert sr.main(["pin", str(tmp_path / "sums"), "win-sftp-v3.1.0"]) == 0
+    assert f'small_sha256 = "{"34" * 32}"' in manifest.read_text(encoding="utf-8")
     before = manifest.read_bytes()
     assert sr.main(["pin", str(tmp_path / "sums"), "win-new-v0.1.0"]) == 1            # no SHA256SUMS: nothing written
     assert "suite_release.py pin" in capsys.readouterr().err and manifest.read_bytes() == before

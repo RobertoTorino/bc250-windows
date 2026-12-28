@@ -14,6 +14,7 @@ import pytest
 from bc250_portal.manifest import RENAMED, AppEntry
 from bc250_portal.sources import (
     Records, SourceError, Sources, expected_sha256, fetch_portal, is_installed, safe_extract,
+    sha256_of,
 )
 from conftest import SUITE, install_program
 
@@ -54,7 +55,7 @@ def test_expected_sha256():
 def test_release_download_verified_with_sha256sums(tmp_path):
     assets = tmp_path / "assets"
     assets.mkdir()
-    digest = make_zip(assets / ENTRY.asset, {"install.ps1": b"echo hi\n"}, top=ENTRY.tag)
+    digest = make_zip(assets / ENTRY.asset, {"install.ps1": b"echo hi\n", "program/a.exe": b"MZ"}, top=ENTRY.tag)
     (assets / "SHA256SUMS").write_text(f"{digest}  {ENTRY.asset}\n")
     fake = FakeRelease(assets)
     sources = Sources(tmp_path / "work", repo_url="https://github.com/o/r", download=fake)
@@ -64,6 +65,9 @@ def test_release_download_verified_with_sha256sums(tmp_path):
                          "https://github.com/o/r/releases/download/compute-v1.0.0/SHA256SUMS"]
     fake.urls.clear()
     assert sources.prepare(ENTRY) == folder and fake.urls == []        # a tag never changes: reused
+    shutil.rmtree(folder / "program")                                   # the installer moved it out
+    assert sources.prepare(ENTRY, program=False) == folder and fake.urls == []      # an uninstall needs none
+    assert (sources.prepare(ENTRY) / "program" / "a.exe").is_file() and fake.urls    # an install fetches it again
     sources.forget(ENTRY)
     assert not folder.exists()
 
@@ -80,6 +84,108 @@ def test_pinned_sha256_wins_and_mismatch_refuses(tmp_path):
     with pytest.raises(SourceError, match="does not match its checksum"):
         Sources(tmp_path / "w2", download=fake).prepare(wrong)
     assert not (tmp_path / "w2" / ENTRY.tag).exists()
+
+
+LIBRARY = b"Qt" * 5000
+
+
+def small_release(tmp_path: Path, name: str = "_internal/Qt6Core.dll", data: bytes = LIBRARY) -> tuple[AppEntry, FakeRelease]:
+    """ENTRY pinned with its whole and its small release, which leaves out *name*."""
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    own = {"install.ps1": b"x", "program/Win-CU-Unlock.exe": b"MZ"}
+    whole = make_zip(assets / ENTRY.asset, {**own, "program/_internal/Qt6Core.dll": data}, top=ENTRY.tag)
+    shared = json.dumps({"files": {name: [hashlib.sha256(data).hexdigest(), len(data)]}}).encode()
+    small = make_zip(assets / ENTRY.small_asset, {**own, "shared.json": shared}, top=ENTRY.tag)
+    return replace(ENTRY, sha256=whole, small_sha256=small), FakeRelease(assets)
+
+
+def installed(suite: Path, app: str, data: bytes = LIBRARY) -> Path:
+    path = suite / app / "app" / "_internal" / "Qt6Core.dll"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(data)
+    return path
+
+
+def asked(fake: FakeRelease) -> list[str]:
+    return [url.rsplit("/", 1)[1] for url in fake.urls]
+
+
+@pytest.mark.parametrize("app", ["portal", "win-other"])
+def test_a_small_release_takes_the_shared_files_from_an_installed_program(tmp_path, app):
+    """Only the small zip is fetched. The shared file is the installed one, not a copy: one file on the disk."""
+    entry, fake = small_release(tmp_path)
+    here = installed(tmp_path / "suite", app)
+    sources = Sources(tmp_path / "suite" / "portal" / "releases", download=fake, suite=tmp_path / "suite")
+    folder = sources.prepare(entry)
+    assert asked(fake) == [entry.small_asset]
+    assert (folder / "program" / "Win-CU-Unlock.exe").is_file()
+    assert (folder / "program" / "_internal" / "Qt6Core.dll").samefile(here)
+    shutil.rmtree(folder)                                                 # one program's link goes, the file stays
+    assert here.read_bytes() == LIBRARY
+
+
+@pytest.mark.parametrize("data", [None, b"Xt" * 5000, b"older"])
+def test_the_whole_release_when_a_shared_file_is_missing_or_another(tmp_path, data):
+    entry, fake = small_release(tmp_path)
+    if data is not None:
+        installed(tmp_path / "suite", "portal", data)
+    sources = Sources(tmp_path / "work", download=fake, suite=tmp_path / "suite")
+    folder = sources.prepare(entry)
+    assert asked(fake) == [entry.small_asset, entry.asset]
+    assert (folder / "program" / "_internal" / "Qt6Core.dll").read_bytes() == LIBRARY
+
+
+def test_the_whole_release_without_a_small_one_that_is_right(tmp_path):
+    """No pin of the small zip, a pin that is not of this release, one that is gone, and a portal without the suite's
+    folder: each time the whole release, checked against its own pin."""
+    entry, fake = small_release(tmp_path)
+    installed(tmp_path / "suite", "portal")
+    for name, case, suite in (("a", replace(entry, small_sha256=""), tmp_path / "suite"),
+                              ("b", replace(entry, small_sha256="0" * 64), tmp_path / "suite"),
+                              ("c", replace(entry, sha256="", small_sha256="0" * 64), tmp_path / "suite"),
+                              ("d", entry, None)):
+        fake.urls.clear()
+        if name == "c":
+            (fake.folder / "SHA256SUMS").write_text(f"{entry.sha256}  {entry.asset}\n")
+        folder = Sources(tmp_path / name, download=fake, suite=suite).prepare(case)
+        assert entry.asset in asked(fake) and (folder / "program" / "_internal" / "Qt6Core.dll").is_file()
+        assert (entry.small_asset in asked(fake)) is (name == "b")
+    (fake.folder / entry.small_asset).unlink()
+    assert Sources(tmp_path / "e", download=fake, suite=tmp_path / "suite").prepare(entry).is_dir()
+
+
+def test_a_copy_where_the_disk_has_no_links(tmp_path, monkeypatch):
+    entry, fake = small_release(tmp_path)
+    here = installed(tmp_path / "suite", "portal")
+
+    def refuse(*_args):
+        raise OSError("no links here")
+    monkeypatch.setattr("bc250_portal.sources.os.link", refuse)
+    folder = Sources(tmp_path / "work", download=fake, suite=tmp_path / "suite").prepare(entry)
+    copy = folder / "program" / "_internal" / "Qt6Core.dll"
+    assert copy.read_bytes() == LIBRARY and not copy.samefile(here)
+
+
+def test_a_shared_file_never_lands_outside_the_program(tmp_path):
+    entry, fake = small_release(tmp_path, name="../../../evil.dll")
+    installed(tmp_path / "suite", "portal")
+    folder = Sources(tmp_path / "work", download=fake, suite=tmp_path / "suite").prepare(entry)
+    assert asked(fake)[-1] == entry.asset and folder.is_dir()                 # refused: the whole release instead
+    assert not list(tmp_path.rglob("evil.dll"))
+
+
+def test_a_shared_file_is_read_once_for_all_apps(tmp_path, monkeypatch):
+    entry, fake = small_release(tmp_path)
+    installed(tmp_path / "suite", "portal")
+    read = []
+    real = sha256_of
+    monkeypatch.setattr("bc250_portal.sources.sha256_of", lambda path: read.append(path.name) or real(path))
+    sources = Sources(tmp_path / "work", download=fake, suite=tmp_path / "suite")
+    for _ in range(3):
+        sources.prepare(entry)
+        sources.forget(entry)
+    assert read.count("Qt6Core.dll") == 1
 
 
 def test_the_portal_update_keeps_its_zip_beside_the_folder(tmp_path):

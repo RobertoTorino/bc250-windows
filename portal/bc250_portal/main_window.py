@@ -1045,12 +1045,8 @@ class MainWindow(QMainWindow):
         return self.by_key.get(entry.key, entry)
 
     def downloaded_text(self, entry: AppEntry) -> str:
-        """How much of the release has come in: " 40 MB", or "" before the first bytes (the part file the download
-        writes, sources.prepare)."""
-        try:
-            size = (self.sources.work / f".{entry.tag}.part" / entry.asset).stat().st_size
-        except OSError:
-            return ""
+        """How much of the release has come in: " 40 MB", or "" before the first bytes (sources.downloaded)."""
+        size = self.sources.downloaded(entry)
         return f" {size / 1_000_000:.0f} MB" if size else ""
 
     def show_counts(self) -> None:
@@ -2344,12 +2340,12 @@ class MainWindow(QMainWindow):
         applog.action(f"{what}: {entry.name} ({(known if what == 'Uninstall' else entry.tag) or 'version unknown'})")
         self.progress_timer.start()
         self.refresh()
-        self.worker.start(lambda: self._prepare(entry))
+        self.worker.start(lambda: self._prepare(entry, action))
 
-    def _prepare(self, entry: AppEntry) -> Path | Exception:
+    def _prepare(self, entry: AppEntry, action: str) -> Path | Exception:
         """Worker thread: fetch or stage the app. Returns the folder, or the error to show."""
         try:
-            return self.sources.prepare(entry)
+            return self.sources.prepare(entry, program=action == "install")
         except (SourceError, OSError) as exc:
             return exc
 

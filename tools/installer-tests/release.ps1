@@ -118,6 +118,61 @@ $rc = Invoke-Commands 'log-uninstall' $got.uninstall
 Check 'exit 0' { $rc -eq 0 }
 Check 'the program and the Start-menu entry gone' { -not @($Detect | Where-Object { Test-Path $_ }).Count -and -not (Test-Path $Menu) }
 
+Write-Host '== 5. an update from the small zip, with the files the portal has'
+# The portal's program is stood in for by the app's own, under the name of the portal's folder. The commands run in
+# the portal's release folder, so the installer moves the program and the shared files stay one file on the disk.
+$SuiteHome = Join-Path $env:LOCALAPPDATA 'bc250-windows-suite'
+$fetch = @'
+import json, shutil, sys
+from dataclasses import replace
+from pathlib import Path
+from bc250_portal import MANIFEST
+from bc250_portal.manifest import load
+from bc250_portal.sources import Sources, expected_sha256
+
+key, tag, dist, suite, whole = sys.argv[1], sys.argv[2], *map(Path, sys.argv[3:6])
+sums = [(dist / name).read_text(encoding="utf-8") for name in ("SHA256SUMS", "small.sha256")]
+entry = next(e for e in load(MANIFEST) if e.key == key)
+entry = replace(entry, tag=tag, sha256=expected_sha256(sums[0], f"{tag}.zip"),
+                small_sha256=expected_sha256(sums[1], f"{tag}-small.zip"))
+shutil.copytree(whole, suite / "portal" / "app")
+asked = []
+
+def download(url, dest):
+    asked.append(url.rsplit("/", 1)[1])
+    shutil.copy(dist / asked[-1], dest)
+
+folder = Sources(suite / "portal" / "releases", download=download, suite=suite).prepare(entry)
+print(json.dumps({"folder": str(folder), "asked": asked}))
+'@
+Set-Content -LiteralPath (Join-Path $T 'small.py') -Value $fetch -Encoding utf8
+$Whole = Join-Path $T "releases\work\$Tag\program"
+$env:PYTHONPATH = "$(Join-Path $Suite 'portal');$(Join-Path $Suite 'core')"
+$rc = Native 'log-small' $Python @((Join-Path $T 'small.py'), $Key, $Tag, $Dist, $SuiteHome, $Whole)
+$env:PYTHONPATH = ''
+$install, $uninstall = $got.install, $got.uninstall
+$got = $null
+if ($rc -eq 0) { $got = (Get-Content -LiteralPath (Join-Path $T 'log-small') | Select-Object -Last 1) | ConvertFrom-Json }
+Check 'only the small zip fetched, under a quarter of the whole one' {
+    $got -and (@($got.asked) -join ',') -eq "$Tag-small.zip" -and
+        (Get-Item (Join-Path $Dist "$Tag-small.zip")).Length * 4 -lt (Get-Item $Zip).Length
+}
+$rc = Invoke-Commands 'log-install2' $install
+$Installed = Split-Path -Parent $Detect[0]
+Check 'installed, the same files as from the whole release' {
+    $rc -eq 0 -and -not (Compare-Object @(Get-ChildItem $Whole -Recurse -File | ForEach-Object { $_.FullName.Substring($Whole.Length) + $_.Length }) `
+        @(Get-ChildItem $Installed -Recurse -File | Where-Object { $_.Name -notin 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'MANUAL.md' -or $_.DirectoryName -ne $Installed } |
+            ForEach-Object { $_.FullName.Substring($Installed.Length) + $_.Length }))
+}
+$Qt = '_internal\PyQt6\Qt6\bin\Qt6Core.dll'
+Check 'Qt shared with the portal: one file, two links' {
+    @(& fsutil hardlink list (Join-Path $Installed $Qt)).Count -eq 2
+}
+$rc = Invoke-Commands 'log-uninstall2' $uninstall
+Check "uninstalled, the portal's files untouched" {
+    $rc -eq 0 -and -not (Test-Path $Installed) -and (Test-Path (Join-Path $SuiteHome "portal\app\$Qt"))
+}
+
 if ($script:fail -eq 0) {
     Write-Host 'ALL OK'
 } else {

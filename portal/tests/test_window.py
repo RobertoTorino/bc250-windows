@@ -32,7 +32,7 @@ class FakeSources(Sources):
         super().__init__(work)
         self.prepared: list[str] = []
 
-    def prepare(self, entry):
+    def prepare(self, entry, program=True):
         self.prepared.append(entry.key)
         folder = self.folder(entry)
         folder.mkdir(parents=True, exist_ok=True)
@@ -1721,7 +1721,7 @@ def test_minimize_hides_the_portal_in_the_tray(window, monkeypatch):
 
 
 def test_an_unexpected_error_while_preparing_frees_the_window(window, monkeypatch):
-    def broken(entry):
+    def broken(entry, program=True):
         raise RuntimeError("no folder")
     said = []
     monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the portal's log takes it: not in a test

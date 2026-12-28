@@ -456,6 +456,10 @@ diff -r /tmp/a /tmp/b
 A portal tag also needs the releases of Board Test and Quickfix. Download each `<tag>.zip` with its `SHA256SUMS`
 into a folder of its own under one folder. Add `--bundle` with that folder to the build line.
 
+An app's release also has `<tag>-small.zip` and its checksum in `small.sha256`. It is the zip the portal downloads for
+an update. The build stops when the small zip is over the limit in `tools/build_release.py` (`SMALL_LIMIT`). Then
+a package's files are in it, and every update would be slow. The workflow pins its checksum as `small_sha256`.
+
 The checksum pinned in `apps.toml` is always the one of the published release. That is also why the release tests
 pin their own local builds instead of the published ones.
 

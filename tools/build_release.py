@@ -18,6 +18,11 @@ An app is built the same way: <tag>.zip with program/ (its EXE_NAME.exe), instal
 THIRD-PARTY-NOTICES.txt and MANUAL.md, its wiki chapter. An app without install.ps1 is refused. Every tag gets
 SHA256SUMS, notes.md and title.txt (the release's title). The tag's version must equal the app's VERSION.
 
+An app also gets <tag>-small.zip, with its checksum in small.sha256: the same release without the files that come from
+Python, Qt and the other packages. Its shared.json names each of those with its SHA-256 and size. The portal takes
+them from the programs that are installed already (bc250_portal/sources.py), so an update downloads what changed. A
+small zip over SMALL_LIMIT stops the build: something of the packages is in it then.
+
 An app with a native core (native/Cargo.toml, Win PS Remote Play's Rust module) is built with it. The module is
 built and installed in this Python first (tools/build_native.sh), goes in as a hidden import at the app's version,
 and FFmpeg's notice names the FFmpeg linked into it. An app's binaries.toml pins the third-party programs it carries
@@ -35,6 +40,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -55,6 +61,9 @@ INDEX_URL = "https://github.com/RobertoTorino/bc250-windows/releases/latest"
 _TAG = re.compile(r"^(?P<app>[a-z0-9-]+)-v(?P<version>\d+\.\d+\.\d+)$")
 WINDOWS = sys.platform == "win32"
 NOTICES = "THIRD-PARTY-NOTICES.txt"
+SHARED = "shared.json"                      # the files a small zip leaves out: bc250_portal/sources.py reads it
+SMALL_SUMS = "small.sha256"
+SMALL_LIMIT = 12_000_000                    # bytes; most apps' own files are 3 to 4 MB
 FFMPEG_LICENSE = ROOT / "tools" / "licenses" / "ffmpeg.txt"
 FFMPEG_LIBRARY = "avcodec-*.dll"            # one of the five FFmpeg libraries Qt Multimedia ships
 
@@ -349,16 +358,43 @@ def notices(stage: Path, exe_name: str, program: Path, what: str = "portal",
     return "\n".join(parts)
 
 
-def write_zip(root: Path, top: str, dest: Path, epoch: int) -> None:
-    """root/ packed as top/: sorted entries, each with the commit time (not before 1980, zip's first year)."""
+def write_zip(root: Path, top: str, dest: Path, epoch: int, without: frozenset[Path] = frozenset()) -> None:
+    """root/ packed as top/, but the files of *without*: sorted entries, each with the commit time (not before 1980,
+    zip's first year)."""
     when = time.gmtime(max(epoch, 315532800))[:6]
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
         for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
-            if path.is_file():
+            if path.is_file() and path not in without:
                 info = zipfile.ZipInfo(f"{top}/{path.relative_to(root).as_posix()}", date_time=when)
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o644 << 16
                 zf.writestr(info, path.read_bytes())
+
+
+def shared_of(program: Path, own: set[str]) -> list[Path]:
+    """The files of a built *program* that are not the app's: everything in _internal/ but what is named in *own* (its
+    package, images, core, its native module) and base_library.zip, which PyInstaller writes anew for each program."""
+    internal = program / "_internal"
+    return [path for path in sorted(internal.rglob("*")) if path.is_file()
+            and path.relative_to(internal).parts[0].split(".")[0] not in own
+            and path.relative_to(internal).parts[0] not in own | {"base_library.zip"}]
+
+
+def write_small_zip(release: Path, tag: str, out: Path, epoch: int, own: set[str]) -> Path:
+    """out/<tag>-small.zip: *release* without the files of shared_of(), and shared.json with their checksums."""
+    program = release / "program"
+    shared = shared_of(program, own)
+    listed = {path.relative_to(program).as_posix(): [sha256_of(path), path.stat().st_size] for path in shared}
+    (release / SHARED).write_text(json.dumps({"files": listed}, indent=1, sort_keys=True) + "\n", encoding="utf-8",
+                                  newline="\n")
+    archive = out / f"{tag}-small.zip"
+    write_zip(release, tag, archive, epoch, frozenset(shared))
+    (release / SHARED).unlink()
+    size = archive.stat().st_size
+    if size > SMALL_LIMIT:
+        raise SystemExit(f"{archive.name} is {size / 1e6:.0f} MB, over the {SMALL_LIMIT / 1e6:.0f} MB an app's own files "
+                         "may take: an update would be slow. See what is in it, or raise SMALL_LIMIT.")
+    return archive
 
 
 def app_package(src: Path) -> Path:
@@ -467,6 +503,9 @@ def build_zip(app: str, tag: str, out: Path, epoch: int, bundles: list[Path] | N
         out.mkdir(parents=True, exist_ok=True)
         archive = out / f"{tag}.zip"
         write_zip(release, tag, archive, epoch)
+        if not portal:
+            own = {path.name for path in stage.iterdir()} | {path.stem for path in stage.iterdir()}
+            write_small_zip(release, tag, out, epoch, own | ({native} if native else set()))
     return archive
 
 
@@ -509,11 +548,13 @@ def build_app(tag: str, version: str, app: str, src: Path, out: Path) -> Path:
     digest = sha256_of(archive)
     # LF, as sha256sum -c reads it: Windows' text mode writes CRLF
     (out / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n", encoding="utf-8", newline="\n")
+    small = out / f"{tag}-small.zip"
+    (out / SMALL_SUMS).write_text(f"{sha256_of(small)}  {small.name}\n", encoding="utf-8", newline="\n")
     core = (ROOT / "core" / "VERSION").read_text(encoding="utf-8").strip()
     notes = [f"## {tag}", "",
              f"> **To install the suite, use the portal, not this file:** the newest portal, the "
              f"[latest release]({INDEX_URL}), installs, updates and removes {app} for you and checks every download. "
-             "This zip is what the portal downloads. Install it by hand only without the portal.", "",
+             "Install this zip by hand only without the portal. The small zip is for the portal alone.", "",
              f"Built for Windows (x64) with Python, Qt and the suite core `bc250_core` {core} inside. There is "
              "nothing else to install.", "",
              "### Install", "", "In PowerShell, in the folder you downloaded it to:", "", "```powershell",

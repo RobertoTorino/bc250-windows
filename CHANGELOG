@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 14:30:52
+
+Added. Each app release has a small zip beside the whole one, without the files the suite's programs share (tools/build_release.py). The release workflow publishes it and pins its checksum. The build stops when a small zip is over 12 MB. tools/tests/test_shared_files.py fails when an app's installer copies its program in place of moving it.
+
 Changelog: 28-12-2026 06:55:51
 
 Added. tools/tests/test_app_logs.py fails when a line of an app's log lacks its tags, and when Win PS Remote Play, Win XB Remote Play or Win SFTP Manager let core write their messages in the log.

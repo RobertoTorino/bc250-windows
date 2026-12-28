@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Publishes one release of the BC250 Windows Suite from build_release.py's folder: <tag>.zip (the portal's or an
-# app's), SHA256SUMS, the title (title.txt) and the notes (notes.md). The release workflow
+# app's), SHA256SUMS, an app's <tag>-small.zip and small.sha256, the title (title.txt) and the notes (notes.md). The release workflow
 # (release.yml) runs it with gh signed in (GH_TOKEN, GH_REPO).
 #
 #   publish_release.sh TAG COMMIT DIR            # published; the tag is made on COMMIT when it is not there yet
@@ -18,6 +18,9 @@ tag=$1 commit=$2 dir=$3 draft=false
 title=$(cat "$dir/title.txt")             # the suite's and the app's names (build_release.py's release_title)
 prefix=$(tr -d '[:space:]' < "$(dirname "${BASH_SOURCE[0]}")/../TAG_PREFIX")     # the suite's tags: win-...
 assets=("$dir/$tag.zip" "$dir/SHA256SUMS")
+for small in "$dir/$tag-small.zip" "$dir/small.sha256"; do
+    if [ -f "$small" ]; then assets+=("$small"); fi
+done
 
 state() {                                 # draft, published or none
     local is_draft

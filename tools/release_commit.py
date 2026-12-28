@@ -10,7 +10,7 @@ release commit, as the Nexus Release Tool writes it, has one parent and only mod
 * a Cargo.lock: only the version line of our own crate, whose package has no ``source`` (a dependency has one);
 * CHANGELOGs: entries put on top, each a ``Changelog:`` line, a blank line and one line ``Release x.y.z. ...`` or
   ``Version x.y.z. ...``, the old text unchanged under them;
-* a portal's apps.toml: only ``tag = "..."`` and ``sha256 = "..."`` lines changed, each in place.
+* a portal's apps.toml: only ``tag``, ``sha256`` and ``small_sha256`` lines changed, each in place.
 
 Anything else (an added, removed or renamed file, any other changed line, a merge) is not, and CI on the commit
 itself decides as before.
@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SEMVER = r"\d+\.\d+\.\d+"
 ENTRY = re.compile(r"Changelog: \d\d-\d\d-\d{4} \d\d:\d\d:\d\d\n\n(?:Release|Version) " + SEMVER + r"\.[^\n]*\n\n")
-PIN_LINE = re.compile(r'(tag|sha256) = "[^"\n]*"')
+PIN_LINE = re.compile(r'(tag|sha256|small_sha256) = "[^"\n]*"')
 COPY_LINES = {                          # tools/check_versions.py's PATTERNS, one line each, the version as group 1
     ".py": re.compile(r'__version__ = "(' + SEMVER + r')"[ \t]*(?:#.*)?'),
     ".sh": re.compile(r'VERSION="(' + SEMVER + r')"[ \t]*(?:#.*)?'),

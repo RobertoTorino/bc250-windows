@@ -46,6 +46,7 @@ class AppEntry:
     summary: str
     tag: str
     sha256: str = ""
+    small_sha256: str = ""                      # of <tag>-small.zip, the release without the shared files; "": none
     required: bool = False
     changes_board: bool = False
     # board_change: for an app that changes the board, what it touches, what stays after a reboot or a power off,
@@ -99,6 +100,11 @@ class AppEntry:
         """The release asset: <tag>.zip, which unpacks into a folder named <tag>."""
         return f"{self.tag}.zip"
 
+    @property
+    def small_asset(self) -> str:
+        """The release without the files other programs of the suite have too (tools/build_release.py)."""
+        return f"{self.tag}-small.zip"
+
 
 def version_tuple(version: str) -> tuple[int, int, int]:
     major, minor, patch = (int(p) for p in version.split("."))
@@ -122,6 +128,9 @@ def _entry(key: str, raw: dict) -> AppEntry:
     sha = str(raw.get("sha256", "")).lower()
     if not _SHA256.match(sha):
         raise ManifestError(f"[{table}.{key}] sha256 must be empty or 64 hex digits")
+    small = str(raw.get("small_sha256", "")).lower()
+    if not _SHA256.match(small):
+        raise ManifestError(f"[{table}.{key}] small_sha256 must be empty or 64 hex digits")
     short = raw.get("short", "")
     if not isinstance(short, str):
         raise ManifestError(f"[{table}.{key}] short must be a string")
@@ -139,7 +148,7 @@ def _entry(key: str, raw: dict) -> AppEntry:
                                                all(isinstance(s, str) and s for s in item) for item in launch):
         raise ManifestError(f"[{table}.{key}] launch must be a list of [label, command] pairs")
     entry = AppEntry(key=key, name=raw["name"], summary=raw["summary"], tag=raw["tag"], sha256=sha,
-                     required=bool(raw.get("required", False)), changes_board=bool(raw.get("changes_board", False)),
+                     small_sha256=small, required=bool(raw.get("required", False)), changes_board=bool(raw.get("changes_board", False)),
                      board_change=" ".join(board_change.split()), category=category,
                      install=_strings(key, "install", raw.get("install")),
                      uninstall=_strings(key, "uninstall", raw.get("uninstall")),

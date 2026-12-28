@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4345 test functions (4345 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4357 test functions (4357 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -52,9 +52,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 41 |  |
-| [portal](#portal) | 22 | 273 |  |
-| [tools](#tools) | 55 | 348 |  |
-| **All** | | **4345** | **0 s** |
+| [portal](#portal) | 22 | 279 |  |
+| [tools](#tools) | 56 | 354 |  |
+| **All** | | **4357** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -4129,7 +4129,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-273 tests in 22 files.
+279 tests in 22 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4280,6 +4280,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_sources.py` | `test_expected_sha256` |  |  | Expected sha256. |
 | `test_sources.py` | `test_release_download_verified_with_sha256sums` |  |  | Release download verified with sha256sums. |
 | `test_sources.py` | `test_pinned_sha256_wins_and_mismatch_refuses` |  |  | Pinned sha256 wins and mismatch refuses. |
+| `test_sources.py` | `test_a_small_release_takes_the_shared_files_from_an_installed_program` |  |  | Only the small zip is fetched. |
+| `test_sources.py` | `test_the_whole_release_when_a_shared_file_is_missing_or_another` |  |  | The whole release when a shared file is missing or another. |
+| `test_sources.py` | `test_the_whole_release_without_a_small_one_that_is_right` |  |  | No pin of the small zip, a pin that is not of this release, one that is gone, and a portal without the suite's folder: each time the whole release, checked against its own pin. |
+| `test_sources.py` | `test_a_copy_where_the_disk_has_no_links` |  |  | A copy where the disk has no links. |
+| `test_sources.py` | `test_a_shared_file_never_lands_outside_the_program` |  |  | A shared file never lands outside the program. |
+| `test_sources.py` | `test_a_shared_file_is_read_once_for_all_apps` |  |  | A shared file is read once for all apps. |
 | `test_sources.py` | `test_the_portal_update_keeps_its_zip_beside_the_folder` |  |  | The portal's own update (owner, 04-11-2026): checked against SHA256SUMS (or the sha256 given), unpacked into <work>/<tag> with <tag>.zip beside it, so install.ps1 records the build; the folder is emptied first. |
 | `test_sources.py` | `test_download_errors` |  |  | Download errors. |
 | `test_sources.py` | `test_wrong_top_folder` |  |  | Wrong top folder. |
@@ -4409,7 +4415,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-348 tests in 55 files.
+354 tests in 56 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4443,6 +4449,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_build_release.py` | `test_the_portal_zip_is_reproducible` |  |  | The portal zip is reproducible. |
 | `test_build_release.py` | `test_latest_changes` |  |  | Latest changes. |
 | `test_build_release.py` | `test_a_windows_apps_zip` |  |  | An app with install.ps1 is built as the portal is: <tag>.zip with program/ (its EXE_NAME.exe), install.ps1, LICENSE, the notices and its wiki chapter as MANUAL.md. |
+| `test_build_release.py` | `test_a_small_zip_holds_only_the_apps_own_files` |  |  | What is the app's stays in: its program, package, images, core, native module and base_library.zip. |
 | `test_build_release.py` | `test_an_app_without_install_ps1_is_refused` |  |  | An app without install ps1 is refused. |
 | `test_build_release.py` | `test_a_windows_app_is_built_on_windows_only` |  |  | A windows app is built on windows only. |
 | `test_build_release.py` | `test_a_windows_app_needs_its_programs_name` |  |  | A windows app needs its programs name. |
@@ -4649,6 +4656,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_no_window.py` | `test_the_check_sees_each_kind_of_call` |  |  | The check sees each kind of call. |
 | `test_pin_app.py` | `test_pin_changes_only_that_app` |  |  | Pin changes only that app. |
 | `test_pin_app.py` | `test_pin_last_table_and_missing_app` |  |  | Pin last table and missing app. |
+| `test_pin_app.py` | `test_pin_empties_the_checksum_of_the_small_zip` |  |  | It is the old release's: the portal would refuse the new one's small zip. |
 | `test_pin_app.py` | `test_pin_adds_the_sha256_line_a_new_app_lacks` |  |  | A new app is listed with its first tag and no sha256 line until that release exists (apps.toml allows it): the pin adds the line after the tag, in its place, and leaves the rest alone. |
 | `test_pin_app.py` | `test_main_writes_the_manifest` |  |  | A pin from the command line writes the tag and sha256 lines of portal/apps.toml. |
 | `test_portal_icons.py` | `test_the_portal_tile_is_the_suites_icon` |  |  | portal.webp is the suite's own icon, by its pixels at 32 px as below; the other tiles are category icons (tests/test_icons.py). |
@@ -4663,6 +4671,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_private.py` | `test_the_check_sees_a_path_and_a_log` |  |  | The check sees a path and a log. |
 | `test_publish_release.py` | `test_a_new_release_is_published_with_its_tag_on_the_commit` |  |  | A new release is published with its tag on the commit. |
 | `test_publish_release.py` | `test_an_app_release_is_never_latest` |  |  | An app release is never latest. |
+| `test_publish_release.py` | `test_an_apps_small_zip_goes_up_with_it` |  |  | An apps small zip goes up with it. |
 | `test_publish_release.py` | `test_a_draft_run_makes_a_draft` |  |  | A draft run makes a draft. |
 | `test_publish_release.py` | `test_a_draft_there_already_is_made_anew` |  |  | A draft there already is made anew. |
 | `test_publish_release.py` | `test_a_release_out_already_is_left_alone_by_a_draft_run` |  |  | A release out already is left alone by a draft run. |
@@ -4680,6 +4689,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_script_help.py` | `test_help_is_the_header_comment` |  |  | Help is the header comment. |
 | `test_script_help.py` | `test_the_tools_scripts_print_their_header_as_help` |  |  | tools/*.sh with --help print the comment under the SPDX line, and do nothing else. |
 | `test_script_help.py` | `test_the_release_and_tour_scripts_have_help` |  |  | The release and tour scripts have help. |
+| `test_shared_files.py` | `test_the_installer_moves_the_program` |  |  | The installer moves the program. |
+| `test_shared_files.py` | `test_every_app_pins_a_small_release` |  |  | Each app has the line; the release workflow fills it in beside sha256. |
 | `test_spdx.py` | `test_every_text_file_opens_with_its_license_line` |  |  | Every text file opens with its license line. |
 | `test_spdx.py` | `test_the_line_may_follow_a_shebang_or_front_matter` |  |  | The line may follow a shebang or front matter. |
 | `test_stage.py` | `test_readme_and_wiki_follow_the_portal_stage` |  |  | Readme and wiki follow the portal stage. |
@@ -4694,6 +4705,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_suite_release.py` | `test_a_portal_out_already_releases_nothing_but_apps_need_a_bump` |  |  | A portal out already releases nothing but apps need a bump. |
 | `test_suite_release.py` | `test_only_the_portal_a_withdrawal_for_instance` |  |  | Only the portal a withdrawal for instance. |
 | `test_suite_release.py` | `test_pin_sets_only_the_sha256_line_of_that_app` |  |  | Pin sets only the sha256 line of that app. |
+| `test_suite_release.py` | `test_pin_sets_the_checksum_of_the_small_zip_too` |  |  | Pin sets the checksum of the small zip too. |
 | `test_suite_release.py` | `test_pin_refuses_a_tag_the_manifest_does_not_pin` |  |  | Pin refuses a tag the manifest does not pin. |
 | `test_suite_release.py` | `test_the_checksum_comes_from_the_releases_own_sha256sums` |  |  | The checksum comes from the releases own sha256sums. |
 | `test_suite_release.py` | `test_pin_on_the_command_line` |  |  | Pin on the command line. |

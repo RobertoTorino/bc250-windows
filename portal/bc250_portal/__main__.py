@@ -44,7 +44,8 @@ def main() -> int:
         applog.result(f"The app list could not be read: {exc}", logging.ERROR)
         QMessageBox.critical(None, APP_NAME, f"The app list could not be read:\n\n{exc}")
         return 1
-    sources = Sources(state_dir() / "releases", download=http_download(INFO.user_agent))
+    sources = Sources(state_dir() / "releases", download=http_download(INFO.user_agent),
+                      suite=state_dir().parent)
     # One instance: a second launch brings the running window to the front and exits.
     if instance.already_running(INFO.app_id):
         return 0

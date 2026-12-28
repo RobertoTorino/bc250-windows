@@ -6,7 +6,8 @@
 
 Without --sha256 the checksum is read from the release's SHA256SUMS on GitHub. Only the tag and sha256 lines of
 that app's [apps.<app>] table change (a table without a sha256 line, a new app before its first release, gets one
-after its tag line); comments and layout stay. Afterwards bump portal/VERSION as
+after its tag line), and its small_sha256 line is emptied, since that zip is another release's: the portal downloads
+the whole release then. The release workflow fills it in (suite_release.py). Comments and layout stay. Afterwards bump portal/VERSION as
 tools/check_manifest.py asks (at least as much as the app moved) and add the app release to the portal CHANGELOG."""
 
 from __future__ import annotations
@@ -52,6 +53,7 @@ def pin(text: str, app: str, tag: str, sha256: str) -> str:
     block, count = re.subn(r'^sha256 = ".*"$', f'sha256 = "{sha256}"', block, count=1, flags=re.M)
     if count != 1:                              # a new app is listed without one until its first release
         block = re.sub(r'^(tag = ".*"\n)', rf'\g<1>sha256 = "{sha256}"\n', block, count=1, flags=re.M)
+    block = re.sub(r'^small_sha256 = ".*"$', 'small_sha256 = ""', block, count=1, flags=re.M)
     return text[:start.end()] + block + text[end:]
 
 

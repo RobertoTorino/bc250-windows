@@ -260,6 +260,12 @@ that install, the Development tab's tile opens it too.
   exactly those zips from the suite's GitHub releases. It checks each one against the SHA-256 pinned there. Until
   one is pinned, it checks against the release's `SHA256SUMS`. Then it unpacks the zip, and it never writes
   outside its folder.
+- **Small downloads:** the apps use the same Python and Qt, and the portal has them too. So the portal downloads only
+  an app's own files, about 4 MB. It takes the shared files from the programs that are installed, and checks each one
+  against the checksum in the release. When one is missing or different, it downloads the whole release, about 40 to
+  50 MB.
+- **Shared files take their room once.** Windows shows them in the folder of every app, as hard links to one file on the
+  disk. When you remove an app, the other apps keep them.
 - **Updates:** an orange dot marks every app whose installed version differs from the one this portal pins. Update in its
   menu installs the pinned version. The orange notice beside the name counts
   these apps and the apps that need a reinstall, for example **● 2 updates, 1 reinstall**. Press it to list each one

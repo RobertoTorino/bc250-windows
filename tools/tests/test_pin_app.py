@@ -35,6 +35,12 @@ def test_pin_last_table_and_missing_app():
         pin_app.pin(text, "b", "win-b-v1.0.0", SHA)
 
 
+def test_pin_empties_the_checksum_of_the_small_zip():
+    """It is the old release's: the portal would refuse the new one's small zip."""
+    text = f'[apps.a]\ntag = "win-a-v1.0.0"\nsha256 = "{SHA}"\nsmall_sha256 = "{SHA}"\n'
+    assert pin_app.pin(text, "a", "win-a-v1.0.1", "ef" * 32).endswith(f'sha256 = "{"ef" * 32}"\nsmall_sha256 = ""\n')
+
+
 def test_pin_adds_the_sha256_line_a_new_app_lacks():
     """A new app is listed with its first tag and no sha256 line until that release exists (apps.toml allows it):
     the pin adds the line after the tag, in its place, and leaves the rest alone."""

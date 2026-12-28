@@ -605,6 +605,10 @@ It installs:
 
 - **The app** under `%LOCALAPPDATA%\bc250-windows-suite\<app-id>\app\`. It is one program, `<App-Name>.exe`, built
   with PyInstaller. It carries the Python, Qt and `bc250_core` it was tested with, so the app needs no venv.
+  An app has a second zip, `<tag>-small.zip`, without the files that come from Python, Qt and the other packages. Its
+  `shared.json` names them with their checksums. The portal's `Sources` finds them in the installed programs and links
+  them into the release folder. The installer then moves the program out of that folder. A copy would make each file
+  double again.
 - **A Start-menu entry** in the BC250 Windows Suite folder, and a Desktop shortcut. Both point at the program by
   its full path.
 
@@ -638,6 +642,7 @@ check. The tests of `tools/check-release.ps1` set both too.
     - It builds the app's release with `tools/build_release.py` and checks the zip against its `SHA256SUMS`.
     - The portal's `Sources` fetches the release from a local folder, checks it and unpacks it.
     - The portal's `Sources` refuses a copy of the zip with one byte changed.
+    - It installs again from the small zip, and checks that Qt is one file with two links.
     - The install and uninstall commands of the app's entry in `portal/apps.toml` run in the unpacked folder.
 - **`./test.sh`** runs every test folder in the repository. These are core, tools, `dev/`, the portal and the
   apps.
