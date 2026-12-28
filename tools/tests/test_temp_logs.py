@@ -5,6 +5,7 @@ open file. The website's stills failed on it (owner, 28-12-2026)."""
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -26,6 +27,7 @@ def test_it_closes_the_log(path):
     assert "applog.close(" in text or "close_log()" in text, f"{path.name} leaves the log open in its temporary home"
 
 
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg is not on the PATH: the tour's recorder starts it")
 def test_the_websites_stills_are_made_and_nothing_is_left(tmp_path):
     temp, out = tmp_path / "temp", tmp_path / "out"
     temp.mkdir()

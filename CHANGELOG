@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 06:14:46
+
+Fixed. The test of the website's stills is skipped where ffmpeg is missing, as on GitHub, where it failed. tools/portal_shots.py closes the portal's log when the tour does not start too, so the message names the real cause.
+
 Changelog: 28-12-2026 00:39:31
 
 Fixed. The stills of the portal for the website are made again (tools/portal_shots.py). The portal has a log now, and Windows could not delete the temporary folder while that log was open. The tour of an app (tools/app_tour.py) closes its log in the same way. A test fails when a tool leaves the log open.

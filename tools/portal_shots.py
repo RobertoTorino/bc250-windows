@@ -36,11 +36,11 @@ def shoot(out: Path) -> list[Path]:
     with tempfile.TemporaryDirectory(prefix="portal-shots-") as folder:
         home = Path(folder)
         portal_tour.prepare_home(home)
-        tour = portal_tour.Tour(Path(os.devnull), 1, home)
-        tour.ffmpeg.kill()                          # no video: only frames
         try:
+            tour = portal_tour.Tour(Path(os.devnull), 1, home)
+            tour.ffmpeg.kill()                      # no video: only frames
             written = stills(tour, out)
-        finally:
+        finally:                                    # also when the tour did not start, or the open log hides why
             portal_tour.close_log()
     stamp = out / "portal.stamp"
     stamp.write_text(portal_tour.fingerprint() + "\n", encoding="utf-8", newline="\n")
