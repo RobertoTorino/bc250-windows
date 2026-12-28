@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 18:27:06
+
+Fixed. tools/tests/test_pin_app.py failed after the first release with small zips, because apps.toml then has their checksums. It checks apps.toml with and without them now.
+
 Changelog: 28-12-2026 18:01:33
 
 Fixed. A release waited 58 minutes for one app, because its copy of the repository stood still at GitHub. git now gives up after 30 seconds there too, and the checkout tries again, three times in all (.github/workflows/release.yml). tools/tests/test_hang_limit.py checks it.

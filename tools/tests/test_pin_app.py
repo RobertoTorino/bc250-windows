@@ -17,14 +17,18 @@ spec.loader.exec_module(pin_app)
 SHA = "ab" * 32
 
 
-def test_pin_changes_only_that_app():
+@pytest.mark.parametrize("small", ["", "cd" * 32], ids=["before a release", "after a release"])
+def test_pin_changes_only_that_app(small):
+    """In the suite's own apps.toml, in both states it can have: a release fills in small_sha256."""
     text = (TOOLS.parent / "portal" / "apps.toml").read_text(encoding="utf-8")
+    text = re.sub(r'^small_sha256 = ".*"$', f'small_sha256 = "{small}"', text, flags=re.M)
     block = text[text.index("[apps.check]"):]
     old_tag, old_sha = (re.search(rf'^{f} = "(.*)"$', block, re.M)[1] for f in ("tag", "sha256"))
     new = pin_app.pin(text, "check", "win-check-v9.9.9", SHA)
     changed = [(a, b) for a, b in zip(text.splitlines(), new.splitlines()) if a != b]
     assert changed == [(f'tag = "{old_tag}"', 'tag = "win-check-v9.9.9"'),
-                       (f'sha256 = "{old_sha}"', f'sha256 = "{SHA}"')]
+                       (f'sha256 = "{old_sha}"', f'sha256 = "{SHA}"'),
+                       *([(f'small_sha256 = "{small}"', 'small_sha256 = ""')] if small else [])]
     assert len(new.splitlines()) == len(text.splitlines())
 
 

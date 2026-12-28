@@ -4656,7 +4656,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_no_window.py` | `test_a_background_command_shows_no_window` |  |  | A background command shows no window. |
 | `test_no_window.py` | `test_what_is_left_out_is_still_there` |  |  | What is left out is still there. |
 | `test_no_window.py` | `test_the_check_sees_each_kind_of_call` |  |  | The check sees each kind of call. |
-| `test_pin_app.py` | `test_pin_changes_only_that_app` |  |  | Pin changes only that app. |
+| `test_pin_app.py` | `test_pin_changes_only_that_app` |  |  | In the suite's own apps.toml, in both states it can have: a release fills in small_sha256. |
 | `test_pin_app.py` | `test_pin_last_table_and_missing_app` |  |  | Pin last table and missing app. |
 | `test_pin_app.py` | `test_pin_empties_the_checksum_of_the_small_zip` |  |  | It is the old release's: the portal would refuse the new one's small zip. |
 | `test_pin_app.py` | `test_pin_adds_the_sha256_line_a_new_app_lacks` |  |  | A new app is listed with its first tag and no sha256 line until that release exists (apps.toml allows it): the pin adds the line after the tag, in its place, and leaves the rest alone. |
