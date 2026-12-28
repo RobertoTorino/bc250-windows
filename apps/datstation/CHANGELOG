@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 0.20.0.
+
 Changelog: 28-12-2026 08:02:53
 
 Added. The app's log says what was loaded or opened, and marks a failure as an error.

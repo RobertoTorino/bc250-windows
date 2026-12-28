@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 0.19.0.
+
 Changelog: 28-12-2026 08:01:19
 
 Added. The app's log says what was opened or read, and why it failed, also in the part that runs as administrator. It has no values of the BIOS.

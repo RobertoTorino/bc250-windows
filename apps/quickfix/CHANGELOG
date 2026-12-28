@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 0.20.0.
+
 Changelog: 28-12-2026 07:54:19
 
 Added. The app's log says which tools are missing, what is installed, what is turned on or off, and why that failed. It never has your account's name or ID.

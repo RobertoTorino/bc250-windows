@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 0.2.0.
+
 Changelog: 28-12-2026 08:12:57
 
 Added. The app's own log tells what you pressed, which settings changed and what came of it. What a chosen row says stays out of it.

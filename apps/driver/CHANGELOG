@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 0.18.0.
+
 Changelog: 28-12-2026 07:37:45
 
 Added. The app's log says which driver the GPU runs, when the driver's logs are turned on or off or go off by themselves, and each step on the Practice page, as practice.

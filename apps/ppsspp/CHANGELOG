@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 1.3.0.
+
 Changelog: 28-12-2026 08:10:00
 
 Added. The log has the suite's new line form: when, Logwatch, the level, the app, what kind of line it is, and the text. A line is an ACTION (what was pressed), a CHANGE (a setting) or a RESULT (what came of it). The tab that shows the log has the same lines.

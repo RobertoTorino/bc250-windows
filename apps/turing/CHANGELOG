@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 0.19.0.
+
 Changelog: 28-12-2026 08:00:25
 
 Added. The app's log says when the screen comes or goes, which settings change, and why something failed. It never has the place of the weather or your own text.

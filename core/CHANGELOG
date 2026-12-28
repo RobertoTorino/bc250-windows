@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:25
+
+Version 1.17.0.
+
 Changelog: 28-12-2026 08:13:53
 
 Added. applog.line() gives a line as the log has it, for an app that shows its own log.

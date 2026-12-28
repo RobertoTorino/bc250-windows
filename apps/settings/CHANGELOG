@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 12:52:24
+
+Release 0.17.0.
+
 Changelog: 28-12-2026 08:05:46
 
 Added. The app's log says what Apply and Undo all were asked, what changed, and what Windows refused, also in the part that runs as administrator.
