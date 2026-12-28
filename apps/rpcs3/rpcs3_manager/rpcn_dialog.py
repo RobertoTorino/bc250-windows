@@ -5,16 +5,17 @@ all in RPCS3's own files, from where RPCS3 signs in when a game starts."""
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from PyQt6.QtWidgets import (QCheckBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
                              QVBoxLayout, QWidget)
 
-from bc250_core import window_title
+from bc250_core import applog, window_title
 from bc250_core.updates import UpdateChecker, failure_text
 from bc250_core.widgets import hint_label
 
-from . import rpcn, style, userdata
+from . import APP_ID, rpcn, style, userdata
 
 RPCN_PAGE = "https://wiki.rpcs3.net/index.php?title=Help:Netplay"
 KEPT = "unchanged: type a new one to change it"
@@ -130,13 +131,22 @@ class RpcnDialog(QDialog):
         self.resend_button.setEnabled(idle and account)
         self.save_button.setEnabled(idle and (account or not self.use.isChecked()))
 
-    def _say(self, text: str, ok: bool = True) -> None:
+    def _say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
+        self._log(text, ok, kind)
         self.result_label.setText(text)
         self.result_label.setStyleSheet("" if ok else f"color:{style.BAD};")
 
+    def _log(self, text: str, ok: bool, kind: str) -> None:
+        """What the window says, in the app's log. The account's name and what was typed are never written."""
+        for field in (self.npid, self.email, self.password, self.token):
+            typed = field.text().strip()
+            if len(typed) > 2:
+                text = text.replace(typed, "the account")
+        applog.logger(APP_ID).log(logging.INFO if ok else logging.ERROR, "%s", text, extra={"kind": kind})
+
     def _start(self, text: str, job) -> None:
         if self.worker.start(job):
-            self._say(text)
+            self._say(text, kind=applog.ACTION)
             self._update_buttons()
 
     def _worker_failed(self, error: BaseException) -> None:

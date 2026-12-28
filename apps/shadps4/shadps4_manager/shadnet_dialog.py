@@ -5,18 +5,19 @@ when a game starts."""
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
                              QPushButton, QVBoxLayout, QWidget)
 
-from bc250_core import window_title
+from bc250_core import applog, window_title
 from bc250_core.full import design, popups
 from bc250_core.theme import ring
 from bc250_core.updates import UpdateChecker, failure_text
 from bc250_core.widgets import accent, current_theme, hint_label
 
-from . import shadnet, style, userdata
+from . import APP_ID, shadnet, style, userdata
 
 SHADNET_PAGE = "https://github.com/shadps4-emu/shadNet"
 
@@ -146,13 +147,22 @@ class ShadNetDialog(QDialog):
         self.try_button.setEnabled(idle and account)
         self.save_button.setEnabled(idle and bool(self.users) and (account or not self.use.isChecked()))
 
-    def _say(self, text: str, ok: bool = True) -> None:
+    def _say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
+        self._log(text, ok, kind)
         self.result_label.setText(text)
         self.result_label.setStyleSheet("" if ok else f"color:{style.BAD};")
 
+    def _log(self, text: str, ok: bool, kind: str) -> None:
+        """What the window says, in the app's log. The account's name and what was typed are never written."""
+        for field in (self.npid, self.email, self.password, self.key):
+            typed = field.text().strip()
+            if len(typed) > 2:
+                text = text.replace(typed, "the account")
+        applog.logger(APP_ID).log(logging.INFO if ok else logging.ERROR, "%s", text, extra={"kind": kind})
+
     def _start(self, text: str, job) -> None:
         if self.worker.start(job):
-            self._say(text)
+            self._say(text, kind=applog.ACTION)
             self._update_buttons()
 
     def _worker_failed(self, error: BaseException) -> None:

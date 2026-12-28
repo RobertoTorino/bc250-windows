@@ -170,6 +170,9 @@ holds each run the game begins and ends, and why a series stopped. At the start 
 MB or more and the Windows services that run. It also gives the free memory. Before each round of keys, it says whether the
 game's window was minimized and gives the window's size.
 
+The app's own log is shorter. It has the start of a series, each run with its average, and why a series stopped. It also
+says which logs you left out, cut or deleted. [Logwatch Manager](logwatch.md) reads this log.
+
 When a screen does not come in time, or a run does not start within 30 seconds, the series pauses and asks for you. The app sends no keys, and nothing opens over the game:
 
 - A warning sound plays every 10 seconds, until you press a key or a mouse button.

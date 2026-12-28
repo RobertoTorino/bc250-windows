@@ -149,6 +149,7 @@ The window opens once. A second launch brings the open window to the front.
   Anyone with this file can use your account with the XBOX services. Windows opens this folder only to you, to
   SYSTEM and to the administrators. It stays on this computer and does not roam with your Windows account. **Sign
   out** removes it.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-console-linkb\win-console-linkb.log`: the app's log.
 - `%APPDATA%\bc250-windows-suite\win-console-linkb.ini`: whether the window is full screen.
 
 ## Privacy
@@ -170,8 +171,8 @@ The app's log masks personal details:
 - An IPv4 network address shows only its last part
 - It hides an IPv6 network address whole
 
-The log does not mask the consoles' names, such as Living room. If you gave a console your own name, check the log
-before you share it.
+The log in the window does not mask the consoles' names, such as Living room. If you gave a console your own name, check
+the log before you share it. The log file has no console's names.
 
 ## When it does not work
 

@@ -549,6 +549,17 @@ the other apps stay, and the installer names them. `--uninstall --all` then remo
 When nothing of the suite is installed, the uninstaller says so and removes nothing. It does not ask for an
 administrator. Each app's own `install.ps1 --uninstall` does the same when the app is not installed.
 
+### The log
+
+The portal's log is `%LOCALAPPDATA%\bc250-windows-suite\bc250-windows-suite\bc250-windows-suite.log`. It has a line for:
+
+- each install, update, reinstall and uninstall, with how it ended
+- each app, shortcut and forecast you open
+- each setting you change on the Settings page
+- an error the portal goes around, such as a controller that does not open
+
+It never has the place you chose for the weather. [Logwatch Manager](apps/logwatch.md) reads this log too.
+
 ### What stays after an uninstall
 
 Uninstalling an app removes the app. Two things stay on purpose:

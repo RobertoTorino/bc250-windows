@@ -8,12 +8,14 @@ the counts are one query, so the cost is small. The database is history.db in th
 
 from __future__ import annotations
 
+import logging
 import re
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.platform import app_data, expand, private
 
 from . import APP_ID
@@ -453,7 +455,8 @@ def open_history(path: Path | None = None) -> History | None:
     moved aside and a new one starts (History.recovered_from)."""
     try:
         return History(path)
-    except (sqlite3.Error, OSError):
+    except (sqlite3.Error, OSError) as error:
+        applog.result(f"The test history cannot be opened: {error}", logging.ERROR)
         return None
 
 

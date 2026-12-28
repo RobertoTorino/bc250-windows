@@ -265,6 +265,9 @@ This tab shows everything the app said and did, with the time. The log holds the
 - every change to Steam
 - every error
 
+Every line has the same form: the time, `Logwatch`, the level, the app, the kind of line and the text. The kind is ACTION
+(what you pressed), CHANGE (a setting) or RESULT (what came of it).
+
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-xenia\win-xenia.log`. The file turns over at 1 MB.
 The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
 tab. It also removes the three older files. The log holds what the app did. It holds nothing

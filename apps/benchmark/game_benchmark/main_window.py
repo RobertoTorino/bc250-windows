@@ -9,6 +9,7 @@ play is a file of some 20 MB."""
 from __future__ import annotations
 
 import datetime
+import logging
 import threading
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFileIconProvider, QFrame, QHBoxLayout, QHeaderView, QScrollArea,
                              QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bc250_core import keep
+from bc250_core import applog, keep
 from bc250_core.full import before, design, glyphs, popups
 from bc250_core.full.view import GameBox, InfoSymbol, PageButton, SymbolButton
 from bc250_core.full.window import FullWindow
@@ -116,6 +117,7 @@ class MainWindow(FullWindow):
         if restarted := runner.after_restart(self.runs_folder, self.machine):
             self.saved = restarted
             self.after_reading = "The board restarted during a series. Play goes on with it."
+            applog.shown(self.after_reading, logging.WARNING)
         self.run_page.reset(self.saved)
         self.start_looking()
         self.refresh()
@@ -402,11 +404,14 @@ class MainWindow(FullWindow):
     def checked(self, item: QTableWidgetItem) -> None:
         if item.column() != 0:
             return
-        key = f"left_out/{self.shown[item.row()].path.name}"
+        name = self.shown[item.row()].path.name
+        key = f"left_out/{name}"
         if item.checkState() == Qt.CheckState.Checked:
             self.settings.remove(key)
+            applog.change(f"Counts on Compare: {name}")
         else:
             self.settings.setValue(key, "1")
+            applog.change(f"Left out of Compare: {name}")
         self.show_game()
 
     def selected(self) -> list[logs.Entry]:
@@ -451,8 +456,10 @@ class MainWindow(FullWindow):
         start, end = dialog.part()
         if start or end:
             self.settings.setValue(f"part/{path.name}", f"{start:.1f} {end:.1f}")
+            applog.change(f"The part that counts of {path.name}: {start:.1f} s to {f'{end:.1f} s' if end else 'its end'}")
         else:
             self.settings.remove(f"part/{path.name}")
+            applog.change(f"The part that counts of {path.name}: all of it")
         self.show_logs(self.entries)
 
     def edit_log(self) -> None:
@@ -471,12 +478,17 @@ class MainWindow(FullWindow):
         if popups.ask(KeepDialog("Delete logs", items, self, high=high)) != KeepDialog.DialogCode.Accepted:
             return
         gone = keep.chosen(items)
+        if gone:
+            applog.action(f"Delete logs: {', '.join(item.label for item in gone)}")
         failed = keep.delete([path for item in gone for path in item.paths])
+        if done := sum(not item.paths[0].exists() for item in gone):
+            applog.result(f"{done} {'log' if done == 1 else 'logs'} deleted.")
         for item in gone:
             if not item.paths[0].exists():
                 self.settings.remove(f"part/{item.label}")
                 self.settings.remove(f"left_out/{item.label}")
         self.after_reading = f"Not deleted: {private(', '.join(failed))}" if failed else ""
+        applog.shown(self.after_reading, logging.ERROR)
         self.refresh()
 
     # --- The series ---------------------------------------------------------------------------------------------
@@ -487,6 +499,7 @@ class MainWindow(FullWindow):
         if profile is None or self.series is not None or self.preparing:
             return
         self.preparing, self.next = True, profile
+        applog.action(f"{'Resume' if self.resumable(profile) else 'Start'} a series: {profile.title}")
         self.show_buttons()
         self.say("Looking at the settings and the GPU's speed. After a restart, this takes 10 seconds.")
         self.checker = _Checker(self.machine)
@@ -502,6 +515,8 @@ class MainWindow(FullWindow):
         if self.closed or profile is None:
             return
         self.wrong = wrong
+        for line in wrong:
+            applog.result(f"Not ready: {line}", logging.WARNING)
         self.show_buttons()
         self.say("")
         if wrong and not popups.confirm(self, "Not ready for a benchmark", "\n".join(wrong), "Start anyway"):
@@ -529,7 +544,9 @@ class MainWindow(FullWindow):
             self.run_series(profile)
             return
         dialog = before.CheckDialog(profile.title, listed, self.settings, self, "Start benchmark")
-        if popups.ask(dialog) == before.CLOSE:
+        answer = popups.ask(dialog)
+        applog.answered(f"{dialog.windowTitle()}:", "Start benchmark" if answer == before.CLOSE else "Cancel")
+        if answer == before.CLOSE:
             chosen = dialog.chosen()
             self.preparing = True
             self.show_buttons()
@@ -542,6 +559,7 @@ class MainWindow(FullWindow):
     def set_asks(self, on: bool) -> None:
         self.settings.setValue(ASK_KEY, on)
         self.settings.sync()
+        applog.change(f"Ask before a benchmark: {'on' if on else 'off'}")
 
     def fill_menu(self, menu: popups.Menu) -> None:
         menu.add(glyphs.ask, "Ask before a benchmark", lambda: self.set_asks(not self.asks()), on=self.asks())
@@ -568,6 +586,8 @@ class MainWindow(FullWindow):
     def stop_series(self) -> None:
         """Stop after this run. A series that waits for a hand has no run going on: it ends now, and the game with it.
         Without a series, Discard the saved one: its runs that count stay with the logs."""
+        if self.series is not None or self.saved:
+            applog.action("Stop the series" if self.series is not None else f"Discard the saved series: {self.saved.get('game')}")
         if self.series is not None and self.waiting:
             self.series.abandon()
             self.say("The series stops now.")
@@ -587,13 +607,14 @@ class MainWindow(FullWindow):
 
     def open_log(self) -> None:
         if not open_path(self.runs_folder / runner.STEPS):
-            self.say("Windows did not open the log.")
+            self.say("Windows did not open the log.", logging.ERROR)
 
     def exit(self) -> None:
         """Ends the game of a series, and closes. Close leaves the game running."""
         if self.series is None:
             self.close()
             return
+        applog.action("Exit during a series")
         self.leaving = True
         self.say("The game is being ended.")
         self.series.abandon()
@@ -613,6 +634,9 @@ class MainWindow(FullWindow):
 
     def _series_done(self, finished: bool, text: str) -> None:
         self.hand_done()
+        by_hand = self.series is not None and self.series.abandoned
+        said = text if finished else f"Stopped: {text}"
+        applog.shown(said, logging.INFO if finished or by_hand else logging.ERROR)     # the window says it after the reading
         self.series = None
         self.exit_keys = True
         self.saved = runner.load(self.runs_folder)
@@ -621,13 +645,15 @@ class MainWindow(FullWindow):
             return
         self.come_back()
         self.first().setFocus()                     # it went to the next symbol when Play turned gray
-        self.after_reading = text if finished else f"Stopped: {text}"
+        self.after_reading = said
         self.ended[self.game] = text.partition(".")[0] if finished else "Stopped"
         self.refresh()                              # its runs, on Compare and Logs
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if self.series is not None:
             self.series.cancelled = True            # the game is left as it is
+            applog.result(f"The window closed during a series of {self.series.profile.title}. The game was left as it is.",
+                          logging.WARNING)
             self.machine.restore()
         self.hand_done()
         super().closeEvent(event)
@@ -690,6 +716,7 @@ class MainWindow(FullWindow):
         folder = QFileDialog.getExistingDirectory(self, "The folder with the Bazzite runs", str(self.home))
         if not folder:
             return
+        applog.action("Add Bazzite runs")
         added = logs.add_bazzite(Path(folder), self.bazzite)
         series = logs.add_history(Path(folder), self.runs_folder)
         self.after_reading = (f"{added} Bazzite {'run' if added == 1 else 'runs'} added." if added else
@@ -712,9 +739,10 @@ class MainWindow(FullWindow):
         ran_on = {system: [sorted({value for run in self.shown_runs if run.system == system
                                    and (value := getattr(run, part)) != board.NONE}) for part in ("kernel", "driver")]
                   for system in frames.SYSTEMS}
+        applog.action(f"Save the comparison: {game}")
         try:
             Path(name).write_text(report.page(game, self.stats, ran_on, self.picture()), encoding="utf-8")
         except OSError as error:
-            self.say(f"Not saved: {private(error.strerror or str(error))}")
+            self.say(f"Not saved: {private(error.strerror or str(error))}", logging.ERROR)
             return
         self.say(f"Saved as {private(name)}")

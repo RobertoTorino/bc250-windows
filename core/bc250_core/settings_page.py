@@ -24,6 +24,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QGroupBox,
                              QLabel, QSpinBox, QVBoxLayout, QWidget)
 
+from . import applog
 from .widgets import hint_label
 
 CHOICE, SWITCH, PERCENT = "choice", "switch", "percent"
@@ -160,7 +161,7 @@ class SettingsPage(QWidget):
         text = f"{setting.label}: {self.shown(setting, value)}."
         self.status.setStyleSheet("")
         self.status.setText(text)
-        self.log.info("Settings: %s", text)
+        self.log.info("Settings: %s", text, extra={"kind": applog.CHANGE})
 
 
 class SettingsDialog(QDialog):

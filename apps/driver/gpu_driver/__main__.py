@@ -6,12 +6,12 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bc250_core import __version__ as CORE_VERSION, instance
+from bc250_core import __version__ as CORE_VERSION, applog, instance
 from bc250_core.app import create_app, exec_app
 from bc250_core.full.keys import Keys
 from bc250_core.gaming import THEME
 
-from . import APP_NAME, INFO, __version__, game_logs
+from . import APP_ID, APP_NAME, INFO, __version__, game_logs
 from .main_window import MainWindow
 
 
@@ -22,6 +22,7 @@ def main() -> int:
                         "off with 0; the window starts this as administrator")
     args, qt_args = parser.parse_known_args()
     if args.game_logs is not None:
+        applog.setup(APP_ID, private=True)
         return game_logs.apply(args.game_logs)
 
     app = create_app(INFO, qt_args, theme=THEME)

@@ -22,6 +22,7 @@ also writes to the app's log (core's applog), shown in the View logs tab."""
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import time
@@ -532,7 +533,7 @@ class MainWindow(QMainWindow):
             self.say(f"RPCS3's settings could not be written: {error}", ok=False)
             return False
         if done:
-            self.say(f"RPCS3 set up: {', '.join(done)}.")
+            self.say(f"RPCS3 set up: {', '.join(done)}.", kind=applog.CHANGE)
         if self.controllers:
             self.prepare_pads()
         return True
@@ -559,19 +560,19 @@ class MainWindow(QMainWindow):
         self.settings.set("pads_for", list(self.controllers))
         if written:
             players = "; ".join(f"player {n} on {device}" for n, device in enumerate(devices, 1))
-            self.say(f"RPCS3 set up: {players}.")
+            self.say(f"RPCS3 set up: {players}.", kind=applog.CHANGE)
 
-    def say(self, text: str, ok: bool = True) -> None:
+    def say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
         self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
         self.running.setText(text)
-        self.note(text, ok)
+        self.note(text, ok, kind)
 
-    def note(self, text: str, ok: bool = True) -> None:
+    def note(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """Into the View logs tab and the log file only: something that happened, not what the window is doing now."""
-        (self.log.info if ok else self.log.error)(text)
-        stamp = time.strftime(applog.DATE)
-        self.log_page.add_line(f"{stamp} {'INFO' if ok else 'ERROR'} {text}")
+        level = logging.INFO if ok else logging.ERROR
+        self.log.log(level, "%s", text, extra={"kind": kind})
+        self.log_page.add_line(applog.line(APP_ID, text, level, kind))
 
     def on_clear_logs(self) -> None:
         """Clear logs (owner, 18-11-2026): the log the View logs tab shows emptied, the app's or the emulator's
@@ -747,7 +748,7 @@ class MainWindow(QMainWindow):
         if self.worker.start(job):
             self.running.setStyleSheet("font-weight:600;")
             self.running.setText(text)
-            self.log.info(text)
+            self.note(text, kind=applog.ACTION)
             self._update_buttons()
 
     def _worker_failed(self, error: BaseException) -> None:
@@ -790,7 +791,7 @@ class MainWindow(QMainWindow):
             return
         self.refresh()
         self.say(f"RPCS3 {folder} is in use." + ("" if folder == emulator.VERSION else
-                                                   f" This version of the app installs {emulator.VERSION}."))
+                                                   f" This version of the app installs {emulator.VERSION}."), kind=applog.CHANGE)
 
     def on_versions(self) -> None:
         """The version manager (core's BuildsDialog): every build installed and every build on GitHub."""
@@ -925,7 +926,7 @@ class MainWindow(QMainWindow):
         except OSError as error:
             self.say(f"{game.title}'s screen was not changed: {error}", ok=False)
             return
-        self.say(f"{game.title}: {userdata.SCREENS[screen]}.")
+        self.say(f"{game.title}: {userdata.SCREENS[screen]}.", kind=applog.CHANGE)
 
     def rpcs3_command(self, *args: str) -> list[str]:
         """The build of RPCS3 in use (emulator.command); it gets the app's RPCS3 folder where it is started."""
@@ -1000,7 +1001,7 @@ class MainWindow(QMainWindow):
         dialog = RpcnDialog(self.rpcs3_home, self, self.rpcn_connect, self.rpcs3_running)
         if dialog.exec():
             self.refresh()
-            self.say("RPCN settings saved in RPCS3's own files.")
+            self.say("RPCN settings saved in RPCS3's own files.", kind=applog.CHANGE)
 
     def show_exit(self) -> None:
         """Exit RPCS3 is on while RPCS3 runs."""
@@ -1023,7 +1024,7 @@ class MainWindow(QMainWindow):
         except (emulator.EmulatorError, OSError) as error:
             self.say(f"RPCS3 could not be started: {error}", ok=False)
             return
-        self.note("RPCS3's own window was opened.")
+        self.note("RPCS3's own window was opened.", kind=applog.ACTION)
 
     def on_remove_game(self) -> None:
         """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026, from the Windows Portable Suite's

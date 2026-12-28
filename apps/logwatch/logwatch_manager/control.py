@@ -125,7 +125,10 @@ def elevated_main(given: list[str]) -> int:
     except (OSError, subprocess.SubprocessError) as error:
         log.error("%s: %s failed: %s", SERVICE, given[0], error)
         return FAILED
-    log.info("%s: %s %s", SERVICE, given[0], "done" if code == DONE else f"not done: {WHY[code]}")
+    if code == DONE:
+        log.info("%s: %s done", SERVICE, given[0], extra={"kind": applog.CHANGE})
+    else:
+        log.error("%s: %s not done: %s", SERVICE, given[0], WHY[code])
     return code
 
 

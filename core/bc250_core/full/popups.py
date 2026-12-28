@@ -5,6 +5,7 @@ them as they are. The file manager's window to choose a file or a folder is the 
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, QTimer
@@ -12,6 +13,7 @@ from PyQt6.QtGui import QAction, QColor, QIcon, QPainter, QPen
 from PyQt6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QDialog, QDialogButtonBox, QLabel, QMenu,
                              QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
+from .. import applog
 from ..theme import header_font, muted, ring
 from ..widgets import MetricBox, Popups, RoundSymbol, accent, current_theme, set_popups
 from . import design, glyphs
@@ -243,20 +245,26 @@ def confirm(window: QWidget, question: str, facts: str, yes: str, no: str = "Can
     layout.addWidget(buttons)
     buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(no)
     buttons.button(QDialogButtonBox.StandardButton.Cancel).setFocus()
-    return ask(dialog) == QDialog.DialogCode.Accepted
+    agreed = ask(dialog) == QDialog.DialogCode.Accepted
+    applog.answered(question, yes if agreed else no)
+    return agreed
 
 
 class MessageBox:
     """Qt's QMessageBox in the view's look, with the same calls and answers: a question, or a message with OK. The text
     is never read as HTML unless *rich* says so, since a server or a file may have written it. *yes* and *no* are the
-    words on those buttons. Closed without an answer it is Cancel."""
+    words on those buttons. Closed without an answer it is Cancel. The app's log has the message, and of a question the
+    answer."""
 
     Button = QMessageBox.StandardButton
 
     @staticmethod
     def show(parent: QWidget | None, title: str, text: str, buttons: QMessageBox.StandardButton = Button.Ok,
              default: QMessageBox.StandardButton = Button.NoButton, *, yes: str = "", no: str = "", rich: bool = False,
-             close_ms: int = 0) -> QMessageBox.StandardButton:
+             close_ms: int = 0, level: int = logging.INFO) -> QMessageBox.StandardButton:
+        asks = buttons != QMessageBox.StandardButton.Ok
+        if not asks:
+            applog.shown(title if rich else f"{title}: {text}", level)
         dialog = QDialog(parent)
         dialog.setWindowTitle(title)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton(buttons.value))
@@ -282,8 +290,12 @@ class MessageBox:
         if close_ms:
             QTimer.singleShot(close_ms, dialog.reject)
         ask(dialog)
+        answer = QMessageBox.StandardButton(chosen[0]) if chosen else QMessageBox.StandardButton.Cancel
+        if asks:
+            button = box.button(QDialogButtonBox.StandardButton(answer.value))
+            applog.answered(title, button.text().replace("&", "") if button is not None else "Cancel")
         dialog.deleteLater()
-        return QMessageBox.StandardButton(chosen[0]) if chosen else QMessageBox.StandardButton.Cancel
+        return answer
 
     @staticmethod
     def information(parent: QWidget | None, title: str, text: str, *args, **kwargs) -> QMessageBox.StandardButton:
@@ -291,11 +303,11 @@ class MessageBox:
 
     @staticmethod
     def warning(parent: QWidget | None, title: str, text: str, *args, **kwargs) -> QMessageBox.StandardButton:
-        return MessageBox.show(parent, title, text, *args, **kwargs)
+        return MessageBox.show(parent, title, text, *args, **{"level": logging.WARNING} | kwargs)
 
     @staticmethod
     def critical(parent: QWidget | None, title: str, text: str, *args, **kwargs) -> QMessageBox.StandardButton:
-        return MessageBox.show(parent, title, text, *args, **kwargs)
+        return MessageBox.show(parent, title, text, *args, **{"level": logging.ERROR} | kwargs)
 
     @staticmethod
     def question(parent: QWidget | None, title: str, text: str,

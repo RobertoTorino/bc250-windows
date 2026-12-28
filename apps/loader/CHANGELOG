@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 07:24:28
+
+Added. The app's log says when you play, pause, stop, add or remove a game, how each game ended with its exit code, and why a game did not start. It also has what you chose to close before a game, and how many games of each system are in the list.
+
 Changelog: 28-12-2026 06:20:58
 
 Release 0.14.0.

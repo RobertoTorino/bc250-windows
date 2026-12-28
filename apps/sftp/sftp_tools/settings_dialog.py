@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from dataclasses import fields
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -19,7 +21,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bc250_core import gaming
+from bc250_core import applog, gaming
 from bc250_core.full import design, popups
 from bc250_core.theme import ring
 from bc250_core.widgets import accent, current_theme
@@ -235,6 +237,7 @@ class SettingsDialog(QDialog):
             self.time_format.currentText(),
             self.logging_max_mb.value(),
         )
+        before = current_settings()
         try:
             apply_settings(new)
         except (OSError, ValueError) as error:
@@ -242,4 +245,9 @@ class SettingsDialog(QDialog):
             PlainMessageBox.critical(self, "Could not save settings", str(error))
             return
         set_log_level(new.log_level)
+        for item in fields(new):
+            value = getattr(new, item.name)
+            if value != getattr(before, item.name):     # a folder is the user's own: only that it changed
+                shown = "" if item.name == "default_local_folder" else f": {value}"
+                applog.change(f"{item.name.replace('_', ' ').capitalize()}{shown}")
         self.accept()

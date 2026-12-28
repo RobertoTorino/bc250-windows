@@ -87,6 +87,9 @@ them off earlier. One log is 64 MB at most.
 The app deletes no log, and it sends none. To share one, open the folder and send the file yourself. Read it first. A
 log can hold the paths of your games, and a path can hold your user name.
 
+The app has a log of its own too. It says which driver the GPU runs, when the driver's logs went on or off, and why that
+failed. A step on the Practice page is in it as practice. [Logwatch Manager](logwatch.md) reads the app's log.
+
 ## The Practice page
 
 | Button | What it practices |
@@ -119,5 +122,6 @@ Each button asks first, except Check. The box under the buttons shows what the s
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-gpu-driver\app\` | The program, `Win-GPU-Driver.exe` |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-gpu-driver\win-gpu-driver.log` | The app's own log |
 | `%ProgramData%\amdgpu-wddm\logs\games` | The driver's logs. The app makes this folder at the first Record, with access rules for it |
 | `GameLogUntil` in `HKLM\SOFTWARE\amdgpu-wddm\Diagnostics` | The time until which the driver writes logs. Only Record and Stop change it |

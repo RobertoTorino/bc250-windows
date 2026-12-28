@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.updates import ReleaseInfo, latest_release
 
 from .manifest import AppEntry, ManifestError, parse
@@ -124,9 +125,12 @@ def check(repo: str, tag_prefix: str, current: list[AppEntry], user_agent: str,
             break
         except (OSError, ValueError, ManifestError):
             continue                            # a tag from before the move: the next address
+    else:
+        applog.once(f"The app versions of {release.tag} could not be read.")
     try:
         sha256 = expected_sha256(read(SUMS_URL.format(repo=repo, tag=release.tag), user_agent),
                                  f"{release.tag}.zip")
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        applog.once(f"The checksum of {release.tag} could not be read: {exc}")
         sha256 = ""                             # no build to compare: the version alone decides
     return PortalUpdate(release, changes, sha256)

@@ -24,6 +24,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core import applog
+
 DEFAULT_SERVER = "srv.shadps4.net:31313"        # shadPS4 0.21.0's own default (emulator_settings.h)
 PROTOCOL = 1
 HEADER = struct.Struct("<BHIQ")                 # packet type, command, total size, packet number
@@ -215,7 +217,8 @@ def session(log_folder: Path) -> tuple[str, str]:
         with newest.open("rb") as log:
             log.seek(max(0, newest.stat().st_size - LOG_TAIL))
             text = log.read().decode("utf-8", "replace")
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        applog.unreadable(log_folder, error)
         return "", ""
     state = ("", "")
     for line in text.splitlines():

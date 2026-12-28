@@ -4,13 +4,14 @@ where the values come from) and the actions (this board, open a dump, read the v
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import QFileDialog, QMainWindow, QMessageBox, QVBoxLayout, QWidget
 
-from bc250_core import window_title
+from bc250_core import applog, window_title
 from bc250_core import __version__ as CORE_VERSION
 from bc250_core.platform import app_data
 from bc250_core.settings import SettingsStore
@@ -67,6 +68,7 @@ class MainWindow(QMainWindow):
         try:
             loaded = biosmod.load_dump(path, self.identity())
         except (OSError, ValueError) as exc:
+            applog.result(f"Could not read {path.name}: {exc}", logging.ERROR)     # Qt's own message has no line
             QMessageBox.warning(self, window_title("Open dump"), f"Could not read {path.name}:\n{exc}")
             return False
         self.set_bios(loaded)
@@ -76,6 +78,7 @@ class MainWindow(QMainWindow):
         self.bios = loaded
         self.screen.set_bios(loaded)
         self.verdict = biosmod.verdict(loaded, self._stock_screens(loaded))
+        applog.result(f"Shown: {'a dump' if loaded.source == 'dump' else 'this board'}, {self.verdict.title}")
         self.screen.set_pages(self.about_lines(), self.bios_lines())
         self.screen.set_board_enabled(loaded.source == "dump")
 
@@ -123,6 +126,7 @@ class MainWindow(QMainWindow):
 
     def _hidden_changed(self, on: bool) -> None:
         self.settings.set("show_hidden", on)
+        applog.change(f"Show hidden items: {'on' if on else 'off'}")
 
     def open_dump(self) -> None:
         start = self.settings.get("last_dir") or str(Path.home())
@@ -130,6 +134,7 @@ class MainWindow(QMainWindow):
                                               "BIOS images (*.bin *.rom *.img *.cap);;All files (*)")
         if path:
             self.settings.set("last_dir", str(Path(path).parent))
+            applog.action(f"Open dump: {Path(path).name}")
             self.load_dump_file(Path(path))
 
     def read_values(self) -> None:
@@ -138,6 +143,7 @@ class MainWindow(QMainWindow):
         board = biosmod.load_running(dmi, None, self.tables_dir)
         keys = biosmod.stores(board)
         if not board.formsets:
+            applog.result(f"Read values: {board.note}", logging.WARNING)
             QMessageBox.information(self, window_title("Read values"), board.note)
             return
         answer = QMessageBox.question(
@@ -147,13 +153,16 @@ class MainWindow(QMainWindow):
             "It changes nothing on the board or in the BIOS.\n"
             "It skips every variable that may hold personal data.\n\n"
             "Windows will ask for an administrator's approval.")
+        applog.answered("Read values?", "Yes" if answer == QMessageBox.StandardButton.Yes else "No")
         if answer != QMessageBox.StandardButton.Yes:
             return
         try:
             values, missing = self.reader(keys, app_data(APP_ID))
         except device.DeviceError as error:
+            applog.result(str(error), logging.WARNING if "declined" in str(error) else logging.ERROR)
             QMessageBox.warning(self, window_title("Read values"), str(error))
             return
+        applog.result(f"Values read: {len(values)}. The BIOS keeps {len(missing)} to itself.")
         self.values, self.missing = values, missing
         self.load_board()
 

@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 08:04:19
+
+Added. The app's log says which tests run, which ones end with a warning or an error, which settings change and why a run did not start. The engine's own lines stay in the report.
+
 Changelog: 28-12-2026 06:20:57
 
 Release 0.19.0.

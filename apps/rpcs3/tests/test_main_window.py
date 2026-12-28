@@ -642,12 +642,13 @@ def test_the_log_tab(qapp, folders, tmp_path):
     window = _window(folders)
     lines = window.output.toPlainText().splitlines()
     assert lines[0] == "24-10-2026 22:14:00 INFO Win RPCS3 Manager 0.1.0 started"
-    assert len(lines) == 2 and lines[1].endswith(" INFO RPCS3 set up: its welcome dialog off, its exit question off, "
+    assert len(lines) == 2 and lines[1].endswith(" | INFO | Win RPCS3 Manager | CHANGE | RPCS3 set up: its welcome dialog off, its exit question off, "
                                                  "its own update check off, its dark style.")
     window.say("Steam was not changed: no Steam", ok=False)
     lines = window.output.toPlainText().splitlines()
     assert lines[-1][:19].count("-") == 2 and lines[-1][10] == " "               # DD-MM-YYYY HH:MM:SS
-    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and style.BAD in window.running.styleSheet()
+    assert lines[-1].endswith(" | ERROR | Win RPCS3 Manager | RESULT | Steam was not changed: no Steam")
+    assert style.BAD in window.running.styleSheet()
     assert private(folders["log_path"]) in window.tabs.widget(3).findChildren(QLabel)[0].text()     # rule 52
     window.close()
 

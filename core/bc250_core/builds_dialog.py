@@ -10,6 +10,7 @@ from GitHub (*available*) and how a build is installed (*install*, which may unp
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
                              QMenu, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from . import builds, window_title
+from . import applog, builds, window_title
 from .builds import Build
 from .full import popups
 from .platform import private
@@ -195,6 +196,7 @@ class BuildsDialog(QDialog):
                                       {b.version for b in self.builds})
 
     def say(self, text: str, ok: bool = True) -> None:
+        applog.shown(text, logging.INFO if ok else logging.ERROR)
         self.status.setStyleSheet("font-weight:600;" + ("" if ok else "color:#ef6c00;"))
         self.status.setText(text)
 

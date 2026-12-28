@@ -13,6 +13,7 @@ from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QLabel, QLineEdit, QTableWidgetItem, QVBoxLayout,
                              QWidget)
 
+from bc250_core import applog
 from bc250_core.full import popups
 from bc250_core.full.pages import Table
 from bc250_core.platform import private
@@ -219,6 +220,7 @@ class ConnectionPage(QWidget):
             get_logger().error("Could not save profile: %s", error)
             PlainMessageBox.critical(self, "Could not save profile", private(str(error)))
             return
+        applog.change("A profile is saved.")            # never its name, its host or its user
         self.name = name
         self.read_profiles()
         self.show_buttons()
@@ -235,6 +237,7 @@ class ConnectionPage(QWidget):
             get_logger().error("Could not delete profile: %s", error)
             PlainMessageBox.critical(self, "Could not delete profile", private(str(error)))
             return
+        applog.change("A profile is deleted.")
         if self.name == profile.name:
             self.name = ""
         self.read_profiles()

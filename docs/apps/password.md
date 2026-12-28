@@ -33,7 +33,9 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 The program goes in `%LOCALAPPDATA%\bc250-windows-suite\win-password\app`. Its settings file is
-`%APPDATA%\bc250-windows-suite\win-password.ini`. It never holds a password. Nothing goes in the registry.
+`%APPDATA%\bc250-windows-suite\win-password.ini`. It never holds a password. Its log is
+`%LOCALAPPDATA%\bc250-windows-suite\win-password\win-password.log`. It says that you made or copied a password, never the
+password or its length. Nothing goes in the registry.
 
 ## Using it
 

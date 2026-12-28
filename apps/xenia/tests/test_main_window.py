@@ -219,7 +219,7 @@ def test_xenias_window(qapp, folders, tmp_path):
     window.xenia_button.click()
     assert started == [emulator.command(folders["home"])]
     assert started[0][0].endswith("xenia_canary.exe") and started[0][1].startswith("--storage_root=")
-    assert window.output.toPlainText().splitlines()[-1].endswith(" INFO Xenia's own window was opened.")
+    assert window.output.toPlainText().splitlines()[-1].endswith(" | INFO | Win Xenia Manager | ACTION | Xenia's own window was opened.")
 
     def fails(command):
         raise OSError("no such program")
@@ -286,7 +286,8 @@ def test_the_log_tab(qapp, folders):
     window.say("Steam was not changed: no Steam", ok=False)
     lines = window.output.toPlainText().splitlines()
     assert lines[-1][:19].count("-") == 2 and lines[-1][10] == " "               # DD-MM-YYYY HH:MM:SS
-    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and style.BAD in window.running.styleSheet()
+    assert lines[-1].endswith(" | ERROR | Win Xenia Manager | RESULT | Steam was not changed: no Steam")
+    assert style.BAD in window.running.styleSheet()
     assert private(folders["log_path"]) in window.tabs.widget(3).findChildren(QLabel)[0].text()     # rule 52
     window.close()
 

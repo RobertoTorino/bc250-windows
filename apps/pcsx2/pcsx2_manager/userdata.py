@@ -23,6 +23,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.platform import app_data
 from bc250_core.ps2_games import bios_files
 
@@ -64,7 +65,8 @@ def sync_bios(source: Path, target: Path) -> list[str]:
     try:
         found = sorted((entry for entry in source.iterdir() if entry.is_file() and entry.stem.lower() in stems),
                        key=lambda entry: entry.name.casefold())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(source, error)
         return []
     copied = []
     for item in found:
@@ -97,7 +99,8 @@ def play_times(home: Path) -> dict[str, tuple[int, int]]:
     """The play time PCSX2 counted per game, serial: (seconds, last played as Unix time); {} without the file."""
     try:
         text = (home / "inis" / "playtime.dat").read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except OSError as error:
+        applog.unreadable(home / "inis" / "playtime.dat", error)
         return {}
     times: dict[str, tuple[int, int]] = {}
     for line in text.splitlines():
@@ -152,7 +155,8 @@ def last_session(home: Path) -> Session | None:
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
         ended = path.stat().st_mtime
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path, error)
         return None
     version = serial = crc = ""
     seconds, counted, last = 0, False, 0.0

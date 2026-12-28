@@ -18,6 +18,7 @@ from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QTableWidgetItem, QVBoxLayout, QWidget
 
+from bc250_core import applog
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Table, ValueBox, rows
 from bc250_core.platform import open_path, private
@@ -242,6 +243,7 @@ class InGamePage(QWidget):
             cfg = gamecfg.load(session.key)
             change(cfg)
             gamecfg.save(cfg)
+            applog.change(f"Record {cfg.title}: {'on' if cfg.enabled else 'off'}, every {cfg.interval_s:g} s")
             self._show_settings(cfg)
 
     def choose_interval(self) -> None:

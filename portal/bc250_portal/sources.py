@@ -22,6 +22,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.appinfo import SUITE_REPO_URL
 from bc250_core.platform import expand
 
@@ -208,7 +209,9 @@ class Records:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             self._data = {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
-        except (OSError, ValueError):
+        except (OSError, ValueError) as exc:
+            if not isinstance(exc, FileNotFoundError):      # the first start has none
+                applog.once(f"The record of the installed apps could not be read: {exc}")
             self._data = {}
         # An app renamed in the suite: its record moves to the new key, the tag's prefix with it (ace-queues-v0.2.0
         # under "ace-queues" is ace-v0.2.0 under "ace", and so with the suite's TAG_PREFIX before it), so the copy

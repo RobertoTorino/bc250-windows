@@ -4,6 +4,7 @@ quickfix is a tile of its own, which opens the window on its page (Win-Quickfix.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 
 from bc250_core.full.pages import Page, PagedWindow
@@ -25,10 +26,10 @@ class MainWindow(PagedWindow):
         if quickfix:
             self.open_quickfix(quickfix)
 
-    def say(self, text: str) -> None:
+    def say(self, text: str, level: int = logging.INFO) -> None:
         """What a page did can change its hint too."""
         self.hint = self.quickfixes[self.page].hint
-        super().say(text)
+        super().say(text, level)
 
     def read(self) -> None:
         """Reads the open page. What the last step said stays."""

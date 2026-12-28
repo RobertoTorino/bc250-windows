@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import keep
+from bc250_core import applog, keep
 from bc250_core.drives import game_folders, removable_drives
 from bc250_core.xbox360_games import GAMES_HOME, PACKAGE_FOLDERS, Game
 
@@ -75,7 +75,8 @@ def removal_items(game: Game, chosen: list[Path], found: list[Game], in_steam: b
     else:
         try:
             parts = sorted(folder.iterdir(), key=lambda p: (p != game.folder, p.name.upper()))
-        except OSError:
+        except OSError as error:
+            applog.unreadable(folder, error)
             parts = [game.folder]
         items = [keep.Item(str(part), ("the game" if part == game.folder else CONTENT_PARTS.get(part.name.upper(),
                                                                                                   part.name))

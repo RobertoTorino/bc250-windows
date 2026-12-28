@@ -19,6 +19,8 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from bc250_core import applog
+
 SAVED_GAME = "00000001"                 # XContentType::kSavedGame
 HEADERS = "Headers"
 PROFILE = re.compile(r"^[0-9A-Fa-f]{16}$")
@@ -59,7 +61,8 @@ class Save:
         folder = self.folder.parent.parent / HEADERS / SAVED_GAME
         try:
             return sorted(f for f in folder.iterdir() if f.is_file() and f.stem == self.folder.name)
-        except OSError:
+        except OSError as error:
+            applog.unreadable(folder, error)
             return []
 
 
@@ -73,7 +76,8 @@ def profiles(home: Path) -> list[Path]:
     try:
         return sorted(f for f in content_folder(home).iterdir()
                       if f.is_dir() and PROFILE.match(f.name) and f.name != COMMON)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(home, error)
         return []
 
 
@@ -86,7 +90,8 @@ def read_save(folder: Path) -> Save | None:
     """The save in *folder*; None for a folder without files."""
     try:
         stats = [f.stat() for f in folder.rglob("*") if f.is_file()]
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return None
     if not stats:
         return None
@@ -101,7 +106,8 @@ def find_saves(home: Path) -> list[Save]:
             for game in profile.iterdir():
                 if game.is_dir() and CODE.match(game.name) and (game / SAVED_GAME).is_dir():
                     folders += [f for f in (game / SAVED_GAME).iterdir() if f.is_dir()]
-        except OSError:
+        except OSError as error:
+            applog.unreadable(profile, error)
             continue
     saves = [save for save in map(read_save, folders) if save is not None]
     return sorted(saves, key=lambda s: s.name.lower())

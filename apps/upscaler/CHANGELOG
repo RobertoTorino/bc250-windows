@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 07:56:14
+
+Added. The app's log says when HelixSR goes into a game or out of it, when a game starts, each step of the setup, changed settings, and why something failed. A setup that fails leaves its last lines there.
+
 Changelog: 28-12-2026 06:20:58
 
 Release 0.18.0.

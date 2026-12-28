@@ -4,12 +4,13 @@ reads when it opens, when the window has the focus again and with the refresh sy
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
-from bc250_core import dualsense
+from bc250_core import applog, dualsense
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import glyphs, marks, popups
 from bc250_core.full.pages import ActionButton, ValueBox, rows
@@ -33,7 +34,7 @@ class QuickfixPage:
     def __init__(self, key: str, info: str) -> None:
         self.quickfix = BY_KEY[key]
         self.hint = ""
-        self.say: Callable[[str], None] = lambda _text: None
+        self.say: Callable[..., None] = lambda _text, _level=logging.INFO: None
         self.refresh_button = SymbolButton(glyphs.refresh, "Refresh: read everything on this page again")
         self.symbols = (self.refresh_button, InfoSymbol(about(
             APP_NAME, __version__, f'{info}<br><br><a href="{WIKI_URL}#{key_anchor(key)}">More in the wiki</a>.')))
@@ -72,7 +73,8 @@ class ToolsPage(QuickfixPage):
             button.clicked.connect(lambda _checked=False, option=group.option: self.install(option))
             self.buttons[group.option] = button
         self.sdk_button = ActionButton("Open page", "Vulkan SDK", state.VULKAN_SDK_URL)
-        self.sdk_button.clicked.connect(lambda _checked=False: self.opener(state.VULKAN_SDK_URL))
+        self.sdk_button.clicked.connect(lambda _checked=False: self.open_sdk())
+        self.missing: list[str] | None = None       # as the app's log has it
         boxes = list(self.boxes.values())
         self.contents = QWidget()
         whole = QVBoxLayout(self.contents)
@@ -87,6 +89,10 @@ class ToolsPage(QuickfixPage):
             used = f"Tests {tool.used_by}" if tool.used_by[0].isdigit() else tool.used_by
             self.boxes[tool.command].set_value("Installed" if where else "Missing",
                                                f"{used}\n{private(where) if where else 'Not found'}", OK if where else WARN)
+        gone = [tool.command for tool in self.tools if not found[tool.command]]
+        if gone != self.missing:
+            self.missing = gone
+            applog.result(f"Tools that are missing: {', '.join(gone) or 'none'}")
         script, missing = self.script or state.script(), False
         for group in state.GROUPS:
             complete = all(found[tool.command] for tool in group.tools)
@@ -100,10 +106,16 @@ class ToolsPage(QuickfixPage):
         script = self.script or state.script()
         if script is None:
             return
+        applog.action(f"Install tools in a terminal: {option}")
         try:
             self.launch(f"& '{str(script).replace(chr(39), chr(39) * 2)}' {option}")
         except (OSError, RuntimeError) as exc:
-            self.say(str(exc))
+            self.say(str(exc), logging.ERROR)
+
+    def open_sdk(self) -> None:
+        applog.action("Open the page of the Vulkan SDK")
+        if not self.opener(state.VULKAN_SDK_URL):
+            applog.result("Windows could not open the page of the Vulkan SDK.", logging.ERROR)
 
 
 # ----------------------------------------------------------------------------------------------- Frame rate
@@ -131,6 +143,8 @@ class FrameRatePage(QuickfixPage):
 
     def refresh(self) -> None:
         a = self.access = self.reader(self.folder)
+        if not a.user:
+            applog.once("The account that Performance Log Users needs could not be read.")
         group, now, by = (self.boxes[caption] for caption in self.BOXES)
         group.set_value("Member" if a.member else "Not a member", "Whether your account is in the group",
                         OK if a.member else None)
@@ -162,8 +176,10 @@ class FrameRatePage(QuickfixPage):
             said = perflog.change(on, self.access.user, self.folder, self.run)
         except (OSError, ValueError) as exc:
             said = str(exc)
+        if not said:
+            applog.change(f"Performance Log Users: {'your account is added' if on else 'your account is removed'}")
         self.refresh()
-        self.say(said)
+        self.say(said, logging.WARNING if "declined" in said else logging.ERROR)
         return said
 
 
@@ -207,13 +223,16 @@ class RescuePage(QuickfixPage):
         self.hint = "Connect a controller to use the buttons." if armed and not found else RESCUE_HINT
 
     def turn(self, on: bool) -> None:
+        applog.action(f"Turn Rescue {'on' if on else 'off'}")
         try:
             said = "" if self.switch[on]() else ("The controller service did not start." if on else
                                                  "The controller service still runs.")
         except (OSError, RuntimeError) as error:
             said = str(error)
+        if not said:
+            applog.change(f"Rescue: {'on' if on else 'off'}")
         self.refresh()
-        self.say(said)
+        self.say(said, logging.ERROR)
 
 
 PAGES: dict[str, Callable[[], QuickfixPage]] = {"tools": ToolsPage, "perflog": FrameRatePage, "rescue": RescuePage}

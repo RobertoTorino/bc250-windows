@@ -9,11 +9,14 @@ Windows. The app deletes no log."""
 
 from __future__ import annotations
 
+import logging
 import os
 import stat
 import sys
 import time
 from pathlib import Path
+
+from bc250_core import applog
 
 KEY, VALUE = r"SOFTWARE\amdgpu-wddm\Diagnostics", "GameLogUntil"       # HKLM, a QWORD: a FILETIME in UTC
 CHOICES = (60, 30, 20, 10)              # minutes; the longest first: a benchmark series has to fit in it
@@ -41,7 +44,8 @@ def _read_until() -> int:
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, KEY, 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as key:
             value, kind = winreg.QueryValueEx(key, VALUE)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(f"The setting {VALUE}", error)
         return 0
     return value if kind == winreg.REG_QWORD else 0
 
@@ -58,7 +62,8 @@ def count(where: Path | None = None) -> int:
     try:
         with os.scandir(where or folder()) as found:
             return sum(1 for entry in found if entry.is_file(follow_symlinks=False))
-    except OSError:
+    except OSError as error:
+        applog.unreadable(where or folder(), error)
         return 0
 
 
@@ -117,6 +122,12 @@ def _write_until(until: int) -> None:
                 pass
 
 
+def _failed(what: str, error: OSError) -> None:
+    """Nobody sees what the elevated copy prints, so the reason is in the app's log."""
+    print(error, file=sys.stderr)
+    applog.result(f"{what}: {error.strerror or error}.", logging.ERROR)
+
+
 def apply(minutes: str, make=prepare, write=_write_until) -> int:
     """What the elevated copy does: turns the logs on for *minutes*, or off for 0. The folder comes first, so a game
     never makes it with other access rules. Returns the exit code."""
@@ -126,11 +137,11 @@ def apply(minutes: str, make=prepare, write=_write_until) -> int:
         try:
             make(folder())
         except OSError as error:
-            print(error, file=sys.stderr)
+            _failed("The folder for the driver's logs could not be made safe", error)
             return NO_FOLDER
     try:
         write(filetime(time.time() + 60 * int(minutes)) if int(minutes) else 0)
     except OSError as error:
-        print(error, file=sys.stderr)
+        _failed(f"Windows did not take the setting {VALUE}", error)
         return NO_VALUE
     return DONE

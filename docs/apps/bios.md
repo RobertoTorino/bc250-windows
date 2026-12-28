@@ -161,7 +161,8 @@ Install it again to update.
 ## Files
 
 - `%APPDATA%\bc250-windows-suite\win-bios-reader.ini`: the settings. The app keeps no values of the BIOS.
-- `%LOCALAPPDATA%\bc250-windows-suite\win-bios-reader`: the two files of a read of the values, while it runs.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-bios-reader`: the two files of a read of the values, while it runs, and
+  the app's log, `win-bios-reader.log`. The log says what was opened or read, and why it failed. It has no values.
 
 ## Privacy
 

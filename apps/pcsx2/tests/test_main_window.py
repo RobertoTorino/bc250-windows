@@ -481,13 +481,14 @@ def test_the_log_tab(qapp, folders, tmp_path):
     window = _window(folders)
     lines = window.output.toPlainText().splitlines()
     assert lines[0] == "23-10-2026 22:14:00 INFO Win PCSX2 Manager 0.1.0 started"
-    assert lines[1].endswith(" INFO PCSX2 set up: PCSX2's settings made from its own defaults, its own updates off, "
+    assert lines[1].endswith(" | INFO | Win PCSX2 Manager | CHANGE | PCSX2 set up: PCSX2's settings made from its own defaults, its own updates off, "
                              "the mouse pointer hidden in a game, player 1 on the first controller, Select + Start "
                              "quits a game.")
     assert lines[1][:19].count("-") == 2 and lines[1][10] == " "                 # DD-MM-YYYY HH:MM:SS
     window.say("Steam was not changed: no Steam", ok=False)
     lines = window.output.toPlainText().splitlines()
-    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and style.BAD in window.running.styleSheet()
+    assert lines[-1].endswith(" | ERROR | Win PCSX2 Manager | RESULT | Steam was not changed: no Steam")
+    assert style.BAD in window.running.styleSheet()
     assert private(folders["log_path"]) in window.tabs.widget(3).findChildren(QLabel)[0].text()     # rule 52
     window.close()
 
@@ -559,7 +560,7 @@ def test_pcsx2s_window(qapp, folders):
     window.pcsx2_button.click()
     assert started == [emulator.command(folders["home"])]
     assert started[0][0].endswith("pcsx2-qt.exe") and started[0][1:] == ["-datapath", str(emulator.data_parent())]
-    assert window.output.toPlainText().splitlines()[-1].endswith(" INFO PCSX2's own window was opened.")
+    assert window.output.toPlainText().splitlines()[-1].endswith(" | INFO | Win PCSX2 Manager | ACTION | PCSX2's own window was opened.")
 
     def fails(command):
         raise OSError("no such program")

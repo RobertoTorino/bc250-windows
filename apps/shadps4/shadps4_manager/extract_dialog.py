@@ -13,6 +13,7 @@ loaded package alone and leave the queue as it is."""
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import time
@@ -27,7 +28,7 @@ from PyQt6.QtGui import (QCloseEvent, QContextMenuEvent, QDesktopServices, QDrag
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
                              QProgressBar, QPushButton, QTextEdit, QVBoxLayout, QWidget)
 
-from bc250_core import window_title
+from bc250_core import applog, window_title
 from bc250_core.full import popups
 from bc250_core.full.popups import MessageBox
 from bc250_core.platform import app_data, private
@@ -996,6 +997,8 @@ class ExtractDialog(QDialog):
         message = private(message)                  # no user name in the window or the log
         self.log_output.append(message)
         self._write_log_file(message)
+        if message.startswith(("Error", "Fatal error", "Filesystem error", "Cannot open")):
+            applog.shown(f"{TITLE}: {message}", logging.ERROR)        # the rest stays in this window's own log
 
     # -- browse buttons -----------------------------------------------------------
 

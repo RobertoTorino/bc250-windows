@@ -16,6 +16,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from bc250_core import applog
 from bc250_core.ps4_games import read_sfo
 
 SFO = "sce_sys/param.sfo"
@@ -54,7 +55,8 @@ def save_folders(home: Path) -> list[Path]:
     """The save folder of every user shadPS4 has: home/<user>/savedata."""
     try:
         return sorted(user / "savedata" for user in (home / "home").iterdir() if (user / "savedata").is_dir())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(home / "home", error)
         return []
 
 
@@ -75,7 +77,8 @@ def read_save(folder: Path) -> Save | None:
             return None
         stats = [f.stat() for f in files]
         sfo = read_sfo((folder / SFO).read_bytes()) if (folder / SFO).is_file() else {}
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return None
     return Save(folder, _text(sfo.get("MAINTITLE")), _text(sfo.get("SUBTITLE")), _text(sfo.get("DETAIL")),
                 sum(s.st_size for s in stats), max(s.st_mtime for s in stats))
@@ -87,7 +90,8 @@ def find_saves(home: Path) -> list[Save]:
     for root in save_folders(home):
         try:
             folders += [f for game in root.iterdir() if game.is_dir() for f in game.iterdir() if f.is_dir()]
-        except OSError:
+        except OSError as error:
+            applog.unreadable(root, error)
             continue
     saves = [save for save in map(read_save, folders) if save is not None]
     return sorted(saves, key=lambda s: s.name.lower())

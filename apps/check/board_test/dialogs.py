@@ -4,6 +4,7 @@ app's own dialogs, a text, a message, and the question before a test that loads 
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
 
 from PyQt6.QtCore import QUrl
@@ -12,6 +13,7 @@ from PyQt6.QtWidgets import (
     QTextBrowser, QVBoxLayout, QWidget,
 )
 
+from bc250_core import applog
 from bc250_core.full import design, glyphs, popups
 from bc250_core.full.pages import ActionButton
 from bc250_core.widgets import accent, current_theme
@@ -53,6 +55,7 @@ def show(dialog: QDialog, large: bool = True) -> int:
 
 def tell(window: QWidget, title: str, text: str) -> None:
     """A message with one button."""
+    applog.shown(f"{title}: {text}", logging.WARNING)
     dialog = QDialog(window)
     dialog.setWindowTitle(title)
     label = QLabel()

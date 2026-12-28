@@ -6,6 +6,7 @@ stream window's status line. Closing the window ends the program."""
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from pathlib import Path
@@ -13,10 +14,11 @@ from pathlib import Path
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QApplication
 
+from bc250_core import applog
 from bc250_core.app import exec_app
 from bc250_core.platform import app_data
 
-from . import APP_ID, APP_NAME, jobs, stream_stats
+from . import APP_ID, APP_NAME, jobs, privacy, stream_stats
 from .consoles import ConsoleStore, RegisteredConsole
 from .history import HistoryStore
 from .stream import PlayerExperiment
@@ -76,8 +78,18 @@ class DirectStream:
             return
         self.app.quit()
 
+    def _log(self, text: str, level: int = logging.INFO) -> None:
+        """In the app's log, without the console's name or address."""
+        applog.result(privacy.Masker().mask(privacy.without_names(text, [self.console.nickname])), level)
+
+    def _said(self, text: str) -> None:
+        self._log(text)
+        self.messenger.status.emit(text)
+
     def _run(self) -> None:
-        on = self.ops.wake_and_wait(self.console, self.messenger.status.emit)
+        self._log("A stream starts without the main window.")
+        on = self.ops.wake_and_wait(self.console, self._said)
+        self._log(on.message, logging.INFO if on.ok else logging.ERROR)
         if not on.ok:
             self.outcome = on
             self.messenger.status.emit(f"{on.message} Close this window to go back.")
@@ -89,6 +101,7 @@ class DirectStream:
                                              **({"players": self.players} if self.players.on else {}),
                                              **({"simulated_loss": self.simulated_loss} if self.simulated_loss else {}),
                                              **({"played": self.played} if self.played is not None else {}))
+        self._log(self.outcome.message, logging.INFO if self.outcome.ok else logging.ERROR)
         if not self.stop.is_set():                      # ended by the console or a fault, not by closing
             self.messenger.status.emit(f"{self.outcome.message} Close this window to go back.")
 
@@ -103,6 +116,7 @@ def run(wanted: str, app: QApplication, config_dir: Path | None = None,
     if console is None:
         from PyQt6.QtWidgets import QMessageBox
         names = ", ".join(c.nickname or c.address for c in consoles) or "none yet"
+        applog.result("No registered console has the name this start asks for.", logging.ERROR)
         QMessageBox.critical(None, APP_NAME, f"No registered console is called {wanted!r}. Registered: {names}.")
         return 2
     direct = DirectStream(console, app, players=players,     # noqa: F841 (kept alive while the app runs)

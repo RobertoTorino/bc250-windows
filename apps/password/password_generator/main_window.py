@@ -14,7 +14,7 @@ from PyQt6.QtCore import QMimeData, Qt, QTimer
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QLabel
 
-from bc250_core import SUITE_MANUAL_URL
+from bc250_core import SUITE_MANUAL_URL, applog
 from bc250_core.full.pages import ActionButton, Page, PagedWindow, StateButton, rows
 from bc250_core.full.view import InfoSymbol
 from bc250_core.theme import ring
@@ -65,10 +65,10 @@ class MainWindow(PagedWindow):
         for length, where in ((SHORT, "With a second sign-in step"), (LONG, "The password is the only step")):
             button = StateButton(f"{length} characters", where,
                                  f"Makes a new password of {length} characters. The one shown now is gone for good.")
-            button.clicked.connect(lambda _checked=False, length=length: self.new_password(length))
+            button.clicked.connect(lambda _checked=False, length=length: self.another(length))
             self.length_buttons[length] = button
         self.new_button = ActionButton("New", "This one is gone for good", "Makes another password of the same length.")
-        self.new_button.clicked.connect(lambda: self.new_password(self.length))
+        self.new_button.clicked.connect(lambda: self.another(self.length))
         self.copy_button = StateButton("Copy", "", f"Puts the password on the clipboard for {CLIPBOARD_SECONDS} "
                                                    "seconds, so you can paste it where you keep your passwords.")
         self.copy_button.clicked.connect(lambda: self.copy())
@@ -92,6 +92,11 @@ class MainWindow(PagedWindow):
             f"letter-spacing:{px(10)}px; background:{theme.button_low}; color:{theme.text}; "
             f"border:2px solid {ring(theme)}; border-radius:{px(18)}px; }}")
 
+    def another(self, length: int) -> None:
+        """A button asks for a new password. The log has that it was asked, never the password or its length."""
+        applog.action("New password")
+        self.new_password(length)
+
     def new_password(self, length: int = SHORT) -> None:
         """A new password of *length* characters in the window; the one before it leaves the clipboard too."""
         self.clear_clipboard()
@@ -109,6 +114,7 @@ class MainWindow(PagedWindow):
             data.setData(name, value)
         QGuiApplication.clipboard().setMimeData(data)
         self._copied = self.password
+        applog.action("Copy")
         self.seconds_left = CLIPBOARD_SECONDS
         self.timer.start()
         self._show_clipboard()
@@ -132,6 +138,7 @@ class MainWindow(PagedWindow):
         """Takes the password off the clipboard. What you copied elsewhere since stays."""
         if self.holds_clipboard():
             QGuiApplication.clipboard().clear()
+            applog.result("The password is off the clipboard.")
         self._copied = ""
         self.seconds_left = 0
         self.timer.stop()

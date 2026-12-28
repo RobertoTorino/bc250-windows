@@ -211,6 +211,9 @@ Choose **Log**. It shows what the game ran on and how it ended. It also has what
 such as a display driver that stopped, memory that ran out or a crash of the game. A game that you ended with **Stop** shows
 exit code 1.
 
+The app's own log says when you played, paused, stopped, added or removed a game. It also says how each game ended, or why
+it did not start. [Logwatch Manager](logwatch.md) reads both logs.
+
 ## Files
 
 | Where | What |

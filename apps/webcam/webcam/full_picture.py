@@ -12,11 +12,13 @@ below)."""
 from __future__ import annotations
 
 import html
+import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from bc250_core import applog
 from bc250_core.full import design
 from bc250_core.full.pages import StateButton
 from bc250_core.theme import STATE_COLORS
@@ -143,6 +145,8 @@ class FullPicture(QWidget):
             button.update()
 
     def say(self, text: str, ok: bool = True) -> None:
+        if not ok:
+            applog.shown(text, logging.WARNING)
         self.status, self.failed = text, not ok
         self._show_line()
 

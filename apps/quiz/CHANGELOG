@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 08:02:54
+
+Added. The app's log says which round was played and its score, which settings change, and why something failed.
+
 Changelog: 28-12-2026 06:20:58
 
 Release 0.19.0.

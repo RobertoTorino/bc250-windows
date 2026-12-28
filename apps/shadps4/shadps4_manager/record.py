@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import gamelog, recorder
+from bc250_core import applog, gamelog, recorder
 from bc250_core.ps4_games import read_game
 
 from . import APP_ID, emulator
@@ -26,7 +26,8 @@ def own_logs(folder: Path) -> list[Path]:
     game's ID>.log beside it (userdata.game_log). The emulator log copies the one this run writes."""
     try:
         return [path for path in folder.iterdir() if path.suffix in (".log", ".txt") and path.is_file()]
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return []
 
 

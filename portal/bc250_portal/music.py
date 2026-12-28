@@ -17,6 +17,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QUrl
 
+from bc250_core import applog
+
 from . import state_dir
 from .audio import SOUNDS
 
@@ -95,7 +97,9 @@ class Player:
             self.player = QMediaPlayer()
             self.player.setAudioOutput(self.output)
             self.player.setLoops(QMediaPlayer.Loops.Infinite)
-        except Exception:  # noqa: BLE001  (any failure of the multimedia stack: the portal plays no music)
+            self.player.errorOccurred.connect(lambda _error, text: applog.once(f"The music did not play: {text}"))
+        except Exception as exc:  # noqa: BLE001  (any failure of the multimedia stack: the portal plays no music)
+            applog.once(f"The music did not play: {exc}")
             self.failed = True
             self.player = self.output = None
             return False

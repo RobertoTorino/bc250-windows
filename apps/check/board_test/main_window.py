@@ -6,6 +6,7 @@ prompt per run. The boxes count each test's newest result in the stored reports.
 
 from __future__ import annotations
 
+import logging
 import sys
 import time
 from collections.abc import Callable
@@ -15,7 +16,7 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QDialog, QFileDialog, QWidget
 
-from bc250_core import plain_tooltip
+from bc250_core import applog, plain_tooltip
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import Page, PagedWindow
@@ -40,7 +41,7 @@ from .results_dialog import ResultsCardDialog
 from .runhistory import HistoryPage
 from .runner import ERROR, IDLE, INFO, RUNNING, SUCCESS, WARNING, RunRequest, TestRunner
 from .scores import CPU_SCORE, GPU_SCORE, SYSTEM_SCORE, Stats, results_card, score_color
-from .settings import AppSettings, SettingsDialog
+from .settings import ROWS, AppSettings, SettingsDialog
 from .sysoverview import SystemOverviewPage
 from .sysscore import SystemScoreDialog, compute as compute_system_score, read_sections
 from .widgets import LogsDialog
@@ -240,6 +241,9 @@ class MainWindow(PagedWindow):
             QTimer.singleShot(0, self._tell_recovered)
 
     def _on_setting_changed(self, key: str) -> None:
+        for setting, text, _facts in ROWS:
+            if setting == key:
+                applog.change(f"{text}: {'on' if self.prefs.get(key) else 'off'}")
         if key == "privacy/keep_history":
             if self.runner.busy:
                 self._run_id = None             # the running run is not recorded halfway
@@ -270,7 +274,7 @@ class MainWindow(PagedWindow):
             history.close()
         self.refresh()
         self.history_page.reload()
-        self.say(outcome.message())
+        self.say(outcome.message(), logging.WARNING if outcome.failed else logging.INFO)
         if outcome.failed:
             dialogs.tell(self, "Clean up logs", "Some files could not be removed:\n\n" + "\n".join(outcome.failed[:10]))
 
@@ -314,7 +318,7 @@ class MainWindow(PagedWindow):
         if files:
             dialogs.show(LogsDialog(None, self, files))
         else:
-            self.say("The report of this run is no longer there.")
+            self.say("The report of this run is no longer there.", logging.WARNING)
 
     def _tell_recovered(self) -> None:
         dialogs.tell(self, "Test history", "The test history was damaged, so a new one was started.\n\n"
@@ -419,6 +423,7 @@ class MainWindow(PagedWindow):
         self.runner.cancel()
         if self.runner.busy:
             self.say("The run stops before its next test.")
+            applog.action("Stop the run")
 
     def run_all(self) -> None:
         o = self.options
@@ -494,7 +499,9 @@ class MainWindow(PagedWindow):
         """The question before an opt-in test, with its options."""
         dialog = dialogs.StartDialog(lambda: self.question(test_id), *option_widgets(self.options, test_id),
                                      self.options.changed, self)
-        if dialogs.show(dialog, large=False) == QDialog.DialogCode.Accepted:
+        started = dialogs.show(dialog, large=False) == QDialog.DialogCode.Accepted
+        applog.answered(self.question(test_id)[0], "Start" if started else "Cancel")
+        if started:
             return True
         if self.options.save_baseline:              # a baseline is saved on purpose, never by a later run
             self.options.set(save_baseline=False)
@@ -518,6 +525,8 @@ class MainWindow(PagedWindow):
 
     def _on_run_started(self, req: RunRequest) -> None:
         ids = req.test_ids or list(TESTS)
+        applog.action(f"Run test {ids[0]}, {TESTS[ids[0]].name}" if len(ids) == 1 and ids[0] in TESTS else
+                      f"Run {len(ids)} tests: {req.scope}")
         for test_id in ids:
             self.tests.button(test_id).set_state(IDLE)
             self._stored.pop(test_id, None)
@@ -537,6 +546,8 @@ class MainWindow(PagedWindow):
 
     def _on_line(self, text: str, level: str, test_id: str | None) -> None:
         self._run_info.scan(text)
+        if level == ERROR and test_id is None:      # the engine did not start, or stopped outside a test
+            applog.result(text, logging.ERROR)
         result = parse_bench_line(text) if test_id == BENCH_TEST_ID else None
         if result:
             self._bench = scores_for(result, current_baseline())
@@ -570,6 +581,9 @@ class MainWindow(PagedWindow):
             self._status[test_id] = status
             if self.history and self._run_id is not None:
                 self.history.record_result(self._run_id, test_id, status, self._hints.get(test_id, 0))
+        if status in (WARNING, ERROR):              # a test that passes is counted in the run's last line
+            applog.result(f"Test {test_id}, {TESTS[test_id].name}: {'an error' if status == ERROR else 'a warning'}",
+                          logging.ERROR if status == ERROR else logging.WARNING)
         self._pending.discard(test_id)
         self._running_test = ""
         self.tests.button(test_id).set_state(status)
@@ -633,6 +647,8 @@ class MainWindow(PagedWindow):
         else:
             self.run_line = (f"{'Stopped' if cancelled else 'Finished'}: {passed} passed, {warned} with a warning, "
                              f"{failed} with an error.")
+        report = f" Report: {self.runner.report.name}" if self.runner.report and not self._declined else ""
+        applog.result(self.run_line + report, logging.WARNING if self._declined else logging.INFO)
         self._notify_finished(cancelled)
         self._pending.clear()
         self._set_running(False)

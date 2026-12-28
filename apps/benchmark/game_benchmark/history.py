@@ -12,6 +12,8 @@ from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bc250_core import applog
+
 from . import board, frames
 
 NAME = "history.db"
@@ -69,7 +71,8 @@ def store(folder: Path, state: dict, system: str = frames.WINDOWS) -> bool:
                       state.get("outcome", ""), json.dumps(state.get("board", {}))),
                  [(state["id"], number, run["state"], run["average"], run["note"], int(run["counts"]), run["file"],
                    json.dumps(run.get("gpu", {}))) for number, run in enumerate(state["runs"])])
-    except (OSError, sqlite3.Error):
+    except (OSError, sqlite3.Error) as error:
+        applog.once(f"The history could not be saved: {error}")
         return False
     return True
 
@@ -88,7 +91,8 @@ def _rows(path: Path) -> tuple[list[tuple], list[tuple]]:
             return (db.execute("SELECT id, game, system, started, ended, outcome, board FROM series").fetchall(),
                     db.execute("SELECT series, run, state, average, note, counts, file, readings FROM runs "
                                "ORDER BY series, run").fetchall())
-    except sqlite3.Error:
+    except sqlite3.Error as error:
+        applog.once(f"The history {path.name} could not be read: {error}")
         return [], []
 
 
@@ -123,7 +127,8 @@ def merge(source: Path, folder: Path, system: str) -> int:
             db.executescript(_TABLES)
             for row in chosen:
                 _put(db, row, [run for run in runs if run[0] == row[0]])
-    except (OSError, sqlite3.Error):
+    except (OSError, sqlite3.Error) as error:
+        applog.once(f"The history could not be saved: {error}")
         return 0
     return sum(row[0] not in known for row in chosen)
 

@@ -7,6 +7,8 @@ so its exit code is its answer."""
 from __future__ import annotations
 
 import ctypes
+import logging
+import re
 import subprocess
 import sys
 import threading
@@ -15,6 +17,8 @@ from ctypes import wintypes as w
 from pathlib import Path
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
+
+from . import applog
 
 SEE_MASK_NOCLOSEPROCESS = 0x00000040
 SEE_MASK_NOASYNC = 0x00000100
@@ -91,8 +95,14 @@ def command(package: str, root: Path, *arguments: str) -> list[str]:
     return [str(windowless if windowless.is_file() else program), "-c", boot, *arguments]
 
 
+def words(argv: list[str]) -> str:
+    """What a command is asked to do, for the log: its plain words. A path, a number or a name can be the user's."""
+    return " ".join(a for a in argv[1:] if a != "-c" and re.fullmatch(r"-{0,2}[a-z]+(-[a-z]+)*", a))
+
+
 class Runner(QObject):
-    """Runs one command as administrator at a time, and the window keeps drawing."""
+    """Runs one command as administrator at a time, and the window keeps drawing. The app's log has each run and how it
+    ended."""
 
     ended = pyqtSignal(int)                     # its exit code
     declined = pyqtSignal()                     # Windows' prompt was declined
@@ -117,6 +127,7 @@ class Runner(QObject):
         if self.busy:
             raise RuntimeError("A command is already running")
         self._starting = True
+        applog.action(f"As administrator: {words(argv) or 'one step'}")
         # The prompt keeps ShellExecuteExW waiting: a thread waits for it.
         threading.Thread(target=self._launch_in_thread, args=(argv,), name="elevated", daemon=True).start()
 
@@ -134,8 +145,10 @@ class Runner(QObject):
             self._process = process
             self._timer.start()
         elif error:
+            applog.result(f"As administrator: Windows did not start it: {error}.", logging.ERROR)
             self.failed.emit(error)
         else:
+            applog.result("As administrator: not allowed at Windows' question.", logging.WARNING)
             self.declined.emit()
 
     def _poll(self) -> None:
@@ -143,4 +156,5 @@ class Runner(QObject):
         if code is not None:
             self._timer.stop()
             self._process = None
+            applog.result(f"As administrator: ended with exit code {code}.", logging.WARNING if code else logging.INFO)
             self.ended.emit(code)

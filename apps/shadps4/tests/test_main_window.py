@@ -323,7 +323,7 @@ def test_the_missing_runtime_is_said_once(qapp, folders):
 def test_the_quit_hotkeys_are_set_up_and_logged(qapp, folders):
     window = _window(folders)
     noted = []
-    window.note = lambda text, ok=True: noted.append(text)
+    window.note = lambda text, ok=True, kind="": noted.append(text)
     path = folders["shad_home"] / "input_config" / "global.ini"
     assert all(line in path.read_text() for line in userdata.QUIT_BINDINGS)
     window.refresh()
@@ -358,7 +358,8 @@ def test_the_log_page(qapp, folders):
     window.report("Steam was not changed:\nno Steam", ok=False)
     assert window.said == "Steam was not changed: no Steam"                      # one line at the bottom
     lines = window.output.toPlainText().splitlines()
-    assert lines[-2].endswith(" ERROR Steam was not changed:") and lines[-2][:19].count("-") == 2
+    assert lines[-2].endswith(" | ERROR | Win shadPS4 Manager | RESULT | Steam was not changed:")
+    assert lines[-2][:19].count("-") == 2
     window.close()
 
 

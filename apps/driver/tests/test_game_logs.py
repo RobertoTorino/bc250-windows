@@ -11,7 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from gpu_driver import game_logs
+from bc250_core import applog
+from gpu_driver import APP_ID, game_logs
 from gpu_driver.__main__ import main
 
 
@@ -55,10 +56,11 @@ def test_a_failure_turns_nothing_on():
 
 
 def test_the_elevated_copy_opens_no_window(monkeypatch):
-    asked = []
+    asked, logs = [], []
+    monkeypatch.setattr(applog, "setup", lambda app, private: logs.append((app, private)))
     monkeypatch.setattr(game_logs, "apply", lambda minutes: asked.append(minutes) or 3)
     monkeypatch.setattr(sys, "argv", ["gpu_driver", "--game-logs", "30"])
-    assert main() == 3 and asked == ["30"]
+    assert main() == 3 and asked == ["30"] and logs == [(APP_ID, True)]
 
 
 def test_logs_are_counted_and_never_deleted(tmp_path):

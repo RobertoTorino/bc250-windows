@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import gamelog, recorder
+from bc250_core import applog, gamelog, recorder
 from bc250_core.psp_games import PBP_HEAD, pbp_part, read_disc, read_sfo
 
 from . import APP_ID, emulator
@@ -25,7 +25,8 @@ def pbp_title(path: Path) -> str:
     try:
         with path.open("rb") as file:
             sfo = read_sfo(pbp_part(file.read(PBP_HEAD), "PARAM.SFO") or b"")
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path, error)
         return ""
     return " ".join(str(sfo.get("TITLE") or "").split())
 

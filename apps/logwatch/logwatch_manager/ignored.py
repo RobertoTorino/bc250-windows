@@ -12,6 +12,8 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from bc250_core import applog
+
 from .records import LEVELS, LONGEST, SOURCES, Record
 
 KNOWN, FALSE = "Known issue", "False positive"
@@ -70,7 +72,8 @@ def read(path: Path) -> list[Entry]:
         if path.stat().st_size > LARGEST:
             return []
         found = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        applog.unreadable(path, error)
         return []
     return [made for one in found[:MOST] if (made := _entry(one))] if isinstance(found, list) else []
 
@@ -83,7 +86,8 @@ def read_skipped(path: Path) -> dict[str, int]:
     """How often each entry was left out, by its key."""
     try:
         found = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        applog.unreadable(path, error)
         return {}
     return {key: times for key, times in found.items() if isinstance(times, int)} if isinstance(found, dict) else {}
 

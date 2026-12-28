@@ -1,3 +1,8 @@
+Changelog: 28-12-2026 08:09:57
+
+Added. The log has the suite's new line form: when, Logwatch, the level, the app, what kind of line it is, and the text. A line is an ACTION (what was pressed), a CHANGE (a setting) or a RESULT (what came of it). The tab that shows the log has the same lines.
+Added. The log tells when a file could not be read, once per run. The name of a shadNet account is never written.
+
 Changelog: 28-12-2026 06:20:58
 
 Release 1.8.0.

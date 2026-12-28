@@ -374,7 +374,7 @@ Removing the app leaves `cores.on` as it is. Uninstall in the window first when 
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-core-unlock\app\` | The program, `Win-Core-Unlock.exe` |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-core-unlock\win-core-unlock.log` | The log |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-core-unlock\win-core-unlock.log` | The app's log: each step, each attempt before its load starts, and each restart. After a freeze, its last line says which cores ran. |
 | `%APPDATA%\bc250-windows-suite\win-core-unlock.ini` | The settings |
 
 ## From a terminal

@@ -9,6 +9,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bc250_core import applog
+
 from . import DATA_DIR
 
 
@@ -109,7 +111,8 @@ def load_series(path: Path) -> list[Series]:
     nothing when the file is missing or not JSON."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        applog.unreadable(path, error)
         return []
     if isinstance(data, dict) and isinstance(data.get("series"), list):
         return _series_list(data["series"])

@@ -16,12 +16,15 @@ from __future__ import annotations
 import base64
 import ctypes
 import json
+import logging
 import re
 import subprocess
 import sys
 from collections.abc import Callable, Iterable
 from ctypes import wintypes as w
 from pathlib import Path
+
+from bc250_core import applog
 
 from .bios import Dmi, Key
 
@@ -156,11 +159,13 @@ def run_request(request: Path, result: Path, enable: Callable[[], None] = _enabl
         return BAD_REQUEST
     try:
         enable()
-    except DeviceError:
+    except DeviceError as error:                # nobody sees what this copy says: the app's log has it
+        applog.result(f"As administrator: {error}", logging.ERROR)
         return NO_PRIVILEGE
     try:
         result.write_text(json.dumps(read_all(keys, read)), encoding="utf-8")
-    except OSError:
+    except OSError as error:
+        applog.result(f"As administrator: the values could not be written: {error}", logging.ERROR)
         return FAILED
     return READ
 

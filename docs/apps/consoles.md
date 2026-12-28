@@ -283,7 +283,8 @@ window to the front.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\streams\`: a statistics file for each stream, one line per
   second. The app keeps the newest 20. They hold no account details, and the console's address only masked.
   [When it does not work](#when-it-does-not-work) says what a line shows.
-- `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\win-console-link.log`: the log.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\win-console-link.log`: the app's log. Your personal
+  details are masked in it, and it has no console's name.
 - `%APPDATA%\bc250-windows-suite\win-console-link.ini`: your account ID, the last address you searched and
   whether the window is full screen. The account ID only identifies the account. It gives no access to it.
 

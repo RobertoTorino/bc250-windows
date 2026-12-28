@@ -41,7 +41,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\app\` | The program, `Win-Quickfix.exe` |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The log |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The app's log: the missing tools, what is installed, turned on or off, and why that failed |
 | `%APPDATA%\bc250-windows-suite\win-quickfix.ini` | The settings |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Logging added, for its Turn off |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue.log` | What Rescue did |

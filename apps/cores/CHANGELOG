@@ -1,3 +1,8 @@
+Changelog: 28-12-2026 07:53:09
+
+Added. The app's log says each step, each attempt before its load starts and what came of it, each restart, the switch cores.on, changed settings, and what ran as administrator. After a freeze, its last line says which cores ran.
+Fixed. Why install.ps1 did not run as administrator was lost. It is in the app's log.
+
 Changelog: 28-12-2026 06:20:57
 
 Release 0.18.0.

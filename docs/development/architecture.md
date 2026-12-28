@@ -141,13 +141,38 @@ nothing for these lines:
 - every error the code does not catch, in the window, in a thread and while Python cleans up, with its traceback
 - Qt's own warnings
 - a crash of Python itself, which the app's next start puts in the log
+- the messages a window shows, through `say()` and core's `MessageBox`
+- the answer to a question, with the question
+- each run as administrator, with its exit code
+- each change on core's settings page
 
-A line that keeps coming is written once a minute, with how many times it came. The app adds what the user does and what
-went wrong, with `applog.logger(APP_ID)`. An app that also wants to show an uncaught error gives a function to
+Every line has the same tags, so [Logwatch Manager](../apps/logwatch.md) finds it:
+
+```text
+27-12-2026 20:47:12.345 Logwatch | INFO | Win Game Loader | ACTION | Play: Far Cry 6
+```
+
+The fourth part says what kind of line it is.
+
+| Kind | What it is | Written with |
+|---|---|---|
+| `START`, `END` | The app starts or ends | core |
+| `ACTION` | What the user did | `applog.action()` |
+| `RESULT` | What came of it, or an error | `applog.result()` |
+| `CHANGE` | A setting that is different now | `applog.change()` |
+
+The app adds what the user does and what went wrong, with these functions. A line without a kind is a `RESULT`. A
+failure is an `ERROR`: `applog.result(text, logging.ERROR)` or `say(text, logging.ERROR)`. The function
+`applog.once()` is for something that fails at every look, such as a sensor.
+
+A warning or an error that keeps coming is written once a minute, with how many times it came. A message that counts
+seconds is written once.
+
+A log never holds a password, a key, an account name or a typed search. An app whose messages can name one sets
+`private_messages=True` in its `AppInfo`. Its messages and questions are then not written. The app writes its own lines
+without the private part. An app that also wants to show an uncaught error gives a function to
 `applog.on_error()`. It never sets `sys.excepthook` itself. `tools/tests/test_app_logs.py` starts every app and fails when
-one of these lines is missing.
-
-[Logwatch Manager](../apps/logwatch.md) reads these logs.
+the start, the end or an uncaught error is missing.
 
 ## The window
 

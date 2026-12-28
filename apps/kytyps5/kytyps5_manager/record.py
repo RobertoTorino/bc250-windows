@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import gamelog, recorder
+from bc250_core import applog, gamelog, recorder
 from bc250_core.ps5_games import GAME, read_param, title_of
 
 from . import APP_ID, emulator
@@ -26,7 +26,8 @@ def game_title(folder: Path) -> str:
     """The game's title from its param.json, else its folder's name."""
     try:
         text = (folder / "sce_sys" / "param.json").read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder / "sce_sys" / "param.json", error)
         text = ""
     return title_of(read_param(text)) or folder.name or "KytyPS5"
 

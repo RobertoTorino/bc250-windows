@@ -229,7 +229,8 @@ def newer_release(fetch: Fetch | None = None) -> ReleaseInfo | None:
         tag = str(data.get("tag_name", ""))
         url = str(data.get("html_url", "")) or f"https://github.com/{REPO}/releases"
         published = str(data.get("published_at", ""))[:10]
-    except (urllib.error.URLError, OSError, ValueError, AttributeError):
+    except (urllib.error.URLError, OSError, ValueError, AttributeError) as error:
+        applog.once(f"GitHub could not be asked for a newer build: {error}")
         return None
     found = version_tuple(tag)
     if not found or found <= version_tuple(VERSION):

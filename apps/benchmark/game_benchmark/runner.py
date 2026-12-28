@@ -15,6 +15,7 @@ from __future__ import annotations
 import ctypes
 import datetime
 import json
+import logging
 import os
 import shutil
 import socket
@@ -27,7 +28,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from bc250_core import processes, programs
+from bc250_core import applog, processes, programs
 from bc250_core.platform import NO_WINDOW, allow_foreground, app_data, open_path, outside_bundle
 from bc250_core.sensors import DriverTool, memory
 
@@ -52,6 +53,10 @@ SETTLE = 3                              # s after it shows, before a key
 RETRY = 15                              # s before the keys of a run that did not start are pressed once more
 QUIT_WAIT = 60                          # s for the game to end
 AGAIN = 0.5                             # s between two presses of one key that belong together
+# A run that ended, in the app's own log: its state and how bad that is
+STATES = {"Done": logging.INFO, "Waiting": logging.WARNING, "Refused": logging.ERROR, "Closed": logging.ERROR,
+          "Hung": logging.ERROR}
+UNDONE = ("Not ", "Still running", "The power plan did not change")    # how a step that failed begins
 SEE_EVERY = 1.2                         # s between two screenshots while a screen is waited for: a menu needs time to move
 LOW = history.LOW
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -319,8 +324,13 @@ class Series(QObject):
             self.runs.mkdir(parents=True, exist_ok=True)
             with (self.runs / STEPS).open("a", encoding="utf-8") as fh:
                 fh.write(f"{stamp}  {text}\n")
-        except OSError:
-            pass
+        except OSError as error:
+            applog.once(f"{STEPS} could not be written: {error.strerror or error}.")
+
+    def _tell(self, text: str, level: int = logging.INFO) -> None:
+        """A line that is in the app's own log too: what the series came to, without its keys and screens."""
+        self._log(text)
+        applog.result(text, level)
 
     def work(self) -> None:
         self._log(f"{'Resume' if self.saved else 'Start'}: {self.profile.title}")
@@ -330,7 +340,8 @@ class Series(QObject):
             if self.keys:
                 self.said.emit("Making the board ready")
                 for line in self.machine.prepare(self.keys):
-                    self._log(line)
+                    bad = line.startswith(UNDONE) or "still running" in line or "is busy" in line
+                    self._tell(line, logging.WARNING if bad else logging.INFO)
                 if undone := self.machine.undone(self.keys):
                     raise Stopped(f"Not done: {', '.join(undone)}. Start again, and say Yes when Windows asks.")
                 problem, line = self.machine.defender(self.profile)
@@ -352,9 +363,9 @@ class Series(QObject):
             self._end("All runs done" if finished else "Stopped after a run")
             if finished:
                 forget(self.runs)
-            for line in self.machine.check(speed=False) + [f"Not done: {name}" for name in self.machine.undone(self.keys)] or [
-                    "Every setting is still right"]:
-                self._log(f"At the end: {line}")
+            wrong = self.machine.check(speed=False) + [f"Not done: {name}" for name in self.machine.undone(self.keys)]
+            for line in wrong or ["Every setting is still right"]:
+                self._tell(f"At the end: {line}", logging.WARNING if wrong else logging.INFO)
             self._log(f"Done: {counted} counted")
             self.done.emit(True, f"{counted} {'run counts' if counted == 1 else 'runs count'}. Compare shows them."
                            + self._unkept())
@@ -381,6 +392,9 @@ class Series(QObject):
             runs.append({"state": "Waiting", "average": "—", "note": "", "counts": False, "file": ""})
         runs[row] = {**runs[row], "state": state, "average": average, "note": note, "counts": counts, "file": file}
         self._log(f"Row {row + 1}: {state}, {average}, {note or '-'}")
+        if state in STATES:
+            applog.result(f"{self.profile.title}, run {row + 1}: {state}" + (f", {average} FPS" if average != "—" else "")
+                          + (f". {note}." if note else "."), STATES[state])
         self._save(busy=True)
         self.ran.emit(row, state, average, note)
 
@@ -756,7 +770,10 @@ class Series(QObject):
 def load(runs: Path) -> dict | None:
     try:
         state = json.loads((runs / STATE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as error:
+        applog.once(f"The saved series could not be read: {error}")
         return None
     return state if isinstance(state, dict) and isinstance(state.get("runs"), list) else None
 

@@ -304,6 +304,9 @@ The **Logs** page has two logs. **This app** shows everything the app said and d
 - every change to Steam
 - every error
 
+Every line has the same form: the time, `Logwatch`, the level, the app, the kind of line and the text. The kind is ACTION
+(what you pressed), CHANGE (a setting) or RESULT (what came of it).
+
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-shadps4\win-shadps4.log`. The file turns over at 1 MB, and the app
 keeps the three older files. **Clear** empties the log that is shown and removes its three older files. The log holds
 what the app did. It never holds your shadNet password or anything else personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%`

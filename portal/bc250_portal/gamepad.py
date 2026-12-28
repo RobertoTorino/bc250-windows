@@ -32,6 +32,8 @@ from collections.abc import Callable
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
+from bc250_core import applog
+
 # What SDL reads when it starts, and what pygame sets itself: in the environment only while SDL starts, so a
 # program started from here (an app, Steam and its games) does not get the dummy drivers and opens its windows
 # (the owner's machine, 22-11-2026: Steam, started from an app the portal had opened, crashed on every window).
@@ -147,8 +149,8 @@ class PygameSource:
             if self.controller.is_controller(index):
                 pad = self.controller.Controller(index)
                 self.pads[pad.id] = pad
-        except Exception:  # noqa: BLE001  (a pad that cannot be opened is left alone)
-            pass
+        except Exception as exc:  # noqa: BLE001  (a pad that cannot be opened is left alone)
+            applog.once(f"A controller could not be opened: {exc}")
 
     def events(self) -> list[tuple[str, str, object]]:
         """Also ("touch", down, motion or up, (finger, x, y)), x and y from 0 to 1 across the touchpad."""
@@ -251,7 +253,8 @@ class Gamepad(QObject):
         if self.source is None:
             try:
                 self.source = self.source_factory()
-            except Exception:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
+            except Exception as exc:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
+                applog.once(f"The portal runs without controllers: {exc}")
                 return False
         self.timer.start()
         return True

@@ -7,11 +7,13 @@ while another window has the focus, unless the app still watches something then 
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
 
+from .. import applog
 from ..appinfo import AppInfo
 from ..platform import open_path
 from ..sensors import DriverTool, Sensors
@@ -224,7 +226,9 @@ class FullWindow(QWidget):
             self.sensors.close()
             self.sensors = None
 
-    def say(self, text: str) -> None:
+    def say(self, text: str, level: int = logging.INFO) -> None:
+        """What the app has to say, in the window and in its log. *level* ERROR when something failed."""
+        applog.shown(text, level)
         self.said = text
         self.show_message()
 

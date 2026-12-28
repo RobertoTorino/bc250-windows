@@ -27,6 +27,7 @@ Another package, one dropped on the window or one given to the app opens in the 
 
 from __future__ import annotations
 
+import logging
 import re
 import time
 from collections.abc import Callable
@@ -366,7 +367,8 @@ class MainWindow(PagedWindow):
             self.note(f"shadPS4's quit hotkeys could not be written: {error}", ok=False)
             return
         if added:
-            self.note("shadPS4 set up: Share + Options (Back + Start) and Ctrl+Shift+End open its quit window.")
+            self.note("shadPS4 set up: Share + Options (Back + Start) and Ctrl+Shift+End open its quit window.",
+                      kind=applog.CHANGE)
 
     def read_packages(self) -> None:
         """The packages in the game folders, and which of them wait."""
@@ -384,17 +386,23 @@ class MainWindow(PagedWindow):
                              "No controller was connected when the window opened.")
         self.controllers = found
 
-    def report(self, text: str, ok: bool = True) -> None:
+    def report(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """What the window has to say: its line at the bottom, the Logs page and the log file."""
         text = private(text)
-        self.say(" ".join(text.split()))
-        self.note(text, ok)
+        self.tell(" ".join(text.split()))
+        self.note(text, ok, kind)
 
-    def note(self, text: str, ok: bool = True) -> None:
+    def tell(self, text: str) -> None:
+        """The line at the bottom alone. note() writes the log, with the right level and kind."""
+        self.said = text
+        self.show_message()
+
+    def note(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """Into the log alone: something that happened, not what the window is doing now."""
-        (self.log.info if ok else self.log.error)(text)
+        level = logging.INFO if ok else logging.ERROR
+        self.log.log(level, "%s", text, extra={"kind": kind})
         if self.page == LOGS and self.shown_log == self.log_path:
-            self.output.appendPlainText(f"{time.strftime(applog.DATE)} {'INFO' if ok else 'ERROR'} {text}")
+            self.output.appendPlainText(applog.line(APP_ID, text, level, kind))
 
     def sync_folders(self) -> None:
         """shadPS4's own game folders (config.json) made the app's (owner, 03-11-2026), so shadPS4's own window lists
@@ -656,14 +664,14 @@ class MainWindow(PagedWindow):
         """The log shown emptied, with the older ones kept beside it. Said on the line alone, so the log stays empty."""
         done = applog.clear(APP_ID, self.shown_log)
         self.show_log(self.shown_log)
-        self.say("The log was cleared." if done else f"The log could not be cleared: {private(self.shown_log)}")
+        self.tell("The log was cleared." if done else f"The log could not be cleared: {private(self.shown_log)}")
 
     # --- Actions ----------------------------------------------------------------------------------------------
 
     def _start(self, text: str, job) -> None:
         if self.worker.start(job):
             self.doing = text
-            self.log.info(text)
+            self.note(text, kind=applog.ACTION)
             self.say("")
             self._update_buttons()
             self._show_hint()
@@ -730,7 +738,7 @@ class MainWindow(PagedWindow):
             self.report(f"shadPS4 {folder} was not put in use: {error}", ok=False)
             return
         self.refresh()
-        self.report(f"shadPS4 {folder} is in use.")
+        self.report(f"shadPS4 {folder} is in use.", kind=applog.CHANGE)
 
     def on_versions(self) -> None:
         """The version manager (core's BuildsDialog): every build installed and every build on GitHub."""
@@ -799,7 +807,7 @@ class MainWindow(PagedWindow):
         self.refresh()
         if self.ask(ShadNetDialog(self.shad_home, self.config, self.users, self, self.shadnet_connect)):
             self.refresh()
-            self.report("shadNet settings saved in shadPS4's own files.")
+            self.report("shadNet settings saved in shadPS4's own files.", kind=applog.CHANGE)
 
     def on_exit_shadps4(self) -> None:
         """Exit shadPS4 (owner, 22-11-2026): shadPS4 and everything it started end at once, with no question."""
@@ -815,7 +823,7 @@ class MainWindow(PagedWindow):
         except (emulator.EmulatorError, OSError) as error:
             self.report(f"shadPS4 could not be started: {error}", ok=False)
             return
-        self.note("shadPS4's own window was opened.")
+        self.note("shadPS4's own window was opened.", kind=applog.ACTION)
 
     def on_remove_game(self) -> None:
         """Delete on the Games page (owner, 03-11-2026: before deleting anything, let the user decide what to keep): a
@@ -1083,7 +1091,7 @@ class MainWindow(PagedWindow):
             return
         self.screens[str(game.eboot)] = screen
         self._show_games()
-        self.report(f"{game.title}: {userdata.SCREENS[screen]}.")
+        self.report(f"{game.title}: {userdata.SCREENS[screen]}.", kind=applog.CHANGE)
 
     def on_clean_steam(self) -> None:
         """Clean up Steam (owner, 26-12-2026): every shortcut this app made goes out of Steam, with its artwork.

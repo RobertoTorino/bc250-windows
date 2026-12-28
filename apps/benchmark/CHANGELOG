@@ -1,3 +1,8 @@
+Changelog: 28-12-2026 07:31:27
+
+Added. The app's log has each series: its start, what was done to make the board ready, each run with its average, and why it stopped. It also has the settings that were not right, and the logs you leave out, cut or delete. The keys and the screens stay in steps.log.
+Fixed. A saved series or a history that cannot be read or saved is in the app's log.
+
 Changelog: 28-12-2026 06:20:57
 
 Release 0.16.0.

@@ -18,6 +18,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from bc250_core import applog
 from bc250_core.ps3_games import read_sfo
 
 SFO = "PARAM.SFO"
@@ -53,7 +54,8 @@ def save_folders(hdd0: Path) -> list[Path]:
     """The save folder of every user RPCS3 has: dev_hdd0/home/<user>/savedata."""
     try:
         return sorted(user / "savedata" for user in (hdd0 / "home").iterdir() if (user / "savedata").is_dir())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(hdd0 / "home", error)
         return []
 
 
@@ -74,7 +76,8 @@ def read_save(folder: Path) -> Save | None:
             return None
         stats = [f.stat() for f in files]
         sfo = read_sfo((folder / SFO).read_bytes()) if (folder / SFO).is_file() else {}
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return None
     return Save(folder, _text(sfo.get("TITLE")), _text(sfo.get("SUB_TITLE")), _text(sfo.get("DETAIL")),
                 sum(s.st_size for s in stats), max(s.st_mtime for s in stats))
@@ -86,7 +89,8 @@ def find_saves(hdd0: Path) -> list[Save]:
     for root in save_folders(hdd0):
         try:
             folders += [f for f in root.iterdir() if f.is_dir()]
-        except OSError:
+        except OSError as error:
+            applog.unreadable(root, error)
             continue
     saves = [save for save in map(read_save, folders) if save is not None]
     return sorted(saves, key=lambda s: (s.game.lower(), s.name.lower()))

@@ -9,12 +9,14 @@ window shows one thing: whether Windows loaded the fix's tables at this start.""
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import QApplication, QTableWidgetItem
 
+from bc250_core import applog
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import glyphs, marks, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, Table, ValueBox, rows
@@ -60,6 +62,7 @@ DONE = {
     "persist": "The fix is kept. Every start now goes through it.",
     "remove": "The fix is removed. Restart to return to the BIOS's own tables.",
 }
+CHANGED = {"test": "for the next start only", "persist": "for every start", "remove": "removed"}     # in the app's log
 WORKING = {"status": "Reading…", "test": "Setting up the test…", "persist": "Keeping…", "remove": "Removing…"}
 FIRST = "Test first, restart, choose Status, then Keep. Status changes nothing."
 LOG_UNREAD = "Status, on the page ACPI fix, reads the start log."
@@ -76,6 +79,7 @@ class MainWindow(PagedWindow):
         self.on_board = on_board                # whether Windows lists the BC-250's GPU
         self.ask_user = ask or (lambda question, facts, yes: popups.confirm(self, question, facts, yes))
         self.active_fix = False
+        self.logged: bool | None = None         # whether the fix was active, as the app's log has it
         self.status_read: engine.Status | None = None   # None until Status was read
         self.used: ActionButton | None = None           # the button of the running action, for the focus after it
         self.runner = runner or engine.EngineRunner(self)
@@ -121,6 +125,9 @@ class MainWindow(PagedWindow):
         read."""
         tables = self.tables()
         self.active_fix = bool(tables)
+        if self.active_fix != self.logged:
+            self.logged = self.active_fix
+            applog.result(f"The ACPI fix is {'active' if tables else 'not active'} at this start.")
         if tables:
             self.fix_box.set_value("Active", "Windows loaded the fix's tables at this start:\n" + "\n".join(tables), OK)
         else:
@@ -232,18 +239,20 @@ class MainWindow(PagedWindow):
             return
         if action in QUESTIONS and not self.ask_user(*QUESTIONS[action]):
             return
+        if action == "status":                  # core writes the question of the others
+            applog.action("Status")
         self.used = self.buttons[action]
         self.runner.start(action)
         QApplication.setOverrideCursor(QCursor(Qt.CursorShape.WaitCursor))
         self._set_buttons()
         self.say(WORKING[action])
 
-    def _ended(self, text: str, said: str) -> None:
+    def _ended(self, text: str, said: str, level: int = logging.INFO) -> None:
         QApplication.restoreOverrideCursor()
         self.output.setPlainText(text)
         self._show_log()
         self.refresh()
-        self.say(said)
+        self.say(said, level)
         if self.page == FIX and self.used is not None:      # the focus left the button while it could do nothing
             (self.used if self.used.isEnabled() else self.status_button).setFocus()
         self.used = None
@@ -253,16 +262,24 @@ class MainWindow(PagedWindow):
         if read is not None:
             self.status_read = read
             said = ""
+            self._show_entry()
+            last = f" The last one: {read.starts[-1].reached}." if read.starts else ""
+            applog.result(f"The boot entry: {self.entry_box.value}. Starts in the log: {len(read.starts)}.{last}")
+            if read.hung:
+                applog.result(f"Restarts that hung before the fix: {len(read.hung)}", logging.WARNING)
         elif action == "status":
             said = f"The status was not read (exit code {code}). See the output."
         else:
             self.status_read = None             # the board changed: what was read is out of date
+            if code == 0:
+                applog.change(f"The ACPI fix: {CHANGED[action]}")
             said = DONE[action] if code == 0 else (f"Nothing was done, or not all of it (exit code {code}). "
                                                    "See the output.")
-        self._ended(text.rstrip() or f"The action printed nothing (exit code {code}).", said)
+        self._ended(text.rstrip() or f"The action printed nothing (exit code {code}).", said,
+                    logging.ERROR if code or (action == "status" and read is None) else logging.INFO)
 
     def _on_declined(self, _action: str) -> None:
-        self._ended("", "Windows' prompt was declined. Nothing changed.")
+        self._ended("", "Windows' prompt was declined. Nothing changed.", logging.WARNING)
 
     def _on_failed(self, _action: str, why: str) -> None:
-        self._ended("", why)
+        self._ended("", why, logging.ERROR)

@@ -273,7 +273,8 @@ once. From a checkout, start it with `apps\controller\run.ps1 --idle-watch`.
   server gave.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\firmware`: the firmware the app downloaded.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\profiles`: the backups of the Edge's profiles.
-- `%LOCALAPPDATA%\bc250-windows-suite\win-controller\win-controller.log`: what the idle watch did.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-controller\win-controller.log`: the app's log. It has the controllers that come and go, your
+  steps, why one failed, and what the idle watch did.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\idle.json`: when each controller on Bluetooth was last used,
   for the countdown on the Controller page. It names a controller by a hash, not by its Bluetooth address.
 

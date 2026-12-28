@@ -157,7 +157,7 @@ account's name never shows. You can type a folder that way too.
 | The app | `%LOCALAPPDATA%\bc250-windows-suite\win-sftp\app` |
 | Settings | `%APPDATA%\bc250-windows-suite\win-sftp\settings.json`. Delete it to go back to the defaults. |
 | Profiles | `%APPDATA%\bc250-windows-suite\win-sftp\profiles.json`. An old Server Manager list stays beside it as `server-profiles.json.bak`. |
-| The log | `%LOCALAPPDATA%\bc250-windows-suite\win-sftp\win-sftp.log`. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`. |
+| The log | `%LOCALAPPDATA%\bc250-windows-suite\win-sftp\win-sftp.log`. It says what you did without a host, user or file name. A line about a failure can name the file or the host. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`. |
 | Trusted hosts | `%USERPROFILE%\.ssh\known_hosts`, never removed by the app |
 
 Nothing goes in the registry.

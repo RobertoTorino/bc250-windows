@@ -15,11 +15,13 @@ holds processes where they are and lets them go on. program() and command_line()
 
 from __future__ import annotations
 
+import logging
 import struct
 import subprocess
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from . import applog
 from .platform import outside_bundle
 
 Process = tuple[int, int, str]          # a process's number, its parent's and its program's name
@@ -246,7 +248,10 @@ def end(pids: Iterable[int], take: Snapshot | None = None, kill: Callable[[int],
     for pid in tree(pids, take):
         try:
             kill(pid)
-        except (ProcessLookupError, PermissionError):
+        except ProcessLookupError:
+            continue
+        except PermissionError:
+            applog.result(f"Windows did not let process {pid} be ended.", logging.WARNING)
             continue
         ended.append(pid)
     return ended

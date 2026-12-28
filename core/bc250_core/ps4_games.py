@@ -23,6 +23,8 @@ import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import applog
+
 MAX_DEPTH = 5                           # as deep as shadPS4 itself looks for a game in a game folder
 TEXT, TEXT_SPECIAL, NUMBER = 0x0204, 0x0004, 0x0404
 _PREFIX = re.compile(r"^\[PS4\]\s*", re.IGNORECASE)
@@ -105,7 +107,8 @@ def config_id(sfo: dict[str, str | int]) -> str:
 def _eboots(root: Path, depth: int = MAX_DEPTH):
     try:
         entries = list(os.scandir(root))
-    except OSError:
+    except OSError as error:
+        applog.unreadable(root, error)
         return
     folders = []
     for entry in entries:

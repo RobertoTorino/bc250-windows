@@ -215,7 +215,8 @@ def newer_release(fetch: Fetch | None = None) -> ReleaseInfo | None:
     fetch = fetch or github_fetch(f"{APP_ID}/{__version__}")
     try:
         data = fetch(f"https://api.github.com/repos/{REPO}/releases/latest")
-    except (urllib.error.URLError, OSError, ValueError):
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        applog.once(f"GitHub could not be asked for a newer build: {error}")
         return None
     if not isinstance(data, dict):
         return None

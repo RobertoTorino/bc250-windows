@@ -33,6 +33,8 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import applog
+
 GAMES_HOME = Path("Games") / "PSP"      # the suite's own game folder, in the home folder and on a removable drive
 GAME_ARGS = ("--fullscreen", "--pause-menu-exit")       # PPSSPP's, before a game's file
 MAX_DEPTH = 5
@@ -235,7 +237,8 @@ def _found(root: Path, depth: int = MAX_DEPTH):
     """The disc images and EBOOT.PBPs below *root*."""
     try:
         entries = sorted(os.scandir(root), key=lambda e: e.name)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(root, error)
         return
     for entry in entries:
         try:
@@ -258,7 +261,8 @@ def installed(game_dir: Path) -> list[Game]:
     """The memory stick games in PPSSPP's PSP/GAME (one folder each, updates left out)."""
     try:
         folders = sorted(p for p in game_dir.iterdir() if p.is_dir())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(game_dir, error)
         return []
     games = (read_pbp(folder / "EBOOT.PBP") for folder in folders)
     return [g for g in games if g is not None]

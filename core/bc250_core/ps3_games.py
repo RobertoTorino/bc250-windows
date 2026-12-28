@@ -24,6 +24,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import applog
+
 GAMES_HOME = Path("Games") / "PS3"      # the suite's own game folder, in the home folder and on a removable drive
 GAME_ARGS = ("--no-gui", "--fullscreen")        # RPCS3's, before a game: alone, full screen; it ends with the game
 MAX_DEPTH = 5
@@ -120,7 +122,8 @@ def _disc_games(root: Path, depth: int = MAX_DEPTH):
         return
     try:
         entries = sorted(os.scandir(root), key=lambda e: e.name)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(root, error)
         return
     for entry in entries:
         try:
@@ -135,7 +138,8 @@ def installed(hdd0_game: Path) -> list[Game]:
     """The games installed in RPCS3's dev_hdd0/game."""
     try:
         folders = sorted(p for p in hdd0_game.iterdir() if p.is_dir())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(hdd0_game, error)
         return []
     return [g for g in (read_game(folder) for folder in folders) if g is not None]
 

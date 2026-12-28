@@ -111,6 +111,7 @@ the Desktop shortcut and the Steam shortcut.
 ## Files
 
 - `%LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\scores.json`: the quiz scores and trophies.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\win-playstation-quiz.log`: the app's log.
 - `%APPDATA%\bc250-windows-suite\win-playstation-quiz.ini`: full screen or not, and the music setting.
 - Steam's `userdata\<user>\config\shortcuts.vdf` and `grid\` folder hold the non-Steam game and its artwork.
   They change only when you choose Add to Steam, and Remove from Steam takes them out again.

@@ -5,15 +5,17 @@ games as squares, eight in a row (owner, 26-12-2026). Only a game that was just 
 from __future__ import annotations
 
 import json
+import logging
 import math
 import time
+from collections import Counter
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QFileDialog, QFrame, QGridLayout, QInputDialog, QScrollArea, QWidget
 
-from bc250_core import pauses, pc_games, programs, window_title
+from bc250_core import applog, pauses, pc_games, programs, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import before, design, glyphs, popups
 from bc250_core.full.view import GameTile, InfoSymbol, SymbolButton
@@ -46,6 +48,7 @@ GAMES_KEY = "games"                     # the added games: a JSON list of titles
 ASK_KEY = "ask_before_game"             # whether to ask what to close
 PAUSED = ("Everything",)                # the services that can stop for a game, beside the updaters
 BACK = "Asks for an administrator. Back after the game"
+ANSWERS = {before.PLAY: "Just play", before.CLOSE: "Close and play"}      # to the question before a game, in the log
 PAUSE_WAIT = 5                          # s for a service to stop: the window waits for it
 SHORT = 60                              # seconds: a game that ended sooner may not have started well
 
@@ -139,6 +142,7 @@ class MainWindow(FullWindow):
         try:
             found = json.loads(self.settings.value(GAMES_KEY, "[]"))
         except (TypeError, ValueError):
+            applog.once("The games you added could not be read from the settings.")
             return []
         return [entry for entry in found if isinstance(entry, dict)] if isinstance(found, list) else []
 
@@ -169,6 +173,9 @@ class MainWindow(FullWindow):
     def refresh(self) -> None:
         """Reads the games again."""
         self.games = games.find(self.entries())
+        if self.games:
+            counts = Counter(game.source for game in self.games)
+            applog.result("Games in the list: " + ", ".join(f"{source} {counts[source]}" for source in sorted(counts)) + ".")
         for box in self.boxes:
             self.grid.removeWidget(box)
             box.hide()
@@ -203,7 +210,8 @@ class MainWindow(FullWindow):
             game, seconds = self.started[0], round(time.monotonic() - self.started[1])
             if seconds * 1000 >= EVERY:             # its first process can take a moment
                 self.started = None
-                self.say(f"{game.title} ended after {seconds} seconds. Choose Log to see why." if seconds < SHORT else "")
+                self.say(f"{game.title} ended after {seconds} seconds. Choose Log to see why." if seconds < SHORT else "",
+                         logging.WARNING)
                 self.come_back()
         self.large = programs.text([] if self.runs else programs.programs())
         self.show_hint()
@@ -231,7 +239,7 @@ class MainWindow(FullWindow):
         elif self.runs:
             self.say("Another game runs. Stop it first.")
         elif game and game.problem:
-            self.say(f"{game.title} does not start. {game.problem}.")
+            self.say(f"{game.title} does not start. {game.problem}.", logging.ERROR)
         else:
             self.start_game()
 
@@ -254,6 +262,7 @@ class MainWindow(FullWindow):
         listed += steps
         dialog = before.CheckDialog(game.title, listed, self.settings, self)
         answer = popups.ask(dialog)
+        applog.answered(dialog.windowTitle(), ANSWERS.get(answer, "Cancel"))
         if answer == before.PLAY:
             self.launch(game)
         elif answer == before.CLOSE:
@@ -265,6 +274,7 @@ class MainWindow(FullWindow):
     def set_asks(self, on: bool) -> None:
         self.settings.setValue(ASK_KEY, on)
         self.settings.sync()
+        applog.change(f"Ask before a game starts: {'on' if on else 'off'}")
 
     def fill_menu(self, menu: popups.Menu) -> None:
         menu.add(glyphs.ask, "Ask before a game starts", lambda: self.set_asks(not self.asks()), on=self.asks())
@@ -278,13 +288,17 @@ class MainWindow(FullWindow):
         before.close(self, [program for program in chosen if program.pids], lambda: self.launch(game, recorder, keys))
 
     def launch(self, game: games.Game, recorder: bool = False, keys: set[str] | None = None) -> None:
-        paused = bool(self.pauses.stop(keys or set(), PAUSE_WAIT))
+        applog.action(f"Play: {game.title}")
+        stopped = self.pauses.stop(keys or set(), PAUSE_WAIT)
+        for line in stopped:
+            applog.result(line, logging.WARNING if line.startswith(("Not stopped", "Still running")) else logging.INFO)
+        paused = bool(stopped)
         self.preparing = False
         try:
             run.start(game, recorder, paused)
         except OSError as error:
             self.pauses.back()
-            self.say(f"{game.title} did not start: {error.strerror}.")
+            self.say(f"{game.title} did not start: {error.strerror}.", logging.ERROR)
             self.show_buttons()
             return
         self.started = (game, time.monotonic())
@@ -298,6 +312,7 @@ class MainWindow(FullWindow):
         if not game or game.key not in self.runs:
             return
         hold = game.key != self.held
+        applog.action(f"{'Pause' if hold else 'Go on'}: {game.title}")
         pc_games.pause(self.runs[game.key], hold)
         self.say(f"{game.title} is paused." if hold else "")
         self.look()
@@ -340,6 +355,7 @@ class MainWindow(FullWindow):
         if not chosen or not title:
             return
         self.keep([*entries, {"title": title, "program": program}])
+        applog.action(f"Add: {title} ({program})")
         self.refresh()
         self.select(f"added:{program}")
 
@@ -347,8 +363,9 @@ class MainWindow(FullWindow):
         game = self.game()
         if game and self.remove_button.isEnabled():
             self.keep([entry for entry in self.entries() if entry.get("program") != str(game.program)])
+            applog.action(f"Remove from the list: {game.title}")
             self.refresh()
 
     def open_log(self) -> None:
         if not open_path(run.log_file(self.game())):
-            self.say("Windows did not open the log.")
+            self.say("Windows did not open the log.", logging.ERROR)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
+from collections.abc import Iterable
 
 DOT = "•"
 KEEP = 4                                 # characters of the account ID that stay visible
@@ -63,3 +64,10 @@ class Masker:
         text = _IPV4.sub(lambda m: mask_address(m.group()), text)
         text = _ACCOUNT_NUMBER.sub(lambda m: mask_id(m.group()), text)
         return _ACCOUNT_CODE.sub(lambda m: mask_id(m.group()), text)
+
+
+def without_names(text: str, names: Iterable[str]) -> str:
+    """*text* for the app's log, which has no console's name either: a console can have its owner's name."""
+    for name in sorted({name.strip() for name in names if name.strip()}, key=len, reverse=True):
+        text = text.replace(name, "the console")
+    return text

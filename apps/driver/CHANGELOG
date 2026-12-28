@@ -1,3 +1,8 @@
+Changelog: 28-12-2026 07:37:45
+
+Added. The app's log says which driver the GPU runs, when the driver's logs are turned on or off or go off by themselves, and each step on the Practice page, as practice.
+Fixed. When the driver's logs could not be turned on, the reason Windows gave was lost. It is in the app's log.
+
 Changelog: 28-12-2026 06:20:58
 
 Release 0.17.0.

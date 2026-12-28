@@ -9,9 +9,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from bc250_core import __version__ as CORE_VERSION
+from bc250_core import __version__ as CORE_VERSION, applog
 
-from . import APP_NAME, INFO, __version__
+from . import APP_ID, APP_NAME, INFO, __version__
 
 
 def main() -> int:
@@ -21,6 +21,7 @@ def main() -> int:
     args, qt_args = parser.parse_known_args()
     if args.engine:
         from . import engine
+        applog.setup(APP_ID, private=True)          # its own process: why the script did not run
         return engine.run_request(args.engine[0], Path(args.engine[1]))
 
     from bc250_core import instance

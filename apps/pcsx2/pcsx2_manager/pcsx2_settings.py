@@ -34,6 +34,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from bc250_core import applog
+
 from . import userdata
 
 DEFAULTS = Path(__file__).resolve().parent / "pcsx2_defaults.ini"
@@ -213,7 +215,8 @@ def game_settings(home: Path, serial: str, crc: int) -> Path:
 def read_screen(path: Path) -> str:
     try:
         ini = IniFile(path.read_text(encoding="utf-8"))
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path, error)
         return ORIGINAL
     if ini.get("EmuCore/GS", "AspectRatio") == "Stretch":
         return FILL

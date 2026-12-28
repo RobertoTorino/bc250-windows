@@ -6,6 +6,7 @@ is on and not muted), and hands every finished round to the score store."""
 from __future__ import annotations
 
 import html
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from PyQt6.QtCore import QSettings, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import QGridLayout, QStackedWidget, QVBoxLayout, QWidget
 
+from bc250_core import applog
 from bc250_core.full.pages import ActionButton
 from bc250_core.theme import GREEN, ORANGE
 
@@ -55,7 +57,8 @@ class Music:
             self.player.setAudioOutput(self.output)
             self.player.setSource(QUrl.fromLocalFile(str(self.path)))
             self.player.setLoops(QMediaPlayer.Loops.Infinite)
-        except Exception:  # noqa: BLE001  (any failure of the multimedia stack: the quiz plays without music)
+        except Exception as error:  # noqa: BLE001  (any failure of the multimedia stack: the quiz plays without music)
+            applog.result(f"The music cannot be played: {error}", logging.WARNING)
             self.failed = True
             self.player = self.output = None
             return False
@@ -231,6 +234,7 @@ class QuizPage(QWidget):
     def toggle_mute(self) -> None:
         self.settings.setValue(MUTED_KEY, not self.muted)
         self.settings.sync()
+        applog.change(f"Music: {'off' if self.muted else 'on'}")
         self.play_music()
 
     def play_music(self) -> None:
@@ -248,6 +252,7 @@ class QuizPage(QWidget):
         self._show(CHOOSING)
 
     def start(self, category: str) -> None:
+        applog.action(f"A round: {category}")
         self.quiz.start(category)
         self._enter_round()
 
@@ -365,6 +370,7 @@ class QuizPage(QWidget):
     # --- The results ------------------------------------------------------------------------------------------
 
     def _on_finished(self, result: Result) -> None:
+        applog.result(f"The round is over: score {result.score}, {result.category}")
         self.earned = self.store.add(result)
 
     def _show_results(self) -> None:

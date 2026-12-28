@@ -17,6 +17,7 @@ with screenshots, recordings, zoom and black and white; the window owns the look
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from functools import partial
@@ -132,7 +133,6 @@ class MainWindow(PagedWindow):
         camera's frames; *recording*, *pictures* and *videos*: the full screen's recording and where its screenshots
         and videos go; *ask* and *confirm* show a dialog."""
         super().__init__(INFO, WIKI_URL)
-        self.log = applog.logger(APP_ID)
         self.choices = CameraSettings(INFO, self)
         self.find, self.allow, self.load, self.open_device, self.keep = find, allow, load, open_device, keep
         self.ask, self.confirm = ask, confirm
@@ -141,6 +141,7 @@ class MainWindow(PagedWindow):
         self.camera_modes = camera_modes
         self.clock = clock
         self.cameras: list[Camera] = []
+        self.logged = ""                    # the camera's state the app's log has
         self.loading = False
         self.quiet = False                  # the running load was the window's own: a failure goes in the state
         self.loading_port = ""
@@ -265,6 +266,7 @@ class MainWindow(PagedWindow):
             self.show_message()
 
     def tell(self, title: str, text: str) -> None:
+        applog.shown(f"{title}: {text}", logging.ERROR)
         self.ask(message(title, private(text), self))
 
     def set_active(self, active: bool) -> None:
@@ -343,6 +345,9 @@ class MainWindow(PagedWindow):
         data = firmware.read(self.firmware_home)
         state = found.state if found else ""
         word, color, text = self._state(found, data)
+        if word != self.logged:             # once: the app looks again and again
+            self.logged = word
+            applog.result(f"The camera: {word}", logging.WARNING if color else logging.INFO)
         name = found.name if found else camera.NAME
         if name != self.camera_box.caption:
             self.camera_box.caption = name
@@ -401,10 +406,12 @@ class MainWindow(PagedWindow):
 
     def set_bandwidth(self, key: str) -> None:
         self.choices.set("bandwidth", key)
+        applog.change(f"Bandwidth: {BANDWIDTH_NAMES[key]}")
         self.show_state()
 
     def toggle_autoload(self) -> None:
         self.choices.set("autoload", not self.choices.get("autoload"))
+        applog.change(f"Load the firmware by itself: {'on' if self.choices.get('autoload') else 'off'}")
         self.show_state()
 
     # --------------------------------------------------------------- exposure
@@ -425,12 +432,12 @@ class MainWindow(PagedWindow):
     def _keep_done(self, result) -> None:
         if isinstance(result, OSError):
             self.kept_problem = f"{result.strerror or result}".rstrip(".") + "."
-            self.log.error(f"Setting the exposure failed: {self.kept_problem}")
+            applog.result(f"Setting the exposure failed: {self.kept_problem}", logging.ERROR)
         elif not self.kept_for:             # the camera left meanwhile
             self._close(result)
         else:
             self.kept = result
-            self.log.info("Auto Exposure set, the webcam kept open.")
+            applog.result("Auto Exposure set, the webcam kept open.")
         self.show_state()
 
     def _release_exposure(self) -> None:
@@ -470,17 +477,16 @@ class MainWindow(PagedWindow):
             "It is needed once for each USB port.\n\n"
             "Windows will ask for an administrator's approval.", "Allow access"):
             return
-        self.log.info("Allow access: asking Windows for an administrator.")
+        applog.action("Allow access: asking Windows for an administrator.")
         self.allow_job.start(_job(self.allow, found.instance))
         self.show_state()
 
     def _allow_done(self, result) -> None:
         problem = str(result) if result else ""
         if problem:
-            self.log.warning(f"Allow access: {problem}")
             self.tell("Allow access", problem)
         else:
-            self.log.info("Allow access: WinUSB is the bootloader's driver.")
+            applog.result("Allow access: WinUSB is the bootloader's driver.")
         self.look_for_camera()
 
     def start_load(self, boot: Camera | None = None, quiet: bool = False) -> None:
@@ -490,13 +496,15 @@ class MainWindow(PagedWindow):
             return
         bandwidth = self.choices.get("bandwidth")
         self.loading, self.quiet, self.loading_port = True, quiet, boot.instance
-        self.log.info(f"Loading the firmware: {firmware.describe(data)}, {bandwidth} bandwidth.")
+        applog.action(f"{'Load firmware by itself' if quiet else 'Load firmware'}: {firmware.describe(data)}, "
+                      f"{bandwidth} bandwidth")
         self.load_job.start(lambda: self.load(boot, data, bandwidth, open_device=self.open_device, find=self.find))
         self.show_state()
 
     def _load_done(self, outcome: loader.Outcome) -> None:
         self.loading = False
-        (self.log.info if outcome.ok else self.log.error)(outcome.message)
+        if outcome.ok or self.quiet:        # else the message below has the line
+            applog.result(outcome.message, logging.INFO if outcome.ok else logging.ERROR)
         if not outcome.ok:
             self.problem[self.loading_port] = outcome.message
             if not self.quiet:
@@ -516,6 +524,8 @@ class MainWindow(PagedWindow):
     def _download_done(self, result) -> None:
         if isinstance(result, (firmware.FirmwareError, OSError)):
             self.tell("Download the firmware", str(result))
+        else:
+            applog.result("The firmware is downloaded and checked.")
         self.problem.clear()
         self.look_for_camera()
 
@@ -531,6 +541,7 @@ class MainWindow(PagedWindow):
         except firmware.FirmwareError as exc:
             self.tell("Use a firmware file", f"{path.name} was not used: {exc}")
             return
+        applog.result(f"Use a firmware file: {path.name}")
         self.problem.clear()
         self.tried.clear()                  # a new file is worth one more try by itself
         self.look_for_camera()
@@ -594,6 +605,7 @@ class MainWindow(PagedWindow):
 
     def set_mode(self, mode: modes.Mode) -> None:
         self.choices.set("mode", mode.key)
+        applog.change(f"Mode: {mode.key}")
         if self.preview.running:
             self.start_preview()
         self._show_picture_buttons()
@@ -607,6 +619,7 @@ class MainWindow(PagedWindow):
 
     def set_view(self, key: str) -> None:
         self.choices.set("view", key)
+        applog.change(f"View: {VIEWS[key].partition(':')[0]}")
         self._show_image()
         self._show_picture_buttons()
 
@@ -616,6 +629,7 @@ class MainWindow(PagedWindow):
 
     def toggle_preview(self) -> None:
         if self.preview.running:
+            applog.action("Stop the picture")
             self.preview.stop()
         else:
             self.start_preview()
@@ -628,11 +642,12 @@ class MainWindow(PagedWindow):
             return False
         problem = self.preview.start(mode)
         if problem:
+            applog.result(f"The picture did not start: {problem}", logging.ERROR)
             self.picture.clear(problem)
             if self.full_picture is not None:
                 self.full_picture.view.clear(problem)
         else:
-            self.log.info(f"Preview started: {mode.key}.")
+            applog.action(f"Start the picture: {mode.key}")
         return not problem
 
     def shown_image(self) -> QImage | None:
@@ -659,6 +674,7 @@ class MainWindow(PagedWindow):
             self.picture.show_image(image)
 
     def _preview_failed(self, text: str) -> None:
+        applog.shown(f"The picture failed: {text}", logging.ERROR)
         self.picture.clear(text)
         self._sync_preview()
         if self.full_picture is not None:                       # the full screen stays, so another mode can be tried
@@ -675,6 +691,8 @@ class MainWindow(PagedWindow):
         path, _ = QFileDialog.getSaveFileName(self, window_title("Save picture"), str(start), "PNG image (*.png)")
         if path and not image.save(path, "PNG"):
             self.tell("Save picture", f"{private(path)} could not be written.")
+        elif path:
+            applog.result(f"Save picture: saved as {private(path)}")
 
     # ------------------------------------------------------------ full screen
     def enter_full(self) -> None:
@@ -755,6 +773,7 @@ class MainWindow(PagedWindow):
         """Black and white or color, kept for next time."""
         self.shows.gray = not self.shows.gray
         self.choices.set("gray", self.shows.gray)
+        applog.change(f"Black and white: {'on' if self.shows.gray else 'off'}")
         if self.full_picture is not None:
             self.full_picture.show_gray(self.shows.gray)
         self._draw_full()
@@ -799,6 +818,7 @@ class MainWindow(PagedWindow):
         except OSError as error:
             self.full_picture.say(str(error), ok=False)
             return
+        applog.result(f"Screenshot saved: {private(path)}")
         self.full_picture.say(f"Screenshot saved: {private(path)}")
         show_in_folder(path)
 
@@ -820,6 +840,7 @@ class MainWindow(PagedWindow):
             self.full_picture.say(problem, ok=False)
             return
         self.recording_timer.start()
+        applog.action(f"Start a recording: {width} × {height}")
         self.full_picture.say("Recording …")
         self._show_look()
 
@@ -832,12 +853,14 @@ class MainWindow(PagedWindow):
         self._show_look()
 
     def _recorded(self, path: str) -> None:
+        applog.result(f"Video saved: {private(Path(path))}")
         if self.full_picture is not None:
             self.full_picture.say(f"Video saved: {private(Path(path))}")
         self._show_look()
 
     def _record_failed(self, text: str) -> None:
         self.recording_timer.stop()
+        applog.shown(text, logging.WARNING)
         if self.full_picture is not None:
             self.full_picture.say(text, ok=False)
         self._show_look()

@@ -44,6 +44,8 @@ from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QScrollArea, QTabBar, QTabWidget,
                              QWidget)
 
+from . import applog
+
 POLL_MS = 30
 GRACE_S = 0.5                   # the controller counts once the app has had the focus this long (the press that
                                 # closed another)
@@ -125,8 +127,8 @@ class PadReader:
             if self.controller.is_controller(index):
                 pad = self.controller.Controller(index)
                 self.pads[pad.id] = pad
-        except Exception:  # noqa: BLE001  (a pad that cannot be opened is left alone)
-            pass
+        except Exception as error:  # noqa: BLE001  (a pad that cannot be opened is left alone)
+            applog.once(f"A controller could not be opened: {type(error).__name__}: {error}")
 
     def events(self) -> list[tuple[str, str, object]]:
         pygame = self.pygame
@@ -303,7 +305,8 @@ class ExitKeys(QObject):
         if self.source is None:
             try:
                 self.source = self.source_factory()
-            except Exception:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
+            except Exception as error:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
+                applog.once(f"The controller does not work the app, only Escape does: {type(error).__name__}: {error}")
                 return False
         self.touch_speed = self.read_touch_speed()
         self.timer.start()
@@ -333,7 +336,8 @@ class ExitKeys(QObject):
                 found = self.source.events()        # read also without the focus: they must not wait in SDL
             else:
                 found = [("button", "b", True)] * self.source.pressed()
-        except Exception:  # noqa: BLE001  (SDL went away under the reader: Escape alone from here on)
+        except Exception as error:  # noqa: BLE001  (SDL went away under the reader: Escape alone from here on)
+            applog.once(f"The controller stopped working the app, only Escape does: {type(error).__name__}: {error}")
             self.stop()
             return
         acting = self._acting()

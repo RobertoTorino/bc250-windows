@@ -11,6 +11,7 @@ import paramiko
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QMessageBox, QWidget
 
+from bc250_core import applog
 from bc250_core.full.pages import Output, ValueBox
 from bc250_core.theme import STATE_COLORS
 from bc250_core.widgets import accent
@@ -154,6 +155,7 @@ class ServerManagerTab(QWidget):
         if self._worker is not None:
             return
         if self._ssh is not None:
+            applog.action("Disconnect the Server page")
             self._ssh.close()
             self._ssh = None
             self._connection_values = None
@@ -176,6 +178,7 @@ class ServerManagerTab(QWidget):
             if not is_valid:
                 PlainMessageBox.information(self, "Password advice", PASSWORD_ADVICE)
 
+        applog.action("Connect the Server page")        # never to which host, or as whom
         self._label = self.connection.label
         self._start_connection(self._connection_values)
 
@@ -204,6 +207,7 @@ class ServerManagerTab(QWidget):
 
     def _connected(self, client: paramiko.SSHClient) -> None:
         self._ssh = client
+        applog.result("The Server page is connected.")
         self.connecting = False
         self.show_buttons()
         self.perform_action("status")
@@ -212,6 +216,7 @@ class ServerManagerTab(QWidget):
         if self._ssh is None or self._worker is not None:
             return
         if action != "status":
+            applog.action(f"The host's SSH server: {action}")
             self.said.emit({"start": "Starting", "stop": "Stopping"}.get(action, "Restarting")
                            + " the host's SSH server…")
         client = self._ssh
@@ -224,6 +229,7 @@ class ServerManagerTab(QWidget):
         if self._ssh is None or self._worker is not None:
             return
         client = self._ssh
+        applog.action("Load the host's settings")
         self.said.emit("Reading the host's settings…")
         self._run(lambda: read_sshd_config(client), self._config_loaded)
 
@@ -245,11 +251,13 @@ class ServerManagerTab(QWidget):
             return
         client = self._ssh
         content = self.config_editor.toPlainText()
+        applog.action("Save the host's settings")
         self.said.emit("Saving the host's settings…")
         self._run(lambda: write_sshd_config(client, content), self._config_saved)
 
     def _config_saved(self, _result: Any) -> None:
         self.said.emit("The host's settings are saved.")
+        applog.change("The host's settings are saved.")     # never the text
         answer = PlainMessageBox.question(
             self,
             "Restart the host's SSH server?",
@@ -265,12 +273,15 @@ class ServerManagerTab(QWidget):
 
     def _show_status(self, result: str) -> None:
         state = result.strip().lower()
+        before = self._sshd_active
         if state == "active":
             self._sshd_active = True
         elif state in {"inactive", "failed"}:
             self._sshd_active = False
         else:
             self._sshd_active = None
+        if self._sshd_active is not before or state == "failed":
+            applog.result(f"The host's SSH server: {state or 'no answer'}")
         self.said.emit("")
         if self._sshd_active is None:
             self.host_box.set_value("Unknown", f"sshd says: {result.strip() or 'nothing'}", WARN)
@@ -297,7 +308,9 @@ class ServerManagerTab(QWidget):
         self._workers.discard(worker)
 
     def _show_local(self, state: LocalSshd) -> None:
-        self._local_active = state.active if state.installed else None
+        before, self._local_active = self._local_active, state.active if state.installed else None
+        if self._local_active is not before:
+            applog.result(f"The SSH server of this PC {'runs' if state.active else 'is stopped'}.")
         self.said.emit("")
         self.local_box.set_value("Runs" if state.active else "Stopped" if state.installed else "Not installed",
                                  describe(state))
@@ -317,6 +330,7 @@ class ServerManagerTab(QWidget):
         if self._local_active is None:
             return
         start = not self._local_active
+        applog.action(f"The SSH server of this PC: {'start' if start else 'stop'}")
         self.said.emit(f"{'Starting' if start else 'Stopping'} the SSH server of this PC. "
                        "Windows asks for an administrator.")
         self._run_local(lambda: set_local_sshd(start))

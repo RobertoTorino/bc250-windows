@@ -15,6 +15,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import applog
+
 GAMES_HOME = Path("Games") / "PS5"      # the suite's own game folder, in the home folder and on a removable drive
 GAME = "--game"                         # KytyPS5's, before a game's folder (main.cpp: a folder, an ELF or an archive)
 MAX_DEPTH = 5                           # as deep as Win shadPS4 Manager looks for a game in a game folder
@@ -81,7 +83,8 @@ def read_game(eboot: Path) -> Game:
 def _eboots(root: Path, depth: int = MAX_DEPTH):
     try:
         entries = list(os.scandir(root))
-    except OSError:
+    except OSError as error:
+        applog.unreadable(root, error)
         return
     folders = []
     for entry in entries:

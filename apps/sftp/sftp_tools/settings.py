@@ -10,6 +10,7 @@ import tempfile
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.platform import app_data, suite_config
 
 from . import APP_ID, SUITE
@@ -96,7 +97,8 @@ class SettingsStore:
     def load(self) -> AppSettings:
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
+            applog.unreadable(self.path, error)
             return AppSettings()
         if not isinstance(data, dict):
             return AppSettings()

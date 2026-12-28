@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from bc250_core import processes
+from bc250_core import applog, processes
 from bc250_core.processes import Snapshot
 
 from . import userdata
@@ -106,7 +106,8 @@ def find_cards(folder: Path) -> list[Card]:
     card images read, the others with the reason they are not."""
     try:
         entries = sorted(folder.iterdir(), key=lambda p: p.name)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return []
     cards = []
     for path in entries:
@@ -195,7 +196,8 @@ def _ps1_title(mc: ps2mc.ps2mc, name: str) -> str:
     has the folder's name."""
     try:
         f = mc.open(f"/{name}/{name}", "rb")
-    except (ps2mc.error, OSError):
+    except (ps2mc.error, OSError) as error:
+        applog.once(f"The title of a PS1 save could not be read: {error}")
         return ""
     try:
         head = f.read(128)
@@ -223,7 +225,8 @@ def save_icon(path: Path, name: str) -> tuple[ps2iconsys.IconSys, Icon] | None:
             finally:
                 f.close()
             return icon_sys, icon
-    except (CardError, ps2mc.error, ps2iconsys.Error, OSError, ValueError, struct.error, IndexError, TypeError):
+    except (CardError, ps2mc.error, ps2iconsys.Error, OSError, ValueError, struct.error, IndexError, TypeError) as error:
+        applog.unreadable(path, error)
         return None
 
 

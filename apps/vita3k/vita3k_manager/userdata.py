@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree
 
+from bc250_core import applog
 from bc250_core.platform import app_data
 
 from . import APP_ID
@@ -78,7 +79,8 @@ def _scalar(text: str) -> str:
 def _lines(path: Path) -> list[str]:
     try:
         return path.read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError) as error:
+        applog.unreadable(path, error)
         return []
 
 
@@ -160,7 +162,8 @@ def _written(folder: Path, since: float) -> bool:
             try:
                 if os.stat(os.path.join(root, name)).st_mtime >= since:
                     return True
-            except OSError:
+            except OSError as error:
+                applog.unreadable(folder, error)
                 continue
     return False
 
@@ -177,7 +180,8 @@ def play_times(vita_fs: Path) -> dict[str, tuple[int, int]]:
     folder name to (seconds used, when it was last used), all users together."""
     try:
         root = ElementTree.parse(vita_fs / "ux0" / "user" / "time.xml").getroot()
-    except (OSError, ElementTree.ParseError):
+    except (OSError, ElementTree.ParseError) as error:
+        applog.unreadable(vita_fs, error)
         return {}
     times: dict[str, tuple[int, int]] = {}
     for app in root.iterfind("./user/app"):
@@ -197,7 +201,8 @@ def last_line(log: Path) -> str:
     its window ended with. Vita3K.exe is a program without a console, so its log says what it printed."""
     try:
         lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+    except OSError as error:
+        applog.unreadable(log, error)
         return ""
     return next((line.strip() for line in reversed(lines) if line.strip()), "")
 
@@ -230,7 +235,8 @@ def read_screen(config: Path, name: str) -> str:
     either)."""
     try:
         emulator = ElementTree.parse(game_config(config, name)).getroot().find("emulator")
-    except (OSError, ElementTree.ParseError):
+    except (OSError, ElementTree.ParseError) as error:
+        applog.unreadable(game_config(config, name), error)
         emulator = None
     if emulator is not None:
         return FILL if _true(emulator.get("stretch-the-display-area")) else FIT

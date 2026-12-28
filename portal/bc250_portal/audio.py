@@ -12,6 +12,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QUrl
 
+from bc250_core import applog
+
 SOUNDS = Path(__file__).resolve().parent / "sounds"
 INTRO = "bigpicture"
 WELCOME = "welcome"             # when the intro has ended; not after a skip
@@ -34,7 +36,8 @@ class Sounds:
         try:
             from PyQt6.QtMultimedia import QMediaDevices
             return bool(QMediaDevices.audioOutputs())
-        except Exception:  # noqa: BLE001  (any failure of the multimedia stack: no sound)
+        except Exception as exc:  # noqa: BLE001  (any failure of the multimedia stack: no sound)
+            applog.once(f"The audio outputs could not be read: {exc}")
             return False
 
     def _effect(self, name: str):
@@ -55,8 +58,8 @@ class Sounds:
             return
         try:
             self._effect(name)
-        except Exception:  # noqa: BLE001  (as play())
-            pass
+        except Exception as exc:  # noqa: BLE001  (as play())
+            applog.once(f"The sound {name} could not be read: {exc}")
 
     def play(self, name: str) -> bool:
         """Play *name* once, from its start; False when it did not (sound off, no output, no file)."""
@@ -68,7 +71,8 @@ class Sounds:
                 return False
             effect.stop()
             effect.play()
-        except Exception:  # noqa: BLE001  (a sound that cannot play never gets in the way)
+        except Exception as exc:  # noqa: BLE001  (a sound that cannot play never gets in the way)
+            applog.once(f"The sound {name} did not play: {exc}")
             return False
         return True
 

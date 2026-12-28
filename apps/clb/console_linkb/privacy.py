@@ -55,3 +55,10 @@ def mask(text: str, names: Iterable[str] = (), ids: Iterable[str] = ()) -> str:
     text = _CONSOLE_ID.sub(lambda m: mask_id(m.group(0)), text)
     text = _IPV6.sub(_ipv6, text)
     return _IPV4.sub(lambda m: f"{DOT * 3}.{DOT * 3}.{DOT * 3}." + m.group(0).rsplit(".", 1)[1], text)
+
+
+def without_names(text: str, names: Iterable[str]) -> str:
+    """*text* for the app's log, which has no console's name either: a console can have its owner's name."""
+    for name in sorted({name.strip() for name in names if name.strip()}, key=len, reverse=True):
+        text = text.replace(name, "the console")
+    return text

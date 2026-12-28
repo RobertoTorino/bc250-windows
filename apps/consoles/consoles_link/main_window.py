@@ -12,6 +12,7 @@ log is always copied masked (privacy.py)."""
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections.abc import Callable
 from dataclasses import replace
@@ -22,7 +23,7 @@ from PyQt6.QtCore import QMimeData, Qt
 from PyQt6.QtGui import QCloseEvent, QGuiApplication
 from PyQt6.QtWidgets import QDialog, QTableWidgetItem, QVBoxLayout, QWidget
 
-from bc250_core import SUITE_MANUAL_URL
+from bc250_core import SUITE_MANUAL_URL, applog
 from bc250_core.full import design, glyphs, popups
 from bc250_core.full.pages import Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
@@ -150,6 +151,7 @@ class MainWindow(PagedWindow):
         self.masker.remember(account=self.account, address=self.address)
         for console in self.registered:
             self.masker.remember(address=console.address)
+        self.names = {console.nickname for console in self.registered}      # kept out of the app's log
         self.revealed = False
         self.log_lines: list[str] = []
         self.last = ""                              # the newest message, not masked
@@ -337,9 +339,11 @@ class MainWindow(PagedWindow):
 
         def done(outcome: Outcome) -> None:
             self.busy = False
+            self.masker.remember(online_id=getattr(outcome.value, "online_id", ""))     # before a message has them
+            self.names.add(getattr(outcome.value, "nickname", ""))
             for line in outcome.log:
                 self.write(f"  {line}")
-            self.tell(outcome.message)
+            self.tell(outcome.message, logging.INFO if outcome.ok else logging.ERROR)
             if after is not None:
                 after(outcome)
             self.show_buttons()
@@ -353,14 +357,16 @@ class MainWindow(PagedWindow):
             self.busy = False
             self.show_buttons()
 
-    def write(self, text: str) -> None:
-        """A line in the log alone."""
+    def write(self, text: str, level: int = logging.INFO) -> None:
+        """A line in the log alone, and in the app's own log: there without a console's name, and always masked."""
+        self.names.update(each.host_name for each in self.found)
+        applog.result(self.masker.mask(privacy.without_names(text.strip(), self.names)), level)
         self.log_lines.append(text)
         self.log.appendPlainText(self.shown(text))
 
-    def tell(self, text: str) -> None:
+    def tell(self, text: str, level: int = logging.INFO) -> None:
         """A message: in the log, and in the line over the keys."""
-        self.write(text)
+        self.write(text, level)
         self.last = text
         self.say(self.shown(text))
 
@@ -583,6 +589,7 @@ class MainWindow(PagedWindow):
         if outcome.ok:
             self.pin = ""
             self.registered = self.store.put(outcome.value)
+            applog.change("A console is registered")
             self._show_registered(outcome.value.key)
             self._show_found()
 
@@ -662,6 +669,7 @@ class MainWindow(PagedWindow):
     def test_controller(self) -> None:
         """The controller test, modal: no stream or other job starts while it reads the controllers."""
         self.lend_controllers(True)
+        applog.action("Controller test")
         try:
             self.ask(ControllerTest(self, **self.controller_test_options))
         finally:
@@ -711,6 +719,7 @@ class MainWindow(PagedWindow):
         self.registered = self.store.remove(console.key)
         self._show_registered()
         self._show_found()
+        applog.change("A registered console is removed")
         self.tell(f"Removed {name}.")
         self._remove_from_steam(console)
 

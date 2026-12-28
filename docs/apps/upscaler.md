@@ -258,6 +258,8 @@ The text at the bottom says what there is to do. During a build it shows the bui
 - `%APPDATA%\bc250-windows-suite\win-upscaler\deployments.json`: the list of deployed games.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\payload`: the imported HelixSR release.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\work`: the downloaded releases.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\win-upscaler.log`: the app's log. It has what went into which game,
+  the steps of the setup, and why something failed.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\HelixSR`: the setup's Python, numpy and shader compiler.
 
 ## Privacy

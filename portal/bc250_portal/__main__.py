@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 import traceback
 from pathlib import Path
@@ -40,6 +41,7 @@ def main() -> int:
     try:
         entries = load(Path(args.manifest))
     except (OSError, ManifestError) as exc:
+        applog.result(f"The app list could not be read: {exc}", logging.ERROR)
         QMessageBox.critical(None, APP_NAME, f"The app list could not be read:\n\n{exc}")
         return 1
     sources = Sources(state_dir() / "releases", download=http_download(INFO.user_agent))
@@ -54,8 +56,8 @@ def main() -> int:
 
     try:
         wallpaper.prepare()                         # the Wallpapers folder, with the shipped pictures in it
-    except OSError:
-        pass                                        # the picker says the folder has no pictures
+    except OSError as exc:                          # the picker says the folder has no pictures
+        applog.once(f"The Wallpapers folder could not be prepared: {exc}")
     exe = sys.executable if getattr(sys, "frozen", False) else ""     # the installed program; "" from a checkout
     window = MainWindow(entries, sources, Records(state_dir() / "installed.json"), portal_check=portal_check,
                         exe=exe, build=portal_update.running_build(exe), local_build=None if exe else ROOT.parent)

@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import keep
+from bc250_core import applog, keep
 from bc250_core.drives import game_folders, removable_drives
 from bc250_core.platform import private
 from bc250_core.ps3_games import GAMES_HOME, Game
@@ -35,7 +35,8 @@ def firmware_file(home: Path) -> Path | None:
     try:
         found = sorted((p for p in firmware_home(home).iterdir()
                         if p.suffix.lower() in FIRMWARE_SUFFIXES and p.is_file()), key=lambda p: p.name.casefold())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(home, error)
         return None
     return next((p for p in found if p.name.casefold() == FIRMWARE_NAME), found[0] if found else None)
 
@@ -44,7 +45,8 @@ def file_key(path: Path) -> str:
     """A file as it is now (its name, size and time): the same key, the same file."""
     try:
         stat = path.stat()
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path, error)
         return ""
     return f"{path.name}|{stat.st_size}|{int(stat.st_mtime)}"
 

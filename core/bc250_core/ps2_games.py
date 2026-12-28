@@ -21,6 +21,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import applog
+
 GAMES_HOME = Path("Games") / "PS2"      # the suite's own game folder, in the home folder and on a removable drive
 GAME_ARGS = ("-nogui", "-fullscreen", "--")     # PCSX2's, before a game: alone, full screen; -nogui ends it with the game
 MAX_DEPTH = 5
@@ -188,7 +190,8 @@ def _found(root: Path, depth: int = MAX_DEPTH):
     """The disc images below *root*."""
     try:
         entries = sorted(os.scandir(root), key=lambda e: e.name)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(root, error)
         return
     for entry in entries:
         try:
@@ -225,5 +228,6 @@ def bios_files(folder: Path) -> list[Path]:
     try:
         return sorted(p for p in folder.iterdir()
                       if p.is_file() and p.suffix.lower() in BIOS_SUFFIXES)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return []

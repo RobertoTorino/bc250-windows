@@ -10,13 +10,14 @@ to it until it closes."""
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import QLocale
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QDialog, QTableWidgetItem, QWidget
 
-from bc250_core import SUITE_MANUAL_URL
+from bc250_core import SUITE_MANUAL_URL, applog
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
@@ -120,6 +121,7 @@ class MainWindow(PagedWindow):
         self.code: DeviceCode | None = None
         self.cancel_sign_in = False
         self.gamertag = ""
+        self.names: set[str] = set()                    # the consoles' names, kept out of the app's log
         self.consoles: list[xbox.Console] = []
         self.titles: list[xbox.CloudTitle] = []
         self.words = ""                                 # what Find a game looks for
@@ -216,13 +218,17 @@ class MainWindow(PagedWindow):
         else:
             self.close_sensors()
 
-    def log(self, text: str) -> None:
-        self.output.appendPlainText(privacy.mask(text, [self.gamertag], [c.id for c in self.consoles]))
+    def log(self, text: str, level: int = logging.INFO) -> None:
+        """A line in the window's log, and in the app's own log: there without a console's name."""
+        masked = privacy.mask(text, [self.gamertag], [c.id for c in self.consoles])
+        self.names.update(c.name for c in self.consoles)
+        applog.result(privacy.without_names(masked, self.names), level)
+        self.output.appendPlainText(masked)
 
-    def tell(self, text: str) -> None:
+    def tell(self, text: str, level: int = logging.INFO) -> None:
         """A message: in the log, and in the line over the keys."""
         self.last = text
-        self.log(text)
+        self.log(text, level)
         self.say(text)
 
     # --- State ------------------------------------------------------------------------------------------------
@@ -317,7 +323,7 @@ class MainWindow(PagedWindow):
             for note in notes:
                 self.log(note)
         else:
-            self.tell(payload)
+            self.tell(payload, logging.INFO if ok else logging.ERROR)
         if not self.account.signed_in:
             self.gamertag, self.consoles, self.titles = "", [], []
         self._show_state()
@@ -402,7 +408,7 @@ class MainWindow(PagedWindow):
             self._show_state()
             self.refresh()
         else:
-            self.tell(f"Not signed in: {payload}")
+            self.tell(f"Not signed in: {payload}", logging.ERROR)
             self._show_state()
 
     def on_sign_out(self) -> None:
@@ -447,7 +453,7 @@ class MainWindow(PagedWindow):
             return
         if not console.streaming_enabled:
             self.tell(f"Remote play is off on {console.name}. Switch it on in the XBOX's Settings, Devices & "
-                     "connections, Remote features.")
+                     "connections, Remote features.", logging.WARNING)
             return
         self.open_stream("home", console.id, console.name)
 
@@ -472,7 +478,7 @@ class MainWindow(PagedWindow):
 
     def _stream_ended(self, name: str, reason: str) -> None:
         if reason:
-            self.tell(f"The stream of {name} ended: {reason}")
+            self.tell(f"The stream of {name} ended: {reason}", logging.WARNING)
         else:
             self.tell(f"The stream of {name} ended.")
 

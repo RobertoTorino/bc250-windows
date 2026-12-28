@@ -85,6 +85,13 @@ def test_it_starts_through_core(package):
                 f"{path.relative_to(ROOT)}:{node.lineno} goes around core's create_app()"
 
 
+@pytest.mark.parametrize("key", ["clb", "consoles", "sftp"])
+def test_an_app_with_accounts_or_hosts_keeps_its_messages_out(key):
+    """Their messages can hold an account, a code, a host or a user: core does not write those by itself."""
+    init = (package_of(ROOT / "apps" / key) / "__init__.py").read_text(encoding="utf-8")
+    assert "private_messages=True" in init, f"{key} writes its window's messages in the log"
+
+
 @pytest.fixture(scope="module")
 def logs(tmp_path_factory) -> dict[str, list[str]]:
     home = tmp_path_factory.mktemp("logs")
@@ -101,7 +108,8 @@ def logs(tmp_path_factory) -> dict[str, list[str]]:
 def test_it_writes_its_log(package, logs):
     name, text = logs[package.name]
     lines = text.splitlines()
-    assert lines and f" INFO {name} started. Core " in lines[0], f"{package.name} writes no first line"
-    assert " ERROR Uncaught error" in text and "AttributeError: in a slot" in text, "an error in a slot is lost"
-    assert " ERROR Uncaught error in reader" in text and "TypeError: in a thread" in text, "a thread's error is lost"
-    assert lines[-1].endswith(" INFO Closed."), f"{package.name} writes no last line"
+    assert lines and f" | START | {name} started. Core " in lines[0], f"{package.name} writes no first line"
+    assert " | RESULT | Uncaught error\n" in text and "AttributeError: in a slot" in text, "an error in a slot is lost"
+    assert " | RESULT | Uncaught error in reader\n" in text and "TypeError: in a thread" in text, "a thread's error is lost"
+    assert all(" Logwatch | " in line for line in lines if line[2:3] == "-" and line[5:6] == "-"), "a line without its tags"
+    assert lines[-1].endswith(" | END | Closed."), f"{package.name} writes no last line"

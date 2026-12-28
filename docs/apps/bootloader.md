@@ -157,7 +157,7 @@ The saved boot configurations in `C:\bc250\backup` and the logs in `C:\bc250\log
 | Windows' boot configuration | the boot option `highestmode`, after **Keep** |
 | `C:\bc250\backup` | the boot configuration, saved before every change |
 | `C:\bc250\logs` | a log of every action, with its errors, readable after the restart |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader` | the output of a running action, removed when it ends |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader` | the output of a running action, removed when it ends, and the app's log `win-efi-bootloader.log`: each action, what came of it, and why it failed |
 
 ## From a terminal
 

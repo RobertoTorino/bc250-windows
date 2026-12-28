@@ -7,6 +7,7 @@ from __future__ import annotations
 from PyQt6.QtCore import QObject, QSettings, pyqtSignal
 from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
+from bc250_core import applog
 from bc250_core.full.pages import ActionButton, StateButton, ValueBox, rows
 from bc250_core.theme import GREEN, ORANGE, YELLOW
 
@@ -19,6 +20,9 @@ from .widgets import CategoryButton, Hints, RunOutput, TestButton, ValueButton
 
 STRESS_TEST_ID, BENCH_TEST_ID, DISK_TEST_ID, SPEEDTEST_TEST_ID = "41", "42", "43", "44"
 OPT_IN = (STRESS_TEST_ID, BENCH_TEST_ID, DISK_TEST_ID, SPEEDTEST_TEST_ID)
+OPTION_NAMES = {"stress_in_run_all": "Load the board also when Play runs all tests", "stress_seconds": "Load time, s",
+                "stress_interval": "Between two samples, s", "bench_seconds": "CPU time per phase, s",
+                "disk_write": "Also test writes", "disk_write_gib": "Write size, GiB"}      # in the app's log
 
 
 class Options(QObject):
@@ -40,6 +44,8 @@ class Options(QObject):
             setattr(self, key, value)
             if key != "save_baseline":
                 self._store.setValue(f"run/{key}", value)
+                shown = ("on" if value else "off") if isinstance(value, bool) else value
+                applog.change(f"{OPTION_NAMES[key]}: {shown}")
         self.changed.emit()
 
 

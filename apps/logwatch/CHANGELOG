@@ -1,3 +1,11 @@
+Changelog: 28-12-2026 08:12:57
+
+Added. The app's own log tells what you pressed, which settings changed and what came of it. What a chosen row says stays out of it.
+
+Changelog: 28-12-2026 06:55:51
+
+Fixed. A message of the window is in the app's log once, now that core writes it.
+
 Changelog: 28-12-2026 06:20:58
 
 Release 0.1.0.

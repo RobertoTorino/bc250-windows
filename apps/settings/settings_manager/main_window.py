@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import logging
 import threading
 
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -42,7 +43,6 @@ class MainWindow(FullWindow):
         super().__init__(INFO, WIKI, LEGEND)
         self.board = board or Board(app_data(APP_ID))
         self.runner = runner or elevated.Runner(self)
-        self.log = applog.logger(APP_ID)
         self.changes: dict[str, int | None] = {}            # what Apply is writing now
         self.columns = 0
         self._build()
@@ -162,19 +162,21 @@ class MainWindow(FullWindow):
         self.log_button.setEnabled(applog.log_file(APP_ID).is_file())
 
     def apply(self) -> None:
+        applog.action(f"Apply: {', '.join(BY_KEY[key].name + (' on' if on else ' off') for key, on in self.wanted().items())}")
         self.write(self.wanted())
 
     def undo(self) -> None:
+        applog.action("Undo all")
         self.write({key: True for key in self.board.before})
 
     def ask_restart(self) -> None:
         answer = restart.ask(self)
         if answer == restart.YES:
-            self.log.info("Restart of Windows")
+            applog.action("Restart Windows")
             try:
                 restart.restart_windows()
             except OSError as error:
-                self.say(f"Windows did not restart: {error.strerror}.")
+                self.say(f"Windows did not restart: {error.strerror}.", logging.ERROR)
         elif answer == restart.NO:
             self.close()
 
@@ -184,7 +186,7 @@ class MainWindow(FullWindow):
         try:
             self.changes = self.board.prepare(wanted)
         except OSError as error:                # how it was is not kept, so nothing is changed
-            self.say(f"Nothing changed: {error.strerror}.")
+            self.say(f"Nothing changed: {error.strerror}.", logging.ERROR)
             return
         for_all = {key: value for key, value in self.changes.items() if needs_administrator(key)}
         self.show_buttons()
@@ -208,20 +210,20 @@ class MainWindow(FullWindow):
         wrong = self.board.finish(changes)
         for key in changes:
             name = BY_KEY[key].name
-            self.log.info("%s: %s", name, "Windows refused it" if name in wrong else
-                          "on" if self.board.is_on(BY_KEY[key]) else "off")
+            if name not in wrong:               # what Windows did not take is in the line below
+                applog.change(f"{name}: {'on' if self.board.is_on(BY_KEY[key]) else 'off'}")
         self.show_states(keep=False)
         later = any(not BY_KEY[key].at_once for key in changes)
-        self.say(f"Windows did not take: {', '.join(wrong)}." if wrong else DONE if later else DONE_NOW)
+        self.say(f"Windows did not take: {', '.join(wrong)}." if wrong else DONE if later else DONE_NOW,
+                 logging.ERROR if wrong else logging.INFO)
 
     def refused(self, why: str) -> None:
         """Nothing was written. The switches stay as the user set them."""
         self.changes = {}
         self.board.tidy()
-        self.log.info(why)
         self.show_states(keep=True)
-        self.say(why)
+        self.say(why, logging.WARNING)
 
     def open_log(self) -> None:
         if not open_path(applog.log_file(APP_ID)):
-            self.say("Windows did not open the log.")
+            self.say("Windows did not open the log.", logging.ERROR)

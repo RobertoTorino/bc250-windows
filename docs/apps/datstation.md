@@ -119,6 +119,7 @@ Desktop shortcut and the Steam shortcut. A second launch with `--page` also open
 ## Files
 
 - `%APPDATA%\bc250-windows-suite\win-datstation.ini`: whether the window is full screen.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-datstation\win-datstation.log`: the app's log.
 - Steam's `userdata\<user>\config\shortcuts.vdf` and `grid\` folder hold the non-Steam game and its artwork.
   They change only when you choose Add to Steam, and Remove from Steam takes them out again.
 

@@ -16,6 +16,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from bc250_core import applog
 from bc250_core.psp_games import read_sfo
 
 SFO = "PARAM.SFO"
@@ -61,7 +62,8 @@ def read_save(folder: Path) -> Save | None:
             return None
         stats = [f.stat() for f in files]
         sfo = read_sfo((folder / SFO).read_bytes()) if (folder / SFO).is_file() else {}
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return None
     return Save(folder, _text(sfo.get("TITLE")), _text(sfo.get("SAVEDATA_TITLE")), _text(sfo.get("SAVEDATA_DETAIL")),
                 sum(s.st_size for s in stats), max(s.st_mtime for s in stats))
@@ -71,7 +73,8 @@ def find_saves(memstick: Path) -> list[Save]:
     """The saves on the memory stick, by game and then by folder."""
     try:
         folders = [f for f in save_folder(memstick).iterdir() if f.is_dir()]
-    except OSError:
+    except OSError as error:
+        applog.unreadable(memstick, error)
         return []
     saves = [save for save in map(read_save, folders) if save is not None]
     return sorted(saves, key=lambda s: (s.game.lower(), s.name.lower()))

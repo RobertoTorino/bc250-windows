@@ -1,3 +1,12 @@
+Changelog: 28-12-2026 07:57:47
+
+Added. The app's log says each step and how it ended, also of a stream that starts without the main window. It never has your account, an address, a PIN, a passcode or a console's name.
+Fixed. The message of a found account ID showed the PSN online ID for a moment before it was masked.
+
+Changelog: 28-12-2026 06:55:51
+
+Fixed. The app's messages stay out of its log, now that core writes the messages of a window by itself. They can hold an account or a code.
+
 Changelog: 28-12-2026 06:20:57
 
 Release 0.19.0.

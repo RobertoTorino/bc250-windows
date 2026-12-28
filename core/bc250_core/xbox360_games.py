@@ -23,6 +23,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import applog
+
 MAX_DEPTH = 6                           # a package sits two folders below its game's folder
 SECTOR = 2048
 DISC_MAGIC = b"MICROSOFT*XBOX*MEDIA"
@@ -114,7 +116,8 @@ def _found(root: Path, depth: int = MAX_DEPTH):
     game packages. In a folder with a default.xex, its other .xex files are left out."""
     try:
         entries = sorted(os.scandir(root), key=lambda e: e.name)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(root, error)
         return
     kinds = {}
     for entry in entries:

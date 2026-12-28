@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 06:55:51
+
+Added. tools/tests/test_app_logs.py fails when a line of an app's log lacks its tags, and when Win PS Remote Play, Win XB Remote Play or Win SFTP Manager let core write their messages in the log.
+
 Changelog: 28-12-2026 06:14:46
 
 Fixed. The test of the website's stills is skipped where ffmpeg is missing, as on GitHub, where it failed. tools/portal_shots.py closes the portal's log when the tour does not start too, so the message names the real cause.

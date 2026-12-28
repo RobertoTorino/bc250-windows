@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import keep
+from bc250_core import applog, keep
 from bc250_core.drives import game_folders, removable_drives
 from bc250_core.platform import private
 from bc250_core.vita_games import Game
@@ -42,7 +42,8 @@ def firmware_files(home: Path) -> list[Path]:
                 found.append(entry)
             elif entry.is_dir():
                 found += [p for p in entry.iterdir() if p.is_file() and p.suffix.lower() in FIRMWARE_SUFFIXES]
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return []
     return sorted(found, key=lambda p: (-p.stat().st_size, str(p)))
 
@@ -51,7 +52,8 @@ def file_key(path: Path) -> str:
     """A file as it is now (its place, size and time): the same key, the same file."""
     try:
         stat = path.stat()
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path, error)
         return ""
     return f"{path}|{stat.st_size}|{int(stat.st_mtime)}"
 

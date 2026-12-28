@@ -24,6 +24,7 @@ through ctypes."""
 
 from __future__ import annotations
 
+import logging
 import re
 import shutil
 import subprocess
@@ -32,6 +33,8 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from . import applog
 
 FPS = 30                                # frames a second in the video
 FPS_HIGH = 60                           # and for a smoother video, at about twice the CPU time (owner, 01-12-2026)
@@ -474,7 +477,8 @@ class Recording:
                 self.loopback = self.make_loopback()
                 fmt = self.loopback.open()
                 self.pipe = self.make_pipe(rf"\\.\pipe\bc250-recording-{id(self):x}-{int(time.time())}")
-            except OSError:
+            except OSError as error:
+                applog.result(f"The recording has no sound: {error}", logging.WARNING)
                 self._drop_sound()
                 fmt = None
         try:

@@ -160,6 +160,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 It installs:
 
 - `%LOCALAPPDATA%\bc250-windows-suite\win-turing-screen\app`: the program, `Win-Screen-Manager.exe`.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-turing-screen\win-turing-screen.log`: the app's log, once the app has run. It
+  never has the place of the weather or your own text.
 - A Start-menu entry named Win Screen Manager, in the BC250 Windows Suite folder, and a Desktop shortcut.
 
 Install it again to update.

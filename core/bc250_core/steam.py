@@ -32,7 +32,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import processes
+from . import applog, processes
 from .platform import outside_bundle
 
 STEAM_EXE = "steam.exe"
@@ -360,7 +360,8 @@ def doubles(steam: Path, key: Callable[[dict], str]) -> dict[str, int]:
         path = config / "shortcuts.vdf"
         try:
             values = read_vdf(path.read_bytes()) if path.is_file() else {}
-        except (OSError, ShortcutError):
+        except (OSError, ShortcutError) as error:
+            applog.once(f"Steam's shortcuts could not be read: {error}")
             continue
         counts: dict[str, int] = {}
         for item in values.get("shortcuts", {}).values():
@@ -380,7 +381,8 @@ def shortcuts(steam: Path) -> list[dict]:
         path = config / "shortcuts.vdf"
         try:
             values = read_vdf(path.read_bytes()) if path.is_file() else {}
-        except (OSError, ShortcutError):
+        except (OSError, ShortcutError) as error:
+            applog.once(f"Steam's shortcuts could not be read: {error}")
             continue
         found += values.get("shortcuts", {}).values()
     return found

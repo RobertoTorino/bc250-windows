@@ -1,3 +1,18 @@
+Changelog: 28-12-2026 08:13:53
+
+Added. applog.line() gives a line as the log has it, for an app that shows its own log.
+
+Changelog: 28-12-2026 07:24:28
+
+Fixed. A full log that another program of the same app has open loses no lines and keeps its older files. It turns over when the other program has closed.
+
+Changelog: 28-12-2026 06:55:51
+
+Added. Every line of an app's log has the time in milliseconds, the tag Logwatch, the level, the app's name and its kind: START, ACTION, RESULT, CHANGE or END. applog.action(), result() and change() write them.
+Added. The messages of a full-screen window and of MessageBox are in the app's log, a question with its answer, and each run as administrator with its exit code. A message that counts or that comes at every look is written once.
+Added. AppInfo's private_messages keeps the messages of an app out of its log, for an app that can name an account, a host or a code.
+Fixed. These errors were in no log: a game folder or Steam's shortcuts that cannot be read, the controller that stops working an app, the GPU driver's tool without values, a recording without sound, a program Windows does not let us end, and a failed check for updates.
+
 Changelog: 28-12-2026 06:20:59
 
 Version 1.16.0.

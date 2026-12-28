@@ -17,6 +17,6 @@ LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 
 # Settings and profiles in %APPDATA%\bc250-windows-suite\win-sftp, the log in %LOCALAPPDATA%\bc250-windows-suite\win-sftp
 INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH, tag_prefix="win-sftp-v",
-               settings_org=SUITE, settings_ini=True)
+               settings_org=SUITE, settings_ini=True, private_messages=True)
 
 __all__ = ["APP_ID", "APP_NAME", "EXE_NAME", "INFO", "LOGO_PATH", "ROOT", "SUITE", "__version__"]

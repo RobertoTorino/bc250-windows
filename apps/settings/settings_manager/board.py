@@ -8,6 +8,7 @@ a setting of the catalog with a value the catalog allows."""
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import subprocess
@@ -15,7 +16,7 @@ import time
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bc250_core import processes, programs
+from bc250_core import applog, processes, programs
 from bc250_core.platform import outside_bundle, powershell_argv, powershell_env
 
 from .catalog import BY_KEY, SETTINGS, Setting
@@ -211,7 +212,8 @@ def elevated_main(words: list[str], registry: Registry | None = None) -> int:
     registry, refused = registry or Registry(), 0
     try:
         changes = parse(words)
-    except ValueError:
+    except ValueError as error:
+        applog.result(f"As administrator: a change that is not allowed: {error}", logging.ERROR)
         return 1
     for key, value in changes.items():
         setting = BY_KEY[key]
@@ -220,7 +222,8 @@ def elevated_main(words: list[str], registry: Registry | None = None) -> int:
                 registry.write_task(setting, value == setting.off)
             else:
                 registry.write(setting, value)
-        except OSError:
+        except OSError as error:
+            applog.result(f"As administrator: Windows refused {setting.name}: {error}", logging.ERROR)
             refused = 1
     return refused
 
@@ -238,8 +241,8 @@ class Board:
             self.before = {key: value for key, value in kept["before"].items()
                            if key in BY_KEY and value in BY_KEY[key].allowed}
             self.changed = {key: float(value) for key, value in kept["changed"].items() if key in BY_KEY}
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            pass
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            applog.unreadable(self.file, error)
 
     def _keep(self) -> None:
         self.file.parent.mkdir(parents=True, exist_ok=True)
@@ -295,8 +298,8 @@ class Board:
             if BY_KEY[key].user:
                 try:
                     self.registry.write(BY_KEY[key], value)
-                except OSError:
-                    pass
+                except OSError as error:
+                    applog.result(f"Windows refused {BY_KEY[key].name}: {error}", logging.ERROR)
 
     def tidy(self) -> None:
         """Forgets how a setting was that is on: nothing is left to put back."""

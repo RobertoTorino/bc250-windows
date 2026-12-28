@@ -10,6 +10,7 @@ and takes it out again."""
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from pathlib import Path
 
@@ -52,8 +53,8 @@ class MainWindow(PagedWindow):
         super().__init__(INFO, MANUAL_URL)
         self.steam_dir, self.launcher, self.confirm = steam_dir, launcher, confirm
         self.steam_worker = UpdateChecker(self)         # Steam closes for it, which takes a while
-        self.steam_worker.finished.connect(self.say)
-        self.steam_worker.failed.connect(lambda error: self.say(failure_text(error)))
+        self.steam_worker.finished.connect(lambda told: self.say(*told))
+        self.steam_worker.failed.connect(lambda error: self.say(failure_text(error), logging.ERROR))
         store = store or ScoreStore()
         self.quiz, self.scores = QuizPage(store, self.settings), ScoresPage(store)
         info = about(APP_NAME, __version__, ABOUT)
@@ -150,12 +151,12 @@ class MainWindow(PagedWindow):
         if not self.confirm(self, question, facts, yes):
             return
 
-        def job() -> str:
+        def job() -> tuple[str, int]:
             try:
                 restarted = change(LOGO_PATH, self.launcher, self.steam_dir)
             except (steam_shortcut.NotInstalled, steam.SteamError, steam.ShortcutError, OSError) as error:
-                return f"{error}"
-            return f"{APP_NAME} {verb} Steam." + (" Steam was started again." if restarted else "")
+                return f"{error}", logging.ERROR
+            return f"{APP_NAME} {verb} Steam." + (" Steam was started again." if restarted else ""), logging.INFO
         if self.steam_worker.start(job):
             self.say("Changing Steam's shortcuts…")
 

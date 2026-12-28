@@ -219,6 +219,7 @@ The window opens once. A second launch brings the open window to the front.
 
 - `%APPDATA%\bc250-windows-suite\win-ssd-check.ini`: the settings. The app keeps no values of the drives.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check`: the speed test's file while the test runs.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check\win-ssd-check.log`: the app's log. It never has a serial number.
 - `Pictures\Win SSD Check`: the screenshots you save.
 
 ## Privacy

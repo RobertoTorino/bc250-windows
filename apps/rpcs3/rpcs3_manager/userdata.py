@@ -52,7 +52,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bc250_core import processes
+from bc250_core import applog, processes
 from bc250_core.processes import Snapshot
 from bc250_core.rpcs3_folder import CONFIG, scalar
 from bc250_core.theme import THEME
@@ -89,7 +89,8 @@ def pup_version(path: Path) -> str:
                 if entry_id == PUP_VERSION:
                     handle.seek(offset)
                     return handle.read(min(length, 64)).decode("ascii", "replace").split("\n", 1)[0].strip()
-    except (OSError, struct.error):
+    except (OSError, struct.error) as error:
+        applog.unreadable(path, error)
         return ""
     return ""
 
@@ -287,7 +288,8 @@ def pads_ours(home: Path) -> bool:
     the app wrote it. A file RPCS3's own Pads settings wrote is left alone."""
     try:
         text = (home / INPUT_CONFIG).read_text(encoding="utf-8")
-    except OSError:
+    except OSError as error:
+        applog.unreadable(home / INPUT_CONFIG, error)
         return True
     return not text.strip() or text.startswith(PAD_MARK)
 
@@ -296,7 +298,8 @@ def pad_device(home: Path) -> str:
     """Player 1's device as the pad file names it, "" without one (RPCS3's or the app's alike)."""
     try:
         lines = (home / INPUT_CONFIG).read_text(encoding="utf-8").splitlines()
-    except OSError:
+    except OSError as error:
+        applog.unreadable(home / INPUT_CONFIG, error)
         return ""
     player = False
     for line in lines:
@@ -386,7 +389,8 @@ def read_screen(path: Path) -> str:
     """The screen choice a game's own settings hold; WIDE (RPCS3's default) without one."""
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path, error)
         return WIDE
     if yaml_value(lines, "Video", "Stretch To Display Area") == "true":
         return FILL
@@ -411,7 +415,8 @@ def packages(folder: Path) -> tuple[list[Path], list[Path]]:
     its subfolders')."""
     try:
         found = sorted((p for p in folder.iterdir() if p.is_file()), key=lambda p: p.name.lower())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return [], []
     pkgs = [p for p in found if p.suffix.lower() in PACKAGE_SUFFIXES]
     licenses = [p for p in found if p.suffix.lower() in LICENSE_SUFFIXES]
@@ -454,7 +459,8 @@ def package_info(path: Path) -> PackageInfo:
                 data = handle.read(size)
                 if item_id == 0x3 and size == 4:        # the package type (flags)
                     patch = bool(struct.unpack(">I", data)[0] & PKG_FLAG_PATCH)
-    except (OSError, struct.error):
+    except (OSError, struct.error) as error:
+        applog.unreadable(path, error)
         return PackageInfo(path)
     return PackageInfo(path, content_id, patch, True)
 
@@ -473,7 +479,8 @@ def licenses(hdd0: Path) -> list[Path]:
     """The .rap and .edat licenses RPCS3 keeps, for any of its users (dev_hdd0/home/<user>/exdata)."""
     try:
         return sorted(p for p in (hdd0 / "home").glob("*/exdata/*") if p.suffix.lower() in LICENSE_SUFFIXES)
-    except OSError:
+    except OSError as error:
+        applog.unreadable(hdd0 / "home", error)
         return []
 
 
@@ -559,7 +566,8 @@ def read_firmware_report(path: Path | None = None) -> tuple[str, str]:
     """The firmware report from RPCS3's log file (its last run); ("", "") when there is none."""
     try:
         return firmware_report((path or rpcs3_log()).read_text(encoding="utf-8", errors="replace"))
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path or rpcs3_log(), error)
         return "", ""
 
 
@@ -567,5 +575,6 @@ def read_install_report(path: Path | None = None) -> InstallReport:
     """The report from RPCS3's log file (its last run); empty when there is none."""
     try:
         return install_report((path or rpcs3_log()).read_text(encoding="utf-8", errors="replace"))
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path or rpcs3_log(), error)
         return InstallReport()

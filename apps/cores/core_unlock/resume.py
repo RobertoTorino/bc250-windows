@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from bc250_core import platform
+from bc250_core import applog, platform
 from bc250_core.hourly import startup_folder
 from bc250_core.play import POWERSHELL
 
@@ -40,11 +40,17 @@ def armed(folder: Path | None = None) -> bool:
 def arm(folder: Path | None = None, make_shortcut=platform.make_shortcut) -> None:
     """Raises RuntimeError or OSError when Windows did not write the shortcut."""
     program, arguments = target()
+    was = armed(folder)
     make_shortcut(entry_path(folder), program, arguments, description=f"{APP_NAME}, going on with the core test")
+    if not was:
+        applog.change("The window opens after a sign-in: on")
 
 
 def disarm(folder: Path | None = None) -> None:
+    was = armed(folder)
     entry_path(folder).unlink(missing_ok=True)
+    if was:
+        applog.change("The window opens after a sign-in: off")
 
 
 def restart() -> bool:

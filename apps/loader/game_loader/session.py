@@ -2,6 +2,7 @@
 """Runs beside a game, from its start to its end: the app's own program with --session and the game. It starts the game,
 writes the log, and listens to the controllers. Holding PS and Options for a second holds the game where it is, and
 once more lets it go on, without the window (owner, 19-12-2026). Without a controller library the game runs all the same.
+How the game started and ended is in the app's own log too, which the window may write at the same time.
 
 It takes almost nothing from the game: it looks at the buttons four times a second, and at the processes only when the
 program it started has ended. The game goes on when this process is ended."""
@@ -9,14 +10,15 @@ program it started has ended. The game goes on when this process is ended."""
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
 import time
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import flight, pauses, pc_games
-from bc250_core.gamelog import GameLog
+from bc250_core import applog, flight, pauses, pc_games
+from bc250_core.gamelog import GameLog, exit_text
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data, outside_bundle
 
@@ -68,7 +70,9 @@ class Chord:
 def toggle(game: Game) -> None:
     """Holds the game, or lets it go on."""
     for found in pc_games.running([game]).values():
-        pc_games.pause(found, not pc_games.paused(found))
+        hold = not pc_games.paused(found)
+        applog.action(f"{'Pause' if hold else 'Go on'}: {game.title} (PS + Options)")
+        pc_games.pause(found, hold)
 
 
 def _start(game: Game) -> subprocess.Popen:
@@ -83,7 +87,8 @@ def _pad():
     try:
         from bc250_core.gamepad import PygameSource
         return PygameSource()
-    except Exception:  # noqa: BLE001  (no controller library, or no SDL: the game runs without the two buttons)
+    except Exception as error:  # noqa: BLE001  (no controller library, or no SDL: the game runs without the two buttons)
+        applog.once(f"PS + Options does not pause this game. The controllers could not be read: {error}")
         return None
     finally:
         del os.environ[LIGHT]           # the game starts without it
@@ -107,8 +112,11 @@ def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
 
 
 def main(text: str) -> int:
+    applog.setup(APP_ID, private=True)
     game, recorder, paused = unpack(text)
     again = flight.stop() if recorder else ""
+    if again:
+        applog.result(f"{flight.NAME} is stopped until the game ends.")
     pad = _pad()
     log = GameLog(run.log_file(), game.title, program=game.program.name, title="",
                   build=" ".join(part for part in (game.source, game.build) if part))
@@ -117,9 +125,15 @@ def main(text: str) -> int:
         try:
             process = _start(game)
         except OSError as error:
-            log.note("ERROR", f"{game.title} did not start: {error.strerror or error}.")
+            failed = f"{game.title} did not start: {error.strerror or error}."
+            log.note("ERROR", failed)
+            applog.result(failed, logging.ERROR)
             return 1
+        applog.result(f"{game.title} started.")
+        began = time.monotonic()
         status = watch(game, process, pad)
+        level, how = exit_text(status)
+        applog.result(f"{game.title} ended ({how}) after {time.monotonic() - began:.0f} s.", getattr(logging, level))
         if again:
             flight.start(again)
             again = ""

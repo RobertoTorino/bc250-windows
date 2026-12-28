@@ -30,6 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.settings_page import CHOICE, SWITCH
 
 from . import emulator
@@ -125,7 +126,8 @@ def _lines(home: Path) -> list[str]:
 def _file_lines(path: Path) -> list[str]:
     try:
         return path.read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError) as error:
+        applog.unreadable(path, error)
         return []
 
 

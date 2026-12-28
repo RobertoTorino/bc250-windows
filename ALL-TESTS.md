@@ -4,42 +4,42 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4218 test functions (4218 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4345 test functions (4345 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
-| [apps/benchmark](#appsbenchmark) | 16 | 149 |  |
-| [apps/bios](#appsbios) | 6 | 60 |  |
-| [apps/bootloader](#appsbootloader) | 2 | 42 |  |
-| [apps/check](#appscheck) | 21 | 234 |  |
-| [apps/clb](#appsclb) | 12 | 96 |  |
-| [apps/consoles](#appsconsoles) | 24 | 232 |  |
-| [apps/controller](#appscontroller) | 12 | 163 |  |
-| [apps/cores](#appscores) | 10 | 127 |  |
-| [apps/datstation](#appsdatstation) | 5 | 30 |  |
-| [apps/driver](#appsdriver) | 4 | 30 |  |
-| [apps/kytyps5](#appskytyps5) | 6 | 60 |  |
-| [apps/loader](#appsloader) | 3 | 39 |  |
-| [apps/logwatch](#appslogwatch) | 6 | 77 |  |
-| [apps/overlay](#appsoverlay) | 1 | 20 |  |
-| [apps/password](#appspassword) | 2 | 23 |  |
-| [apps/pcsx2](#appspcsx2) | 14 | 136 |  |
-| [apps/ppsspp](#appsppsspp) | 12 | 94 |  |
-| [apps/quickfix](#appsquickfix) | 6 | 42 |  |
-| [apps/quiz](#appsquiz) | 4 | 34 |  |
-| [apps/rpcs3](#appsrpcs3) | 11 | 109 |  |
-| [apps/settings](#appssettings) | 2 | 35 |  |
-| [apps/sftp](#appssftp) | 11 | 109 |  |
-| [apps/shadps4](#appsshadps4) | 16 | 153 |  |
-| [apps/ssd](#appsssd) | 4 | 41 |  |
-| [apps/turing](#appsturing) | 7 | 81 |  |
-| [apps/upscaler](#appsupscaler) | 7 | 77 |  |
-| [apps/vita3k](#appsvita3k) | 10 | 83 |  |
-| [apps/webcam](#appswebcam) | 9 | 86 |  |
-| [apps/xenia](#appsxenia) | 8 | 76 |  |
-| [core](#core) | 48 | 425 |  |
+| [apps/benchmark](#appsbenchmark) | 17 | 156 |  |
+| [apps/bios](#appsbios) | 7 | 63 |  |
+| [apps/bootloader](#appsbootloader) | 3 | 46 |  |
+| [apps/check](#appscheck) | 22 | 237 |  |
+| [apps/clb](#appsclb) | 13 | 98 |  |
+| [apps/consoles](#appsconsoles) | 25 | 235 |  |
+| [apps/controller](#appscontroller) | 13 | 167 |  |
+| [apps/cores](#appscores) | 11 | 137 |  |
+| [apps/datstation](#appsdatstation) | 6 | 32 |  |
+| [apps/driver](#appsdriver) | 5 | 36 |  |
+| [apps/kytyps5](#appskytyps5) | 7 | 64 |  |
+| [apps/loader](#appsloader) | 4 | 46 |  |
+| [apps/logwatch](#appslogwatch) | 7 | 81 |  |
+| [apps/overlay](#appsoverlay) | 2 | 21 |  |
+| [apps/password](#appspassword) | 3 | 24 |  |
+| [apps/pcsx2](#appspcsx2) | 15 | 140 |  |
+| [apps/ppsspp](#appsppsspp) | 13 | 98 |  |
+| [apps/quickfix](#appsquickfix) | 7 | 45 |  |
+| [apps/quiz](#appsquiz) | 5 | 36 |  |
+| [apps/rpcs3](#appsrpcs3) | 12 | 114 |  |
+| [apps/settings](#appssettings) | 3 | 38 |  |
+| [apps/sftp](#appssftp) | 12 | 112 |  |
+| [apps/shadps4](#appsshadps4) | 17 | 158 |  |
+| [apps/ssd](#appsssd) | 5 | 43 |  |
+| [apps/turing](#appsturing) | 8 | 84 |  |
+| [apps/upscaler](#appsupscaler) | 8 | 81 |  |
+| [apps/vita3k](#appsvita3k) | 11 | 87 |  |
+| [apps/webcam](#appswebcam) | 10 | 88 |  |
+| [apps/xenia](#appsxenia) | 9 | 80 |  |
+| [core](#core) | 48 | 435 |  |
 | [dev/dash](#devdash) | 6 | 55 |  |
 | [dev/deps](#devdeps) | 6 | 118 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -52,9 +52,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 41 |  |
-| [portal](#portal) | 21 | 266 |  |
-| [tools](#tools) | 55 | 347 |  |
-| **All** | | **4218** | **0 s** |
+| [portal](#portal) | 22 | 273 |  |
+| [tools](#tools) | 55 | 348 |  |
+| **All** | | **4345** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -111,10 +111,17 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/benchmark
 
-149 tests in 16 files.
+156 tests in 17 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_series_and_its_runs` |  |  | A series and its runs. |
+| `test_app_log.py` | `test_why_a_series_stopped` |  |  | Why a series stopped. |
+| `test_app_log.py` | `test_a_setting_that_is_not_right` |  |  | A setting that is not right. |
+| `test_app_log.py` | `test_a_step_that_failed_is_a_warning` |  |  | A step that failed is a warning. |
+| `test_app_log.py` | `test_what_the_user_does_with_the_logs` |  |  | What the user does with the logs. |
+| `test_app_log.py` | `test_a_log_that_stays_is_an_error_once` |  |  | A log that stays is an error once. |
+| `test_app_log.py` | `test_a_history_that_cannot_be_read` |  |  | A history that cannot be read. |
 | `test_baseline.py` | `test_a_right_board_is_remembered` |  |  | A right board is remembered. |
 | `test_baseline.py` | `test_each_fixed_setting_is_named` |  |  | Each fixed setting is named. |
 | `test_baseline.py` | `test_what_changed_since_the_last_series` |  |  | What changed since the last series. |
@@ -267,10 +274,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/bios
 
-60 tests in 6 files.
+63 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_read_of_the_values` |  |  | A read of the values. |
+| `test_app_log.py` | `test_a_dump_that_cannot_be_read` |  |  | A dump that cannot be read. |
+| `test_app_log.py` | `test_the_administrators_copy` |  |  | The administrators copy. |
 | `test_bios.py` | `test_load_dump` |  |  | Load dump. |
 | `test_bios.py` | `test_values_and_defaults` |  |  | Values and defaults. |
 | `test_bios.py` | `test_item_states` |  |  | Item states. |
@@ -334,10 +344,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/bootloader
 
-42 tests in 2 files.
+46 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_steps_as_administrator` |  |  | The steps as administrator. |
+| `test_app_log.py` | `test_the_elevated_copy_says_why_the_script_did_not_run` |  |  | The elevated copy says why the script did not run. |
+| `test_app_log.py` | `test_a_status_and_an_action` |  |  | A status and an action. |
+| `test_app_log.py` | `test_starts_that_hung` |  |  | Starts that hung. |
 | `test_engine.py` | `test_the_script_is_a_copy_of_the_pre_boot_programs` |  |  | board/install.ps1 is bc250-acpi-efi's, byte for byte: one script, tested once. |
 | `test_engine.py` | `test_the_program_is_the_one_its_checksum_names` |  |  | The program is the one its checksum names. |
 | `test_engine.py` | `test_the_script_knows_every_action_the_app_runs` |  |  | The script knows every action the app runs. |
@@ -383,10 +397,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/check
 
-234 tests in 21 files.
+237 tests in 22 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_run` |  |  | A run. |
+| `test_app_log.py` | `test_a_run_that_does_not_start` |  |  | A run that does not start. |
+| `test_app_log.py` | `test_the_settings` |  |  | The settings. |
 | `test_bench.py` | `test_the_baseline_has_its_fixed_place` |  |  | The baseline has its fixed place. |
 | `test_bench.py` | `test_bench_line_with_and_without_the_time` |  |  | Bench line with and without the time. |
 | `test_bench.py` | `test_the_last_bench_line_of_a_report` |  |  | The last bench line of a report. |
@@ -624,10 +641,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/clb
 
-96 tests in 12 files.
+98 tests in 13 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_session` |  |  | A session. |
+| `test_app_log.py` | `test_a_sign_in_that_fails` |  |  | A sign in that fails. |
 | `test_auth.py` | `test_start_sign_in_asks_for_a_code_with_the_xbox_scope` |  |  | Start sign in asks for a code with the xbox scope. |
 | `test_auth.py` | `test_wait_for_sign_in_polls_until_the_code_was_entered` |  |  | Wait for sign in polls until the code was entered. |
 | `test_auth.py` | `test_wait_for_sign_in_stops_on_an_error` |  |  | Wait for sign in stops on an error. |
@@ -727,10 +746,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/consoles
 
-232 tests in 24 files.
+235 tests in 25 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_console_is_used_and_removed` |  |  | A console is used and removed. |
+| `test_app_log.py` | `test_the_account_stays_out_of_it` |  |  | The account stays out of it. |
+| `test_app_log.py` | `test_the_direct_stream` |  |  | The direct stream. |
 | `test_consoles.py` | `test_store_round_trip_and_mode` |  |  | Store round trip and mode. |
 | `test_consoles.py` | `test_put_replaces_the_same_console` |  |  | Put replaces the same console. |
 | `test_consoles.py` | `test_remove` |  |  | Remove. |
@@ -966,10 +988,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/controller
 
-163 tests in 12 files.
+167 tests in 13 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_controller_that_comes_and_goes` |  |  | A controller that comes and goes. |
+| `test_app_log.py` | `test_a_controller_that_cannot_be_read` |  |  | A controller that cannot be read. |
+| `test_app_log.py` | `test_the_firmware` |  |  | The firmware. |
+| `test_app_log.py` | `test_turn_off_and_the_settings` |  |  | Turn off and the settings. |
 | `test_controller.py` | `test_parse_info_as_hid_playstation_reads_it` |  |  | Parse info as hid playstation reads it. |
 | `test_controller.py` | `test_parse_info_refuses_another_report` |  |  | Parse info refuses another report. |
 | `test_controller.py` | `test_find_the_edge_on_usb` |  |  | Find the edge on usb. |
@@ -1136,10 +1162,20 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/cores
 
-127 tests in 10 files.
+137 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_steps_as_administrator` |  |  | The steps as administrator. |
+| `test_app_log.py` | `test_the_elevated_copy_says_why_the_script_did_not_run` |  |  | The elevated copy says why the script did not run. |
+| `test_app_log.py` | `test_a_scan` |  |  | A scan. |
+| `test_app_log.py` | `test_an_attempt_is_in_the_log_before_its_load` |  |  | An attempt is in the log before its load. |
+| `test_app_log.py` | `test_the_unlock_and_the_restart` |  |  | The unlock and the restart. |
+| `test_app_log.py` | `test_a_note_is_in_the_log_once` |  |  | A note is in the log once. |
+| `test_app_log.py` | `test_a_test_that_does_not_start` |  |  | A test that does not start. |
+| `test_app_log.py` | `test_a_test_that_stops_and_one_that_ends` |  |  | A test that stops and one that ends. |
+| `test_app_log.py` | `test_the_settings_and_the_shortcut` |  |  | The settings and the shortcut. |
+| `test_app_log.py` | `test_a_results_file_that_cannot_be_read` |  |  | A results file that cannot be read. |
 | `test_bisect.py` | `test_the_scan_reads_and_writes_nothing` |  |  | The scan reads and writes nothing. |
 | `test_bisect.py` | `test_the_control_runs_every_round_in_one_start_and_offers_the_unlock` |  |  | The control runs every round in one start and offers the unlock. |
 | `test_bisect.py` | `test_without_same_boot_one_attempt_per_start` |  |  | Without same boot one attempt per start. |
@@ -1270,10 +1306,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/datstation
 
-30 tests in 5 files.
+32 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_news_and_what_fails` |  |  | The news and what fails. |
+| `test_app_log.py` | `test_a_damaged_file` |  |  | A damaged file. |
 | `test_content.py` | `test_every_console_has_a_name_and_a_year` |  |  | Every console has a name and a year. |
 | `test_content.py` | `test_the_text_of_a_console_is_escaped` |  |  | The text of a console is escaped. |
 | `test_content.py` | `test_no_console_pictures_ship` |  |  | No console pictures ship. |
@@ -1307,10 +1345,16 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/driver
 
-30 tests in 4 files.
+36 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_logs_on_and_off` |  |  | The logs on and off. |
+| `test_app_log.py` | `test_logs_that_go_off_by_themselves` |  |  | Logs that go off by themselves. |
+| `test_app_log.py` | `test_why_the_logs_were_not_turned_on` |  |  | Why the logs were not turned on. |
+| `test_app_log.py` | `test_the_elevated_copy_says_what_windows_said` |  |  | The elevated copy says what windows said. |
+| `test_app_log.py` | `test_a_driver_that_cannot_be_read` |  |  | A driver that cannot be read. |
+| `test_app_log.py` | `test_a_practice_says_that_it_is_one` |  |  | Nobody may read an install in the log that never was one. |
 | `test_driver.py` | `test_the_right_driver_is_told_apart` |  |  | The right driver is told apart. |
 | `test_driver.py` | `test_this_pc_answers` |  |  | This pc answers. |
 | `test_game_logs.py` | `test_the_time_left` |  |  | The time left. |
@@ -1344,10 +1388,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/kytyps5
 
-60 tests in 6 files.
+64 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_what_was_started_and_what_came_of_it` |  |  | What was started and what came of it. |
+| `test_app_log.py` | `test_a_change_and_an_error` |  |  | A change and an error. |
+| `test_app_log.py` | `test_the_window_shows_the_line_the_file_has` |  |  | The window shows the line the file has. |
+| `test_app_log.py` | `test_controllers_that_cannot_be_read_are_told_once` |  |  | Controllers that cannot be read are told once. |
 | `test_emulator.py` | `test_the_runtime_kytyps5_needs` |  |  | The runtime kytyps5 needs. |
 | `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
@@ -1411,7 +1459,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-39 tests in 3 files.
+46 tests in 4 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1430,6 +1478,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_games.py` | `test_a_game_says_what_is_missing` |  |  | A game says what is missing. |
 | `test_games.py` | `test_no_folder_is_made` |  |  | No folder is made. |
 | `test_games.py` | `test_the_managers_are_the_apps_of_this_suite` |  |  | The names here are those of the managers' own code: a program, a folder or an emulator renamed there fails here. |
+| `test_log.py` | `test_a_game_that_is_played_paused_and_stopped` |  |  | A game that is played paused and stopped. |
+| `test_log.py` | `test_why_a_game_does_not_start` |  |  | Why a game does not start. |
+| `test_log.py` | `test_a_service_that_did_not_stop_is_a_warning` |  |  | A service that did not stop is a warning. |
+| `test_log.py` | `test_a_game_that_is_added_and_removed` |  |  | A game that is added and removed. |
+| `test_log.py` | `test_the_session_says_how_a_game_ended` |  |  | The session says how a game ended. |
+| `test_log.py` | `test_the_session_says_why_a_game_did_not_start` |  |  | The session says why a game did not start. |
+| `test_log.py` | `test_the_two_buttons_are_in_the_log` |  |  | The two buttons are in the log. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_first_game_is_chosen_at_once` |  |  | The first game is chosen at once. |
@@ -1457,10 +1512,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/logwatch
 
-77 tests in 6 files.
+81 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_setting` |  |  | A setting. |
+| `test_app_log.py` | `test_turning_the_service_off` |  |  | Turning the service off. |
+| `test_app_log.py` | `test_an_ignored_line_without_its_text` |  |  | An ignored line without its text. |
+| `test_app_log.py` | `test_what_a_chosen_row_says_is_not_logged` |  |  | What a chosen row says is not logged. |
 | `test_failed.py` | `test_a_recording_that_hangs_ends_the_service` |  |  | A recording that hangs ends the service. |
 | `test_failed.py` | `test_a_good_look_counts_and_a_failed_one_does_not` |  |  | A good look counts and a failed one does not. |
 | `test_failed.py` | `test_turning_it_off_is_no_failure` |  |  | Turning it off is no failure. |
@@ -1541,10 +1600,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/overlay
 
-20 tests in 1 files.
+21 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_settings_and_not_the_values` |  |  | The settings and not the values. |
 | `test_overlay.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_overlay.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_overlay.py` | `test_format_reading` |  |  | Format reading. |
@@ -1568,10 +1628,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/password
 
-23 tests in 2 files.
+24 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_buttons_and_never_the_password` |  |  | The buttons and never the password. |
 | `test_generator.py` | `test_the_rules_are_eight_or_fifteen_characters_of_printable_ascii_without_the_space` |  |  | The rules are eight or fifteen characters of printable ascii without the space. |
 | `test_generator.py` | `test_every_password_has_a_capital_a_small_letter_a_number_and_a_special_character` |  |  | Every password has a capital a small letter a number and a special character. |
 | `test_generator.py` | `test_meets_rules_refuses_what_lacks_a_kind_a_length_or_a_character` |  |  | Meets rules refuses what lacks a kind a length or a character. |
@@ -1598,10 +1659,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/pcsx2
 
-136 tests in 14 files.
+140 tests in 15 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_what_was_started_and_what_came_of_it` |  |  | What was started and what came of it. |
+| `test_app_log.py` | `test_a_change_and_an_error` |  |  | A change and an error. |
+| `test_app_log.py` | `test_the_window_shows_the_line_the_file_has` |  |  | The window shows the line the file has. |
+| `test_app_log.py` | `test_controllers_that_cannot_be_read_are_told_once` |  |  | Controllers that cannot be read are told once. |
 | `test_catalogue.py` | `test_titles_from_the_game_index` |  |  | Titles from the game index. |
 | `test_catalogue.py` | `test_the_titles_are_read_again_when_the_file_changes` |  |  | The titles are read again when the file changes. |
 | `test_catalogue.py` | `test_widescreen_patches_are_looked_up_as_pcsx2_does` |  |  | Widescreen patches are looked up as pcsx2 does. |
@@ -1741,10 +1806,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ppsspp
 
-94 tests in 12 files.
+98 tests in 13 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_what_was_started_and_what_came_of_it` |  |  | What was started and what came of it. |
+| `test_app_log.py` | `test_a_change_and_an_error` |  |  | A change and an error. |
+| `test_app_log.py` | `test_the_window_shows_the_line_the_file_has` |  |  | The window shows the line the file has. |
+| `test_app_log.py` | `test_controllers_that_cannot_be_read_are_told_once` |  |  | Controllers that cannot be read are told once. |
 | `test_controllers.py` | `test_the_controllers_sdl_lists` |  |  | The controllers sdl lists. |
 | `test_controllers.py` | `test_no_reader_is_no_answer` |  |  | No reader is no answer. |
 | `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned version, whichever it is: moving the pin changes no test. |
@@ -1842,10 +1911,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quickfix
 
-42 tests in 6 files.
+45 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_tools` |  |  | The tools. |
+| `test_app_log.py` | `test_the_group_without_the_account` |  |  | The group without the account. |
+| `test_app_log.py` | `test_rescue` |  |  | Rescue. |
 | `test_catalog.py` | `test_the_portal_lists_every_quickfix` |  |  | The portal lists every quickfix. |
 | `test_catalog.py` | `test_the_groups_are_the_installers` |  |  | The groups are the installers. |
 | `test_catalog.py` | `test_the_installer_checks_the_downloads_and_stays_in_its_folder` |  |  | GitHub's SHA-256 is compared before a download is unpacked or copied, a download without one is refused, and the tools go where the engine's Find-Tool looks. |
@@ -1891,10 +1963,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quiz
 
-34 tests in 4 files.
+36 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_round` |  |  | A round. |
+| `test_app_log.py` | `test_a_damaged_score_file` |  |  | A damaged score file. |
 | `test_main_window.py` | `test_the_pages_and_the_info_symbol` |  |  | The pages and the info symbol. |
 | `test_main_window.py` | `test_the_categories` |  |  | The categories. |
 | `test_main_window.py` | `test_a_round` |  |  | A round. |
@@ -1932,10 +2006,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/rpcs3
 
-109 tests in 11 files.
+114 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_what_was_started_and_what_came_of_it` |  |  | What was started and what came of it. |
+| `test_app_log.py` | `test_a_change_and_an_error` |  |  | A change and an error. |
+| `test_app_log.py` | `test_the_window_shows_the_line_the_file_has` |  |  | The window shows the line the file has. |
+| `test_app_log.py` | `test_controllers_that_cannot_be_read_are_told_once` |  |  | Controllers that cannot be read are told once. |
+| `test_app_log.py` | `test_the_account_is_never_written` |  |  | The account is never written. |
 | `test_controllers.py` | `test_the_controllers_sdl_lists` |  |  | The controllers sdl lists. |
 | `test_controllers.py` | `test_no_reader_is_no_answer` |  |  | No reader is no answer. |
 | `test_emulator.py` | `test_the_pin_points_at_the_build` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
@@ -2048,10 +2127,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/settings
 
-35 tests in 2 files.
+38 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_apply_and_undo` |  |  | Apply and undo. |
+| `test_app_log.py` | `test_what_windows_refuses` |  |  | What windows refuses. |
+| `test_app_log.py` | `test_the_administrators_copy` |  |  | The administrators copy. |
 | `test_board.py` | `test_all_off_and_back_leaves_what_windows_had` |  |  | All off and back leaves what windows had. |
 | `test_board.py` | `test_it_puts_back_what_the_user_had_not_what_windows_has` |  |  | It puts back what the user had not what windows has. |
 | `test_board.py` | `test_undo_leaves_alone_what_the_user_turned_off` |  |  | Undo leaves alone what the user turned off. |
@@ -2090,10 +2172,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/sftp
 
-109 tests in 11 files.
+112 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_connecting_without_the_host` |  |  | Connecting without the host. |
+| `test_app_log.py` | `test_transfers_are_counted_not_named` |  |  | Transfers are counted not named. |
+| `test_app_log.py` | `test_the_settings` |  |  | The settings. |
 | `test_app_logging.py` | `test_logs_to_file` |  |  | Logs to file. |
 | `test_app_logging.py` | `test_the_log_writes_the_users_folders_as_home` |  |  | The home folder is anonymized in the log. |
 | `test_connection.py` | `test_connect_ssh_uses_strict_host_key_checking` |  |  | Connect ssh uses strict host key checking. |
@@ -2206,10 +2291,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/shadps4
 
-153 tests in 16 files.
+158 tests in 17 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_what_was_started_and_what_came_of_it` |  |  | What was started and what came of it. |
+| `test_app_log.py` | `test_a_change_and_an_error` |  |  | A change and an error. |
+| `test_app_log.py` | `test_the_window_shows_the_line_the_file_has` |  |  | The window shows the line the file has. |
+| `test_app_log.py` | `test_controllers_that_cannot_be_read_are_told_once` |  |  | Controllers that cannot be read are told once. |
+| `test_app_log.py` | `test_the_account_is_never_written` |  |  | The account is never written. |
 | `test_cli.py` | `test_open_reads_header_and_sfo` |  |  | Open reads header and sfo. |
 | `test_cli.py` | `test_full_extraction` |  |  | Full extraction. |
 | `test_cli.py` | `test_cli_extracts_into_title_id_folder` |  |  | Cli extracts into title id folder. |
@@ -2366,10 +2456,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ssd
 
-41 tests in 4 files.
+43 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_a_drive_and_its_speed` |  |  | A drive and its speed. |
+| `test_app_log.py` | `test_windows_that_lists_nothing` |  |  | Windows that lists nothing. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_recorded_drive_on_the_drive_page` |  |  | The recorded drive on the drive page. |
@@ -2414,10 +2506,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/turing
 
-81 tests in 7 files.
+84 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_the_screen_comes_and_goes` |  |  | The screen comes and goes. |
+| `test_app_log.py` | `test_the_settings` |  |  | The settings. |
+| `test_app_log.py` | `test_the_weather_without_its_place` |  |  | The weather without its place. |
 | `test_autostart.py` | `test_on_and_off` |  |  | On and off. |
 | `test_autostart.py` | `test_the_program_it_starts` |  |  | The release's own program; from the checkout, run.ps1 in a hidden PowerShell window. |
 | `test_autostart.py` | `test_windows_writes_the_shortcut` |  |  | Windows writes the shortcut. |
@@ -2502,7 +2597,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/upscaler
 
-77 tests in 7 files.
+81 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2533,6 +2628,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_acquire.py` | `test_the_native_vulkan_kernels` |  |  | An option, off by default (owner, 20-11-2026): --vulkan to the builder. |
 | `test_acquire.py` | `test_the_builders_python` |  |  | As helixsr-setup.ps1 runs the builder: the embeddable Python, once numpy is beside it. |
 | `test_acquire.py` | `test_the_builder_runs_without_a_console` |  |  | Its output goes to the log, so no console window opens for it. |
+| `test_app_log.py` | `test_into_a_game_and_out_again` |  |  | Into a game and out again. |
+| `test_app_log.py` | `test_why_it_did_not_go_in` |  |  | Why it did not go in. |
+| `test_app_log.py` | `test_a_setup_that_fails_leaves_its_last_lines` |  |  | A setup that fails leaves its last lines. |
+| `test_app_log.py` | `test_the_settings_and_the_latest_release` |  |  | The settings and the latest release. |
 | `test_deploy.py` | `test_find_game_dlls` |  |  | Find game dlls. |
 | `test_deploy.py` | `test_deploy_and_remove_round_trip` |  |  | Deploy and remove round trip. |
 | `test_deploy.py` | `test_redeploy_keeps_real_original` |  |  | Redeploy keeps real original. |
@@ -2586,10 +2685,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/vita3k
 
-83 tests in 10 files.
+87 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_what_was_started_and_what_came_of_it` |  |  | What was started and what came of it. |
+| `test_app_log.py` | `test_a_change_and_an_error` |  |  | A change and an error. |
+| `test_app_log.py` | `test_the_window_shows_the_line_the_file_has` |  |  | The window shows the line the file has. |
+| `test_app_log.py` | `test_controllers_that_cannot_be_read_are_told_once` |  |  | Controllers that cannot be read are told once. |
 | `test_controllers.py` | `test_the_controllers_sdl_lists` |  |  | The controllers sdl lists. |
 | `test_controllers.py` | `test_no_reader_is_no_answer` |  |  | No reader is no answer. |
 | `test_emulator.py` | `test_the_pin_points_at_the_build` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
@@ -2676,10 +2779,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/webcam
 
-86 tests in 9 files.
+88 tests in 10 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_from_the_plug_to_the_picture` |  |  | From the plug to the picture. |
+| `test_app_log.py` | `test_what_fails` |  |  | What fails. |
 | `test_camera.py` | `test_ids_are_read_from_the_instance` |  |  | Ids are read from the instance. |
 | `test_camera.py` | `test_speed_text` |  |  | Speed text. |
 | `test_camera.py` | `test_a_boot_loader_without_a_driver` |  |  | A boot loader without a driver. |
@@ -2769,10 +2874,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/xenia
 
-76 tests in 8 files.
+80 tests in 9 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_app_log.py` | `test_what_was_started_and_what_came_of_it` |  |  | What was started and what came of it. |
+| `test_app_log.py` | `test_a_change_and_an_error` |  |  | A change and an error. |
+| `test_app_log.py` | `test_the_window_shows_the_line_the_file_has` |  |  | The window shows the line the file has. |
+| `test_app_log.py` | `test_controllers_that_cannot_be_read_are_told_once` |  |  | Controllers that cannot be read are told once. |
 | `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
@@ -2852,7 +2961,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-425 tests in 48 files.
+435 tests in 48 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2875,8 +2984,18 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_applog.py` | `test_clear_empties_the_log_and_the_older_ones` |  |  | Clear logs (owner, 18-11-2026): the file emptied while it stays the app's log, the older ones removed. |
 | `test_applog.py` | `test_a_threads_error_and_one_in_a_del_are_logged` |  |  | A threads error and one in a del are logged. |
 | `test_applog.py` | `test_the_same_error_is_written_once_with_a_count` |  |  | The same error is written once with a count. |
+| `test_applog.py` | `test_a_full_file_that_another_program_has_open_keeps_its_lines` |  |  | A game's own process and the window write one log. |
 | `test_applog.py` | `test_the_log_begins_and_ends_with_the_app` |  |  | The log begins and ends with the app. |
 | `test_applog.py` | `test_a_closed_log_leaves_no_open_file` |  |  | A tool opens the portal in a temp folder: Windows does not delete that folder while a file in it is open. |
+| `test_applog.py` | `test_the_kinds` |  |  | The kinds. |
+| `test_applog.py` | `test_a_line_for_a_window_is_the_line_in_the_file` |  |  | A line for a window is the line in the file. |
+| `test_applog.py` | `test_without_an_app_nothing_is_written` |  |  | Without an app nothing is written. |
+| `test_applog.py` | `test_a_message_that_counts_or_comes_at_every_look_is_written_once` |  |  | A message that counts or comes at every look is written once. |
+| `test_applog.py` | `test_what_fails_at_every_look_is_written_once` |  |  | What fails at every look is written once. |
+| `test_applog.py` | `test_an_app_with_private_messages_keeps_them_out` |  |  | An app with private messages keeps them out. |
+| `test_applog.py` | `test_a_window_and_its_questions_are_in_the_log` |  |  | A window and its questions are in the log. |
+| `test_applog.py` | `test_a_run_as_administrator_is_in_the_log` |  |  | A run as administrator is in the log. |
+| `test_applog.py` | `test_a_name_comes_from_the_apps_info` |  |  | A name comes from the apps info. |
 | `test_before.py` | `test_before_a_game` |  |  | Before a game. |
 | `test_before.py` | `test_before_a_benchmark_every_row_says_what_happens` |  |  | Before a benchmark every row says what happens. |
 | `test_builds.py` | `test_builds_side_by_side` |  |  | Builds side by side. |
@@ -4010,7 +4129,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-266 tests in 21 files.
+273 tests in 22 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4110,6 +4229,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_keyboard.py` | `test_a_host_that_never_answers_is_said_once` |  |  | A host that never answers is said once. |
 | `test_keyboard.py` | `test_r3_while_the_host_wakes_up_does_nothing` |  |  | R3 while the host wakes up does nothing. |
 | `test_keyboard.py` | `test_a_windows_without_a_touch_keyboard_says_so` |  |  | A windows without a touch keyboard says so. |
+| `test_log.py` | `test_an_install_an_update_and_an_uninstall` |  |  | An install an update and an uninstall. |
+| `test_log.py` | `test_an_install_that_fails_is_an_error` |  |  | An install that fails is an error. |
+| `test_log.py` | `test_an_app_that_opens` |  |  | An app that opens. |
+| `test_log.py` | `test_the_settings` |  |  | The settings. |
+| `test_log.py` | `test_a_setting_windows_refuses_is_no_change` |  |  | A setting windows refuses is no change. |
+| `test_log.py` | `test_the_weathers_place_is_not_in_the_log` |  |  | The place can be where the user lives: not when it is chosen, and not when its forecast does not open, with core's own line of the message. |
+| `test_log.py` | `test_errors_nobody_saw` |  |  | Errors nobody saw. |
 | `test_manifest.py` | `test_required_apps_first_check_before_the_others` |  |  | Required apps first check before the others. |
 | `test_manifest.py` | `test_an_app_of_quickfixes_has_a_tile_per_quickfix` |  |  | An app of quickfixes has a tile per quickfix. |
 | `test_manifest.py` | `test_rejects_a_bad_quickfix` |  |  | Rejects a bad quickfix. |
@@ -4283,7 +4409,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-347 tests in 55 files.
+348 tests in 55 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4293,6 +4419,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_all_tests.py` | `test_the_wiki_shows_it_under_development` |  |  | The wiki shows it under development. |
 | `test_app_logs.py` | `test_every_app_is_looked_at` |  |  | Every app is looked at. |
 | `test_app_logs.py` | `test_it_starts_through_core` |  |  | It starts through core. |
+| `test_app_logs.py` | `test_an_app_with_accounts_or_hosts_keeps_its_messages_out` |  |  | Their messages can hold an account, a code, a host or a user: core does not write those by itself. |
 | `test_app_logs.py` | `test_it_writes_its_log` |  |  | It writes its log. |
 | `test_app_tour.py` | `test_an_app_is_found_by_its_key_or_its_folder` |  |  | apps.toml lists the released apps; an app it does not list yet is found by its folder under apps/. |
 | `test_app_tour.py` | `test_the_program_is_the_apps_one_package_or_the_one_asked_for` |  |  | The program is the apps one package or the one asked for. |

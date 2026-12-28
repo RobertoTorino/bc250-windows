@@ -15,6 +15,7 @@ a place is chosen."""
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable, Sequence
 from functools import partial
@@ -24,7 +25,7 @@ from PyQt6.QtCore import QEvent, QRect, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QColorDialog, QDialog, QFileDialog, QGridLayout, QPlainTextEdit, QSizePolicy, QWidget
 
-from bc250_core import window_title
+from bc250_core import applog, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import design, glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, ValueBox
@@ -182,6 +183,7 @@ class MainWindow(PagedWindow):
         self.ask = ask                          # shows a dialog; tests set it
         self.model = screen.TURING_35           # until the screen says what it is
         self.state = State("searching")
+        self.logged = ()                        # the state the app's log has: the search comes again and again
         self.reading: Reading | None = None
         self.picture: QImage | None = None
         self.place = weather.Place.from_json(self.choices.get("weather_place"))
@@ -421,6 +423,7 @@ class MainWindow(PagedWindow):
 
     def set_brightness(self, value: int) -> None:
         self.choices.set("brightness", value)
+        applog.change(f"Brightness: {value} %")
         self.link.set_brightness(value)
         self._show_screen_choices()
 
@@ -430,24 +433,28 @@ class MainWindow(PagedWindow):
 
     def set_orientation(self, name: str) -> None:
         self.choices.set("orientation", name)
+        applog.change(f"How the screen stands: {name}")
         self._show_screen_choices()
         self._show_size()
         self.refresh(read=False)
 
     def set_power(self, off: bool) -> None:
         self.screen_off = off
+        applog.action(f"Turn the screen {'off' if off else 'on'}")
         self.link.set_power(not off)
         self._show_screen_choices()
 
     def switch_autostart(self) -> None:
         try:
             autostart.set_enabled(not autostart.enabled(self.startup), self.startup)
+            applog.change(f"Start with Windows: {'on' if autostart.enabled(self.startup) else 'off'}")
         except (OSError, RuntimeError) as exc:
-            self.say(f"The shortcut could not be changed: {exc}")
+            self.say(f"The shortcut could not be changed: {exc}", logging.ERROR)
         self._show_screen_choices()
 
     def switch_off_on_quit(self) -> None:
         self.choices.set("off_on_quit", not self.choices.get("off_on_quit"))
+        applog.change(f"Off when the app quits: {'on' if self.choices.get('off_on_quit') else 'off'}")
         self._show_screen_choices()
 
     def _show_screen_choices(self) -> None:
@@ -470,6 +477,7 @@ class MainWindow(PagedWindow):
         if state.model is not None and state.model != self.model:
             self.model, came = state.model, True
         connected = state.kind == "connected"
+        self._log_state(state)
         self.model_box.set_value(self.model.short if connected else NONE, self.model.name if connected else "",
                                  WARN if state.kind == "error" else None)
         self.port_box.set_value(state.found.port if state.found else NONE)
@@ -483,6 +491,16 @@ class MainWindow(PagedWindow):
         if came:
             self.refresh(read=not self.looked_at())
 
+    def _log_state(self, state: State) -> None:
+        now = state.kind, state.message
+        if now == self.logged:
+            return
+        self.logged = now
+        port = f" on {state.found.port}" if state.found else ""
+        applog.result({"connected": f"The screen is connected{port}: {self.model.name}", "searching": "No screen is found.",
+                       "resetting": f"The screen{port} starts again."}.get(state.kind, f"The screen{port}: {state.message}"),
+                      logging.ERROR if state.kind == "error" else logging.INFO)
+
     def show_sent(self, size: int) -> None:
         """A few KB a second, a whole picture at the start."""
         if self.state.kind == "connected":
@@ -492,6 +510,7 @@ class MainWindow(PagedWindow):
     def switch_tile(self, key: str) -> None:
         shown = set(self.shown_tiles()) ^ {key}
         self.choices.set("tiles", ",".join(k for k, _ in render.TILES if k in shown))
+        applog.change(f"Tile {dict(render.TILES)[key]}: {'shown' if key in shown else 'hidden'}")
         self._show_tiles()
         self.refresh(read=False)
         if key == "weather":
@@ -509,6 +528,7 @@ class MainWindow(PagedWindow):
 
     def set_interface(self, name: str) -> None:
         self.choices.set("interface", name)
+        applog.change(f"Network adapter: {name or ALL_INTERFACES}")
         self.source.interface = name or None
         self._show_tiles()
 
@@ -534,6 +554,11 @@ class MainWindow(PagedWindow):
 
     def set_look(self, key: str, value: str) -> None:
         self.choices.set(key, value)
+        if key == "title":                      # your own words: not in the log
+            applog.change(f"Text at the top: {'changed' if value else 'none'}")
+        else:
+            applog.change(f"Theme: {value}" if key == "theme" else
+                          f"{COLOUR_NAMES[key.removeprefix('colour_')]} color: {value}")
         self._show_look()
         self.end_trial()
 
@@ -559,6 +584,7 @@ class MainWindow(PagedWindow):
             self.end_trial()
 
     def clear_colours(self) -> None:
+        applog.change("Colors: the theme's")
         for key in render.COLOURS:
             self.choices.set(f"colour_{key}", "")
         self._show_look()
@@ -577,10 +603,11 @@ class MainWindow(PagedWindow):
 
     def set_picture(self, path: str) -> None:
         if path and QImage(path).isNull():
-            self.say(f"{private(path)} is not a picture the app can read.")
+            self.say(f"{private(path)} is not a picture the app can read.", logging.ERROR)
             return
         self.say("")
         self.choices.set("picture", path)
+        applog.change(f"Picture behind: {'your own' if path else 'none'}")
         self._load_picture()
         self._show_look()
         self.refresh(read=False)
@@ -614,6 +641,8 @@ class MainWindow(PagedWindow):
 
     def set_clock(self, key: str, value) -> None:
         self.choices.set(key, value)
+        applog.change({"hours": f"Clock: {HOURS.get(value)}", "zone": f"Time zone: {ZONES.get(value)}",
+                       "date": f"Date: {value or 'not shown'}"}[key])
         self._show_clock()
         self.refresh(read=False)
 
@@ -669,6 +698,7 @@ class MainWindow(PagedWindow):
     def set_place(self, place: weather.Place | None) -> None:
         self.place, self.weather, self.weather_unavailable, self.weather_said = place, None, False, ""
         self.choices.set("weather_place", place.to_json() if place else "")
+        applog.change(f"Weather: {'a place is chosen' if place else 'no place'}")      # not which: it is where you live
         if place is not None and "weather" not in self.shown_tiles():
             self.switch_tile("weather")         # chose a place: show it
         else:
@@ -691,12 +721,16 @@ class MainWindow(PagedWindow):
         if isinstance(result, weather.WeatherError):
             # Open-Meteo busy or down (02-11-2026, the Windows Portable Suite's Smart Screen: 503, "The service is
             # overloaded"): the page says so and when it asks again; the screen keeps the last weather, or says so
+            if not self.weather_unavailable:    # once, not at every try
+                applog.result(f"The weather: {result}", logging.WARNING)
             self.weather_unavailable = True
             kept = ("the screen keeps the last weather it had" if self.weather is not None else
                     "the screen says unavailable")
             self.weather_said = (f"Asked at {now}. {result} The app asks again in {minutes} minutes. Until then, "
                                  f"{kept}.")
         else:
+            if self.weather is None or self.weather_unavailable:
+                applog.result("The weather is read.")
             self.weather, self.weather_unavailable = result, False
             self.weather_said = (f"Asked at {now}. The app asks again every {minutes} minutes, only while the Weather "
                                  "tile is shown.")
@@ -727,7 +761,8 @@ class MainWindow(PagedWindow):
         path, _ = QFileDialog.getSaveFileName(self, window_title("Save picture"), str(start), "PNG image (*.png)")
         if path and self.image is not None:
             saved = self.image.save(path, "PNG")
-            self.say(f"Saved as {private(path)}." if saved else f"{private(path)} could not be written.")
+            self.say(f"Saved as {private(path)}." if saved else f"{private(path)} could not be written.",
+                     logging.INFO if saved else logging.ERROR)
 
     def report_text(self, when: float | None = None) -> str:
         return render.report(self.reading, when, self.weather, self.place.name if self.place else "",
@@ -743,7 +778,7 @@ class MainWindow(PagedWindow):
         try:
             Path(path).write_text(text, encoding="utf-8")
         except OSError as exc:
-            self.say(f"{private(path)} could not be written: {exc.strerror}.")
+            self.say(f"{private(path)} could not be written: {exc.strerror}.", logging.ERROR)
             return
         self.say(f"Saved as {private(path)}.")
 

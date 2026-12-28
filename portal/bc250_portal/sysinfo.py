@@ -18,6 +18,7 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.platform import NO_WINDOW, WINDOWS, powershell_argv, powershell_env
 
 PLACEHOLDERS = {"", "default string", "to be filled by o.e.m.", "not specified", "system product name",
@@ -77,7 +78,9 @@ def query(run: Run | None = None) -> dict:
         done = (run or subprocess.run)(powershell_argv(QUERY), capture_output=True, text=True, timeout=QUERY_TIMEOUT,
                                        creationflags=NO_WINDOW, env=powershell_env())
         found = json.loads(done.stdout)
-    except (OSError, subprocess.SubprocessError, ValueError):
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        # not exc itself: a time limit's text holds the whole script
+        applog.once(f"Windows did not report the system's parts ({type(exc).__name__}).")
         return {}
     return found if isinstance(found, dict) else {}
 

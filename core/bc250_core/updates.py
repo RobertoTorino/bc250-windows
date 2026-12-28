@@ -19,6 +19,7 @@ from dataclasses import dataclass
 
 from PyQt6.QtCore import QObject, QThread, pyqtSignal
 
+from . import applog
 from .text import fmt
 
 API = "https://api.github.com/repos/{repo}"
@@ -105,9 +106,11 @@ def latest_release(repo: str, tag_prefix: str = "", *, fetch: Fetch | None = Non
         if not isinstance(data, dict):
             raise ValueError("not a release")
     except urllib.error.HTTPError as exc:
+        applog.once(f"The check for updates of {tag_prefix or repo} failed: GitHub answered {exc.code}.")
         return ReleaseInfo(url=page_url, error=fmt("GitHub answered %1", exc.code))
     except (urllib.error.URLError, OSError, ValueError) as exc:
         reason = str(getattr(exc, "reason", exc)).split(":")[0].strip() or exc.__class__.__name__
+        applog.once(f"The check for updates of {tag_prefix or repo} failed: no connection ({reason[:60]}).")
         return ReleaseInfo(url=page_url, error=fmt("no connection (%1)", reason[:60]))
     tag = str(data.get("tag_name", ""))
     match = _VERSION_RE.search(tag)

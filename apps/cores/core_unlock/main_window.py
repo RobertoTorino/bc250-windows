@@ -24,6 +24,7 @@ bottom says what to do or what runs."""
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -34,6 +35,7 @@ from PyQt6.QtWidgets import (
     QApplication, QDialog, QDialogButtonBox, QFileDialog, QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget,
 )
 
+from bc250_core import applog
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import glyphs, marks, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
@@ -197,6 +199,7 @@ class MainWindow(PagedWindow):
         self.restart_first = False                   # the test said an attempt ran in this start already
         self.paused = False
         self.note = ""                               # what just happened, in place of the hint
+        self.trouble = ""                            # the note when something failed: an ERROR in the app's log
         self.countdown = 0
         self.countdown_action = ""                   # restart or go
         self._tick = QTimer(self)
@@ -304,6 +307,9 @@ class MainWindow(PagedWindow):
 
     def _set(self, name: str, key: str, value: int | str | bool) -> None:
         setattr(self, name, value)
+        applog.change({"time_secs": f"Load per attempt: {_load_time(self.time_secs)}", "rounds": f"Rounds: {self.rounds}",
+                       "load_tool": f"Load tool: {self.load_tool}",
+                       "same_boot": f"Same boot: {'on' if self.same_boot else 'off'}"}[name])
         self.settings.setValue(f"advanced/{key}", str(value).lower() if isinstance(value, bool) else value)
         self._render()
 
@@ -631,7 +637,11 @@ class MainWindow(PagedWindow):
             self._clock.stop()
         running = self.busy or bool(self.countdown)
         self.hint = self._line() if self.page == STEPS or running else PAGE_HINTS[self.page]
-        self.say("" if running else self.note)
+        text = "" if running else self.note
+        if text != self.said:                   # drawn at every step: the log has a note once
+            self.say(text, logging.ERROR if text == self.trouble else logging.INFO)
+        else:
+            self.show_message()
 
     def _line(self) -> str:
         p = self.p
@@ -711,6 +721,7 @@ class MainWindow(PagedWindow):
     # -------------------------------------------------------------- actions
     def _press(self, number: int) -> None:
         if number == self.at and self.do is not None:
+            applog.action(f"Step {number + 1}, {WORDS[number]}: {self.do.name}")
             self.do.slot()
 
     def _stoppable(self) -> tuple[bool, str]:
@@ -724,6 +735,7 @@ class MainWindow(PagedWindow):
 
     def _stop(self) -> None:
         if self.testing and not self.countdown:
+            applog.action("Stop this attempt")
             self.session.stop()
         elif self._stoppable()[0]:
             self._pause()
@@ -797,8 +809,9 @@ class MainWindow(PagedWindow):
             self._run_unlock("cores-off", "volatile")
 
     def _restart_only(self) -> None:
+        applog.result("The app restarts the board now.")
         if not resume.restart():
-            self.note = "The window could not restart the board. Restart it by hand."
+            self.note = self.trouble = "The window could not restart the board. Restart it by hand."
             self._render()
 
     def _arm(self) -> bool:
@@ -806,7 +819,7 @@ class MainWindow(PagedWindow):
         try:
             resume.arm()
         except (RuntimeError, OSError) as error:
-            self.note = f"The window could not add its Startup shortcut: {error}"
+            self.note = self.trouble = f"The window could not add its Startup shortcut: {error}"
             self._render()
             return False
         return True
@@ -835,6 +848,7 @@ class MainWindow(PagedWindow):
         self._start_countdown("go", GO_ON_SECS)
 
     def _pause(self) -> None:
+        applog.action("Pause")
         self._tick.stop()
         self.countdown = 0
         self.paused = True
@@ -845,6 +859,7 @@ class MainWindow(PagedWindow):
     def _start_countdown(self, action: str, secs: int) -> None:
         self.countdown_action = action
         self.countdown = secs
+        applog.result(f"{'The board restarts' if action == 'restart' else 'The next attempt starts'} by itself in {secs} s.")
         self._tick.start()
         self._render()
 
@@ -867,6 +882,7 @@ class MainWindow(PagedWindow):
         self._render()
 
     def _stay_stock(self) -> None:
+        applog.action("Stay at 6 cores")
         progress.write_wizard({"phase": "stock"})
         resume.disarm()
         self.note = ""
@@ -885,7 +901,10 @@ class MainWindow(PagedWindow):
         path, menu = results.pack(), popups.Menu(self)
 
         def way(send: Callable[[Path], str]) -> None:
+            applog.action("Share the results")
             self.note = send(path)
+            if self.note == share.NO_BLUETOOTH:
+                self.trouble = self.note
             self._show_line()
         menu.add(glyphs.wiki, "Google Drive, in the browser", lambda: way(share.drive))
         menu.add(glyphs.save, "Copy the file", lambda: way(share.copy))
@@ -903,13 +922,14 @@ class MainWindow(PagedWindow):
         try:
             results.unpack(Path(name))
         except ValueError as exc:
-            self.note = str(exc)
+            self.note = self.trouble = str(exc)
             self._render()
             return
         self.note = "The results are loaded."
         self.refresh()
 
     def _report(self) -> None:
+        applog.action("Write the report to the Desktop")
         self._run("report", ["--status"])
 
     # --------------------------------------------------------------- unlock
@@ -928,6 +948,7 @@ class MainWindow(PagedWindow):
             self._run_unlock("cores-off", "uninstall")
 
     def _root_status(self) -> None:
+        applog.action("Status")
         self._run_unlock("status", "status")
 
     def _run_unlock(self, action: str, purpose: str) -> None:
@@ -945,8 +966,8 @@ class MainWindow(PagedWindow):
 
     def _on_unlock_declined(self, _action: str) -> None:
         self._unlock_ended("Windows' administrator prompt was declined. Nothing changed.")
-
     def _on_unlock_failed(self, _action: str, error: str) -> None:
+        self.trouble = error
         self._unlock_ended(error)
 
     def _unlock_ended(self, note: str) -> None:
@@ -966,7 +987,7 @@ class MainWindow(PagedWindow):
             if self.board_status is not None:
                 progress.write_wizard({"switch": "on" if self.board_status.switch else "off"})
         if code:
-            self.note = f"install.ps1 {action} failed. The page Output says why."
+            self.note = self.trouble = f"install.ps1 {action} failed. The page Output says why."
             if purpose == "scan":
                 self.job = ""
             self.refresh()
@@ -979,7 +1000,9 @@ class MainWindow(PagedWindow):
             else:
                 values.update(unlock_boot=boot)
             progress.write_wizard(values)
+            applog.change("The switch cores.on: on, " + ("for every start" if purpose == "install" else "for the test"))
         elif action == "cores-off":
+            applog.change("The switch cores.on: off")
             progress.write_wizard({"switch": "off", "installed": "", "volatile_boot": boot})
         self.note = {"install": "The unlock is installed. bc250acpi.efi turns all 8 cores on at every start.",
                      "uninstall": "The start unlock is removed. A full power off puts back the stock cores.",
@@ -1010,13 +1033,14 @@ class MainWindow(PagedWindow):
         if job != "scan":
             self.note = ""
         self._log(f"> test {' '.join(args)}")
+        applog.result(f"The core test runs: {' '.join(args)}")
         self._busy_since = time.monotonic()
         try:
             self.session.start(args)
             self._clock.start()
         except OSError as exc:
             self.job = ""
-            self.note = f"Could not start the test: {exc}"
+            self.note = self.trouble = f"Could not start the test: {exc}"
         self._render()
 
     def _log(self, text: str) -> None:
@@ -1047,6 +1071,7 @@ class MainWindow(PagedWindow):
             self.scan[args[0]] = " ".join(args[1:])
         elif name == "attempt":
             self.live = {"round": args[0], "item": args[1]}
+            applog.result(f"Round {args[0]}, {self._item(args[1])}: the load starts.")   # the last line after a freeze
             self._follow()
         elif name == "phase":
             self.live["phase"] = args[0]
@@ -1054,6 +1079,9 @@ class MainWindow(PagedWindow):
         elif name == "load":
             self.live["load"] = " ".join(args)
         elif name == "result":
+            if len(args) >= 3:
+                applog.result(f"Round {args[0]}, {self._item(args[1])}: {args[2]}",
+                              logging.INFO if args[2] == "PASS" else logging.WARNING)
             self._follow()
         elif name == "restart-first":
             self.restart_first = True
@@ -1103,13 +1131,18 @@ class MainWindow(PagedWindow):
         if code != 0 and job != "report":
             self.note = ("The test stopped: " + self.errors[-1]) if self.errors else (
                 f"The test stopped with exit code {code}. The page Output says why.")
+            if code != 130:
+                self.trouble = self.note
             if job == "scan":
                 self.scan = None
             self._render()
             if job == "test" and code != 130:       # 130 is Stop, which you pressed yourself
                 notify.notify("Core test stopped", self.note, self)
             return
+        if job == "scan" and self.scan:
+            applog.result("Scan: " + ", ".join(f"{name} {value}" for name, value in self.scan.items()) + ".")
         if job == "reset":
+            applog.change("The results of the core test: deleted")
             self.scan = None
             self._render()
             return
@@ -1143,16 +1176,20 @@ class MainWindow(PagedWindow):
             return
         if p.control == "failed":
             bad = next(a for a in p.attempts if a.item == "control" and progress.FAIL_RE.match(a.outcome))
-            notify.notify("Core test stopped", f"The stock cores failed with {bad.outcome}: "
-                          f"{OUTCOMES.get(bad.outcome, 'it failed')}. The unlock is not offered.", self)
+            self._notice("Core test stopped", f"The stock cores failed with {bad.outcome}: "
+                         f"{OUTCOMES.get(bad.outcome, 'it failed')}. The unlock is not offered.")
         elif p.phase == "control" and p.control == "passed":
-            notify.notify("Stock cores passed", f"All {p.rounds} rounds passed. Next: Unlock, in step 3 of Win Core "
-                          "Unlock.", self)
+            self._notice("Stock cores passed", f"All {p.rounds} rounds passed. Next: Unlock, in step 3 of Win Core "
+                         "Unlock.")
         elif p.finished and p.healthy:
-            notify.notify("Core test passed", f"{_cores(self._new()).capitalize()} passed, alone and together. "
-                          "Next: Install, in step 5 of Win Core Unlock.", self)
+            self._notice("Core test passed", f"{_cores(self._new()).capitalize()} passed, alone and together. "
+                         "Next: Install, in step 5 of Win Core Unlock.")
         elif p.finished:
             bad = ", ".join(p.bad()) or "none"
             random = ", ".join(p.random()) or "none"
-            notify.notify("Core test done", f"Fails every time: {bad}. Fails at random: {random}. Advice: stay at 6 "
-                          "cores, in step 5 of Win Core Unlock.", self)
+            self._notice("Core test done", f"Fails every time: {bad}. Fails at random: {random}. Advice: stay at 6 "
+                         "cores, in step 5 of Win Core Unlock.")
+
+    def _notice(self, summary: str, body: str) -> None:
+        applog.result(f"{summary}. {body}")
+        notify.notify(summary, body, self)

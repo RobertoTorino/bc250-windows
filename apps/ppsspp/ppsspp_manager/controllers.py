@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from bc250_core import applog
+
 
 def _source():
     from bc250_core.gamepad import PygameSource
@@ -20,7 +22,8 @@ class Reader:
     def __init__(self, source: Callable[[], object] = _source):
         try:
             self.source = source()
-        except Exception:  # noqa: BLE001  (no pygame-ce or no SDL: the window still opens)
+        except Exception as error:  # noqa: BLE001  (no pygame-ce or no SDL: the window still opens)
+            applog.once(f"The controllers cannot be read: {error}")
             self.source = None
 
     def connected(self) -> list[str] | None:
@@ -30,7 +33,8 @@ class Reader:
         try:
             self.source.events()                        # SDL's news: a controller that came or went
             return [name or "a controller" for name in self.source.names()]
-        except Exception:  # noqa: BLE001  (a reader that fails is no reader)
+        except Exception as error:  # noqa: BLE001  (a reader that fails is no reader)
+            applog.once(f"The controllers cannot be read: {error}")
             return None
 
     def close(self) -> None:

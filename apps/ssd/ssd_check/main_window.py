@@ -14,6 +14,7 @@ The camera saves the window with the values it shows as a PNG in the Pictures fo
 from __future__ import annotations
 
 import datetime
+import logging
 import shutil
 import threading
 from collections.abc import Callable
@@ -24,6 +25,7 @@ from PyQt6.QtWidgets import (
     QApplication, QDialog, QDialogButtonBox, QGridLayout, QLabel, QPlainTextEdit, QVBoxLayout, QWidget,
 )
 
+from bc250_core import applog
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, ValueBox, rows
@@ -228,6 +230,12 @@ class MainWindow(PagedWindow):
             self.problem = f"The drives could not be read. {result}"
         else:
             self.problem = "" if self.drives else "No NVMe drive found. SSD Check reads NVMe drives only."
+        for drive in self.drives:                       # never the serial
+            health = "no health value" if drive.health is None else f"health {drive.health} %"
+            applog.result(f"Drive read: {drive.model or 'Unknown drive'}, {health}",
+                          logging.WARNING if drive.warnings or drive.health == 0 else logging.INFO)
+        if self.problem:
+            applog.result(self.problem, logging.ERROR if isinstance(result, str) else logging.INFO)
         self.show_drive()
 
     def current(self) -> smart.Drive | None:
@@ -339,11 +347,13 @@ class MainWindow(PagedWindow):
         """The maker's firmware page, or a web search for the drive's firmware, in the browser."""
         drive = self.current()
         if drive is not None and drive.firmware_url:
+            applog.action("Firmware page")
             open_path(drive.firmware_url)
 
     def show_serial(self) -> None:
         drive = self.current()
         if drive is not None and drive.serial:
+            applog.action("Show serial")                # that it was shown, never the number
             dialog = SerialDialog(self.chosen + 1, drive.serial, self)
             self.ask(dialog)
             dialog.deleteLater()                # the serial does not stay in the window
@@ -400,6 +410,7 @@ class MainWindow(PagedWindow):
         folder = self.test_folder(drive) if drive else None
         if drive is None or folder is None or self.speed_test is not None:
             return
+        applog.action(f"Measure speed: {drive.model or 'Unknown drive'}")
         self.failed.pop(drive.path, None)
         self.speed_test = _Speed(drive.path, folder)
         self.speed_test.done.connect(self._measured)        # a bound method: queued to the GUI thread
@@ -413,9 +424,11 @@ class MainWindow(PagedWindow):
         self.speed_test = None
         if isinstance(result, tuple):
             self.measured[path] = result
+            applog.result(f"Measured: read {result[0]:,.0f} MB/s, write {result[1]:,.0f} MB/s")
         else:
             self.measured.pop(path, None)
             self.failed[path] = result
+            applog.result(f"The measurement failed. {result}", logging.ERROR)
         drive = self.current()
         if drive is not None:
             self.show_measured(drive)
@@ -431,10 +444,11 @@ class MainWindow(PagedWindow):
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             saved = self.grab().save(str(path), "PNG")
-        except OSError:
+        except OSError as error:
+            applog.result(f"The Pictures folder: {error}", logging.ERROR)
             saved = False
         if saved:
             self.say(f"Saved: {path.name}")
             show_in_folder(path)
         else:
-            self.say("The screenshot could not be saved")
+            self.say("The screenshot could not be saved", logging.ERROR)

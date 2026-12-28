@@ -77,6 +77,7 @@ through Windows' SendInput in pointer.py), as Steam Input does for the Steam Con
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import weakref
@@ -99,7 +100,7 @@ from PyQt6.QtWidgets import (
     QSystemTrayIcon, QTextBrowser, QTextEdit, QToolButton, QVBoxLayout, QWidget, QWidgetAction,
 )
 
-from bc250_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, upstream
+from bc250_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, applog, upstream
 from bc250_core.platform import allow_foreground, expand, launch_in_terminal, open_path, private, start_menu
 from bc250_core.settings import open_settings
 from bc250_core.theme import BLUE, ORANGE, RED, muted, save_theme_name, theme_name
@@ -257,6 +258,11 @@ def screens_in_use(window: QWidget | None = None) -> dict[str, sysinfo.Mode]:
             scale = handle.devicePixelRatio()
         found[screen.name()] = (round(size.width() * scale), round(size.height() * scale), screen.refreshRate(), scale)
     return found
+
+
+def on_off(value: bool) -> str:
+    """A switch as the log writes it."""
+    return "on" if value else "off"
 
 
 def short_name(name: str) -> str:
@@ -1256,6 +1262,7 @@ class MainWindow(QMainWindow):
             return
         tag, want, work, repo = update.release.tag, update.sha256, self.portal_work(), self.sources.repo_url
         self.portal_stage = "download"
+        applog.action(f"Update the portal: {__version__} to {update.release.version}")
         self.progress_timer.start()
         self.refresh()
 
@@ -1290,6 +1297,7 @@ class MainWindow(QMainWindow):
             self.refresh()
             return
         self.portal_stage = ""
+        applog.result("The portal's update is downloaded and checked. Its installer starts, and this portal closes.")
         self.exit_confirmed = True                      # nothing runs any more: the update needs this portal gone
         self.close()
         QCoreApplication.quit()
@@ -1424,10 +1432,16 @@ class MainWindow(QMainWindow):
         the Sound setting, and the portal's music waits until it closes. When it cannot be played here, the wiki's
         Portal Tour page opens in the browser."""
         self.tour = tour.TourPlayer(PORTAL_TOUR_VIDEO_URL, self.sounds.enabled and self.sounds.available(), self)
-        self.tour.failed.connect(lambda _reason: QDesktopServices.openUrl(QUrl(PORTAL_TOUR_URL)))
+        applog.action("Play the Portal Tour")
+        self.tour.failed.connect(self._tour_failed)
         self.tour.finished.connect(self._sync_music)
         self.tour.start()
         self._sync_music()
+
+    @staticmethod
+    def _tour_failed(reason: str) -> None:
+        applog.result(f"The Portal Tour did not play: {reason}", logging.ERROR)
+        QDesktopServices.openUrl(QUrl(PORTAL_TOUR_URL))
 
     # ----------------------------------------------------------------------------------------- actions
     def _confirm_board_change(self, entry: AppEntry, action: str) -> bool:
@@ -1441,12 +1455,15 @@ class MainWindow(QMainWindow):
         """At start: ask the first time, when app icons are on the Desktop, whether to keep them; then, when they are
         switched off, remove the ones installers added since (an update of the portal puts Board Test's back)."""
         if not self.settings.contains(DESKTOP_ICONS_KEY):
-            show = bool(desktop_icons.on_desktop(self.desktop, self.menu)) and MessageBox.question(
+            there = bool(desktop_icons.on_desktop(self.desktop, self.menu))
+            show = there and MessageBox.question(
                 self, "Keep the app icons on the Desktop?", "The portal starts every app, so its own icon "
                 "is enough. The apps stay in the Start menu either way, and you can change this any time with the "
                 "\"Icons on Desktop\" pill on the portal's Settings page (☰).",
                 YES_NO, MessageBox.Button.Yes, yes="Keep", no="Remove") == MessageBox.Button.Yes
             self.settings.setValue(DESKTOP_ICONS_KEY, show)
+            if there:                                   # asked: the user's own choice
+                applog.change(f"Icons on Desktop: {on_off(show)}")
             self.icons_box.blockSignals(True)
             self.icons_box.setChecked(show)
             self.icons_box.blockSignals(False)
@@ -1460,6 +1477,7 @@ class MainWindow(QMainWindow):
         names = list(THEMES)
         name = names[(names.index(theme_name()) + 1) % len(names)]
         save_theme_name(name)
+        applog.change(f"Theme: {THEMES[name].label}")
         switch_theme(THEMES[name])
         self.big.restyle()
         popups.set_scale(self.big.scale)                # the hover text in the new theme
@@ -1520,6 +1538,12 @@ class MainWindow(QMainWindow):
             self.set_transparency(value)
 
         slider.valueChanged.connect(moved)
+        before = self.transparency()
+
+        def settled() -> None:                          # one line for the choice, not one per step of the slider
+            if self.transparency() != before:
+                applog.change(f"Wallpaper transparency: {self.transparency()} %")
+        menu.aboutToHide.connect(settled)
         action = QWidgetAction(menu)
         action.setDefaultWidget(row)
         action.setText("Transparency")
@@ -1556,7 +1580,8 @@ class MainWindow(QMainWindow):
         wallpaper."""
         try:
             folder = wallpaper.prepare()
-        except OSError:
+        except OSError as exc:
+            applog.once(f"The Wallpapers folder could not be prepared: {exc}")
             folder = wallpaper.pictures_folder()
         dialog = WallpaperDialog(folder, wallpaper.source(), self)
         dialog.applied.connect(lambda path: self._picked(dialog, path))
@@ -1591,15 +1616,18 @@ class MainWindow(QMainWindow):
             MessageBox.warning(self, "The wallpaper could not be saved", str(exc))
             return False
         QApplication.restoreOverrideCursor()
+        applog.change("Wallpaper: a picture of the user's own")
         self._show_wallpaper()
         return True
 
     def remove_wallpaper(self) -> None:
         wallpaper.remove()
+        applog.change("Wallpaper: none")
         self._show_wallpaper()
 
     def example_wallpaper(self) -> None:
         wallpaper.use_example()
+        applog.change("Wallpaper: the example")
         self._show_wallpaper()
 
     # ------------------------------------------------------------------------------------- clock and weather
@@ -1658,6 +1686,8 @@ class MainWindow(QMainWindow):
     def _clock_action(self, action) -> None:
         what, value = action.data()
         self.settings.setValue(CLOCK_KEYS[("hours", "seconds", "zone").index(what)], value)
+        applog.change({"hours": f"Clock: {value} hours", "seconds": f"Clock, seconds: {on_off(value)}",
+                       "zone": f"Clock, time zone: {value}"}[what])
         self._show_clock()
 
     def weather_menu(self) -> QMenu:
@@ -1693,6 +1723,7 @@ class MainWindow(QMainWindow):
         """The weather's place, kept; None: no weather, and nothing goes to Open-Meteo any more."""
         self.place, self.weather, self.weather_error = place, None, ""
         self.settings.setValue(PLACE_KEY, place.to_json() if place else "")
+        applog.change(f"Weather: {'a place is chosen' if place else 'none'}")       # never which place
         self._show_weather()
         self.update_weather()
 
@@ -1724,6 +1755,7 @@ class MainWindow(QMainWindow):
         if isinstance(result, weather.WeatherError):
             # Open-Meteo busy or down, or no network: the last weather stays, the tooltip says why it is old
             self.weather_error = str(result)
+            applog.once(self.weather_error)
         elif isinstance(result, weather.Weather):
             self.weather, self.weather_error = result, ""
             self.weather_at = time.strftime("%H:%M")
@@ -1774,6 +1806,7 @@ class MainWindow(QMainWindow):
         """The Touchpad pill: the next speed, at once, and kept."""
         steps = TOUCH_SPEEDS
         self.settings.setValue(TOUCH_KEY, steps[(steps.index(self.touch_speed()) + 1) % len(steps)])
+        applog.change(f"Touchpad speed: {self.touch_speed()} %")
         self._show_touch_speed()
 
     def _pointer_moved(self, dx: float, dy: float) -> None:
@@ -1797,6 +1830,8 @@ class MainWindow(QMainWindow):
                 desktop_icons.remove(self.desktop, self.menu, self.kept_shortcuts())
         except OSError as exc:
             MessageBox.warning(self, "The Desktop icons could not be changed", str(exc))
+            return
+        applog.change(f"Icons on Desktop: {on_off(show)}")
 
     def _set_login(self, on: bool) -> None:
         """Start at login: the shortcut in the Startup folder is written or removed. The pill then shows what is
@@ -1808,6 +1843,8 @@ class MainWindow(QMainWindow):
             self.login_box.setChecked(autostart.enabled())
             self.login_box.blockSignals(False)
             MessageBox.warning(self, "The Startup shortcut could not be changed", private(str(exc)))
+            return
+        applog.change(f"Start at login: {on_off(on)}")
 
     # --------------------------------------------------------------------------------- sound and the intro
     def _show_sound(self) -> None:
@@ -1823,6 +1860,7 @@ class MainWindow(QMainWindow):
     def _set_sound(self, on: bool) -> None:
         self.sounds.enabled = on
         self.settings.setValue(SOUND_KEY, on)
+        applog.change(f"Sound: {on_off(on)}")
         if not on:
             self.sounds.stop()
         self._show_sound()
@@ -1860,6 +1898,7 @@ class MainWindow(QMainWindow):
     def _set_music(self, on: bool) -> None:
         self.music_on = on
         self.settings.setValue(MUSIC_KEY, on)
+        applog.change(f"Music: {on_off(on)}")
         self._show_music()
         self._sync_music()
 
@@ -1890,6 +1929,7 @@ class MainWindow(QMainWindow):
         self.particles_on, self.drift_on = particles, drift
         self.settings.setValue(PARTICLES_KEY, particles)
         self.settings.setValue(DRIFT_KEY, drift)
+        applog.change(f"Particles: {on_off(particles)}, Particles II: {on_off(drift)}")
         self._show_particles()
 
     def _track_menu(self) -> None:
@@ -1920,10 +1960,12 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             MessageBox.warning(self, "The track could not be saved", str(exc))
             return
+        applog.change("Music track: a file of the user's own")
         self._track_changed()
 
     def remove_track(self) -> None:
         music.remove()
+        applog.change("Music track: the portal's own")
         self._track_changed()
 
     def _track_changed(self) -> None:
@@ -2108,6 +2150,7 @@ class MainWindow(QMainWindow):
         except (OSError, RuntimeError) as exc:
             MessageBox.warning(self, "The shortcut could not be made", str(exc))
             return
+        applog.change(f"Shortcut to Desktop: {entry.name}")
         kept = self.settings.value(DESKTOP_SHORTCUTS_KEY, [], type=list)
         if f"{entry.key}|{name}" not in kept:
             self.settings.setValue(DESKTOP_SHORTCUTS_KEY, [*kept, f"{entry.key}|{name}"])
@@ -2295,6 +2338,10 @@ class MainWindow(QMainWindow):
 
     def _start(self, entry: AppEntry, action: str) -> None:
         self._job = (entry, action)
+        known = self.records.get(entry.key)
+        what = "Uninstall" if action == "uninstall" else "Install" if not is_installed(entry) else \
+            "Update" if known and known != entry.tag else "Reinstall"
+        applog.action(f"{what}: {entry.name} ({(known if what == 'Uninstall' else entry.tag) or 'version unknown'})")
         self.progress_timer.start()
         self.refresh()
         self.worker.start(lambda: self._prepare(entry))
@@ -2319,6 +2366,7 @@ class MainWindow(QMainWindow):
         if isinstance(result, Exception):
             if self.batch is not None:
                 self.batch_failed.append(f"{entry.name}: could not be prepared ({result})")
+                applog.result(self.batch_failed[-1], logging.ERROR)
                 self._next_in_batch()
                 return
             MessageBox.critical(self, f"{entry.name} could not be prepared", str(result))
@@ -2354,6 +2402,8 @@ class MainWindow(QMainWindow):
         pending.exit_file.unlink(missing_ok=True)
         entry = pending.entry
         ok = status == "0"
+        applog.result(f"{entry.name}: the {pending.action} {'is done' if ok else 'failed'}, "
+                      f"exit status {status or '?'}", logging.INFO if ok else logging.ERROR)
         if ok and pending.action == "install":
             self.records.set(entry.key, pending.tag)
             self.sources.prune(entry)                   # an update: the previous release's folder goes
@@ -2404,6 +2454,7 @@ class MainWindow(QMainWindow):
         if not (running is not None and running.poll() is None) and \
                 not self._confirm_board_change(entry, f"Open {entry.name}"):
             return
+        applog.action(f"Open: {entry.name}")
         allow_foreground()
         try:
             process = subprocess.Popen(argv, start_new_session=True, stdin=subprocess.DEVNULL,
@@ -2413,6 +2464,9 @@ class MainWindow(QMainWindow):
             return
         if running is None or running.poll() is not None:
             self.started[command] = process             # the app's own process: its launcher execs it
+            applog.result(f"{entry.name} started.")
+        else:
+            applog.result(f"{entry.name} runs already. Its window comes to the front.")
 
     def dashboard_launcher(self) -> Path | None:
         """Nexus Dashboard's Start-menu entry; None when it is not installed."""
@@ -2429,6 +2483,7 @@ class MainWindow(QMainWindow):
         it (core's open_path), and let its window take the front (core's allow_foreground). Without the entry, say
         how to install it."""
         launcher = self.dashboard_launcher()
+        applog.action(f"Open: {DASHBOARD_NAME}")
         if launcher is None:
             self.show_dashboard()
             MessageBox.information(self, f"{DASHBOARD_NAME} is missing", DASHBOARD_MISSING)
@@ -2443,6 +2498,7 @@ class MainWindow(QMainWindow):
     def open_shortcut(self, which: str) -> None:
         """A shortcut's symbol pressed: start its program. One whose program is missing says what is needed."""
         name, find = SHORTCUTS[which]
+        applog.action(f"Open: {name}")
         try:
             start = find()
         except shortcuts.Missing as exc:
@@ -2455,13 +2511,15 @@ class MainWindow(QMainWindow):
         """A click on the weather: the place's forecast at yr.no in Brave Browser, or what is needed for it."""
         if self.place is None:
             return
+        applog.action("Open: the weather's forecast")
         try:
             start = shortcuts.weather(self.place.latitude, self.place.longitude)
         except shortcuts.Missing as exc:
             MessageBox.information(self, "The weather did not open", str(exc))
             return
         if not self.start_shortcut(start):
-            MessageBox.critical(self, "The weather could not be opened", start.line())
+            # not start.line(): its address holds the place, and a message is in the log
+            MessageBox.critical(self, "The weather could not be opened", "Brave Browser did not start.")
 
     def start_shortcut(self, start: shortcuts.Start) -> bool:
         """A program started with its arguments, or a folder, an address or a page of Settings opened as Windows

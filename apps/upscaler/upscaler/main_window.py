@@ -11,6 +11,7 @@ where a game's files change."""
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 from collections.abc import Callable, Sequence
@@ -24,7 +25,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bc250_core import SUITE_MANUAL_URL, upstream
+from bc250_core import SUITE_MANUAL_URL, applog, upstream
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
@@ -50,6 +51,7 @@ HINTS = ("In the game, choose AMD FSR. With HelixSR Scaler, choose DLSS.",
          "The build runs once per HelixSR release.")
 GET_FIRST = "HelixSR is not on this PC yet. Get it on the Setup page."
 LINES = 4000                                    # of the setup's output that are kept
+LOG_LINES = 20                      # of a setup that failed, in the app's log
 STEPS = re.compile(r"(\d+) ?(?:/|of) ?(\d+)")   # "412 of 664" in the builder's output
 
 Way = str | Path                                # MODE_REPLACE, MODE_SCALER, or the one DLL to replace
@@ -285,7 +287,8 @@ class MainWindow(PagedWindow):
             self.hint = hint
             self.show_message()
 
-    def tell(self, title: str, text: str) -> None:
+    def tell(self, title: str, text: str, level: int = logging.ERROR) -> None:
+        applog.shown(f"{title}: {text}", level)
         self.ask(message(title, private(text), self))
 
     # ------------------------------------------------------------------ what there is now
@@ -344,6 +347,9 @@ class MainWindow(PagedWindow):
             scanner.wait()
             scanner.deleteLater()
         pending, self.scan_pending = self.scan_pending, []
+        if not pending:
+            with_it = sum(any(dll.deployed for dll in scan.dlls) for scan in self.scans.values() if scan is not None)
+            applog.shown(f"Games looked through: {len(self.scans)}, with HelixSR: {with_it}")
         self.scan(pending)
 
     def game_of(self, location: Path) -> Path | None:
@@ -466,6 +472,8 @@ class MainWindow(PagedWindow):
 
     def set_way(self, game: Path, way: Way) -> None:
         self.ways[game] = way
+        applog.change(f"Where HelixSR goes into {self._name(game)}: "
+                      f"{WAYS[way] if way in (MODE_REPLACE, MODE_SCALER) else Path(way).name}")
         self._show_games()
 
     def choose_folder(self) -> None:
@@ -475,6 +483,7 @@ class MainWindow(PagedWindow):
             self.add_folder(Path(path))
 
     def add_folder(self, folder: Path) -> None:
+        applog.action(f"Another folder: {folder}")
         game = self.game_of(folder)
         if game is None:
             game = folder
@@ -490,14 +499,20 @@ class MainWindow(PagedWindow):
 
     def install(self) -> None:
         game = self.games.chosen()
-        if game is not None and self.install_button.isEnabled() and self.put_in(game):
+        if game is None or not self.install_button.isEnabled():
+            return
+        applog.action(f"Install HelixSR in {self._name(game)}")
+        if self.put_in(game):
             said = "choose DLSS" if self.way(game) == MODE_SCALER else "choose AMD FSR"
             self.say(f"HelixSR is in {self._name(game)}. In the game, {said}.")
 
     def run_game(self) -> None:
         """HelixSR goes in where it is missing, older or replaced by the game's own DLL. Then Steam starts the game."""
         game = self.games.chosen()
-        if game is None or not self.run_button.isEnabled() or not (self._ready_to_run(game) or self.put_in(game)):
+        if game is None or not self.run_button.isEnabled():
+            return
+        applog.action(f"Run {self._name(game)} with HelixSR")
+        if not (self._ready_to_run(game) or self.put_in(game)):
             return
         link = f"steam://rungameid/{self.app_ids[game]}"
         try:
@@ -515,7 +530,8 @@ class MainWindow(PagedWindow):
     def put_in(self, game: Path) -> bool:
         """HelixSR into *game*; whether it is in. Nothing changes while the game runs."""
         if backend.game_running(game):
-            self.tell(f"{self._name(game)} is running", "Close the game first. HelixSR goes in before the game starts.")
+            self.tell(f"{self._name(game)} is running", "Close the game first. HelixSR goes in before the game starts.",
+                      logging.WARNING)
             return False
         done = self._put_scaler_in(game) if self.way(game) == MODE_SCALER else self._put_dll_in(game)
         if done is not None:
@@ -536,6 +552,7 @@ class MainWindow(PagedWindow):
             for dll in dlls:
                 backend.update_deployment(Deployment(str(dll.path), MODE_REPLACE, name), self.payload_dir)
                 self.store.record(dll.path, MODE_REPLACE, name, self.payload.version)
+                applog.change(f"HelixSR {self.payload.version} is in {name}: {dll.path.name}")
         except (HelixError, OSError) as exc:
             self.tell("HelixSR did not go in", str(exc))
             return False
@@ -556,9 +573,10 @@ class MainWindow(PagedWindow):
         dep = self.store.record(game, MODE_SCALER, name, self.payload.version)
         dep.target = str((answer.get("game") or {}).get("exe_folder") or "")
         self.store.save()
+        applog.change(f"HelixSR Scaler {self.payload.version} is in {name}")
         said = [str(line) for line in answer.get("messages") or []]
         self.tell("HelixSR Scaler is in", "\n".join(
-            [*said, "", "In the game, choose DLSS. Insert opens HelixSR Scaler's menu."]).strip())
+            [*said, "", "In the game, choose DLSS. Insert opens HelixSR Scaler's menu."]).strip(), logging.INFO)
         return True
 
     def _bridge(self, job: Callable[[], dict]) -> dict:
@@ -604,6 +622,7 @@ class MainWindow(PagedWindow):
                 self, "Update the older games?", "These games have an older HelixSR, or their own DLL back:<br>" +
                 "<br>".join(dep.game for dep in deps), "Update")):
             return
+        applog.action(f"Update {_several(len(deps), 'older game')}")
         done, skipped = [], []
         for dep in deps:
             game = self.game_of(dep.location)
@@ -619,6 +638,7 @@ class MainWindow(PagedWindow):
                 skipped.append(f"{dep.game}: {exc}")
                 continue
             self.store.record(dep.location, dep.mode, dep.game, self.payload.version)
+            applog.change(f"HelixSR {self.payload.version} is in {dep.game}")
             done.append(dep.location)
         self.refresh()
         self.scan_game_of(*done)
@@ -652,6 +672,7 @@ class MainWindow(PagedWindow):
                 else:
                     backend.remove(location, self.payload_dir)
                 self.store.forget(location)
+                applog.change(f"HelixSR is out of {name}")
         except (HelixError, OSError) as exc:
             self.tell("HelixSR could not be taken out", str(exc))
         else:
@@ -662,7 +683,7 @@ class MainWindow(PagedWindow):
     def open_chosen(self) -> None:
         dep = self.chosen()
         if dep is not None and not open_path(dep.folder):
-            self.say(f"{private(dep.folder)} could not be opened.")
+            self.say(f"{private(dep.folder)} could not be opened.", logging.ERROR)
 
     def forget_chosen(self) -> None:
         dep = self.chosen()
@@ -674,6 +695,8 @@ class MainWindow(PagedWindow):
     # ------------------------------------------------------------------ the Setup page
     def switch(self, key: str, default: bool) -> None:
         self.settings.setValue(key, not self.settings.value(key, default, type=bool))
+        what = "Build Vulkan kernels too" if key == "setup/vulkan" else "Check when the app opens"
+        applog.change(f"{what}: {'on' if self.settings.value(key, default, type=bool) else 'off'}")
         self._show_setup()
 
     def _show_setup(self) -> None:
@@ -784,6 +807,9 @@ class MainWindow(PagedWindow):
         self.asking = False
         self.updates = statuses.get("helixsr", self.updates)
         if self.updates is not None:
+            latest = self.updates.latest
+            applog.result(f"HelixSR on this PC: {self.payload.version or 'none'}. The latest release: "
+                          f"{latest.error or latest.version or 'unknown'}", logging.WARNING if latest.error else logging.INFO)
             self._publish(self.updates)
         self._show_setup()
 
@@ -823,6 +849,7 @@ class MainWindow(PagedWindow):
     def import_release(self, source: Path) -> None:
         if source != self.built:
             self.settings.setValue("import/last_dir", str(source.parent if source.is_file() else source))
+            applog.action(f"Import a release: {source.name}")
         try:
             backend.import_payload(source, self.payload_dir)
         except (HelixError, OSError) as exc:
@@ -846,6 +873,7 @@ class MainWindow(PagedWindow):
 
     def set_dlss(self, path: Path | None) -> None:
         self.dlss = path
+        applog.change(f"The DLSS file for the build: {'your own file' if path else 'from NVIDIA'}")
         self._show_setup()
 
     def browse_dlss(self) -> None:
@@ -879,6 +907,7 @@ class MainWindow(PagedWindow):
         if self.worker is None:
             self.start_setup()
         else:
+            applog.action("Cancel the setup")
             self.worker.cancel()
             self.set_stage("Canceling")
 
@@ -894,6 +923,7 @@ class MainWindow(PagedWindow):
                 not self.confirm(self, "Download and build again?",
                                  f"HelixSR {payload.version} is on this PC already, with its network.", "Build again"):
             return
+        applog.action("Get HelixSR")
         self.worker = SetupWorker(SetupRequest(release, self.work_dir, self.helix_data, self.dlss, vulkan=vulkan), self)
         self.worker.log.connect(self.append)
         self.worker.stage.connect(self.set_stage)
@@ -916,6 +946,7 @@ class MainWindow(PagedWindow):
             self.percent = f"Building, {100 * int(step[1]) // int(step[2])} %"
 
     def set_stage(self, text: str) -> None:
+        applog.result(f"Setup: {text}")
         self.stage, self.percent = text, text.split()[0]
         self.downloads = {}
         self._show_setup()
@@ -937,11 +968,13 @@ class MainWindow(PagedWindow):
         self._show_setup()
         if not outcome.ok:
             if outcome.message != "Canceled.":
+                for line in self.output[-LOG_LINES:]:       # the setup's own words, which only the window had
+                    applog.result(f"Setup: {line}", logging.WARNING)
                 self.tell("HelixSR was not set up", outcome.message)
             return
         self.import_release(outcome.release_dir)
         if outcome.warning:
-            self.tell("The network was not built", outcome.warning)
+            self.tell("The network was not built", outcome.warning, logging.WARNING)
         self.update_older(ask=True)
         self.check_for_updates()
 
@@ -956,7 +989,7 @@ class MainWindow(PagedWindow):
     def open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         if not open_path(folder):                       # Windows opens a folder in Explorer
-            self.say(f"{private(folder)} could not be opened.")
+            self.say(f"{private(folder)} could not be opened.", logging.ERROR)
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if self.worker is not None and self.worker.isRunning():

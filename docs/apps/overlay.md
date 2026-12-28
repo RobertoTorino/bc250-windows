@@ -92,6 +92,7 @@ The window opens once. A second launch brings the open window to the front.
 
 - `%APPDATA%\bc250-windows-suite\win-system-overlay.ini`: the window's place, its rows, its background and whether it
   stays on top. The app keeps no values it reads.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-system-overlay\win-system-overlay.log`: the app's log. It has no values either.
 
 ## Privacy
 

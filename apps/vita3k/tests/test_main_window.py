@@ -111,7 +111,7 @@ def test_vita3k_is_set_up_once_installed(qapp, folders):
     running[0] = False
     window.refresh()
     assert "show-welcome: false\n" in path.read_text() and "check-for-updates-mode: 0\n" in path.read_text()
-    assert window.output.toPlainText().splitlines()[-1].endswith(" INFO Vita3K set up: its welcome window off, its update "
+    assert window.output.toPlainText().splitlines()[-1].endswith(" | INFO | Win Vita3K Manager | CHANGE | Vita3K set up: its welcome window off, its update "
                                                             "check off.")
     lines = len(window.output.toPlainText().splitlines())
     window.refresh()
@@ -421,7 +421,7 @@ def test_vita3ks_window(qapp, folders):
     program = folders["home"] / emulator.VERSION / emulator.MEMBER
     assert started == [[str(program)]]
     assert (program.parent / "portable").resolve() == folders["vita3k_config"].resolve()
-    assert window.output.toPlainText().splitlines()[-1].endswith(" INFO Vita3K's own window was opened.")
+    assert window.output.toPlainText().splitlines()[-1].endswith(" | INFO | Win Vita3K Manager | ACTION | Vita3K's own window was opened.")
 
     def fails(command):
         raise OSError("no such program")
@@ -489,7 +489,8 @@ def test_the_log_tab(qapp, folders):
     window.say("Steam was not changed: no Steam", ok=False)
     lines = window.output.toPlainText().splitlines()
     assert lines[-1][:19].count("-") == 2 and lines[-1][10] == " "               # DD-MM-YYYY HH:MM:SS
-    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and style.BAD in window.running.styleSheet()
+    assert lines[-1].endswith(" | ERROR | Win Vita3K Manager | RESULT | Steam was not changed: no Steam")
+    assert style.BAD in window.running.styleSheet()
     assert private(folders["log_path"]) in window.tabs.widget(3).findChildren(QLabel)[0].text()     # rule 52
     window.close()
 

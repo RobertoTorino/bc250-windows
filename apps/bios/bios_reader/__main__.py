@@ -9,11 +9,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from bc250_core import __version__ as CORE_VERSION, instance
+from bc250_core import __version__ as CORE_VERSION, applog, instance
 from bc250_core.app import create_app, exec_app
 from bc250_core import exit_keys
 
-from . import APP_NAME, INFO, __version__
+from . import APP_ID, APP_NAME, INFO, __version__
 
 
 def build_table(dump: Path, out_dir: Path | None) -> int:
@@ -37,6 +37,7 @@ def main() -> int:
     args, qt_args = parser.parse_known_args()
     if args.read_variables:
         from . import device
+        applog.setup(APP_ID, private=True)      # the administrator's copy, without a window
         return device.run_request(*args.read_variables)
     if args.build_table:
         return build_table(args.build_table, args.out)

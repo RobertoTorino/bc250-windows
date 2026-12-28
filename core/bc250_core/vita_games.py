@@ -17,6 +17,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import applog
+
 GAME_ARGS = ("--frontend", "sdl", "-r")         # Vita3K's, before the game's folder name: its plain window, then the game
 TEXT, TEXT_SPECIAL, NUMBER = 0x0204, 0x0004, 0x0404
 
@@ -86,7 +88,8 @@ def installed(vita_fs: Path) -> list[Game]:
     """The games installed in Vita3K, sorted by title."""
     try:
         folders = sorted(p for p in (vita_fs / "ux0" / "app").iterdir() if p.is_dir())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(vita_fs, error)
         return []
     games = [g for g in (read_game(folder) for folder in folders) if g is not None]
     return sorted(games, key=lambda g: (g.title.casefold(), g.title_id, g.name))
@@ -96,5 +99,6 @@ def names(vita_fs: Path) -> set[str]:
     """The folders in ux0/app, games or not: what changes when Vita3K installs one."""
     try:
         return {p.name for p in (vita_fs / "ux0" / "app").iterdir() if p.is_dir()}
-    except OSError:
+    except OSError as error:
+        applog.unreadable(vita_fs, error)
         return set()

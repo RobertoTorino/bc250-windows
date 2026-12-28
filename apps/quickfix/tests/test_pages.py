@@ -59,7 +59,7 @@ def test_a_terminal_that_does_not_open_is_said(qapp, tmp_path):
     def refused(_command):
         raise RuntimeError("No terminal")
     page, said = _page(tmp_path, []), []
-    page.launch, page.say = refused, said.append
+    page.launch, page.say = refused, lambda text, _level: said.append(text)
     page.install("-All")
     assert said == ["No terminal"]
 
@@ -101,7 +101,7 @@ def test_rescue_says_when_it_did_not_start(qapp):
     def refused():
         raise RuntimeError("Could not write the shortcut")
     page = RescuePage(lambda: False, refused, lambda: False, lambda: True, list)
-    page.say = said.append
+    page.say = lambda text, _level: said.append(text)
     page.refresh()
     page.on_button.click()
     page.off_button.click()

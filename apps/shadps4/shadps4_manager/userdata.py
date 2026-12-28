@@ -20,7 +20,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from bc250_core import processes
+from bc250_core import applog, processes
 from bc250_core.platform import app_data
 from bc250_core.processes import Snapshot
 
@@ -57,7 +57,8 @@ def read_config(home: Path) -> dict:
     """shadPS4's config.json; {} when it is not there (shadPS4 never ran) or cannot be read."""
     try:
         config = json.loads((home / "config.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        applog.unreadable(home / "config.json", error)
         return {}
     return config if isinstance(config, dict) else {}
 
@@ -110,7 +111,8 @@ class Modules:
 def check_modules(folder: Path) -> Modules:
     try:
         present = {entry.name for entry in folder.iterdir() if entry.is_file()}
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         present = set()
     return Modules(folder, tuple(n for n in NEEDED if n in present), tuple(n for n in OPTIONAL if n in present))
 
@@ -141,7 +143,8 @@ def sync_modules(source: Path, target: Path) -> list[str]:
     try:
         found = sorted((entry for entry in source.iterdir() if entry.is_file() and entry.suffix.lower() == ".sprx"),
                        key=lambda entry: entry.name.casefold())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(source, error)
         return []
     copied = []
     for module in found:
@@ -175,7 +178,8 @@ def play_times(home: Path) -> dict[str, tuple[int, float]]:
     time is read too). Id to (seconds, last played or 0); {} without the file."""
     try:
         lines = (home / PLAY_TIME).read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+    except OSError as error:
+        applog.unreadable(home / PLAY_TIME, error)
         return {}
     times = {}
     for line in lines:
@@ -272,7 +276,8 @@ def read_users(home: Path) -> list[User]:
     """shadPS4's users in its order; [] when it never ran (no users.json) or the file cannot be read."""
     try:
         data = json.loads((home / "users.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        applog.unreadable(home / "users.json", error)
         return []
     if not isinstance(data, dict):
         return []
@@ -358,7 +363,8 @@ def read_screen(path: Path, config: dict) -> str:
     window (sdl_window.cpp)."""
     try:
         game = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        applog.unreadable(path, error)
         game = {}
     own = _gpu(game if isinstance(game, dict) else {})
     if own.get("full_screen") is False:

@@ -18,6 +18,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from bc250_core import applog
 from bc250_core.vita_games import read_sfo
 
 SFO = "sce_sys/param.sfo"
@@ -55,7 +56,8 @@ def save_folders(vita_fs: Path) -> list[Path]:
     try:
         return sorted(user / "savedata" for user in (vita_fs / "ux0" / "user").iterdir()
                       if (user / "savedata").is_dir())
-    except OSError:
+    except OSError as error:
+        applog.unreadable(vita_fs / "ux0" / "user", error)
         return []
 
 
@@ -76,7 +78,8 @@ def read_save(folder: Path) -> Save | None:
             return None
         stats = [f.stat() for f in files]
         sfo = read_sfo((folder / SFO).read_bytes()) if (folder / SFO).is_file() else {}
-    except OSError:
+    except OSError as error:
+        applog.unreadable(folder, error)
         return None
     return Save(folder, _text(sfo.get("TITLE")), _text(sfo.get("SUB_TITLE") or sfo.get("SAVEDATA_TITLE")),
                 _text(sfo.get("DETAIL") or sfo.get("SAVEDATA_DETAIL")),
@@ -89,7 +92,8 @@ def find_saves(vita_fs: Path) -> list[Save]:
     for root in save_folders(vita_fs):
         try:
             folders += [f for f in root.iterdir() if f.is_dir()]
-        except OSError:
+        except OSError as error:
+            applog.unreadable(root, error)
             continue
     saves = [save for save in map(read_save, folders) if save is not None]
     return sorted(saves, key=lambda s: s.name.lower())

@@ -15,6 +15,7 @@ import paramiko
 from PyQt6.QtCore import QPoint, pyqtSignal
 from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QVBoxLayout, QWidget
 
+from bc250_core import applog
 from bc250_core.full import design, popups
 from bc250_core.platform import private
 from bc250_core.theme import muted
@@ -28,7 +29,7 @@ from .connection_page import ConnectionPage
 from .file_table import UP, Entry, FileTable, LocalFileTable, RemoteFileTable
 from .settings import current_settings
 from .sound import play_beep
-from .transfer_queue import TransferJob, TransferQueue
+from .transfer_queue import FAILED, QUEUED, TransferJob, TransferQueue
 from .transfers import delete_local, delete_remote, remote_exists
 
 PASSWORD_ADVICE = ("This password is not a safe one. Better is a password of at least 8 characters, with 1 special "
@@ -248,6 +249,7 @@ class SftpClientTab(QWidget):
         if self._worker is not None:
             return
         if self._ssh is not None:
+            applog.action("Disconnect the Files page")
             self._close_connection()
             return
         if not self.connection.host:
@@ -262,6 +264,7 @@ class SftpClientTab(QWidget):
             if not is_valid:
                 PlainMessageBox.information(self, "Password advice", PASSWORD_ADVICE)
 
+        applog.action("Connect the Files page")         # never to which host, or as whom
         self._label = self.connection.label
         self._start_connection(self._connection_values)
 
@@ -508,6 +511,7 @@ class SftpClientTab(QWidget):
         selected = self.local_table.selected()
         if not selected or not self._confirm_delete(selected, "this PC"):
             return
+        applog.action(f"Delete on this PC: {len(selected)}")
         for entry in selected:
             try:
                 delete_local(entry.path)
@@ -522,18 +526,24 @@ class SftpClientTab(QWidget):
             return
         sftp = self._sftp
         paths = [entry.path for entry in selected]
+        applog.action(f"Delete on the server: {len(selected)}")
         self.said.emit(f"Deleting {selected[0].name}…" if len(selected) == 1 else f"Deleting {len(selected)} items…")
 
         def delete_all() -> None:
             for path in paths:
                 delete_remote(sftp, path)
 
-        self._run(delete_all, lambda _result: self.refresh_remote())
+        def deleted(_result: None) -> None:
+            applog.result(f"Deleted on the server: {len(paths)}")
+            self.refresh_remote()
+
+        self._run(delete_all, deleted)
 
     def _submit_all(self, batch: list[tuple[TransferJob, Callable[[], bool]]]) -> None:
         """Queue the jobs; when the question about an existing target is answered for the rest, it is asked once."""
         settings = current_settings()
         for_the_rest: str | None = None
+        queued = 0
         for index, (job, exists) in enumerate(batch):
             job.limit_kbps = settings.speed_limit_kbps
             if exists():
@@ -549,7 +559,10 @@ class SftpClientTab(QWidget):
                     if not job.is_dir:
                         continue
                     job.skip_existing = True
+            queued += 1
             self.queue.enqueue(job)
+        if batch:
+            applog.action(f"{'Upload' if batch[0][0].direction == 'upload' else 'Download'}: {queued} of {len(batch)} queued")
 
     def _ask_existing(self, job: TransferJob, more: bool) -> tuple[str, bool] | None:
         """Overwrite or skip an existing target: the choice and whether it holds for the rest, or None to cancel."""
@@ -581,5 +594,8 @@ class SftpClientTab(QWidget):
             self.refresh_local()
 
     def _play_completion_beep(self) -> None:
+        if not self.queue.jobs_in(QUEUED):              # it comes after each transfer
+            failed = len(self.queue.jobs_in(FAILED))
+            applog.result("The transfers are done." + (f" Failed: {failed}" if failed else ""))
         if current_settings().sound_on_transfer_complete:
             play_beep()

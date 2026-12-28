@@ -18,6 +18,7 @@ from .main_window import MainWindow
 
 def main() -> int:
     if sys.argv[1:2] == ["--set"]:          # the copy that Windows started as administrator: no window
+        applog.setup(APP_ID, private=True)
         return elevated_main(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="settings_manager", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")

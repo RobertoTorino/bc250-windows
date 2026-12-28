@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.platform import app_data
 
 from . import APP_ID
@@ -53,7 +54,10 @@ class ScoreStore:
         self.scores, self.trophies = [], []
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except FileNotFoundError:
+            return                              # no round yet
+        except (OSError, ValueError) as error:
+            applog.unreadable(self.path, error)
             return
         if not isinstance(data, dict):
             return

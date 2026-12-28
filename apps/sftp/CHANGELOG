@@ -1,3 +1,11 @@
+Changelog: 28-12-2026 08:06:56
+
+Added. The app's log says when you connect, copy or delete, and which settings change. These lines have no host, user, file or profile name.
+
+Changelog: 28-12-2026 06:55:51
+
+Fixed. The app's messages stay out of its log, now that core writes the messages of a window by itself. They can hold the name of a host or a user.
+
 Changelog: 28-12-2026 06:20:58
 
 Release 0.18.0.

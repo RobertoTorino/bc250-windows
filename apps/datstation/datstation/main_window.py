@@ -10,6 +10,7 @@ The settings menu adds the app to Steam (a non-Steam game, for Big Picture Mode)
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +18,7 @@ from pathlib import Path
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QHBoxLayout, QTableWidgetItem, QWidget
 
-from bc250_core import SUITE_MANUAL_URL, steam
+from bc250_core import SUITE_MANUAL_URL, applog, steam
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Page, PagedWindow, Table, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
@@ -83,8 +84,8 @@ class MainWindow(PagedWindow):
         self.news_worker.finished.connect(self._news_done)
         self.news_worker.failed.connect(lambda error: self._news_done(failure_text(error)))
         self.steam_worker = UpdateChecker(self)         # Steam closes for it, which takes a while
-        self.steam_worker.finished.connect(self.say)
-        self.steam_worker.failed.connect(lambda error: self.say(failure_text(error)))
+        self.steam_worker.finished.connect(lambda told: self.say(*told))
+        self.steam_worker.failed.connect(lambda error: self.say(failure_text(error), logging.ERROR))
         info = about(APP_NAME, __version__, ABOUT)
         self.refresh_symbol = SymbolButton(glyphs.refresh, "Load the announcements again")
         self.refresh_symbol.clicked.connect(lambda: self.load_news())
@@ -217,7 +218,11 @@ class MainWindow(PagedWindow):
         fill(self.news_table, [(item.title, news.format_date(item.published, now)) for item in self.items])
         if self.page == NEWS:
             self.say(f"Could not load announcements. {result} Refresh tries again." if failed
-                     else "" if self.items else "No announcements found.")
+                     else "" if self.items else "No announcements found.", logging.ERROR if failed else logging.INFO)
+        elif failed:
+            applog.result(f"Could not load announcements. {result}", logging.ERROR)
+        if self.items:
+            applog.result(f"Announcements loaded: {len(self.items)}")
 
     def open_item(self) -> None:
         row = self.news_table.currentRow()
@@ -229,13 +234,14 @@ class MainWindow(PagedWindow):
         if news.allowed(url):
             self.open_url(url)
         else:
-            self.say("Blocked unexpected link.")
+            self.say("Blocked unexpected link.", logging.WARNING)
 
     def open_url(self, url: str) -> None:
         self._browse(url, f"Opened {url} in the browser.")
 
     def _browse(self, url: str, done: str) -> None:
-        self.say(done if self.opener(url) else "No browser could be started.")
+        started = self.opener(url)
+        self.say(done if started else "No browser could be started.", logging.INFO if started else logging.ERROR)
 
     # --- Steam ------------------------------------------------------------------------------------------------
 
@@ -270,12 +276,12 @@ class MainWindow(PagedWindow):
         if not self.confirm(self, question, facts, yes):
             return
 
-        def job() -> str:
+        def job() -> tuple[str, int]:
             try:
                 restarted = change(LOGO_PATH, self.launcher, self.steam_dir)
             except (steam_shortcut.NotInstalled, steam.SteamError, steam.ShortcutError, OSError) as error:
-                return f"{error}"
-            return f"{APP_NAME} {verb} Steam." + (" Steam was started again." if restarted else "")
+                return f"{error}", logging.ERROR
+            return f"{APP_NAME} {verb} Steam." + (" Steam was started again." if restarted else ""), logging.INFO
         if self.steam_worker.start(job):
             self.say("Changing Steam's shortcuts…")
 

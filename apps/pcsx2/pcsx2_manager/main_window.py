@@ -18,6 +18,7 @@ own log) goes there too, once, when the window next looks."""
 
 from __future__ import annotations
 
+import logging
 import time
 from html import escape
 from collections.abc import Callable
@@ -437,17 +438,17 @@ class MainWindow(QMainWindow):
             if first:
                 self.log.warning("No controller was connected when the window opened.")
 
-    def say(self, text: str, ok: bool = True) -> None:
+    def say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
         self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
         self.running.setText(text)
-        self.note(text, ok)
+        self.note(text, ok, kind)
 
-    def note(self, text: str, ok: bool = True) -> None:
+    def note(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """Into the View logs tab and the log file only: something that happened, not what the window is doing now."""
-        (self.log.info if ok else self.log.error)(text)
-        stamp = time.strftime(applog.DATE)
-        self.log_page.add_line(f"{stamp} {'INFO' if ok else 'ERROR'} {text}")
+        level = logging.INFO if ok else logging.ERROR
+        self.log.log(level, "%s", text, extra={"kind": kind})
+        self.log_page.add_line(applog.line(APP_ID, text, level, kind))
 
     def on_clear_logs(self) -> None:
         """Clear logs (owner, 18-11-2026): the log the View logs tab shows emptied, the app's or the emulator's
@@ -484,7 +485,7 @@ class MainWindow(QMainWindow):
         except (emulator.EmulatorError, OSError) as error:
             self.say(f"PCSX2 could not be started: {error}", ok=False)
             return
-        self.note("PCSX2's own window was opened.")
+        self.note("PCSX2's own window was opened.", kind=applog.ACTION)
 
     def log_session(self, titles: dict[str, str]) -> None:
         """PCSX2's last run, as its own log tells it, into the app's log once: the game (named as the catalog
@@ -516,7 +517,7 @@ class MainWindow(QMainWindow):
             self.say(f"PCSX2's settings could not be written: {error}", ok=False)
             return False
         if done:
-            self.say(f"PCSX2 set up: {', '.join(done)}.")
+            self.say(f"PCSX2 set up: {', '.join(done)}.", kind=applog.CHANGE)
         return True
 
     def sync_bios(self) -> None:
@@ -693,7 +694,7 @@ class MainWindow(QMainWindow):
         if self.worker.start(job):
             self.running.setStyleSheet("font-weight:600;")
             self.running.setText(text)
-            self.log.info(text)
+            self.note(text, kind=applog.ACTION)
             self._update_buttons()
 
     def _worker_failed(self, error: BaseException) -> None:
@@ -736,7 +737,7 @@ class MainWindow(QMainWindow):
             return
         self.refresh()
         self.say(f"PCSX2 {folder} is in use." + ("" if folder == emulator.VERSION else
-                                                   f" This version of the app installs {emulator.VERSION}."))
+                                                   f" This version of the app installs {emulator.VERSION}."), kind=applog.CHANGE)
 
     def on_versions(self) -> None:
         """The version manager (core's BuildsDialog): every build installed and every build on GitHub."""
@@ -801,7 +802,7 @@ class MainWindow(QMainWindow):
         except OSError as error:
             self.say(f"{game.title}'s screen was not changed: {error}", ok=False)
             return
-        self.say(f"{game.title}: {pcsx2_settings.SCREENS[screen].lower()}.")
+        self.say(f"{game.title}: {pcsx2_settings.SCREENS[screen].lower()}.", kind=applog.CHANGE)
 
     def on_remove_game(self) -> None:
         """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026, from the Windows Portable Suite's

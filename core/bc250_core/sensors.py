@@ -29,6 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import applog
 from .platform import NO_WINDOW
 
 WINDOWS = sys.platform == "win32"
@@ -458,9 +459,13 @@ class DriverTool:
         try:
             done = self.run([str(self.cli), *args], capture_output=True, text=True, timeout=DRIVER_TIMEOUT,
                             check=False, creationflags=NO_WINDOW)
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, subprocess.SubprocessError) as error:
+            applog.once(f"The GPU driver's tool gave no values: {type(error).__name__}.")
             return []
-        return (done.stdout or "").splitlines() if done.returncode == 0 else []
+        if done.returncode:
+            applog.once(f"The GPU driver's tool gave no values: exit code {done.returncode}.")
+            return []
+        return (done.stdout or "").splitlines()
 
     def poll(self) -> DriverValues:
         return driver_values(self.lines("telemetry", "1", "1"), self.lines("dpm"))

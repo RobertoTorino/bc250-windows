@@ -7,7 +7,9 @@ that page can change Windows."""
 
 from __future__ import annotations
 
-from bc250_core import elevated
+import logging
+
+from bc250_core import applog, elevated
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, ValueBox, rows
@@ -70,9 +72,11 @@ class MainWindow(PagedWindow):
         self.read, self.minutes_left, self.count = read, minutes_left, count
         self.board, self.way_back = mock.MockBoard(), recovery.MockRecovery()
         self.found, self.asked_minutes = driver.NONE, 0
+        self.logs_on = False                    # at the last look, for the app's log
         self.admin = elevated.Runner(self, launch)
         self.admin.ended.connect(self.logs_set)
-        self.admin.declined.connect(lambda: self.logs_not_set("Windows asked for permission and got a no."))
+        self.admin.declined.connect(lambda: self.logs_not_set("Windows asked for permission and got a no.",
+                                                              logging.WARNING))
         self.admin.failed.connect(self.logs_not_set)
         self.set_pages(self._driver_page(), self._practice_page())
         self.refresh()
@@ -99,7 +103,9 @@ class MainWindow(PagedWindow):
         try:
             self.found, version = self.read()
             word, kind, tip = DRIVERS[self.found]
-        except OSError:
+            applog.result(f"{tip}{f' Version {version}.' if version else ''}")
+        except OSError as error:
+            applog.result(f"Windows did not say which driver the GPU runs: {error.strerror or error}.", logging.WARNING)
             self.found, version = driver.NONE, ""
             word, kind, tip = "Unknown", "warn", "Windows did not say which driver the GPU runs."
         self.driver_box.set_value(word, tip, None if kind == "neutral" else STATE_COLORS[kind])
@@ -109,6 +115,9 @@ class MainWindow(PagedWindow):
     def look(self) -> None:
         """The logs, at every look at the board: one value of the registry and the number of files."""
         left, files = self.minutes_left(), self.count()
+        if bool(left) != self.logs_on and not self.admin.busy:      # not by this window: that has its own line
+            self.logs_on = bool(left)
+            applog.result(f"The driver's logs are on, {left} minutes left." if left else "The driver's logs are off now.")
         if left:
             self.logs_box.set_value(f"On, {left} min", "After these minutes the driver stops writing.", STATE_COLORS["ok"])
         else:
@@ -141,24 +150,28 @@ class MainWindow(PagedWindow):
         if self.admin.busy:
             return
         self.asked_minutes = minutes
+        applog.action(f"Record the driver's logs for {minutes} minutes" if minutes else "Stop the driver's logs")
         self.say("Windows asks for your permission.")
         self.admin.start(elevated.command("gpu_driver", ROOT, "--game-logs", str(minutes)))
         self.look()
 
     def logs_set(self, code: int) -> None:
         if code == game_logs.DONE:
+            self.logs_on = bool(self.asked_minutes)
+            applog.change("The driver's logs: " + (f"on for {self.asked_minutes} minutes" if self.logs_on else "off"))
             self.say("")
             self.look()
         else:
             self.logs_not_set(game_logs.WORDS.get(code, f"The app's helper ended with code {code}."))
 
-    def logs_not_set(self, why: str) -> None:
+    def logs_not_set(self, why: str, level: int = logging.ERROR) -> None:
         self.look()
-        self.say(f"The logs were not turned {'on' if self.asked_minutes else 'off'}. {why}")
+        self.say(f"The logs were not turned {'on' if self.asked_minutes else 'off'}. {why}", level)
 
     def open_folder(self) -> None:
+        applog.action("Open the folder with the driver's logs")
         if not open_path(game_logs.folder()):
-            self.say("Windows could not open the folder.")
+            self.say("Windows could not open the folder.", logging.ERROR)
 
     # --- The practice ------------------------------------------------------------------------------------------
 
@@ -178,6 +191,7 @@ class MainWindow(PagedWindow):
                     "Practice only. Nothing here changes the board.")
 
     def start_again(self) -> None:
+        applog.action("Start the practice again")
         self.board, self.way_back = mock.MockBoard(), recovery.MockRecovery()
         self.output.clear()
         self._show_practice()
@@ -210,5 +224,7 @@ class MainWindow(PagedWindow):
         question = QUESTIONS[action].format("off" if self.way_back.limit else "on")
         if question and not popups.confirm(self, question, MOCK, "Practice"):
             return
+        if not question:                        # core writes a question, and each says that it is practice
+            applog.action("Practice the checks before a driver install")
         self.output.setPlainText(self.way_back.do(action, choice))
         self._show_practice()

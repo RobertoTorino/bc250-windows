@@ -15,6 +15,7 @@ another window, such as the game, has the focus. The update runs in its own thre
 from __future__ import annotations
 
 import dataclasses
+import logging
 import math
 import time
 from collections.abc import Callable
@@ -25,7 +26,7 @@ from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QColorDialog, QDialog, QFileDialog, QGridLayout, QPlainTextEdit, QStackedWidget,
                              QVBoxLayout, QWidget)
 
-from bc250_core import dualsense as controller, hid, window_title
+from bc250_core import applog, dualsense as controller, hid, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.dualsense import Controller, FirmwareInfo
 from bc250_core.full import glyphs, marks, popups
@@ -175,6 +176,7 @@ class MainWindow(PagedWindow):
         self.controllers: list[Controller] = []
         self.chosen = ""                    # the node of the controller the window shows
         self.read_key = ""                  # the controller whose reports were read
+        self.logged: set[str] | None = None     # the controllers the app's log has
         self.info: FirmwareInfo | None = None
         self.read_problem = ""
         self.profiles: list[profiles.Profile] = []
@@ -338,6 +340,7 @@ class MainWindow(PagedWindow):
         self.controllers = [dataclasses.replace(each, battery=(self.readers[each.node].battery if each.node in
                                                                self.readers else None) or known.get(each.node))
                             for each in self.controllers]
+        self._log_controllers()
         found = self.current()
         self.chosen = found.node if found else ""
         if self.chosen != self.read_key and not self.updating:
@@ -349,6 +352,15 @@ class MainWindow(PagedWindow):
         if found is not None and self.looking and not self.choices.get("intro_seen") and not self.intro_open:
             self.intro_open = True
             QTimer.singleShot(0, self.show_intro)
+
+    def _log_controllers(self) -> None:
+        """What came and went, by model and connection: never an address."""
+        now = {each.node for each in self.controllers}
+        if now == self.logged:
+            return
+        self.logged = now
+        names = ", ".join(f"{each.name}, {each.connection}" for each in self.controllers)
+        applog.result(f"Controllers: {names or 'none'}")
 
     def set_active(self, active: bool) -> None:
         """While another window, such as the game, has the focus, the controllers are not read and nothing moves. The
@@ -373,7 +385,8 @@ class MainWindow(PagedWindow):
         self.intro_open = False
         self.choices.set("intro_seen", True)
 
-    def tell(self, title: str, text: str) -> None:
+    def tell(self, title: str, text: str, level: int = logging.ERROR) -> None:
+        applog.shown(f"{title}: {text}", level)
         self.ask(message(title, text, self))
 
     def choose(self, number: int) -> None:
@@ -398,8 +411,9 @@ class MainWindow(PagedWindow):
                     self.profiles = profiles.read(device)
         except (OSError, ValueError) as exc:
             self.read_problem = f"The controller could not be read: {_error(exc)}."
-            self.say(self.read_problem)
+            self.say(self.read_problem, logging.ERROR)
             return
+        applog.result(f"The {found.name} runs firmware {firmware.version_text(self.info.update)}.")
         if feedback.parse_colour(self.choices.get("lightbar")):
             self.apply_light(found, quiet=True)
 
@@ -576,6 +590,7 @@ class MainWindow(PagedWindow):
 
     def turn_off(self) -> None:
         """A controller over Bluetooth switches itself off when the connection ends, as Steam's Turn off does."""
+        applog.action("Turn off the controller")
         found = self.current()
         address = self.address(found.node) if found is not None and found.bus == "bluetooth" else ""
         problem = (self.disconnect_bluetooth(address) if address else
@@ -583,6 +598,7 @@ class MainWindow(PagedWindow):
         if problem:
             self.tell("Turn off", f"{problem} Hold the PS button for 10 s to switch the controller off.")
             return
+        applog.result("The controller is off.")
         self.refresh()
 
     @staticmethod
@@ -598,6 +614,7 @@ class MainWindow(PagedWindow):
 
     def choose_idle(self, minutes: int) -> None:
         self.choices.set("idle_minutes", minutes)
+        applog.change(f"Off when unused: {self._idle_name(minutes)}")
         self.show_state()
 
     def info_rows(self, found: Controller) -> list[tuple[str, str]]:
@@ -635,6 +652,7 @@ class MainWindow(PagedWindow):
 
     def choose_light(self, colour: str) -> None:
         self.choices.set("lightbar", colour)
+        applog.change(f"Light bar: {self._light_name()}")
         found = self.current()
         if found is not None:
             self.apply_light(found)
@@ -655,7 +673,9 @@ class MainWindow(PagedWindow):
             self.set_lightbar(found.info, found.bus, rgb, self.light_sequence)
         except OSError as exc:
             if not quiet:
-                self.say(f"The light bar could not be set: {_error(exc)}.")
+                self.say(f"The light bar could not be set: {_error(exc)}.", logging.ERROR)
+            else:
+                applog.once(f"The light bar could not be set at a connect: {_error(exc)}.")
             return
         if not quiet:
             self.say("The light bar keeps this color until the controller disconnects, or Steam or a game sets "
@@ -665,10 +685,11 @@ class MainWindow(PagedWindow):
         found = self.current()
         if found is None or self.rumble is not None:
             return
+        applog.action("Test the vibration")
         try:
             self.rumble = self.open_rumble(found.info, found.bus, controller.vibration_v2(found, self.info))
         except OSError as exc:
-            self.say(f"The motors could not be reached: {_error(exc)}.")
+            self.say(f"The motors could not be reached: {_error(exc)}.", logging.ERROR)
             return
         self.say("The left motor runs, then the right one. You should feel each on its own side.")
         for when, side, strong, weak in feedback.VIBRATION_STEPS:
@@ -684,7 +705,7 @@ class MainWindow(PagedWindow):
             self.rumble.play(strong, weak)      # 0 and 0 stop the motors
         except OSError as exc:
             self._vibration_done()
-            self.say(f"The motors could not be started: {_error(exc)}.")
+            self.say(f"The motors could not be started: {_error(exc)}.", logging.ERROR)
 
     def _vibration_done(self) -> None:
         self.view.shake("")
@@ -791,10 +812,12 @@ class MainWindow(PagedWindow):
 
     def switch_check(self) -> None:
         self.choices.set("check_at_start", not self.choices.get("check_at_start"))
+        applog.change(f"Check for firmware at start: {'on' if self.choices.get('check_at_start') else 'off'}")
         self.show_state()
 
     def check_latest(self) -> None:
         self.outcome = ""
+        applog.action("Ask Sony's server for the latest firmware")
         if self.check_job.start(_job(firmware.latest, self.get)):
             self.check_button.setEnabled(False)
 
@@ -805,7 +828,10 @@ class MainWindow(PagedWindow):
     def _check_done(self, result) -> None:
         if isinstance(result, Exception):
             self.outcome = _error(result)
+            applog.result(self.outcome, logging.ERROR)
         else:
+            applog.result("The latest firmware: " + ", ".join(
+                f"{target:04X} {firmware.version_text(version)}" for target, version in sorted(result.items())))
             self.choices.set_latest(result, time.strftime("%Y-%m-%d %H:%M", time.localtime(self.clock())))
         self.show_state()
 
@@ -895,6 +921,8 @@ class MainWindow(PagedWindow):
                 update(device, image, progress)
             return saved
 
+        applog.result(f"The firmware update to {firmware.version_text(version)} starts. The {model} runs "
+                      f"{firmware.version_text(info.update)}.")
         self.progress, self.updating, self.update_target, self.outcome = progress, True, version, ""
         self._close_readers()
         self.update_job.start(_job(job))
@@ -930,6 +958,7 @@ class MainWindow(PagedWindow):
                             "with it and comes back in a few seconds. Installed then shows its new version.\n"
                             "The update ends the Bluetooth pairing. To use Bluetooth again, remove the controller from "
                             f"the Bluetooth settings of Windows and pair it again.{saved}")
+            applog.change(f"Firmware {firmware.version_text(self.update_target)} is sent to the controller.")
         self.read_key = ""                  # read the firmware again when the controller is back
         self.refresh()
         if failed:
@@ -1035,6 +1064,7 @@ class MainWindow(PagedWindow):
             self._show_profiles(found)
             self.tell(title, f"It did not work. {_error(exc)}.{kept}")
             return False
+        applog.change(f"{title}: Fn + {self.chosen_slot}, done")
         self._show_profiles(found)
         return True
 
@@ -1042,6 +1072,7 @@ class MainWindow(PagedWindow):
         found = self.current()
         if found is None or not self.profiles:
             return
+        applog.action("Back up the profiles")
         start = profiles.backup_path(self.firmware_home)
         start.parent.mkdir(parents=True, exist_ok=True)
         path, _ = QFileDialog.getSaveFileName(self, window_title("Back up the profiles"), str(start),
@@ -1069,6 +1100,6 @@ class MainWindow(PagedWindow):
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if self.updating:
             event.ignore()
-            self.tell("Update", "The update is still running. Close the window when it is done.")
+            self.tell("Update", "The update is still running. Close the window when it is done.", logging.INFO)
             return
         super().closeEvent(event)

@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.platform import app_data
 
 from . import APP_ID, cpu
@@ -47,7 +48,8 @@ def read_runs(path: Path) -> list[Attempt]:
     attempts = []
     try:
         text = path.read_text(errors="replace")
-    except OSError:
+    except OSError as error:
+        applog.unreadable(path, error)
         return attempts
     for line in text.splitlines():
         cols = line.split("\t")
@@ -68,8 +70,8 @@ def read_config(path: Path) -> dict[str, str]:
             if "=" in line:
                 key, value = line.split("=", 1)
                 cfg.setdefault(key, value)          # the first one counts
-    except OSError:
-        pass
+    except OSError as error:
+        applog.unreadable(path, error)
     return cfg
 
 

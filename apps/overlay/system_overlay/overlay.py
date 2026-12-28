@@ -9,6 +9,7 @@ from PyQt6.QtCore import QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QContextMenuEvent, QMouseEvent, QPainter, QPaintEvent, QPen
 from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QWidget
 
+from bc250_core import applog
 from bc250_core.full import popups
 from bc250_core.gaming import ACCENT, BAD, SILVER
 from bc250_core.sensors import Reading, Sensors
@@ -187,6 +188,7 @@ class OverlayWindow(QWidget):
         if len(hidden) >= len(ROWS):
             return                              # keep at least one row, or there is nothing left to right-click
         self.settings.set("hidden_rows", ",".join(k for k, _ in ROWS if k in hidden))
+        applog.change(f"Row {dict(ROWS)[key]}: {'shown' if visible else 'hidden'}")
         self._apply_rows()
 
     def _apply_rows(self) -> None:
@@ -265,10 +267,12 @@ class OverlayWindow(QWidget):
 
     def set_background(self, opacity: int) -> None:
         self.settings.set("background", opacity)
+        applog.change(f"Background: {opacity} %")
         self.update()
 
     def set_on_top(self, on: bool) -> None:
         self.settings.set("on_top", on)
+        applog.change(f"Always on top: {'on' if on else 'off'}")
         visible = self.isVisible()
         self._apply_flags()             # changing the flags hides the window; show it again where it was
         if visible:

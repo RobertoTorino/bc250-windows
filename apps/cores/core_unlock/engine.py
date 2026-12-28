@@ -16,6 +16,7 @@ administrator (bisect.py)."""
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import subprocess
@@ -27,6 +28,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
+from bc250_core import applog
 from bc250_core.platform import app_data, powershell_env
 
 from . import APP_ID
@@ -71,7 +73,8 @@ def run_request(action: str, output: Path, run: Callable[..., subprocess.Complet
         with output.open("wb") as out:
             done = run(script_argv(action), stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=powershell_env())
-    except OSError:
+    except OSError as error:
+        applog.result(f"install.ps1 {action} did not run: {error.strerror or error}.", logging.ERROR)
         return BAD_REQUEST
     return done.returncode
 
@@ -140,6 +143,7 @@ class EngineRunner(QObject):
         output.unlink(missing_ok=True)
         self._output_now = output
         self._starting = True
+        applog.action(f"As administrator: install.ps1 {action}")
         # The prompt keeps ShellExecuteExW waiting: a thread waits for it, so the window keeps drawing.
         threading.Thread(target=self._launch_in_thread, args=(elevated_command(action, output),), name="engine",
                          daemon=True).start()
@@ -156,8 +160,10 @@ class EngineRunner(QObject):
         self._starting = False
         if proc is None:
             if error == "declined":
+                applog.result("As administrator: not allowed at Windows' question.", logging.WARNING)
                 self.declined.emit(self.action)
             else:
+                applog.result(f"As administrator: {error}", logging.ERROR)
                 self.failed.emit(self.action, error)
             return
         self._proc = proc
@@ -173,6 +179,10 @@ class EngineRunner(QObject):
         self._proc = None
         text = read_output(self._output_now)
         self._output_now.unlink(missing_ok=True)
+        lines = text.strip().splitlines()
+        said = f" Its last line: {lines[-1].strip()}" if code and lines else ""
+        applog.result(f"As administrator: install.ps1 {self.action} ended with exit code {code}.{said}",
+                      logging.ERROR if code else logging.INFO)
         self.finished.emit(self.action, code, text)
 
 

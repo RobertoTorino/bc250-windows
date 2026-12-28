@@ -29,6 +29,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from bc250_core import applog
 from bc250_core.rpcs3_folder import CONFIG, read_map
 
 from . import userdata
@@ -266,7 +267,8 @@ def account_path(home: Path) -> Path:
 def _config_lines(home: Path) -> list[str]:
     try:
         return (home / CONFIG / "config.yml").read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError) as error:
+        applog.unreadable(home / CONFIG / "config.yml", error)
         return []
 
 
@@ -298,7 +300,8 @@ def save_account(home: Path, server: Server, npid: str, password: str, token: st
     path = account_path(home)
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError) as error:
+        applog.unreadable(path, error)
         lines = ["Version: 2"]
     for key, value in (("Host", str(server)), ("NPID", npid), ("Password", password), ("Token", token)):
         _set_top(lines, key, value)
@@ -332,6 +335,7 @@ def session(log_path: Path) -> tuple[str, str]:
                     state = ("online", match.group(1))
                 elif match := FAILED.match(line.rstrip("\n")):
                     state = ("offline", f"RPCS3 says: {match.group(1).rstrip('.!')}")
-    except OSError:
+    except OSError as error:
+        applog.unreadable(log_path, error)
         return "", ""
     return state

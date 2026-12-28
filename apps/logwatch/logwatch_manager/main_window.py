@@ -93,7 +93,7 @@ class MainWindow(PagedWindow):
                                       lambda record: ignored.same(record) in {one.same for one in self.ignored})
         self.search_page.ignore.connect(self.set_ignored)
         self.search_page.moved.connect(self.moved)
-        self.search_page.said.connect(self.say)
+        self.search_page.said.connect(self.tell)
         self.findings_table = Lines(("Date/Time", "Level", "What", "Found"), 3)
         self.findings_table.chosen.connect(self.open_finding)
         findings_page = QWidget()
@@ -190,8 +190,18 @@ class MainWindow(PagedWindow):
         return f"{number} week" + ("s" if number > 1 else "")
 
     def report(self, text: str, level: int = 0) -> None:
-        self.say(text)
-        self.log.log((20, 30, 40, 50)[level], text)
+        self.say(text, (20, 30, 40, 50)[level])         # core writes it in the app's log
+        self.refresh()
+
+    def tell(self, text: str) -> None:
+        """A message for the window alone: what a chosen row says, or what is in the log as another kind of line."""
+        self.said = text
+        self.show_message()
+
+    def changed(self, text: str) -> None:
+        """A setting that is different now, in the window and in the app's log."""
+        applog.change(text)
+        self.tell(text)
         self.refresh()
 
     def open_finding(self, row: int) -> None:
@@ -242,7 +252,7 @@ class MainWindow(PagedWindow):
             when = f"after Turn on: {SERVICE} is an old version"
         else:
             when = "from now on" if runs else f"once {SERVICE} runs"
-        self.report(f"{new.why}: the line is skipped {when}." if new else f"The line is recorded again {when}.")
+        self.changed(f"{new.why}: the line is skipped {when}." if new else f"The line is recorded again {when}.")
 
     # --- The service --------------------------------------------------------------------------------------------
 
@@ -251,8 +261,8 @@ class MainWindow(PagedWindow):
         if self.runner.busy:
             return
         self.doing = doing
-        self.say(f"{doing}…")
-        self.log.info("%s.", doing)
+        applog.action(f"{doing}…")
+        self.tell(f"{doing}…")
         self.runner.start(elevated.command(__package__, ROOT, *control.arguments(action)))
         self.refresh()
 
@@ -294,7 +304,7 @@ class MainWindow(PagedWindow):
         self.settings.sync()
         control.tell(control.CHANGED)
         shown = self.weeks(value) if key == options.RETENTION else "on" if value else "off"
-        self.report(f"{OPTIONS[key]}: {shown}.")
+        self.changed(f"{OPTIONS[key]}: {shown}.")
 
     def choose_logs(self) -> None:
         asked = self.chosen()
@@ -304,7 +314,7 @@ class MainWindow(PagedWindow):
                 self.settings.setValue(key, key in dialog.chosen())
             self.settings.sync()
             control.tell(control.CHANGED)
-            self.report("Logs: " + (", ".join(SOURCES[k] for k in SOURCES if k in dialog.chosen()) or "none") + ".")
+            self.changed("Logs: " + (", ".join(SOURCES[k] for k in SOURCES if k in dialog.chosen()) or "none") + ".")
 
     def choose_weeks(self) -> popups.Menu:
         asked = self.chosen()
@@ -325,7 +335,9 @@ class MainWindow(PagedWindow):
                               "own logs stay.", "Purge"):
             return
         if control.state() == control.RUNNING:
-            self.report("All logs are purged." if control.tell(control.PURGE) else "The service did not answer.")
+            applog.action("Purging all logs…")
+            done = control.tell(control.PURGE)
+            self.report("All logs are purged." if done else "The service did not answer.", 0 if done else ERROR)
         else:
             self.run("purge", "Purging all logs")
 
@@ -337,7 +349,10 @@ class MainWindow(PagedWindow):
         desktop = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation))
         target = desktop / f"Logwatch-{datetime.now():%Y%m%d-%H%M%S}.zip"
         self.zipping = True
-        self.report(f"Making the zip of {self.search_page.period_button.text()}…")
+        making = f"Making the zip of {self.search_page.period_button.text()}…"
+        applog.action(making)
+        self.tell(making)
+        self.refresh()
         threading.Thread(target=self._zip, args=(target, since, until), name="zip", daemon=True).start()
 
     def _zip(self, target: Path, since: float, until: float) -> None:
@@ -363,7 +378,7 @@ class MainWindow(PagedWindow):
         self.dashboard.closed.connect(self.dashboard_closed)
         self.dashboard.open(self.screen())
         self.dashboard_button.setText("Hide dashboard")
-        self.log.info("Dashboard shown.")
+        applog.action("Dashboard shown.")
 
     def dashboard_values(self) -> tuple[list[Record], list[int], bool]:
         return (store.last(self.folder(), LINES), store.totals(self.folder()).levels, control.state() == control.RUNNING)
@@ -372,6 +387,7 @@ class MainWindow(PagedWindow):
         if self.dashboard is not None:
             self.dashboard.deleteLater()
             self.dashboard = None
+            applog.action("Dashboard hidden.")
         self.dashboard_button.setText("Show dashboard")
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)

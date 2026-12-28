@@ -12,6 +12,7 @@ from pathlib import Path
 from PyQt6.QtCore import QDateTime, QPoint, pyqtSignal
 from PyQt6.QtWidgets import QDateTimeEdit, QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from bc250_core import applog
 from bc250_core.full import design, glyphs, popups
 from bc250_core.full.view import PageButton
 
@@ -178,7 +179,7 @@ class SearchPage(QWidget):
 
     def set_masked(self, on: bool) -> None:
         self.masked = on
-        self.log.info("Search: %s.", "masked" if on else "unmasked")
+        self.log.info("Search: %s.", "masked" if on else "unmasked", extra={"kind": applog.CHANGE})
         self.show_filters()
         self.show_lines()
 

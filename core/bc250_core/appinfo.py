@@ -14,6 +14,9 @@ SUITE_MANUAL_URL = "https://robertotorino.github.io/bc250-windows/"     # one ch
 
 
 
+_names: dict[str, str] = {}             # an app's ID: its name
+
+
 @dataclass(frozen=True)
 class AppInfo:
     app_id: str                         # "bc250-governor-manager": desktop file name, default settings names
@@ -25,6 +28,10 @@ class AppInfo:
     settings_org: str = ""              # existing QSettings org/app, so no settings file moves (default: app_id)
     settings_app: str = ""
     settings_ini: bool = False          # an .ini in %APPDATA%: every app of the suite (the registry otherwise)
+    private_messages: bool = False      # its messages can name an account, a host or a code: not in the log by themselves
+
+    def __post_init__(self) -> None:
+        _names[self.app_id] = self.name
 
     @property
     def display_name(self) -> str:
@@ -45,6 +52,12 @@ class AppInfo:
     @property
     def settings_name(self) -> str:
         return self.settings_app or self.app_id
+
+
+def name_of(app_id: str) -> str:
+    """An app's name, also before it has a window: win-pcsx2, Win PCSX2 Manager. An ID without an AppInfo gives its
+    words."""
+    return _names.get(app_id) or " ".join(part.capitalize() for part in app_id.split("-"))
 
 
 _current: AppInfo | None = None
