@@ -82,6 +82,9 @@ runner, in Git's bash. Only the wiki is built on Ubuntu. These are the jobs:
 - `native`: the native core of Win PS Remote Play, built with its FFmpeg and tested with cargo and from Python
 - `docs`: the wiki build
 
+A job starts with a copy of the repository from GitHub. When that download stands still for 30 seconds, the job tries
+it again, three times in all.
+
 `portal-zip` runs when a push changes core, the portal or `tools/`. `native` runs when a push changes
 `apps/consoles`.
 

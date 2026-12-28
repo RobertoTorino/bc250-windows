@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4357 test functions (4357 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4358 test functions (4358 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -53,8 +53,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 22 | 279 |  |
-| [tools](#tools) | 56 | 354 |  |
-| **All** | | **4357** | **0 s** |
+| [tools](#tools) | 56 | 355 |  |
+| **All** | | **4358** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -4415,7 +4415,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-354 tests in 56 files.
+355 tests in 56 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4570,6 +4570,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_free_runners.py` | `test_codeql_does_not_run_in_a_private_repository` |  |  | Codeql does not run in a private repository. |
 | `test_hang_limit.py` | `test_test_sh_limits_every_run` |  |  | Test sh limits every run. |
 | `test_hang_limit.py` | `test_ci_limits_every_pytest_step` |  |  | Ci limits every pytest step. |
+| `test_hang_limit.py` | `test_ci_tries_a_stalled_checkout_again` |  |  | git gives up on a connection that stands still, so actions/checkout can try again (it tries three times, up to 20 seconds apart). |
 | `test_icons.py` | `test_icon_copies_match_their_category` |  |  | Every copy in icons/categories.toml is its category's icon: run ../tools/sync_icons.py after changing icons/. |
 | `test_icons.py` | `test_category_has_every_size` |  |  | WebP for Qt and the wiki; the 128 px one PNG, for menu entries, Steam and notifications. |
 | `test_icons.py` | `test_every_app_icon_comes_from_a_category` |  |  | No app icon, portal tile or Big Picture category icon outside icons/categories.toml: one left there keeps an old icon. |

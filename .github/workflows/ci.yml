@@ -27,6 +27,12 @@ on:
 permissions:
   contents: read
 
+# A checkout that stands still for 30 seconds ends, and actions/checkout then tries again by itself, three times in
+# all. Without these, git waits for a silent server without end, and the step's time limit failed the run (28-12-2026).
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"      # bytes a second
+  GIT_HTTP_LOW_SPEED_TIME: "30"         # seconds under it
+
 jobs:
   versions:
     runs-on: windows-latest

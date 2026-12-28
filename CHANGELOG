@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 15:35:38
+
+Fixed. A CI job whose copy of the repository stood still at GitHub failed after 3 minutes. git now gives up after 30 seconds, and the checkout tries again, three times in all (.github/workflows/ci.yml). tools/tests/test_hang_limit.py checks it.
+
 Changelog: 28-12-2026 14:30:52
 
 Added. Each app release has a small zip beside the whole one, without the files the suite's programs share (tools/build_release.py). The release workflow publishes it and pins its checksum. The build stops when a small zip is over 12 MB. tools/tests/test_shared_files.py fails when an app's installer copies its program in place of moving it.
