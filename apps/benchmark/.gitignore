@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 
 .pytest_cache/
+/native/bc250bench/target/

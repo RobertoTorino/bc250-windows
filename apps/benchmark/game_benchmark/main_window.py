@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window, full screen in the portal's look as Win Game Loader (owner, 20-12-2026), on core's FullWindow. Benchmark runs a
 game's own benchmark, Previous shows its earlier series, Runs lists every run that counts, Compare shows a game's runs on both
-systems, and Logs lists the files they come from. The games are
+systems, Logs lists the files they come from, and Driver shows what a new GPU driver changed. The games are
 in boxes over the pages, and the chosen one counts for all pages. Every log counts until it is unchecked. Which logs count
 and which part of each are the app's settings, so no log file is changed. The logs are read off the GUI thread: an hour of
 play is a file of some 20 MB."""
@@ -21,15 +21,16 @@ from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFileIconProvider, 
 from bc250_core import applog, keep
 from bc250_core.full import before, design, glyphs, popups
 from bc250_core.full.view import GameBox, InfoSymbol, PageButton, SymbolButton
-from bc250_core.full.window import FullWindow
+from bc250_core.full.window import EVERY, FullWindow
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.platform import open_path, private, show_in_folder
 from bc250_core.programs import STEAM
 from bc250_core.widgets import InfoButton, about
 
 from . import (APP_NAME, INFO, LOGO_PATH, __version__, board, frames, games, history, logs, measures, names, profiles,
-               ready, report, runner)
+               driver_bench, ready, report, runner)
 from .charts import Bars, Lines, heading, legend, set_heading, without
+from .driver_page import DriverPage
 from .hand import HandAlert
 from .log_dialog import LogDialog
 from .run_page import RunPage
@@ -39,13 +40,15 @@ WIKI = "https://robertotorino.github.io/bc250-windows/apps/benchmark/"
 ABOUT = ("Runs a game's own benchmark on Windows, and compares it with the same game on Bazzite. The Bazzite runs come "
          "from BC-250 Game Benchmark.<br><b>1% low</b> is the frame rate of the slowest 1% of the frames. "
          "Both systems' numbers come from the same math.<br><b>Within run spread</b> means the runs of the two systems "
-         f'overlap, so the difference may be chance.<br><a href="{WIKI}">The wiki</a> says how to record a run.')
+         f'overlap, so the difference may be chance.<br><b>Driver</b> tests the GPU driver itself, and shows what a new one '
+         f'made faster or slower.<br><a href="{WIKI}">The wiki</a> says how to record a run.')
 COLUMNS = ("Game", "System", "Recorded", "Seconds", "Average", "Note")
 UBISOFT = "upc.exe"                             # Ubisoft Connect, as core's programs.LAUNCHERS has it
 NO_GAME = "None recorded yet"
 ASK_KEY = "ask_before_game"                     # whether to ask what to close, as Win Game Loader
-PAGES = ("Benchmark", "Previous", "Runs", "Compare", "Logs")
-BENCHMARK, PREVIOUS, RUNS, COMPARE, LOGS = range(len(PAGES))
+BASELINE_KEY = "driver_baseline"                # the driver result the others are compared with, by its file
+PAGES = ("Benchmark", "Previous", "Runs", "Compare", "Logs", "Driver")
+BENCHMARK, PREVIOUS, RUNS, COMPARE, LOGS, DRIVER = range(len(PAGES))
 CHART_SIZE, HEADING_FONT, TABLE_FONT, TABLE_ROW = 1.3, 22, 20, 42      # at full size: a chart is so many times as large
 ROWS, ROW_HIGH = 6, 76                          # of the logs to delete, before they scroll
 
@@ -86,12 +89,15 @@ class MainWindow(FullWindow):
     FULL_WIDTH = 1900                               # the Benchmark page's cards
 
     def __init__(self, home: Path | None = None, bazzite: Path | None = None, threaded: bool = True,
-                 runs: Path | None = None, machine: runner.Machine | None = None) -> None:
+                 runs: Path | None = None, machine: runner.Machine | None = None,
+                 tool: driver_bench.Tool | None = None) -> None:
         super().__init__(INFO, WIKI)
         self.home, self.bazzite, self.threaded = home or Path.home(), bazzite or logs.bazzite_folder(), threaded
         self.runs_folder = runs or logs.runs_folder()
         self.machine = machine or runner.Machine(self.home)     # what a series does on the board; tests bring their own
         self.series: runner.Series | None = None
+        self.tool = tool or driver_bench.Tool()
+        self.bench: driver_bench.Bench | None = None            # the Driver page's test, while it runs
         self.hand_alert = HandAlert(self)
         self.preparing = False                      # the settings are looked at, or programs close, before a series
         self.checker: _Checker | None = None        # kept alive until its thread reports
@@ -119,6 +125,9 @@ class MainWindow(FullWindow):
             self.after_reading = "The board restarted during a series. Play goes on with it."
             applog.shown(self.after_reading, logging.WARNING)
         self.run_page.reset(self.saved)
+        if scene := driver_bench.left_over(self.runs_folder / driver_bench.FOLDER):
+            self.after_reading = f"The board went down during the last driver test, in {scene}."
+            applog.shown(self.after_reading, logging.WARNING)
         self.start_looking()
         self.refresh()
         self.show_page(BENCHMARK)
@@ -138,14 +147,17 @@ class MainWindow(FullWindow):
         self.edit_button = SymbolButton(glyphs.edit, "Edit: open the log in your text editor")
         self.delete_button = SymbolButton(glyphs.delete, "Delete: choose which of the selected logs to delete")
         self.folder_button = SymbolButton(glyphs.folder, "Folder: show the log in its folder")
+        self.baseline_button = SymbolButton(glyphs.save, "Baseline: compare every later driver with this result")
         self.own_buttons = ((), (), (), (self.save_button,),
-                            (self.view_button, self.edit_button, self.delete_button, self.folder_button))
-        for button, action in ((self.play_button, self.start_series), (self.stop_button, self.stop_series),
+                            (self.view_button, self.edit_button, self.delete_button, self.folder_button),
+                            (self.baseline_button,))
+        for button, action in ((self.play_button, self.start), (self.stop_button, self.stop),
                                (self.add_button, self.add_bazzite), (self.refresh_button, self.refresh),
                                (self.log_button, self.open_log),
                                (self.exit_button, self.exit), (self.save_button, self.save_report),
                                (self.view_button, self.view_log), (self.edit_button, self.edit_log),
-                               (self.delete_button, self.delete_logs), (self.folder_button, self.open_folder)):
+                               (self.delete_button, self.delete_logs), (self.folder_button, self.open_folder),
+                               (self.baseline_button, self.keep_baseline)):
             button.clicked.connect(lambda _checked=False, action=action: action())
         row = [self.play_button, self.stop_button, self.add_button, self.refresh_button,
                self.info_button, self.log_button, self.exit_button]
@@ -162,9 +174,11 @@ class MainWindow(FullWindow):
         self.box_area = self._scroll(boxes)
         self.box_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.run_page, self.previous_page, self.runs_page = RunPage(), PreviousPage(), RunsPage()
+        self.driver_page = DriverPage()
+        self.driver_page.moved.connect(self.moved)
         self.pages = QStackedWidget()
         for page in (self._scroll(self.run_page), self._scroll(self.previous_page), self.runs_page,
-                     self._scroll(self._compare_page()), self._logs_page()):
+                     self._scroll(self._compare_page()), self._logs_page(), self._scroll(self.driver_page)):
             self.pages.addWidget(page)
         self.headings += [self.previous_page.heading, self.runs_page.heading]
         self.tables = (self.previous_page.table, self.runs_page.table, self.table)
@@ -197,6 +211,7 @@ class MainWindow(FullWindow):
         self._fit_boxes()
         self.run_page.rescale(px)
         self.previous_page.rescale(px)
+        self.driver_page.rescale(px)
         for chart in (self.bars, self.lines):
             chart.set_size(CHART_SIZE * self.scale)
         self.lines.setMinimumHeight(px(150))                    # both charts fit a 1080p screen
@@ -221,7 +236,7 @@ class MainWindow(FullWindow):
 
     def pad_button(self, name: str) -> None:
         super().pad_button(name)
-        if name == "y" and self.series is not None:         # never Discard, which the same symbol does without a series
+        if name == "y" and (self.series is not None or self.bench is not None):         # never Discard, which the same symbol does without a series
             self.stop_button.click()
 
     def show_page(self, page: int) -> None:
@@ -233,6 +248,9 @@ class MainWindow(FullWindow):
         for number, buttons in enumerate(self.own_buttons):
             for button in buttons:
                 button.setVisible(number == page)
+        for button in (self.add_button, self.refresh_button):   # of the games' runs, as the boxes are
+            button.setVisible(page != DRIVER)
+        self.box_area.setVisible(page != DRIVER)
         self._fit_boxes()
         self.show_buttons()
 
@@ -299,6 +317,7 @@ class MainWindow(FullWindow):
         self.show_logs(entries)
         self.say(self.after_reading or ("" if entries else "No runs yet. Choose a game and then Play."))
         self.after_reading = ""
+        self.show_driver()
         if not self.opened:
             self.opened = True
             self.first().setFocus()
@@ -421,12 +440,23 @@ class MainWindow(FullWindow):
         running = self.series is not None
         profile = profiles.for_title(self.games.get(self.game, ""))
         saved = self.resumable(profile) if profile else None
-        self.play_button.setEnabled(not running and not self.preparing and profile is not None)
+        idle = not running and not self.preparing and self.bench is None
+        if self.page == DRIVER:
+            self.play_button.setEnabled(idle)
+            self.play_button.setToolTip(f"Start: test the driver, {driver_bench.RUNS} runs of each part")
+            self.stop_button.setEnabled(self.bench is not None and not self.bench.stopping)
+            self.stop_button.setToolTip("Stop: end the driver test after this run")
+            self.log_button.setEnabled((self.runs_folder / runner.STEPS).is_file())
+            self.baseline_button.setEnabled(self.bench is None and self.driver_page.new is not None and
+                                            self.driver_page.new.name != self.settings.value(BASELINE_KEY, ""))
+            return
+        self.play_button.setEnabled(idle and profile is not None)
         self.play_button.setToolTip(f"Resume: {runner.left(saved)} runs left" if saved and not running else
                                     f"Start: run the game's own benchmark {runner.RUNS} times")
-        self.stop_button.setEnabled(running and (self.waiting or not self.series.stopping) or
+        self.stop_button.setEnabled(self.bench is not None and not self.bench.stopping or running and (self.waiting or not self.series.stopping) or
                                     not running and not self.preparing and bool(self.saved))
         self.stop_button.setToolTip("Discard: forget the saved series, its runs stay" if self.saved and not running else
+                                    "Stop: end the driver test after this run" if self.bench is not None else
                                     "Stop: end the series and the game now" if self.waiting else
                                     "Stop: end the series after this run")
         self.add_button.setEnabled(not running)
@@ -491,12 +521,80 @@ class MainWindow(FullWindow):
         applog.shown(self.after_reading, logging.ERROR)
         self.refresh()
 
+    # --- The driver test ----------------------------------------------------------------------------------------
+
+    def start(self) -> None:
+        """Play: the driver test on its own page, the chosen game's series on the others."""
+        if self.page == DRIVER:
+            self.start_driver()
+        else:
+            self.start_series()
+
+    def stop(self) -> None:
+        if self.bench is None:
+            self.stop_series()
+            return
+        applog.action("Stop the driver test")
+        self.bench.stop()
+        self.say("The driver test stops after this run.")
+        self.show_buttons()
+
+    def start_driver(self) -> None:
+        if self.bench is not None or self.series is not None or self.preparing:
+            return
+        if open_ := [profile.title for profile in profiles.PROFILES if self.machine.running(profile.program)]:
+            self.say(f"Close {open_[0]} first. A game takes the GPU from the driver test.")
+            return
+        applog.action("Start the driver test")
+        self.bench = driver_bench.Bench(self.runs_folder / driver_bench.FOLDER, self.tool)
+        self.say("")                                # the page's own top card says how far it is
+        self.bench.running.connect(self.driver_page.show_running)
+        self.driver_page.show_running("Looking at the board", 0, 1)
+        self.bench.done.connect(self._driver_done)
+        self.exit_keys = False
+        self.timer.stop()                           # looking at the board takes time from the scenes
+        self.close_sensors()
+        self.show_buttons()
+        self.bench.start(self.threaded)
+
+    def tick(self) -> None:
+        if self.bench is None:                      # the focus that comes back starts the timer again
+            super().tick()
+
+    def _driver_done(self, result: driver_bench.Result | None, text: str) -> None:
+        self.bench = None
+        self.exit_keys = True
+        if self.leaving:
+            self.close()
+            return
+        self.timer.start(EVERY)
+        self.show_driver()
+        if result is not None:
+            self.driver_page.show_done()
+            applog.result("The driver test is done.")
+        self.say(text, logging.INFO if not text or text.startswith("Stopped") else logging.ERROR)
+        self.show_buttons()
+        self.play_button.setFocus()
+
+    def show_driver(self) -> None:
+        self.driver_page.show_results(driver_bench.load(self.runs_folder / driver_bench.FOLDER),
+                                      str(self.settings.value(BASELINE_KEY, "")), history.load(self.runs_folder))
+
+    def keep_baseline(self) -> None:
+        if (result := self.driver_page.new) is None:
+            return
+        self.settings.setValue(BASELINE_KEY, result.name)
+        self.settings.sync()
+        applog.change(f"The driver baseline: {result.driver}, {result.name}")
+        self.say("Kept. Every later driver test is compared with this one.")
+        self.show_buttons()
+
     # --- The series ---------------------------------------------------------------------------------------------
 
     def start_series(self) -> None:
         """Start, or Resume a saved series of this game. First a look at the board's settings (owner, 20-12-2026)."""
         profile = profiles.for_title(self.games.get(self.game, ""))
-        if profile is None or self.series is not None or self.preparing:
+        if profile is None or self.series is not None or self.preparing or self.bench is not None:
             return
         self.preparing, self.next = True, profile
         applog.action(f"{'Resume' if self.resumable(profile) else 'Start'} a series: {profile.title}")
@@ -611,6 +709,12 @@ class MainWindow(FullWindow):
 
     def exit(self) -> None:
         """Ends the game of a series, and closes. Close leaves the game running."""
+        if self.bench is not None:
+            applog.action("Exit during the driver test")
+            self.leaving = True
+            self.bench.stop()
+            self.say("The app closes after this run.")
+            return
         if self.series is None:
             self.close()
             return
@@ -655,6 +759,8 @@ class MainWindow(FullWindow):
             applog.result(f"The window closed during a series of {self.series.profile.title}. The game was left as it is.",
                           logging.WARNING)
             self.machine.restore()
+        if self.bench is not None:
+            self.bench.stop()                       # this run ends by itself
         self.hand_done()
         super().closeEvent(event)
 

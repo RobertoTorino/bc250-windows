@@ -473,6 +473,13 @@ OTHER_BLOCKS = [
     ("#80808028", "Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`."),
 ]
 
+# Win Game Benchmark: the bars on the page Driver.
+BENCHMARK_BLOCKS = [
+    ("#ef6c00", "The bar of a part or a game that is slower."),
+    ("#43a047", "The bar of a part or a game that is faster."),
+    ("#6b6b6b", "The bar of what stayed the same, and the line of the driver compared with."),
+]
+
 # Win PlayStation Quiz: the full-screen design with the suite's amber, and these on top of it.
 QUIZ_TEXT = [
     ("#ffd700", "Gold: a perfect round, gold stars."),
@@ -644,6 +651,9 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
                        "Manager, Win Vita3K Manager and Win Xenia Manager take their look from `core/bc250_core/gaming.py`. It is a black design of their own, "
                        "whatever the theme, in five colors: black, the amber, green, orange and silver.", GAMING_TEXT,
                        GAMING_BLOCKS))
+    out.append(section("Win Game Benchmark", "The full-screen design from `core/bc250_core/full/`, with the suite's "
+                       "amber. These colors are on the page Driver. The words beside each bar say it too, so a color is "
+                       "never the only sign.", [], BENCHMARK_BLOCKS))
     out.append(section("Win PlayStation Quiz", "The full-screen design from `core/bc250_core/full/`, with the "
                        "suite's amber. These colors come on top of it.", QUIZ_TEXT, QUIZ_BLOCKS))
     out.append(section("Logwatch Manager", "The full-screen design from `core/bc250_core/full/`, with the suite's amber. "

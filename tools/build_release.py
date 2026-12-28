@@ -27,7 +27,8 @@ An app with a native core (native/Cargo.toml, Win PS Remote Play's Rust module) 
 built and installed in this Python first (tools/build_native.sh), goes in as a hidden import at the app's version,
 and FFmpeg's notice names the FFmpeg linked into it. An app's binaries.toml pins the third-party programs it carries
 (Win PS Remote Play's SDL3.dll): each download is checked against its SHA-256, the file goes beside the program's
-modules and its license into the notices. From a checkout,
+modules and its license into the notices. A program of the app's own in C++ (native/<name>/CMakeLists.txt, Win Game
+Benchmark's bc250bench.exe) is built with CMake and Visual Studio's compiler, and goes there too. From a checkout,
 
     python tools/build_release.py --binaries <app>
 
@@ -312,6 +313,31 @@ def fetch_binaries(src: Path, dest: Path, download=_download) -> list[tuple[str,
     return found
 
 
+def _run(command: list[str]) -> None:
+    subprocess.run(command, check=True)
+
+
+def build_programs(src: Path, dest: Path, run=_run) -> list[Path]:
+    """The app's own C++ programs, each built in *dest* from native/<name>/CMakeLists.txt as <name>.exe."""
+    found = []
+    for lists in sorted(src.glob("native/*/CMakeLists.txt")):
+        name = lists.parent.name
+        cmake = shutil.which("cmake")
+        if cmake is None:
+            raise SystemExit(f"{name}.exe is built with CMake, which is not installed here (docs/development/index.md)")
+        folder = dest / name
+        try:
+            run([cmake, "-S", str(lists.parent), "-B", str(folder), "-A", "x64"])
+            run([cmake, "--build", str(folder), "--config", "Release"])
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(f"{name}.exe was not built: cmake ended with {error.returncode}") from error
+        program = folder / "Release" / f"{name}.exe"
+        if not program.is_file():
+            raise SystemExit(f"CMake made no {name}.exe")
+        found.append(program)
+    return found
+
+
 def native_module(src: Path) -> str:
     """The module of the app's native core (native/Cargo.toml's [lib] name), "" for an app without one."""
     cargo = src / "native" / "Cargo.toml"
@@ -479,6 +505,7 @@ def build_zip(app: str, tag: str, out: Path, epoch: int, bundles: list[Path] | N
             bundle_required_apps(work, bundles)
         fetched = fetch_binaries(src, work / "binaries")
         others += [(name, license_file) for name, _file, license_file in fetched]
+        programs = build_programs(src, work / "programs")
         stage = stage_app.stage(app, work / "stage", SUITE)
         launcher = work / f"{exe_name}.py"
         launcher.write_text(launcher_source(package.name), encoding="utf-8")
@@ -486,7 +513,7 @@ def build_zip(app: str, tag: str, out: Path, epoch: int, bundles: list[Path] | N
         icon = stage / "images" / f"{app_id[1] if app_id else SUITE.name}.webp"
         run_pyinstaller(pyinstaller_args(stage, launcher, package.name, exe_name, icon, work / "build",
                                          work / "dist", native=native,
-                                         binaries=[file for _name, file, _license in fetched]))
+                                         binaries=[*(file for _name, file, _license in fetched), *programs]))
         program = work / "dist" / exe_name
         if not (program / f"{exe_name}.exe").is_file():
             raise SystemExit(f"PyInstaller made no {exe_name}.exe")
@@ -505,6 +532,7 @@ def build_zip(app: str, tag: str, out: Path, epoch: int, bundles: list[Path] | N
         write_zip(release, tag, archive, epoch)
         if not portal:
             own = {path.name for path in stage.iterdir()} | {path.stem for path in stage.iterdir()}
+            own |= {path.name for path in programs}
             write_small_zip(release, tag, out, epoch, own | ({native} if native else set()))
     return archive
 

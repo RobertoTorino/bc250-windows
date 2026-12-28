@@ -1,5 +1,5 @@
 {
- "next": 317,
+ "next": 318,
  "apps": [
   {
    "number": 0,
@@ -1824,6 +1824,12 @@
      "id": 284,
      "text": "The docs say how the apps find a game, and what to do when a copied game shows as not installed.",
      "note": "Asked for by the owner, 24-12-2026: \"is that documented?? It sounds new for me.\"\n\nWhy: after the reset of Windows on BC-250 the games were copied back and the apps did not find them. Nobody had written down where the apps look.\n\nWhat the docs of Win Game Benchmark and Win Game Loader have to say:\n\n- A GOG game is found through its key under `HKLM\\SOFTWARE\\WOW6432Node\\GOG.com\\Games`, and the files `goggame-<number>.info` and `.ico` beside the game (`core/bc250_core/pc_games.py`). It starts without GOG GALAXY.\n- A Ubisoft game is found through `HKLM\\SOFTWARE\\WOW6432Node\\Ubisoft\\Launcher\\Installs\\<number>`, value `InstallDir` (`apps/benchmark/game_benchmark/games.py` line 27). Ubisoft Connect reads the same key: with it, a copied Far Cry 6 showed as installed with no download.\n- What to do when a copied game shows as not installed: write that key.\n\nSee `WINDOWS-SETTINGS.md` rows 13 and 19."
+    },
+    {
+     "id": 317,
+     "text": "The page Driver: four more scenes, and the same scenes for Vulkan.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite, and ps5-bazzite when it gets Game Benchmark. They can use it from step 3, because Direct3D 12 is Windows' own.\n\nApproved by the owner, 28-12-2026, in three steps.\n\n1. The page with two scenes, the games and the stutter line. Built in Win Game Benchmark, 28-12-2026.\n2. Four more scenes, one at a time, each tested on Windows on BC-250: Shapes (millions of triangles), Textures (more than fits in the video memory), Calculations (smoke, water and other effects) and New effects (the first time a game shows something).\n3. The same scenes for Vulkan. They show whether a loss is in the driver's Direct3D 12 part or deeper.\n\nStill to check: whether the numbers stay the same after a restart of Windows. In one session, five runs of Heavy pixels differed by less than 0.1%. One of five runs of Small draws was 3% slower, so the middle run counts.\n\n**Copy from:** `apps/benchmark/native/bc250bench`, `apps/benchmark/game_benchmark/driver_bench.py`, `driver_page.py`, `main_window.py`, `apps/benchmark/tests/test_driver.py`"
     }
    ]
   },

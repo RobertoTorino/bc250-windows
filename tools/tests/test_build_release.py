@@ -434,6 +434,30 @@ def test_the_native_core_goes_in_as_a_hidden_import_at_the_apps_version(tmp_path
         br.check_native("no_such_native_core", "0.1.0")
 
 
+def test_a_program_of_the_apps_own_is_built_with_cmake(tmp_path, monkeypatch):
+    """Win Game Benchmark's bc250bench.exe: configured and built out of the checkout. A build that fails stops the release."""
+    write(tmp_path / "app" / "native" / "x" / "CMakeLists.txt", "project(x)\n")
+    monkeypatch.setattr(br.shutil, "which", lambda _name: "cmake")
+    ran = []
+
+    def run(command):
+        ran.append(command[1])
+        if command[1] == "--build":
+            write(tmp_path / "out" / "x" / "Release" / "x.exe", "MZ")
+    assert br.build_programs(tmp_path / "app", tmp_path / "out", run) == [tmp_path / "out" / "x" / "Release" / "x.exe"]
+    assert ran == ["-S", "--build"] and br.build_programs(tmp_path, tmp_path / "out", run) == []
+
+    def fails(command):
+        raise br.subprocess.CalledProcessError(1, command)
+    with pytest.raises(SystemExit, match="x.exe was not built"):
+        br.build_programs(tmp_path / "app", tmp_path / "out2", fails)
+    with pytest.raises(SystemExit, match="made no x.exe"):
+        br.build_programs(tmp_path / "app", tmp_path / "out2", lambda _command: None)
+    monkeypatch.setattr(br.shutil, "which", lambda _name: None)
+    with pytest.raises(SystemExit, match="not installed here"):
+        br.build_programs(tmp_path / "app", tmp_path / "out", run)
+
+
 def test_a_native_apps_zip_names_its_ffmpeg_and_its_binaries(windows_app, windows, tmp_path, monkeypatch):
     """The zip of an app with a native core and a binaries.toml: the notices name the FFmpeg linked into the core and
     each pinned binary, and PyInstaller gets the module and the file."""

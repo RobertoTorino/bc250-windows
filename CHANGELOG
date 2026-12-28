@@ -1,3 +1,7 @@
+Changelog: 28-12-2026 19:35:22
+
+Added. A release builds an app's own C++ program with CMake (tools/build_release.py). Win Game Benchmark carries bc250bench.exe that way. The app's tests build it too, on a computer with CMake.
+
 Changelog: 28-12-2026 18:27:06
 
 Fixed. tools/tests/test_pin_app.py failed after the first release with small zips, because apps.toml then has their checksums. It checks apps.toml with and without them now.

@@ -40,19 +40,20 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 The window fills the screen. You can turn that off in the menu behind ☰. A controller and the arrow keys work it as they do
 in [Win Game Loader](loader.md#the-window).
 
-Each game has a box. The chosen game counts for all five pages: Benchmark, Previous, Runs, Compare and Logs. LB and RB switch the page.
+Each game has a box. The chosen game counts for the pages Benchmark, Previous, Runs, Compare and Logs. The page Driver is about the GPU driver, so it
+has no games to choose. LB and RB switch the page.
 
 | Symbol | What it does |
 |---|---|
-| Play | Starts a series of the chosen game, or goes on with a saved one |
-| Stop | Ends the series after the run that is going on, or discards a saved one |
+| Play | Starts a series of the chosen game, or goes on with a saved one. On **Driver**, it starts the driver test |
+| Stop | Ends the series or the driver test after the run that is going on, or discards a saved series |
 | Add | Copies the Bazzite runs and their series from a folder |
 | Refresh | Reads the runs again |
 | Info | Says what the app does |
 | Log | Opens `steps.log`, with every step of a series |
 | Exit | Ends the game of a series, and closes the app |
 
-Compare and Logs have symbols of their own after these.
+Compare, Logs and Driver have symbols of their own after these.
 
 ### Benchmark
 
@@ -273,11 +274,46 @@ Logs lists every run of both systems. Uncheck a run to leave it out of Compare.
 - **Delete** asks which runs to keep first.
 - **Folder** opens the folder with the runs.
 
+### Driver
+
+Driver tests the GPU driver itself, and shows what a new driver made faster or slower. A game uses all parts of a driver at
+once. Here, each scene keeps one part busy, so you see which part changed. The scenes don't replace the games. Only a
+game shows how a game runs.
+
+Save your work before you press Play. A driver that hangs in a scene gives a blue screen. The app names that scene at its next start.
+
+Play runs every scene five times, 20 seconds each, and takes about 4 minutes. The middle run counts. Close your games first. The
+test only runs on a BC-250.
+
+During the test, the top of the page says which run is going on and how many minutes are left. A block fills up for each run.
+At the end, it says **Test done** in the color of the titles.
+
+| Part | What it is like in a game | What it draws |
+|---|---|---|
+| Heavy pixels | Light, shadow and reflections | One picture with a long calculation for every pixel. The GPU sets the speed |
+| Small draws | Many separate objects | 20,000 small triangles, each with its own data. The processor sets the speed |
+
+The page shows these things:
+
+- **The sentence at the top** says what it comes to. Under it are the two drivers.
+- **Parts of the driver** has a bar for each scene. To the left is slower, to the right is faster. A difference under 1% counts as
+  the same. Hold the mouse over a part for its numbers. Press it to see its line.
+- **Your games** has the same bars for the games. They come from your series on the page **Benchmark**, so make a series on
+  both drivers. A game counts as the same when the runs on the two drivers overlap.
+- **Where to look** says whether the time went to the processor, the GPU or the wait between them. It points to a place in the
+  driver. It can't say which change of the developer did it.
+- **Picture by picture** is the line of one run. A flat line is smooth. A peak is a moment a game would stutter.
+
+The app compares the newest result with the one before it of another driver. The symbol **Baseline** keeps the newest result as
+the one to compare every later driver with. The page also says when something else of the board changed, such as
+Windows. Then the difference need not come from the driver.
+
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark\` | The settings of the last series, and what to put back after a series, while it runs |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\` | The runs of the series, and the readings of each run |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\history.db` | Every series, with its board and its runs |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\driver\` | The results of the driver test, a file each |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-bazzite-logs\` | The Bazzite runs that Add copied, with their readings |
 
 The folders stay when you remove the app.

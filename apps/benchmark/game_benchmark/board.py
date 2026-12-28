@@ -24,10 +24,12 @@ $memory = (Get-ChildItem $key -ErrorAction SilentlyContinue | ForEach-Object { G
 $plan = (powercfg /getactivescheme) -replace '.*\((.*)\).*', '$1'
 $limit = powercfg /query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX | Select-String 'Current AC Power Setting Index'
 $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+$sys = (Get-CimInstance Win32_SystemDriver -Filter "Name='bc250kmd'").PathName
+$file = if ($sys) { (Get-FileHash -LiteralPath $sys -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash }
 $waiting = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
 @{cores=$cpu.NumberOfCores; threads=$cpu.NumberOfLogicalProcessors; clock=$cpu.MaxClockSpeed; gpu=$gpu.Name;
   driver=$gpu.DriverVersion; memory=$memory; plan=$plan; limit="$limit"; build="$($os.CurrentBuild).$($os.UBR)";
-  version=$os.DisplayVersion; waiting=$waiting} | ConvertTo-Json -Compress
+  version=$os.DisplayVersion; waiting=$waiting; file=$file} | ConvertTo-Json -Compress
 """
 _HEX = re.compile(r"0x([0-9a-fA-F]+)")
 _MAX = re.compile(r"\bdpm\s+\d+ MHz.*\bcap \d+ max (\d+)\b")
@@ -87,6 +89,7 @@ def read(run=subprocess.run, tool: DriverTool | None = None) -> dict[str, str]:
         "CPU clock limit": cpu_clock(found),
         "Windows": f"{found['version']} build {found['build']}" if found.get("build") and found.get("version") else NONE,
         "GPU driver": str(found.get("driver") or NONE),
+        "Driver file": str(found.get("file") or NONE)[:12].lower(),     # two builds can have one version (the Driver page)
         "Update waiting": NONE if waiting is None else ("Yes" if waiting else "No"),
     }
 

@@ -593,6 +593,18 @@ Background colors:
 | ![#333333](design/colors/block-333333.svg) | `#333333` | The game managers' lines and the round symbols' ring. |
 | ![#80808080](design/colors/block-80808080.svg) | `#80808080` | A disabled button: gray at 50 %. |
 
+### Win Game Benchmark
+
+The full-screen design from `core/bc250_core/full/`, with the suite's amber. These colors are on the page Driver. The words beside each bar say it too, so a color is never the only sign.
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The bar of a part or a game that is slower. |
+| ![#43a047](design/colors/block-43a047.svg) | `#43a047` | The bar of a part or a game that is faster. |
+| ![#6b6b6b](design/colors/block-6b6b6b.svg) | `#6b6b6b` | The bar of what stayed the same, and the line of the driver compared with. |
+
 ### Win PlayStation Quiz
 
 The full-screen design from `core/bc250_core/full/`, with the suite's amber. These colors come on top of it.
@@ -959,7 +971,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Win BIOS Reader | ▶ ↓ ↑ ← › |
 | Win Board Test | ✔ ✖ ⚠ |
 | Win Controller Manager | ✕ › △ ○ □ |
-| Win Game Benchmark | ■ |
+| Win Game Benchmark | ✓ ▶ ■ ◀ |
 | Win Game Loader | ☰ |
 | Win PS Remote Play | ✓ ✗ |
 | Win PlayStation Quiz | ★ |

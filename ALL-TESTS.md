@@ -4,13 +4,13 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4359 test functions (4359 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4377 test functions (4377 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
-| [apps/benchmark](#appsbenchmark) | 17 | 156 |  |
+| [apps/benchmark](#appsbenchmark) | 19 | 173 |  |
 | [apps/bios](#appsbios) | 7 | 63 |  |
 | [apps/bootloader](#appsbootloader) | 3 | 46 |  |
 | [apps/check](#appscheck) | 22 | 237 |  |
@@ -53,8 +53,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 22 | 279 |  |
-| [tools](#tools) | 56 | 355 |  |
-| **All** | | **4359** | **0 s** |
+| [tools](#tools) | 56 | 356 |  |
+| **All** | | **4377** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -111,7 +111,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/benchmark
 
-156 tests in 17 files.
+173 tests in 19 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -144,6 +144,21 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_cyberpunk.py` | `test_the_keys_stop_where_a_screen_does_not_come` |  |  | The keys stop where a screen does not come. |
 | `test_cyberpunk.py` | `test_a_run_that_starts_by_the_last_of_the_keys_pressed_again_counts` |  |  | 21-12-2026: the keys pressed once more took 39 s, and the 30 s for the start ended while they were pressed. |
 | `test_cyberpunk.py` | `test_a_screen_that_does_not_come_asks_for_a_hand` |  |  | A screen that does not come asks for a hand. |
+| `test_driver.py` | `test_the_scenes_take_turns_and_the_middle_run_counts` |  |  | The scenes take turns and the middle run counts. |
+| `test_driver.py` | `test_no_result_is_kept_of_a_test_that_failed` |  |  | No result is kept of a test that failed. |
+| `test_driver.py` | `test_no_test_while_the_driver_logs_every_draw` |  |  | No test while the driver logs every draw. |
+| `test_driver.py` | `test_the_program_that_fails_says_why` |  |  | A real process, so its exit code and its words are read as those of bc250bench.exe. |
+| `test_driver.py` | `test_the_scene_the_board_went_down_in_is_said_once` |  |  | The scene the board went down in is said once. |
+| `test_driver.py` | `test_a_result_that_cannot_be_read_is_left_out` |  |  | A result that cannot be read is left out. |
+| `test_driver.py` | `test_a_new_driver_is_compared_with_the_one_before` |  |  | A new driver is compared with the one before. |
+| `test_driver.py` | `test_a_scene_that_changed_is_not_compared` |  |  | A scene that changed is not compared. |
+| `test_driver.py` | `test_another_board_is_named` |  |  | Another board is named. |
+| `test_driver.py` | `test_the_verdict` |  |  | The verdict. |
+| `test_driver.py` | `test_the_games_come_from_their_own_series` |  |  | The games come from their own series. |
+| `test_driver.py` | `test_the_page_from_no_result_to_a_comparison` |  |  | The page from no result to a comparison. |
+| `test_driver.py` | `test_stop_keeps_no_half_result` |  |  | Stop keeps no half result. |
+| `test_driver.py` | `test_one_at_a_time` |  |  | No series during a driver test, and no driver test beside a game. |
+| `test_driver.py` | `test_slower_is_our_orange` |  |  | Slower is our orange. |
 | `test_farcry6.py` | `test_a_series_runs_five_times_and_four_count` |  |  | A series runs five times and four count. |
 | `test_farcry6.py` | `test_a_start_that_ubisoft_connect_loses_is_done_once_more` |  |  | A start that ubisoft connect loses is done once more. |
 | `test_farcry6.py` | `test_a_game_that_never_comes_is_asked_for_twice_only` |  |  | A game that never comes is asked for twice only. |
@@ -231,6 +246,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_names.py` | `test_nothing_is_joined_when_two_games_fit` |  |  | Nothing is joined when two games fit. |
 | `test_names.py` | `test_a_game_that_is_not_installed` |  |  | The two names of the logs come together, and the capitals do not matter. |
 | `test_names.py` | `test_the_logs_of_both_systems_are_one_game` |  |  | The logs of both systems are one game. |
+| `test_native_build.py` | `test_bc250bench_builds` |  |  | Bc250bench builds. |
+| `test_native_build.py` | `test_the_program_knows_every_scene_and_option` |  |  | The program knows every scene and option. |
 | `test_ready.py` | `test_every_step_is_done_and_put_back` |  |  | Every step is done and put back. |
 | `test_ready.py` | `test_an_app_that_was_cut_off_puts_it_back_at_its_next_start` |  |  | An app that was cut off puts it back at its next start. |
 | `test_ready.py` | `test_a_declined_prompt_leaves_the_services` |  |  | A declined prompt leaves the services. |
@@ -4416,7 +4433,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-355 tests in 56 files.
+356 tests in 56 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4458,6 +4475,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_build_release.py` | `test_an_apps_pinned_binaries_are_checked_and_taken_from_their_zip` |  |  | binaries.toml (Win PS Remote Play's SDL3.dll): the download is checked against its pin and kept, the file and its license come out of the zip, and an entry names all five fields. |
 | `test_build_release.py` | `test_binaries_from_a_checkout_go_where_the_app_looks` |  |  | --binaries <app> fetches to %LOCALAPPDATA%\bc250-windows-suite\build\<app id>; an app without a binaries.toml gets nothing. |
 | `test_build_release.py` | `test_the_native_core_goes_in_as_a_hidden_import_at_the_apps_version` |  |  | An app with native/Cargo.toml (Win PS Remote Play): the module's name comes from its [lib] section, it is a hidden import, the pinned binaries go beside the modules, and the installed module must match the app. |
+| `test_build_release.py` | `test_a_program_of_the_apps_own_is_built_with_cmake` |  |  | Win Game Benchmark's bc250bench.exe: configured and built out of the checkout. |
 | `test_build_release.py` | `test_a_native_apps_zip_names_its_ffmpeg_and_its_binaries` |  |  | The zip of an app with a native core and a binaries.toml: the notices name the FFmpeg linked into the core and each pinned binary, and PyInstaller gets the module and the file. |
 | `test_check_manifest.py` | `test_bump_level` |  |  | Bump level. |
 | `test_check_manifest.py` | `test_unchanged_needs_nothing` |  |  | Unchanged needs nothing. |
