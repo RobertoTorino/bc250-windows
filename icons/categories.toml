@@ -154,3 +154,8 @@ tile = "portal/images/apps/loader.webp"
 category = "system"
 icons = ["apps/settings/images/win-settings"]
 tile = "portal/images/apps/settings.webp"
+
+[logwatch]
+category = "system"
+icons = ["apps/logwatch/images/win-logwatch"]
+tile = "portal/images/apps/logwatch.webp"

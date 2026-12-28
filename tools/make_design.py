@@ -484,6 +484,21 @@ QUIZ_BLOCKS = [
     ("#2e7d32", "The frame of the right answer."),
 ]
 
+# Logwatch Manager: the full-screen design with the suite's amber, and these on top of it.
+LOGWATCH_TEXT = [
+    ("#ef6c00", "The word ERROR, and the line of a message on top of the portal."),
+    ("#f5a524", "The word WARNING, and in a line the words that were looked for."),
+    ("#909090", "The word INFO, and the small words of the dashboard."),
+    ("#000000", "The word CRITICAL, on orange."),
+]
+LOGWATCH_BLOCKS = [
+    ("#ef6c00", "The badge behind the word CRITICAL, and the edge of a box that counts CRITICAL or ERROR."),
+    ("#000000", "The dashboard, at 92 %."),
+    ("#0a0a0a", "The search field, and the dashboard's boxes."),
+    ("#f5a524", "The edge and the sign of a message on top of the portal, which stands on black."),
+    ("#333333", "The dashboard's edge."),
+]
+
 GAMING_TEXT = [
     ("#c0c0c0", "Silver, every text in the game managers. It is also the info symbol's sign and text."),
     ("#141414", "Text on the amber: the main button, the table header and the chosen tab."),
@@ -631,6 +646,9 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
                        GAMING_BLOCKS))
     out.append(section("Win PlayStation Quiz", "The full-screen design from `core/bc250_core/full/`, with the "
                        "suite's amber. These colors come on top of it.", QUIZ_TEXT, QUIZ_BLOCKS))
+    out.append(section("Logwatch Manager", "The full-screen design from `core/bc250_core/full/`, with the suite's amber. "
+                       "These colors come on top of it. The words of the levels stand in capitals, so a color is never the "
+                       "only sign.", LOGWATCH_TEXT, LOGWATCH_BLOCKS))
     out.append(section("The portal and the development apps", "", OTHER_TEXT, OTHER_BLOCKS))
     out.append(portal_sizes())
     out.append(design_icons.section(ROOT))

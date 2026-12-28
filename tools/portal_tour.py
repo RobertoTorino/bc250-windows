@@ -128,6 +128,10 @@ def sample_weather(url: str, _params: dict) -> dict:
 
 
 class Tour(Recorder):
+    def finish(self) -> int:
+        close_log()
+        return super().finish()
+
     def __init__(self, out: Path | None, fps: int, home: Path, speaker=None):
         from PyQt6.QtCore import QEvent, QSettings
         from PyQt6.QtWidgets import QApplication
@@ -844,6 +848,13 @@ NO_ENGINE = ("The voice needs Nexus TTS's speech engine. Set it up once in Nexus
              "speech engine), or record with --no-voice.")
 
 
+def close_log() -> None:
+    """The portal's log closed: Windows does not delete the temporary home while the log is open."""
+    from bc250_core import applog
+    from bc250_portal import INFO
+    applog.close(INFO.app_id)
+
+
 def timeline(args) -> int:
     """What the tour does at which second, without recording it, and where picture, caption and voice part."""
     engine = None if args.no_voice or args.pace is not None else speech_engine()
@@ -860,6 +871,7 @@ def timeline(args) -> int:
         try:
             tour.run()
         finally:
+            close_log()
             if speaker is not None:
                 speaker.close()
     for event in tour.events:

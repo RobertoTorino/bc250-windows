@@ -618,6 +618,38 @@ Background colors:
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The frame of a wrong answer, and the time when little is left. |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | The frame of the right answer. |
 
+### Logwatch Manager
+
+The full-screen design from `core/bc250_core/full/`, with the suite's amber. These colors come on top of it. The words of the levels stand in capitals, so a color is never the only sign.
+
+Text colors:
+
+- `#ef6c00` The word ERROR, and the line of a message on top of the portal.
+
+  ![Sample text in #ef6c00](design/colors/text-ef6c00.svg)
+
+- `#f5a524` The word WARNING, and in a line the words that were looked for.
+
+  ![Sample text in #f5a524](design/colors/text-f5a524.svg)
+
+- `#909090` The word INFO, and the small words of the dashboard.
+
+  ![Sample text in #909090](design/colors/text-909090.svg)
+
+- `#000000` The word CRITICAL, on orange.
+
+  ![Sample text in #000000](design/colors/text-000000.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The badge behind the word CRITICAL, and the edge of a box that counts CRITICAL or ERROR. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | The dashboard, at 92 %. |
+| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The search field, and the dashboard's boxes. |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | The edge and the sign of a message on top of the portal, which stands on black. |
+| ![#333333](design/colors/block-333333.svg) | `#333333` | The dashboard's edge. |
+
 ### The portal and the development apps
 
 Text colors:
@@ -843,7 +875,7 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | Win GPU Driver (`driver`)<br>Win Game Benchmark (`benchmark`)<br>Win Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | Win Controller Manager (`controller`)<br>Win Password Manager (`password`)<br>Win SFTP Manager (`sftp`)<br>Win Screen Manager (`turing`)<br>Win Webcam Manager (`webcam`) |
 | <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | EFI Bootloader (`bootloader`)<br>Win Board Test (`check`)<br>Win Core Unlock (`cores`)<br>Win SSD Check (`ssd`)<br>Win System Overlay (`overlay`) |
-| <img src="icons/system/system-128.png" width="64" alt=""> | System | Win BIOS Reader (`bios`)<br>Win Quickfix (`quickfix`)<br>Win Settings Manager (`settings`) |
+| <img src="icons/system/system-128.png" width="64" alt=""> | System | Logwatch Manager (`logwatch`)<br>Win BIOS Reader (`bios`)<br>Win Quickfix (`quickfix`)<br>Win Settings Manager (`settings`) |
 
 ### The portal's symbols
 

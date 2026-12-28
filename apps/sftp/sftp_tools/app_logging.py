@@ -4,21 +4,12 @@
 from __future__ import annotations
 
 import logging
-import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from bc250_core.platform import private
+from bc250_core import applog
 
 LOGGER_NAME = "win-sftp"
-
-
-class _Private(logging.Formatter):
-    """Every line with the user's folders written as %USERPROFILE%, %APPDATA% and %LOCALAPPDATA% (core's
-    platform.private): no user name in the log (owner, 03-11-2026: the privacy rule)."""
-
-    def format(self, record: logging.LogRecord) -> str:
-        return private(super().format(record))
 
 
 def get_logger() -> logging.Logger:
@@ -26,35 +17,16 @@ def get_logger() -> logging.Logger:
 
 
 def setup_logging(log_file: Path, log_max_mb: int = 10) -> None:
-    """Log to a rotating file and record uncaught exceptions.
+    """core's log of the app (applog.py), which create_app() switched on already, with the size the settings give it.
 
     Args:
         log_file: Path to the log file
         log_max_mb: Maximum log file size in MB before rotation (1-100)
     """
-    logger = get_logger()
-    if logger.handlers:
-        return
-    logger.setLevel(logging.INFO)
-    try:
-        log_file.parent.mkdir(parents=True, exist_ok=True)
-        # Convert MB to bytes (ensure at least 1KB minimum)
-        max_bytes = max(1_000_000 * log_max_mb, 1024)
-        handler: logging.Handler = RotatingFileHandler(
-            log_file, maxBytes=max_bytes, backupCount=3, encoding="utf-8"
-        )
-    except OSError:
-        handler = logging.StreamHandler()
-    handler.setFormatter(
-        _Private("%(asctime)s %(levelname)s %(message)s")
-    )
-    logger.addHandler(handler)
-
-    def excepthook(exc_type, exc, tb) -> None:
-        logger.critical("Uncaught exception", exc_info=(exc_type, exc, tb))
-        sys.__excepthook__(exc_type, exc, tb)
-
-    sys.excepthook = excepthook
+    applog.setup(LOGGER_NAME, log_file, private=True)
+    for handler in get_logger().handlers:
+        if isinstance(handler, RotatingFileHandler):
+            handler.maxBytes = max(1_000_000 * log_max_mb, 1024)        # at least 1 KB
 
 
 def set_log_level(level: str) -> None:

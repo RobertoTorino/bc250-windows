@@ -1,3 +1,17 @@
+Changelog: 28-12-2026 00:39:31
+
+Fixed. The stills of the portal for the website are made again (tools/portal_shots.py). The portal has a log now, and Windows could not delete the temporary folder while that log was open. The tour of an app (tools/app_tour.py) closes its log in the same way. A test fails when a tool leaves the log open.
+
+Changelog: 27-12-2026 20:31:51
+
+Added. GitHub searches the Python and the C code for security bugs with CodeQL (.github/workflows/codeql.yml), on a push to main, on a pull request and every Monday. It is free in a public repository and does not run in a private one. tools/tests/test_free_runners.py fails when a job runs on anything but a free runner of GitHub.
+
+Changelog: 27-12-2026 15:03:16
+
+Added. Logwatch Manager, an app that records the logs of the board and searches them. The home page, the apps lists, the bug report, the icons and the dependencies list it.
+Added. tools/tests/test_app_logs.py starts every app, the portal and the development apps, and fails when the start, an uncaught error or the end is not in the log.
+Added. tools/new_app.py makes an app that logs from its first start.
+
 Changelog: 26-12-2026 18:22:13
 
 Added. The hover text, the menus and the questions have large text on black in the portal and in every app but Win BIOS Reader. tools/tests/test_large_popups.py fails on an app that uses Qt's own small menu or message.

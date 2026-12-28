@@ -144,6 +144,10 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-loader\\app\\Win-Game-Loa
 name = "Win Settings Manager"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-settings\\app\\Win-Settings-Manager.exe"]
 
+[app.logwatch]
+name = "Logwatch Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-logwatch\\app\\Logwatch-Manager.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -488,6 +492,12 @@ need = "optional"
 usage = "The CPU temperature during an attempt. Without it, the temperature shows 0."
 anchor = "the-steps"
 
+[[tool.source]]
+owner = "logwatch"
+need = "optional"
+usage = "The driver's log. Without it, the other logs are still recorded."
+anchor = "what-is-recorded"
+
 [[dependency]]
 name = "PyQt6"
 description = "The Python bindings of the Qt 6 toolkit. Every suite app draws its windows with it; the wheels include Qt itself, so nothing is layered onto the system."
@@ -610,6 +620,10 @@ specifier = ">=6.11,<7"
 
 [[dependency.source]]
 owner = "settings"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "logwatch"
 specifier = ">=6.11,<7"
 
 [[dependency]]

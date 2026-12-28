@@ -457,6 +457,9 @@ def main() -> int:
                 return 1
         finally:
             # The app's log and its one-instance lock are in the home, and Windows removes no open file.
+            applog, info = sys.modules.get("bc250_core.applog"), sys.modules.get("bc250_core.appinfo")
+            if applog is not None and info is not None and info.current() is not None:
+                applog.close(info.current().app_id)         # also its file for a crash
             logging.shutdown()
             instance = sys.modules.get("bc250_core.instance")
             for lock in getattr(instance, "_locks", {}).values():

@@ -35,6 +35,8 @@ from PyQt6.QtCore import QDir, QLockFile, QObject, QTimer, pyqtSignal
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import QWidget
 
+from . import applog
+
 CONNECT_MS = 500
 STARTUP_WAIT_S = 10                     # how long a launch waits for an instance that is still starting
 SHOW = "show"
@@ -163,6 +165,7 @@ def already_running(app_id: str, args: Sequence[str] = ()) -> bool:
     if args:
         message += f"\n{ARGS} {json.dumps(list(args))}"
     if forward(message, name):
+        applog.logger(app_id).info("Started a second time: the open window comes to the front.")
         return True
     lock = QLockFile(lock_path(name))
     lock.setStaleLockTime(0)            # never stale by age: only when its process is gone

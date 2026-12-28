@@ -1,3 +1,7 @@
+Changelog: 27-12-2026 23:49:56
+
+Fixed. Portal video tour also writes the wiki's copy unless you uncheck it. Before, that option was off at first, so a new recording left the old video in the wiki and the release's check still failed. Without the option, the window says at the end that the wiki keeps its old copy.
+
 Changelog: 22-12-2026 15:10:33
 
 Fixed. The dashboard's tile keeps its height and its line under the name, now that the portal's tile is lower. The test no longer asks for the portal's tile height and state sizes.

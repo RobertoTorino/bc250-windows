@@ -33,31 +33,39 @@ QUALITY = 88                                        # lossy WebP: pictures on a 
 def shoot(out: Path) -> list[Path]:
     """The stills in *out*: one per category tab, then the Settings page. Returns the files written."""
     out.mkdir(parents=True, exist_ok=True)
-    written = []
     with tempfile.TemporaryDirectory(prefix="portal-shots-") as folder:
         home = Path(folder)
         portal_tour.prepare_home(home)
         tour = portal_tour.Tour(Path(os.devnull), 1, home)
         tour.ffmpeg.kill()                          # no video: only frames
-        window = tour.window
-        window.example_wallpaper()
-        tour.pointer = (-100, -100)                 # no pointer in a still
-        tour.say("")
-        for index, category in enumerate(window.big.categories):
-            window.big.bar.setCurrentIndex(index)
-            tour.pump()
-            path = out / f"{category}.webp"
-            tour.frame().save(str(path), "WEBP", QUALITY)
-            written.append(path)
-        window.big.bar.setCurrentIndex(0)
-        window.toggle_settings()
-        tour.pump()
-        path = out / "settings.webp"
-        tour.frame().save(str(path), "WEBP", QUALITY)
-        written.append(path)
+        try:
+            written = stills(tour, out)
+        finally:
+            portal_tour.close_log()
     stamp = out / "portal.stamp"
     stamp.write_text(portal_tour.fingerprint() + "\n", encoding="utf-8", newline="\n")
     return [*written, stamp]
+
+
+def stills(tour, out: Path) -> list[Path]:
+    written = []
+    window = tour.window
+    window.example_wallpaper()
+    tour.pointer = (-100, -100)                 # no pointer in a still
+    tour.say("")
+    for index, category in enumerate(window.big.categories):
+        window.big.bar.setCurrentIndex(index)
+        tour.pump()
+        path = out / f"{category}.webp"
+        tour.frame().save(str(path), "WEBP", QUALITY)
+        written.append(path)
+    window.big.bar.setCurrentIndex(0)
+    window.toggle_settings()
+    tour.pump()
+    path = out / "settings.webp"
+    tour.frame().save(str(path), "WEBP", QUALITY)
+    written.append(path)
+    return written
 
 
 def main() -> int:

@@ -1,3 +1,7 @@
+Changelog: 27-12-2026 15:03:16
+
+Fixed. The log's first line comes from core, with the versions of core, Python, PyQt and Windows.
+
 Changelog: 27-12-2026 07:48:24
 
 Release 1.1.0.

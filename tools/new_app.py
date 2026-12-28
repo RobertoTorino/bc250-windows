@@ -213,6 +213,7 @@ and one short line at the bottom."""
 
 from __future__ import annotations
 
+from @CORE@ import applog
 from @CORE@.appinfo import SUITE_MANUAL_URL
 from @CORE@.full import glyphs
 from @CORE@.full.pages import Page, PagedWindow, ValueBox, rows
@@ -227,6 +228,9 @@ ABOUT = "@SUMMARY_QUOTED@" + f"<br><br>Version {__version__}. License: GPL-3.0-o
 class MainWindow(PagedWindow):
     def __init__(self) -> None:
         super().__init__(INFO, WIKI_URL)
+        # The app's log, on by itself (core's applog.py): a line for each thing the user does and what came of it.
+        # Never a password, a key or an account name.
+        self.log = applog.logger(INFO.app_id)
         self.status_box = ValueBox("Status")
         self.refresh_button = SymbolButton(glyphs.refresh, "Read it again")
         self.refresh_button.clicked.connect(lambda _checked=False: self.refresh())
@@ -238,6 +242,7 @@ class MainWindow(PagedWindow):
     def refresh(self) -> None:
         """Reads what the window shows. The refresh symbol calls it."""
         self.status_box.set_value("Ready", "Nothing to show yet.")
+        self.log.info("Status: ready.")
 '''
 
 CONFTEST_PY = '''# SPDX-License-Identifier: GPL-3.0-or-later
@@ -285,6 +290,8 @@ TEST_WINDOW_PY = '''# SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
+import logging
+
 from @PACKAGE@ import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__
 from @PACKAGE@.main_window import MainWindow
 
@@ -306,6 +313,12 @@ def test_the_window_opens(qapp):
     window.refresh_button.click()
     assert (window.status_box.caption, window.status_box.value) == ("Status", "Ready")
     window.close()
+
+
+def test_what_the_window_does_is_in_the_log(qapp, caplog):
+    with caplog.at_level(logging.INFO, logger=APP_ID):
+        MainWindow().refresh()
+    assert caplog.messages[-1] == "Status: ready."
 '''
 
 INSTALL_PS1 = r'''# SPDX-License-Identifier: GPL-3.0-or-later

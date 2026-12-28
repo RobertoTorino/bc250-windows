@@ -35,6 +35,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/bios.webp" width="20" height="20" alt=""/> **[Win BIOS Reader](apps/bios)**: The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only.
 - <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[Win Quickfix](apps/quickfix)**: Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed.
 - <img src="portal/images/apps/settings.webp" width="20" height="20" alt=""/> **[Win Settings Manager](apps/settings)**: Turns off parts of Windows that a game does not need, and puts them back.
+- <img src="portal/images/apps/logwatch.webp" width="20" height="20" alt=""/> **[Logwatch Manager](apps/logwatch)**: Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once.
 
 **Management**: managing what goes with the board.
 

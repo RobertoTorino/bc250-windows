@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: CodeQL
+
+# GitHub's search for security bugs in the Python and the C code. What it finds stands on the repository's Security
+# page, under Code scanning. No release waits for it: that is ci.yml's (tools/ci_state.py).
+# It is free, and has to stay so (owner, 27-12-2026): GitHub asks nothing for code scanning and for its standard
+# runners in a public repository. In a private one, both cost money. tools/tests/test_free_runners.py checks the runners.
+# PowerShell, Batch and shell scripts are not read: CodeQL does not know them.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: &no-code
+      - "docs/**"
+      - "design/**"
+      - "icons/**"
+      - "notes/**"
+      - "**/*.md"
+      - "**/CHANGELOG"
+  pull_request:
+    branches: [main]
+    paths-ignore: *no-code
+  schedule:
+    - cron: "43 5 * * 1"                # Monday 05:43 UTC: what CodeQL learned since the last push
+  workflow_dispatch:                    # by hand
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: ${{ matrix.language }}
+    if: ${{ !github.event.repository.private }}      # a private repository would cost money
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write            # the findings go to the Security page
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, c-cpp]
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 3
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none              # the C code is read without a build
+          # The tests hold false keys and addresses on purpose
+          config: |
+            paths-ignore:
+              - "**/tests/**"
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"

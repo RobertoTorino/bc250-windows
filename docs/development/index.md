@@ -42,7 +42,8 @@ DESIGN.md design/colors/      every color of the suite and its samples (tools/ma
 test.sh                       runs every test folder (core, tools, dev/, the portal and the apps)
 SYSTEM                        the system the suite is made for: windows
 TAG_PREFIX                    the prefix of every release tag: win-
-.github/workflows/            ci.yml (every check), release.yml (a release), docs.yml (the wiki on GitHub Pages)
+.github/workflows/            ci.yml (every check), release.yml (a release), docs.yml (the wiki on GitHub Pages),
+                              codeql.yml (the search for security bugs)
 ```
 
 ## Set up and test
@@ -110,6 +111,21 @@ Every job also runs in these cases:
 
 CI reads the pytest matrix and the installer tests from the folders. So a new app needs no edit to a workflow. Its
 folder, its installer test and its `install.ps1` are in CI at once.
+
+### The search for security bugs
+
+GitHub runs `codeql.yml` on every push to `main` that changes code, on a pull request and every Monday. CodeQL reads the
+Python and the C code and looks for security bugs. It does not read the tests, PowerShell, Batch or shell scripts.
+
+You find the result on GitHub: open the repository's **Security** page and choose **Code scanning**. Only people who can
+change the repository see it. A finding stops nothing, and no release waits for it. When a finding is not a bug, choose
+**Dismiss alert** and say why.
+
+It costs nothing, because the repository is public and the job runs on a standard runner of GitHub. When the repository
+is made private, the job no longer runs. Do not start **AI Scan** or the agentic autofix on GitHub: they use paid AI
+credits, also in a public repository.
+
+### The list of tests
 
 The page [All tests](all-tests.md) shows every test, with what it checks and the time it took. It also lists the
 installer tests. `tools/all_tests.py` writes that page (`ALL-TESTS.md` at the root) from the tests themselves:

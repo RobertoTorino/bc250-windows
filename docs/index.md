@@ -77,6 +77,8 @@ guides.
 [Win Game Loader](apps/loader.md) starts PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games without Steam or GOG Galaxy open.
 
 [Win Settings Manager](apps/settings.md) turns off parts of Windows that a game does not need, and puts them back.
+
+[Logwatch Manager](apps/logwatch.md) keeps the logs of the driver, Windows, the apps and the games, and searches them at once.
 </div>
 </div>
 

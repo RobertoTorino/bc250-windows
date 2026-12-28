@@ -65,6 +65,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/bios.webp){ .app-icon } [Win BIOS Reader](bios.md) | System |
 | ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | System |
 | ![](../assets/apps/settings.webp){ .app-icon } [Win Settings Manager](settings.md) | System |
+| ![](../assets/apps/logwatch.webp){ .app-icon } [Logwatch Manager](logwatch.md) | System |
 | ![](../assets/apps/password.webp){ .app-icon } [Win Password Manager](password.md) | Management |
 | ![](../assets/apps/sftp.webp){ .app-icon } [Win SFTP Manager](sftp.md) | Management |
 | ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | Management |

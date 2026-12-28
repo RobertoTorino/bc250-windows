@@ -50,7 +50,6 @@ def main() -> int:
     if instance.already_running(INFO.app_id):       # a second launch brings the open window to the front
         return 0
     log_path = applog.setup(APP_ID, private=True)         # the user's folders as ~: no user name in the log
-    applog.logger(APP_ID).info("%s %s started (core %s)", APP_NAME, __version__, CORE_VERSION)
     from .main_window import MainWindow
     window = MainWindow(log_path=log_path)
     window.show()

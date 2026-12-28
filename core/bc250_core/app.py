@@ -21,7 +21,7 @@ from PyQt6.QtCore import QSettings, QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QWidget
 
-from . import appinfo, console
+from . import appinfo, applog, console
 
 from .appinfo import AppInfo
 from .theme import Theme, apply_theme
@@ -31,13 +31,14 @@ from .widgets import RoundedToolTip, WheelGuard, current_theme, set_theme
 def create_app(info: AppInfo, qt_args: Sequence[str] = (), stylesheet: str = "",
                theme: Theme | None = None) -> QApplication:
     """The QApplication with the app's names, style and theme (*stylesheet* after the theme's), rounded tooltips,
-    the wheel guard and window icon. Also makes
+    the wheel guard and window icon. Switches the app's log on (applog.begin()). Also makes
     *info* the current AppInfo. The org/app names match open_settings(), so bare QSettings() find the same file.
     The organization is only set when the app declares one (the bisect/unlock GUIs), as before the move to core.
     *theme*: an app with a design of its own passes it: an app that is not part of this suite, or the emulator
     managers' black design (gaming.THEME). The widgets draw with it from then on. Without one the suite's chosen
     theme applies, as always."""
     appinfo.set_current(info)
+    applog.begin(info)
     if theme is not None:
         set_theme(theme)
     if info.settings_ini:               # a bare QSettings() an .ini in %APPDATA%\<org>, as open_settings(), never the
@@ -87,6 +88,7 @@ def exec_app(app: QApplication) -> int:
         return app.exec()
     finally:
         show_terminal()
+        applog.end()
 
 
 def run_app(info: AppInfo, window_factory: Callable[[], QWidget], qt_args: Sequence[str] = (),

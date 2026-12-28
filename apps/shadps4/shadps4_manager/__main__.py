@@ -67,7 +67,6 @@ def main() -> int:
     if instance.already_running(INFO.app_id, args.pkg_file):
         return 0
     log_path = applog.setup(APP_ID, private=True)   # no user name in a line
-    applog.logger(APP_ID).info(f"{APP_NAME} {__version__} started (core {CORE_VERSION}).")
     from .main_window import MainWindow
     window = MainWindow(log_path=log_path)
     window.moved.connect(keys.move)         # the arrow keys and a controller move the focus

@@ -37,6 +37,7 @@ body:
         - benchmark
         - loader
         - settings
+        - logwatch
     validations:
       required: true
   - type: textarea

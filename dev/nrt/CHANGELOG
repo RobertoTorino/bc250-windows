@@ -1,3 +1,7 @@
+Changelog: 27-12-2026 15:03:16
+
+Fixed. An uncaught error comes from core's log, so an error in a thread is in the log too.
+
 Changelog: 26-12-2026 16:28:06
 
 Fixed. The texts of Remove suite no longer name a key for game covers. The suite has none anymore.

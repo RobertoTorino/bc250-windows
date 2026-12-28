@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4128 test functions (4128 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4218 test functions (4218 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -22,6 +22,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/driver](#appsdriver) | 4 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 6 | 60 |  |
 | [apps/loader](#appsloader) | 3 | 39 |  |
+| [apps/logwatch](#appslogwatch) | 6 | 77 |  |
 | [apps/overlay](#appsoverlay) | 1 | 20 |  |
 | [apps/password](#appspassword) | 2 | 23 |  |
 | [apps/pcsx2](#appspcsx2) | 14 | 136 |  |
@@ -38,8 +39,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 10 | 83 |  |
 | [apps/webcam](#appswebcam) | 9 | 86 |  |
 | [apps/xenia](#appsxenia) | 8 | 76 |  |
-| [core](#core) | 48 | 421 |  |
-| [dev/dash](#devdash) | 6 | 54 |  |
+| [core](#core) | 48 | 425 |  |
+| [dev/dash](#devdash) | 6 | 55 |  |
 | [dev/deps](#devdeps) | 6 | 118 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
 | [dev/garbage](#devgarbage) | 2 | 27 |  |
@@ -52,8 +53,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 41 |  |
 | [portal](#portal) | 21 | 266 |  |
-| [tools](#tools) | 52 | 339 |  |
-| **All** | | **4128** | **0 s** |
+| [tools](#tools) | 55 | 347 |  |
+| **All** | | **4218** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -81,6 +82,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `itests.ps1` | Exercise dev\itests\install.ps1, Nexus Installer Tests. |
 | `kytyps5.ps1` | Exercise apps/kytyps5/install.ps1. |
 | `loader.ps1` | Exercise apps/loader/install.ps1. |
+| `logwatch.ps1` | Exercise apps/logwatch/install.ps1. |
 | `not-installed.ps1` | Every installer with --uninstall and with --uninstall --purge, on a computer where nothing of the suite is installed. |
 | `nrt.ps1` | Exercise dev\nrt\install.ps1, Nexus Release Tool. |
 | `overlay.ps1` | Exercise apps/overlay/install.ps1. |
@@ -1453,6 +1455,90 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_session.py` | `test_holding_them_holds_the_game` |  |  | Holding them holds the game. |
 | `test_session.py` | `test_a_launcher_that_left_is_not_the_games_end` |  |  | A launcher that left is not the games end. |
 
+## apps/logwatch
+
+77 tests in 6 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_failed.py` | `test_a_recording_that_hangs_ends_the_service` |  |  | A recording that hangs ends the service. |
+| `test_failed.py` | `test_a_good_look_counts_and_a_failed_one_does_not` |  |  | A good look counts and a failed one does not. |
+| `test_failed.py` | `test_turning_it_off_is_no_failure` |  |  | Turning it off is no failure. |
+| `test_failed.py` | `test_the_task_runs_the_users_app_with_the_users_rights` |  |  | The task runs the users app with the users rights. |
+| `test_failed.py` | `test_what_is_said` |  |  | What is said. |
+| `test_failed.py` | `test_a_game_comes_first` |  |  | A game comes first. |
+| `test_failed.py` | `test_the_same_message_once_an_hour` |  |  | The same message once an hour. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_nothing_shows_until_a_search` |  |  | Nothing shows until a search. |
+| `test_main_window.py` | `test_the_filters_work_on_the_search_that_was_done` |  |  | The filters work on the search that was done. |
+| `test_main_window.py` | `test_a_line_that_came_more_than_once_stands_there_once` |  |  | A line that came more than once stands there once. |
+| `test_main_window.py` | `test_a_line_is_ignored_and_recorded_again` |  |  | A line is ignored and recorded again. |
+| `test_main_window.py` | `test_a_full_list_says_so` |  |  | A full list says so. |
+| `test_main_window.py` | `test_a_period_of_the_users_own` |  |  | A period of the users own. |
+| `test_main_window.py` | `test_a_controllers_a_opens_the_keyboard_and_enter_searches` |  |  | A controllers a opens the keyboard and enter searches. |
+| `test_main_window.py` | `test_a_finding_opens_the_lines_around_it` |  |  | A finding opens the lines around it. |
+| `test_main_window.py` | `test_the_service_page_and_turning_it_on_and_off` |  |  | The service page and turning it on and off. |
+| `test_main_window.py` | `test_the_window_closes_once_the_service_is_on` |  |  | The window closes once the service is on. |
+| `test_main_window.py` | `test_the_settings_reach_the_service` |  |  | The settings reach the service. |
+| `test_main_window.py` | `test_the_seven_switches` |  |  | The seven switches. |
+| `test_main_window.py` | `test_purge_goes_through_the_service_when_it_runs` |  |  | Purge goes through the service when it runs. |
+| `test_main_window.py` | `test_the_dashboard` |  |  | The dashboard. |
+| `test_main_window.py` | `test_the_zip_is_masked` |  |  | The zip is masked. |
+| `test_main_window.py` | `test_a_message_comes_once` |  |  | A message comes once. |
+| `test_main_window.py` | `test_only_a_known_action_and_a_real_user_reach_windows` |  |  | Only a known action and a real user reach windows. |
+| `test_main_window.py` | `test_a_checkout_never_becomes_a_service` |  |  | A checkout never becomes a service. |
+| `test_on_top.py` | `test_which_program_is_ours` |  |  | Which program is ours. |
+| `test_on_top.py` | `test_a_game_waits_and_the_portal_does_not` |  |  | A game waits and the portal does not. |
+| `test_on_top.py` | `test_it_takes_no_focus_and_fits` |  |  | It takes no focus and fits. |
+| `test_recorder.py` | `test_each_source_has_its_turn` |  |  | Each source has its turn. |
+| `test_recorder.py` | `test_the_first_lines_say_what_changed_and_what_was_cut_off` |  |  | The first lines say what changed and what was cut off. |
+| `test_recorder.py` | `test_without_full_only_what_went_wrong_is_kept` |  |  | Without full only what went wrong is kept. |
+| `test_recorder.py` | `test_a_changed_setting_works_at_once` |  |  | A changed setting works at once. |
+| `test_recorder.py` | `test_a_source_that_fails_says_so_once_and_the_others_go_on` |  |  | A source that fails says so once and the others go on. |
+| `test_recorder.py` | `test_a_benchmark_series_gets_the_lightest_state` |  |  | A benchmark series gets the lightest state. |
+| `test_recorder.py` | `test_a_message_only_for_news` |  |  | A message only for news. |
+| `test_recorder.py` | `test_an_ignored_line_is_not_recorded_and_counted` |  |  | An ignored line is not recorded and counted. |
+| `test_recorder.py` | `test_what_the_disk_does_not_take_waits` |  |  | What the disk does not take waits. |
+| `test_recorder.py` | `test_an_index_that_fails_is_made_later` |  |  | An index that fails is made later. |
+| `test_recorder.py` | `test_a_list_that_is_not_ours_ignores_nothing` |  |  | A list that is not ours ignores nothing. |
+| `test_recorder.py` | `test_purge_and_what_is_too_old` |  |  | Purge and what is too old. |
+| `test_recorder.py` | `test_a_broken_state_is_no_reason_to_stop` |  |  | A broken state is no reason to stop. |
+| `test_recorder.py` | `test_the_options_take_only_what_they_know` |  |  | The options take only what they know. |
+| `test_recorder.py` | `test_the_service_needs_no_qt` |  |  | The service runs all the time: Qt would cost memory for nothing. |
+| `test_sources.py` | `test_an_apps_lines_get_the_tags_and_its_own_name` |  |  | An apps lines get the tags and its own name. |
+| `test_sources.py` | `test_the_form_with_the_tags_and_the_older_one_in_one_file` |  |  | The form with the tags and the older one in one file. |
+| `test_sources.py` | `test_an_emulators_line_with_tags_shows_its_text` |  |  | An emulators line with tags shows its text. |
+| `test_sources.py` | `test_a_log_that_turned_over_loses_nothing` |  |  | A log that turned over loses nothing. |
+| `test_sources.py` | `test_an_emulators_output_is_a_games_and_never_floods` |  |  | An emulators output is a games and never floods. |
+| `test_sources.py` | `test_a_link_out_of_the_folder_is_not_followed` |  |  | A link out of the folder is not followed. |
+| `test_sources.py` | `test_the_drivers_lines_come_once_and_with_their_time` |  |  | The drivers lines come once and with their time. |
+| `test_sources.py` | `test_a_driver_that_refuses_gives_nothing` |  |  | A driver that refuses gives nothing. |
+| `test_sources.py` | `test_a_line_of_a_healthy_board_is_no_fault` |  |  | A line of a healthy board is no fault. |
+| `test_sources.py` | `test_a_line_about_a_timeout_is_one` |  |  | A line about a timeout is one. |
+| `test_sources.py` | `test_a_crash_of_a_program_names_the_file` |  |  | A crash of a program names the file. |
+| `test_sources.py` | `test_the_events_with_a_finding` |  |  | The events with a finding. |
+| `test_sources.py` | `test_what_is_no_event_is_left_out` |  |  | What is no event is left out. |
+| `test_sources.py` | `test_the_question_for_windows_is_whole` |  |  | The question for windows is whole. |
+| `test_sources.py` | `test_the_same_event_does_not_come_twice_after_a_restart` |  |  | The same event does not come twice after a restart. |
+| `test_sources.py` | `test_an_old_crash_report_counts_once_and_has_its_own_time` |  |  | An old crash report counts once and has its own time. |
+| `test_sources.py` | `test_the_start_log_and_a_start_that_stopped` |  |  | The start log and a start that stopped. |
+| `test_sources.py` | `test_a_restart_that_hung_is_found_once` |  |  | A restart that hung is found once. |
+| `test_sources.py` | `test_windows_ending_for_a_restart` |  |  | Windows ending for a restart. |
+| `test_sources.py` | `test_a_connection_is_a_line_when_it_opens_and_when_it_is_gone` |  |  | A connection is a line when it opens and when it is gone. |
+| `test_sources.py` | `test_a_line_of_the_counters_has_every_column` |  |  | A line of the counters has every column. |
+| `test_store.py` | `test_a_line_comes_back_as_it_went` |  |  | A line comes back as it went. |
+| `test_store.py` | `test_a_search_finds_a_part_of_a_word_the_newest_first` |  |  | A search finds a part of a word the newest first. |
+| `test_store.py` | `test_short_words_signs_and_quotes_are_looked_for_too` |  |  | Short words signs and quotes are looked for too. |
+| `test_store.py` | `test_the_filters` |  |  | The filters. |
+| `test_store.py` | `test_the_totals_the_findings_and_the_last_lines` |  |  | The totals the findings and the last lines. |
+| `test_store.py` | `test_the_same_line_counts_over_the_days` |  |  | The same line counts over the days. |
+| `test_store.py` | `test_a_line_that_was_cut_off_does_not_spoil_the_next` |  |  | A line that was cut off does not spoil the next. |
+| `test_store.py` | `test_a_write_that_fails_leaves_nothing` |  |  | A write that fails leaves nothing. |
+| `test_store.py` | `test_the_index_catches_up_and_a_broken_one_is_made_again` |  |  | The index catches up and a broken one is made again. |
+| `test_store.py` | `test_a_reader_changes_nothing` |  |  | A reader changes nothing. |
+| `test_store.py` | `test_old_days_go_and_today_stays` |  |  | Old days go and today stays. |
+
 ## apps/overlay
 
 20 tests in 1 files.
@@ -2766,7 +2852,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-421 tests in 48 files.
+425 tests in 48 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2787,6 +2873,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_applog.py` | `test_without_a_folder_the_log_goes_to_stderr` |  |  | Without a folder the log goes to stderr. |
 | `test_applog.py` | `test_a_private_log_masks_the_users_folders` |  |  | private=True (owner, 29-10-2026): no user name in a line. |
 | `test_applog.py` | `test_clear_empties_the_log_and_the_older_ones` |  |  | Clear logs (owner, 18-11-2026): the file emptied while it stays the app's log, the older ones removed. |
+| `test_applog.py` | `test_a_threads_error_and_one_in_a_del_are_logged` |  |  | A threads error and one in a del are logged. |
+| `test_applog.py` | `test_the_same_error_is_written_once_with_a_count` |  |  | The same error is written once with a count. |
+| `test_applog.py` | `test_the_log_begins_and_ends_with_the_app` |  |  | The log begins and ends with the app. |
+| `test_applog.py` | `test_a_closed_log_leaves_no_open_file` |  |  | A tool opens the portal in a temp folder: Windows does not delete that folder while a file in it is open. |
 | `test_before.py` | `test_before_a_game` |  |  | Before a game. |
 | `test_before.py` | `test_before_a_benchmark_every_row_says_what_happens` |  |  | Before a benchmark every row says what happens. |
 | `test_builds.py` | `test_builds_side_by_side` |  |  | Builds side by side. |
@@ -3194,7 +3284,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/dash
 
-54 tests in 6 files.
+55 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3250,7 +3340,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tours.py` | `test_the_apps_dialog_records_the_ticked_apps_one_after_another` |  |  | The apps dialog records the ticked apps one after another. |
 | `test_tours.py` | `test_a_failed_run_is_named_and_the_next_one_still_runs` |  |  | A failed run is named and the next one still runs. |
 | `test_tours.py` | `test_stop_ends_the_recording_and_what_it_started` |  |  | Stop ends the script's job: also the program it started in the background, which taskkill /T does not find once its parent has ended. |
-| `test_tours.py` | `test_the_portal_dialog_records_into_videos_with_the_wiki_copy_when_asked` |  |  | The portal dialog records into videos with the wiki copy when asked. |
+| `test_tours.py` | `test_the_portal_dialog_records_into_videos_with_the_wiki_copy` |  |  | The portal dialog records into videos with the wiki copy. |
+| `test_tours.py` | `test_the_portal_dialog_says_that_the_wiki_keeps_its_old_copy` |  |  | The portal dialog says that the wiki keeps its old copy. |
 | `test_tours.py` | `test_a_checkout_without_the_tour_scripts_gets_the_dialog_grayed_out` |  |  | Without record-tour.sh the dialog says so and records nothing. |
 
 ## dev/deps
@@ -4192,7 +4283,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-339 tests in 52 files.
+347 tests in 55 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4200,6 +4291,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_all_tests.py` | `test_the_cases_and_times_of_a_run_stay_until_the_next_one` |  |  | Written again without a run, the file keeps what a run gave it: only the tests themselves change it. |
 | `test_all_tests.py` | `test_the_suites_list_is_its_tests` |  |  | ALL-TESTS.md is what tools/all_tests.py writes from the tests now: run it after a test is added, renamed or removed (Nexus Release Tool's Commit does). |
 | `test_all_tests.py` | `test_the_wiki_shows_it_under_development` |  |  | The wiki shows it under development. |
+| `test_app_logs.py` | `test_every_app_is_looked_at` |  |  | Every app is looked at. |
+| `test_app_logs.py` | `test_it_starts_through_core` |  |  | It starts through core. |
+| `test_app_logs.py` | `test_it_writes_its_log` |  |  | It writes its log. |
 | `test_app_tour.py` | `test_an_app_is_found_by_its_key_or_its_folder` |  |  | apps.toml lists the released apps; an app it does not list yet is found by its folder under apps/. |
 | `test_app_tour.py` | `test_the_program_is_the_apps_one_package_or_the_one_asked_for` |  |  | The program is the apps one package or the one asked for. |
 | `test_app_tour.py` | `test_the_video_is_named_after_the_app_in_the_videos_folder` |  |  | The folder is the one Windows knows (tour_frames.videos_folder()), never one written in code. |
@@ -4338,6 +4432,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_disclaimer.py` | `test_sets_the_text_and_fills_the_marker` |  |  | Sets the text and fills the marker. |
 | `test_disclaimer.py` | `test_every_disclaimer_has_the_same_text` |  |  | Every Disclaimer section in the repository's Markdown is the hook's text (owner, 28-10-2026: all disclaimers look the same): the marker on a wiki's home page, written out word for word everywhere else. |
 | `test_disclaimer.py` | `test_every_wiki_uses_it` |  |  | Every wiki uses it. |
+| `test_free_runners.py` | `test_every_job_runs_on_a_free_runner` |  |  | Every job runs on a free runner. |
+| `test_free_runners.py` | `test_codeql_does_not_run_in_a_private_repository` |  |  | Codeql does not run in a private repository. |
 | `test_hang_limit.py` | `test_test_sh_limits_every_run` |  |  | Test sh limits every run. |
 | `test_hang_limit.py` | `test_ci_limits_every_pytest_step` |  |  | Ci limits every pytest step. |
 | `test_icons.py` | `test_icon_copies_match_their_category` |  |  | Every copy in icons/categories.toml is its category's icon: run ../tools/sync_icons.py after changing icons/. |
@@ -4497,6 +4593,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tag_release.py` | `test_tags_only_a_commit_ci_passed` |  |  | Tags only a commit ci passed. |
 | `test_tag_release.py` | `test_a_portal_tag_waits_for_the_app_releases_it_pins` |  |  | The portal release that failed: tagged with an app release that was not tagged yet, pinned without sha256. |
 | `test_tag_release.py` | `test_help_and_a_tag_without_the_prefix` |  |  | Help and a tag without the prefix. |
+| `test_temp_logs.py` | `test_every_tool_with_a_temporary_home_is_looked_at` |  |  | Every tool with a temporary home is looked at. |
+| `test_temp_logs.py` | `test_it_closes_the_log` |  |  | It closes the log. |
+| `test_temp_logs.py` | `test_the_websites_stills_are_made_and_nothing_is_left` |  |  | The websites stills are made and nothing is left. |
 | `test_text_check.py` | `test_a_long_hint_is_listed_and_a_short_one_is_not` |  |  | A long hint is listed and a short one is not. |
 | `test_text_check.py` | `test_only_python_files_have_hints` |  |  | Only python files have hints. |
 | `test_tour_frames.py` | `test_the_video_size_is_the_layout_times_its_multiple` |  |  | The video size is the layout times its multiple. |

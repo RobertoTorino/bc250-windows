@@ -100,8 +100,8 @@ INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH
 
 `__main__.py` starts every app the same way, in three steps:
 
-1. `create_app()` sets the names, style, fonts and icon. It also makes the mouse wheel change a list, a number
-   field or a slider only after a click on it.
+1. `create_app()` sets the names, style, fonts and icon, and starts [the app's log](#every-app-has-a-log). It also makes
+   the mouse wheel change a list, a number field or a slider only after a click on it.
 2. `instance.already_running()` brings an open window to the front instead of opening a second one.
 3. `exec_app()` runs the event loop and handles SIGTERM. It hides the terminal that `run.ps1` runs in, and shows it again
    when the app ends.
@@ -131,6 +131,23 @@ Another app may ask an open app to close, as Win Game Benchmark does with the po
 - An app served without these answers neither.
 
 `--version` prints the app's version and the core it runs on.
+
+### Every app has a log
+
+`create_app()` and `exec_app()` take care of the log, `%LOCALAPPDATA%\bc250-windows-suite\<app-id>\<app-id>.log`. An app does
+nothing for these lines:
+
+- the start, with the versions of the app, core, Python, PyQt and Windows, and the end
+- every error the code does not catch, in the window, in a thread and while Python cleans up, with its traceback
+- Qt's own warnings
+- a crash of Python itself, which the app's next start puts in the log
+
+A line that keeps coming is written once a minute, with how many times it came. The app adds what the user does and what
+went wrong, with `applog.logger(APP_ID)`. An app that also wants to show an uncaught error gives a function to
+`applog.on_error()`. It never sets `sys.excepthook` itself. `tools/tests/test_app_logs.py` starts every app and fails when
+one of these lines is missing.
+
+[Logwatch Manager](../apps/logwatch.md) reads these logs.
 
 ## The window
 
@@ -738,5 +755,6 @@ After the generator, what is left is the app itself:
 | Every app and portal entry has an installer test, and CI runs it | `tools/tests/test_installer_tests.py` |
 | No app carries a copy of a core module | `tools/tests/test_no_core_copies.py` |
 | Nexus Dependencies' catalog matches the requirements files, the portal's apps, and the tools the apps, core and the portal use | `dev/deps/tests/test_dependencies.py` |
+| Every app, the portal and the development apps start through core and log their start, their errors and their end | `tools/tests/test_app_logs.py` |
 | `portal/apps.toml` rules and version bumps | `tools/check_manifest.py` |
 | The wiki builds with no broken link | `mkdocs build --strict` |

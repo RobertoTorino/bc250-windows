@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PyQt6.QtWidgets import QMessageBox
 
-from bc250_core import __version__ as CORE_VERSION, instance
+from bc250_core import __version__ as CORE_VERSION, applog, instance
 from bc250_core.app import create_app, exec_app
 from bc250_core.theme import PORTAL_THEMES, theme_name
 from bc250_core.updates import repo_slug
@@ -36,7 +36,7 @@ def main() -> int:
 
     app = create_app(INFO, qt_args, theme=PORTAL_THEMES[theme_name()])     # its own design, not the apps'
     # PyQt6 ends the whole app on an exception in a slot. The portal may be mid-install: show it and carry on.
-    sys.excepthook = _show_error
+    applog.on_error(_show_error)
     try:
         entries = load(Path(args.manifest))
     except (OSError, ManifestError) as exc:

@@ -183,8 +183,9 @@ everything it started. **Play** opens the video in your video player.
 - **Portal video tour** records the portal's tour, about six minutes long. The video is
   `win-portal-tour-v<portal version>.mp4`. The dialog checks **A voice reads the captions out, with Nexus
   TTS's speech engine** at first. Uncheck it for a tour without the voice. [Nexus Dependencies](#deps) shows
-  whether the speech engine is set up. Check **Also write the copy on the wiki's
-  Portal Tour page** to also write `docs/videos/portal-tour.mp4` and its poster in the checkout. You review and commit them.
+  whether the speech engine is set up. **Also write the copy on the wiki's
+  Portal Tour page** is checked too. It writes `docs/videos/portal-tour.mp4` and its poster in the checkout. You review
+  and commit them. Uncheck it for a video that is not for the wiki.
 - **Apps video tour** lists every app of the suite, also an app that `portal\apps.toml` does not list yet. An app
   with two programs has a row for each program. Check the apps (**All**, **None**), set the **Length** (40 seconds
   by default) and choose **Record**. Each tour takes a few seconds. Its video is `win-<app>-tour-v<version>.mp4`.

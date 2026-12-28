@@ -104,13 +104,17 @@ def main(argv: list[str]) -> int:
         os.environ["APPDATA"] = str(home / "AppData" / "Roaming")
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PyQt6 import sip
+        from bc250_core import applog
         from bc250_core.app import create_app
         from bc250_core.theme import PORTAL_THEMES, theme_name
         from bc250_portal import INFO
         app = create_app(INFO, theme=PORTAL_THEMES[theme_name()])     # the portal's own theme, as on a board
         import tour_frames
         tour_frames.symbol_fallback()                   # ☰ in the bottom line: offscreen, Qt has no font for it
-        image = render(home)
+        try:
+            image = render(home)
+        finally:
+            applog.close(INFO.app_id)                   # Windows does not delete the temp folder while the log is open
     args.out.parent.mkdir(parents=True, exist_ok=True)
     saved = image.save(str(args.out), "WEBP", WEBP_QUALITY)
     if saved:

@@ -99,6 +99,11 @@ Each app keeps its settings in `%APPDATA%\bc250-windows-suite\<app>.ini`. It kee
 `%LOCALAPPDATA%\bc250-windows-suite\<app>`. Nothing goes in the registry. Each chapter has the exact list. The apps
 upload none of it. Removing an app with `--purge` removes the settings and logs too.
 
+[Logwatch Manager](apps/logwatch.md#privacy) records more, once you turn on its service: Windows' events, the driver's log,
+the logs of the apps and which program connects to which address. It keeps this in
+`%ProgramData%\bc250-windows-suite\logwatch` for 4 weeks at most, where only you and an administrator can read it. Its
+window and its zip for sharing mask names, addresses and serial numbers.
+
 Some of what the apps store can identify you:
 
 - host names and usernames

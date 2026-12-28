@@ -1,5 +1,5 @@
 {
- "next": 302,
+ "next": 314,
  "apps": [
   {
    "number": 0,
@@ -37,7 +37,7 @@
      "id": 25,
      "text": "Every app logs enough to find a problem afterwards.",
      "copy": true,
-     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nOwner, 21-12-2026: checks must be harder and every app must have enough logging. First a list per app of what it logs now and what is missing; then a test that fails per app when its log lacks the basics (start, every action, every error, the versions it runs on).\n\n**Copy from:** not built yet."
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nOwner, 21-12-2026: checks must be harder and every app must have enough logging. First a list per app of what it logs now and what is missing; then a test that fails per app when its log lacks the basics (start, every action, every error, the versions it runs on).\n\nDone in core, 27-12-2026: the start with the versions, every uncaught error, Qt's warnings, a crash and the end, with a test that fails per app (ticket 302). Open: every action of the user in the log, and the places in the code that drop an error without a word.\n\n**Copy from:** ticket 302 for the part that is done. The rest is not built yet."
     },
     {
      "id": 21,
@@ -221,7 +221,7 @@
     {
      "id": 26,
      "text": "A logging app for series and freezes: the counters, the process IDs, the driver log and the frame times in one place, started and stopped without Claude.",
-     "note": "Owner, 22-12-2026: the logging of the driver series (logman BC250DriverCompare, 54 counters at 1 s, the driver log saved by hand, the analysis scripts) only works with Claude at the board. Several uses: driver series, freezes, settings tests. Lead: Nexus Flight Recorder of bc250-bazzite. Design first as a picture.\n\n**The two scripts on the desktop, asked by the owner, 22-12-2026:** do Start logging and Stop logging on the desktop of Windows on BC-250 have to go into the Logging app?\n\nAdvice: yes, into Win Quickfix's Logging. It has the access for PresentMon already, so all logging is in one place, with a Start and a Stop button. The owner decides.\n\nWhat they do now, read on the board on 22-12-2026. `Start logging.cmd` and `Stop logging.cmd` run `start-logging.ps1` and `stop-logging.ps1` from the folder `driver-compare` on the desktop, as administrator. Start starts the counters (`logman` BC250DriverCompare, every second) and `series-logger.ps1` for the connections and the driver log. With `-Trace` it also starts a Windows Performance Recorder trace. Stop ends all of it.\n\nTo solve for it: the scripts have fixed paths to the owner's desktop, and they do not create the counter set themselves. Check whether a member of Performance Log Users can start the counters without an administrator. Keep the GPU part of the trace out: it cost 39 % of the frame rate."
+     "note": "Owner, 22-12-2026: the logging of the driver series (logman BC250DriverCompare, 54 counters at 1 s, the driver log saved by hand, the analysis scripts) only works with Claude at the board. Several uses: driver series, freezes, settings tests. Lead: Nexus Flight Recorder of bc250-bazzite. Design first as a picture.\n\n**The two scripts on the desktop, asked by the owner, 22-12-2026:** do Start logging and Stop logging on the desktop of Windows on BC-250 have to go into the Logging app?\n\nAdvice: yes, into Win Quickfix's Logging. It has the access for PresentMon already, so all logging is in one place, with a Start and a Stop button. The owner decides.\n\nWhat they do now, read on the board on 22-12-2026. `Start logging.cmd` and `Stop logging.cmd` run `start-logging.ps1` and `stop-logging.ps1` from the folder `driver-compare` on the desktop, as administrator. Start starts the counters (`logman` BC250DriverCompare, every second) and `series-logger.ps1` for the connections and the driver log. With `-Trace` it also starts a Windows Performance Recorder trace. Stop ends all of it.\n\nTo solve for it: the scripts have fixed paths to the owner's desktop, and they do not create the counter set themselves. Check whether a member of Performance Log Users can start the counters without an administrator. Keep the GPU part of the trace out: it cost 39 % of the frame rate.\n\nBuilt, 27-12-2026: the first version of Logwatch Manager, with a service that records the counters, the driver's log, Windows' events, the apps' logs and the network, and a search through all of it. The frame times and a recording of one series are not in it (ticket 304). Needs the board: turn the service on, and measure what it costs in the three games.\n\nMeasured on Windows on BC-250, 27-12-2026, Cyberpunk 2077, five runs each, with a test copy that keeps recording everything: 68.16 FPS with the service off, 68.19 with it on. Two of the five runs with the service had one hitch, 127 and 324 ms. The five without had none over 40 ms. Older series without the service have such hitches in the same part of the benchmark, so the cause was open. A third series the same day, with the service on: 68.12 FPS, no hitch over 60 ms, the longest frame 46 ms. So the service costs nothing that can be measured, and the two hitches were most likely chance."
     },
     {
      "id": 112,
@@ -647,6 +647,53 @@
      "text": "The hover text, the menus and the questions have large text on black in the portal and the game managers.",
      "copy": true,
      "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nMade in bc250-windows, 26-12-2026. The owner approved the picture and asked for a dark background. The button of a question names the action, and Cancel is chosen first on a warning.\n\n**Copy from:** `core/bc250_core/full/popups.py`, `core/bc250_core/widgets.py`, `core/bc250_core/builds_dialog.py`, `core/bc250_core/gone.py`, `portal/bc250_portal/main_window.py`, `portal/bc250_portal/bigpicture.py`, the `main_window.py` and `saves_page.py` of the game managers, `tools/portal_tour.py`, `tools/tour_frames.py` and `tools/tests/test_large_popups.py`, with their tests"
+    },
+    {
+     "id": 302,
+     "text": "Core starts the log of every app by itself, and a test fails per app without one.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite and ps5-bazzite.\n\nAsked for by the owner, 27-12-2026: our apps log by default, as a part of the template for a new app, with a test.\n\nMade in bc250-windows, 27-12-2026. create_app() writes the start with the versions, the uncaught errors, Qt's warnings and a crash of Python, and exec_app() writes the end. A line that keeps coming is counted.\n\nThe difference on Bazzite: the first line names the build of Windows, so the copy needs the version of Bazzite there.\n\n**Copy from:** `core/bc250_core/applog.py`, `core/bc250_core/app.py`, `core/bc250_core/instance.py`, `core/tests/test_applog.py`, `tools/tests/test_app_logs.py`, `tools/new_app.py`, `tools/portal_shots.py`, `tools/portal_tour.py`, `tools/portal_screenshot.py`, `tools/app_tour.py`, `tools/tests/test_temp_logs.py`"
+    },
+    {
+     "id": 305,
+     "text": "Make the popups on hover transparent in the new design.",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: the hover text is large text on solid black, dressed in core's `core/bc250_core/full/popups.py`. So it changes in one place for the portal and the apps with the new design. Win BIOS Reader keeps its own look.\n\nFirst a picture for the owner: how much shows through, with the text still easy to read from the couch over a bright game picture."
+    },
+    {
+     "id": 306,
+     "text": "The portal's symbols for Install all apps and Install all updates are orange when something is available, and gray when nothing is.",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: both symbols are gray already when there is nothing to do. With something to do they have the color of the theme's text. The updates also have an orange badge with their number. So the orange symbol is what is new. It is in `show_counts()` and `_show_apps_button()` of `portal/bc250_portal/main_window.py`. SymbolButton takes a color.\n\nInstall all apps counts only the apps of the category that is open, so its color changes with the category.\n\nFirst a picture for the owner. The portal video is recorded again after it."
+    },
+    {
+     "id": 307,
+     "text": "An update of the portal puts its icon on the Desktop only when the user wants that.",
+     "note": "Asked for by the owner, 27-12-2026: the icon comes back after every update, also when icons are turned off.\n\nThe cause, from the code, 27-12-2026: the portal's own update runs `install.ps1` without an option (`restart_line()` in `portal/bc250_portal/main_window.py`), and `install.ps1` then always makes the Desktop shortcut.\n\nThe fix: a choice on the portal's Settings page, which every update follows. An update never puts back an icon that the user removed. `install.ps1` has the option `--no-desktop-shortcut` already. With a test, and the wiki's Portal page."
+    },
+    {
+     "id": 308,
+     "text": "Every app gets a link back to the main portal.",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: no app has one. It belongs in core, so every app has it at once: in the header of the full-screen window, and in the other windows' own header. It brings an open portal to the front, and starts the portal when it is closed. The app stays open (owner, 27-12-2026).\n\nWithout an installed portal the link does not show. Win Game Benchmark closes the portal before a series, so the link must not start it during one.\n\nFirst a picture for the owner."
+    },
+    {
+     "id": 309,
+     "text": "A new symbol in the portal's header opens the terminal.",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: the header has no such symbol. It needs a new drawing in the symbols, a button beside Files, and a start of Windows Terminal in the user's home folder, with the user's own rights and not as administrator.\n\nFirst a picture for the owner. DESIGN.md, the wiki's Portal page and the portal video change with it."
+    },
+    {
+     "id": 311,
+     "text": "Use PSWloader as the start for Windows on PS5.",
+     "note": "Asked for by the owner, 27-12-2026. For when Windows on PS5 begins, not now.\n\nhttps://github.com/mr-Native/PSWloader starts Windows 11 on a PS5. By its own page, 27-12-2026: PS5 Fat and Slim with system software 10.00 to 13.60, PS5 Pro with 11.00 to 13.60, tested on a PS5 Fat with 13.60. Windows 11 Home does not work with it. Nothing of this was checked on our PS5.\n\nIts folder `gpu` has the PS5 patches for the driver of D-Ogi/amdgpu-wddm, which bc250-windows-driver is based on too: among them 40 CUs, HDMI audio and high refresh rates.\n\nFirst step then: compare the PS5's system software with that list, and those patches with ours. The driver patches are under PolyForm Noncommercial 1.0.0. The license of the rest is still to be read."
+    },
+    {
+     "id": 312,
+     "text": "GitHub searches the code for security bugs with CodeQL.",
+     "copy": true,
+     "note": "**For:** bc250-bazzite, ps5-bazzite and bc250-windows-driver.\n\nAsked by the owner, 27-12-2026, with one condition: it has to be free. GitHub asks nothing for code scanning and for its standard runners in a public repository. The job does not run in a private one, and a test fails when a job uses another runner.\n\nTried on the Bazzite computer with the released code, 27-12-2026: 10 findings in bc250-bazzite and 10 in bc250-windows, 5 of each in tests, and none in bc250-windows-driver. The first run on GitHub comes after the push.\n\nChange for each suite: the folders under `paths-ignore` and the chapter in Development. bc250-windows-driver has no Nexus Improvements of its own.\n\n**Copy from:** `.github/workflows/codeql.yml`, `tools/tests/test_free_runners.py` and The search for security bugs in `docs/development/index.md`."
+    },
+    {
+     "id": 313,
+     "text": "Find a replacement for `bc250kmd_cli.exe`, the tool of the GPU driver that the suite reads the board with.",
+     "note": "Asked for by the owner, 27-12-2026: the suite should not depend on the driver developer's tool.\n\nWhat uses it, in the code of 27-12-2026:\n- `core/bc250_core/sensors.py`: the GPU's readings, once a second, for System Overlay and every app that shows them.\n- Logwatch Manager: the driver's log.\n- Win Board Test: the clock, the voltages, the temperatures, the number of CUs and the memory (`board-test.ps1` and `gamemon.py`).\n- Win Core Unlock: the temperature.\n- `gpu-driver/picture-check.ps1`: the driver's log.\n- Nexus Dependencies: checks that the tool is there.\n\nTo find out first, value by value:\n1. Which ones Windows gives by itself, without the driver's tool.\n2. Which ones only the driver knows. For those, whether a small program or library of our own can ask the driver, built together with bc250-windows-driver.\n3. What that costs. The driver's own interface can change with every release, so a replacement can bring more work than the tool. The load on the CPU stays as low as it is now.\n\nThen one place in core for all of it, so that no app calls the tool by itself. That part is useful with the tool too.\n\nOutcome: a table with each value, its new source and what was measured on Windows on BC-250. The owner decides after that."
     }
    ]
   },
@@ -1173,7 +1220,7 @@
      "id": 301,
      "text": "Check in the other suites that Nexus Dependencies lists every system file the emulators and the speech engine need.",
      "copy": true,
-     "note": "**For:** Windows on PS5 when it is started, and Windows on ROG XBOX Ally X when it goes on. bc250-bazzite and ps5-bazzite need only the check.\n\nAsked for by the owner, 27-12-2026, for later.\n\nWhy: on Windows on BC-250, 26-12-2026, the speech engine did not start after the reset, because Microsoft's Visual C++ runtime was missing. The catalog of Nexus Dependencies named the runtime for five emulators, but not for the speech engine and KytyPS5. The catalog is filled in by hand.\n\nThe two Windows suites need all of it:\n\n1. The Visual C++ runtime in the catalog, for shadPS4, Xenia, PCSX2, RPCS3, Vita3K and KytyPS5.\n2. The message in each manager when the runtime is missing.\n3. The speech engine's own copy of the runtime, through `msvc-runtime` in its requirements.\n4. The test that compares the managers with the catalog.\n\nThe two Bazzite suites do not need the runtime: it is a part of Windows programs, and their emulators and speech engine are Linux programs. To check there: read which system libraries each pinned emulator and the speech engine need, and compare them with Bazzite and with the catalog. Nothing is known to be missing there.\n\n**Copy from:** `dev/deps/nexus_deps/catalogs/bc250-windows.toml`, `dev/deps/tests/test_dependencies.py`, `dev/text/engine-requirements.txt`, `dev/text/textspeech/engine.py`, `dev/text/textspeech/engine_setup.py`, `apps/kytyps5/kytyps5_manager/emulator.py` and `main_window.py`, with their tests"
+     "note": "**For:** Windows on PS5 when it is started, and Windows on ROG XBOX Ally X when it goes on. bc250-bazzite and ps5-bazzite need nothing as far as checked, see below.\n\nAsked for by the owner, 27-12-2026, for later.\n\nWhy: on Windows on BC-250, 26-12-2026, the speech engine did not start after the reset, because Microsoft's Visual C++ runtime was missing. The catalog of Nexus Dependencies named the runtime for five emulators, but not for the speech engine and KytyPS5. The catalog is filled in by hand.\n\nThe two Windows suites need all of it:\n\n1. The Visual C++ runtime in the catalog, for shadPS4, Xenia, PCSX2, RPCS3, Vita3K and KytyPS5.\n2. The message in each manager when the runtime is missing.\n3. The speech engine's own copy of the runtime, through `msvc-runtime` in its requirements.\n4. The test that compares the managers with the catalog.\n\nThe two Bazzite suites do not need the runtime: it is a part of Windows programs, and their emulators and speech engine are Linux programs. **Checked on 27-12-2026, on Bazzite on BC-250:** the pinned builds of Xenia, PCSX2, PPSSPP, RPCS3, Vita3K and KytyPS5 of both Bazzite suites, and the speech engine. No library they are linked to is missing: each comes with the program or with Bazzite. Nexus Dependencies found all 107 tools of bc250-bazzite's catalog. So nothing has to be added there.\n\nNot checked: shadPS4, because GitHub deleted the pinned builds of both suites, and the PS5 itself. Its image is made from the same Bazzite (`ghcr.io/ublue-os/bazzite:stable`).\n\n**Copy from:** `dev/deps/nexus_deps/catalogs/bc250-windows.toml`, `dev/deps/tests/test_dependencies.py`, `dev/text/engine-requirements.txt`, `dev/text/textspeech/engine.py`, `dev/text/textspeech/engine_setup.py`, `apps/kytyps5/kytyps5_manager/emulator.py` and `main_window.py`, with their tests"
     }
    ]
   },
@@ -1952,6 +1999,29 @@
      "id": 292,
      "text": "Make a clone of the finished Windows on BC-250, so that a broken Windows is put back whole.",
      "note": "Idea of the owner, 25-12-2026. Preliminary: it still has to be worked out, and it is built only if it is the most efficient and simple solution. Other suggestions are welcome.\n\nWhy: a refresh of Windows on 24-12-2026 cost days of putting programs and settings back. A clone brings back everything, also what no list names.\n\nThe order: Windows on BC-250 in sync first, then checked by the Reset Kit, then cloned. A clone, not only a backup. The owner thinks of the laptop's free SSD slot for it.\n\nKnown, read on Windows on BC-250 on 25-12-2026: the SSD is a Samsung of 1024 GB with four partitions (start, reserved, C: and recovery). C: holds 230 GB. BitLocker is off and hibernation is off.\n\nTo find out:\n\n- The size of the SSD for the clone. A straight copy of the disk needs one at least as large.\n- Whether we make the clone ourselves, without a cloning program: start the board from a Bazzite USB drive, so that Windows does not run, and copy the disk with Linux' own tools.\n- Whether the BC-250 starts from the clone, with bc250-sbl on it. Only a real start proves it.\n- Whether the Reset Kit's put-back is still needed in full then, or only its check."
+    }
+   ]
+  },
+  {
+   "number": 51,
+   "name": "Logwatch Manager",
+   "description": "Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once.",
+   "issues": [
+    {
+     "id": 303,
+     "text": "Test Capture freezes on Windows on BC-250.",
+     "note": "Dropped by the owner, 27-12-2026, before the test: Capture freezes is taken out of Logwatch Manager. It depended on a test setting of the GPU driver, turned a freeze into a blue screen and missed a freeze of every processor. The black box of the plan takes its place.",
+     "done": "27-12-2026"
+    },
+    {
+     "id": 304,
+     "text": "Record one series with its frame times.",
+     "note": "From the plan of 27-12-2026, after the first version is in use. The graphs of a search and the PDF were in this ticket too. The owner dropped them, 27-12-2026."
+    },
+    {
+     "id": 310,
+     "text": "Read a Windows crash report with the driver developer's `triage.py`.",
+     "note": "Asked for by the owner, 27-12-2026. For the crash reports in Logwatch Manager.\n\n`tools/win/triage/triage.py` in https://github.com/D-Ogi/amdgpu-wddm reads a small Windows crash report (minidump) without a debugger. By its own description it says what the crash was, in which driver and at which place, and which drivers were involved. It needs only Python.\n\nNot tried yet: first try it on a real report from Windows on BC-250. Then decide whether Logwatch Manager uses it or gets a reader of its own.\n\nThe license is PolyForm Noncommercial 1.0.0: the copyright notice stays with anything copied from it."
     }
    ]
   }

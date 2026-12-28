@@ -14,6 +14,7 @@
 -r apps/driver/requirements-dev.txt
 -r apps/kytyps5/requirements-dev.txt
 -r apps/loader/requirements-dev.txt
+-r apps/logwatch/requirements-dev.txt
 -r apps/pcsx2/requirements-dev.txt
 -r apps/ppsspp/requirements-dev.txt
 -r apps/quickfix/requirements-dev.txt

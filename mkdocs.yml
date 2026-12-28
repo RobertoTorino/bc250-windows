@@ -76,6 +76,7 @@ nav:
           - Win GPU Driver: apps/driver.md
           - Win Upscaler Manager: apps/upscaler.md
       - System:
+          - Logwatch Manager: apps/logwatch.md
           - Win BIOS Reader: apps/bios.md
           - Win Quickfix: apps/quickfix.md
           - Win Settings Manager: apps/settings.md

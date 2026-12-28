@@ -23,10 +23,9 @@ _showing = False        # one box at a time: a timer that keeps failing would st
 
 
 def show_error(kind, value, tb) -> None:
-    """An error no code caught: on stderr and in a box, and the tool goes on. The box names the error only; the log
+    """An error no code caught: in the log and in a box, and the tool goes on. The box names the error only; the log
     has where it happened."""
     global _showing
-    sys.__excepthook__(kind, value, tb)
     if _showing:
         return
     _showing = True
@@ -47,8 +46,7 @@ def main() -> int:
     app = create_app(INFO, qt_args, theme=NEXUS)           # Nexus's design, not a suite's theme
     # PyQt6 ends the whole app when a slot raises and Python's own hook is in place. The tool may be
     # mid-release: the log takes the error, the box shows it, and the window stays.
-    sys.excepthook = show_error
-    applog.setup(APP_ID, private=True)                     # the user's folders by their Windows names: no user name
+    applog.on_error(show_error)
     if instance.already_running(INFO.app_id):       # a double-click on the Desktop icon starts it twice
         return 0
     from .main_window import ReleaseWindow
