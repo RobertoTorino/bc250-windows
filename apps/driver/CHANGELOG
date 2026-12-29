@@ -1,3 +1,7 @@
+Changelog: 29-12-2026 23:15:38
+
+Release 0.20.0.
+
 Changelog: 29-12-2026 15:18:14
 
 Added. The switch for the driver's logs is in the shared core now, because Win Game Benchmark uses it too. It works the same.
