@@ -81,6 +81,15 @@ def state() -> int | None:
     return _with_service(QUERY_STATUS, ask)
 
 
+def process() -> int:
+    """The id of the service's process, 0 while it does not run. After a crash Windows starts it as another one."""
+    def ask(advapi, service) -> int:
+        status, size = (w.DWORD * 9)(), w.DWORD()
+        advapi.QueryServiceStatusEx.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, w.DWORD, ctypes.c_void_p]
+        return status[7] if advapi.QueryServiceStatusEx(service, 0, status, ctypes.sizeof(status), ctypes.byref(size)) else 0
+    return _with_service(QUERY_STATUS, ask) or 0
+
+
 def tell(code: int) -> bool:
     """One of the two numbers the service listens to: CHANGED or PURGE."""
     return bool(_with_service(USER_CONTROL, lambda advapi, service: advapi.ControlService(service, code, (w.DWORD * 7)())))
@@ -247,4 +256,4 @@ def _off() -> int:
     return FAILED
 
 
-__all__ = ["ACTIONS", "CHANGED", "DONE", "PURGE", "RUNNING", "WHY", "arguments", "elevated_main", "installed_version", "perform", "state", "tell", "user_sid"]
+__all__ = ["ACTIONS", "CHANGED", "DONE", "PURGE", "RUNNING", "WHY", "arguments", "elevated_main", "installed_version", "perform", "process", "state", "tell", "user_sid"]

@@ -1,3 +1,34 @@
+Changelog: 29-12-2026 20:01:54
+
+Added. Steel Nomad says in plain words why 3DMark's test failed, such as another window that came in front of it.
+Fixed. The app comes back to the front after a driver test that failed. It stayed behind the other windows, so the reason was not seen.
+
+Changelog: 29-12-2026 15:18:14
+
+Added. The page Driver has two well-known tests: 3DMark Steel Nomad and Geekbench 7. The app starts them by itself, reads the scores and closes them again. Each runs six times, and the first run does not count.
+Added. Play on the page Driver asks which tests to run: all, the parts of the driver, Steel Nomad or Geekbench 7.
+Added. The page Driver shows Geekbench test by test, as green peaks and orange valleys against the driver it is compared with. Each test has its own limit for a difference that counts as the same.
+Added. The driver's logs for each program are on during the warm-up runs of the driver test only. Windows asks for permission once, at the start.
+
+Changelog: 29-12-2026 12:30:46
+
+Added. A series has six runs: the first warms the game up and does not count, and the other five count. The warm-up has no row on Benchmark, and Run 1 is the first run that counts. It had four that count, and an older series with four stays whole.
+Added. The driver test runs each part six times. The first run warms up and does not count. The hint of a part names its lowest and highest run.
+Fixed. Every result is the average of the runs that count, in the driver test, on Previous and Compare and in the saved report. It was the middle run, but no single run is the truth.
+
+Changelog: 29-12-2026 01:15:36
+
+Added. The page Driver says to close Steam and other programs before a test. The scene Textures needs almost all of the memory, and the test stops when there is too little left.
+Added. The driver test does not start while Steam, 3DMark or a service of theirs runs. The page names what runs, and says when Windows starts the service by itself.
+Added. The page Driver has a button with the word Baseline beside the result. It was a symbol without a name. The button is gray with a check mark when the newest result is the kept one.
+Fixed. The page Driver called a difference of 1% in Small draws faster or slower. The speed of that scene can change by almost 10% without a new driver, so a difference under 10% counts as the same now.
+Fixed. The page Driver had a scroll bar during a test.
+
+Changelog: 28-12-2026 21:15:43
+
+Added. Four more scenes on the page Driver: Shapes, with 150 million small triangles, Textures, with more textures than fit in the video memory, Calculations, with smoke that the GPU works out, and New effects, with a new shader in every picture. The driver test takes about 13 minutes now.
+Fixed. A driver test that stopped with an error could be reported at the next start as a board that went down.
+
 Changelog: 28-12-2026 20:07:04
 
 Release 0.19.0.

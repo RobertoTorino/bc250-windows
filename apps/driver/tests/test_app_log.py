@@ -7,10 +7,10 @@ from __future__ import annotations
 import pytest
 from PyQt6.QtWidgets import QDialog
 
-from bc250_core import applog
+from bc250_core import applog, driver_logs
 from bc250_core.elevated import Declined
 from bc250_core.full import popups
-from gpu_driver import APP_ID, INFO, driver, game_logs, mock, recovery
+from gpu_driver import APP_ID, INFO, driver, mock, recovery
 from test_main_window import Ended, made  # noqa: F401 (a fixture)
 
 FOUND = f"The GPU runs the suite's driver. Version {driver.VERSION}."
@@ -47,7 +47,7 @@ def wait(qtbot_window, qapp) -> None:
 
 def test_the_logs_on_and_off(log, made, qapp):  # noqa: F811
     left = [0]
-    window = made(left=lambda: left[0], launch=lambda _argv: Ended(game_logs.DONE))
+    window = made(left=lambda: left[0], launch=lambda _argv: Ended(driver_logs.DONE))
     window.set_logs(60)
     left[0] = 60                                        # what the elevated copy wrote
     wait(window, qapp)
@@ -80,7 +80,7 @@ def test_why_the_logs_were_not_turned_on(log, made, qapp):  # noqa: F811
     window.set_logs(10)
     wait(window, qapp)
     assert log()[-1] == line("RESULT", "The logs were not turned on. Windows asked for permission and got a no.", "WARNING")
-    window = made(launch=lambda _argv: Ended(game_logs.NO_VALUE))
+    window = made(launch=lambda _argv: Ended(driver_logs.NO_VALUE))
     window.set_logs(10)
     wait(window, qapp)
     assert log()[-1] == line("RESULT", "The logs were not turned on. Windows did not take the setting.", "ERROR")
@@ -91,8 +91,8 @@ def test_the_elevated_copy_says_what_windows_said(log, monkeypatch, tmp_path):
 
     def fail(_value):
         raise OSError(5, "Access is denied")
-    game_logs.apply("10", fail, None)
-    game_logs.apply("10", lambda _where: None, fail)
+    driver_logs.apply("10", fail, None)
+    driver_logs.apply("10", lambda _where: None, fail)
     assert log() == [
         line("RESULT", "The folder for the driver's logs could not be made safe: Access is denied.", "ERROR"),
         line("RESULT", "Windows did not take the setting GameLogUntil: Access is denied.", "ERROR")]

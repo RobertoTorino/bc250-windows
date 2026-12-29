@@ -76,7 +76,7 @@ usage = "Runs the apps' installers in a PowerShell window, and reads the system 
 
 [[tool]]
 name = "Xenia"
-description = "The Xbox 360 emulator. Its download is unpacked into the manager's folder, on no PATH; either build will do."
+description = "The XBOX 360 emulator. Its download is unpacked into the manager's folder, on no PATH; either build will do."
 executables = ["xenia_canary.exe", "xenia.exe"]
 locations = ["%LOCALAPPDATA%/bc250-windows-suite/win-xenia/xenia/xenia_canary.exe"]
 

@@ -23,11 +23,11 @@ REPEAT = 10                             # s from one warning sound to the next
 SOUND = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "Media" / "Windows Exclamation.wav"
 
 
-def todo(run: int, runs: int, steps: tuple[str, ...]) -> str:
-    """What to do for *run*, in numbered steps (owner, 21-12-2026: a text that did not fit the screen of the game left
+def todo(run: str, steps: tuple[str, ...]) -> str:
+    """What to do for *run*, such as "Run 1 of 5", in numbered steps (owner, 21-12-2026: a text that did not fit the screen of the game left
     the owner guessing). Windows shows a notification without <b>, and at most 255 characters of it."""
     listed = [f"{number}. {step}" for number, step in enumerate(steps or ("Start the benchmark in the game.",), 1)]
-    return re.sub("</?b>", "", "\n".join([f"Run {run} of {runs} did not start:", *listed]))
+    return re.sub("</?b>", "", "\n".join([f"{run} did not start:", *listed]))
 
 
 def ring() -> None:

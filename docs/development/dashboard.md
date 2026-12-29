@@ -709,14 +709,16 @@ The recorder uses about 2 percent of one thread. Its log is `recorder.log` in it
 
 ## Website
 
-**Nexus Website for Windows** (`dev/website/`) writes the suite's website. It has three pages with one menu bar:
+**Nexus Website for Windows** (`dev/website/`) writes the suite's website. Its pages have one menu bar:
 
 - **Home**, `index.html`: the article that presents the portal and every app in it
+- **Scores**, `scores.html`: the board's 3DMark score next to well-known graphics cards, and our own driver tests. It is
+  there only when every number on it was measured.
 - **Driver trends**, `trend.html`: how the benchmark games run on each newer GPU driver
 - **h-12/21/2026**: the newest benchmark report in `dev/website/results/`, with the menu bar on top. The report names
   its own tab, in the `tab` line of its head. This one compares Windows with Bazzite, once.
 
-The menu bar also links the wiki and GitHub. All three pages have the look of the benchmark report. That is
+The menu bar also links the wiki and GitHub. All pages have the look of the benchmark report. That is
 near-black with the font Saira, Bazzite's orange and Windows' blue. The article covers the portal and its apps only,
 never the development apps. It has these parts:
 
@@ -729,7 +731,8 @@ never the development apps. It has these parts:
 - each category with a picture of its tab and a card per app
 - **And more...**, the small touches of the portal and the apps
 - the Portal Tour, the four steps to get it, and the links
-- the license and the disclaimer from the suite's README, then the notes on the board's numbers
+- the license and the disclaimer from the suite's README, the part about the website and its design from `copy.md`, then
+  the notes on the board's numbers
 
 In **Headline**, each line in `copy.md` is a line on the page. Words between `**` show in Bazzite's
 orange, words between single `*` in Windows' blue.
@@ -777,14 +780,36 @@ The page shows these parts:
 under the title, with their game and version. Each run is a list of its frame rate in every second. `seconds()` in
 `trend.py` reads that list from the files Shadow of the Tomb Raider writes.
 
+The page **Scores** is a template too. Everything on it comes from `dev/website/results/scores.json`:
+
+- `mark` holds the 3DMark test. `runs` has the board's own scores, and the page shows their average. `cards` has the other
+  graphics cards with the middle score of all users. `read` is the date they were read.
+- `scenes` holds the scenes of Win Game Benchmark's driver test. `start` is the frame rate that is 100%, and `fps` is the
+  newest one. Without `fps`, the start is the newest.
+- `shader_ms` is how long the driver takes to translate one new shader
+- `geekbench` holds Geekbench's part. `start` has the board's total score of each run, and their average is 100%.
+  `points` has those of the newest driver. Each of its `parts`, the tests, has a `start` and `points` too, in the
+  same order of runs.
+
+Every benchmark runs six times. The first run warms up and does not count, so it is not in the file. The other five are,
+and the page shows their average with the lowest and the highest beside it.
+
+The page and its link in the menu bar show up by themselves. That needs five runs in `runs`, a `start` in every scene and
+`shader_ms`. Geekbench's part does not hold up the page. It shows up when its total and
+every test have five runs. The pictures of the scenes
+are in `dev/website/images/scenes/`.
+
+Geekbench's tests are drawn as **the peaks**: green above a line, orange below it. Without `points` the line is the total
+score, so the peaks show what the board is good at. With `points` the line is the start, so they show what a new driver
+changed. `peaks()` in `peaks.py` draws them for any row of results: give it each name, its points and its percentage.
+
 Older versions stay in the benchmark apps, never on the website. Without versions, the page says the start is
 still to be measured. The trend and the report end with a line that links the license and the disclaimer on Home.
 
 The pills:
 
-- **Preview** opens the article in the browser. It is one file with the pictures and fonts inside, so a browser
-  in a Flatpak shows it whole. Its menu bar opens the report from inside the file.
-- **Export** writes the website to a new folder in the folder you choose. The folder holds the three pages with
+- **Preview** opens the whole website in the browser, before it is published. Every tab of its menu bar works.
+- **Export** writes the website to a new folder in the folder you choose. The folder holds the pages with
   their pictures and fonts. An export never writes over a folder that is there already.
   A git checkout, such as the website's folder, is the exception. There, Export writes the files straight into it,
   over the old ones. It removes nothing. Publish then commits and pushes them.
@@ -800,6 +825,21 @@ The pills:
   pushes to GitHub. You don't commit or push in the folder yourself. When the commit is there already, it only
   pushes. The website shows the new article a minute or two later.
   **Other folder…** in the question takes another folder. The pill is off while the website is up to date.
+
+If the website stays old after Publish, look at **Settings → Pages** of `RobertoTorino/bc250-windows-suite` on GitHub.
+**Source** must be **Deploy from a branch**, with **main** and **/ (root)**. With **GitHub Actions** nothing goes online,
+as that repository has no workflow. GitHub shows no error then. After a change of the setting, this command puts the files
+that are already on GitHub online. It adds no commit:
+
+```bash
+gh api -X POST repos/RobertoTorino/bc250-windows-suite/pages/builds
+```
+
+The answer says `"status": "queued"`, and the website is new after about a minute.
+
+A browser keeps the files of a website for 10 minutes. So the pages link `article.css` with a mark that changes with the
+file, and a new page never shows with the old style. The page itself can still be the old one that long. **Ctrl+F5** reads it
+again.
 
 The globe beside the round **i** opens the website in the browser. Its address comes from the website's folder. A
 `CNAME` file there gives a domain of your own. Without one, the address is GitHub Pages' address of the repository,

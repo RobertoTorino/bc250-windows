@@ -4,13 +4,13 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4377 test functions (4377 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4457 test functions (4457 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
-| [apps/benchmark](#appsbenchmark) | 19 | 173 |  |
+| [apps/benchmark](#appsbenchmark) | 19 | 198 |  |
 | [apps/bios](#appsbios) | 7 | 63 |  |
 | [apps/bootloader](#appsbootloader) | 3 | 46 |  |
 | [apps/check](#appscheck) | 22 | 237 |  |
@@ -19,10 +19,10 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/controller](#appscontroller) | 13 | 167 |  |
 | [apps/cores](#appscores) | 11 | 137 |  |
 | [apps/datstation](#appsdatstation) | 6 | 32 |  |
-| [apps/driver](#appsdriver) | 5 | 36 |  |
+| [apps/driver](#appsdriver) | 5 | 28 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 64 |  |
 | [apps/loader](#appsloader) | 4 | 46 |  |
-| [apps/logwatch](#appslogwatch) | 7 | 81 |  |
+| [apps/logwatch](#appslogwatch) | 11 | 123 |  |
 | [apps/overlay](#appsoverlay) | 2 | 21 |  |
 | [apps/password](#appspassword) | 3 | 24 |  |
 | [apps/pcsx2](#appspcsx2) | 15 | 140 |  |
@@ -39,7 +39,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 11 | 87 |  |
 | [apps/webcam](#appswebcam) | 10 | 88 |  |
 | [apps/xenia](#appsxenia) | 9 | 80 |  |
-| [core](#core) | 48 | 435 |  |
+| [core](#core) | 49 | 443 |  |
 | [dev/dash](#devdash) | 6 | 55 |  |
 | [dev/deps](#devdeps) | 6 | 118 |  |
 | [dev/flight](#devflight) | 6 | 45 |  |
@@ -51,10 +51,10 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
-| [dev/website](#devwebsite) | 2 | 41 |  |
+| [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 22 | 279 |  |
-| [tools](#tools) | 56 | 356 |  |
-| **All** | | **4377** | **0 s** |
+| [tools](#tools) | 56 | 359 |  |
+| **All** | | **4457** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -111,7 +111,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/benchmark
 
-173 tests in 19 files.
+198 tests in 19 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -144,7 +144,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_cyberpunk.py` | `test_the_keys_stop_where_a_screen_does_not_come` |  |  | The keys stop where a screen does not come. |
 | `test_cyberpunk.py` | `test_a_run_that_starts_by_the_last_of_the_keys_pressed_again_counts` |  |  | 21-12-2026: the keys pressed once more took 39 s, and the 30 s for the start ended while they were pressed. |
 | `test_cyberpunk.py` | `test_a_screen_that_does_not_come_asks_for_a_hand` |  |  | A screen that does not come asks for a hand. |
-| `test_driver.py` | `test_the_scenes_take_turns_and_the_middle_run_counts` |  |  | The scenes take turns and the middle run counts. |
+| `test_driver.py` | `test_the_scenes_take_turns_and_the_warm_up_does_not_count` |  |  | The scenes take turns and the warm up does not count. |
+| `test_driver.py` | `test_a_part_is_the_average_of_the_runs_that_count` |  |  | No single run is the truth, not the middle one either (owner, 29-12-2026). |
+| `test_driver.py` | `test_an_older_result_has_no_warm_up` |  |  | The baseline of 29-12-2026 was made before it. |
 | `test_driver.py` | `test_no_result_is_kept_of_a_test_that_failed` |  |  | No result is kept of a test that failed. |
 | `test_driver.py` | `test_no_test_while_the_driver_logs_every_draw` |  |  | No test while the driver logs every draw. |
 | `test_driver.py` | `test_the_program_that_fails_says_why` |  |  | A real process, so its exit code and its words are read as those of bc250bench.exe. |
@@ -152,13 +154,33 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_driver.py` | `test_a_result_that_cannot_be_read_is_left_out` |  |  | A result that cannot be read is left out. |
 | `test_driver.py` | `test_a_new_driver_is_compared_with_the_one_before` |  |  | A new driver is compared with the one before. |
 | `test_driver.py` | `test_a_scene_that_changed_is_not_compared` |  |  | A scene that changed is not compared. |
+| `test_driver.py` | `test_a_scene_the_older_result_lacks_is_not_compared` |  |  | A result from before the scene was there: the others are compared, and the page says only what it knows. |
 | `test_driver.py` | `test_another_board_is_named` |  |  | Another board is named. |
 | `test_driver.py` | `test_the_verdict` |  |  | The verdict. |
+| `test_driver.py` | `test_a_scene_whose_runs_differ_more_needs_a_larger_change` |  |  | A scene whose runs differ more needs a larger change. |
+| `test_driver.py` | `test_the_warm_up_begins_after_the_scene_has_loaded` |  |  | The warm up begins after the scene has loaded. |
+| `test_driver.py` | `test_textures_name_the_video_memory` |  |  | Textures name the video memory. |
+| `test_driver.py` | `test_new_effects_name_the_translation` |  |  | New effects name the translation. |
 | `test_driver.py` | `test_the_games_come_from_their_own_series` |  |  | The games come from their own series. |
 | `test_driver.py` | `test_the_page_from_no_result_to_a_comparison` |  |  | The page from no result to a comparison. |
+| `test_driver.py` | `test_the_page_says_to_close_steam_and_never_scrolls` |  |  | The scene Textures needs almost all of the memory (owner, 28-12-2026). |
 | `test_driver.py` | `test_stop_keeps_no_half_result` |  |  | Stop keeps no half result. |
 | `test_driver.py` | `test_one_at_a_time` |  |  | No series during a driver test, and no driver test beside a game. |
+| `test_driver.py` | `test_no_test_while_steam_or_3dmark_runs` |  |  | Their services too, and one that an update let Windows start by itself (owner, 29-12-2026). |
 | `test_driver.py` | `test_slower_is_our_orange` |  |  | Slower is our orange. |
+| `test_driver.py` | `test_the_drivers_logs_are_on_in_the_warm_up_only` |  |  | Writing them takes time (owner, 29-12-2026). |
+| `test_driver.py` | `test_a_test_that_fails_leaves_the_whole_ones` |  |  | A test that fails leaves the whole ones. |
+| `test_driver.py` | `test_one_test_alone_keeps_the_others_of_that_driver` |  |  | One test alone keeps the others of that driver. |
+| `test_driver.py` | `test_a_test_is_not_compared_with_itself` |  |  | A test is not compared with itself. |
+| `test_driver.py` | `test_play_asks_which_tests` |  |  | Play asks which tests. |
+| `test_driver.py` | `test_the_tiles_and_the_peaks` |  |  | The tiles and the peaks. |
+| `test_driver.py` | `test_steel_nomad_is_started_with_its_button` |  |  | Steel nomad is started with its button. |
+| `test_driver.py` | `test_a_failed_steel_nomad_says_why` |  |  | A failed steel nomad says why. |
+| `test_driver.py` | `test_a_running_test_is_marked_for_logwatch` |  |  | A running test is marked for logwatch. |
+| `test_driver.py` | `test_geekbench_is_read_from_its_page` |  |  | Geekbench is read from its page. |
+| `test_driver.py` | `test_a_number_that_is_misread_never_counts` |  |  | A number that is misread never counts. |
+| `test_driver.py` | `test_the_copy_as_administrator_only_knows_on_and_off` |  |  | The copy as administrator only knows on and off. |
+| `test_driver.py` | `test_without_an_administrator_the_test_goes_on` |  |  | Without an administrator the test goes on. |
 | `test_farcry6.py` | `test_a_series_runs_five_times_and_four_count` |  |  | A series runs five times and four count. |
 | `test_farcry6.py` | `test_a_start_that_ubisoft_connect_loses_is_done_once_more` |  |  | A start that ubisoft connect loses is done once more. |
 | `test_farcry6.py` | `test_a_game_that_never_comes_is_asked_for_twice_only` |  |  | A game that never comes is asked for twice only. |
@@ -179,6 +201,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_frames.py` | `test_older_mangohud_writes_microseconds` |  |  | Older mangohud writes microseconds. |
 | `test_frames.py` | `test_cut` |  |  | Cut. |
 | `test_frames.py` | `test_difference_is_clear_only_when_the_runs_do_not_overlap` |  |  | Difference is clear only when the runs do not overlap. |
+| `test_frames.py` | `test_difference_is_of_the_averages` |  |  | Difference is of the averages. |
 | `test_frames.py` | `test_middle_run` |  |  | Middle run. |
 | `test_games.py` | `test_a_gog_game_comes_before_steams` |  |  | A gog game comes before steams. |
 | `test_games.py` | `test_the_game_is_installed_in_one_of_steams_libraries` |  |  | The game is installed in one of steams libraries. |
@@ -201,6 +224,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_history.py` | `test_a_click_on_a_column_sorts_the_runs` |  |  | A click on a column sorts the runs. |
 | `test_history.py` | `test_a_mangohud_log_brings_its_own_kernel` |  |  | A mangohud log brings its own kernel. |
 | `test_history.py` | `test_a_run_of_the_warm_up_count_is_the_same_everywhere` |  |  | A run of the warm up count is the same everywhere. |
+| `test_history.py` | `test_a_warm_up_has_no_place_and_a_failed_run_gives_its_own_away` |  |  | A warm up has no place and a failed run gives its own away. |
+| `test_history.py` | `test_an_older_series_with_four_runs_is_whole` |  |  | Four runs counted before 29-12-2026. |
 | `test_history.py` | `test_a_board_that_is_no_table_is_no_error` |  |  | A board that is no table is no error. |
 | `test_keys.py` | `test_every_key_of_a_profile_has_a_code` |  |  | Every key of a profile has a code. |
 | `test_keys.py` | `test_a_press_is_a_down_and_an_up` |  |  | A press is a down and an up. |
@@ -681,7 +706,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_auth.py` | `test_the_transfer_token_for_a_session` |  |  | The transfer token for a session. |
 | `test_auth.py` | `test_signing_in_replaces_the_account` |  |  | Signing in replaces the account. |
 | `test_auth.py` | `test_no_connection_is_an_http_error_with_status_zero` |  |  | No connection is an http error with status zero. |
-| `test_auth.py` | `test_xbox_token_without_claims_is_an_auth_error` |  |  | Xbox token without claims is an auth error. |
+| `test_auth.py` | `test_xbox_token_without_claims_is_an_auth_error` |  |  | An XBOX token without claims is an auth error. |
 | `test_channels.py` | `test_handshake_and_its_acknowledgement` |  |  | Handshake and its acknowledgement. |
 | `test_channels.py` | `test_the_configuration_messages` |  |  | The configuration messages. |
 | `test_channels.py` | `test_the_service_ends_the_stream` |  |  | The service ends the stream. |
@@ -1362,7 +1387,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/driver
 
-36 tests in 5 files.
+28 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1374,15 +1399,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_app_log.py` | `test_a_practice_says_that_it_is_one` |  |  | Nobody may read an install in the log that never was one. |
 | `test_driver.py` | `test_the_right_driver_is_told_apart` |  |  | The right driver is told apart. |
 | `test_driver.py` | `test_this_pc_answers` |  |  | This pc answers. |
-| `test_game_logs.py` | `test_the_time_left` |  |  | The time left. |
-| `test_game_logs.py` | `test_the_folder_comes_before_the_setting` |  |  | The folder comes before the setting. |
-| `test_game_logs.py` | `test_off_removes_the_setting_and_leaves_the_folder` |  |  | Off removes the setting and leaves the folder. |
-| `test_game_logs.py` | `test_only_the_apps_own_times` |  |  | Only the apps own times. |
-| `test_game_logs.py` | `test_a_failure_turns_nothing_on` |  |  | A failure turns nothing on. |
-| `test_game_logs.py` | `test_the_elevated_copy_opens_no_window` |  |  | The elevated copy opens no window. |
-| `test_game_logs.py` | `test_logs_are_counted_and_never_deleted` |  |  | Logs are counted and never deleted. |
-| `test_game_logs.py` | `test_the_folders_access_rules` |  |  | The folders access rules. |
-| `test_game_logs.py` | `test_a_link_in_the_path_is_refused` |  |  | A link in the path is refused. |
+| `test_elevated_copy.py` | `test_the_elevated_copy_opens_no_window` |  |  | The elevated copy opens no window. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_window_is_the_suites_template` |  |  | The window is the suites template. |
@@ -1529,7 +1546,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/logwatch
 
-81 tests in 7 files.
+123 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1537,6 +1554,20 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_app_log.py` | `test_turning_the_service_off` |  |  | Turning the service off. |
 | `test_app_log.py` | `test_an_ignored_line_without_its_text` |  |  | An ignored line without its text. |
 | `test_app_log.py` | `test_what_a_chosen_row_says_is_not_logged` |  |  | What a chosen row says is not logged. |
+| `test_coverage.py` | `test_what_the_service_reads` |  |  | What the service reads. |
+| `test_coverage.py` | `test_a_new_log_has_no_decision` |  |  | The rules are narrow enough for that: a log of the driver, of Windows or of an app of ours shows when it is new. |
+| `test_coverage.py` | `test_every_decision_says_why` |  |  | Every decision says why. |
+| `test_coverage.py` | `test_the_reader_and_the_decision_name_the_same_files` |  |  | A file the decisions call read is one the service has a reader for. |
+| `test_coverage.py` | `test_the_settings_in_a_file` |  |  | The settings in a file. |
+| `test_coverage.py` | `test_a_place_has_no_user_and_no_number_of_one_run` |  |  | A place has no user and no number of one run. |
+| `test_coverage.py` | `test_the_files_that_changed_and_no_others` |  |  | The files that changed and no others. |
+| `test_coverage.py` | `test_a_new_log_is_told_once` |  |  | A new log is told once. |
+| `test_coverage.py` | `test_a_flood_of_new_logs_is_counted` |  |  | A flood of new logs is counted. |
+| `test_coverage.py` | `test_it_runs_after_an_install_and_once_a_week` |  |  | It runs after an install and once a week. |
+| `test_coverage.py` | `test_a_check_that_fails_says_so_and_is_not_tried_each_minute` |  |  | A check that fails says so and is not tried each minute. |
+| `test_coverage.py` | `test_a_series_ends_a_check_that_runs` |  |  | A series ends a check that runs. |
+| `test_coverage.py` | `test_every_event_log_of_this_windows_has_a_decision` |  |  | Every event log of this windows has a decision. |
+| `test_coverage.py` | `test_the_first_decision_that_fits_counts` |  |  | The first decision that fits counts. |
 | `test_failed.py` | `test_a_recording_that_hangs_ends_the_service` |  |  | A recording that hangs ends the service. |
 | `test_failed.py` | `test_a_good_look_counts_and_a_failed_one_does_not` |  |  | A good look counts and a failed one does not. |
 | `test_failed.py` | `test_turning_it_off_is_no_failure` |  |  | Turning it off is no failure. |
@@ -1560,19 +1591,26 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_seven_switches` |  |  | The seven switches. |
 | `test_main_window.py` | `test_purge_goes_through_the_service_when_it_runs` |  |  | Purge goes through the service when it runs. |
 | `test_main_window.py` | `test_the_dashboard` |  |  | The dashboard. |
-| `test_main_window.py` | `test_the_zip_is_masked` |  |  | The zip is masked. |
+| `test_main_window.py` | `test_the_dashboard_fills_the_screen_or_is_a_bar` |  |  | The dashboard fills the screen or is a bar. |
 | `test_main_window.py` | `test_a_message_comes_once` |  |  | A message comes once. |
 | `test_main_window.py` | `test_only_a_known_action_and_a_real_user_reach_windows` |  |  | Only a known action and a real user reach windows. |
 | `test_main_window.py` | `test_a_checkout_never_becomes_a_service` |  |  | A checkout never becomes a service. |
 | `test_on_top.py` | `test_which_program_is_ours` |  |  | Which program is ours. |
 | `test_on_top.py` | `test_a_game_waits_and_the_portal_does_not` |  |  | A game waits and the portal does not. |
 | `test_on_top.py` | `test_it_takes_no_focus_and_fits` |  |  | It takes no focus and fits. |
+| `test_programs.py` | `test_3dmark_says_why_a_test_failed` |  |  | 3dmark says why a test failed. |
+| `test_programs.py` | `test_a_game_that_fails_shows_its_last_lines_once` |  |  | A game that fails shows its last lines once. |
+| `test_programs.py` | `test_an_installer_that_fails` |  |  | An installer that fails. |
+| `test_programs.py` | `test_the_drivers_windows_installs` |  |  | The drivers windows installs. |
+| `test_programs.py` | `test_the_gpu_drivers_installer` |  |  | The gpu drivers installer. |
+| `test_programs.py` | `test_what_stays_wrong_is_told_once` |  |  | What stays wrong is told once. |
 | `test_recorder.py` | `test_each_source_has_its_turn` |  |  | Each source has its turn. |
 | `test_recorder.py` | `test_the_first_lines_say_what_changed_and_what_was_cut_off` |  |  | The first lines say what changed and what was cut off. |
 | `test_recorder.py` | `test_without_full_only_what_went_wrong_is_kept` |  |  | Without full only what went wrong is kept. |
 | `test_recorder.py` | `test_a_changed_setting_works_at_once` |  |  | A changed setting works at once. |
 | `test_recorder.py` | `test_a_source_that_fails_says_so_once_and_the_others_go_on` |  |  | A source that fails says so once and the others go on. |
 | `test_recorder.py` | `test_a_benchmark_series_gets_the_lightest_state` |  |  | A benchmark series gets the lightest state. |
+| `test_recorder.py` | `test_during_a_driver_test_only_the_log_check_waits` |  |  | During a driver test only the log check waits. |
 | `test_recorder.py` | `test_a_message_only_for_news` |  |  | A message only for news. |
 | `test_recorder.py` | `test_an_ignored_line_is_not_recorded_and_counted` |  |  | An ignored line is not recorded and counted. |
 | `test_recorder.py` | `test_what_the_disk_does_not_take_waits` |  |  | What the disk does not take waits. |
@@ -1588,6 +1626,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_sources.py` | `test_a_log_that_turned_over_loses_nothing` |  |  | A log that turned over loses nothing. |
 | `test_sources.py` | `test_an_emulators_output_is_a_games_and_never_floods` |  |  | An emulators output is a games and never floods. |
 | `test_sources.py` | `test_a_link_out_of_the_folder_is_not_followed` |  |  | A link out of the folder is not followed. |
+| `test_sources.py` | `test_the_steps_of_a_benchmark_series` |  |  | The steps of a benchmark series. |
+| `test_sources.py` | `test_the_drivers_log_of_a_program_that_draws` |  |  | The drivers log of a program that draws. |
+| `test_sources.py` | `test_a_program_that_draws_never_floods` |  |  | A program that draws never floods. |
 | `test_sources.py` | `test_the_drivers_lines_come_once_and_with_their_time` |  |  | The drivers lines come once and with their time. |
 | `test_sources.py` | `test_a_driver_that_refuses_gives_nothing` |  |  | A driver that refuses gives nothing. |
 | `test_sources.py` | `test_a_line_of_a_healthy_board_is_no_fault` |  |  | A line of a healthy board is no fault. |
@@ -1603,6 +1644,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_sources.py` | `test_windows_ending_for_a_restart` |  |  | Windows ending for a restart. |
 | `test_sources.py` | `test_a_connection_is_a_line_when_it_opens_and_when_it_is_gone` |  |  | A connection is a line when it opens and when it is gone. |
 | `test_sources.py` | `test_a_line_of_the_counters_has_every_column` |  |  | A line of the counters has every column. |
+| `test_sources.py` | `test_what_went_wrong_is_a_finding` |  |  | What went wrong is a finding. |
+| `test_sources.py` | `test_of_powershell_only_the_errors_are_asked_for` |  |  | Of powershell only the errors are asked for. |
 | `test_store.py` | `test_a_line_comes_back_as_it_went` |  |  | A line comes back as it went. |
 | `test_store.py` | `test_a_search_finds_a_part_of_a_word_the_newest_first` |  |  | A search finds a part of a word the newest first. |
 | `test_store.py` | `test_short_words_signs_and_quotes_are_looked_for_too` |  |  | Short words signs and quotes are looked for too. |
@@ -1614,6 +1657,22 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_store.py` | `test_the_index_catches_up_and_a_broken_one_is_made_again` |  |  | The index catches up and a broken one is made again. |
 | `test_store.py` | `test_a_reader_changes_nothing` |  |  | A reader changes nothing. |
 | `test_store.py` | `test_old_days_go_and_today_stays` |  |  | Old days go and today stays. |
+| `test_wiki_table.py` | `test_every_finding_is_on_the_page_or_waits_for_proof` |  |  | Every finding is on the page or waits for proof. |
+| `test_wiki_table.py` | `test_every_reason_to_leave_a_log_out_is_on_the_page` |  |  | Every reason to leave a log out is on the page. |
+| `test_windows.py` | `test_who_takes_the_front` |  |  | Who takes the front. |
+| `test_windows.py` | `test_a_message_and_its_words` |  |  | A message and its words. |
+| `test_windows.py` | `test_a_program_that_does_not_answer_is_told_once_with_how_long` |  |  | A program that does not answer is told once with how long. |
+| `test_windows.py` | `test_the_end_of_a_program` |  |  | The end of a program. |
+| `test_windows.py` | `test_a_device_tells_itself_once` |  |  | A device tells itself once. |
+| `test_windows.py` | `test_the_screen_and_the_sound` |  |  | The screen and the sound. |
+| `test_windows.py` | `test_what_a_description_says` |  |  | What a description says. |
+| `test_windows.py` | `test_another_description_of_the_same_screen` |  |  | Another description of the same screen. |
+| `test_windows.py` | `test_the_description_is_remembered` |  |  | The description is remembered. |
+| `test_windows.py` | `test_two_windows_that_fight_for_the_front` |  |  | Two windows that fight for the front. |
+| `test_windows.py` | `test_the_service_reads_the_file` |  |  | The service reads the file. |
+| `test_windows.py` | `test_the_file_turns_over` |  |  | The file turns over. |
+| `test_windows.py` | `test_the_helper_starts_without_qt` |  |  | The helper starts without qt. |
+| `test_windows.py` | `test_the_board_answers` |  |  | The board answers. |
 
 ## apps/overlay
 
@@ -2978,7 +3037,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-435 tests in 48 files.
+443 tests in 49 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3049,6 +3108,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_drift.py` | `test_a_roll_turns_them_around_the_middle` |  |  | Rolled counterclockwise: those right of the middle go up, those left of it go down. |
 | `test_drift.py` | `test_the_push_fades_and_they_stay_on_the_view` |  |  | They glide on after the turn, slower and slower; one that leaves comes back at the other side. |
 | `test_drift.py` | `test_a_game_stops_them` |  |  | Frames, and questions to the motion sensor, only while the window has the focus, as the falling ones. |
+| `test_driver_logs.py` | `test_the_time_left` |  |  | The time left. |
+| `test_driver_logs.py` | `test_the_folder_comes_before_the_setting` |  |  | The folder comes before the setting. |
+| `test_driver_logs.py` | `test_off_removes_the_setting_and_leaves_the_folder` |  |  | Off removes the setting and leaves the folder. |
+| `test_driver_logs.py` | `test_only_the_apps_own_times` |  |  | Only the apps own times. |
+| `test_driver_logs.py` | `test_a_failure_turns_nothing_on` |  |  | A failure turns nothing on. |
+| `test_driver_logs.py` | `test_logs_are_counted_and_never_deleted` |  |  | Logs are counted and never deleted. |
+| `test_driver_logs.py` | `test_the_folders_access_rules` |  |  | The folders access rules. |
+| `test_driver_logs.py` | `test_a_link_in_the_path_is_refused` |  |  | A link in the path is refused. |
 | `test_drives.py` | `test_removable_drives_are_the_letters_windows_names_removable` |  |  | A fixed disk (3), a network drive (4) and an optical drive (5) are not; nothing off Windows. |
 | `test_drives.py` | `test_game_folders_are_made_and_found` |  |  | Game folders are made and found. |
 | `test_dualsense.py` | `test_find_gives_the_sony_gamepads_usb_first` |  |  | Find gives the sony gamepads usb first. |
@@ -4099,7 +4166,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/website
 
-41 tests in 2 files.
+51 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4116,7 +4183,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_article.py` | `test_stills_and_hero_go_along_when_there_are_some` |  |  | Stills and hero go along when there are some. |
 | `test_article.py` | `test_write_puts_every_file_beside_the_page` |  |  | Write puts every file beside the page. |
 | `test_article.py` | `test_every_file_of_the_page_exists` |  |  | Every file of the page exists. |
-| `test_article.py` | `test_the_preview_is_one_file_with_nothing_beside_it` |  |  | A browser in a sandbox (a Flatpak) gets only the file it opens: the preview refers to no file beside it. |
+| `test_article.py` | `test_every_link_between_the_pages_leads_to_a_file` |  |  | The preview and the website: a tab of the menu bar, a picture and a style sheet are all there (owner, 29-12-2026). |
+| `test_article.py` | `test_a_new_style_file_gets_a_new_link` |  |  | No browser shows a new page with the style file it kept of the old one (owner, 29-12-2026). |
 | `test_article.py` | `test_the_quickfix_card_has_only_its_line_from_the_copy` |  |  | The quickfix card is like every other card: its one line from copy.md, no list of names under it (owner, 26-11-2026). |
 | `test_article.py` | `test_and_more_sits_above_the_safety_band` |  |  | And more sits above the safety band. |
 | `test_article.py` | `test_changes_and_publish_touch_only_the_articles_files` |  |  | Changes and publish touch only the articles files. |
@@ -4131,6 +4199,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_article.py` | `test_a_new_benchmark_is_one_more_version_and_comes_on_top` |  |  | The page is a template (owner, 25-12-2026): a version added at the end of trend.json is the newest on the page, with the others under it, newest first. |
 | `test_article.py` | `test_the_trend_keeps_the_start_and_the_ten_newest` |  |  | The trend keeps the start and the ten newest. |
 | `test_article.py` | `test_the_runs_under_the_title_come_from_the_games_own_files` |  |  | The runs under the title come from the games own files. |
+| `test_article.py` | `test_the_scores_page_waits_until_every_number_was_measured` |  |  | A first score is never published: the page and its link need five runs, every start and the shader's time (owner, 28-12-2026). |
+| `test_article.py` | `test_the_scores_compare_the_board_with_each_card` |  |  | The scores compare the board with each card. |
+| `test_article.py` | `test_a_scene_shows_its_newest_result_against_the_start` |  |  | A scene shows its newest result against the start. |
+| `test_article.py` | `test_geekbench_waits_for_all_runs_of_every_test` |  |  | The page itself does not wait for it. |
+| `test_article.py` | `test_a_score_is_the_average_of_all_runs_with_the_lowest_and_the_highest` |  |  | No single run is the truth, not the middle one either (owner, 29-12-2026). |
+| `test_article.py` | `test_geekbench_shows_the_strong_and_the_weak_side_first_and_then_the_change` |  |  | Geekbench shows the strong and the weak side first and then the change. |
+| `test_article.py` | `test_the_peaks_go_up_in_green_and_down_in_orange` |  |  | The owner's design of 29-12-2026, for every page with results that go up or down. |
+| `test_article.py` | `test_home_has_the_websites_own_license_and_disclaimer` |  |  | Asked for by the owner, 29-12-2026. |
+| `test_article.py` | `test_the_legal_texts_use_the_same_terms_on_every_page` |  |  | The owner's list of 29-12-2026: licensed under, affiliated with, endorsed by, trademarks, respective owners and non-commercial project. |
 | `test_article.py` | `test_the_trend_and_the_report_end_with_the_disclaimers_line` |  |  | The line links Home's license and disclaimer (owner, 25-12-2026). |
 | `test_article.py` | `test_without_versions_the_trend_says_the_start_is_still_to_be_measured` |  |  | Without versions the trend says the start is still to be measured. |
 | `test_main_window.py` | `test_a_row_for_every_app` |  |  | A row for every app. |
@@ -4141,7 +4218,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_website_url_from_the_remote_or_the_cname` |  |  | Website url from the remote or the cname. |
 | `test_main_window.py` | `test_the_globe_is_on_with_a_website` |  |  | The globe is on with a website. |
 | `test_main_window.py` | `test_only_this_suites_website_and_its_own_settings` |  |  | The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website). |
-| `test_main_window.py` | `test_each_suite_has_its_own_preview_file` |  |  | Both suites' twins have the same app ID, so the preview is named after the suite (owner, 25-11-2026). |
+| `test_main_window.py` | `test_the_preview_is_the_whole_website` |  |  | Every tab of the menu bar opens in it (owner, 29-12-2026), and nothing of an older preview stays. |
 | `test_main_window.py` | `test_the_pencil_opens_copy_md` |  |  | The pencil beside the line that names copy.md opens the file in the default editor (owner, 26-11-2026). |
 | `test_main_window.py` | `test_check_says_why_the_website_is_behind` |  |  | python -m nexus_website --check, for Nexus Release Tool's banner: a line per reason and exit 1, or exit 0. |
 
@@ -4433,7 +4510,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-356 tests in 56 files.
+359 tests in 56 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4584,6 +4661,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_design_panel.py` | `test_the_panel_keeps_its_own_colours_and_sizes` |  |  | A mock changes the site's variables and Material scales rem: the panel uses neither. |
 | `test_disclaimer.py` | `test_sets_the_text_and_fills_the_marker` |  |  | Sets the text and fills the marker. |
 | `test_disclaimer.py` | `test_every_disclaimer_has_the_same_text` |  |  | Every Disclaimer section in the repository's Markdown is the hook's text (owner, 28-10-2026: all disclaimers look the same): the marker on a wiki's home page, written out word for word everywhere else. |
+| `test_disclaimer.py` | `test_xbox_is_in_capitals` |  |  | XBOX is the official name (owner, 29-12-2026). |
 | `test_disclaimer.py` | `test_every_wiki_uses_it` |  |  | Every wiki uses it. |
 | `test_free_runners.py` | `test_every_job_runs_on_a_free_runner` |  |  | Every job runs on a free runner. |
 | `test_free_runners.py` | `test_codeql_does_not_run_in_a_private_repository` |  |  | Codeql does not run in a private repository. |
@@ -4612,12 +4690,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_layout.py` | `test_the_tags_start_with_the_suites_prefix` |  |  | The suite's release tags are win-<app>-v<x.y.z> and win-portal-v<x.y.z> (owner, 15-11-2026): TAG_PREFIX says win-, every pin in apps.toml has it, and no app's key starts with it, so a tag names one app. |
 | `test_layout.py` | `test_every_app_has_tests_and_ci_runs_them` |  |  | Every app has tests and ci runs them. |
 | `test_layout.py` | `test_the_dev_venv_installs_every_test_folders_requirements` |  |  | requirements-dev.txt at the root, the one venv of ./test.sh and the wiki, takes in the requirements-dev.txt of every folder with tests/. |
+| `test_layout.py` | `test_an_app_a_controller_works_carries_its_reader` |  |  | __main__.py gives the controller to the window (core's Keys or exit_keys.install), so requirements.txt names pygame-ce. |
 | `test_make_design.py` | `test_design_is_up_to_date` |  |  | Design is up to date. |
 | `test_make_design.py` | `test_a_text_sample_sits_on_the_backdrop_it_reads_on` |  |  | A text sample sits on the backdrop it reads on. |
 | `test_make_design.py` | `test_a_translucent_colour_shows_over_a_checkerboard` |  |  | A translucent colour shows over a checkerboard. |
 | `test_make_design.py` | `test_every_colour_of_the_wiki_and_the_website_is_listed` |  |  | Every colour of the wiki and the website is listed. |
 | `test_make_design.py` | `test_unlisted_reports_both_directions` |  |  | Unlisted reports both directions. |
 | `test_make_design.py` | `test_the_websites_part_has_its_rules_and_the_sizes_its_stylesheet_has` |  |  | The website's design is in DESIGN.md too (owner, 25-12-2026). |
+| `test_make_design.py` | `test_every_design_to_use_again_is_where_the_list_says` |  |  | The website's drawings are kept for a new page (owner, 29-12-2026), so the list may not name one that is gone. |
 | `test_make_design.py` | `test_check_lists_changed_and_unused_samples` |  |  | Check lists changed and unused samples. |
 | `test_mkdocs_hooks.py` | `test_webp_copy_keeps_the_picture` |  |  | Webp copy keeps the picture. |
 | `test_mkdocs_hooks.py` | `test_pages_point_at_the_copies_only` |  |  | Pages point at the copies only. |

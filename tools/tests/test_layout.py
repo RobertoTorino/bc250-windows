@@ -119,3 +119,16 @@ def test_the_dev_venv_installs_every_test_folders_requirements():
                if path.parts[-3] in ("apps", "dev")}
     assert folders == included
     assert all((SUITE / folder / "requirements-dev.txt").is_file() for folder in included)
+
+
+def test_an_app_a_controller_works_carries_its_reader():
+    """__main__.py gives the controller to the window (core's Keys or exit_keys.install), so requirements.txt names pygame-ce.
+    An app without it still starts and only writes a line in its log, so nobody saw it in 15 apps (29-12-2026)."""
+    missing = set()
+    for app in SUITE.glob("apps/*/VERSION"):
+        mains = [path.read_text(encoding="utf-8") for path in app.parent.glob("*/__main__.py")]
+        calls = [given for text in mains for given in re.findall(r"(?:Keys|exit_keys\.install)\(app\b([^)]*)\)", text)]
+        needs = app.parent / "requirements.txt"
+        if any("controller=False" not in given for given in calls) and not re.search(r"^pygame-ce", needs.read_text(encoding="utf-8"), re.M):
+            missing.add(app.parent.name)
+    assert not missing, f"no pygame-ce in requirements.txt: {sorted(missing)}"

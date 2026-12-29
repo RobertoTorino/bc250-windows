@@ -9,7 +9,8 @@ import re
 import tomllib
 from pathlib import Path
 
-from nexus_website import CHECKOUT, article
+from nexus_website import CHECKOUT, article, peaks
+from nexus_website.scores import average
 
 APPS_TOML = CHECKOUT / "portal" / "apps.toml"
 APPS = """[apps.fan]
@@ -115,7 +116,7 @@ def test_the_license_and_the_disclaimer_are_the_readmes():
         paragraphs = article.readme_section(heading)
         assert paragraphs
         assert article.inline(paragraphs[0]) in page
-    assert "not affiliated with or endorsed by AMD" in page
+    assert "is not affiliated with, endorsed by, or sponsored by AMD" in page
 
 
 def test_a_readme_link_points_at_the_repository():
@@ -165,19 +166,34 @@ def test_write_puts_every_file_beside_the_page(tmp_path):
     assert page.read_text(encoding="utf-8") == built.html
     assert all((tmp_path / "out" / name).is_file() for name in built.files)
     for target in re.findall(r'(?:src|href)="((?!https?:|data:|#)[^"]+)"', built.html):
-        assert (tmp_path / "out" / target).is_file(), target
+        assert (tmp_path / "out" / target.partition("?")[0]).is_file(), target
 
 
 def test_every_file_of_the_page_exists():
     assert all(Path(source).is_file() for source in article.build().files.values())
 
 
-def test_the_preview_is_one_file_with_nothing_beside_it():
-    """A browser in a sandbox (a Flatpak) gets only the file it opens: the preview refers to no file beside it."""
-    page = article.single(article.build())
-    assert '<link rel="stylesheet"' not in page and "<style>" in page
-    assert not re.findall(r'(?:src|href)="(?!https?:|data:|#)[^"]+"', page)
-    assert not re.findall(r'url\("?(?!data:|#)[^)"]+"?\)', page)      # url(#id) is a gradient in the page
+def test_every_link_between_the_pages_leads_to_a_file(tmp_path):
+    """The preview and the website: a tab of the menu bar, a picture and a style sheet are all there (owner, 29-12-2026)."""
+    built = article.build()
+    article.write(built, tmp_path)
+    for name in ("index.html", *built.pages):
+        page = tmp_path / name
+        html = page.read_text(encoding="utf-8")
+        assert 'scores.html"' in html and 'trend.html"' in html, name
+        for link in re.findall(r'(?:src|href)="(?!https?:|data:|mailto:|#)([^"#]+)', html):
+            assert (page.parent / link.partition("?")[0]).is_file(), f"{name}: {link}"
+
+
+def test_a_new_style_file_gets_a_new_link(tmp_path, monkeypatch):
+    """No browser shows a new page with the style file it kept of the old one (owner, 29-12-2026)."""
+    old = article.style_link()
+    built = article.build()
+    assert all(f'href="{old}"' in html for html in (built.html, built.pages["scores.html"], built.pages["trend.html"]))
+    changed = tmp_path / "article.css"
+    changed.write_bytes(article.STYLE.read_bytes() + b"/* new */")
+    monkeypatch.setattr(article, "STYLE", changed)
+    assert article.style_link() != old and f'href="{article.style_link()}"' in article.build().html
 
 
 def test_the_quickfix_card_has_only_its_line_from_the_copy(tmp_path, monkeypatch):
@@ -401,6 +417,131 @@ def test_the_runs_under_the_title_come_from_the_games_own_files(tmp_path):
     assert 'class="ridge"' not in trend_page(tmp_path, data)[1].pages["trend.html"]
 
 
+def scores_page(tmp_path, runs=(1700, 1800, 1765, 1790, 1750), **scene):
+    """The site with a scores page of this suite's own data, with numbers in it."""
+    data = json.loads((article.RESULTS / "scores.json").read_text(encoding="utf-8"))
+    data["mark"]["runs"], data["shader_ms"] = list(runs), 17.3
+    for entry in data["scenes"]:
+        entry["start"] = 50.0
+        entry.pop("fps", None)
+    data["scenes"][0].update(scene)
+    path = tmp_path / "scores.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return article.load_scores(path), article.build(scores_file=path)
+
+
+def test_the_scores_page_waits_until_every_number_was_measured(tmp_path):
+    """A first score is never published: the page and its link need five runs, every start and the shader's time (owner,
+    28-12-2026)."""
+    for scores, built in (scores_page(tmp_path, runs=(1765,)), scores_page(tmp_path, start=None)):
+        assert not scores.complete() and "scores.html" not in built.pages and "scores.html" not in built.html
+        assert not any(name.startswith("images/scenes/") for name in built.files)
+    scores, built = scores_page(tmp_path)
+    assert scores.complete() and scores.points == 1761                  # the average of all five
+    assert "lowest 1,700, highest 1,800" in built.pages["scores.html"]
+    for html in (built.html, *built.pages.values()):
+        assert html.count('scores.html">Scores</a>') == 1
+    folder = tmp_path / "site"
+    article.publish(built, folder)
+    assert article.changes(built, folder) == []
+    for target in re.findall(r'(?:src|href)="((?!https?:|data:|#)[^"#]+)|url\((images/[^)]+)\)', built.pages["scores.html"]):
+        assert (folder / (target[0] or target[1]).partition("?")[0]).is_file(), target
+    article.publish(scores_page(tmp_path, runs=())[1], folder)          # not complete: the page and its pictures go
+    assert not (folder / "scores.html").exists() and not list((folder / "images" / "scenes").iterdir())
+
+
+def test_the_scores_compare_the_board_with_each_card(tmp_path):
+    html = scores_page(tmp_path)[1].pages["scores.html"]
+    assert re.findall(r'<div class="rival"[^>]*><h3>([^<]+)</h3>', html) == [
+        "RX 7600", "RX 5700 XT", "RX 6700", "RTX 3060", "RX 6600 XT", "RX 6600"]                  # the fastest first
+    assert 'href="https://benchmarks.ul.com/"' in html                  # the maker of 3DMark
+    assert "On the level of the<b>RX 6600 XT</b>" in html and "<b>as fast</b> as the BC&#8209;250" in html
+    assert "BC&#8209;250 is <b>19% faster</b>" in html and "BC&#8209;250 reaches <b>76%</b> of it" in html
+    html = scores_page(tmp_path, runs=(2600,) * 5)[1].pages["scores.html"]             # past the end of a ring
+    assert "12% faster than the<b>RX 7600</b>" in html
+
+
+def test_a_scene_shows_its_newest_result_against_the_start(tmp_path):
+    html = scores_page(tmp_path, fps=52.5)[1].pages["scores.html"]
+    assert html.count('class="one">100%</text>') == 5 and html.count('class="one">105.0%</text>') == 1
+    assert "<b>52.5</b> fps" in html and "costs a whole picture or more" in html
+
+
+SPREAD = (-200, 100, 0, 300, -200)                   # five runs around their average
+
+
+def geekbench_html(tmp_path, count=5, total=None, **points) -> str:
+    """The scores page with a Geekbench part of two tests, Up and Down, each with *count* runs. *total* and *points*: the
+    averages of a newer driver."""
+    def runs(middle):
+        return [middle + away for away in SPREAD][:count]
+
+    scores_page(tmp_path)
+    data = json.loads((tmp_path / "scores.json").read_text(encoding="utf-8"))
+    data["geekbench"] = {"name": "Geekbench 7", "api": "Vulkan", "start": runs(60000),
+                         "parts": [{"name": "Up", "start": runs(90000)}, {"name": "Down", "start": runs(40000)}]}
+    if total:
+        data["geekbench"]["points"] = runs(total)
+    for part in data["geekbench"]["parts"]:
+        if part["name"] in points:
+            part["points"] = runs(points[part["name"]])
+    path = tmp_path / "geekbench.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return article.build(scores_file=path).pages["scores.html"]
+
+
+def test_geekbench_waits_for_all_runs_of_every_test(tmp_path):
+    """The page itself does not wait for it. A test without its five runs holds the part back (owner, 29-12-2026)."""
+    assert "Geekbench" not in geekbench_html(tmp_path, count=4) and "Geekbench" in geekbench_html(tmp_path)
+    assert "Geekbench" not in geekbench_html(tmp_path, total=61200, Up=94500)
+
+
+def test_a_score_is_the_average_of_all_runs_with_the_lowest_and_the_highest(tmp_path):
+    """No single run is the truth, not the middle one either (owner, 29-12-2026)."""
+    assert average([84682, 89891, 88986, 89944, 87646]) == 88230
+    html = geekbench_html(tmp_path)
+    assert "60,000" in html and "lowest 59,800, highest 60,300" in html and "the average of 5 runs" in html
+
+
+def test_geekbench_shows_the_strong_and_the_weak_side_first_and_then_the_change(tmp_path):
+    html = geekbench_html(tmp_path)
+    assert ">+50%</text>" in html and ">−33%</text>" in html and "is good at" in html
+    html = geekbench_html(tmp_path, total=61200, Up=94500, Down=39000)
+    assert "61,200" in html and "lowest 61,000, highest 61,500" in html and "+2.0% against our start" in html
+    assert ">+5.0%</text>" in html and ">−2.5%</text>" in html and "became slower" in html
+    assert "as fast as our start" in geekbench_html(tmp_path, total=60000, Up=90000, Down=40000)
+
+
+def test_the_peaks_go_up_in_green_and_down_in_orange():
+    """The owner's design of 29-12-2026, for every page with results that go up or down."""
+    drawing = peaks.peaks([peaks.Peak("Path Tracer", 1200, 20.0), peaks.Peak("RAW", 900, -10.0), peaks.Peak("<b>", 5, 0.0)], "Tests")
+    up, down, same = [float(y) for y in re.findall(r'<circle cx="\d+" cy="([\d.]+)"', drawing)]
+    assert up < peaks.LINE < down and same == peaks.LINE
+    assert f'fill:{peaks.UP_INK}">+20%' in drawing and f'fill:{peaks.DOWN_INK}">−10%' in drawing and ">0%</text>" in drawing
+    assert "1,200" in drawing and "&lt;b&gt;" in drawing and "<b>" not in drawing
+    assert peaks.peaks([], "Tests") == "" and "nan" not in peaks.peaks([peaks.Peak("One", 1, 0.0)], "Tests")
+
+
+def test_home_has_the_websites_own_license_and_disclaimer():
+    """Asked for by the owner, 29-12-2026. The README's texts stay as they are, above it."""
+    page = article.build().html
+    assert page.index("<h4>Disclaimer</h4>") < page.index("<h4>This website and its design</h4>") < page.index('id="spec-notes"')
+    assert "This website and its design are part of the BC250 Windows Suite" in page and (
+        "<strong>Disclaimer:</strong> All measurements are independently conducted on a single board. This is a non-commercial project "
+        "and is not affiliated with, endorsed by, or sponsored by the developers of 3DMark or Geekbench.") in page
+
+
+def test_the_legal_texts_use_the_same_terms_on_every_page():
+    """The owner's list of 29-12-2026: licensed under, affiliated with, endorsed by, trademarks, respective owners and
+    non-commercial project. The words before them do not come back."""
+    built = article.build()
+    for name, html in {"index.html": built.html, **built.pages}.items():
+        for old in ("is under GPL", "belong to their owners", "makers of the games", "maker of 3DMark", "hobby project"):
+            assert old not in html, f"{name}: {old}"
+    for term in ("licensed under", "affiliated with", "endorsed by", "trademarks", "respective owners", "non-commercial project"):
+        assert term in built.html, term
+
+
 def test_the_trend_and_the_report_end_with_the_disclaimers_line():
     """The line links Home's license and disclaimer (owner, 25-12-2026). Home has them in full."""
     built = article.build()
@@ -414,7 +555,7 @@ def test_the_trend_and_the_report_end_with_the_disclaimers_line():
     assert re.search(r"\.legal, \.legal h4 \{ color: silver; font-size: 13px; \}", css)
     assert all(re.search(r"\.sitefoot p \{[^}]*color: ?silver; font-size: ?13px;", text) for text in (css, report))
     for html in built.pages.values():
-        assert html.count('class="sitefoot"') == 1 and "Nagi logo &copy; 2026 D-Ogi, used with permission." in html
+        assert html.count('class="sitefoot"') == 1 and "Nagi logo &copy; 2026 D-Ogi. Used with permission." in html
 
 
 def test_without_versions_the_trend_says_the_start_is_still_to_be_measured(tmp_path):

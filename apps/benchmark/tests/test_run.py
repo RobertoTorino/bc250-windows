@@ -41,16 +41,16 @@ def series(machine, tmp_path, qapp, saved=None):
 def test_a_series_runs_five_times_and_four_count(machine, tmp_path, qapp):
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(True, "4 runs count. Compare shows them.")]
+    assert seen["done"] == [(True, "5 runs count. Compare shows them.")]
     done = [args for args in seen["ran"] if args[1] == "Done"]
-    assert [args[0] for args in done] == [0, 1, 2, 3, 4] and done[0][3] == "Warm-up, does not count"
-    assert [args[2] for args in done] == ["71.5", "72.5", "73.5", "74.5", "75.5"]
+    assert [args[0] for args in done] == list(range(runner.RUNS)) and done[0][3] == "Warm-up, does not count"
+    assert [args[2] for args in done] == ["71.5", "72.5", "73.5", "74.5", "75.5", "76.5"]
     assert sorted(path.name for path in (tmp_path / "runs").glob("*.txt")) == [path.name for path in found.copied]
-    assert len(found.copied) == 4 and frames.read(found.copied[0]).game == "SOTTR"
+    assert len(found.copied) == runner.COUNTED and frames.read(found.copied[0]).game == "SOTTR"
     # The launcher, up until Options is the chosen row, and three down in its list to Display and Graphics
     assert machine.pressed[:10] == ["enter", "up", "up", "up", "enter", "down", "down", "down", "enter", "r"]
-    assert machine.pressed.count("r") == 5 and not machine.on          # and the game quit
-    assert len(seen["checked"]) == 5
+    assert machine.pressed.count("r") == runner.RUNS and not machine.on          # and the game quit
+    assert len(seen["checked"]) == runner.RUNS
 
 
 def test_the_agreed_settings_are_written_first(machine, tmp_path, qapp):
@@ -82,7 +82,7 @@ def test_a_run_the_keys_do_not_start_is_started_by_hand(machine, tmp_path, qapp)
     machine.by_hand_after = 160                 # the menu's wait, both rounds of keys, and then a while
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert ("Waiting", "—", "Start the benchmark by hand") in [args[1:] for args in seen["ran"]]
+    assert ("Waiting", "—", "Warm-up. Start the benchmark by hand") in [args[1:] for args in seen["ran"]]
     assert seen["done"][0][0] is True
 
 
@@ -129,17 +129,17 @@ def test_a_run_that_hangs_ends_the_game_and_resume_goes_on(machine, tmp_path, qa
     machine.frozen_run = 3                      # the third run stands still
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(False, "Run 3 hung: the game stood still for 60 s. The game was ended. "
+    assert seen["done"] == [(False, "Run 2 hung: the game stood still for 60 s. The game was ended. "
                                     "Resume goes on from here.")]
     assert machine.killed == 1 and not machine.on
     saved = runner.load(tmp_path / "runs")
-    assert [run["state"] for run in saved["runs"]] == ["Done", "Done", "Hung"] and runner.left(saved) == 3
+    assert [run["state"] for run in saved["runs"]] == ["Done", "Done", "Hung"] and runner.left(saved) == 4
     machine.frozen_run = None
     again, seen = series(machine, tmp_path, qapp, saved)
     again.start(threaded=False)
-    assert seen["done"] == [(True, "3 runs count. Compare shows them.")]
-    assert [args[0] for args in seen["ran"] if args[1] == "Done"] == [3, 4, 5, 6]      # a warm-up, then three
-    assert runner.load(tmp_path / "runs") is None and len(list((tmp_path / "runs").glob("*.txt"))) == 4
+    assert seen["done"] == [(True, "4 runs count. Compare shows them.")]
+    assert [args[0] for args in seen["ran"] if args[1] == "Done"] == [3, 4, 5, 6, 7]   # a warm-up, then four
+    assert runner.load(tmp_path / "runs") is None and len(list((tmp_path / "runs").glob("*.txt"))) == runner.COUNTED
 
 
 def test_a_stopped_series_goes_on_with_the_runs_that_are_left(machine, tmp_path, qapp):
@@ -147,7 +147,7 @@ def test_a_stopped_series_goes_on_with_the_runs_that_are_left(machine, tmp_path,
     found.ran.connect(lambda run, state, *_: found.stop_after_this_run() if state == "Running" and run == 1 else None)
     found.start(threaded=False)
     saved = runner.load(tmp_path / "runs")
-    assert runner.left(saved) == 3 and not saved["busy"]
+    assert runner.left(saved) == 4 and not saved["busy"]
 
 
 def test_resume_needs_the_board_of_the_start(machine, tmp_path, qapp):
@@ -187,7 +187,7 @@ def test_keys_lost_while_the_game_stands_still_do_no_harm(machine, tmp_path, qap
     machine.launch = lambda profile: (launch(profile), setattr(machine, "page", "menu"))[0]     # the launcher's key came in
     found.start(threaded=False)
     assert seen["done"][0][0] is True and "Waiting" not in [args[1] for args in seen["ran"]]
-    assert machine.pressed.count("up") > 3 and machine.runs == 5
+    assert machine.pressed.count("up") > 3 and machine.runs == runner.RUNS
 
 
 def test_the_thanks_of_a_first_start_are_closed(machine, tmp_path, qapp):
@@ -202,7 +202,7 @@ def test_the_menu_is_seen_whichever_row_is_chosen(machine, tmp_path, qapp, row):
     machine.first_row = row                     # 21-12-2026: Quit Game was, and the app waited for a menu that was there
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"][0][0] is True and machine.runs == 5
+    assert seen["done"][0][0] is True and machine.runs == runner.RUNS
 
 
 def test_the_steps_for_a_hand_fit_the_screen_the_game_shows(machine, tmp_path, qapp):
@@ -213,7 +213,7 @@ def test_the_steps_for_a_hand_fit_the_screen_the_game_shows(machine, tmp_path, q
                       if run == 3 and state == "Done" else None)
     machine.by_hand_after = 10**9
     found.start(threaded=False)                 # 21-12-2026: round 5 stood on its results, the text began at the menu
-    assert asked == [hand.todo(1, 5, SOTTR.by_hand), hand.todo(5, 5, SOTTR.by_hand_again)]
+    assert asked == [hand.todo("The warm-up", SOTTR.by_hand), hand.todo("Run 4 of 5", SOTTR.by_hand_again)]
     assert "Results" not in asked[0] and "Results" in asked[1] and seen["done"][0][0] is True
 
 
@@ -221,7 +221,7 @@ def test_the_next_run_starts_as_soon_as_the_results_show(machine, tmp_path, qapp
     found, _seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
     times = [at for key, at in machine.keys_at if key == "r"]       # the fake game logs its results before the wait for them
-    assert len(times) == 5 and all(later - at < runner.SHOWN_WAIT + 10 for at, later in zip(times, times[1:]))
+    assert len(times) == runner.RUNS and all(later - at < runner.SHOWN_WAIT + 10 for at, later in zip(times, times[1:]))
 
 
 def test_the_log_says_which_screens_came(machine, tmp_path, qapp):
@@ -235,7 +235,7 @@ def test_a_series_waits_for_a_hand_as_long_as_it_takes(machine, tmp_path, qapp):
     machine.by_hand_after = 3000                # some 50 minutes: it gave up after 10 before (owner, 18-12-2026)
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(True, "4 runs count. Compare shows them.")]
+    assert seen["done"] == [(True, "5 runs count. Compare shows them.")]
 
 
 def test_stop_while_it_waits_for_a_hand_ends_the_game(machine, tmp_path, qapp):
@@ -244,7 +244,7 @@ def test_stop_while_it_waits_for_a_hand_ends_the_game(machine, tmp_path, qapp):
     asked = []
     found.hand.connect(lambda text: (asked.append(text), found.abandon()))
     found.start(threaded=False)
-    assert asked == [hand.todo(1, 5, SOTTR.by_hand)]
+    assert asked == [hand.todo("The warm-up", SOTTR.by_hand)]
     assert seen["done"] == [(False, "Stopped by hand. The game was ended.")] and machine.killed == 1
 
 
@@ -253,8 +253,8 @@ def test_the_pointer_goes_away(machine, tmp_path, qapp):
     measured = []
     found.measured.connect(lambda *args: measured.append(args))
     found.start(threaded=False)
-    assert machine.pointer == 6                 # after the launcher and before each run
-    assert [row for row, _values in measured] == [0, 1, 2, 3, 4] and measured[1][1]["GPU clock"] == "1800 MHz"
+    assert machine.pointer == runner.RUNS + 1                 # after the launcher and before each run
+    assert [row for row, _values in measured] == list(range(runner.RUNS)) and measured[1][1]["GPU clock"] == "1800 MHz"
 
 
 def test_each_run_has_its_readings_and_its_slowest_frames(machine, tmp_path, qapp):
@@ -264,7 +264,7 @@ def test_each_run_has_its_readings_and_its_slowest_frames(machine, tmp_path, qap
     assert (values["GPU load"], values["Chip power"], values["Swap"], values["SSD write"]) == ("97 %", "95 W", "—", "0.4 MB/s")
     assert float(values[runner.LOW]) > 0 and not machine.reading_now
     written = sorted((tmp_path / "runs").glob("*.csv"))
-    assert len(written) == 4 and all(measures.READINGS in path.name for path in written)      # the warm-up has none
+    assert len(written) == runner.COUNTED and all(measures.READINGS in path.name for path in written)      # the warm-up has none
     assert written[0].read_text(encoding="utf-8").startswith("Time (s),GPU load (%),GPU clock (MHz)")
 
 

@@ -1,3 +1,15 @@
+Changelog: 29-12-2026 23:09:37
+
+Release 8.9.0.
+
+Changelog: 29-12-2026 20:01:54
+
+Added. The text about what Logwatch Manager changes on the board names its helper for the windows, the screen and the devices.
+
+Changelog: 29-12-2026 12:30:46
+
+Fixed. The line of Win Game Benchmark says that it runs a game's benchmark six times.
+
 Changelog: 28-12-2026 20:07:04
 
 Release 8.8.0. Pins win-benchmark-v0.19.0.

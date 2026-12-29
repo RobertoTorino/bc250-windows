@@ -1,3 +1,11 @@
+Changelog: 29-12-2026 20:01:54
+
+Added. The mask for sharing logs hides passwords, tokens, license keys and the key in a link.
+
+Changelog: 29-12-2026 15:18:14
+
+Added. driver_logs.py has the switch for the GPU driver's logs for each program. It came from Win GPU Driver, and Win Game Benchmark uses it too.
+
 Changelog: 28-12-2026 12:52:25
 
 Version 1.17.0.

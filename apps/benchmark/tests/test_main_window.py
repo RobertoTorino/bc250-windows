@@ -81,7 +81,7 @@ def test_each_page_has_its_own_symbols(window):
     window.step_page(1)                                 # the controller's RB
     assert window.page == main_window.LOGS and seen() == [4] and window.page_buttons[4].lit
     window.step_page(1)
-    assert window.page == main_window.DRIVER and seen() == [5]
+    assert window.page == main_window.DRIVER and seen() == []      # its Baseline is a button on the page
     window.step_page(1)
     assert window.page == main_window.BENCHMARK
 
@@ -165,16 +165,17 @@ def test_run_starts_a_series_of_the_chosen_game(qapp, tmp_path, monkeypatch):
     monkeypatch.setattr(window, "showMinimized", lambda: seen.append((window.series is not None, window.exit_keys)))
     window.play_button.click()
     assert seen == [(True, False)] and not window.aside and window.exit_keys
-    assert window.said == "4 runs count. Compare shows them." and window.series is None
-    assert window.boxes[window.game].state == "4 runs count" and window.log_button.isEnabled()
+    assert window.said == "5 runs count. Compare shows them." and window.series is None
+    assert window.boxes[window.game].state == "5 runs count" and window.log_button.isEnabled()
     page = window.run_page
-    assert [page.text(n, "Average") for n in range(5)] == ["71.5", "72.5", "73.5", "74.5", "75.5"]
-    assert [page.text(n, "State") for n in range(5)] == ["Warm-up", "Done", "Done", "Done", "Done"]
+    # the warm-up, 71.5, does not count and has no row (owner, 29-12-2026)
+    assert [page.text(n, "Average") for n in range(len(page.rows))] == ["72.5", "73.5", "74.5", "75.5", "76.5"]
+    assert [(page.text(n, "Run"), page.text(n, "State")) for n in range(5)] == [(str(n), "Done") for n in range(1, 6)]
     assert (page.text(1, "GPU load"), page.text(1, "Chip power"), page.text(1, "Swap")) == ("97 %", "95 W", "—")
     assert page.text(1, "1% low") != "—"
     assert (page.board["Windows"].text(), page.board["Windows"].toolTip()) == ("26H2", "26H2 build 26300.10253")
     assert page.board["CPU clock limit"].text() == "3200 MHz" and page.board["GPU clock limit"].text() == "1800 MHz"
-    assert [len(window.stats[system]) for system in ("Bazzite", "Windows")] == [0, 4]
+    assert [len(window.stats[system]) for system in ("Bazzite", "Windows")] == [0, 5]
     assert machine.registry.keys[SOTTR.registry]["VSync"] == (0, 4)
     window.close()
 
@@ -197,9 +198,9 @@ def test_a_board_that_restarted_offers_resume_and_discard(qapp, tmp_path):
                                 {"state": "Running", "average": "—", "note": "", "counts": False, "file": ""}]})
     window = MainWindow(home=tmp_path, bazzite=tmp_path / "bazzite", threaded=False, runs=runs, machine=machine)
     assert window.said == "The board restarted during a series. Play goes on with it."
-    assert window.play_button.toolTip() == "Resume: 4 runs left" and window.boxes[window.game].state == "Stopped: 4 runs left"
+    assert window.play_button.toolTip() == "Resume: 5 runs left" and window.boxes[window.game].state == "Stopped: 5 runs left"
     assert window.stop_button.toolTip().startswith("Discard") and window.stop_button.isEnabled()
-    assert window.run_page.text(1, "State") == "Hung" and len(window.run_page.rows) == 2
+    assert [window.run_page.text(n, "State") for n in range(5)] == ["Hung"] + ["Waiting"] * 4
     window.pad_button("y")                              # the controller's Y never discards
     assert runner.load(runs) is not None
     window.stop_button.click()
@@ -243,7 +244,7 @@ def test_a_step_that_was_left_out_is_no_reason_to_ask(window, monkeypatch):
     monkeypatch.setattr(main_window.popups, "ask", lambda dialog: asked.append(dialog) or before.CANCEL)
     window.machine.open_steps = [before.Program("Spooler", "Stop the print spooler", False)]
     window.play_button.click()
-    assert not asked and window.said == "4 runs count. Compare shows them."
+    assert not asked and window.said == "5 runs count. Compare shows them."
     window.settings.setValue(before.KEY + "Spooler", "1")       # checked the last time
     window.play_button.click()
     assert len(asked) == 1
@@ -256,7 +257,7 @@ def test_the_menu_turns_the_question_off(window, monkeypatch):
     window.fill_menu(menu)
     menu.actions()[0].trigger()
     window.play_button.click()
-    assert not window.asks() and window.said == "4 runs count. Compare shows them."
+    assert not window.asks() and window.said == "5 runs count. Compare shows them."
 
 
 def test_a_wrong_setting_stops_play_until_the_user_wants_it(window, tmp_path, monkeypatch):
@@ -267,7 +268,7 @@ def test_a_wrong_setting_stops_play_until_the_user_wants_it(window, tmp_path, mo
     assert asked == [("Not ready for a benchmark", "Hibernation is on.\nWindows Search is on.", "Start anyway")]
     assert window.said == "Not started. Hibernation is on. And 1 more." and window.play_button.isEnabled()
     window.play_button.click()
-    assert window.said == "4 runs count. Compare shows them."
+    assert window.said == "5 runs count. Compare shows them."
     steps = (tmp_path / "runs" / runner.STEPS).read_text(encoding="utf-8")
     assert "Started anyway: Hibernation is on." in steps and "At the end: Windows Search is on." in steps
 
@@ -290,7 +291,7 @@ def test_a_step_that_windows_refused_stops_the_series(window, monkeypatch):
     assert window.said.startswith("Stopped: Not done: Stop the print spooler.") and not window.machine.pressed
     window.machine.left_undone = []
     window.play_button.click()
-    assert window.said == "4 runs count. Compare shows them." and window.machine.ready[-2:] == [["Spooler"], "restored"]
+    assert window.said == "5 runs count. Compare shows them." and window.machine.ready[-2:] == [["Spooler"], "restored"]
 
 
 def test_a_change_of_defender_stops_the_series_before_the_game(window):

@@ -107,7 +107,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | overlay | Live CPU, GPU, memory and temperatures, always on top. |
 | upscaler | HelixSR upscaling in your games. |
 | driver | See whether your GPU runs the suite's own driver, and practice restore points and backups. |
-| benchmark | Bazzite or Windows? It runs a game's own benchmark five times by itself, then compares both boards frame by frame. |
+| benchmark | Bazzite or Windows? It runs a game's own benchmark six times by itself, then compares both boards frame by frame. |
 | bios | Every BIOS setting, hidden menus included, read-only. |
 | settings | Turns off the parts of Windows a game does not need, and puts them back with Undo all. |
 | logwatch | Keeps the logs of the driver, Windows and your games, and searches them at once. |
@@ -146,3 +146,19 @@ Ready for the next level? It takes four steps.
 ## Closing
 
 Open source and free. Made by the community, for the BC-250.
+
+## Website license
+
+<!-- In the footer of Home, under the suite's own license and disclaimer, which come from the README. The owner's words,
+29-12-2026: each line is a paragraph. -->
+
+- This website and its design are part of the BC250 Windows Suite and are distributed under the same license: GPL-3.0-or-later.
+- This license also applies to the website's pages, visual design and result visualizations, including elements such as rings and peaks. These components may be reused in accordance with the terms of the license, provided that the BC250 Windows Suite is credited as the source.
+- The Saira font and Nagi logo remain subject to their respective licenses.
+
+## Website disclaimer
+
+<!-- The owner's words, 29-12-2026. -->
+
+**Disclaimer:** All measurements are independently conducted on a single board. This is a non-commercial project and is not
+affiliated with, endorsed by, or sponsored by the developers of 3DMark or Geekbench.

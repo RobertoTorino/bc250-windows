@@ -7,7 +7,7 @@
 
 # Win Game Benchmark
 
-Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's.
+Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's.
 
 How to install and use it: [Win Game Benchmark in the wiki](https://robertotorino.github.io/bc250-windows/apps/benchmark/).
 

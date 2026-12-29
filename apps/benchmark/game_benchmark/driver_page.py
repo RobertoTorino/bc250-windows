@@ -1,30 +1,31 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The Driver page (owner, 28-12-2026): what a new GPU driver made faster or slower. One sentence says what it comes to. Under
-it a bar for each part of the driver, the same for the games, where to look, and the chosen part's run as a line."""
+it a bar for each part of the driver, the well-known tests, the games, the chosen test in detail, and where to look."""
 
 from __future__ import annotations
 
 import time
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
+from PyQt6.QtGui import QColor, QPen, QPolygonF
 from PyQt6.QtWidgets import QAbstractButton, QGridLayout, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from bc250_core.full.view import _Focusable
-from bc250_core.theme import ORANGE, muted, ring
+from bc250_core.full.view import PageButton, _Focusable
+from bc250_core.theme import muted, ring
 from bc250_core.widgets import accent, current_theme
 
 from . import driver_bench as bench
+from . import well_known
 from .history import Series
+from .painted import CENTER, FASTER, RIGHT, SAME, SLOWER, Painted
+from .peaks import Peak, Peaks
 from .run_page import Card
 
-FASTER, SAME = "#43a047", "#6b6b6b"             # our orange is slower. The words beside a bar say it too
-FILLS = 8.0                                     # % that fills a side of the bars
 TITLE, HEAD, NAME, WORD, SMALL = 22, 28, 21, 20, 17         # the fonts, px at full size
-HEAD_H, ROW_H, GAME_H, EDGE, GAP, RADIUS = 92, 59, 50, 22, 12, 16
+ROW_H, GAME_H, TILE_H, EDGE, GAP, RADIUS = 47, 36, 134, 22, 10, 16
+BASELINE_W, BASELINE_H = 210, 48                # the button at the right of the top card
 LEFT_W, RIGHT_W = 1080, 730                     # the parts beside the games
-_V = Qt.AlignmentFlag.AlignVCenter
-_L, _R, _C = _V | Qt.AlignmentFlag.AlignLeft, _V | Qt.AlignmentFlag.AlignRight, _V | Qt.AlignmentFlag.AlignHCenter
+RUN_W, LOOK_W = 1334, 478                       # the line or the peaks beside Where to look
 
 
 def word(value: float | None, clear: bool) -> str:
@@ -33,36 +34,7 @@ def word(value: float | None, clear: bool) -> str:
     return f"{abs(value):.1f}% {'faster' if value > 0 else 'slower'}" if clear else "the same"
 
 
-class _Painted(QWidget):
-    """What is drawn in px at full size, on a widget of any scale."""
-    scale = 1.0
-
-    def begin(self) -> QPainter:
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.scale(self.scale, self.scale)
-        return painter
-
-    def put(self, painter: QPainter, box: QRectF, text: str, size: int, bold: bool = False, gray: bool = False, side=_L) -> None:
-        font, theme = QFont(self.font()), current_theme()
-        font.setPixelSize(size)
-        font.setBold(bold)
-        painter.setFont(font)
-        painter.setPen(QColor(muted(theme) if gray else theme.text))
-        painter.drawText(box, side, painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, int(box.width())))
-
-    def bar(self, painter: QPainter, middle: float, y: float, side: float, value: float | None, clear: bool) -> None:
-        """From the line in the middle: to the left is slower, to the right is faster."""
-        if value is not None:
-            wide = max(3.0, side * min(abs(value), FILLS) / FILLS)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(SAME if not clear else FASTER if value > 0 else ORANGE))
-            painter.drawRoundedRect(QRectF(middle if value > 0 else middle - wide, y - 11, wide, 22), 4, 4)
-        painter.setPen(QPen(QColor(current_theme().text), 2))
-        painter.drawLine(QPointF(middle, y - 21), QPointF(middle, y + 21))
-
-
-class SceneRow(_Focusable, QAbstractButton, _Painted):
+class SceneRow(_Focusable, QAbstractButton, Painted):
     """A part of the driver. Pressed, its run is the line under the bars."""
 
     moved = pyqtSignal(str)
@@ -80,7 +52,7 @@ class SceneRow(_Focusable, QAbstractButton, _Painted):
         self.setFixedHeight(round(ROW_H * scale))
 
     def show_value(self, value: float | None, speed: float | None, tip: str) -> None:
-        self.value, self.clear = value, value is not None and abs(value) >= bench.CHANGED
+        self.value, self.clear = value, value is not None and abs(value) >= self.scene.clear
         self.speed = f"{speed:.1f} FPS" if speed else ""
         self.setToolTip(tip)
         self.setAccessibleName(f"{self.scene.name}: {self.words() or 'no result'}")
@@ -100,14 +72,93 @@ class SceneRow(_Focusable, QAbstractButton, _Painted):
             painter.setPen(QPen(QColor(accent() if self.hasFocus() else ring(current_theme())), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(1, 1, wide - 2, ROW_H - 2), 10, 10)
-        self.put(painter, QRectF(14, 3, 420, 28), self.scene.name, NAME, bold=True)
-        self.put(painter, QRectF(14, 29, 420, 24), self.scene.what, SMALL, gray=True)
+        self.put(painter, QRectF(14, 0, 420, 28), self.scene.name, NAME, bold=True)
+        self.put(painter, QRectF(14, 24, 420, 23), self.scene.what, SMALL, gray=True)
         self.bar(painter, wide * 0.63, middle, wide * 0.19, self.value, self.clear)
         self.put(painter, QRectF(wide * 0.84, middle - 16, wide * 0.16 - 6, 32), self.words(), WORD, bold=self.clear,
                   gray=not self.clear)
 
 
-class Games(_Painted):
+class Tile(_Focusable, QAbstractButton, Painted):
+    """A well-known test: its score, and how much higher or lower it is. Pressed, its parts are the peaks under it."""
+
+    moved = pyqtSignal(str)
+
+    def __init__(self, test: well_known.Known) -> None:
+        super().__init__()
+        self.test, self.points, self.before, self.lit = test, None, "", False
+        self.change: float | None = None
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.set_scale(1.0)
+
+    def set_scale(self, scale: float) -> None:
+        self.scale = scale
+        self.setFixedHeight(round(TILE_H * scale))
+
+    def show_score(self, new: bench.Result | None, old: bench.Result | None) -> None:
+        self.points = new.score(self.test.key) if new else None
+        self.change = bench.score_change(new, old, self.test.key)
+        runs = len(new.scores(self.test.key)) if new else 0
+        was = old.score(self.test.key) if old else None
+        self.before = (f"was {was:,.0f}. " if was else "") + (f"Average of {runs} runs" if runs else "")
+        self.setAccessibleName(f"{self.test.name}: {f'{self.points:,.0f} {self.words()}' if self.points else 'no result'}")
+        lines = []
+        for name, result in (("New", new), ("Compared with", old)):
+            if values := result.scores(self.test.key) if result else []:
+                lines.append(f"{name}: {len(values)} runs, lowest {min(values):,}, highest {max(values):,}")
+        self.setToolTip("\n".join(lines + [f"A difference under {self.test.clear:g}% counts as the same"] * bool(lines)))
+        self.update()
+
+    def words(self) -> str:
+        return "" if self.change is None else word(self.change, abs(self.change) >= self.test.clear)
+
+    def set_lit(self, on: bool) -> None:
+        self.lit = on
+        self.update()
+
+    def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
+        painter, wide = self.begin(), self.width() / self.scale
+        painter.setPen(QPen(QColor(accent() if self.lit or self.hasFocus() else ring(current_theme())), 2))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(QRectF(1, 1, wide - 2, TILE_H - 2), 12, 12)
+        self.put(painter, QRectF(16, 6, wide - 28, 26), self.test.name, 20, bold=True)
+        self.put(painter, QRectF(16, 32, wide - 28, 20), self.test.what, 15, gray=True)
+        if self.points is None:
+            self.put(painter, QRectF(16, 56, wide - 28, 44), "No result yet", WORD, gray=True)
+            return
+        score = f"{self.points:,.0f}"
+        self.put(painter, QRectF(16, 54, wide - 28, 46), score, 34, bold=True)
+        left = 16 + painter.fontMetrics().horizontalAdvance(score) + 14
+        clear = self.change is not None and abs(self.change) >= self.test.clear
+        self.put(painter, QRectF(left, 58, wide - left - 10, 42), self.words(), WORD, bold=clear, gray=not clear,
+                 ink=(FASTER if self.change > 0 else SLOWER) if clear else "")
+        self.put(painter, QRectF(16, 104, wide - 28, 20), self.before, 15, gray=True)
+
+
+def _peaks(test: well_known.Known, new: bench.Result, old: bench.Result | None) -> tuple[list[Peak], str]:
+    """A well-known test in detail, and what its line is: each part, or each run of a test without parts. Without an older
+    result the line is the test's own score."""
+    against = "Against the driver it is compared with. Green is faster, orange is slower."
+    if test.parts:
+        whole = old if old is not None and old.score(test.key) else None
+        found = []
+        for part in test.parts:
+            points = new.score(test.key, part.name)
+            before = whole.score(test.key, part.name) if whole else new.score(test.key)
+            if points and before:
+                change = 100 * (points - before) / before
+                found.append(Peak(part.name, round(points), change, abs(change) >= part.clear if whole else False))
+        return found, against if whole else "Each part against the total score."
+    before = (old.score(test.key) if old else None) or new.score(test.key)
+    compared = bool(old and old.score(test.key))
+    return ([Peak(f"Run {number}", points, change, compared and abs(change) >= test.clear)
+             for number, points in enumerate(new.scores(test.key), 1) for change in [100 * (points - before) / before]] if before else [],
+            against if compared else "Each run against the average.")
+
+
+class Games(Painted):
     """How much each game changed, from its own series."""
 
     def __init__(self) -> None:
@@ -141,7 +192,7 @@ class Games(_Painted):
                       gray=not clear)
 
 
-class Line(_Painted):
+class Line(Painted):
     """The slowest frame of every tenth of a second, of the middle run on each driver."""
 
     LEFT, RIGHT, TOP, BOTTOM = 74, 24, 10, 30
@@ -179,9 +230,9 @@ class Line(_Painted):
         for number in range(int(top / step) + 1):
             painter.setPen(QPen(grid, 1))
             painter.drawLine(QPointF(self.LEFT, y(number * step)), QPointF(self.LEFT + wide, y(number * step)))
-            self.put(painter, QRectF(0, y(number * step) - 11, self.LEFT - 10, 22), f"{number * step:g} ms", 16, gray=True, side=_R)
+            self.put(painter, QRectF(0, y(number * step) - 11, self.LEFT - 10, 22), f"{number * step:g} ms", 16, gray=True, side=RIGHT)
         for second in range(0, round(span) + 1, 5):
-            self.put(painter, QRectF(x(second) - 40, self.TOP + high + 6, 80, 22), f"{second} s", 16, gray=True, side=_C)
+            self.put(painter, QRectF(x(second) - 40, self.TOP + high + 6, 80, 22), f"{second} s", 16, gray=True, side=CENTER)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         for line, color in ((self.old, SAME), (self.new, accent())):
             painter.setPen(QPen(QColor(color), 2))
@@ -196,7 +247,7 @@ def _label(part: str, text: str = "") -> QLabel:
     return label
 
 
-class Progress(_Painted):
+class Progress(Painted):
     """How far the test is: a block for each run, filled once the run is done. It is there during a test only."""
 
     def __init__(self) -> None:
@@ -223,6 +274,25 @@ class Progress(_Painted):
             painter.drawRoundedRect(QRectF(run * wide + 1, 5, wide - 8, 15), 4, 4)
 
 
+class BaselineButton(PageButton):
+    """Keeps the newest result as the one to compare every later driver with. It was a symbol without its name, which nobody
+    found (owner, 29-12-2026). Gray with a check mark while the newest result is the kept one."""
+
+    def __init__(self) -> None:
+        super().__init__("Baseline")
+        self.setToolTip("Compare every later driver with this result")
+
+    def set_scale(self, scale: float) -> None:
+        self.scale = scale
+        self.setFixedSize(round(BASELINE_W * scale), round(BASELINE_H * scale))
+
+    def show_kept(self, kept: bool) -> None:
+        self.setText("✓ Baseline" if kept else "Baseline")
+        self.setAccessibleName("Baseline: kept" if kept else "Baseline")
+        self.setEnabled(not kept)
+        self.set_lit(not kept)
+
+
 class DriverPage(QWidget):
     moved = pyqtSignal(str)                     # an arrow key on a part
 
@@ -232,13 +302,18 @@ class DriverPage(QWidget):
         self.old: bench.Result | None = None
         self.boxes: list[QVBoxLayout] = []
         self.head, self.about, self.progress = _label("head"), _label("note"), Progress()
+        self.before = _label("text", "⚠  Close Steam and other programs before a test")      # it fills the memory (owner, 28-12-2026)
+        self.baseline = BaselineButton()
+        self.baseline.moved.connect(self.moved)
         self.rows = [SceneRow(scene) for scene in bench.SCENES]
-        self.games, self.look, self.line = Games(), _label("text"), Line()
+        self.tiles = [Tile(test) for test in well_known.TESTS]
+        self.games, self.look, self.line, self.peaks = Games(), _label("look"), Line(), Peaks()
         self.look.setWordWrap(True)
         self.look.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.scene_title, self.keys = _label("title"), _label("key")
+        self.note = _label("note")
         self.sides = _label("note", "◀ slower   |   faster ▶")
-        self.chosen = self.rows[0]
+        self.chosen: SceneRow | Tile = self.rows[0]
 
         parts = self._card()
         top = QGridLayout()
@@ -254,31 +329,52 @@ class DriverPage(QWidget):
             parts.addWidget(row)
         parts.addStretch(1)
         right = QVBoxLayout()
-        games = self._card(right)
+        known = self._card(right)
+        known.addWidget(_label("title", "Well-known tests"))
+        self.pair = QHBoxLayout()
+        for tile in self.tiles:
+            tile.moved.connect(self.moved)
+            tile.clicked.connect(lambda _checked=False, tile=tile: self.choose(tile))
+            self.pair.addWidget(tile, 1)
+        known.addLayout(self.pair)
+        games = self._card(right, 1)
         games.addWidget(_label("title", "Your games"))
         games.addWidget(self.games)
-        look = self._card(right, 1)
-        look.addWidget(_label("title", "Where to look"))
-        look.addWidget(self.look, 1)
+        games.addStretch(1)
 
         self.whole = QVBoxLayout(self)
         self.whole.setContentsMargins(0, 0, 0, 0)
         head = self._card(self.whole)
-        head.addWidget(self.head)
-        head.addWidget(self.about)
+        first = QHBoxLayout()
+        first.addWidget(self.head)
+        first.addStretch(1)
+        first.addWidget(self.baseline)
+        head.addLayout(first)
+        about = QHBoxLayout()
+        about.addWidget(self.about)
+        about.addStretch(1)
+        about.addWidget(self.before)
+        head.addLayout(about)
         head.addWidget(self.progress)
         self.middle, self.right = QHBoxLayout(), right
         self.middle.addWidget(parts.parentWidget(), LEFT_W)
         self.middle.addLayout(right, RIGHT_W)
         self.whole.addLayout(self.middle)
-        run = self._card(self.whole, 1)
+        run, look = self._card(), self._card()
+        look.addWidget(_label("title", "Where to look"))
+        look.addWidget(self.look, 1)
+        self.under = QHBoxLayout()
+        self.under.addWidget(run.parentWidget(), RUN_W)
+        self.under.addWidget(look.parentWidget(), LOOK_W)
+        self.whole.addLayout(self.under, 1)
         heading = QHBoxLayout()
         heading.addWidget(self.scene_title)
-        heading.addWidget(_label("note", "   A flat line is smooth. A peak is a moment a game would stutter."))
+        heading.addWidget(self.note)
         heading.addStretch(1)
         heading.addWidget(self.keys)
         run.addLayout(heading)
         run.addWidget(self.line, 1)
+        run.addWidget(self.peaks, 1)
         self.rescale(lambda size: size)
         self.show_results([], "", [])
 
@@ -299,27 +395,33 @@ class DriverPage(QWidget):
             f'#card QLabel[part="head"] {{ font-size:{px(HEAD)}px; font-weight:800; }}'
             f'#card QLabel[part="title"] {{ font-size:{px(TITLE)}px; font-weight:800; color:{accent()}; }}'
             f'#card QLabel[part="note"] {{ font-size:{px(SMALL)}px; color:{muted(theme)}; }}'
+            f'#card QLabel[part="look"] {{ font-size:{px(SMALL)}px; }}'
             f'#card QLabel[part="key"] {{ font-size:{px(SMALL)}px; }}')
         for box in self.boxes:
             box.setContentsMargins(px(EDGE), px(GAP), px(EDGE), px(GAP))
-            box.setSpacing(px(4))
-        for layout in (self.whole, self.middle, self.right):
+            box.setSpacing(px(2))
+        for layout in (self.whole, self.middle, self.right, self.under, self.pair):
             layout.setSpacing(px(GAP))
-        for row in self.rows:
+        for row in (*self.rows, *self.tiles):
             row.set_scale(scale)
+        self.baseline.set_scale(scale)
         self.games.set_scale(scale)
         self.progress.set_scale(scale)
-        self.line.scale = scale
-        self.line.setMinimumHeight(px(110))
+        for drawing in (self.line, self.peaks):
+            drawing.scale = scale
+            drawing.setMinimumHeight(px(150))       # so the page fits during a test too, with its blocks
+        self.look.setMinimumWidth(1)                # its words never make the card wider
 
     # --- The results -----------------------------------------------------------------------------------------------
 
-    def show_running(self, text: str, done: int, total: int) -> None:
+    def show_running(self, text: str, done: int, total: int, seconds: int = 0) -> None:
         self.head.setStyleSheet("")
         self.head.setText(f"Testing the driver: {text}")
-        minutes = (total - done) * (bench.SECONDS + bench.WARM_UP + 1) / 60
+        minutes = seconds / 60
         left = "Less than a minute left" if minutes < 1 else f"About {round(minutes)} minute{'s' if round(minutes) > 1 else ''} left"
         self.about.setText(f"{left}. Leave the board alone until this says that the test is done." if total > 1 else "One moment.")
+        self.before.hide()
+        self.baseline.hide()
         self.progress.show_runs(done, total)
 
     def show_done(self) -> None:
@@ -328,29 +430,45 @@ class DriverPage(QWidget):
         self.head.setStyleSheet(f"color:{accent()};")           # so it is seen from the couch (owner, 28-12-2026)
 
     def show_results(self, results: list[bench.Result], baseline: str, series: list[Series]) -> None:
-        self.new, self.old = results[-1] if results else None, bench.other(results, baseline)
+        self.new, self.old = bench.pair(results, baseline)
         new, old = self.new, self.old
         self.progress.hide()
+        self.before.show()
+        self.baseline.setVisible(new is not None)
+        self.baseline.show_kept(new is not None and new.name == baseline)
         self.head.setStyleSheet("")
         changes = {row: bench.change(new, old, row.scene) if new else None for row in self.rows}
         for row, value in changes.items():
             row.show_value(value, new.value(row.scene.key, "avg_fps") if new else None, self.numbers(row.scene))
+        for tile in self.tiles:
+            tile.show_score(new, old)
         found = bench.games(new, old, series) if new else {}
         self.games.show_games(found, old is not None)
         if new is None:
             self.head.setText("No result yet. Press Play to test the driver")
-            self.about.setText(f"It takes about {round(bench.RUNS * len(self.rows) * (bench.SECONDS + bench.WARM_UP + 1) / 60)} minutes. "
+            self.about.setText(f"All of it takes about {round(bench.seconds(bench.ALL) / 60)} minutes. "
                                "Save your work first: a driver that hangs gives a blue screen. Leave the board alone while it runs.")
             self.look.setText("After the first test, this page compares every new driver with the one before it.")
         else:
-            self.head.setText(bench.verdict(list(changes.values())))
+            self.head.setText(bench.verdict({row.scene: value for row, value in changes.items()},
+                                            {tile.test: tile.change for tile in self.tiles}))
             texts = [f"New: {self.called(new)}"]
             if old is not None:
-                texts += [f"Compared with: {self.called(old)}", f"A difference under {bench.CHANGED:g}% counts as the same"]
+                texts += [f"Compared with: {self.called(old)}", f"A difference under {bench.CHANGED:g}% counts as the same" +
+                          "".join(f" ({scene.name}: {scene.clear:g}%)" for scene in bench.SCENES if scene.clear != bench.CHANGED)]
             self.about.setText("      ".join(texts))
             self.look.setText("\n".join(bench.look(new, old, found)))
-        known = {row: value for row, value in changes.items() if value is not None}
-        self.choose(max(known, key=lambda row: abs(known[row])) if known else self.chosen)
+        self.look.setToolTip(self.look.text() if new else "")       # a board that changed much can say more than fits
+        self.choose(self._first(changes))
+
+    def _first(self, changes: dict[SceneRow, float | None]) -> SceneRow | Tile:
+        """What to show in detail: the largest clear change of our own parts, else a well-known test that has a result."""
+        known = {row: abs(value) for row, value in changes.items() if value is not None}
+        if clear := [row for row, value in known.items() if value >= row.scene.clear]:
+            return max(clear, key=lambda row: known[row])
+        if tiles := [tile for tile in reversed(self.tiles) if tile.points]:
+            return tiles[0]
+        return max(known, key=lambda row: known[row]) if known else self.rows[0]
 
     def called(self, result: bench.Result) -> str:
         """The driver's version and the day. With two builds of one version, the start of the driver file's checksum too."""
@@ -359,7 +477,8 @@ class DriverPage(QWidget):
                 time.strftime(", %d-%m-%Y", time.localtime(result.started)))
 
     def numbers(self, scene: bench.Scene) -> str:
-        """What was measured in the middle run, for the tooltip: the new driver, and the other one."""
+        """What was measured, for the tooltip: the averages on the new driver and on the other one, and how far the runs that count
+        are apart."""
         lines = []
         for name, result in (("New", self.new), ("Compared with", self.old)):
             if result is None or result.value(scene.key, "avg_fps") is None:
@@ -368,14 +487,26 @@ class DriverPage(QWidget):
                 ("avg_fps", 1, "FPS"), ("gpu_ms", 2, "ms GPU"), ("cpu_ms", 2, "ms processor"), ("clock", 0, "MHz"), ("temp", 0, "°C"),
                 ("power", 0, "W")) if (found := result.value(scene.key, key)) is not None]
             lines.append(f"{name}: {', '.join(values)}")
+            rates = [run["avg_fps"] for run in result.scenes[scene.key]]
+            lines.append(f"   {len(rates)} runs, lowest {min(rates):.1f}, highest {max(rates):.1f} FPS")
         return "\n".join(lines)
 
-    def choose(self, row: SceneRow) -> None:
-        self.chosen = row
-        for other in self.rows:
-            other.set_lit(other is row)
-        self.scene_title.setText(f"{row.scene.name}, picture by picture")
-        new, old = (result.lines.get(row.scene.key, []) if result else [] for result in (self.new, self.old))
+    def choose(self, one: SceneRow | Tile) -> None:
+        self.chosen = one
+        for other in (*self.rows, *self.tiles):
+            other.set_lit(other is one)
+        self.line.setVisible(isinstance(one, SceneRow))
+        self.peaks.setVisible(isinstance(one, Tile))
+        self.keys.setText("")
+        if isinstance(one, Tile):
+            found, note = _peaks(one.test, self.new, self.old) if self.new else ([], "")
+            self.scene_title.setText(f"{one.test.name}, {'test by test' if one.test.parts else 'run by run'}")
+            self.note.setText(f"   {note}" if found else "")
+            self.peaks.show_peaks(found)
+            return
+        self.scene_title.setText(f"{one.scene.name}, picture by picture")
+        self.note.setText("   A flat line is smooth. A peak is a moment a game would stutter.")
+        new, old = (result.lines.get(one.scene.key, []) if result else [] for result in (self.new, self.old))
         self.line.show_lines(new, old)
         keys = [(accent(), "New driver")] * bool(new) + [(SAME, "Compared with")] * bool(old)
         self.keys.setText("&nbsp;&nbsp;&nbsp;&nbsp;".join(f'<span style="color:{color}">▬</span> {name}' for color, name in keys))

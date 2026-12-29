@@ -639,6 +639,66 @@ owner = "loader"
 specifier = ">=2.5,<3"
 
 [[dependency.source]]
+owner = "logwatch"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "bios"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "bootloader"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "check"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "cores"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "datstation"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "password"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "quickfix"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "quiz"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "settings"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "sftp"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "ssd"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "turing"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "upscaler"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "webcam"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
 owner = "consoles"
 specifier = ">=2.5,<3"
 

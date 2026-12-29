@@ -6,11 +6,9 @@ from __future__ import annotations
 import json
 import logging
 import time
-import zipfile
-from datetime import datetime
 
 import pytest
-from PyQt6.QtCore import QObject, Qt, pyqtSignal
+from PyQt6.QtCore import QObject, QPointF, Qt, pyqtSignal
 from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtTest import QTest
 
@@ -28,7 +26,6 @@ from logwatch_manager import (
     notify,
     options,
     places,
-    share,
     store,
 )
 from logwatch_manager.main_window import LogsDialog, MainWindow
@@ -273,15 +270,27 @@ def test_the_dashboard(board):
     assert board.window.dashboard is None and not dashboard.timer.isActive()
 
 
-def test_the_zip_is_masked(board, tmp_path):
-    target = tmp_path / "out.zip"
-    (board.days / f"{datetime.now():%Y-%m-%d}.csv").write_text("time,cpu_load\nx,1\n")
-    share.make(board.days, target, time.time() - 86400)
-    with zipfile.ZipFile(target) as archive:
-        everything = b"".join(archive.read(name) for name in archive.namelist()).decode()
-        assert "findings.txt" in archive.namelist() and any(name.endswith(".jsonl") for name in archive.namelist())
-    assert "192.168.178.32" not in everything and "Crashed in Qt6Gui.dll" in everything
-    assert not list(tmp_path.glob("*.new"))
+def test_the_dashboard_fills_the_screen_or_is_a_bar(board):
+    board.window.toggle_dashboard()
+    dashboard = board.window.dashboard
+    small, whole = dashboard.geometry(), board.window.screen().geometry()
+
+    def click(number):
+        place = dashboard.buttons()[number][0].center()
+        QTest.mouseClick(dashboard, Qt.MouseButton.LeftButton, pos=(QPointF(place) * dashboard.scale).toPoint())
+        image = dashboard.grab().toImage()                      # each shape draws, and what is behind it stays in sight
+        assert 0 < image.pixelColor(image.width() // 2, image.height() - 6).alpha() < 255
+    click(1)
+    assert dashboard.shape == "full" and dashboard.geometry() == whole
+    click(2)
+    assert dashboard.shape == "bar" and dashboard.height() < small.height() // 5 and dashboard.geometry().right() == small.right()
+    click(1)
+    assert dashboard.shape == "full"                            # as it was before the bar
+    click(1)
+    assert dashboard.shape == "small" and dashboard.geometry() == small
+    click(2)
+    QTest.mouseClick(dashboard, Qt.MouseButton.LeftButton, pos=(QPointF(dashboard.buttons()[0][0].center()) * dashboard.scale).toPoint())
+    assert board.window.dashboard is None
 
 
 def test_a_message_comes_once(board):

@@ -40,10 +40,10 @@ def test_a_series_and_its_runs(log, window):  # noqa: F811
     lines = log()
     assert lines[0] == line("ACTION", f"Start a series: {TOMB}")
     assert [one for one in lines if ": Done" in one] == [
-        line("RESULT", f"{TOMB}, run 1: Done, 71.5 FPS. Warm-up, does not count."),
-        *(line("RESULT", f"{TOMB}, run {run}: Done, {70.5 + run} FPS.") for run in range(2, 6))]
+        line("RESULT", f"{TOMB}, the warm-up: Done, 71.5 FPS. Warm-up, does not count."),
+        *(line("RESULT", f"{TOMB}, run {run}: Done, {71.5 + run} FPS.") for run in range(1, 6))]
     assert line("RESULT", "At the end: Every setting is still right") in lines
-    assert lines.count(line("RESULT", "4 runs count. Compare shows them.")) == 1       # said once, after the reading
+    assert lines.count(line("RESULT", "5 runs count. Compare shows them.")) == 1       # said once, after the reading
     assert not [one for one in lines if "Key " in one or "Screen " in one] and len(lines) < 40
     assert not [one for one in lines if not one.startswith("INFO")]
 

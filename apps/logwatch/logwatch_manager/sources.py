@@ -9,6 +9,7 @@ the service may read everything and the lines can be read by the user."""
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import re
 import socket
@@ -16,23 +17,26 @@ import struct
 import subprocess
 import time as clock
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bc250_core.platform import NO_WINDOW, SUITE
 from bc250_core.sensors import DRIVER_CLI          # bc250kmd_cli.exe, the GPU driver's tool: its log command
 
-from . import findings
+from . import findings, windows
 from .records import ERROR, INFO, KINDS, LEVELS, LONGEST, WARNING, Record, own
 
 ONCE = 1 << 20                          # bytes read of one file at a time
 PRINTED = 500                           # lines of an emulator's own output at a time: some print thousands a second
 EMULATOR = "emulator.log"
+STEPS, STEPS_OF = "win-game-benchmark-runs/steps.log", "Win Game Benchmark"      # each step of a benchmark series
+DRAWN = 2000                            # lines of one program's drawing log at a time: a start gives some 350
 _LINE = re.compile(r"^(\d\d-\d\d-\d{4} \d\d:\d\d:\d\d|\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3}) "
                    r"(DEBUG|INFO|WARNING|ERROR|CRITICAL) (.*)$")
 # The form with the tags and the milliseconds (owner, 27-12-2026), beside the one above, which older apps still write
 _TAGGED = re.compile(r"^(\d\d-\d\d-\d{4} \d\d:\d\d:\d\d\.\d{3}) Logwatch \| (DEBUG|INFO|WARNING|ERROR|CRITICAL) \| "
                      r"([^|]{1,60}) \| (.*)$")
+_STEP = re.compile(r"^(\d\d-\d\d-\d{4} \d\d:\d\d:\d\d\.\d{3})  (.*)$")
 _KIND = re.compile(rf"^(?:{'|'.join(KINDS)}) \| ")
 _STARTED = re.compile(r"^(.{3,40}?) v?\d+\.\d+\.\d+ started\b")
 
@@ -80,9 +84,11 @@ class AppLogs:
         except OSError:
             return found
         for folder in folders:
-            for file in (f"{folder.name}.log", EMULATOR, "rescue.log"):
+            for file in (f"{folder.name}.log", EMULATOR, "rescue.log", "steps.log"):
                 path = Path(folder.path, file)
                 key = f"{folder.name}/{file}"
+                if file == "steps.log" and key != STEPS:
+                    continue
                 try:
                     size = path.stat().st_size
                     if size == self.places.get(key, 0) or not os.path.realpath(path).startswith(root + os.sep):
@@ -90,7 +96,7 @@ class AppLogs:
                     text = self._new(path, key, size)
                 except OSError:
                     continue
-                read = self._printed if file == EMULATOR else self._lines
+                read = self._printed if file == EMULATOR else self._steps if key == STEPS else self._lines
                 found += read(folder.name, text, now)
         return found
 
@@ -127,6 +133,16 @@ class AppLogs:
         return [own(name or self._name(app_id), level, body, time, findings.of_app(level, _KIND.sub("", body)))
                 for time, level, name, body in entries]
 
+    def _steps(self, _app_id: str, text: str, now: float) -> list[Record]:
+        found = []
+        for line in text.splitlines():
+            if step := _STEP.match(line):
+                try:
+                    found.append(own(STEPS_OF, INFO, step[2], when(step[1])))
+                except ValueError:
+                    continue
+        return found
+
     def _printed(self, app_id: str, text: str, now: float) -> list[Record]:
         name, lines = self._name(app_id), [line for line in text.splitlines() if line.strip()]
         found = []
@@ -137,6 +153,42 @@ class AppLogs:
             found.append(Record(now, WARNING, "games", name, f"{len(lines) - PRINTED} more lines were printed at once and "
                                                              "are only in the emulator's own log."))
         return found
+
+
+class WindowLines(AppLogs):
+    """What the helper in the user's session writes about the windows (windows.py). *helper* starts it, and once more when it
+    ended. The user can write in that file too, so nothing is taken from it but a time, a level and texts."""
+
+    KEY = "windows"
+
+    def __init__(self, home: Path, memory: dict, helper) -> None:
+        super().__init__(home, memory)
+        self.path, self.helper = windows.file(home), helper
+
+    def poll(self, now: float) -> list[Record]:
+        self.helper.keep(now)
+        try:
+            size = self.path.stat().st_size
+            if size == self.places.get(self.KEY, 0) or not os.path.realpath(self.path).startswith(
+                    os.path.realpath(self.folder) + os.sep):
+                return []
+            text = self._new(self.path, self.KEY, size)
+        except OSError:
+            return []
+        found = []
+        for line in text.splitlines():
+            try:
+                one = json.loads(line)
+                time, level = float(one["time"]), int(one["level"])
+                if 0 <= level < len(LEVELS) and 0 < time < now + 60:
+                    found.append(Record(time, level, "system", str(one["name"])[:200], str(one["text"])[:LONGEST],
+                                        str(one["finding"])[:160]))
+            except (ValueError, KeyError, TypeError):
+                continue
+        return found
+
+    def close(self) -> None:
+        self.helper.stop()
 
 
 class DriverLog:
@@ -181,6 +233,54 @@ class DriverLog:
             before = row
             level, finding = findings.of_driver(text)
             found.append(Record(start + at, level, "driver", findings.GPU, text, finding))
+        return found
+
+
+class DrawingLogs:
+    """What the driver writes about each program that draws, while Record in Win GPU Driver is on: a file per program in
+    amdgpu-wddm\\logs\\games. The driver's own log above says nothing about it (a white window on Windows on BC-250,
+    29-12-2026). Its lines have no time: the ones of a program's start get the time in the file's name.
+
+    While the program runs, the folder gives 0 bytes for its file, so the size comes from the open file."""
+
+    _NAME = re.compile(r"^(.+)-(\d+)-(\d{8}T\d{6})Z\.log$")
+
+    def __init__(self, folder: Path, memory: dict) -> None:
+        self.folder = folder                            # %ProgramData%\amdgpu-wddm\logs\games
+        self.places: dict[str, int] = memory.setdefault("drawing", {})
+
+    def poll(self, now: float) -> list[Record]:
+        found: list[Record] = []
+        try:
+            names = sorted(entry.name for entry in os.scandir(self.folder) if entry.is_file(follow_symlinks=False))
+        except OSError:
+            names = []
+        for name in names:
+            if match := self._NAME.match(name):
+                try:
+                    found += self._lines(name, match, now)
+                except (OSError, ValueError):           # the driver has it closed off for a moment, or a name of another form
+                    continue
+        for gone in self.places.keys() - set(names):
+            del self.places[gone]
+        return found
+
+    def _lines(self, name: str, match: re.Match, now: float) -> list[Record]:
+        start = self.places.get(name, 0)
+        with (self.folder / name).open("rb") as source:
+            if source.seek(0, os.SEEK_END) <= start:
+                return []
+            source.seek(start)
+            data = source.read(ONCE)
+        whole = data.rfind(b"\n") + 1 or (len(data) if len(data) == ONCE else 0)
+        self.places[name] = start + whole
+        opened = datetime.strptime(match[3], "%Y%m%dT%H%M%S").replace(tzinfo=UTC).timestamp()
+        time = now if start else opened
+        lines = [line.rstrip() for line in data[:whole].decode("utf-8", errors="replace").splitlines() if line.strip()]
+        found = [Record(time, findings.of_drawing(line), "driver", match[1], line[:LONGEST]) for line in lines[:DRAWN]]
+        if len(lines) > DRAWN:
+            found.append(Record(time, WARNING, "driver", match[1], f"{len(lines) - DRAWN} more lines were written at once and "
+                                                                   "are only in the driver's own file."))
         return found
 
 
@@ -232,20 +332,52 @@ class CrashReports:
         return Record(time, finding.level, "system", finding.name, f"{kind} 0x{code:X} {rest}".strip(), finding.text)
 
 
+class Limits:
+    """What the counters say when something stays wrong for a while. Each is told once, and again after it was over."""
+
+    HOT, FULL = 90, 0.95                # degrees, and the part of the memory in use
+    BUSY, SLOW = 95, 1000               # % load of the GPU, and the MHz below which its clock is too low for that
+    LASTS = {"hot": 10, "slow": 30, "full": 10}         # s
+    FINDINGS = {"hot": "The chip is too hot", "slow": "The GPU clock stays low under load", "full": "The memory is almost full"}
+
+    def __init__(self) -> None:
+        self.since: dict[str, float] = {}
+        self.told: set[str] = set()
+        self.news: list[Record] = []
+
+    def look(self, r, now: float) -> None:
+        hottest = max((t for t in (r.cpu_temp, r.gpu_temp) if t is not None), default=0)
+        wrong = {"hot": (hottest >= self.HOT, f"The chip is {hottest} degrees"),
+                 "slow": (r.gpu_load is not None and r.gpu_mhz is not None and r.gpu_load >= self.BUSY and r.gpu_mhz < self.SLOW,
+                          f"The GPU runs at {r.gpu_mhz} MHz with a load of {r.gpu_load}%"),
+                 "full": (bool(r.ram and r.ram[1]) and r.ram[0] >= self.FULL * r.ram[1],
+                          "More than 95% of the memory is in use")}
+        for key, (now_wrong, text) in wrong.items():
+            if not now_wrong:
+                self.since.pop(key, None)
+                self.told.discard(key)
+            elif now - self.since.setdefault(key, now) >= self.LASTS[key] and key not in self.told:
+                self.told.add(key)
+                self.news.append(Record(now, WARNING, "system", findings.BOARD, f"{text}, for {self.LASTS[key]} seconds already.",
+                                        self.FINDINGS[key]))
+
+
 class Counters:
     """The load, the clocks, the temperatures, the memory and the drives, a line a second beside the day's lines. They
-    are for the graphs and the zip, and not searched."""
+    are kept beside the lines, and not searched."""
 
     FIELDS = ("cpu_load", "cpu_mhz", "cpu_temp", "gpu_load", "gpu_mhz", "gpu_mv", "gpu_temp", "chip_watts", "nvme_temp")
     HEADER = "time," + ",".join(FIELDS) + ",vram_mib,ram_mib,read_bytes,written_bytes,down_bytes,up_bytes,fan_rpm"
 
     def __init__(self, sensors: Callable[[], object]) -> None:
         self.open, self.sensors = sensors, None
+        self.limits = Limits()
 
     def line(self, now: float) -> str:
         if self.sensors is None:
             self.sensors = self.open()
         r = self.sensors.read()
+        self.limits.look(r, now)
 
         def pair(values, part: int, unit: int = 1):
             return None if not values or values[part] is None else round(values[part] / unit)
@@ -254,6 +386,10 @@ class Counters:
                    pair(r.net, 1), r.fan.rpm if r.fan else None]
         stamp = datetime.fromtimestamp(now).strftime("%Y-%m-%d %H:%M:%S")
         return ",".join([stamp, *("" if v is None else str(v) for v in values)])
+
+    def news(self) -> list[Record]:
+        found, self.limits.news = self.limits.news, []
+        return found
 
     def close(self) -> None:
         if self.sensors is not None:
@@ -345,5 +481,5 @@ def booted() -> float:
     return clock.time() - ticks() / 1000
 
 
-__all__ = ["AppLogs", "Counters", "CrashReports", "DriverLog", "ERROR", "Network", "booted", "name_of", "programs", "tcp",
+__all__ = ["AppLogs", "Counters", "CrashReports", "DrawingLogs", "DriverLog", "ERROR", "Network", "WindowLines", "booted", "name_of", "programs", "tcp",
            "versions", "when"]

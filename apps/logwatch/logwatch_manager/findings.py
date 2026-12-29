@@ -19,6 +19,12 @@ _DLL = re.compile(r"([\w.+-]+\.dll)\b", re.IGNORECASE)
 _TROUBLE = re.compile(r"timeout seq \d+|^wddm: \*\*\*|\*\*\* TDR|engine fault|recovery required|restart required|"
                       r"RestartFromTimeout(?::| succeeded| failed)|ResetFromTimeout(?::| failed)|ResetEngine node|start failed")
 _TIMEOUT = re.compile(r"timeout seq \d+ fence")
+_DRAWING = re.compile(r"^[0-9a-f]+:(err|warn|fixme):")
+_SENSE = re.compile(r"sense code was \((0x[0-9a-f]+)", re.IGNORECASE)
+_DRIVE_FAILED = {3, 4, 0xB}             # the medium, the hardware, or it gave up
+# The services sound, Bluetooth and the network need. Others stop at every shutdown, so those say nothing
+SERVICES = {"Windows Audio", "Windows Audio Endpoint Builder", "Bluetooth Support Service", "Bluetooth Audio Gateway Service",
+            "DHCP Client", "DNS Client", "WLAN AutoConfig"}
 _DOUBT = re.compile(r"\bfailed 0x(?!0+\b)|\bNOT (?:delivered|dispatched)\b|\bemergency\b|power lost")
 
 
@@ -39,9 +45,24 @@ def of_code(code: int, blue: bool) -> Finding:
                    f"Windows report 0x{code:X}")
 
 
-def of_event(provider: str, number: int, data: dict[str, str]) -> Finding | None:
-    """*data*: the event's values by their names, or by "0", "1" and so on for an event without names."""
+def of_event(provider: str, number: int, data: dict[str, str], text: str = "") -> Finding | None:
+    """*data*: the event's values by their names, or by "0", "1" and so on for an event without names. *text*: what Windows
+    says about it."""
     values = list(data.values())
+    if provider == "Microsoft-Windows-StorPort" and number == 549 and (sense := _SENSE.search(text)):
+        # What the drive answered. 5: it does not know the question, 0 and 6: nothing is wrong (Windows on BC-250, 29-12-2026)
+        if int(sense[1], 16) in _DRIVE_FAILED:
+            return Finding(ERROR, DRIVE, "The drive reported an error")
+        return Finding(INFO, DRIVE, "")
+    if provider == "Service Control Manager" and number in (7023, 7024, 7031, 7034) and values and values[0] in SERVICES:
+        return Finding(ERROR, values[0], "The service stopped by itself")
+    if provider == "Microsoft-Windows-NetworkProfile" and number == 10001:
+        return Finding(WARNING, "Network", "The network was gone")
+    if provider == "HidBth" and number == 2:
+        return Finding(WARNING, "Devices", "A Bluetooth device dropped out")
+    if (provider == "Microsoft-Windows-Resource-Exhaustion-Detector" and number == 2004
+            or provider == "Application Popup" and "virtual memory" in text.lower()):
+        return Finding(WARNING, BOARD, "The memory is almost full")
     if provider == "Microsoft-Windows-Kernel-Power" and number == 41:
         return Finding(CRITICAL, BOARD, "The board stopped without a normal shutdown")
     if provider == "Application Error" and number == 1000 and values:
@@ -72,6 +93,14 @@ def of_driver(text: str) -> tuple[int, str]:
     if _TROUBLE.search(text):
         return ERROR, "GPU timeout in the driver" if _TIMEOUT.search(text) else ""
     return (WARNING if _DOUBT.search(text) else INFO), ""
+
+
+def of_drawing(text: str) -> int:
+    """The level of a line the driver wrote about a program that draws. Two copies of one program share a cache on the
+    disk, and the second one is refused it: that is no fault."""
+    if match := _DRAWING.match(text):
+        return INFO if "disk_cache_notify_blob_insert" in text else ERROR if match[1] == "err" else WARNING
+    return INFO
 
 
 def of_app(level: int, text: str) -> str:

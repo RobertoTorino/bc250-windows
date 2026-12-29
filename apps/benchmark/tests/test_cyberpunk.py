@@ -50,12 +50,12 @@ def test_a_series_runs_five_times_and_four_count(tmp_path, qapp):
     done = []
     found.done.connect(lambda *args: done.append(args))
     found.start(threaded=False)
-    assert done == [(True, "4 runs count. Compare shows them.")]
-    assert len(found.copied) == 4 and all(games.FRAMETIMES in path.name for path in found.copied)
+    assert done == [(True, "5 runs count. Compare shows them.")]
+    assert len(found.copied) == runner.COUNTED and all(games.FRAMETIMES in path.name for path in found.copied)
     log = frames.read(found.copied[0])
     assert log.game == "Cyberpunk2077" and len(log.times) == 400
     first = ["space", "space", "down", "up", "enter", "3", "3", "3", "b", "enter"]
-    assert machine.pressed[:len(first)] == first and machine.pressed.count("b") == 5 and not machine.on
+    assert machine.pressed[:len(first)] == first and machine.pressed.count("b") == runner.RUNS and not machine.on
     options = {f"{g['group_name']}/{o['name']}": o["value"]
                for g in json.loads(machine.settings_file.read_text())["data"] for o in g["options"]}
     assert options["/graphics/presets/ResolutionScaling"] == "Off"
@@ -77,7 +77,7 @@ def test_a_series_writes_its_steps(tmp_path, qapp):
     found.start(threaded=False)
     steps = (tmp_path / "runs" / runner.STEPS).read_text(encoding="utf-8")
     assert "Start: Cyberpunk 2077" in steps and "Key space: sent, on cyberpunk-intro, 1.00" in steps
-    assert "Runs begun 1, ended" in steps and "Done: 4 counted" in steps
+    assert "Runs begun 1, ended" in steps and "Done: 5 counted" in steps
     assert "Game window: minimized, restored to 790x444" in steps     # before the keys (owner, 18-12-2026)
     assert "Game window: 790x444, brought to the front" in steps
 
@@ -129,4 +129,4 @@ def test_a_screen_that_does_not_come_asks_for_a_hand(tmp_path, qapp):
     asked = []
     found.hand.connect(lambda text: (asked.append(text), setattr(machine, "hidden", False)))
     found.start(threaded=False)
-    assert asked == [hand.todo(1, 5, CYBERPUNK.by_hand)] and machine.runs == 5
+    assert asked == [hand.todo("The warm-up", CYBERPUNK.by_hand)] and machine.runs == runner.RUNS

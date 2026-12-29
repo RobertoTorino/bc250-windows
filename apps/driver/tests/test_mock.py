@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The mock's steps and their order, and that nothing in the app but the log switch can write to Windows."""
+"""The mock's steps and their order, and that nothing in the app can write to Windows."""
 
 from __future__ import annotations
 
@@ -11,9 +11,8 @@ import pytest
 from gpu_driver import mock, recovery
 
 PACKAGE = Path(mock.__file__).resolve().parent
-# What could start a program, ask for an administrator or write. The app has it in one module only, the switch for the
-# driver's logs (the owner, 19 December 2026). What that module may touch is in test_game_logs.py.
-WRITER = "game_logs.py"
+# What could start a program, ask for an administrator or write. The switch for the driver's logs is core's driver_logs.py,
+# and what it may touch is in core/tests/test_driver_logs.py.
 FORBIDDEN = {"subprocess", "ctypes", "shutil", "multiprocessing", "socket", "urllib", "QProcess", "launch_in_terminal",
              "start_program", "system", "startfile", "popen", "write_text", "write_bytes", "unlink", "rmtree", "open",
              "SetValue", "SetValueEx", "CreateKey", "CreateKeyEx", "DeleteKey", "DeleteValue", "ShellExecuteExW"}
@@ -23,8 +22,6 @@ def test_nothing_in_the_app_can_change_the_board():
     """The owner, 15 December 2026: the app never does a real install by accident."""
     assert [p for p in PACKAGE.rglob("*") if p.is_file() and p.suffix not in (".py", ".pyc")] == []     # no script
     for path in PACKAGE.glob("*.py"):
-        if path.name == WRITER:
-            continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = ([alias.name.split(".")[0] for alias in node.names] if isinstance(node, ast.Import) else
                      [(node.module or "").split(".")[0], *(alias.name for alias in node.names)]

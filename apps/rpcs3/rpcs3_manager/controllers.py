@@ -4,7 +4,7 @@ play mode reads too. The window says when there is none (owner, 24-10-2026: a co
 timer left a game without one), since a game reads the controller that is there when it starts.
 
 The names are also the ones player 1 is written under (userdata.write_pads). RPCS3 names a controller by SDL's
-gamepad name too, with SDL 3.4 built in, where pygame-ce has SDL 2.32. Both name PlayStation, Xbox and Switch Pro
+gamepad name too, with SDL 3.4 built in, where pygame-ce has SDL 2.32. Both name PlayStation, XBOX and Switch Pro
 controllers the same, read in both versions' sources. SDL3 names a few newer models that SDL2 names otherwise (owner,
 07-12-2026: SDL2's names all the same, no SDL3 library in the app); RPCS3's own Pads settings set those.
 

@@ -4,8 +4,8 @@ value of Windows' registry when a game starts: the time until which they write a
 can turn it on). After that time nothing is logged, also when nobody turned it off.
 
 Reading needs no administrator. Setting the value does, so the window starts a second copy of the app for it through
-Windows' prompt (core's elevated.py), and that copy runs apply(). It is the only module of the app that writes to
-Windows. The app deletes no log."""
+Windows' prompt (core's elevated.py), and that copy runs apply(). Win GPU Driver has the switch
+as a button, and Win Game Benchmark turns it on for the warm-up of its driver test. No log is deleted here."""
 
 from __future__ import annotations
 

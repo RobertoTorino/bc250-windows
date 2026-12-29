@@ -72,7 +72,7 @@ Loader starts the PS5, PS4, PS3, PS2, PSP, PS Vita and XBOX 360 games.
 [Win DatStation](apps/datstation.md) has PlayStation console history, system versions, region codes and user
 guides.
 
-[Win Game Benchmark](apps/benchmark.md): Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's.
+[Win Game Benchmark](apps/benchmark.md): Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's.
 
 [Win Game Loader](apps/loader.md) starts PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games without Steam or GOG Galaxy open.
 
@@ -146,7 +146,7 @@ Every release comes with a `SHA256SUMS` file. See the [security policy](SECURITY
 
 ### Is it open source?
 
-Yes. The code of every app is on [GitHub](https://github.com/RobertoTorino/bc250-windows), under the licenses
+Yes. The code of every app is on [GitHub](https://github.com/RobertoTorino/bc250-windows), licensed under the terms
 below.
 
 ### What does the suite know about me?
@@ -161,17 +161,20 @@ use **Security → Report a vulnerability** instead, as the [security policy](SE
 
 ## License
 
-The suite is under GPL-3.0-or-later. Each app has its own `LICENSE`.
+The suite is licensed under GPL-3.0-or-later. Each application retains its own individual license.
 
-Generative AI tools made the icons, and they were then edited by hand in Photoshop. Generative AI tools also made the
-music of the video tours. The portal's welcome sound comes from Nexus Remix Studio, with a voice that Nexus TTS
-generated. The other sounds were made without AI:
+The icons were generated using AI tools and subsequently refined by hand in Photoshop. The music used in the video
+tours was also generated using AI tools.
 
-- the portal's intro sound, which its own code makes from arithmetic alone
-- the portal's sound on a controller action, made by hand in Audacity
-- Win PlayStation Quiz's music, made by hand in Audacity
+The portal's welcome sound was produced using Nexus Remix Studio, with a voice generated through Nexus TTS. All other
+sounds were created without AI assistance.
 
-They are all under the license of the app or tool they come with, like its code.
+The portal's intro sound is generated entirely through arithmetic operations in its own code
+(`tools/make_portal_sounds.py`). The portal's controller-action sound and the music for Win PlayStation Quiz were
+manually created in Audacity.
+
+All assets are distributed under the license applicable to their respective folders, in the same manner as the
+accompanying code.
 
 </div>
 </section>

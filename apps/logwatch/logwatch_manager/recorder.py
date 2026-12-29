@@ -5,7 +5,7 @@ standard library only, without Qt, and step() has no clock of its own, so the te
 The state is written with every look: how far each source was read, and that the recorder was alive. After a freeze or a
 power loss the first line says until when it ran.
 
-While Win Game Benchmark runs a series, only the driver's log and Windows' events are read, and the driver's once a
+While Win Game Benchmark runs a series, only the driver's log, Windows' events and the windows are read, and the driver's once a
 minute: a series measures the board, not the service."""
 
 from __future__ import annotations
@@ -23,11 +23,14 @@ from .records import CRITICAL, INFO, SERVICE, WARNING, Record, own
 from .store import Store
 
 # Seconds between two looks at a source
-EVERY = {"system": 2, "apps": 5, "driver": 10, "network": 10, "reports": 60, "counters": 1}
+EVERY = {"system": 2, "apps": 5, "driver": 10, "drawing": 10, "network": 10, "reports": 60, "log check": 60, "counters": 1, "windows": 5, "programs": 5,
+         "last lines": 60, "installs": 60}
 DRIVER_IN_A_SERIES = 60
 ALIVE = 10                              # s between two times the state is written without a new line
 TIDY = 3600
 SERIES = ("ready.json", "services-stopped")             # Win Game Benchmark's files while a series runs
+# And its file while a driver test runs. The baseline was measured with everything recorded, so only the log check waits
+DRIVER_TEST = ("win-game-benchmark-runs", "driver", "testing.txt")
 SERIES_AT_MOST = 12 * 3600              # s: a file from before a crash does not count
 NEWS = 900                              # s: a CRITICAL line from longer ago gets no message
 MESSAGE = 4000                          # lines at most in one write
@@ -49,7 +52,7 @@ class Recorder:
         self.open: dict[str, object] = {}
         self.due: dict[str, float] = {}
         self.saved = self.tidied = self.counted = 0.0
-        self.series = False
+        self.series = self.testing = False
 
     def _load(self) -> dict:
         try:
@@ -98,23 +101,28 @@ class Recorder:
         found = [key for key in ("driver", "sbl", "system", "apps") if key in chosen]
         if "games" in chosen and "apps" not in found:
             found.append("apps")                        # one reader has both: the emulators' output is beside the apps' logs
+        if "driver" in chosen:
+            found.append("drawing")
         if "system" in chosen:
-            found.append("reports")
+            found += ["reports", "windows", "installs"]
+        if "games" in chosen:
+            found += ["programs", "last lines"]
+        if not self.testing:
+            found.append("log check")                   # whatever is chosen: it is about what could be read
         if self.options.full:
             found += [key for key in ("counters", "network") if key in chosen]
         if self.series:
-            found = [key for key in found if key in ("driver", "system", "reports")]
+            found = [key for key in found if key in ("driver", "system", "reports", "windows")]
         return [key for key in found if key in self.makers]
 
     def in_series(self, now: float) -> bool:
-        for name in SERIES:
-            try:
-                changed = (self.home / SUITE / "win-game-benchmark" / name).stat().st_mtime
-            except OSError:
-                continue
-            if now - changed < SERIES_AT_MOST:
-                return True
-        return False
+        return any(self._there(now, "win-game-benchmark", name) for name in SERIES)
+
+    def _there(self, now: float, *place: str) -> bool:
+        try:
+            return now - self.home.joinpath(SUITE, *place).stat().st_mtime < SERIES_AT_MOST
+        except OSError:
+            return False
 
     def step(self, now: float) -> float:
         """One look at every source whose turn it is. Gives the seconds until the next one."""
@@ -122,9 +130,10 @@ class Recorder:
         failed: OSError | None = None
         if self.due.get("series", 0) <= now:
             self.due["series"] = now + 5
+            self.testing = self._there(now, *DRIVER_TEST)
             if self.in_series(now) != self.series:
                 self.series = not self.series
-                lines.append(self.say(now, "A benchmark series runs: only the driver's log and Windows' events are recorded."
+                lines.append(self.say(now, "A benchmark series runs: only the driver's log, Windows' events and the windows are recorded."
                                       if self.series else "The benchmark series is over: everything is recorded again."))
         wanted = self._wanted()
         for key in list(self.open):
@@ -140,10 +149,14 @@ class Recorder:
                 try:
                     self.store.count(datetime.fromtimestamp(now).strftime("%Y-%m-%d"), self.open[key].HEADER,
                                      self.open[key].line(now))
+                    lines += self.open[key].news()
                 except OSError as error:                # after the other sources' lines, which are read by now
                     failed = error
             else:
                 lines += self._read(key, now)
+        for source in list(self.open.values()):         # a program that failed: what its own log says
+            if lines and hasattr(source, "told"):
+                lines += source.told(lines, now)
         self._add(lines, now)
         if failed:
             raise failed

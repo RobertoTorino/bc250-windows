@@ -126,7 +126,7 @@ class Store:
         base.execute("COMMIT")
 
     def count(self, day: str, header: str, line: str) -> None:
-        """A line of the counters: kept beside the day's lines, for the graphs and the zip, and not searched."""
+        """A line of the counters: kept beside the day's lines, and not searched."""
         path = self.folder / (day + COUNTERS)
         new = not path.exists()
         with path.open("a", encoding="utf-8", newline="\n") as out:

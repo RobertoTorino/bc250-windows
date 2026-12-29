@@ -391,6 +391,8 @@ WEBSITE_BLOCKS = [
     ("#ff5a0014", "The orange glow behind the title and And more (8 %)."),
     ("#1e9bff12", "The box with the line on what comes next (7 %)."),
     ("#1e9bff59", "That box's edge (35 %)."),
+    ("#1e9bff4c", "The blue glow behind the large ring of Scores (30 %)."),
+    ("#2ebd8a", "The green glow behind Geekbench's part on Scores (10 %)."),
     ("#1e9bff1a", "The blue glow behind a part (10 %)."),
     ("#1e9bff1f", "The blue glow around a picture (12 %)."),
     ("#1e9bff26", "The glow of a box under the pointer (15 %)."),
@@ -400,13 +402,21 @@ WEBSITE_BLOCKS = [
     ("#1e9bffb2", "The glow of the play symbol (70 %)."),
     ("#1e9bffcc", "The glow of the main button under the pointer (80 %)."),
 ]
-# The colors the trend page's code draws with (dev/website/nexus_website/trend.py)
+# The colors the trend page's code draws with (dev/website/nexus_website/trend.py, scores.py and peaks.py)
 WEBSITE_GRAPHS = [
     ("#2bb88c", "The first game."),
     ("#b8891a", "The second game."),
     ("#a77bdb", "The third game."),
     ("#cfe9ff", "The ring of a point in Home's small graph."),
     ("#9fd4ff", "The bright middle of a run line."),
+    ("#a77bdb", "A Radeon card on Scores."),
+    ("#2bb88c", "A GeForce card on Scores."),
+    ("#ff9d1e", "The time of a shader on Scores."),
+    ("#2ebd8a", "A peak: better than the line."),
+    ("#4fe3ae", "A peak's edge and its words."),
+    ("#ff5a00", "A valley: worse than the line."),
+    ("#ff8a45", "A valley's edge and its words."),
+    ("#1e9bff", "The line of the peaks, where nothing changed."),
 ]
 # The website's font sizes, read from its stylesheet: the selector and what it is
 WEBSITE_SIZES = [
@@ -423,6 +433,13 @@ WEBSITE_SIZES = [
     (".tile b", "The large number in a box"),
     (".tile .game", "A game's frame rate in a box"),
     (".tile small", "The caption in a box"),
+    (".level b", "The card at the top of Scores"),
+    (".ring .big", "The number in a ring on Scores"),
+    (".rival h3", "A graphics card's name on Scores"),
+    (".under h3", "A test's name on Scores"),
+    (".geekbench h2", "Geekbench's name on Scores"),
+    (".total b", "Geekbench's total score on Scores"),
+    (".peaks .change", "The percentage at a peak or a valley"),
     (".legal, .legal h4", "The license and the disclaimer on Home"),
     (".sitefoot p", "The line with the license and the disclaimer on the other pages"),
 ]
@@ -450,7 +467,37 @@ These are the owner's decisions:
 - No result is dropped from Driver trends while its version is on it. The start and the 10 newest versions are.
 - "Powered by" with the Nagi logo is on this website only. On Driver trends it is in a box as high as the title's first
   line.
+- Scores opens with the board's 3DMark score in a large ring, with a ring for each known graphics card under it
+  (28-12-2026). A ring is three quarters of a circle, with lit segments, a glow and a white needle.
+- Scores is on the website only when every number on it was measured (28-12-2026).
+- Geekbench has a part of its own on Scores, with its total score and its tests as peaks (29-12-2026). The line is the
+  total score at first, which shows what the board is good at. With a newer driver, the line is our start.
+- Every benchmark runs six times: the first run warms up and does not count, and the result is the average of the other
+  five (29-12-2026). The lowest and the highest run are beside a score, as no single run is the truth.
+- Home's license and disclaimer also have a part about the website and its design (29-12-2026).
 - A trial version of a game is named as one, such as Far Cry 6 [Trial version].
+
+### The website's designs to use again
+
+A new page takes its drawings from this list (owner, 29-12-2026). Pick the one that fits what the numbers say. What they
+have in common: strong colors that glow on near-black, large numbers, and a drawing that shows good or bad at a glance. A
+plain list of bars alone looks dead.
+
+| Design | What it looks like | Use it for | Where it is |
+| --- | --- | --- | --- |
+| The run lines | A landscape of glowing lines behind each other, one for each run. They rise one after the other. | The top of a page, from real frame times | `run_lines()` in `trend.py` |
+| The peaks | Green mountains above a glowing line, orange valleys below it, with the percentage at each. The same landscape stands behind it three times. | Up to about eleven results that go up or down | `peaks()` in `peaks.py` |
+| The ring | Three quarters of a circle in lit segments, with a glow, a white needle and the number in the middle. Marks beside it show other values. | One score against a highest value, large or small | `ring()` in `scores.py` |
+| The duel | Two rings in each other, one for each system, with the lead in the middle and both numbers under it. | Two systems against each other in one game | `.duel` and `.gauge` in the report |
+| The beams | A glowing bar for each system, with a white mark for every run on it. | The details under a duel | `.beam` in the report |
+| The graph of versions | A thick glowing line with a dot for each version, the newest one white, and 100% dashed. | One game or an average over driver versions | `panel()` in `trend.py` |
+| The picture card | A picture on top, with the name, the number and a small ring under it. | A test or a game that has a picture of its own | `scene_card()` in `scores.py` |
+| The wide picture | A ring at the left and an explanation at the right, over a dark picture as wide as the page. | One thing that needs words | `shader_part()` in `scores.py` |
+| The large number | A title in two colors at the left and a very large glowing number at the right. | The start of a part with one total score | `geekbench_part()` in `scores.py` |
+| The boxes | Three boxes beside each other, each with a large number and a few words. | Results of one version in short | `tiles()` in `trend.py` |
+
+The code is in `dev/website/nexus_website/`. The report is `dev/website/results/benchmark-2026-12.html`, with its style at
+the top of the file. Every drawing needs a line of words under it that says what you see and what is better.
 """
 
 # A stylesheet and the listing of its colors, the wiki's and the website's: the two must name the same colors.

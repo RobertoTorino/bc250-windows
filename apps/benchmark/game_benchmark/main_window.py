@@ -18,7 +18,7 @@ from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFileIconProvider, QFrame, QHBoxLayout, QHeaderView, QScrollArea,
                              QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bc250_core import applog, keep
+from bc250_core import applog, instance, keep
 from bc250_core.full import before, design, glyphs, popups
 from bc250_core.full.view import GameBox, InfoSymbol, PageButton, SymbolButton
 from bc250_core.full.window import EVERY, FullWindow
@@ -28,7 +28,7 @@ from bc250_core.programs import STEAM
 from bc250_core.widgets import InfoButton, about
 
 from . import (APP_NAME, INFO, LOGO_PATH, __version__, board, frames, games, history, logs, measures, names, profiles,
-               driver_bench, ready, report, runner)
+               driver_bench, ready, report, runner, well_known)
 from .charts import Bars, Lines, heading, legend, set_heading, without
 from .driver_page import DriverPage
 from .hand import HandAlert
@@ -147,17 +147,14 @@ class MainWindow(FullWindow):
         self.edit_button = SymbolButton(glyphs.edit, "Edit: open the log in your text editor")
         self.delete_button = SymbolButton(glyphs.delete, "Delete: choose which of the selected logs to delete")
         self.folder_button = SymbolButton(glyphs.folder, "Folder: show the log in its folder")
-        self.baseline_button = SymbolButton(glyphs.save, "Baseline: compare every later driver with this result")
         self.own_buttons = ((), (), (), (self.save_button,),
-                            (self.view_button, self.edit_button, self.delete_button, self.folder_button),
-                            (self.baseline_button,))
+                            (self.view_button, self.edit_button, self.delete_button, self.folder_button), ())
         for button, action in ((self.play_button, self.start), (self.stop_button, self.stop),
                                (self.add_button, self.add_bazzite), (self.refresh_button, self.refresh),
                                (self.log_button, self.open_log),
                                (self.exit_button, self.exit), (self.save_button, self.save_report),
                                (self.view_button, self.view_log), (self.edit_button, self.edit_log),
-                               (self.delete_button, self.delete_logs), (self.folder_button, self.open_folder),
-                               (self.baseline_button, self.keep_baseline)):
+                               (self.delete_button, self.delete_logs), (self.folder_button, self.open_folder)):
             button.clicked.connect(lambda _checked=False, action=action: action())
         row = [self.play_button, self.stop_button, self.add_button, self.refresh_button,
                self.info_button, self.log_button, self.exit_button]
@@ -176,6 +173,7 @@ class MainWindow(FullWindow):
         self.run_page, self.previous_page, self.runs_page = RunPage(), PreviousPage(), RunsPage()
         self.driver_page = DriverPage()
         self.driver_page.moved.connect(self.moved)
+        self.driver_page.baseline.clicked.connect(self.keep_baseline)
         self.pages = QStackedWidget()
         for page in (self._scroll(self.run_page), self._scroll(self.previous_page), self.runs_page,
                      self._scroll(self._compare_page()), self._logs_page(), self._scroll(self.driver_page)):
@@ -443,12 +441,10 @@ class MainWindow(FullWindow):
         idle = not running and not self.preparing and self.bench is None
         if self.page == DRIVER:
             self.play_button.setEnabled(idle)
-            self.play_button.setToolTip(f"Start: test the driver, {driver_bench.RUNS} runs of each part")
+            self.play_button.setToolTip("Start: choose what to test, and test the driver")
             self.stop_button.setEnabled(self.bench is not None and not self.bench.stopping)
             self.stop_button.setToolTip("Stop: end the driver test after this run")
             self.log_button.setEnabled((self.runs_folder / runner.STEPS).is_file())
-            self.baseline_button.setEnabled(self.bench is None and self.driver_page.new is not None and
-                                            self.driver_page.new.name != self.settings.value(BASELINE_KEY, ""))
             return
         self.play_button.setEnabled(idle and profile is not None)
         self.play_button.setToolTip(f"Resume: {runner.left(saved)} runs left" if saved and not running else
@@ -526,7 +522,7 @@ class MainWindow(FullWindow):
     def start(self) -> None:
         """Play: the driver test on its own page, the chosen game's series on the others."""
         if self.page == DRIVER:
-            self.start_driver()
+            self.choose_tests()
         else:
             self.start_series()
 
@@ -539,14 +535,33 @@ class MainWindow(FullWindow):
         self.say("The driver test stops after this run.")
         self.show_buttons()
 
-    def start_driver(self) -> None:
+    def choose_tests(self) -> None:
+        """Play asks which tests to run (owner, 29-12-2026). One that is not installed is named, and cannot be chosen."""
+        if self.bench is not None or self.series is not None or self.preparing:
+            return
+        menu = popups.Menu(self)
+        there = tuple(key for key in driver_bench.ALL if self.tool.installed(key))
+        names = {driver_bench.OURS: "Parts of the driver", **{test.key: test.name for test in well_known.TESTS}}
+        for name, chosen in (("All tests" if len(there) == len(driver_bench.ALL) else "All that are installed", there),
+                             *((names[key], (key,)) for key in (driver_bench.OURS, *(test.key for test in well_known.TESTS)))):
+            ready_ = all(key in there for key in chosen)
+            minutes = round(driver_bench.seconds(chosen) / 60)
+            menu.add(glyphs.play, f"{name}, {f'about {minutes} minutes' if ready_ else 'not installed'}",
+                     lambda chosen=chosen: self.start_driver(chosen)).setEnabled(ready_)
+        menu.open_under(self.play_button)
+
+    def start_driver(self, chosen: tuple[str, ...] = driver_bench.ALL) -> None:
         if self.bench is not None or self.series is not None or self.preparing:
             return
         if open_ := [profile.title for profile in profiles.PROFILES if self.machine.running(profile.program)]:
             self.say(f"Close {open_[0]} first. A game takes the GPU from the driver test.")
             return
-        applog.action("Start the driver test")
-        self.bench = driver_bench.Bench(self.runs_folder / driver_bench.FOLDER, self.tool)
+        if others := self.tool.in_the_way(chosen):
+            applog.result(f"No driver test: {others}", logging.WARNING)
+            self.say(others)
+            return
+        applog.action(f"Start the driver test: {', '.join(chosen)}")
+        self.bench = driver_bench.Bench(self.runs_folder / driver_bench.FOLDER, self.tool, chosen)
         self.say("")                                # the page's own top card says how far it is
         self.bench.running.connect(self.driver_page.show_running)
         self.driver_page.show_running("Looking at the board", 0, 1)
@@ -572,6 +587,7 @@ class MainWindow(FullWindow):
         if result is not None:
             self.driver_page.show_done()
             applog.result("The driver test is done.")
+        instance.raise_window(self)                 # 3DMark and the browser were in front of it, also after a test that failed
         self.say(text, logging.INFO if not text or text.startswith("Stopped") else logging.ERROR)
         self.show_buttons()
         self.play_button.setFocus()
@@ -586,6 +602,8 @@ class MainWindow(FullWindow):
         self.settings.setValue(BASELINE_KEY, result.name)
         self.settings.sync()
         applog.change(f"The driver baseline: {result.driver}, {result.name}")
+        self.driver_page.baseline.show_kept(True)
+        self.play_button.setFocus()                 # a gray button cannot have it
         self.say("Kept. Every later driver test is compared with this one.")
         self.show_buttons()
 
@@ -794,8 +812,8 @@ class MainWindow(FullWindow):
                 alone.append(history.Run(entry.path.name, entry.game, entry.log.system, entry.path.stat().st_mtime,
                                          f"{found.avg:.1f}", {**entry.values, history.LOW: f"{found.low1:.1f}"}))
         series += history.put_together(alone)
-        places = {run["file"]: (number, found.board) for found in series
-                  for number, run in enumerate(found.runs, 1) if run["file"]}
+        places = {run["file"]: (place + 1, found.board) for found in series
+                  for place, run in zip(history.places(found.runs), found.runs) if run["file"] and place is not None}
         self.shown_runs = []
         for entry, times in self.counted():
             number, values = places.get(entry.path.name, (None, {}))
@@ -814,7 +832,7 @@ class MainWindow(FullWindow):
         self.lines.show_times({system: frames.middle(found) for system, found in runs.items()})
         counted = " and ".join(f"{len(found)} {system}" for system, found in runs.items())
         few = any(len(found) < 3 for found in runs.values())
-        self.runs_info.set_text(f"The median of {counted} runs. The white line runs from the worst run to the best."
+        self.runs_info.set_text(f"The average of {counted} runs. The white line runs from the worst run to the best."
                                 + (" Record at least 3 runs on each." if few else ""))
         self.show_buttons()
 

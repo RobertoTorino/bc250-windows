@@ -25,7 +25,7 @@ from pathlib import Path
 from bc250_core import applog
 from bc250_core.platform import SUITE
 
-from . import APP_ID, EXE_NAME, events, places, sources, startlog
+from . import APP_ID, EXE_NAME, coverage, events, places, programs, sources, startlog
 from .recorder import Recorder
 
 NAME = "LogwatchService"
@@ -40,23 +40,38 @@ BELOW_NORMAL = 0x4000
 WHY = {STOP: "it was turned off", SHUTDOWN: "Windows closes", PRESHUTDOWN: "Windows closes"}
 
 
-def make_recorder(notify=lambda: None) -> Recorder:
+def windows_folder() -> Path:
+    """Asked of Windows itself: the service does not trust the environment (places.py)."""
+    room = ctypes.create_unicode_buffer(260)
+    ctypes.WinDLL("kernel32").GetWindowsDirectoryW(room, 260)
+    return Path(room.value)
+
+
+def make_recorder(log: logging.Logger, notify=lambda: None) -> Recorder:
     """The recorder with the sources of this board, for the user the service was turned on for."""
     told = json.loads(places.install().read_text(encoding="utf-8"))
     home, config = Path(told["home"]), Path(told["config"])
-    reports = places.data().parents[1] / "Microsoft" / "Windows" / "WER"
+    everyone = places.data().parents[1]                     # %ProgramData%
+    reports = everyone / "Microsoft" / "Windows" / "WER"
+    drawing = everyone / "amdgpu-wddm" / "logs" / "games"
 
     def sensors():
         from bc250_core.sensors import DriverTool, Sensors
         return Sensors(driver=DriverTool(interval=5))           # the driver's tool costs 75 ms: not each second
     makers = {
         "driver": lambda memory, _o: sources.DriverLog(memory, sources.booted),
+        "drawing": lambda memory, _o: sources.DrawingLogs(drawing, memory),
+        "log check": lambda memory, _o: coverage.LogCheck(memory),
         "sbl": lambda memory, _o: startlog.StartLog(memory, sources.booted),
         "system": lambda memory, o: events.Events(memory, o.full, o.weeks),
         "apps": lambda memory, _o: sources.AppLogs(home, memory),
         "reports": lambda memory, _o: sources.CrashReports(reports, memory),
         "counters": lambda _m, _o: sources.Counters(sensors),
         "network": lambda _m, _o: sources.Network(),
+        "windows": lambda memory, _o: sources.WindowLines(home, memory, Helper(log)),
+        "programs": lambda memory, _o: programs.ThreeDMark(home.parents[1], memory),
+        "last lines": lambda _m, _o: programs.LastLines(home.parents[1]),
+        "installs": lambda memory, _o: programs.DriverInstalls(windows_folder(), everyone, memory),
     }
     return Recorder(places.days(), places.state(), home, config / SUITE / f"{APP_ID}.ini", makers, sources.versions, notify)
 
@@ -168,7 +183,7 @@ def main() -> int:
         handle = advapi.RegisterServiceCtrlHandlerExW(NAME, handler, None)
         report(START_PENDING)
         try:
-            loop = Loop(make_recorder(notify), log)
+            loop = Loop(make_recorder(log, notify), log)
             report(RUNNING)
             threading.Thread(target=loop.watch, name="watch", daemon=True).start()
             loop.run()
@@ -188,10 +203,52 @@ def main() -> int:
 SERVICE_LOG = "logwatch-service"
 
 
+class Helper:
+    """The program that looks at the windows (windows.py), in the user's session. It is the service's own copy, which only an
+    administrator can change, and it has the user's rights."""
+
+    AGAIN = 30                          # s before a helper that ended, or a user who was not there, is tried again
+
+    def __init__(self, log: logging.Logger) -> None:
+        self.log, self.process, self.next = log, 0, 0.0
+
+    def keep(self, now: float) -> None:
+        kernel = _kernel()
+        if self.process and kernel.WaitForSingleObject(self.process, 0) == 0:       # it ended
+            kernel.CloseHandle(self.process)
+            self.process = 0
+        if not self.process and now >= self.next:
+            self.next = now + self.AGAIN
+            self.process = in_session(places.program() / f"{EXE_NAME}.exe", "--watch", self.log) or 0
+
+    def stop(self) -> None:
+        if self.process:
+            kernel = _kernel()
+            kernel.TerminateProcess(self.process, 0)            # it only adds whole lines to a file
+            kernel.WaitForSingleObject(self.process, 3000)
+            kernel.CloseHandle(self.process)
+            self.process = 0
+
+
+def _kernel():
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CloseHandle.argtypes = [w.HANDLE]
+    kernel.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
+    kernel.TerminateProcess.argtypes = [w.HANDLE, w.UINT]
+    return kernel
+
+
 def show_message(log: logging.Logger) -> bool:
     """The app with --notify, as the user who is signed in. False when nobody is."""
     told = json.loads(places.install().read_text(encoding="utf-8"))
-    program = Path(told["home"]) / SUITE / APP_ID / "app" / f"{EXE_NAME}.exe"
+    process = in_session(Path(told["home"]) / SUITE / APP_ID / "app" / f"{EXE_NAME}.exe", "--notify", log)
+    if process:
+        _kernel().CloseHandle(process)
+    return process is not None
+
+
+def in_session(program: Path, argument: str, log: logging.Logger) -> int | None:
+    """Starts *program* as the user who is signed in, and gives its handle. None when nobody is, 0 when it did not start."""
     kernel, terminal = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("wtsapi32", use_last_error=True)
     advapi, userenv = ctypes.WinDLL("advapi32", use_last_error=True), ctypes.WinDLL("userenv", use_last_error=True)
 
@@ -211,20 +268,19 @@ def show_message(log: logging.Logger) -> bool:
     kernel.CloseHandle.argtypes = [w.HANDLE]
     token, room = w.HANDLE(), ctypes.c_void_p()
     if not terminal.WTSQueryUserToken(kernel.WTSGetActiveConsoleSessionId(), ctypes.byref(token)):
-        return False
+        return None
     try:
         if not program.is_file():
-            return True
+            return 0
         userenv.CreateEnvironmentBlock(ctypes.byref(room), token, False)
         start, made = Startup(cb=ctypes.sizeof(Startup), desktop="winsta0\\default"), Process()
-        line = ctypes.create_unicode_buffer(subprocess.list2cmdline([str(program), "--notify"]))
+        line = ctypes.create_unicode_buffer(subprocess.list2cmdline([str(program), argument]))
         if advapi.CreateProcessAsUserW(token, str(program), line, None, None, False, 0x400, room, os.path.dirname(program),
                                        ctypes.byref(start), ctypes.byref(made)):        # a Unicode environment
-            kernel.CloseHandle(made.process)
             kernel.CloseHandle(made.thread)
-        else:
-            log.error("The message could not be shown (error %s)", ctypes.get_last_error())
-        return True
+            return made.process
+        log.error("%s could not be started for the user (error %s)", argument, ctypes.get_last_error())
+        return 0
     finally:
         if room:
             userenv.DestroyEnvironmentBlock(room)

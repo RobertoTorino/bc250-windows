@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window, core's full-screen template (full/pages.py) with two pages.
 
-Driver: what this board's GPU runs (driver.py), and the switch for the driver's logs (game_logs.py). Both are real.
+Driver: what this board's GPU runs (driver.py), and the switch for the driver's logs (core's driver_logs.py). Both are real.
 Practice: the install (mock.py) and the way back (recovery.py), which have made-up values of their own. No button of
 that page can change Windows."""
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from bc250_core import applog, elevated
+from bc250_core import applog, driver_logs, elevated
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, ValueBox, rows
@@ -17,7 +17,7 @@ from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import open_path
 from bc250_core.theme import STATE_COLORS
 
-from . import INFO, ROOT, __version__, driver, game_logs, mock, recovery
+from . import INFO, ROOT, __version__, driver, mock, recovery
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/driver/"
 FOOTER, NAGI = "Powered by", ROOT / "images" / "nagi-lockup-dark.svg"    # the logo says the name
@@ -66,7 +66,7 @@ QUESTIONS = {row[0]: row[4] for row in (*INSTALL, *RECOVERY, *RESTARTS)}
 
 
 class MainWindow(PagedWindow):
-    def __init__(self, read=driver.read, minutes_left=game_logs.minutes_left, count=game_logs.count,
+    def __init__(self, read=driver.read, minutes_left=driver_logs.minutes_left, count=driver_logs.count,
                  launch=elevated.ElevatedProcess) -> None:
         super().__init__(INFO, WIKI_URL, FOOTER, logo=NAGI)
         self.read, self.minutes_left, self.count = read, minutes_left, count
@@ -127,7 +127,7 @@ class MainWindow(PagedWindow):
         self.record_button.setEnabled(ours)
         self.record_button.set_lit(bool(left))
         self.stop_button.setEnabled(bool(left) and not self.admin.busy)
-        self.folder_button.setEnabled(game_logs.folder().is_dir())
+        self.folder_button.setEnabled(driver_logs.folder().is_dir())
         self.driver_hint = LOGS_ON if left else LOGS_OFF
         if self.page == 0 and self.hint != self.driver_hint:
             self.hint = self.driver_hint
@@ -141,7 +141,7 @@ class MainWindow(PagedWindow):
 
     def choose_minutes(self) -> None:
         menu = popups.Menu(self)
-        for minutes in game_logs.CHOICES:
+        for minutes in driver_logs.CHOICES:
             menu.add(glyphs.record, f"{minutes} minutes", lambda minutes=minutes: self.set_logs(minutes))
         menu.open_under(self.record_button)
 
@@ -156,13 +156,13 @@ class MainWindow(PagedWindow):
         self.look()
 
     def logs_set(self, code: int) -> None:
-        if code == game_logs.DONE:
+        if code == driver_logs.DONE:
             self.logs_on = bool(self.asked_minutes)
             applog.change("The driver's logs: " + (f"on for {self.asked_minutes} minutes" if self.logs_on else "off"))
             self.say("")
             self.look()
         else:
-            self.logs_not_set(game_logs.WORDS.get(code, f"The app's helper ended with code {code}."))
+            self.logs_not_set(driver_logs.WORDS.get(code, f"The app's helper ended with code {code}."))
 
     def logs_not_set(self, why: str, level: int = logging.ERROR) -> None:
         self.look()
@@ -170,7 +170,7 @@ class MainWindow(PagedWindow):
 
     def open_folder(self) -> None:
         applog.action("Open the folder with the driver's logs")
-        if not open_path(game_logs.folder()):
+        if not open_path(driver_logs.folder()):
             self.say("Windows could not open the folder.", logging.ERROR)
 
     # --- The practice ------------------------------------------------------------------------------------------

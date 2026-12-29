@@ -88,7 +88,8 @@ The app deletes no log, and it sends none. To share one, open the folder and sen
 log can hold the paths of your games, and a path can hold your user name.
 
 The app has a log of its own too. It says which driver the GPU runs, when the driver's logs went on or off, and why that
-failed. A step on the Practice page is in it as practice. [Logwatch Manager](logwatch.md) reads the app's log.
+failed. A step on the Practice page is in it as practice. [Logwatch Manager](logwatch.md) reads the app's log
+and the driver's logs.
 
 ## The Practice page
 

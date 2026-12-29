@@ -13,7 +13,7 @@ import pytest
 
 from logwatch_manager import APP_ID, ROOT, ignored, options, store
 from logwatch_manager.records import CRITICAL, ERROR, INFO, Record
-from logwatch_manager.recorder import EVERY, Recorder
+from logwatch_manager.recorder import DRIVER_TEST, EVERY, Recorder
 
 NOW = datetime(2026, 12, 27, 12).timestamp()
 
@@ -126,6 +126,23 @@ def test_a_benchmark_series_gets_the_lightest_state(board):
     recorder.step(NOW + 80)
     assert "network" in board.polled
     assert sum("series" in text for text in board.texts()) == 2
+
+
+def test_during_a_driver_test_only_the_log_check_waits(board):
+    recorder = board.recorder()
+    recorder.makers = {**recorder.makers, "log check": lambda _m, _o: Fake("log check", board)}
+    recorder.step(NOW)
+    assert "log check" in board.polled
+    mark = board.home.joinpath("bc250-windows-suite", *DRIVER_TEST)
+    mark.parent.mkdir(parents=True)
+    mark.write_text("")
+    import os
+    os.utime(mark, (NOW, NOW))
+    recorder.step(NOW + 10)
+    board.polled.clear()
+    for second in range(12, 90, 2):
+        recorder.step(NOW + second)
+    assert "log check" not in board.polled and {"driver", "system", "apps", "network"} <= set(board.polled)
 
 
 def test_a_message_only_for_news(board):

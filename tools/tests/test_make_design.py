@@ -5,6 +5,7 @@ colors their listings name, so a color added to one of them is added to DESIGN.m
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -61,6 +62,19 @@ def test_the_websites_part_has_its_rules_and_the_sizes_its_stylesheet_has(tmp_pa
     sheet.write_text(css.replace("color: silver; font-size: 13px;", "color: silver; font-size: 12px;"), encoding="utf-8")
     assert "| The license and the disclaimer on Home | 12px |" in make_design.website_section(tmp_path)
     assert {"#c0c0c0", "#1e9bffcc"} <= make_design.stylesheet_colours("a { color: silver; b: rgba(30, 155, 255, .8); }")
+
+
+def test_every_design_to_use_again_is_where_the_list_says():
+    """The website's drawings are kept for a new page (owner, 29-12-2026), so the list may not name one that is gone."""
+    listed = make_design.website_section().split("### The website's designs to use again")[1].split("###")[0]
+    places = re.findall(r"\| `(\w+)\(\)` in `(\w+\.py)` \|", listed)
+    assert {name for name, _ in places} >= {"run_lines", "peaks", "ring", "panel", "scene_card"}
+    code = make_design.ROOT / "dev/website/nexus_website"
+    for name, module in places:
+        assert f"\ndef {name}(" in (code / module).read_text(encoding="utf-8"), f"{module} has no {name}()"
+    report = (make_design.ROOT / "dev/website/results/benchmark-2026-12.html").read_text(encoding="utf-8")
+    for name in ("duel", "gauge", "beam"):
+        assert f"`.{name}`" in listed and f"\n.{name} {{" in report
 
 
 def test_check_lists_changed_and_unused_samples(tmp_path):

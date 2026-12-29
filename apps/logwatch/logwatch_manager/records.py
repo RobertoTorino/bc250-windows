@@ -17,6 +17,9 @@ SERVICE = "Logwatch Service"
 # What kind of line one of our own apps wrote (owner, 27-12-2026): Logwatch | INFO | Win Loader | ACTION | text
 KINDS = ("START", "ACTION", "RESULT", "CHANGE", "END")
 LONGEST = 8000                          # characters of one line: a longer one is cut
+# A window's title and a message's words can be anything, so no mask knows what is private in them. They stand at the end of
+# a line, and go out of it as a whole
+TITLE, SAYS, GAVE = " | Title: ", " | It says: ", " | In full: "
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +35,12 @@ class Record:
     def day(self) -> str:
         """The day it belongs to, in the board's own time: its file."""
         return datetime.fromtimestamp(self.time).strftime("%Y-%m-%d")
+
+
+def without_free_text(text: str) -> str:
+    """*text* without the title of a window, the words of a message and a screen's description, which has its serial number."""
+    ends = [text.index(mark) for mark in (TITLE, SAYS, GAVE) if mark in text]
+    return text[:min(ends)] + " | <left out>" if ends else text
 
 
 def own(name: str, level: int, text: str, time: float, finding: str = "") -> Record:

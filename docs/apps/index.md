@@ -23,7 +23,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 |---|---|
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games. |
 | ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Shows whether the GPU runs the suite's driver, turns the driver's logs on and off, and practices its install and the way back. |
-| ![](../assets/apps/benchmark.webp){ .app-icon } [Win Game Benchmark](benchmark.md) | Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's. |
+| ![](../assets/apps/benchmark.webp){ .app-icon } [Win Game Benchmark](benchmark.md) | Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's. |
 
 **System**: handy tools around the board.
 

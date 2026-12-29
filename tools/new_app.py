@@ -60,6 +60,7 @@ class Suite:
     core: str                           # "bc250_core"
     tag_prefix: str = ""                # the suite's TAG_PREFIX: "win-"
     pyqt: str = ""                      # core's PyQt6 specifier: ">=6.11,<7", which tools/move_requirement.py moves
+    pygame: str = ""                    # the portal's of pygame-ce, which reads the controller for core's Keys
 
     @property
     def prefix(self) -> str:
@@ -90,7 +91,7 @@ def read_suite(root: Path) -> Suite:
         raise SystemExit(f"{root}/core has no core package (one folder with __init__.py)")
     tag_prefix = (folder / "TAG_PREFIX").read_text(encoding="utf-8").strip() if (folder / "TAG_PREFIX").is_file() else ""
     return Suite(folder, consts["APP_NAME"], consts["APP_ID"], site[1].rstrip("/") + "/" if site else "",
-                 categories, cores[0], tag_prefix, pyqt_specifier(root))
+                 categories, cores[0], tag_prefix, pyqt_specifier(root), pygame_specifier(folder))
 
 
 def pyqt_specifier(root: Path) -> str:
@@ -103,6 +104,14 @@ def pyqt_specifier(root: Path) -> str:
         if found:
             return found[1]
     raise SystemExit("core/pyproject.toml requires no PyQt6")
+
+
+def pygame_specifier(folder: Path) -> str:
+    """The pygame-ce specifier of the portal: without the package a controller does not work a new app."""
+    found = re.search(r"^pygame-ce([<>=!~,.\d]+)", (folder / "portal" / "requirements.txt").read_text(encoding="utf-8"), re.M)
+    if not found:
+        raise SystemExit("portal/requirements.txt requires no pygame-ce")
+    return found[1]
 
 
 @dataclass
@@ -750,7 +759,7 @@ GPL-3.0-or-later, see [LICENSE](LICENSE).
 '''
 
 GITIGNORE = "# SPDX-License-Identifier: GPL-3.0-or-later\n/.idea/\n.DS_Store\n__pycache__/\n*.pyc\n\n.pytest_cache/\n"
-REQUIREMENTS = "# SPDX-License-Identifier: GPL-3.0-or-later\nPyQt6@PYQT@\n"
+REQUIREMENTS = "# SPDX-License-Identifier: GPL-3.0-or-later\nPyQt6@PYQT@\npygame-ce@PYGAME@\n"
 REQUIREMENTS_DEV = "# SPDX-License-Identifier: GPL-3.0-or-later\n-r requirements.txt\npytest>=8\n"
 
 MANIFEST_ENTRY = '''[apps.@NAME@]
@@ -782,7 +791,7 @@ launchers = ["%LOCALAPPDATA%\\\\@VENV_ID@\\\\@APP_ID@\\\\app\\\\@EXE@.exe"]
 '''
 CATALOG_SOURCE = '''[[dependency.source]]
 owner = "@NAME@"
-specifier = "@PYQT@"
+specifier = "@SPECIFIER@"
 '''
 
 INDEX_ROW = "| ![](../assets/apps/@NAME@.webp){ .app-icon } [@APP_NAME@](@NAME@.md) | @SUMMARY@ |\n"
@@ -799,7 +808,7 @@ def fill(template: str, app: NewApp, suite: Suite) -> str:
              "SUMMARY_QUOTED": app.summary.replace("\\", "\\\\").replace('"', '\\"'),
              "SUITE": suite.folder.name, "SUITE_NAME": suite.name, "VENV_ID": suite.app_id, "WIKI": suite.wiki,
              "CORE": suite.core,
-             "TAG": f"{suite.tag_prefix}{app.name}", "EXE": app.exe, "PYQT": suite.pyqt}
+             "TAG": f"{suite.tag_prefix}{app.name}", "EXE": app.exe, "PYQT": suite.pyqt, "PYGAME": suite.pygame}
     out = template
     for word, value in words.items():
         out = out.replace(f"@{word}@", value)
@@ -1018,18 +1027,20 @@ def write_app(root: Path, suite: Suite, app: NewApp) -> list[Path]:
     # The development venv (./test.sh, the wiki) takes in every app's requirements-dev.txt.
     requirements = suite.folder / "requirements-dev.txt"
     change(requirements, insert_requirement(requirements.read_text(encoding="utf-8"), app.name, "requirements-dev.txt"))
-    # Nexus Dependencies' catalog of the suite (dev/deps): the app with its launcher, and PyQt6 as one of its packages.
+    # Nexus Dependencies' catalog of the suite (dev/deps): the app with its launcher, and its packages.
     catalogs = sorted((root / "dev" / "deps" / "nexus_deps" / "catalogs").glob("*.toml"))
     catalog = catalogs[0] if len(catalogs) == 1 else None
     if catalog is not None:
         text = insert_before(catalog.read_text(encoding="utf-8"), "\n[[tool]]\n", "\n" + fill(CATALOG_APP, app, suite).rstrip("\n") + "\n",
                              "dependencies.toml")
-        start = text.find('name = "PyQt6"')
-        if start < 0:
-            raise SystemExit("dependencies.toml: no PyQt6 dependency")
-        end = text.find("\n[[dependency]]", start)
-        end = len(text) if end < 0 else end + 1
-        text = text[:end].rstrip("\n") + "\n\n" + fill(CATALOG_SOURCE, app, suite) + "\n" + text[end:]
+        for package, specifier in (("PyQt6", suite.pyqt), ("pygame-ce", suite.pygame)):
+            start = text.find(f'name = "{package}"')
+            if start < 0:
+                raise SystemExit(f"dependencies.toml: no {package} dependency")
+            end = text.find("\n[[dependency]]", start)
+            end = len(text) if end < 0 else end + 1
+            source = fill(CATALOG_SOURCE.replace("@SPECIFIER@", specifier), app, suite)
+            text = text[:end].rstrip("\n") + "\n\n" + source + "\n" + text[end:]
         change(catalog, text)
     # CI (ci.yml) needs no edit: the pytest matrix comes from the folders with tests/ (tools/ci_matrix.py).
     return [p.relative_to(root) for p in written]

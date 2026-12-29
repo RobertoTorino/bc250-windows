@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window: every app of the portal with its line in the article, and the pills that make the article. Preview
-opens it in the browser, Export writes it to a new folder to share, Screenshots takes the stills of the portal again
+opens the whole website in the browser, Export writes it to a new folder to share, Screenshots takes the stills of the portal again
 (tools/portal_shots.py) and Text check runs tools/text_check.py on the article's words (copy.md). Publish writes the
 article into the website's folder, a checkout of the repository GitHub Pages serves, then commits it as "see the
 changelog" and pushes (owner, 25-11-2026), with every other change in the folder (owner, 15-12-2026). Its caption
@@ -12,6 +12,7 @@ import configparser
 import datetime
 import importlib.util
 import re
+import shutil
 import sys
 from html import escape
 from pathlib import Path
@@ -53,7 +54,7 @@ TEXT_CHECK = CHECKOUT / "tools" / "text_check.py"
 ABOUT = ("Nexus Website writes an article that presents the portal and every app in it. The article is a "
          "web page to share. The page takes the apps from the portal's apps.toml and the words from copy.md "
          "beside the app. The license and the disclaimer come from the suite's README. "
-         "<b>Preview</b> opens the article in the browser. <b>Export</b> writes it to a new folder. "
+         "<b>Preview</b> opens the whole website in the browser, before you publish it. <b>Export</b> writes it to a new folder. "
          "<b>Screenshots</b> takes the stills of the portal again. "
          "<b>Text check</b> runs the suite's text check on copy.md. "
          "<b>Publish</b> writes the article into the website's folder, commits every change there and pushes it "
@@ -181,7 +182,7 @@ class MainWindow(QMainWindow):
         header.add_action(self.refresh_button)
         self.apps_box = MetricBox("Apps with a line", GREY)
         self.shots_box = MetricBox("Screenshots", GREY)
-        self.preview_pill = ActionPill("Preview", "In the browser", "Open the article in the browser")
+        self.preview_pill = ActionPill("Preview", "In the browser", "Open the whole website in the browser")
         self.preview_pill.clicked.connect(self.on_preview)
         self.export_pill = ActionPill("Export", "To a new folder", "Write the article and its pictures to a new "
                                                                    "folder that you choose")
@@ -346,10 +347,9 @@ class MainWindow(QMainWindow):
 
     # --- the article -------------------------------------------------------------------------------------------
     def on_preview(self) -> None:
-        PREVIEW.mkdir(parents=True, exist_ok=True)
-        # one file, as a browser in a sandbox gets nothing beside it; one per suite, as both twins share the app's ID
-        page = PREVIEW / f"{suite_slug()}.html"
-        page.write_text(article.single(article.build()), encoding="utf-8", newline="\n")
+        # the whole website, so its menu bar opens every page (owner, 29-12-2026: Scores did not open)
+        shutil.rmtree(PREVIEW, ignore_errors=True)
+        page = article.write(article.build(), PREVIEW)
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(page)))
         self.say(f"The preview is in {private(PREVIEW)}.")
 

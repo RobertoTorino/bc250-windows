@@ -4,7 +4,7 @@
 
 # Win Game Benchmark
 
-Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's.
+Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's.
 
 ## Install
 
@@ -57,8 +57,8 @@ Compare, Logs and Driver have symbols of their own after these.
 
 ### Benchmark
 
-This page plays a game's own benchmark five times, with nobody at the keys. The first run warms the game up and does not
-count. The other four count.
+This page plays a game's own benchmark six times, with nobody at the keys. The first run warms the game up and does not
+count. The page has no row for it. The other five count, and the result is their average. A series from before 29-12-2026 has four runs that count.
 
 The app knows three games: Shadow of the Tomb Raider, Cyberpunk 2077 and Far Cry 6. Before the series, the app writes the
 agreed settings. Shadow of the Tomb Raider's go into the game's key in the registry. Those of the other two go into the
@@ -242,7 +242,7 @@ as **Benchmark** showed them.
 | Column | What it means |
 |---|---|
 | Runs that count | The runs of the series whose logs are checked on **Logs** |
-| Average, 1% low | The median of those runs |
+| Average, 1% low | The average of those runs |
 | GPU limit | The GPU's highest clock at the start of the series |
 | Kernel or build | The build on Windows, or the kernel on Bazzite |
 | Driver | The GPU driver on Windows, or Mesa on Bazzite |
@@ -280,10 +280,34 @@ Driver tests the GPU driver itself, and shows what a new driver made faster or s
 once. Here, each scene keeps one part busy, so you see which part changed. The scenes don't replace the games. Only a
 game shows how a game runs.
 
-Save your work before you press Play. A driver that hangs in a scene gives a blue screen. The app names that scene at its next start.
+Close Steam and other programs before you press Play. The scene Textures needs almost all of the memory, and the test stops when
+there is too little left. Play does not start the test while Steam, 3DMark or a service of theirs runs, and says which one it is.
+3DMark's service can stay after 3DMark closes. A restart of Windows ends it. Save your work too. A driver that hangs in a scene gives a blue screen. The app names that scene at its next start.
 
-Play runs every scene five times, 20 seconds each, and takes about 4 minutes. The middle run counts. Close your games first. The
-test only runs on a BC-250.
+Play asks which tests to run:
+
+| Test | How long | What it does |
+|---|---|---|
+| Parts of the driver | About 16 minutes | Our own six scenes, 20 seconds each |
+| 3DMark Steel Nomad | About 11 minutes | A well-known test with DirectX 12. It draws as a game does |
+| Geekbench 7 | About 20 minutes | A well-known test with Vulkan. The GPU calculates in eleven tests |
+| All tests | About 47 minutes | The three together |
+
+Each test runs six times. The first run warms up and does not count. The result is the average of the other five. Point at a
+part or a test to see its lowest and highest run. The page shows the newest result of each test on a driver, so you can also run them one at a time.
+A test that you stop is not kept, but the tests that were done before it are. The test only runs on a BC-250.
+
+3DMark and Geekbench are not part of the app. Install them yourself first. The free versions are enough. Play names a test that is not installed.
+**Leave the mouse and the keyboard alone during these two tests**, and don't put a window over them:
+
+- **3DMark Steel Nomad**: the app opens 3DMark, reads the screen to find its button and presses it. The score is in the name of the file
+  that 3DMark saves. The app doesn't open that file. At the end the app closes 3DMark.
+- **Geekbench 7**: the free version puts every result on geekbench.com, where everyone can see it. The app opens the result in your
+  browser, reads the eleven scores from the screen and closes the page. The eleven scores together must give the total. If they don't, the app tries once more, and
+  else keeps only the total of that run.
+
+At the start, Windows asks for your permission. The app needs it to turn on the driver's logs for each program, during the warm-up runs only, because writing
+them takes time. Without your permission the test runs as well, but without these logs.
 
 During the test, the top of the page says which run is going on and how many minutes are left. A block fills up for each run.
 At the end, it says **Test done** in the color of the titles.
@@ -292,19 +316,46 @@ At the end, it says **Test done** in the color of the titles.
 |---|---|---|
 | Heavy pixels | Light, shadow and reflections | One picture with a long calculation for every pixel. The GPU sets the speed |
 | Small draws | Many separate objects | 20,000 small triangles, each with its own data. The processor sets the speed |
+| Shapes | Detailed figures and landscapes | Rows of balls, made of 150 million small triangles in all. The GPU sets the speed |
+| Textures | A large world with detailed walls and ground | A wall of 256 tiles, each with its own texture. All textures are 9600 MB, more than fits in the video memory |
+| Calculations | Smoke, water and cloth | Drifting smoke. For each picture, the GPU works out all points of the smoke 160 times, each time from the result before it. The GPU sets the speed |
+| New effects | The short stutter when a game shows something for the first time | A wall of 64 tiles. In every picture, one tile gets an effect the driver has not seen. The driver must first translate its shader, a small program for the GPU. The processor sets the speed |
+
+Textures needs about 4 GB of free RAM, so close your browser and other large programs too. With less, the test stops and
+says so. Windows can make its page file a few GB larger during this scene. It normally becomes smaller again after a restart.
+
+A driver keeps the shaders it translated on the SSD, in the shader cache. The scene New effects runs without that cache, so every
+run has new effects again. Your games keep their cache.
 
 The page shows these things:
 
 - **The sentence at the top** says what it comes to. Under it are the two drivers.
 - **Parts of the driver** has a bar for each scene. To the left is slower, to the right is faster. A difference under 1% counts as
-  the same. Hold the mouse over a part for its numbers. Press it to see its line.
+  the same. For Textures that is 2%, because its runs differ more. For Small draws it is 10%, because its speed can change
+  by almost that much [without a new driver](#why-small-draws-has-a-limit-of-10). Hold the mouse over a part for its numbers. Press it to see its line.
+- **Well-known tests** has the scores of Steel Nomad and Geekbench 7. Press one to see it in detail below.
 - **Your games** has the same bars for the games. They come from your series on the page **Benchmark**, so make a series on
   both drivers. A game counts as the same when the runs on the two drivers overlap.
 - **Where to look** says whether the time went to the processor, the GPU or the wait between them. It points to a place in the
   driver. It can't say which change of the developer did it.
 - **Picture by picture** is the line of one run. A flat line is smooth. A peak is a moment a game would stutter.
+- **Test by test** has a peak for each test of Geekbench that became faster, and a valley for each that became slower. A gray change is
+  smaller than the limit of that test. For Steel Nomad it shows the five runs.
 
-The app compares the newest result with the one before it of another driver. The symbol **Baseline** keeps the newest result as
+These differences count as the same in the well-known tests. The limits are how far five runs on one driver were apart on Windows on BC-250, on 29 December 2026:
+
+| Test | Limit |
+|---|---|
+| Steel Nomad, Fluid Simulation | 1% |
+| Face Tracking, Super Resolution, Photo Filter | 2% |
+| Horizon Detection, Particle Physics | 3% |
+| Geekbench's total, Video Filter | 4% |
+| Feature Matching | 5% |
+| RAW | 7% |
+| Path Tracer | 10% |
+| Background Blur | 18% |
+
+The app compares the newest result with the one before it of another driver. The button **Baseline** at the top keeps the newest result as
 the one to compare every later driver with. The page also says when something else of the board changed, such as
 Windows. Then the difference need not come from the driver.
 
@@ -314,9 +365,40 @@ Windows. Then the difference need not come from the driver.
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\` | The runs of the series, and the readings of each run |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\history.db` | Every series, with its board and its runs |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\driver\` | The results of the driver test, a file each |
+| `%ProgramData%\amdgpu-wddm\logs\games\` | The driver's logs for each program. The app deletes none of them |
+| `GameLogUntil` in `HKLM\SOFTWARE\amdgpu-wddm\Diagnostics` | Until when the driver writes these logs, at most 10 minutes ahead. The app removes it after each warm-up. To undo it yourself, turn off Record in Win GPU Driver |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-bazzite-logs\` | The Bazzite runs that Add copied, with their readings |
 
 The folders stay when you remove the app.
+
+#### Why Small draws has a limit of 10%
+
+The speed of Small draws changed on Windows on BC-250 while the driver, the scene and its settings stayed the same. We don't
+know the cause. These are the measurements of 28 and 29 December 2026, with 20,000 draws and 20 seconds a run:
+
+| When | Five runs, in FPS |
+|---|---|
+| Before Steam and 3DMark were installed | 188.6 to 190.2 |
+| After they were installed and 3DMark had run, without a restart | 177.8 to 180.0 |
+| After a restart of Windows | 161.0 to 172.6, the middle one 171.4 |
+| After the next restart, with both still installed but closed | 184.2 to 189.7, the middle one 186.7 |
+
+These things did not explain it:
+
+- **Our program**: the version before it was as slow at the same moment.
+- **One slow processor core**: all cores were equally slow.
+- **Steam's Vulkan layers**: the scene doesn't load them, and turning them off changed nothing.
+- **The processor's clock and load**: both were the same before and after.
+- **Steam and 3DMark on the SSD**: the speed came back with both still installed. Whether running them starts it is not proven.
+
+To look into it again, run only this scene five times after each of several restarts, with Steam and 3DMark closed:
+
+```powershell
+apps\benchmark\native\bc250bench\target\Release\bc250bench.exe --scene draws --draws 20000 --seconds 20
+```
+
+Keep `avg_fps` and `cpu_ms` of each run. The limit is `clear` of the scene in `game_benchmark/driver_bench.py`. Lower it only when
+the cause is known, or when the averages of several restarts stay closer together.
 
 ## Games that do not suit this benchmark
 
@@ -328,7 +410,7 @@ about the games themselves. A newer GPU driver or another version of a game can 
 | Red Dead Redemption 2 | Windows and Bazzite on BC-250 | Too heavy, and it needs changes to the system. The Steam version ran out of memory on Bazzite, with 6 GB for the GPU |
 | Horizon Zero Dawn | Windows on BC-250 | It freezes during its intro, and the intro is very long |
 | Detroit: Become Human | Windows on BC-250 | Too heavy, and it needs changes to the system |
-| Forza Horizon 5 | Windows on BC-250 | Too heavy. It also needs the Xbox app, which leaves four services running in the background |
+| Forza Horizon 5 | Windows on BC-250 | Too heavy. It also needs the XBOX app, which leaves four services running in the background |
 | GRID Legends | Bazzite on BC-250 | Too heavy: it asks for 16 GB of RAM. It also needs the EA app |
 | Steep | Windows on BC-250 | It runs well, but the processor holds it back. The GPU works at about half its strength, so a faster driver hardly shows |
 | Watch Dogs: Legion | Windows on BC-250, driver 39v9 | Very many errors in the picture |

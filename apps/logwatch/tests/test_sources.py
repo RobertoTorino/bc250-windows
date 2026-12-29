@@ -7,7 +7,7 @@ import os
 import struct
 import subprocess
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -93,7 +93,43 @@ def test_a_link_out_of_the_folder_is_not_followed(apps):
     assert sources.AppLogs(apps.home, apps.memory).poll(NOW) == []
 
 
+def test_the_steps_of_a_benchmark_series(apps):
+    runs = apps.home / "bc250-windows-suite" / "win-game-benchmark-runs"
+    runs.mkdir()
+    (runs / "steps.log").write_text("18-12-2026 09:40:03.394  Start: Cyberpunk 2077\nno step\n18-12-2026 09:40:07.432  Starting\n")
+    (apps.folder / "steps.log").write_text("18-12-2026 09:40:03.394  of another app\n")
+    first, second = sources.AppLogs(apps.home, apps.memory).poll(NOW)
+    assert first.text == "Logwatch | INFO | Win Game Benchmark | Start: Cyberpunk 2077" and round(second.time - first.time, 3) == 4.038
+
+
 # --- The driver -----------------------------------------------------------------------------------------------------
+
+DRAWS = "SysWOW64-tool-2704-20261227T134609Z.log"
+
+
+def test_the_drivers_log_of_a_program_that_draws(tmp_path):
+    file, memory = tmp_path / DRAWS, {}
+    file.write_text("d3d12-ddi OpenAdapter12 0\n2910:info:vkd3d_instance_init: build\n2910:err:d3d12_device: it failed\n"
+                    "2910:err:vkd3d_pipeline_library_disk_cache_notify_blob_insert: Failed to open\nallocation ha")
+    (tmp_path / "notes.log").write_text("no log of the driver\n")
+    found = sources.DrawingLogs(tmp_path, memory).poll(NOW)
+    assert [r.level for r in found] == [INFO, INFO, ERROR, INFO]
+    assert {(r.source, r.name) for r in found} == {("driver", "SysWOW64-tool")}
+    assert found[0].time == datetime(2026, 12, 27, 13, 46, 9, tzinfo=UTC).timestamp()       # the program's start
+    with file.open("a") as out:
+        out.write("ndle=0x1\n")
+    [last] = sources.DrawingLogs(tmp_path, memory).poll(NOW)                                # after a restart of the service
+    assert last.text == "allocation handle=0x1" and last.time == NOW
+    file.unlink()
+    sources.DrawingLogs(tmp_path, memory).poll(NOW)
+    assert memory["drawing"] == {} and sources.DrawingLogs(tmp_path / "none", memory).poll(NOW) == []
+
+
+def test_a_program_that_draws_never_floods(tmp_path):
+    (tmp_path / DRAWS).write_text("allocation handle=0x1\n" * (sources.DRAWN + 7))
+    found = sources.DrawingLogs(tmp_path, {}).poll(NOW)
+    assert len(found) == sources.DRAWN + 1 and found[-1].level == WARNING and "7 more lines" in found[-1].text
+
 
 HEAD = "log          21151 lines since this driver load, 12959 lost to the wrap; ring 8192 lines\n"
 
@@ -171,7 +207,7 @@ def test_a_crash_of_a_program_names_the_file(tmp_path):
     ("Application Popup", 26, [("Caption", "game.exe - System Error"), ("Message", "because D3DCOMPILER_43.dll was not found")],
      "game.exe", "Missing DLL: D3DCOMPILER_43.dll", ERROR),
     ("Application Popup", 26, [("Caption", "Windows - Virtual Memory Minimum Too Low"), ("Message", "Your system is low")],
-     "Application Popup", "", INFO),
+     "Windows", "The memory is almost full", WARNING),
     ("User32", 1074, [("param1", "shutdown.exe")], "User32", "", INFO)])
 def test_the_events_with_a_finding(provider, number, data, name, finding, level):
     record, _place = events.parse(event(provider, number, 4, data))
@@ -278,3 +314,20 @@ def test_a_line_of_the_counters_has_every_column():
     line = source.line(NOW)
     assert line.startswith("2026-12-27 14:46:00,12,") and len(line.split(",")) == len(source.HEADER.split(","))
     assert ",1024," in line
+
+
+@pytest.mark.parametrize(("provider", "number", "data", "text", "level", "finding"), [
+    ("Microsoft-Windows-StorPort", 549, {}, "The sense code was (0x5,0x24,0x0).", INFO, ""),
+    ("Microsoft-Windows-StorPort", 549, {}, "The sense code was (0x3,0x11,0x0).", ERROR, "The drive reported an error"),
+    ("Service Control Manager", 7034, {"param1": "Windows Audio"}, "", ERROR, "The service stopped by itself"),
+    ("Microsoft-Windows-NetworkProfile", 10001, {"Name": "Network"}, "", WARNING, "The network was gone"),
+    ("Application Popup", 26, {"0": "x"}, "Windows - Virtual Memory Minimum Too Low", WARNING, "The memory is almost full"),
+    ("HidBth", 2, {"0": "x"}, "", WARNING, "A Bluetooth device dropped out")])
+def test_what_went_wrong_is_a_finding(provider, number, data, text, level, finding):
+    found = findings.of_event(provider, number, data, text)
+    assert (found.level, found.text) == (level, finding)
+
+
+def test_of_powershell_only_the_errors_are_asked_for():
+    asked = events.query([events.SHELL, "System"], 0, True)
+    assert asked.count(f"EventID={events.SHELL_ERROR}") == 1

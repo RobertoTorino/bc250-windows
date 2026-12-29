@@ -163,6 +163,14 @@ specifier = ">=6.11,<7"
 name = "pillow"
 description = "Pictures."
 
+[[dependency]]
+name = "pygame-ce"
+description = "Reads a controller."
+
+[[dependency.source]]
+owner = "portal"
+specifier = ">=2.5,<4"
+
 [[dependency.source]]
 owner = "alpha"
 specifier = ">=10"
@@ -210,6 +218,7 @@ def checkout(tmp_path) -> Path:
     write(suite / "portal" / "apps.toml", MANIFEST)
     write(suite / "portal" / "bc250_portal" / "__init__.py", 'APP_NAME = "BC250 Windows Suite"\nAPP_ID = "bc250-windows-suite"\n')
     write(suite / "portal" / "LICENSE", "GPL-3.0-or-later\n")
+    write(suite / "portal" / "requirements.txt", "PyQt6>=6.11,<8\npygame-ce>=2.5,<4\n")                      # not the real one
     write(suite / "mkdocs.yml", MKDOCS)
     write(suite / "docs" / "apps" / "index.md", INDEX)
     write(suite / "docs" / "apps" / "categories.md", CATEGORIES_MD)
@@ -253,8 +262,9 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
                  "images/win-fan2-128.png"):
         assert (app / name).is_file(), name
     assert (app / "VERSION").read_text() == "0.1.0\n" and (app / "LICENSE").read_text() == "GPL-3.0-or-later\n"
-    # The requirements ask core's PyQt6, never the template's word for it, and every file opens with its license.
-    assert (app / "requirements.txt").read_text().splitlines()[1] == "PyQt6>=6.11,<8"
+    # The requirements ask core's PyQt6 and the portal's pygame-ce, never the template's word for them: without pygame-ce a
+    # controller does not work the app (Logwatch Manager, 29-12-2026). Every file opens with its license.
+    assert (app / "requirements.txt").read_text().splitlines()[1:] == ["PyQt6>=6.11,<8", "pygame-ce>=2.5,<4"]
     assert (app / ".gitignore").read_text().startswith("# SPDX-License-Identifier: GPL-3.0-or-later\n")
     assert (app / "CHANGELOG").read_text().startswith("Changelog: ") and "\n\nAdded. Win Fan Two" in (app / "CHANGELOG").read_text()
     init = (app / "fan_two" / "__init__.py").read_text()
@@ -336,6 +346,8 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     assert ('owner = "alpha"\nspecifier = ">=6.11,<7"\n\n[[dependency.source]]\nowner = "fan2"\n'
             'specifier = ">=6.11,<8"\n\n[[dependency]]\nname = "pillow"') in catalog          # core's, read
     assert tomllib.loads(catalog)["app"]["fan2"]["name"] == "Win Fan Two"
+    [reader] = [one for one in tomllib.loads(catalog)["dependency"] if one["name"] == "pygame-ce"]
+    assert reader["source"][-1] == {"owner": "fan2", "specifier": ">=2.5,<4"}
     assert tomllib.loads(manifest)["apps"]["fan2"]["category"] == "system"
     # CI needs no edit (stage 2, 04-11-2026): its matrix, installer tests and shellcheck come from the folders.
     assert (checkout / ".github" / "workflows" / "ci.yml").read_text() == CI

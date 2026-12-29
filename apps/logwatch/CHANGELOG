@@ -1,3 +1,27 @@
+Changelog: 29-12-2026 21:32:49
+
+Added. Logwatch Service records the scale of the screen beside the resolution, also when only the scale changes.
+Added. Each time a screen connects, the full description it gives of itself (EDID) is recorded. Another description than before is on the Findings page, also after a restart.
+Added. The dashboard is see-through. It has a symbol for full screen, and one that minimizes it to a small bar.
+Fixed. A controller works the app. The package that reads it was not in the release.
+
+Changelog: 29-12-2026 20:01:54
+
+Added. Logwatch Service sees what happens to the windows: which program comes to the front, is minimized, opens an error message, does not answer or ends, and with which code. A small helper does it, with your own rights, while you are signed in.
+Added. A change of the screen, the sound output, a controller or a USB device is recorded, with its name.
+Added. The logs of 3DMark, of the drivers Windows installs, of the GPU driver's installer and the errors of PowerShell are read. Of Far Cry 6, both Tomb Raiders, Steam, Ubisoft Connect and an installer the last lines are kept when they fail.
+Added. Findings has a test of 3DMark that failed, a chip that is too hot, a GPU clock that stays low, memory that is almost full, a drive error, a network or a controller that went away, and a service that stopped by itself.
+Added. The masked table hides passwords, tokens and license keys, and leaves out the titles of windows and the words of messages.
+Breaking. Create .zip file is gone. No mask knows everything that is private in a log.
+Added. The log check never runs during a driver test of Win Game Benchmark, and shows a log of a new game or store.
+Fixed. A question that the drive does not know is INFO. It was an ERROR, and nothing was wrong.
+
+Changelog: 29-12-2026 09:03:37
+
+Added. The Driver log also has what the GPU driver writes about each program that draws, while Record in Win GPU Driver is on. The Apps log also has the steps of a benchmark series.
+
+Added. A log check. The service looks for every log on the board after an install, a Windows update or a driver change, and once a week. A log without a decision, read or left out, gets a line. A new log of Windows or the driver is on the Findings page.
+
 Changelog: 28-12-2026 16:05:40
 
 Release 0.3.0.

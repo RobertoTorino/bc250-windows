@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's."""
+"""Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's."""
 
 APP_NAME = "Win Game Benchmark"
 APP_ID = "win-game-benchmark"

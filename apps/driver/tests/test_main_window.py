@@ -8,11 +8,12 @@ import pytest
 from PyQt6.QtTest import QSignalSpy
 from PyQt6.QtWidgets import QApplication
 
+from bc250_core import driver_logs
 from bc250_core.elevated import Declined
 from bc250_core.full import popups
 from bc250_core.full.pages import PagedWindow
 from bc250_core.sensors import Reading
-from gpu_driver import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, driver, game_logs, mock, recovery
+from gpu_driver import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, driver, mock, recovery
 from gpu_driver.main_window import FOOTER, LOGS_OFF, LOGS_ON, MOCK, MainWindow
 
 
@@ -123,7 +124,7 @@ def test_the_logs_follow_the_registry(made):
 
 def test_record_offers_the_times_and_asks_windows_once(made):
     commands = []
-    window = made(launch=lambda argv: commands.append(argv) or Ended(game_logs.DONE))
+    window = made(launch=lambda argv: commands.append(argv) or Ended(driver_logs.DONE))
     window.resize(1280, 720)
     window.show()
     window.record_button.click()
@@ -140,7 +141,7 @@ def test_record_offers_the_times_and_asks_windows_once(made):
 
 
 @pytest.mark.parametrize("result, words", [(Declined(), "got a no"), (OSError(5, "Broken"), "Broken"),
-                                           (game_logs.NO_VALUE, game_logs.WORDS[game_logs.NO_VALUE]), (99, "code 99")])
+                                           (driver_logs.NO_VALUE, driver_logs.WORDS[driver_logs.NO_VALUE]), (99, "code 99")])
 def test_what_went_wrong_is_said(made, result, words):
     def launch(_argv):
         if isinstance(result, Exception):

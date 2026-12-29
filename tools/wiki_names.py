@@ -26,7 +26,7 @@ SKIP = ("/.venv", "/.cache/", "/site/", "/node_modules/", "/target/", "/docs/", 
 OUTSIDE = {
     "GDK_BACKEND": "GTK's environment variable",
     "self.tr()": "Qt's translation function, which the apps do not use",
-    "Enable remote features": "the Xbox's own setting",
+    "Enable remote features": "the XBOX's own setting",
     "Watch → Custom → Releases": "GitHub's menu",
     "Add folder…": "PPSSPP Manager's button of version 1.0 and older, named as history",
 }

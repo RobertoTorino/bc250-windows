@@ -130,7 +130,7 @@ class PreviousPage(QWidget):
         self.layout_.setContentsMargins(0, 0, 0, 0)
         self.heading = heading("Previous series", InfoButton(
             "Every series of the chosen game. Choose one to see its runs and its board below. A click on a column sorts on "
-            "it.<br>The average and the 1% low are the medians of the runs that count.<br>A dash means that the app did not "
+            "it.<br>The average and the 1% low are the averages of the runs that count.<br>A dash means that the app did not "
             "save the value. A series from before the app saved them is put together from the times of its runs.",
             "What the table shows"))[0]
         self.table = Table(SERIES)
@@ -147,16 +147,16 @@ class PreviousPage(QWidget):
         self.cards.rescale(px)
 
     def show_all(self, series: list[history.Series], logs: dict[str, frames.Stats]) -> None:
-        """*logs*: the frame rates of the logs that are there and checked, by name, so the medians are Compare's."""
+        """*logs*: the frame rates of the logs that are there and checked, by name, so the averages are Compare's."""
         self.series = series
         rows = []
         for found in series:
             runs = [logs[run["file"]] for run in found.runs if run["counts"] and run["file"] in logs]
             rows.append((found.started, {
                 "Recorded": when(found.started), "System": found.system,
-                "Runs that count": f"{len(runs)} of {history.COUNTED}",
-                "Average": f"{statistics.median(run.avg for run in runs):.1f}" if runs else board.NONE,
-                "1% low": f"{statistics.median(run.low1 for run in runs):.1f}" if runs else board.NONE,
+                "Runs that count": f"{len(runs)} of {found.whole()}",
+                "Average": f"{statistics.fmean(run.avg for run in runs):.1f}" if runs else board.NONE,
+                "1% low": f"{statistics.fmean(run.low1 for run in runs):.1f}" if runs else board.NONE,
                 "GPU limit": found.board.get("GPU clock limit", board.NONE),
                 "Kernel or build": history.kernel(found.board), "Driver": history.driver(found.board)}, found.outcome))
         self.table.blockSignals(True)
@@ -173,7 +173,7 @@ class PreviousPage(QWidget):
         found = self.series[number] if number is not None else None
         self.current = found.id if found else ""
         self.cards.set_system(found.system if found else frames.WINDOWS)
-        self.cards.reset({"runs": found.runs, "board": found.board} if found else None)
+        self.cards.reset({"runs": found.runs, "board": found.board} if found else None, 0 if found else history.COUNTED)
 
 
 class RunsPage(QWidget):

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Entry point: python -m logwatch_manager. Four other ways in, none of them with the window: --service is started by
+"""Entry point: python -m logwatch_manager. Six other ways in, none of them with the window: --service is started by
 Windows (service.py), --set <action> is the copy Windows' prompt starts as administrator (control.py), --notify is started
-by the service for a message, and --failed by Windows' Task Scheduler when the service failed (notify.py)."""
+by the service for a message, --failed by Windows' Task Scheduler when the service failed (notify.py), --watch by the service, for what happens to the
+windows (windows.py), and --check-logs by
+hand, to see which logs the board has and which are read (coverage.py)."""
 
 from __future__ import annotations
 
@@ -13,6 +15,9 @@ def main() -> int:
     if sys.argv[1:] == ["--service"]:
         from .service import main as service_main           # without Qt
         return service_main()
+    if sys.argv[1:] == ["--watch"]:
+        from .windows import main as watch_main            # without Qt
+        return watch_main()
     if sys.argv[1:2] == ["--set"]:
         from .control import elevated_main
         return elevated_main(sys.argv[2:])
@@ -22,6 +27,9 @@ def main() -> int:
     if sys.argv[1:2] == ["--failed"]:
         from .notify import failed
         return failed(sys.argv[2:])
+    if sys.argv[1:] == ["--check-logs"]:
+        from .coverage import main as check_main
+        return check_main()
     from bc250_core import __version__ as CORE_VERSION, instance
     from bc250_core.app import create_app, exec_app
     from bc250_core.full.keys import Keys

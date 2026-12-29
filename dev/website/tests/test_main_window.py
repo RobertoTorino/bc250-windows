@@ -111,14 +111,19 @@ def test_only_this_suites_website_and_its_own_settings(tmp_path, monkeypatch):
     window.close()
 
 
-def test_each_suite_has_its_own_preview_file(monkeypatch, tmp_path):
-    """Both suites' twins have the same app ID, so the preview is named after the suite (owner, 25-11-2026)."""
+def test_the_preview_is_the_whole_website(monkeypatch, tmp_path):
+    """Every tab of the menu bar opens in it (owner, 29-12-2026), and nothing of an older preview stays."""
     from nexus_website import main_window
-    monkeypatch.setattr(main_window, "PREVIEW", tmp_path)
-    monkeypatch.setattr(main_window.QDesktopServices, "openUrl", lambda url: True)
+    folder, opened = tmp_path / "preview", []
+    folder.mkdir()
+    (folder / "old.html").write_text("old", encoding="utf-8")
+    monkeypatch.setattr(main_window, "PREVIEW", folder)
+    monkeypatch.setattr(main_window.QDesktopServices, "openUrl", lambda url: opened.append(Path(url.toLocalFile())))
     window = MainWindow(stills=lambda: True)
     window.on_preview()
-    assert [path.name for path in tmp_path.iterdir()] == [main_window.suite_slug() + ".html"]
+    assert opened == [folder / "index.html"]
+    assert all((folder / name).is_file() for name in ("index.html", "scores.html", "trend.html", "article.css"))
+    assert not (folder / "old.html").exists()
     window.close()
 
 

@@ -65,5 +65,9 @@ def test_difference_is_clear_only_when_the_runs_do_not_overlap():
     assert frames.difference([], [70]) is None
 
 
+def test_difference_is_of_the_averages():
+    assert frames.difference([50, 50, 80], [60, 60, 60]) == (0.0, False)       # the middle runs differ by 20%
+
+
 def test_middle_run():
     assert frames.middle([[10.0], [30.0], [20.0]]) == [20.0] and frames.middle([]) == []

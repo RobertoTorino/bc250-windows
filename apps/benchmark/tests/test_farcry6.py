@@ -27,15 +27,15 @@ def series(machine, tmp_path):
 
 def test_a_series_runs_five_times_and_four_count(machine, tmp_path, qapp):
     found, seen = series(machine, tmp_path)
-    assert seen["done"] == [(True, "4 runs count. Compare shows them.")]
-    assert machine.runs == 5 and not machine.on and not machine.popup
-    assert machine.recordings == ["start", "stop"] * 5
-    assert machine.pointer_in_run == 5                                  # it is away while a run is on screen
+    assert seen["done"] == [(True, "5 runs count. Compare shows them.")]
+    assert machine.runs == runner.RUNS and not machine.on and not machine.popup
+    assert machine.recordings == ["start", "stop"] * runner.RUNS
+    assert machine.pointer_in_run == runner.RUNS                                  # it is away while a run is on screen
     log = frames.read(found.copied[0], frames.WINDOWS)
     assert log.game == "FarCry6Trial" and abs(len(log.times) - 1350) <= 3    # the cut is on a tick of 0.1 s
     assert found.copied[0].name.endswith("_frametimes_2026-12-23_01-12-00.csv")
     averages = [float(args[2]) for args in seen["ran"] if args[1] == "Done"]
-    assert len(averages) == 5 and all(abs(average - 45) <= 0.2 for average in averages)
+    assert len(averages) == runner.RUNS and all(abs(average - 45) <= 0.2 for average in averages)
     entry = logs.read(logs.files(tmp_path / "none", tmp_path / "runs"))[0]
     assert entry.game == "Far Cry 6" and entry.values["GPU load"] == "97 %"
 
@@ -74,7 +74,7 @@ def test_a_warm_up_without_frames_stops_the_series(machine, tmp_path, qapp):
 def test_a_later_run_without_frames_does_not_count(machine, tmp_path, qapp):
     machine.frames_missing = {3}
     found, seen = series(machine, tmp_path)
-    assert seen["done"] == [(True, "3 runs count. Compare shows them.")] and len(found.copied) == 3
+    assert seen["done"] == [(True, "4 runs count. Compare shows them.")] and len(found.copied) == 4
     assert runner.left(runner.load(tmp_path / "runs")) == 1             # Resume does the one that is left
 
 

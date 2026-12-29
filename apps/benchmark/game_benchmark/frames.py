@@ -140,11 +140,11 @@ def stats(times: list[float]) -> Stats | None:
 
 
 def difference(bazzite: list[float], windows: list[float]) -> tuple[float, bool] | None:
-    """How much Windows' median differs from Bazzite's in %, and whether the runs of the two do not overlap. None
+    """How much Windows' average differs from Bazzite's in %, and whether the runs of the two do not overlap. None
     when a system has no runs."""
     if not bazzite or not windows:
         return None
-    a, b = statistics.median(bazzite), statistics.median(windows)
+    a, b = statistics.fmean(bazzite), statistics.fmean(windows)
     return 100 * (b - a) / a, min(bazzite) > max(windows) or min(windows) > max(bazzite)
 
 

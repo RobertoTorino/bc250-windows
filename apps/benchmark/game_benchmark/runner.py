@@ -37,7 +37,7 @@ from .baseline import Baseline
 from .profiles import POINTER, Click, If, Profile, See
 from .ready import Ready
 
-RUNS, WARM_UP = 5, 1                    # owner, 17-12-2026: one warm-up and four that count, on every game
+RUNS, WARM_UP = 6, 1                    # owner, 29-12-2026: one warm-up and five that count, on every game
 COUNTED = RUNS - WARM_UP                # as history.COUNTED
 STATE = "series.json"                   # in the runs folder
 STEPS = "steps.log"                     # in the runs folder: every step of the series, with its time (owner, 18-12-2026)
@@ -360,7 +360,7 @@ class Series(QObject):
             self.done.emit(False, str(error) + self._unkept())
         else:
             finished = sum(run["counts"] for run in self.state["runs"]) >= COUNTED
-            self._end("All runs done" if finished else "Stopped after a run")
+            self._end(history.ALL_DONE if finished else "Stopped after a run")
             if finished:
                 forget(self.runs)
             wrong = self.machine.check(speed=False) + [f"Not done: {name}" for name in self.machine.undone(self.keys)]
@@ -393,10 +393,15 @@ class Series(QObject):
         runs[row] = {**runs[row], "state": state, "average": average, "note": note, "counts": counts, "file": file}
         self._log(f"Row {row + 1}: {state}, {average}, {note or '-'}")
         if state in STATES:
-            applog.result(f"{self.profile.title}, run {row + 1}: {state}" + (f", {average} FPS" if average != "—" else "")
+            applog.result(f"{self.profile.title}, {self._called(row).lower()}: {state}" + (f", {average} FPS" if average != "—" else "")
                           + (f". {note}." if note else "."), STATES[state])
         self._save(busy=True)
         self.ran.emit(row, state, average, note)
+
+    def _called(self, row: int, of: str = "") -> str:
+        """A run's name as the page has it: "Run 1" is the first that counts. *of* follows its number."""
+        place = history.places(self.state["runs"])[row]
+        return "The warm-up" if place is None else f"Run {place + 1}{of}"
 
     def _series(self) -> int:
         m, profile = self.machine, self.profile
@@ -457,21 +462,21 @@ class Series(QObject):
                     raise Stopped(f"The board changed: {', '.join(changed)}.")
             began = m.now()
             starts, stops = self._counts(folder, log)
-            warm = "" if counts else "Warm-up, does not count"
+            warm = "" if counts else f"{history.WARM_UP}, does not count"
             m.pointer_away()
             self._record(run, "Running", "—", warm)
             route = profile.again if step else profile.to_benchmark
             if profile.recorded:
                 self._recording(profile)
             if not (self._keys(route) and self._started(folder, log, starts, route)):
-                self._record(run, "Waiting", "—", "Start the benchmark by hand")
-                todo = hand.todo(run + 1, first + len(plan), profile.by_hand_again if step else profile.by_hand)
+                self._record(run, "Waiting", "—", ("" if counts else f"{history.WARM_UP}. ") + "Start the benchmark by hand")
+                todo = hand.todo(self._called(run, f" of {COUNTED}"), profile.by_hand_again if step else profile.by_hand)
                 self.hand.emit(todo)
                 self._wait(lambda: self._begun(folder, log, starts), None, todo, "")    # as long as it takes
                 self._record(run, "Running", "—", warm)
             if profile.running:
                 m.pointer_away()                    # the game puts it back in the middle while it loads (owner, 23-12-2026)
-            self.said.emit(f"Run {run + 1}")
+            self.said.emit(self._called(run, f" of {COUNTED}"))
             samples = self._watch(run, lambda: self._counts(folder, log)[1] > stops)
             shown = len(_text(log))
             result = self._result(folder, began)
@@ -575,7 +580,7 @@ class Series(QObject):
             now, cpu = m.now(), m.cpu_time(self.profile.program)
             if cpu is None:
                 self._record(run, "Closed", "—", "The game closed")
-                raise Stopped(f"{self.profile.title} closed during run {run + 1}. Resume goes on from here.")
+                raise Stopped(f"{self.profile.title} closed during {self._called(run).lower()}. Resume goes on from here.")
             if cpu != used:
                 used, since = cpu, now
             elif now - since >= STALL:
@@ -590,7 +595,7 @@ class Series(QObject):
     def _hung(self, run: int, why: str) -> None:
         self.machine.kill(self.profile)
         self._record(run, "Hung", "—", why[0].upper() + why[1:])
-        raise Stopped(f"Run {run + 1} hung: {why}. The game was ended. Resume goes on from here.")
+        raise Stopped(f"{self._called(run)} hung: {why}. The game was ended. Resume goes on from here.")
 
     def _keys(self, steps) -> bool:
         """Presses the keys of *steps*. False when a screen they wait for did not come: the keys after it would be lost."""

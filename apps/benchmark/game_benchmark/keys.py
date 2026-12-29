@@ -11,7 +11,7 @@ from ctypes import wintypes
 
 # Scan codes; an arrow key is an extended key
 CODES = {"enter": 0x1C, "esc": 0x01, "down": 0x50, "up": 0x48, "left": 0x4B, "right": 0x4D, "space": 0x39, "r": 0x13,
-         "b": 0x30, "3": 0x04, "shift": 0x2A, "f2": 0x3C}
+         "b": 0x30, "3": 0x04, "shift": 0x2A, "f2": 0x3C, "ctrl": 0x1D, "w": 0x11}
 EXTENDED = {"down", "up", "left", "right"}
 INPUT_KEYBOARD = 1
 KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0001, 0x0002, 0x0008

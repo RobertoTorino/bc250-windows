@@ -1,3 +1,18 @@
+Changelog: 29-12-2026 14:21:39
+
+Added. The page Scores has the 3DMark score of the BC-250 in Steel Nomad, and links to UL Solutions, the developer of 3DMark.
+Added. Geekbench 7 on the page Scores, with its total score and its eleven tests as peaks: green above a line, orange below it. The peaks show what the board is good at, and with a newer driver what became faster or slower. peaks.py draws them for any page.
+Added. Home has a license and a disclaimer for the website and its design.
+Fixed. The license, the disclaimer and the lines at the bottom of the other pages have new texts with the same terms everywhere (owner, 29-12-2026).
+Fixed. A score of 3DMark or Geekbench on the page Scores is the average of all five runs, with the lowest and the highest beside it. It was the middle one of three.
+Fixed. The line of Win Game Benchmark says that it runs a game's benchmark six times.
+Fixed. Preview shows the whole website, so every tab of the menu bar opens (owner, 29-12-2026). It was one file with Home only.
+Fixed. A page no longer shows with the style file that a browser kept of the last version. The link to article.css changes with the file (owner, 29-12-2026).
+
+Changelog: 28-12-2026 23:34:26
+
+Added. The page Scores shows the 3DMark score of the BC-250 in a ring, next to six well-known graphics cards. Under it are our own driver tests with their pictures, and what a new shader costs. Its numbers come from results/scores.json. The page and its link are on the website only when every number was measured.
+
 Changelog: 27-12-2026 15:03:16
 
 Added. The line of Logwatch Manager.

@@ -18,7 +18,7 @@ from .platform import private
 
 GENERIC = {"bc-250", "bc250", "localhost", "system", "user", "users", "public", "default"}      # these tell nothing
 _NUMBER = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
-_VERSION = re.compile(r"(?:version|driver|build|release|\bver|\bv)[\s:=\"'(v-]*$", re.IGNORECASE)
+_VERSION = re.compile(r"(?:version|driver|build|release|\bver|\bv)[\s:=\"'(v-]*(?:\d+/\d+/\d+,)?$", re.IGNORECASE)
 _ADDRESS = re.compile(rf"(?<![\w.]){_NUMBER}(?:\.{_NUMBER}){{3}}(?![\w.]*\d)")
 _PATTERNS = (
     ("<account>", re.compile(r"\bS-1-5-21(?:-\d+){3,4}\b")),
@@ -27,6 +27,11 @@ _PATTERNS = (
     ("<address>", re.compile(r"(?<![\w:])(?:fe80|fd[0-9a-f]{2}|2[0-9a-f]{3})(?::[0-9a-f]{0,4}){2,7}(?:%\d+)?(?![\w:])", re.IGNORECASE)),
 )
 _SERIAL = re.compile(r"(\bserial(?:[ _]?(?:number|no))?\s*[:=]\s*\"?)([\w-]{4,})", re.IGNORECASE)
+# A key or a password: by the word in front of it, or by its form (GitHub's, a web page's, a program's license)
+_SECRET = re.compile(r"((?<![a-z])(?<!PublicKey)(?:pass(?:word|wd|phrase)?|pwd|secret|token|api[ _-]?key|access[ _-]?key|private[ _-]?key|client[ _-]?secret)"
+                     r"\"?\s*(?:[:=]|\s-\s)\s*[\"']?|\bbearer\s+|[?&](?:key|token|code|sig|signature|claim)=)"
+                     r"([^\s\"'&<>;,]{4,})", re.IGNORECASE)
+_KEYS = re.compile(r"\b(?:gh[pousr]_\w{20,}|github_pat_\w{20,}|sk-[\w-]{20,}|3DM-[\w*-]{8,}|(?:[A-Z0-9]{5}-){4}[A-Z0-9]{5})(?![\w*-])")
 _PROFILE = re.compile(r"([\\/]Users[\\/]+)(?!Public\b|Default\b|<user>)[^\\/\"'<>|:*?\r\n]+(?=[\\/])", re.IGNORECASE)
 
 
@@ -58,6 +63,8 @@ def mask(text: str, known: dict[str, str] | None = None, count: Counter | None =
         text = pattern.sub(put(word), text)
     text = _ADDRESS.sub(address, text)
     text = _SERIAL.sub(lambda match: match[1] + put("<serial>")(match), text)
+    text = _KEYS.sub(put("<key>"), text)
+    text = _SECRET.sub(lambda match: match[1] + put("<key>")(match), text)
     for name, word in (names() if known is None else known).items():
         text = re.sub(rf"(?<![\w]){re.escape(name)}(?![\w])", put(word), text, flags=re.IGNORECASE)
     return text

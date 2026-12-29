@@ -7,17 +7,20 @@ What it is made of, so it keeps up with the suite:
   * copy.md beside this file: the words, a line for each category and each app (missing() lists what lacks one),
     and the board's numbers with their notes, when it has a "Specs" part
   * the README's License section's first paragraph (the licenses: the paragraphs after it name development
-    apps) and its Disclaimer, word for word
+    apps) and its Disclaimer, word for word. Under them is what copy.md says about the website and its design (owner,
+    29-12-2026)
   * the portal's pictures: the suite's icon and the apps' tile icons
   * the stills of the portal (tools/portal_shots.py) in images/shots/ of the app folder
   * images/hero.webp in the app folder as the hero's background, when there is one; else a drawn placeholder
   * the benchmark reports in results/ of the app folder (results/benchmark-YYYY-MM.html): the newest is the site's
     third page, named by its own tab line, with the menu bar added; the article shows its run lines under the hero and its
     numbers in a card (owner, 22-12-2026)
-  * results/trend.json in the app folder: the second page, trend.html (trend.py)
+  * results/trend.json in the app folder: the page trend.html (trend.py)
+  * results/scores.json there: the page scores.html (scores.py), once every number in it was measured. Its pictures are
+    in images/scenes/
 
-The website has three pages with one menu bar (owner, 22-12-2026): the article (index.html), the trend and the newest
-report. All three have the report's look: article.css copies it for the first two.
+The pages have one menu bar (owner, 22-12-2026): the article (index.html), the scores, the trend and the newest report.
+All have the report's look: article.css copies it for the pages written here.
 
 The links go to the latest release (the newest portal), the wiki with a chapter per app, the Portal Tour video
 itself (owner, 26-11-2026: no detour through the wiki), the wiki's Portal Tour page and the repository on GitHub. Only the portal and its apps are in it: the development apps in dev/ never
@@ -25,6 +28,7 @@ are (owner, 25-11-2026)."""
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import re
 import shutil
@@ -38,7 +42,8 @@ from pathlib import Path
 from bc250_core import SUITE_MANUAL_URL, SUITE_REPO_URL
 
 from . import CHECKOUT, ROOT
-from .trend import card_chart, full_name, load as load_trend, page as trend_page
+from .scores import load as load_scores, page as scores_page
+from .trend import card_chart, full_name, load as load_trend, page as trend_page, run_lines
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
 
@@ -49,6 +54,7 @@ SHOTS = ROOT / "images" / "shots"                   # the stills of the portal, 
 HERO = ROOT / "images" / "hero.webp"                # the hero's background; a drawn placeholder without it
 RESULTS = ROOT / "results"                          # the benchmark reports: benchmark-YYYY-MM.html
 TREND = RESULTS / "trend.json"                      # the trend page's data (trend.py)
+SCENES = ROOT / "images" / "scenes"                 # the pictures of the driver test's scenes, for the scores page
 SAIRA = HERE / "fonts"                              # the report's font, Saira, with its license
 REPORT_NAME = re.compile(r"^benchmark-(\d{4})-(\d{2})\.html$")
 REPORT_TAB = re.compile(r'<meta name="tab" content="([^"]+)">')     # a report's name in the menu
@@ -215,10 +221,13 @@ def headline_line(text: str) -> str:
 
 # --- the page ------------------------------------------------------------------------------------------------------
 
-def site_nav(suite: str, active: str, trend_title: str, report: Path | None, up: str = "") -> str:
-    """The menu bar of every page: the suite's name, the three pages, the wiki and GitHub. *active* is index, trend or
-    report; *up* leads from the page's folder to the website's root."""
-    links = [("index", "Home", f"{up}index.html"), ("trend", trend_title, f"{up}trend.html")]
+def site_nav(suite: str, active: str, trend_title: str, report: Path | None, up: str = "", scores_title: str = "") -> str:
+    """The menu bar of every page: the suite's name, the pages, the wiki and GitHub. *active* is index, scores, trend or
+    report; *up* leads from the page's folder to the website's root. Without *scores_title* there is no scores page."""
+    links = [("index", "Home", f"{up}index.html")]
+    if scores_title:
+        links.append(("scores", scores_title, f"{up}scores.html"))
+    links.append(("trend", trend_title, f"{up}trend.html"))
     if report:
         links.append(("report", report_tab(report), f"{up}results/{report.name}"))
     items = "".join(f'<a{" class=\"on\"" if key == active else ""} href="{href}">{escape(name)}</a>'
@@ -238,11 +247,11 @@ NAV_STYLE = """<style>
 
 
 def site_foot(nagi: bool, up: str = "") -> str:
-    """The line at the bottom of the trend and the report. The license and the whole disclaimer are on Home (owner,
+    """The lines at the bottom of the scores, the trend and the report, in the owner's words of 29-12-2026. The license and the whole disclaimer are on Home (owner,
     25-12-2026)."""
-    logo = "Nagi logo &copy; 2026 D-Ogi, used with permission. " if nagi else ""
-    return ('<div class="sitefoot"><p>Independent community project, not affiliated with AMD, Microsoft or the makers of the '
-            f'games. {logo}<a href="{up}index.html#license">License and disclaimer</a></p></div>')
+    logo = "Nagi logo &copy; 2026 D-Ogi. Used with permission.<br>" if nagi else ""
+    return ('<div class="sitefoot"><p>An independent community project, not affiliated with or endorsed by AMD, Microsoft, or the '
+            f'developers of the games.<br>{logo}See the <a href="{up}index.html#license">full license and disclaimer</a>.</p></div>')
 
 
 FOOT_STYLE = """<style>
@@ -297,8 +306,14 @@ def shots(folder: Path = SHOTS) -> dict[str, Path]:
     return {path.stem: path for path in sorted(folder.glob("*.webp"))}
 
 
+def style_link() -> str:
+    """The style file with its content's mark behind it. A browser keeps the file for 10 minutes, and showed a new page
+    with the old style after a publish (owner, 29-12-2026). With another mark it reads the new one."""
+    return f"article.css?v={hashlib.sha256(STYLE.read_bytes()).hexdigest()[:8]}"
+
+
 def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, results: Path = RESULTS,
-          trend_file: Path | None = None) -> Article:
+          trend_file: Path | None = None, scores_file: Path | None = None) -> Article:
     words = read_copy(COPY)
     entries = apps(root)
     names = categories(root)
@@ -327,6 +342,10 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     report = newest_report(results)
     trend = load_trend(trend_file if trend_file is not None else results / "trend.json")
     trend_title = trend.title if trend else "Trend"
+    scores = load_scores(scores_file if scores_file is not None else results / "scores.json")
+    if scores and not scores.complete():
+        scores = None                               # a number is still to be measured: no page and no link
+    scores_title = scores.title if scores else ""
     # the logo goes along with its license (owner, 19-12-2026)
     logo = root / "apps" / NAGI_APP / "images" / f"{NAGI}.svg"
     nagi = any(app.key == NAGI_APP for app in entries) and logo.is_file()
@@ -334,7 +353,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
     if report:
         report_html = report.read_text(encoding="utf-8")
         land, land_caption, duels = report_parts(report_html)
-        pages[f"results/{report.name}"] = with_nav(report_html, site_nav(suite, "report", trend_title, report, "../"),
+        pages[f"results/{report.name}"] = with_nav(report_html, site_nav(suite, "report", trend_title, report, "../", scores_title),
                                                      site_foot(nagi, "../"))
 
     hero_class, hero_style = "hero hero--placeholder", ""
@@ -396,7 +415,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
             trend_box = (f'<a class="box" href="trend.html"><p class="kicker">{escape(trend.title)} &rarr;</p>'
                          f'{card_chart(trend) if trend.versions else ""}<small>{words_now}</small></a>')
         cards = f'<div class="inner links2">{latest}{trend_box}</div>'
-    nav = site_nav(suite, "index", trend_title, report)
+    nav = site_nav(suite, "index", trend_title, report, scores_title=scores_title)
     page = [f"""{nav}<header class="{hero_class}"{hero_style}>
 <div class="inner">
 <ul class="slogan">{slogan}</ul>
@@ -475,6 +494,9 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 {"".join(f"<p>{inline(p)}</p>" for p in readme_section("License", root)[:1])}
 <h4>Disclaimer</h4>
 {"".join(f"<p>{inline(p)}</p>" for p in readme_section("Disclaimer", root))}
+<h4>This website and its design</h4>
+{"".join(f"<p>{inline(item)}</p>" for item in items(words.get("Website license", [])))}
+<p>{inline(text("Website disclaimer"))}</p>
 </div>
 {notes_html}
 </div></footer>""")
@@ -488,7 +510,7 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 <title>{escape(suite)}</title>
 <meta name="description" content="{escape(text("Claim"))}">
 <link rel="icon" href="images/suite.webp">
-<link rel="stylesheet" href="article.css">
+<link rel="stylesheet" href="{style_link()}">
 </head>
 <body>
 {chr(10).join(page)}
@@ -496,21 +518,33 @@ def build(root: Path = CHECKOUT, shot_folder: Path = SHOTS, hero: Path = HERO, r
 </html>
 """
     script = TIP_SCRIPT
-    pages["trend.html"] = f"""<!DOCTYPE html>
+
+    def other_page(title: str, body: str) -> str:
+        return f"""<!DOCTYPE html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(suite)}: {escape(trend_title)}</title>
+<title>{escape(suite)}: {escape(title)}</title>
 <link rel="icon" href="images/suite.webp">
-<link rel="stylesheet" href="article.css">
+<link rel="stylesheet" href="{style_link()}">
 </head>
 <body>
-{trend_page(trend, site_nav(suite, "trend", trend_title, report), script, powered, site_foot(nagi))}
+{body}
 </body>
 </html>
 """
+
+    pages["trend.html"] = other_page(trend_title, trend_page(
+        trend, site_nav(suite, "trend", trend_title, report, scores_title=scores_title), script, powered, site_foot(nagi)))
+    if scores:
+        for scene in scores.scenes:
+            name = f"{scene['picture']}.webp"
+            files[f"images/scenes/{name}"] = SCENES / name
+        pages["scores.html"] = other_page(scores_title, scores_page(
+            scores, site_nav(suite, "scores", trend_title, report, scores_title=scores_title), run_lines(trend) if trend else "",
+            powered, site_foot(nagi)))
     return Article(html, files, pages)
 
 
@@ -522,30 +556,6 @@ document.querySelectorAll('[data-tip]').forEach(m => {
     tipEl.style.left = (e.clientX + 14) + 'px'; tipEl.style.top = (e.clientY + 12) + 'px'; });
   m.addEventListener('mouseleave', () => tipEl.style.display = 'none'); });
 """
-
-
-MIME = {".css": "text/css", ".webp": "image/webp", ".svg": "image/svg+xml", ".png": "image/png", ".ttf": "font/ttf", ".html": "text/html",
-        ".woff2": "font/woff2", ".txt": "text/plain"}
-
-
-def single(article: Article) -> str:
-    """The article as one HTML file: the style sheet, the fonts and the pictures inside it as data. A browser in a
-    sandbox (a Flatpak) is given only the file it opens, not the files beside it, so the preview is this one file."""
-    import base64
-
-    def data(name: str) -> str:
-        if name in article.pages:
-            return f"data:text/html;base64,{base64.b64encode(article.pages[name].encode('utf-8')).decode('ascii')}"
-        source = article.files[name]
-        return f"data:{MIME[source.suffix]};base64,{base64.b64encode(source.read_bytes()).decode('ascii')}"
-
-    style = STYLE.read_text(encoding="utf-8")
-    style = re.sub(r'url\("(fonts/[^"]+)"\)', lambda m: f'url("{data(m.group(1))}")', style)
-    html = article.html.replace('<link rel="stylesheet" href="article.css">', f"<style>\n{style}</style>")
-    html = re.sub(r'(src|href)="((?:images|results)/[^"]+)"', lambda m: f'{m.group(1)}="{data(m.group(2))}"', html)
-    # the other pages are no files beside the preview: their links stay on this page
-    html = re.sub(r'href="(?:index|trend)\.html"', 'href="#"', html)
-    return re.sub(r"url\((images/[^)]+)\)", lambda m: f"url({data(m.group(1))})", html)
 
 
 def write(article: Article, folder: Path) -> Path:
@@ -566,7 +576,7 @@ def write(article: Article, folder: Path) -> Path:
 
 # --- the website: a checkout of the repository GitHub Pages serves ------------------------------------------------
 
-MANAGED = ("index.html", "trend.html", "article.css", "images", "fonts", "results")   # what the article owns in the website's folder
+MANAGED = ("index.html", "scores.html", "trend.html", "article.css", "images", "fonts", "results")   # what the article owns in the website's folder
 COMMIT_MESSAGE = "see the changelog"                            # every publish (owner, 25-11-2026)
 
 
@@ -578,10 +588,10 @@ def _wanted(article: Article) -> dict[str, bytes]:
 
 
 def _present(folder: Path) -> set[str]:
-    """The files the article owns in *folder* now: index.html, article.css and everything under images/, fonts/ and
+    """The files the article owns in *folder* now: the pages, article.css and everything under images/, fonts/ and
     results/."""
-    found = {name for name in MANAGED[:3] if (folder / name).is_file()}
-    for sub in MANAGED[3:]:
+    found = {name for name in MANAGED[:4] if (folder / name).is_file()}
+    for sub in MANAGED[4:]:
         found |= {path.relative_to(folder).as_posix() for path in (folder / sub).rglob("*") if path.is_file()}
     return found
 

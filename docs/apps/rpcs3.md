@@ -455,7 +455,7 @@ mode's **View**, **LB** and **RB**.
 
 RPCS3 knows a controller by the name SDL gives it. So the app asks SDL for the names whenever the controllers
 connected change. The app reads them through pygame-ce, with SDL2. RPCS3 has SDL3 built in. Both name the
-PlayStation, Xbox and Switch Pro controllers the same. SDL3 names a few newer models otherwise. For those, set the
+PlayStation, XBOX and Switch Pro controllers the same. SDL3 names a few newer models otherwise. For those, set the
 controller in RPCS3's own **Pads** settings.
 
 The log says which player went on which name. Once you save RPCS3's own **Pads** settings in its window, that file is
@@ -534,13 +534,20 @@ games. Old shortcuts in Steam no longer start either. So press **Steam Clean up*
 
 ## Disclaimer
 
-The BC250 Windows Suite is an independent community project, not affiliated with or endorsed by AMD, ASRock, Sony,
-Microsoft, NVIDIA, Valve, or the makers of the emulators and the other programs the apps work with. BC-250 is AMD's
-product name. FSR and FidelityFX are AMD's too. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote
-Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are Microsoft's; NVIDIA and DLSS are
-NVIDIA's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5, RPCS3,
-PPSSPP, PCSX2, Vita3K, Xenia) and of HelixSR, OptiScaler, DirectMesh, Nagi and amdgpu-wddm belong to their owners.
-The suite uses them only to say what its apps work with. All other product and company names belong to their owners.
+The BC250 Windows Suite is an independent community project and is not affiliated with, endorsed by, or sponsored by
+AMD, ASRock, Sony, Microsoft, NVIDIA, Valve, or the developers of the emulators and other software supported by its
+applications.
+
+BC-250, FSR and FidelityFX are trademarks or product names associated with AMD. PlayStation, PS4, PS5, PS3, PS2, PSP,
+PS Vita, PSN, DualSense and Remote Play are trademarks or product names of Sony. XBOX, XBOX 360, XBOX Cloud Gaming,
+Game Pass, DirectX and Windows are trademarks or product names of Microsoft. NVIDIA and DLSS are trademarks or product
+names of NVIDIA. Steam, Steam Deck and Big Picture are trademarks or product names of Valve.
+
+The names of the emulators (shadPS4, KytyPS5, RPCS3, PPSSPP, PCSX2, Vita3K and Xenia), as well as HelixSR, OptiScaler,
+DirectMesh, Nagi and amdgpu-wddm, belong to their respective owners.
+
+These names are used solely to identify the products, platforms and software with which the suite's applications are
+compatible. All other product names, trademarks and company names remain the property of their respective owners.
 
 ## License
 

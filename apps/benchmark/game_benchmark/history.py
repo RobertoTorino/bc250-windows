@@ -18,7 +18,12 @@ from . import board, frames
 
 NAME = "history.db"
 GAP = 6 * 60                            # s: runs further apart are of two series; a run and its keys take 2 to 4 minutes
-COUNTED = 4                             # runs that count in a whole series, after its warm-up
+COUNTED = 5                             # runs that count in a whole series, after its warm-up
+OLDER = 4                               # and in one from before 29-12-2026
+WARM_UP = "Warm-up"                     # the start of a warm-up's note
+FAILED = ("Hung", "Closed", "Refused")  # how a run ends that does not count
+ALL_DONE = "All runs done"              # the outcome of a whole series
+FILES = "files:"                        # the start of the ID of a series that is put together from its files
 LOW = "1% low"                          # the frame rate beside the average, with a run's values
 _TABLES = """
 CREATE TABLE IF NOT EXISTS series (id TEXT PRIMARY KEY, game TEXT, system TEXT, started REAL, ended REAL, outcome TEXT,
@@ -38,6 +43,11 @@ class Series:
     board: dict[str, str] = field(default_factory=dict)
     runs: list[dict] = field(default_factory=list)      # as series.json has them
 
+    def whole(self) -> int:
+        """The runs that count in it when it is whole: four in an older one that has them."""
+        older = sum(run["counts"] for run in self.runs) == OLDER and (self.outcome == ALL_DONE or self.id.startswith(FILES))
+        return OLDER if older else COUNTED
+
 
 @dataclass
 class Run:
@@ -48,6 +58,19 @@ class Run:
     recorded: float
     average: str
     values: dict[str, str]
+
+
+def places(runs: list[dict]) -> list[int | None]:
+    """The place of each run among those that count, from 0. None for a warm-up, which has none (owner, 29-12-2026). A run that
+    failed gives its place to the one that is done in its stead. The first run warms up, and the first after a failed one."""
+    found: list[int | None] = []
+    counted, first = 0, True
+    for run in runs:
+        warm = not run["counts"] and (first or run["note"].startswith(WARM_UP))
+        found.append(None if warm else counted)
+        counted += bool(run["counts"])
+        first = run["state"] in FAILED
+    return found
 
 
 def kernel(values: dict[str, str]) -> str:
@@ -141,8 +164,8 @@ def put_together(runs: Iterable[Run]) -> list[Series]:
     for run in sorted(runs, key=lambda run: (run.game, run.system, run.recorded)):
         if (last is None or (run.game, run.system) != (last.game, last.system) or run.recorded - last.recorded > GAP
                 or len(found[-1].runs) > COUNTED):
-            found.append(Series(f"files:{run.file}", run.game, run.system, run.recorded, runs=[
-                {"state": "Done", "average": board.NONE, "note": "Warm-up, does not count", "counts": False, "file": ""}]))
+            found.append(Series(f"{FILES}{run.file}", run.game, run.system, run.recorded, runs=[
+                {"state": "Done", "average": board.NONE, "note": f"{WARM_UP}, does not count", "counts": False, "file": ""}]))
         found[-1].runs.append({"state": "Done", "average": run.average, "note": "", "counts": True, "file": run.file,
                                "gpu": run.values})
         last = run

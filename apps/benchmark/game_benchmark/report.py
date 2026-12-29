@@ -19,7 +19,7 @@ def _cell(runs: list[frames.Stats], key: str) -> str:
     values = [getattr(run, key) for run in runs]
     if not values:
         return "—"
-    return f"{statistics.median(values):.1f} ({min(values):.1f}–{max(values):.1f})"
+    return f"{statistics.fmean(values):.1f} ({min(values):.1f}–{max(values):.1f})"
 
 
 def page(game: str, stats: dict[str, list[frames.Stats]], ran_on: dict[str, list[list[str]]], picture: bytes) -> str:
@@ -35,7 +35,7 @@ def page(game: str, stats: dict[str, list[frames.Stats]], ran_on: dict[str, list
     image = base64.b64encode(picture).decode("ascii")
     return (f'<!DOCTYPE html>\n<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n<html lang="en"><head>'
             f'<meta charset="utf-8"><title>{escape(game)}</title><style>{STYLE}</style></head><body>'
-            f"<h1>{escape(game)}</h1><p>Frames per second. Each number is the median of the runs, with the worst and "
+            f"<h1>{escape(game)}</h1><p>Frames per second. Each number is the average of the runs, with the worst and "
             f"the best run after it. The white line on a bar runs from the worst run to the best.</p><table><tr><th></th>{heads}<th>Difference</th></tr>{rows}</table>{versions}"
             f'<img alt="The charts of the table and of the frame times" src="data:image/webp;base64,{image}">'
             f"<p>Made with {APP_NAME}.</p></body></html>\n")

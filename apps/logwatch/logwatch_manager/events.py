@@ -2,7 +2,8 @@
 """Windows' own events (wevtapi), as they come: a subscription to every log an administrator or an operator reads, asked
 every few seconds, which costs nothing while there is none. At a start it goes on from the last event the recorder had.
 
-Left out: Security, and the logs of PowerShell, since they can hold a whole script with a key in it."""
+Left out: Security, which is about who signs in, and what PowerShell runs: those are whole scripts, thousands of lines a
+day. Of PowerShell only the errors are read."""
 
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from . import findings
 from .records import CRITICAL, ERROR, INFO, LONGEST, WARNING, Record
 
 LEFT_OUT = re.compile(r"^Security$|PowerShell", re.IGNORECASE)
+SHELL, SHELL_ERROR = "Microsoft-Windows-PowerShell/Operational", 4100       # of this one only the errors, never a script
 CLASSIC = ("System", "Application", "Setup")
 CHANNELS = r"SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels"
 AT_ONCE = 200                           # logs in one subscription: Windows takes 256 at most
@@ -46,8 +48,13 @@ def parse(xml: str, message: str = "") -> tuple[Record, tuple[str, int]] | None:
         for place, value in enumerate(part.iter() if part is not None else ()):
             if len(value) == 0 and value is not part:
                 data[value.get("Name") or str(place - 1)] = (value.text or "").strip()
-    found = findings.of_event(provider, number, data)
+    if number == SHELL_ERROR and channel == SHELL:
+        script = re.search(r"Script Name = (\S.*)", data.get("ContextInfo", ""))
+        message = message.partition("Context:")[0] + (f"In {script[1].strip()}" if script else "")
+        if message.strip() == "Error Message = System error.":     # what loading a part of .NET gives, and the script goes on
+            level = 0
     text = " ".join((message or ", ".join(v for v in data.values() if v)).split())
+    found = findings.of_event(provider, number, data, text)
     short = provider.removeprefix("Microsoft-Windows-")
     name = found.name if found else short
     return (Record(time, found.level if found else LEVELS.get(level, INFO), "system", name,
@@ -66,7 +73,7 @@ def channels() -> list[str]:
                     on, kind = winreg.QueryValueEx(key, "Enabled")[0], winreg.QueryValueEx(key, "Type")[0]
             except OSError:
                 continue
-            if on and kind in (0, 1) and name not in found and not LEFT_OUT.search(name):
+            if on and kind in (0, 1) and name not in found and (name == SHELL or not LEFT_OUT.search(name)):
                 found.append(name)
     return found
 
@@ -76,8 +83,11 @@ def query(names: list[str], since: float, full: bool) -> str:
     from xml.sax.saxutils import escape, quoteattr
     moment = datetime.fromtimestamp(since, UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
     level = "" if full else " and (Level=1 or Level=2 or Level=3)"
-    what = escape(f"*[System[TimeCreated[@SystemTime>='{moment}']{level}]]")
-    rows = "".join(f"<Select Path={quoteattr(name)}>{what}</Select>" for name in names)
+
+    def what(name: str) -> str:
+        only = f" and EventID={SHELL_ERROR}" if name == SHELL else ""
+        return escape(f"*[System[TimeCreated[@SystemTime>='{moment}']{level}{only}]]")
+    rows = "".join(f"<Select Path={quoteattr(name)}>{what(name)}</Select>" for name in names)
     return f"<QueryList><Query Id=\"0\" Path=\"System\">{rows}</Query></QueryList>"
 
 
@@ -161,11 +171,21 @@ class Events:
                     finally:
                         self.api.EvtClose(event)
                     if read is not None and self._new(*read):
-                        found.append(read[0])
+                        found += [read[0], *self._network(read[0])]
             whole = whole and left > 0
         if whole:                       # else a start in the middle of a long read would miss what is left
             self.memory["events"] = self.newest
         return found
+
+    def _network(self, record: Record) -> list[Record]:
+        """How long the network was gone, once it is back."""
+        if record.text.startswith("NetworkProfile 10001:"):
+            self.memory["network gone"] = record.time
+        elif record.text.startswith("NetworkProfile 10000:") and "Identifying" not in record.text:
+            gone = record.time - self.memory.pop("network gone", 0.0)
+            if 0 <= gone < 3600:
+                return [Record(record.time, INFO, "system", "Network", f"The network is back after {max(1, round(gone))} seconds.")]
+        return []
 
     def _new(self, record: Record, place: tuple[str, int]) -> bool:
         """Whether the recorder does not have it yet: after a start the last ones come again."""

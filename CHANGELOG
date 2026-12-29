@@ -1,3 +1,13 @@
+Changelog: 29-12-2026 21:43:24
+
+Fixed. A new app carries pygame-ce, which reads the controller (tools/new_app.py). The template gave the controller to the window, but its requirements had PyQt6 alone. A test in tools/tests/test_layout.py finds an app without it. The 15 apps that missed it have it now.
+
+Changelog: 29-12-2026 14:18:09
+
+Fixed. The license and the disclaimer have new texts with the same terms everywhere (owner, 29-12-2026). They changed in tools/mkdocs/disclaimer.py, the README, the wiki's home page and every chapter that writes the disclaimer out.
+Fixed. XBOX is in capitals everywhere, as it is the official name (owner, 29-12-2026). A test in tools/tests/test_disclaimer.py finds any other spelling.
+Added. The wiki says what to do when the website stays old after Publish, with the command that puts it online (docs/development/dashboard.md).
+
 Changelog: 28-12-2026 19:35:22
 
 Added. A release builds an app's own C++ program with CMake (tools/build_release.py). Win Game Benchmark carries bc250bench.exe that way. The app's tests build it too, on a computer with CMake.

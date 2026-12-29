@@ -1,0 +1,216 @@
+{
+ "title": "Scores",
+ "system": "Windows",
+ "board": "Windows on BC-250",
+ "slogan": [
+  "Real Hardware!",
+  "Same Test!",
+  "Real Scores!"
+ ],
+ "mark": {
+  "name": "Steel Nomad",
+  "top": 2500,
+  "read": "28-12-2026",
+  "runs": [
+   1766,
+   1773,
+   1773,
+   1777,
+   1777
+  ],
+  "cards": [
+   {
+    "name": "RX 7600",
+    "maker": "Radeon",
+    "points": 2312
+   },
+   {
+    "name": "RX 5700 XT",
+    "maker": "Radeon",
+    "points": 2114
+   },
+   {
+    "name": "RX 6700",
+    "maker": "Radeon",
+    "points": 2002
+   },
+   {
+    "name": "RTX 3060",
+    "maker": "GeForce",
+    "points": 1978
+   },
+   {
+    "name": "RX 6600 XT",
+    "maker": "Radeon",
+    "points": 1792
+   },
+   {
+    "name": "RX 6600",
+    "maker": "Radeon",
+    "points": 1486
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "picture": "fill",
+   "name": "Heavy pixels",
+   "about": "Light, shadow and reflections",
+   "start": 43.3
+  },
+  {
+   "picture": "draws",
+   "name": "Small draws",
+   "about": "Many separate objects",
+   "start": 187.9
+  },
+  {
+   "picture": "shapes",
+   "name": "Shapes",
+   "about": "Millions of triangles",
+   "start": 88.5
+  },
+  {
+   "picture": "textures",
+   "name": "Textures",
+   "about": "More than fits in the video memory",
+   "start": 61.9
+  },
+  {
+   "picture": "smoke",
+   "name": "Calculations",
+   "about": "Smoke and water",
+   "start": 64.7
+  },
+  {
+   "picture": "effects",
+   "name": "New effects",
+   "about": "The first time a game shows something",
+   "start": 52.8
+  }
+ ],
+ "shader_ms": 17.2,
+ "geekbench": {
+  "name": "Geekbench 7",
+  "api": "Vulkan",
+  "start": [
+   89891,
+   88986,
+   89944,
+   87646,
+   90984
+  ],
+  "parts": [
+   {
+    "name": "Background Blur",
+    "start": [
+     91418,
+     85015,
+     94775,
+     85899,
+     100308
+    ]
+   },
+   {
+    "name": "Face Tracking",
+    "start": [
+     103945,
+     103887,
+     103516,
+     104609,
+     104639
+    ]
+   },
+   {
+    "name": "Super Resolution",
+    "start": [
+     182359,
+     185444,
+     184647,
+     184172,
+     185368
+    ]
+   },
+   {
+    "name": "Horizon Detection",
+    "start": [
+     114853,
+     115004,
+     112957,
+     114090,
+     115676
+    ]
+   },
+   {
+    "name": "Photo Filter",
+    "start": [
+     107150,
+     106006,
+     105703,
+     105437,
+     106509
+    ]
+   },
+   {
+    "name": "Video Filter",
+    "start": [
+     54323,
+     52836,
+     54320,
+     52999,
+     54882
+    ]
+   },
+   {
+    "name": "RAW",
+    "start": [
+     115190,
+     118928,
+     117785,
+     111995,
+     116990
+    ]
+   },
+   {
+    "name": "Feature Matching",
+    "start": [
+     103590,
+     101030,
+     101222,
+     99498,
+     103100
+    ]
+   },
+   {
+    "name": "Path Tracer",
+    "start": [
+     53398,
+     53056,
+     53055,
+     48527,
+     53248
+    ]
+   },
+   {
+    "name": "Particle Physics",
+    "start": [
+     67649,
+     66352,
+     67693,
+     66351,
+     67683
+    ]
+   },
+   {
+    "name": "Fluid Simulation",
+    "start": [
+     62016,
+     62081,
+     61950,
+     61935,
+     61848
+    ]
+   }
+  ]
+ }
+}

@@ -72,7 +72,7 @@ def verdict(stats: dict[str, list[frames.Stats]], key: str) -> str:
 
 
 class Bars(QWidget):
-    """The median of each system's runs, with a line from its worst run to its best."""
+    """The average of each system's runs, with a line from its worst run to its best."""
 
     ROW, BAR, LEFT, RIGHT = 66, 20, 92, 220
 
@@ -89,7 +89,7 @@ class Bars(QWidget):
     def show_stats(self, stats: dict[str, list[frames.Stats]]) -> None:
         self.stats = stats
         self.setAccessibleDescription("; ".join(
-            f"{name}, {system}: {statistics.median(getattr(s, key) for s in runs):.1f}"
+            f"{name}, {system}: {statistics.fmean(getattr(s, key) for s in runs):.1f}"
             for name, key in NUMBERS for system, runs in stats.items() if runs))
         self.update()
 
@@ -116,11 +116,11 @@ class Bars(QWidget):
             painter.setPen(_ink(self, muted=True))
             painter.drawText(QRectF(self.LEFT, y, 200, self.BAR), _VCENTER, f"No {system} runs yet")
             return
-        median, middle = statistics.median(values), y + self.BAR / 2
+        average, middle = statistics.fmean(values), y + self.BAR / 2
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(COLORS[system]))
-        painter.drawRoundedRect(QRectF(self.LEFT, y, median * scale, self.BAR), 4, 4)
-        painter.drawRect(QRectF(self.LEFT, y, min(6, median * scale), self.BAR))
+        painter.drawRoundedRect(QRectF(self.LEFT, y, average * scale, self.BAR), 4, 4)
+        painter.drawRect(QRectF(self.LEFT, y, min(6, average * scale), self.BAR))
         low, high = self.LEFT + min(values) * scale, self.LEFT + max(values) * scale
         if len(values) > 1:
             painter.setPen(QPen(QColor("white"), 2))
@@ -128,7 +128,7 @@ class Bars(QWidget):
             for x in (low, high):
                 painter.drawLine(QPointF(x, middle - 4), QPointF(x, middle + 4))
         painter.setPen(_ink(self))
-        painter.drawText(QRectF(high + 8, y, 80, self.BAR), _VCENTER, f"{median:.1f}")
+        painter.drawText(QRectF(high + 8, y, 80, self.BAR), _VCENTER, f"{average:.1f}")
 
 
 def slowest(times: list[float]) -> list[tuple[float, float]]:

@@ -70,5 +70,5 @@ def test_nothing_opens_over_the_game_and_stop_ends_it_at_once(qapp, tmp_path, he
 def test_a_notification_shows_all_the_steps():
     for profile in PROFILES:
         for steps in (profile.by_hand, profile.by_hand_again):
-            text = hand.todo(10, 10, steps)
+            text = hand.todo("Run 10 of 10", steps)
             assert steps and len(text) <= 255 and "<" not in text and text.count("\n") == len(steps)

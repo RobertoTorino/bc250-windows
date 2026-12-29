@@ -39,9 +39,22 @@ def test_every_disclaimer_has_the_same_text():
         for section in re.finditer(r"^## Disclaimer\n\n(.*?)(?=\n## |\Z)", path.read_text(encoding="utf-8"),
                                    re.S | re.M):
             text = " ".join(re.sub(r"(\s*</(div|section)>)+\s*$", "", section[1]).split())   # a home page's wrapping
-            assert text in (disclaimer.DISCLAIMER, disclaimer.MARKER), name
+            assert text in (" ".join(disclaimer.DISCLAIMER.split()), disclaimer.MARKER), name
             found += 1
     assert found and "README.md" in tracked
+
+
+def test_xbox_is_in_capitals():
+    """XBOX is the official name (owner, 29-12-2026). Only a controller keeps the name that it gives itself. The
+    CHANGELOGs stay as they were written."""
+    wrong = re.compile(r"\bX[bB]ox\b(?! (?:Wireless |360 |One )?Controller)")
+    assert wrong.search("X" + "box 360") and not wrong.search("X" + "box Wireless Controller")
+    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--",
+                              "*.md", "*.py", "*.toml", "*.json", "*.html", "*.txt"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    found = [name for name in tracked if (ROOT / name).is_file()
+             and wrong.search((ROOT / name).read_text(encoding="utf-8", errors="replace"))]
+    assert "README.md" in tracked and found == []
 
 
 def test_every_wiki_uses_it():

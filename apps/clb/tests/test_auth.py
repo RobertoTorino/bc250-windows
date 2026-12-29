@@ -184,6 +184,7 @@ def test_no_connection_is_an_http_error_with_status_zero():
 
 
 def test_xbox_token_without_claims_is_an_auth_error():
+    """An XBOX token without claims is an auth error."""
     with pytest.raises(AuthError):
         auth.XBOXToken.from_json({"Token": "x"})
     assert auth.XBOXToken.from_json(xbox_token("T")).not_after > 0

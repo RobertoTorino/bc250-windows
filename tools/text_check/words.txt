@@ -29,7 +29,6 @@ vkpeak
 rpm-ostree
 json
 sysfs
-Xbox
 mymc
 memtest
 fusermount

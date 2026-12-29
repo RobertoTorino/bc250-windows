@@ -25,7 +25,7 @@ from bc250_core.platform import app_data, outside_bundle
 from . import APP_ID, run
 
 FLAG = "--session"
-HOLD = {"guide", "start"}               # PS and Options, or Xbox and Menu
+HOLD = {"guide", "start"}               # PS and Options, or XBOX and Menu
 HELD = 1.0                              # s both are down
 POLL = 0.25                             # s between two looks at the buttons
 LIGHT = "SDL_JOYSTICK_WGI"             # one of SDL's ways to find controllers: it took 4% of a thread all the time

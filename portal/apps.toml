@@ -423,7 +423,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-gpu-driver\\app\\Wi
 
 [apps.benchmark]
 name = "Win Game Benchmark"
-summary = "Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's."
+summary = "Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's."
 tag = "win-benchmark-v0.19.0"
 sha256 = "8ec1ffe5bac0d2914f2eef9d95fa5441580ab95746fe640ca363695eb5bdc114"
 small_sha256 = "a18ef5f6a705b9e382518332d459d4a828086e605e7634a7dd4a49a86b2d3ea6"
@@ -472,7 +472,7 @@ sha256 = "2bc0a39cd7900d60f0aa666702d1378ebc849bfb4339bccf4f994b705f44b8ed"
 small_sha256 = "144e942575e467d7ac02b597feb4f09a5a119e6089ff5efd43cf6198e6525836"
 required = false
 changes_board = true
-board_change = "The app changes nothing until you choose Turn on. Turn on copies the program to the folder bc250-windows-suite\\Logwatch Service in Program Files. It makes the folder bc250-windows-suite\\logwatch in ProgramData for the logs. It adds a Windows service, Logwatch Service, with a task that tells you when the service failed. The service starts with Windows, runs with all rights and changes nothing it reads. It reads the GPU driver's log, Windows' events and crash reports, the start log of EFI Bootloader's program and the apps' logs. Turn off removes the service, the task and the copy, and keeps the logs. Turn on and Turn off need an administrator's approval, and the service stays after a restart or a power off. The app writes nothing to the BIOS, the CMOS or the EFI partition. Uninstalling the app removes the service."
+board_change = "The app changes nothing until you choose Turn on. Turn on copies the program to the folder bc250-windows-suite\\Logwatch Service in Program Files. It makes the folder bc250-windows-suite\\logwatch in ProgramData for the logs. It adds a Windows service, Logwatch Service, with a task that tells you when the service failed. The service starts with Windows, runs with all rights and changes nothing it reads. It reads the GPU driver's log, Windows' events and crash reports, the start log of EFI Bootloader's program, the apps' logs and the logs of some other programs. While you are signed in, it also runs a small helper with your own rights, which sees what happens to the windows, the screen and the devices. Turn off removes the service, its helper, the task and the copy, and keeps the logs. Turn on and Turn off need an administrator's approval, and the service stays after a restart or a power off. The app writes nothing to the BIOS, the CMOS or the EFI partition. Uninstalling the app removes the service."
 category = "system"
 install = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut"]
 uninstall = ["powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 --uninstall"]

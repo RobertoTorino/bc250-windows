@@ -6,12 +6,12 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bc250_core import __version__ as CORE_VERSION, applog, instance
+from bc250_core import __version__ as CORE_VERSION, applog, driver_logs, instance
 from bc250_core.app import create_app, exec_app
 from bc250_core.full.keys import Keys
 from bc250_core.gaming import THEME
 
-from . import APP_ID, APP_NAME, INFO, __version__, game_logs
+from . import APP_ID, APP_NAME, INFO, __version__
 from .main_window import MainWindow
 
 
@@ -23,7 +23,7 @@ def main() -> int:
     args, qt_args = parser.parse_known_args()
     if args.game_logs is not None:
         applog.setup(APP_ID, private=True)
-        return game_logs.apply(args.game_logs)
+        return driver_logs.apply(args.game_logs)
 
     app = create_app(INFO, qt_args, theme=THEME)
     keys = Keys(app)                        # Escape and a controller's B close the window

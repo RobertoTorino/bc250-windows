@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QVBoxLayou
 from bc250_core.theme import ORANGE, muted, ring
 from bc250_core.widgets import InfoButton, accent, current_theme
 
-from . import board, frames, measures, runner
+from . import board, frames, history, measures, runner
 
 FPS = ("Average", runner.LOW)
 GROUPS = (("", ("Run", "State")), ("Frames per second", FPS), *measures.GROUPS)
@@ -69,7 +69,8 @@ class RunPage(QWidget):
         self.whole = QVBoxLayout(self)
         self.whole.setContentsMargins(0, 0, 0, 0)
         self.runs_info = InfoButton("", "Which runs count, and the board check")
-        self.rows: list[dict[str, QLabel]] = []
+        self.rows: list[dict[str, QLabel]] = []         # one for each run that counts
+        self.runs: list[dict] = []                      # every run of the series, with the warm-ups
         self.grids: list[tuple[QGridLayout, Sequence[str]]] = []
         self.cards = QHBoxLayout()
         for group, columns in GROUPS:
@@ -128,29 +129,30 @@ class RunPage(QWidget):
     def show_game(self, title: str) -> None:
         self.runs_info.set_text(
             (f"{title}'s own benchmark, {runner.RUNS} times. " if title else
-             "A game's own benchmark, 5 times. Only a game the app knows can run. ") +
-            "The first run builds the shaders and does not count. The agreed settings are written first, and a run "
+             f"A game's own benchmark, {runner.RUNS} times. Only a game the app knows can run. ") +
+            "The first run builds the shaders. It does not count and has no row here. The agreed settings are written first, and a run "
             "with other settings stops the series.<br>Keep your hands off the keys while it runs. The app minimizes "
             "while the game runs. The values are the means over the run, read once a second, the GPU's every 5 seconds. RAM and swap are those of "
             "the whole board, and swap is Windows' page file.<br>A run that hangs ends the game. Resume goes on with the runs that are left, after a new "
             "warm-up, also after a restart of the board.<br>The board is read before every run. A run starts only on the "
             "board the series started on. Windows does not show how many CUs run, so check them yourself.")
 
-    def reset(self, saved: dict | None = None) -> None:
-        """A new series' rows; with *saved*, the rows of a series to resume and its board."""
+    def reset(self, saved: dict | None = None, places: int = runner.COUNTED) -> None:
+        """A new series' rows; with *saved*, the rows of a series to resume and its board. At least *places* rows: a warm-up has
+        none, as it does not count (owner, 29-12-2026)."""
         rows = (saved or {}).get("runs", [])
         for row in self.rows:
             for label in row.values():
                 label.hide()
                 label.deleteLater()
-        self.rows = []
-        for row, run in enumerate(rows):
-            self.show_run(row, run["state"], run["average"], run["note"])
-            if run.get("gpu"):
-                self.show_measured(row, run["gpu"])
-        if not rows:
-            for row in range(runner.RUNS):
-                self.show_run(row, "Waiting", board.NONE, "")
+        self.rows, self.runs = [], []
+        for place in range(places):
+            self._show_place(place, "Waiting", board.NONE, "")
+        self.runs = [dict(run) for run in rows]
+        for place, run in zip(history.places(self.runs), rows):
+            if place is not None:
+                self._show_place(place, run["state"], run["average"], run["note"])
+                self._show_values(place, run.get("gpu", {}))
         for label in self.board.values():
             _show(label, board.NONE, "setting")
             label.setToolTip("")
@@ -179,22 +181,32 @@ class RunPage(QWidget):
         self.rows.append(row)
 
     def show_run(self, run: int, state: str, average: str, note: str) -> None:
-        while run >= len(self.rows):
+        """*run*: its number in the whole series, from 0, with the warm-ups."""
+        while run >= len(self.runs):
+            self.runs.append({"state": "Waiting", "note": "", "counts": False})
+        self.runs[run] = {"state": state, "note": note, "counts": state == "Done" and not note}
+        if (place := history.places(self.runs)[run]) is not None:
+            self._show_place(place, state, average, note)
+            if state == "Running":
+                self._show_values(place, {})            # those of a run that failed here before
+
+    def _show_place(self, place: int, state: str, average: str, note: str) -> None:
+        while place >= len(self.rows):
             self._add_row()
-        warm = note.startswith("Warm-up") or run < runner.WARM_UP and not note
-        told = "Warm-up" if warm and state in ("Waiting", "Done") else state
-        problem = bool(note) and not warm
-        row = self.rows[run]
-        for column, text in (("Run", str(run + 1)), ("State", told), ("Average", average)):
+        row = self.rows[place]
+        for column, text in (("Run", str(place + 1)), ("State", state), ("Average", average)):
             row[column].setText(text)
         for column, label in row.items():
-            part = "muted" if warm else "fps" if column == "Average" else "value"
-            _show(label, label.text(), "changed" if problem and column == "State" else part)
+            _show(label, label.text(), "changed" if note and column == "State" else "fps" if column == "Average" else "value")
         row["State"].setToolTip(note)
 
     def show_measured(self, run: int, values: dict[str, str]) -> None:
+        if (place := history.places(self.runs)[run]) is not None:
+            self._show_values(place, values)
+
+    def _show_values(self, place: int, values: dict[str, str]) -> None:
         for column in (runner.LOW, *measures.COLUMNS):
-            self.rows[run][column].setText(values.get(column, board.NONE))
+            self.rows[place][column].setText(values.get(column, board.NONE))
 
     def text(self, run: int, column: str) -> str:
         return self.rows[run][column].text()

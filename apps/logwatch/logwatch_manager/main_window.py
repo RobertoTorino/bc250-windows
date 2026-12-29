@@ -4,13 +4,11 @@
 
 from __future__ import annotations
 
-import threading
 import time
 from collections.abc import Callable
-from datetime import datetime
 from pathlib import Path
 
-from PyQt6.QtCore import QStandardPaths, QTimer, pyqtSignal
+from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 
 from bc250_core import applog, elevated, sharing
@@ -19,14 +17,14 @@ from bc250_core.full import glyphs, marks, popups
 from bc250_core.full.pages import ActionButton, Page, PagedWindow, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.keep import human
-from bc250_core.platform import private, show_in_folder
+from bc250_core.platform import private
 from bc250_core.theme import GREEN, ORANGE
 from bc250_core.widgets import accent
 
-from . import INFO, ROOT, __version__, control, ignored, options, places, share, store
+from . import INFO, ROOT, __version__, control, ignored, options, places, store
 from .dashboard import LINES, Dashboard
 from .parts import Lines, one_line, stamp
-from .records import CRITICAL, ERROR, LEVELS, SERVICE, SOURCES, WARNING, Record
+from .records import CRITICAL, ERROR, LEVELS, SERVICE, SOURCES, WARNING, Record, without_free_text
 from .search_page import SearchPage
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/logwatch/"
@@ -71,8 +69,6 @@ class LogsDialog(QDialog):
 
 
 class MainWindow(PagedWindow):
-    zipped = pyqtSignal(str, str)       # the file, or an error; from the thread that makes it
-
     def __init__(self, runner: elevated.Runner | None = None, folder: Callable[[], Path] = places.days) -> None:
         super().__init__(INFO, WIKI_URL)
         self.log = applog.logger(INFO.app_id)
@@ -82,9 +78,7 @@ class MainWindow(PagedWindow):
         self.runner.ended.connect(self.action_ended)
         self.runner.declined.connect(lambda: self.report("Windows' question was answered with No.", ERROR))
         self.runner.failed.connect(lambda why: self.report(f"Windows did not start it: {why}", ERROR))
-        self.zipped.connect(self.zip_ended)
         self.doing = ""
-        self.zipping = False
         self.found: list[tuple[Record, int]] = []
         self.dashboard: Dashboard | None = None
         self.ignored_file = ignored.beside(Path(self.settings.fileName()))
@@ -108,10 +102,9 @@ class MainWindow(PagedWindow):
         self.logging_box = ValueBox("Logging: Full")
         self.on_button = ActionButton("Turn on", SERVICE, "", (marks.BOARD,))
         self.off_button = ActionButton("Turn off", SERVICE, "", (marks.BOARD,))
-        self.zip_button = ActionButton("Create .zip file", "For sharing")
         self.dashboard_button = ActionButton("Show dashboard", "Overlay")
         for button, action in ((self.on_button, self.turn_on), (self.off_button, self.turn_off),
-                               (self.zip_button, self.make_zip), (self.dashboard_button, self.toggle_dashboard)):
+                               (self.dashboard_button, self.toggle_dashboard)):
             button.clicked.connect(lambda _checked=False, action=action: action())
         self.refreshes = [SymbolButton(glyphs.refresh, word) for word in ("Search", *["Read it again"] * 3)]
         self.refreshes[SEARCH].clicked.connect(lambda _checked=False: self.search_page.search())
@@ -127,14 +120,14 @@ class MainWindow(PagedWindow):
             Page("Service", (self.refreshes[SERVICE_PAGE], InfoSymbol(ABOUT)), rows(
                 [self.on_box, self.lines_box, self.disk_box, self.weeks_box],
                 [*self.level_boxes.values(), self.logging_box],
-                [self.on_button, self.off_button, self.zip_button, self.dashboard_button]),
-                "Create .zip file automatically masks names, addresses, and serial numbers."))
+                [self.on_button, self.off_button, self.dashboard_button]),
+                "The logs stay on your own disk."))
         self.refresh()
 
     # --- What the window shows ----------------------------------------------------------------------------------
 
     def mask(self, text: str) -> str:
-        return sharing.mask(text, self.known)
+        return sharing.mask(without_free_text(text), self.known)
 
     def chosen(self) -> options.Options:
         self.settings.sync()
@@ -183,7 +176,6 @@ class MainWindow(PagedWindow):
         busy = self.runner.busy
         self.on_button.setEnabled(not busy and (not runs or old))
         self.off_button.setEnabled(not busy and now is not None)
-        self.zip_button.setEnabled(not self.zipping and totals.lines > 0)
 
     @staticmethod
     def weeks(number: int) -> str:
@@ -341,34 +333,7 @@ class MainWindow(PagedWindow):
         else:
             self.run("purge", "Purging all logs")
 
-    # --- The zip and the dashboard ------------------------------------------------------------------------------
-
-    def make_zip(self) -> None:
-        """The period of the Search page, on the Desktop."""
-        since, until = self.search_page.period()
-        desktop = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation))
-        target = desktop / f"Logwatch-{datetime.now():%Y%m%d-%H%M%S}.zip"
-        self.zipping = True
-        making = f"Making the zip of {self.search_page.period_button.text()}…"
-        applog.action(making)
-        self.tell(making)
-        self.refresh()
-        threading.Thread(target=self._zip, args=(target, since, until), name="zip", daemon=True).start()
-
-    def _zip(self, target: Path, since: float, until: float) -> None:
-        try:
-            share.make(self.folder(), target, since, until)
-            self.zipped.emit(str(target), "")
-        except OSError as error:
-            self.zipped.emit("", str(error))
-
-    def zip_ended(self, target: str, error: str) -> None:
-        self.zipping = False
-        if error:
-            self.report(f"The zip was not made: {private(error)}", ERROR)
-            return
-        self.report(f"{Path(target).name} is on the Desktop. Look through it before you share it.")
-        show_in_folder(target)
+    # --- The dashboard ------------------------------------------------------------------------------------------
 
     def toggle_dashboard(self) -> None:
         if self.dashboard is not None:
