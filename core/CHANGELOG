@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:48
+
+Version 1.19.0.
+
 Changelog: 30-12-2026 01:16:44
 
 Added. The full-screen window can show the batteries of the connected DualSense controllers in its title row, for an app that asks for it with batteries=True.

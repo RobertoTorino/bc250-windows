@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.22.0.
+
 Changelog: 30-12-2026 01:16:19
 
 Fixed. The message about a dump that could not be read shows no user name in a folder.

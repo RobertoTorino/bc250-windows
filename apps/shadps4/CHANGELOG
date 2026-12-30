@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 1.12.0.
+
 Changelog: 30-12-2026 01:02:57
 
 Added. When the window opens without a controller, a Windows notification says so and asks to switch it on or wake it, as in bc250-bazzite.

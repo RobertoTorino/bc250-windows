@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.22.0.
+
 Changelog: 30-12-2026 01:12:32
 
 Added. A PS4 Camera on Sony's adapter works too. Download gets its own firmware, and Use a file takes one of yours. The app keeps a firmware file for each of the two cameras. Not tried with a PS4 Camera yet.

@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.22.0.
+
 Changelog: 30-12-2026 01:02:32
 
 Added. The Connection page says when the saved profiles could not be read. The list was empty without a reason.

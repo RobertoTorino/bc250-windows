@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.22.0.
+
 Changelog: 30-12-2026 01:02:06
 
 Added. A Fan tile shows the fastest spinning fan, and the GPU tile shows the clock. Both come from the board's GPU driver.

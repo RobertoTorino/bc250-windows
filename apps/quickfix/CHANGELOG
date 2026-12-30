@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.23.0.
+
 Changelog: 30-12-2026 01:16:19
 
 Fixed. Installing or updating Win Quickfix lets Rescue's Startup shortcut start the installed app. After Turn on in a checkout, it kept starting the checkout's Python, and a Python that was gone gave an error at every sign-in.

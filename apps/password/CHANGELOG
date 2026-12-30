@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.22.0.
+
 Changelog: 30-12-2026 01:02:32
 
 Fixed. The installer's comments say that the app writes a log, and that no password is in it.

@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.23.0.
+
 Changelog: 29-12-2026 22:49:01
 
 Added. Tests 15 and 16 give advice with the events they find, and say so when an event has no known explanation.

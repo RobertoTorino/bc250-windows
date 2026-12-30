@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.22.0.
+
 Changelog: 30-12-2026 01:16:19
 
 Fixed. The report has its headings, such as Results and the core map. They were missing from the file.

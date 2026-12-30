@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 08:24:47
+
+Release 0.15.0.
+
 Changelog: 30-12-2026 01:16:19
 
 Added. Test warns first when the BIOS version looks modded, as BC-250 Persistent ACPI does. A BIOS that brings its own ACPI fixes must not be combined with this one.
