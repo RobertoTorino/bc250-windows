@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 18:44:31
+
+Added. CodeQL now also reads the Rust code and the workflows, and looks for more kinds of security bugs. The C code is compiled for real, so CodeQL reads its headers too. .github/codeql/ says what it looks for and what comes from outside into our programs. It replaces the old setup in .github/workflows/codeql.yml.
+
 Changelog: 30-12-2026 09:28:38
 
 Fixed. The design no longer names red for a temperature from 90 °C. Win System Overlay shows it in orange already.

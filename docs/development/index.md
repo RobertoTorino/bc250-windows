@@ -118,7 +118,11 @@ folder, its installer test and its `install.ps1` are in CI at once.
 ### The search for security bugs
 
 GitHub runs `codeql.yml` on every push to `main` that changes code, on a pull request and every Monday. CodeQL reads the
-Python and the C code and looks for security bugs. It does not read the tests, PowerShell, Batch or shell scripts.
+Python, the Rust, the C code and the workflows, and looks for security bugs. It does not read PowerShell, Batch or shell
+scripts. The tests and the driver in `cu-unlock-preserved-2026-12-16/` are left out too.
+
+What it looks for is in `.github/codeql/codeql-config.yml`. The files in `.github/codeql/extensions/` name what comes from
+outside into our programs, such as a download. When a program gets a new way to download, add a line there.
 
 You find the result on GitHub: open the repository's **Security** page and choose **Code scanning**. Only people who can
 change the repository see it. A finding stops nothing, and no release waits for it. When a finding is not a bug, choose
