@@ -141,10 +141,14 @@ def section(root: Path) -> str:
     suite = suite_id(root)
     apps = tomllib.loads((root / "portal" / "apps.toml").read_text(encoding="utf-8")).get("apps", {})
     by_category: dict[str, list[str]] = {}
+    own: list[tuple[str, str]] = []
     for key, entry in tomllib.loads((root / "icons" / "categories.toml").read_text(encoding="utf-8")).items():
         if isinstance(entry, dict) and "category" in entry:
             name = apps.get(key, {}).get("name", key)
-            by_category.setdefault(entry["category"], []).append(f"{name} (`{key}`)")
+            if entry.get("own"):
+                own.append((key, f"{name} (`{key}`)"))
+            else:
+                by_category.setdefault(entry["category"], []).append(f"{name} (`{key}`)")
     out = ["## Icons", "",
            "Every icon of the suite and where it is used. `tools/design_icons.py` reads most of this from the "
            "repository, so it stays current.", "",
@@ -152,16 +156,21 @@ def section(root: Path) -> str:
     out += _table("Icon,File,Used for", ((_img(path.format(suite=suite)), f"`{path.format(suite=suite)}`", use)
                                          for path, use in SUITE_ICONS))
     out += ["### The category icons", "",
-            "Every app has the icon of its category. `icons/categories.toml` assigns them, and `tools/sync_icons.py` "
+            "Every app has the icon of its category, except the apps with an icon of their own below. `icons/categories.toml` assigns them, and `tools/sync_icons.py` "
             "copies each category's icon from `icons/<category>/` to the app's `images/`, the portal's "
             "`images/apps/` and `images/categories/`, and the wiki. The wiki's App categories page shows each app "
             "with its icon.", ""]
     for folder in (root / "icons").iterdir():           # a category without an app yet has its icon too
-        if folder.is_dir():
+        if folder.is_dir() and folder.name not in dict(own):
             by_category.setdefault(folder.name, [])
     out += _table("Icon,Category,Apps", ((_img(f"icons/{category}/{category}-128.png", 64), category.capitalize(),
                                           "<br>".join(sorted(entries)))
                                          for category, entries in sorted(by_category.items())))
+    if own:
+        out += ["### The apps' own icons", "",
+                "An app with `own = true` in `icons/categories.toml` has an icon of its own, kept in `icons/<key>/`. Its "
+                "category stays its tab in the portal.", ""]
+        out += _table("Icon,App", ((_img(f"icons/{key}/{key}-128.png", 64), name) for key, name in sorted(own)))
     out += ["### The portal's symbols", "",
             "Drawn with QPainter in the portal's `glyphs.py`, in the theme's text color. Each function draws one.", ""]
     out += _table("Name,What it shows", ((f"`{name}`", doc) for name, doc in glyphs(root)))

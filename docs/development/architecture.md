@@ -437,7 +437,7 @@ easy on the eye. Without a `style.py`, the app takes the theme's accent.
 
 ### Icons
 
-Every app in a category has the same icon. Each category's icon is kept once, in `icons/<category>/`, at 1024, 512,
+The apps in a category share one icon. Each category's icon is kept once, in `icons/<category>/`, at 1024, 512,
 256 and 128 px. `icons/categories.toml` gives each app its category. It also names the icon's copies:
 
 - `images/<app-id>.webp` (512 px) in the app
@@ -455,6 +455,10 @@ the 128 px icon is PNG, because a desktop or Steam may not read WebP. These use 
 - a notification
 
 In code, `LOGO_PATH` is the WebP icon. `steam.shortcut_icon()` gives the PNG beside it.
+
+An app can have an icon of its own. Win Game Loader has one. Its entry in `icons/categories.toml` has `own = true`. Its
+icon is in `icons/<name>/`, in the same four sizes, and the portal gets `portal/images/own/<name>.webp`. The app stays
+under its category in the portal. Its icon is replaced the same way as a category's, with `--category <name>`.
 
 To give a category a new icon, drop the new images in `icons/<category>/` and run
 `.venv-windows/Scripts/python.exe tools/sync_icons.py`.

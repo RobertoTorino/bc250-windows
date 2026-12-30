@@ -213,12 +213,14 @@ how. The music under every tour is in `tools/sounds/`.
 
 ## Convert icons
 
-**Convert icons** makes a category's icons from your images. Every app in a category shares the category's icon.
+**Convert icons** makes a category's icons from your images. The apps in a category share its icon.
 The icon is kept in `icons/<category>/` at 1024, 512, 256 and 128 px. You give one image for every size, or an image
 for a single size. Images must be square.
 
 The images are scaled and saved under the category's names as WebP. The 128 px icon is saved as PNG. Then they are
 copied to every app of the category, the portal's tiles and the wiki, as `icons/categories.toml` says.
+
+An app with an icon of its own is in the list too. Win Game Loader is there as `loader`.
 
 The dialog shows the current icons of the chosen category. **Convert and copy to the apps** runs
 `tools/sync_icons.py`, and its output shows in the dialog. The icons and their copies change in the checkout, for

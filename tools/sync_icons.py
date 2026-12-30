@@ -9,7 +9,8 @@ assigns them:
     python3 tools/sync_icons.py --category C --from IMAGE --size 512  # only the sizes named (--size again for more)
 
 The portal also gets the 512 px icon of each category it lists apps in, portal/images/categories/<category>.webp, which
-its tiles are drawn from.
+its tiles are drawn from. An app with own = true there has an icon of its own, in icons/<key>/. It is converted the
+same way (--category <key>), and the portal gets its 512 px one as portal/images/own/<key>.webp.
 The copies stay in git where they are, so the installers, the portal, the wiki and a release find them as before;
 icons/ is the one place to change them. They are WebP, which Qt and the wiki read, except the 128 px one: menu
 entries, Desktop icons, Steam shortcuts and notifications get that PNG, which every desktop shows.
@@ -36,25 +37,38 @@ def icon_path(category_dir: Path, size: int) -> Path:
     return category_dir / f"{category_dir.name}-{size}.{'png' if size == 128 else 'webp'}"
 
 
+def assigned(root: Path) -> dict[str, dict]:
+    """The apps of icons/categories.toml."""
+    return tomllib.loads((root / "icons" / "categories.toml").read_text(encoding="utf-8"))
+
+
+def own_icons(root: Path | None = None) -> set[str]:
+    """The apps with an icon of their own, icons/<key>/: a folder there that is no category."""
+    return {key for key, entry in assigned(root or ROOT).items() if entry.get("own")}
+
+
 def copies(root: Path | None = None) -> dict[Path, Path]:
-    """Each copy (a path in the suite) with the category icon it is a copy of."""
+    """Each copy (a path in the suite) with the icon it is a copy of: its category's, or the app's own."""
     root = root or ROOT
-    table = tomllib.loads((root / "icons" / "categories.toml").read_text(encoding="utf-8"))
     found = {}
-    for key, entry in table.items():
+    for key, entry in assigned(root).items():
         category = entry["category"]
-        if not (root / "icons" / category).is_dir():
-            raise SystemExit(f"[{key}]: no icons/{category}/")
+        folder = key if entry.get("own") else category          # the folder of icons/ its icon is in
+        for name in {category, folder}:
+            if not (root / "icons" / name).is_dir():
+                raise SystemExit(f"[{key}]: no icons/{name}/")
         for icon in entry["icons"]:
-            found[root / f"{icon}.webp"] = icon_path(root / "icons" / category, 512)
-            found[root / f"{icon}-128.png"] = icon_path(root / "icons" / category, 128)
+            found[root / f"{icon}.webp"] = icon_path(root / "icons" / folder, 512)
+            found[root / f"{icon}-128.png"] = icon_path(root / "icons" / folder, 128)
         if "tile" in entry:                     # an app the portal lists
-            found[root / entry["tile"]] = icon_path(root / "icons" / category, 256)
+            found[root / entry["tile"]] = icon_path(root / "icons" / folder, 256)
+            if entry.get("own"):                # its tile is drawn from its own 512 px icon
+                found[root / "portal" / "images" / "own" / f"{key}.webp"] = icon_path(root / "icons" / folder, 512)
             # The portal draws a tile large, from the 512 px icon of its category (one file per category).
             found[root / "portal" / "images" / "categories" / f"{category}.webp"] = icon_path(
                 root / "icons" / category, 512)
     # A category without an app yet has its icon too: the wiki's legend shows every category.
-    for folder in sorted(p for p in (root / "icons").iterdir() if p.is_dir()):
+    for folder in sorted(p for p in (root / "icons").iterdir() if p.is_dir() and p.name not in own_icons(root)):
         found[root / "portal" / "images" / "categories" / f"{folder.name}.webp"] = icon_path(folder, 512)
     return found
 

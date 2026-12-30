@@ -6,6 +6,8 @@
 #   [<key>]       the portal's key (apps.toml), or the app's folder for one the portal does not list
 #   category      a folder of icons/
 #   icons         the app's icons, without extension: <icon>.webp gets the 512 px one, <icon>-128.png the 128 px one
+#   own           optional, true: the app has an icon of its own, icons/<key>/<key>-1024.webp and so on, in the same
+#                 sizes; its category stays its tab in the portal (owner, 30-12-2026: Game Loader)
 #   tile          optional: the portal's tile, portal/images/apps/<key>.webp, gets the 256 px one
 #
 # Each category's 512 px icon is also copied to portal/images/categories/<category>.webp, for the portal's tiles.
@@ -147,6 +149,7 @@ tile = "portal/images/apps/benchmark.webp"
 
 [loader]
 category = "gaming"
+own = true
 icons = ["apps/loader/images/win-loader"]
 tile = "portal/images/apps/loader.webp"
 

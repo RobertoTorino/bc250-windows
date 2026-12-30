@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4601 test functions (4601 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4603 test functions (4603 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -52,9 +52,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 51 |  |
-| [portal](#portal) | 23 | 291 |  |
-| [tools](#tools) | 57 | 366 |  |
-| **All** | | **4601** | **0 s** |
+| [portal](#portal) | 23 | 292 |  |
+| [tools](#tools) | 57 | 367 |  |
+| **All** | | **4603** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -4349,7 +4349,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-291 tests in 23 files.
+292 tests in 23 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4375,6 +4375,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_no_pygame_means_no_controller_and_no_error` |  |  | No pygame means no controller and no error. |
 | `test_bigpicture.py` | `test_nearest_tile_in_a_direction` |  |  | Nearest tile in a direction. |
 | `test_bigpicture.py` | `test_left_and_right_stay_in_the_row_past_a_pill_that_is_grayed_out` |  |  | Right on Wallpaper went up to Sound while Particles beside it was grayed out (owner, 16-12-2026). |
+| `test_bigpicture.py` | `test_an_app_with_its_own_icon_has_it_on_its_tile` |  |  | Owner, 30-12-2026: Game Loader's tile has its own icon. |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  |  | View has a tile per app and shows each state. |
 | `test_bigpicture.py` | `test_every_mark_is_drawn_in_the_icons_lower_corners` |  |  | The triangle at the left, the dot, the circle or a symbol at the right, all in the orange. |
 | `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name` |  |  | One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026), the suite's name as the title. |
@@ -4647,7 +4648,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-366 tests in 57 files.
+367 tests in 57 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4958,6 +4959,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_suites.py` | `test_the_system_and_the_prefix` |  |  | The system and the prefix. |
 | `test_suites.py` | `test_a_tag_names_its_app_and_version` |  |  | A tag names its app and version. |
 | `test_suites.py` | `test_the_command_line` |  |  | This repository is the suite. |
+| `test_sync_icons.py` | `test_an_app_can_have_an_icon_of_its_own` |  |  | Owner, 30-12-2026 (Win Game Loader): own = true takes icons/<key>/ for the app's copies and its tile in the portal. |
 | `test_sync_icons.py` | `test_category_icons_need_no_conversion` |  |  | Category icons need no conversion. |
 | `test_sync_icons.py` | `test_an_image_by_another_name_becomes_every_size` |  |  | An image by another name becomes every size. |
 | `test_sync_icons.py` | `test_an_image_named_by_its_size_replaces_only_that_size` |  |  | leaf-512.png becomes leaf-512.webp; a 128 px PNG at the wrong size is scaled in place; the rest stays. |

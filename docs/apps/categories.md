@@ -4,8 +4,9 @@
 
 # App categories
 
-An app's icon tells you what kind of app it is. Every app in the suite belongs to one of five categories. Every app
-in a category has the same icon. The five categories are for these kinds of app:
+An app's icon tells you what kind of app it is. Every app in the suite belongs to one of five categories. The apps
+in a category share one icon. Only Win Game Loader, a gaming app, has an icon of its own. The five categories are
+for these kinds of app:
 
 - An app that keeps the board running well
 - An app for graphics in games

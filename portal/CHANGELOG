@@ -1,3 +1,9 @@
+Changelog: 30-12-2026 23:28:38
+
+Added. Win Game Loader has an icon of its own on its tile. The other gaming apps keep the icon of their category.
+
+Fixed. The test of the Settings page no longer fails on a fast computer. It pressed B within the half second in which the portal ignores it.
+
 Changelog: 30-12-2026 20:35:00
 
 Release 8.12.0.

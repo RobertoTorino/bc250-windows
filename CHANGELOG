@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 23:28:38
+
+Added. An app can have an icon of its own: own = true in icons/categories.toml, with its icons in icons/<key>/. Win Game Loader has one.
+
 Changelog: 30-12-2026 20:11:21
 
 Added. Every development app has the new Nexus icon, the N in a hexagon without the word under it.
