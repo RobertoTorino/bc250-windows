@@ -12,7 +12,8 @@
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-logwatch: the log.
 #  * %APPDATA%\bc250-windows-suite\win-logwatch.ini: the settings, and beside it win-logwatch-ignored.json: the ignored lines.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
-# This installs no service: Turn on in the app does. --uninstall takes the service away first, for which
+# This installs no service: Turn on in the app does. An update gives a service that is there the new version, for which
+# Windows asks for an administrator; on a no the old one keeps running. --uninstall takes the service away first, for which
 # Windows asks for an administrator, and --purge the recorded logs in %ProgramData%\bc250-windows-suite\logwatch too.
 # BC250_DESKTOP_DIR, BC250_ELEVATED and BC250_SERVICE_TEST stand in for the Desktop folder, the administrator check and
 # the service in the installer tests (tools/installer-tests/logwatch.ps1).
@@ -130,11 +131,39 @@ function New-Shortcut($link, $target) {
     $shortcut.Save()
 }
 
+function Test-Service {
+    if ($env:BC250_SERVICE_TEST) { return $env:BC250_SERVICE_TEST -ne 'none' }
+    return [bool](Get-Service -Name 'LogwatchService' -ErrorAction SilentlyContinue)
+}
+
+function Set-ServiceByApp($action) {
+    # The service and its copy in Program Files, by the installed app as administrator (control.py): its exit code.
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $line = '--set {0} --home "{1}" --config "{2}" --user {3}' -f $action, $env:LOCALAPPDATA, $env:APPDATA, $sid
+    if ($env:BC250_SERVICE_TEST) {
+        Set-Content -LiteralPath $env:BC250_SERVICE_TEST -Value $line -Encoding ascii
+        return [int]$env:BC250_SERVICE_CODE
+    }
+    try {
+        return (Start-Process -FilePath (Join-Path $AppDir $Exe) -ArgumentList $line -Verb RunAs -WindowStyle Hidden -Wait -PassThru).ExitCode
+    } catch { return 1 }
+}
+
+function Update-Service {
+    # The service runs its own copy of the program, which the install of the app does not reach. Not asked when that
+    # copy has this version already.
+    if (-not (Test-Service)) { return }
+    $file = Join-Path $env:ProgramData "$Suite\logwatch\service.json"
+    try { $has = [string](Get-Content -Raw -LiteralPath $file -ErrorAction Stop | ConvertFrom-Json).version } catch { $has = '' }
+    if ($has -and (Split-Path -Leaf $Src) -eq "$AppId-v$has") { return }
+    Info 'Updating Logwatch Service: Windows asks for an administrator'
+    if ((Set-ServiceByApp 'on') -eq 0) { Info 'Logwatch Service has the new version too' }
+    else { Info "Logwatch Service was not updated: choose Turn on on the Service page of $AppName" }
+}
+
 function Remove-Service {
-    # The service and its copy in Program Files, by the installed app as administrator (control.py).
     $data = Join-Path $env:ProgramData "$Suite\logwatch"
-    $service = [bool](Get-Service -Name 'LogwatchService' -ErrorAction SilentlyContinue)
-    if ($env:BC250_SERVICE_TEST) { $service = $env:BC250_SERVICE_TEST -ne 'none' }
+    $service = Test-Service
     $lines = $Purge -and (Test-Path -LiteralPath $data)
     if (-not ($service -or $lines)) { return }
     $program = Join-Path $AppDir $Exe
@@ -143,17 +172,7 @@ function Remove-Service {
     }
     if ($Purge) { $action = 'remove' } else { $action = 'uninstall' }
     Info 'Removing Logwatch Service: Windows asks for an administrator'
-    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-    $line = '--set {0} --home "{1}" --config "{2}" --user {3}' -f $action, $env:LOCALAPPDATA, $env:APPDATA, $sid
-    if ($env:BC250_SERVICE_TEST) {
-        Set-Content -LiteralPath $env:BC250_SERVICE_TEST -Value $line -Encoding ascii
-        $code = [int]$env:BC250_SERVICE_CODE
-    } else {
-        try {
-            $code = (Start-Process -FilePath $program -ArgumentList $line -Verb RunAs -WindowStyle Hidden -Wait -PassThru).ExitCode
-        } catch { $code = 1 }
-    }
-    if ($code -ne 0) { Die "Logwatch Service was not removed, so nothing was: allow it when Windows asks, or see the log in $AppHome." }
+    if ((Set-ServiceByApp $action) -ne 0) { Die "Logwatch Service was not removed, so nothing was: allow it when Windows asks, or see the log in $AppHome." }
 }
 
 $DesktopShortcut = $true
@@ -241,5 +260,6 @@ if ($DesktopShortcut) {
 } else {
     Remove-IfThere $DesktopIcon
 }
+Update-Service
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
 Remove-Download

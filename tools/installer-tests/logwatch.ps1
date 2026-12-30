@@ -110,6 +110,19 @@ Write-Host '== 4b. the service goes first, and when it does not, nothing goes'
 $Asked = Join-Path $T 'asked.txt'
 $rc = Run 'log4b' @()
 $env:BC250_SERVICE_TEST = $Asked
+$rc = Run 'log4a' @()
+Check 'an update gives the service the new version' { $rc -eq 0 -and (Get-Content -Raw $Asked) -match '^--set on --home ".+" --config ".+" --user S-1-' -and (Log 'log4a') -match 'has the new version too' }
+$env:BC250_SERVICE_CODE = '1'
+$rc = Run 'log4a' @()
+Check 'on a no the app is installed all the same, and it says so' { $rc -eq 0 -and (Test-Path (Join-Path $A $Exe)) -and (Log 'log4a') -match 'was not updated: choose Turn on' }
+$env:BC250_SERVICE_CODE = '0'
+$Copy = Join-Path $env:ProgramData 'bc250-windows-suite\logwatch\service.json'
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Copy) | Out-Null
+Set-Content -LiteralPath $Copy -Value ('{"version": "' + ((Split-Path -Leaf $R) -replace '^win-logwatch-v', '') + '"}') -Encoding ascii
+Remove-Item -LiteralPath $Asked -Force
+$rc = Run 'log4a' @()
+Check 'a service with this version is left alone' { $rc -eq 0 -and -not (Test-Path $Asked) }
+Remove-Item -LiteralPath (Split-Path -Parent $Copy) -Recurse -Force
 $env:BC250_SERVICE_CODE = '1'
 $rc = Run 'log4b' @('--uninstall')
 Check 'refused, and the app is still there' { $rc -ne 0 -and (Test-Path (Join-Path $A $Exe)) -and (Test-Path $Menu) -and (Log 'log4b') -match 'was not removed' }

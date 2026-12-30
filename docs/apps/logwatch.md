@@ -13,8 +13,8 @@
     logs of some other programs. While you are signed in, it also runs a small helper with your own rights, which sees
     what happens to the windows, the screen and the devices. Turn off removes the service, its helper, the task and the
     copy, and keeps the logs. Turn on and Turn off need an administrator's
-    approval, and the service stays after a restart or a power off. The app writes nothing to the BIOS, the CMOS or the
-    EFI partition. Uninstalling the app removes the service.
+    approval. Windows asks again at each update of the app, so the service gets the new version too. The service stays
+    after a restart or a power off. The app writes nothing to the BIOS, the CMOS or the EFI partition. Uninstalling the app removes the service.
 
 Logwatch Manager keeps the logs of the GPU driver, Windows, the suite's apps and the games of the **AMD BC-250** on the
 disk, and searches them at once. After a freeze or a crash you can still read what happened just before it.
@@ -67,8 +67,10 @@ While the service is there, uninstalling asks for an administrator. When you ref
 2. Choose **Turn on**, and allow it when Windows asks.
 
 Recording starts at once, and again at every start of Windows. The app then counts down 3 seconds and closes, because
-the service does not need it. It stays open when the dashboard shows. After an update of the app the first box says
-**Old version**. Choose **Turn on** again, so the service gets the new version too.
+the service does not need it. It stays open when the dashboard shows.
+
+An update of the app updates the service too, and Windows asks for an administrator then. When you do not allow it, the
+old service goes on, and the first box says **Old version**. Choose **Turn on** to update it later.
 
 The first time, the service also reads what Windows still has of the last weeks. That takes about two minutes.
 

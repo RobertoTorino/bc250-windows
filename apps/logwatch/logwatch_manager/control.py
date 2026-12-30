@@ -96,7 +96,7 @@ def tell(code: int) -> bool:
 
 
 def installed_version() -> str:
-    """The version of the service's own copy: an update of the app leaves the old one until Turn on."""
+    """The version of the service's own copy: older than the app when Windows' question at an update was declined."""
     try:
         return str(json.loads(places.install().read_text(encoding="utf-8")).get("version", ""))
     except (OSError, ValueError):

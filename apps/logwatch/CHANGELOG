@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 11:08:05
+
+Fixed. An update of the app updates Logwatch Service too. Windows asks for an administrator then. The service kept its old version until Turn on was chosen again.
+
 Changelog: 30-12-2026 10:27:04
 
 Release 0.6.0.
