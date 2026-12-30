@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 20:11:21
+
+Added. The new Nexus icon, the N in a hexagon without the word under it.
+Fixed. A tile is only as high as what it shows. The empty room under the names is gone, and the second row moved up.
+
 Changelog: 30-12-2026 01:28:48
 
 Added. In Portal video tour, Play opens the newest video there is, also when it was recorded another time or by Nexus Release Tool. Open folder opens the folder that video is in. Both say so in their tooltips.

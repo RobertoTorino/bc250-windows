@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 20:11:21
+
+Added. Every development app has the new Nexus icon, the N in a hexagon without the word under it.
+
 Changelog: 30-12-2026 18:44:31
 
 Added. CodeQL now also reads the Rust code and the workflows, and looks for more kinds of security bugs. The C code is compiled for real, so CodeQL reads its headers too. .github/codeql/ says what it looks for and what comes from outside into our programs. It replaces the old setup in .github/workflows/codeql.yml.

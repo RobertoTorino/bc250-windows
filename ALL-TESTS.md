@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4598 test functions (4598 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4600 test functions (4600 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -40,13 +40,13 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/webcam](#appswebcam) | 11 | 108 |  |
 | [apps/xenia](#appsxenia) | 9 | 84 |  |
 | [core](#core) | 50 | 473 |  |
-| [dev/dash](#devdash) | 6 | 57 |  |
+| [dev/dash](#devdash) | 6 | 58 |  |
 | [dev/deps](#devdeps) | 6 | 128 |  |
 | [dev/flight](#devflight) | 6 | 47 |  |
 | [dev/garbage](#devgarbage) | 2 | 28 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
-| [dev/nrt](#devnrt) | 5 | 150 |  |
+| [dev/nrt](#devnrt) | 5 | 151 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
@@ -54,7 +54,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 291 |  |
 | [tools](#tools) | 57 | 366 |  |
-| **All** | | **4598** | **0 s** |
+| **All** | | **4600** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3594,7 +3594,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/dash
 
-57 tests in 6 files.
+58 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3637,6 +3637,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_keys_move_the_focus_and_change_the_tab` |  |  | The keys move the focus and change the tab. |
 | `test_main_window.py` | `test_minimize_and_close_are_the_portals_symbols` |  |  | Minimize and close are the portals symbols. |
 | `test_main_window.py` | `test_a_short_name_drops_what_the_icon_says` |  |  | A short name drops what the icon says. |
+| `test_main_window.py` | `test_a_tile_is_as_high_as_what_its_tab_shows` |  |  | A tile is as high as what its tab shows. |
 | `test_replace.py` | `test_nobody_open` |  |  | Nobody open. |
 | `test_replace.py` | `test_the_open_window_closes_when_asked_and_only_then` |  |  | The open window closes when asked and only then. |
 | `test_replace.py` | `test_a_dashboard_that_does_not_answer_is_ended` |  |  | A dashboard that does not answer is ended. |
@@ -3949,7 +3950,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-150 tests in 5 files.
+151 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4055,6 +4056,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_remove_suite_with_the_box_ticked_leaves_nothing` |  |  | Remove suite left settings, history and results behind, and only a terminal could purge (owner, 13-12-2026, in the Bazzite suite): the box beside the button runs check-release.ps1 remove --purge. |
 | `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  |  | An orange banner with Record while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
 | `test_main_window.py` | `test_the_website_banner_holds_no_release` |  |  | An orange banner beside the video's while the website is behind, its reason in the tooltip (owner, 15-12-2026). |
+| `test_main_window.py` | `test_a_long_transcript_is_read_a_line_at_a_time` |  |  | A session's transcript of over a gigabyte filled the machine's memory (30-12-2026). |
 | `test_plan.py` | `test_a_suites_tags_carry_its_prefix` |  |  | The suite's TAG_PREFIX starts its tags: the apps' and the portal's, never core's; a tag without it is not the suite's. |
 | `test_plan.py` | `test_units` |  |  | Units. |
 | `test_plan.py` | `test_versions` |  |  | Versions. |
