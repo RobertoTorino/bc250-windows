@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 00:00:29
+
+Fixed. The Gaming category has a new icon in icons/gaming/, a blue controller with circuits in place of the steel one. Every app of the category has it. Game Loader's own icon was the same picture, so own = true in icons/categories.toml and icons/<key>/ are gone again.
+
 Changelog: 30-12-2026 23:28:38
 
 Added. An app can have an icon of its own: own = true in icons/categories.toml, with its icons in icons/<key>/. Win Game Loader has one.

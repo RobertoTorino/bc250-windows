@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from bc250_core.full.popups import MessageBox
 from PyQt6.QtCore import QEvent, QRect, Qt
-from PyQt6.QtGui import QColor, QKeyEvent, QPixmap
+from PyQt6.QtGui import QColor, QKeyEvent
 from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
 
 from bc250_portal import APP_NAME, audio, bigpicture, design, glyphs
@@ -235,20 +235,6 @@ def test_left_and_right_stay_in_the_row_past_a_pill_that_is_grayed_out():
     others = [rect for n, rect in enumerate(grid) if n not in (7, 6)]               # and back
     assert others[bigpicture.next_in_direction(grid[7], others, "left")] == grid[5]
     assert bigpicture.next_in_direction(grid[4], [grid[3], grid[9]], "right") is None
-
-
-def test_an_app_with_its_own_icon_has_it_on_its_tile(made, tmp_path, monkeypatch):
-    """Owner, 30-12-2026: Game Loader's tile has its own icon. The other apps of its category keep the category's."""
-    window, _ = made()
-    monkeypatch.setattr(bigpicture, "OWN_ICONS", tmp_path)
-    blue = QPixmap(64, 64)
-    blue.fill(QColor("blue"))
-    assert blue.save(str(tmp_path / "loader.png")) and (tmp_path / "loader.png").rename(tmp_path / "loader.webp")
-    own = window.big.art("gaming", "loader", True)
-    assert own.toImage().pixelColor(32, 32) == QColor("blue")
-    assert window.big.art("gaming", "pcsx2", True).cacheKey() == window.big.art("gaming", "xenia", True).cacheKey()
-    assert window.big.art("gaming", "pcsx2", True).cacheKey() != own.cacheKey()
-    assert window.big.art("gaming", "loader", False).cacheKey() != own.cacheKey()           # gray
 
 
 def test_view_has_a_tile_per_app_and_shows_each_state(made):

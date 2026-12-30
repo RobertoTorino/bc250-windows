@@ -26,25 +26,6 @@ def _suite(tmp_path):
     return tmp_path
 
 
-def test_an_app_can_have_an_icon_of_its_own(tmp_path):
-    """Owner, 30-12-2026 (Win Game Loader): own = true takes icons/<key>/ for the app's copies and its tile in the portal. Its
-    category keeps its own icon."""
-    root = _suite(tmp_path)
-    table = root / "icons" / "categories.toml"
-    table.write_text(table.read_text(encoding="utf-8") + "own = true\n", encoding="utf-8")
-    with pytest.raises(SystemExit, match="no icons/app/"):
-        sync_icons.copies(root)
-    (root / "icons" / "app").mkdir()
-    source = _image(tmp_path / "new.png", 1024, "blue")
-    assert sync_icons.main(["--category", "app", "--from", str(source)], root) == 0
-    assert sync_icons.own_icons(root) == {"app"}
-    for copy in ("apps/app/images/app.webp", "apps/app/images/app-128.png", "portal/images/apps/app.webp",
-                 "portal/images/own/app.webp"):
-        assert _color(root / copy) == (0, 0, 255), copy
-    assert _color(root / "portal/images/categories/leaf.webp") == (255, 0, 0)
-    assert sync_icons.main(["--check"], root) == 0
-
-
 def _image(path, size, color, width=None):
     Image.new("RGBA", (width or size, size), color).save(path)
     return path

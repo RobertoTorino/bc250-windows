@@ -45,7 +45,7 @@ def test_every_app_icon_comes_from_a_category():
     old icon. An app's icons are found by their PNG (the screenshots beside them are WebP too)."""
     icons = {*SUITE.glob("apps/*/images/*.png"),
              *(p for p in SUITE.glob("portal/images/apps/*.*") if p.name != "portal.webp"),
-             *SUITE.glob("portal/images/categories/*.*"), *SUITE.glob("portal/images/own/*.*")}
+             *SUITE.glob("portal/images/categories/*.*")}
     assert sorted(p.relative_to(SUITE).as_posix() for p in icons - set(sync_icons.copies(SUITE))) == []
 
 
@@ -60,4 +60,4 @@ def test_portal_tabs_follow_the_icon_categories():
     entries = check_manifest.manifest.load(SUITE / check_manifest.MANIFEST)
     assert {e.key: e.category for e in entries} == {e.key: table[e.key]["category"] for e in entries}
     folders = {p.name for p in (SUITE / "icons").iterdir() if p.is_dir()}
-    assert folders - sync_icons.own_icons(SUITE) == set(check_manifest.manifest.CATEGORIES)
+    assert folders == set(check_manifest.manifest.CATEGORIES)

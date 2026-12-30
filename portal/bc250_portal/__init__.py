@@ -23,7 +23,6 @@ INTRO_LOGO = ROOT / "images" / f"{APP_ID}-1024.webp"      # the same picture at 
 APP_ICONS = ROOT / "images" / "apps"                    # <key>.webp: the small icon on each app's card
 CATEGORY_ICONS = ROOT / "images" / "categories"         # <category>.webp: the 512 px icon, drawn on the tiles
 NAGI_LOGO = ROOT / "images" / "nagi-lockup-dark.svg"      # D-Ogi's, its license beside it; this suite only
-OWN_ICONS = ROOT / "images" / "own"                    # <key>.webp: the 512 px icon of an app with one of its own
 NEXUS_ICON = ROOT / "images" / "nexus.webp"             # the Development tab's tile: the Nexus icon, 512 px
 # Settings in %APPDATA%\bc250-windows-suite\bc250-windows-suite-portal.ini. The state (which release of each app
 # the portal installed, the extracted releases it installed from, the wallpaper and the music) in

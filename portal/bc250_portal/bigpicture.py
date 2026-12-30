@@ -28,7 +28,7 @@ from bc250_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, mute
 from bc250_core.full import popups
 from bc250_core.widgets import InfoButton, Pill, accent, current_theme
 
-from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, NAGI_LOGO, NEXUS_ICON, OWN_ICONS, glyphs
+from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, NAGI_LOGO, NEXUS_ICON, glyphs
 from .batteries import LOW, Device
 # The portal's sizes and fonts: its default design (design.py)
 from .design import (BADGE_FONT, BADGE_PAD, BANNER_FONT, BANNER_PAD, BATTERY_FONT, BATTERY_H, BATTERY_W, BOX_FONT,
@@ -987,12 +987,11 @@ class BigPicture(Backdrop):
         self.dashboard.setToolTip(tooltip)
 
     def art(self, category: str, key: str, installed: bool) -> QPixmap:
-        """The app's picture, from its own 512 px icon or its category's (else the app's 256 px tile), gray when not
+        """The app's picture, from its category's 512 px icon (else the app's own 256 px tile), gray when not
         installed; kept, as it is the same for every app of a category."""
-        own = OWN_ICONS / f"{key}.webp"
-        name = (own.stem if own.is_file() else category, installed)
+        name = (category, installed)
         if name not in self._art:
-            file = own if own.is_file() else CATEGORY_ICONS / f"{category}.webp"
+            file = CATEGORY_ICONS / f"{category}.webp"
             if not file.is_file():
                 file = APP_ICONS / f"{key}.webp"
             pixmap = QPixmap(str(file))
