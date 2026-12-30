@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 10:27:05
+
+Release 8.11.0. Pins win-check-v0.24.0, win-quickfix-v0.24.0, win-xenia-v1.7.0, win-shadps4-v1.13.0, win-pcsx2-v1.7.0, win-ppsspp-v1.7.0, win-rpcs3-v1.7.0, win-vita3k-v1.7.0, win-sftp-v0.23.0, win-password-v0.23.0, win-quiz-v0.24.0, win-datstation-v0.24.0, win-ssd-v0.23.0, win-overlay-v0.23.0, win-controller-v0.23.0, win-turing-v0.23.0, win-bios-v0.23.0, win-upscaler-v0.23.0, win-clb-v0.24.0, win-bootloader-v0.16.0, win-consoles-v0.24.0, win-kytyps5-v1.7.0, win-webcam-v0.23.0, win-cores-v0.23.0, win-driver-v0.22.0, win-benchmark-v0.22.0, win-loader-v0.19.0, win-settings-v0.21.0, win-logwatch-v0.6.0.
+
 Changelog: 30-12-2026 08:24:48
 
 Release 8.10.0. Pins win-check-v0.23.0, win-quickfix-v0.23.0, win-xenia-v1.6.0, win-shadps4-v1.12.0, win-pcsx2-v1.6.0, win-ppsspp-v1.6.0, win-rpcs3-v1.6.0, win-vita3k-v1.6.0, win-sftp-v0.22.0, win-password-v0.22.0, win-quiz-v0.23.0, win-datstation-v0.23.0, win-ssd-v0.22.0, win-overlay-v0.22.0, win-controller-v0.22.0, win-turing-v0.22.0, win-bios-v0.22.0, win-upscaler-v0.22.0, win-clb-v0.23.0, win-bootloader-v0.15.0, win-consoles-v0.23.0, win-kytyps5-v1.6.0, win-webcam-v0.22.0, win-cores-v0.22.0, win-driver-v0.21.0, win-benchmark-v0.21.0, win-loader-v0.18.0, win-settings-v0.20.0, win-logwatch-v0.5.0.
