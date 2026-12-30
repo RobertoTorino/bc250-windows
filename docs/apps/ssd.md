@@ -258,9 +258,10 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
   folders.
 - It opens each disk with no access rights. Windows then answers questions about the disk, but nothing can read or
   write the disk through it.
-- The only dependency is PyQt6, pinned to a major version (`PyQt6>=6.11,<7`). The release's program carries the
-  PyQt6 and the `bc250_core` it was tested with. [Nexus Dependencies](../development/dashboard.md#deps) lists the
-  version and its known vulnerabilities, from a checkout.
+- The app needs PyQt6 (`PyQt6>=6.11,<7`), and pygame-ce (`pygame-ce>=2.5,<3`) to read a controller. Each is pinned to
+  a major version. The release's program carries both, and the `bc250_core` it was tested with.
+  [Nexus Dependencies](../development/dashboard.md#deps) lists the versions and their known vulnerabilities, from a
+  checkout.
 - A release comes with `SHA256SUMS`. Check the download before you install it, as the suite's
   [security page](../SECURITY.md) describes.
 

@@ -43,6 +43,7 @@ def board(tmp_path, monkeypatch):
     monkeypatch.setattr(main_window.pauses.Pauses, "rows", lambda *_: [])
     monkeypatch.setattr(main_window, "app_data", lambda _app: tmp_path / "data")
     monkeypatch.setattr(main_window.popups, "confirm", lambda *_: True)
+    monkeypatch.setattr(status, "batteries", lambda: [status.Battery("DualSense", 60, False)])
     monkeypatch.setattr(MainWindow, "open_sensors", lambda _window: NoSensors())
     return runs
 
@@ -95,6 +96,26 @@ def test_eight_squares_fill_a_row(window, monkeypatch, size, count):
     assert window.boxes[0].height() == side and window.columns >= 8 and side <= 260
     assert 0 <= left < window.columns + window.scroll.verticalScrollBar().sizeHint().width()
     assert window.columns == 8 or size[0] > 1920
+
+
+def test_the_batteries_of_the_controllers_are_in_the_title_row(window):
+    window.looks = 0
+    window.tick()
+    assert [window.battery_row.itemAt(n).widget().battery.percent for n in range(window.battery_row.count())] == [60]
+
+
+def test_the_recorder_of_a_session_that_was_cut_off_comes_back(qapp, board, monkeypatch, tmp_path):
+    kept, started = tmp_path / "data" / main_window.session.STOPPED, []
+    monkeypatch.setattr(before.flight, "start", started.append)
+    kept.parent.mkdir(parents=True)
+    kept.write_text("recorder.py --run", encoding="utf-8")
+    board.append(samples.process(20, "Cyberpunk2077.exe"))
+    MainWindow().close()                                # the game still runs: not now
+    assert kept.is_file() and not started
+    board.clear()
+    MainWindow().close()
+    MainWindow().close()
+    assert started == ["recorder.py --run"] and not kept.exists()
 
 
 def test_the_line_names_the_chosen_game_and_what_it_does(window, board, monkeypatch):

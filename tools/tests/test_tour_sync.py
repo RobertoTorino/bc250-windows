@@ -82,7 +82,7 @@ def test_the_portal_tour_is_in_sync_at_a_fast_and_a_slow_voice(pace):
     faults = [line for line in result.stderr.splitlines() if line.startswith("Out of sync")]
     assert result.returncode == 0 and not faults, "\n".join(faults) or result.stderr
     captions = [line for line in result.stdout.splitlines() if "  say   " in line and not line.endswith("''")]
-    assert len(captions) > 20 and any("orange dot" in line for line in captions)       # this suite has fewer apps
+    assert len(captions) > 30 and any("orange dot" in line for line in captions)
 
 
 def test_the_portal_tours_header_shows_the_sample_values(tmp_path):

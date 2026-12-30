@@ -1,16 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The view's parts: a big symbol, the button of a page and a game's box. Each paints itself, and only when something
-about it changed: nothing moves, so a window that stands still costs nothing."""
+"""The view's parts: a big symbol, the button of a page, a game's box and a battery. Each paints itself, and only when
+something about it changed: nothing moves, so a window that stands still costs nothing."""
 
 from __future__ import annotations
 
 from PyQt6.QtCore import QPointF, QRect, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt6.QtWidgets import QAbstractButton, QWidget
 
-from ..theme import YELLOW, muted, ring
+from ..theme import GREEN, ORANGE, YELLOW, muted, ring
 from ..widgets import InfoButton, accent, current_theme
-from . import design, glyphs
+from . import design, glyphs, status
+
+LOW = 20                                # % and lower: a battery shows orange
 
 ARROWS = {Qt.Key.Key_Up: "up", Qt.Key.Key_Down: "down", Qt.Key.Key_Left: "left", Qt.Key.Key_Right: "right"}
 PRESS = (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter)
@@ -318,3 +320,41 @@ class GameTile(GameBox):
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(QColor(accent() if lit or over else ring(theme)), design.TILE_LINE * s if lit else 2))
         painter.drawRoundedRect(place, radius, radius)
+
+
+class BatteryMark(QWidget):
+    """A connected device's battery as the portal draws it: upright, filled to its level, a bolt while it charges."""
+
+    def __init__(self, battery: status.Battery, scale: float) -> None:
+        super().__init__()
+        self.battery, self.scale = battery, scale
+        self.setToolTip(f"{battery.model}: {battery.percent} %" + (", charging" if battery.charging else ""))
+        self.setFixedSize(round(design.BATTERY_W * scale), round(design.BATTERY_H * scale))
+
+    def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
+        s, text = self.scale, QColor(current_theme().text)
+        painter = _painter(self)
+        w, h = 24 * s, 44 * s
+        x, y = (self.width() - w) / 2, 8 * s
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(text)
+        painter.drawRoundedRect(QRectF(x + 7 * s, y - 4 * s, w - 14 * s, 5 * s), 1.5 * s, 1.5 * s)
+        painter.setPen(QPen(text, 2.5 * s))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(QRectF(x, y, w, h), 4 * s, 4 * s)
+        level = (h - 8 * s) * self.battery.percent / 100
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(ORANGE if self.battery.percent <= LOW else GREEN))
+        painter.drawRoundedRect(QRectF(x + 4 * s, y + h - 4 * s - level, w - 8 * s, level), 2 * s, 2 * s)
+        if self.battery.charging:
+            middle = QPointF(x + w / 2, y + h / 2)
+            painter.setBrush(QColor(YELLOW))
+            painter.drawPolygon(QPolygonF([middle + QPointF(dx * s, dy * s) for dx, dy in
+                                           ((3, -12), (-7, 2), (-1, 2), (-4, 12), (7, -2), (1, -2))]))
+        font = QFont(self.font())
+        font.setPixelSize(round(design.BATTERY_FONT * s))
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(text)
+        painter.drawText(QRectF(0, y + h + 4 * s, self.width(), 26 * s), Qt.AlignmentFlag.AlignHCenter,
+                         f"{self.battery.percent}%")

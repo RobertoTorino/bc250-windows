@@ -103,6 +103,45 @@ def test_the_session_says_how_a_game_ended(log, monkeypatch, tmp_path, status, l
     assert log() == [line("RESULT", f"{GAME} started."), line("RESULT", f"{GAME} ended ({how}) after 0 s.", level)]
 
 
+class Recorder:
+    """Nexus Flight Recorder, as the app sees it."""
+
+    def __init__(self, monkeypatch, stops: bool = True) -> None:
+        self.running, self.stops, self.started = True, stops, []
+        for name in ("runs", "stop", "start"):
+            monkeypatch.setattr(session.flight, name, getattr(self, name))
+
+    def runs(self) -> bool:
+        return self.running
+
+    def stop(self) -> str:
+        self.running = not self.stops
+        return "recorder.py --run"
+
+    def start(self, again: str) -> None:
+        self.running = True
+        self.started.append(again)
+
+
+def test_the_recorder_stops_for_the_game_and_starts_again(log, monkeypatch, tmp_path):
+    quiet_session(monkeypatch, tmp_path)
+    recorder, kept = Recorder(monkeypatch), tmp_path / "data" / session.STOPPED
+    monkeypatch.setattr(session, "_start", lambda _game: None)
+    monkeypatch.setattr(session, "watch", lambda *_: 0 if kept.read_text(encoding="utf-8") and not recorder.running else 1)
+    assert session.main(session.pack(Game("gog:1", GAME, "GOG", tmp_path / "game.exe"), True)) == 0
+    assert recorder.started == ["recorder.py --run"] and not kept.exists()
+    assert log()[0] == line("RESULT", "Nexus Flight Recorder is stopped until the game ends.")
+
+
+def test_a_recorder_that_does_not_stop_is_a_warning(log, monkeypatch, tmp_path):
+    quiet_session(monkeypatch, tmp_path)
+    recorder = Recorder(monkeypatch, stops=False)
+    monkeypatch.setattr(session, "_start", lambda _game: None)
+    monkeypatch.setattr(session, "watch", lambda *_: 0)
+    assert session.main(session.pack(Game("gog:1", GAME, "GOG", tmp_path / "game.exe"), True)) == 0
+    assert log()[0] == line("RESULT", "Nexus Flight Recorder still runs.", "WARNING") and not recorder.started
+
+
 def test_the_session_says_why_a_game_did_not_start(log, monkeypatch, tmp_path):
     quiet_session(monkeypatch, tmp_path)
 
@@ -135,4 +174,5 @@ def quiet_session(monkeypatch, tmp_path) -> None:
     """The session without a controller and without the log of the games."""
     monkeypatch.setattr(session, "_pad", lambda: None)
     monkeypatch.setattr(session, "GameLog", NoGameLog)
+    monkeypatch.setattr(session, "app_data", lambda _app: tmp_path / "data")
     monkeypatch.setattr(session.run, "log_file", lambda *_: tmp_path / "emulator.log")

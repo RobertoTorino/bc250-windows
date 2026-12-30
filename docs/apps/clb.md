@@ -128,6 +128,8 @@ It installs:
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-linkb\app`: the program, `Win-XB-Remote-Play.exe`.
 - A Start-menu entry named Win XB Remote Play, in the BC250 Windows Suite folder, and a Desktop shortcut.
 
+After `--purge`, the account is forgotten on this board.
+
 Install it again to update. The program carries these parts:
 
 - PyQt6

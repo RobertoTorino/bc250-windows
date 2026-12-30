@@ -13,6 +13,7 @@ from samples import game, mangohud
 
 from bc250_core.full import before, popups
 from bc250_core.keep_dialog import KeepDialog
+from bc250_core.picture_dialog import PictureDialog
 from game_benchmark import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, main_window, runner
 from game_benchmark.charts import verdict
 from game_benchmark.log_dialog import LogDialog
@@ -76,8 +77,9 @@ def test_each_page_has_its_own_symbols(window):
     def seen():
         return [number for number, buttons in enumerate(window.own_buttons) if any(b.isVisible() for b in buttons)]
     assert window.page == main_window.BENCHMARK and seen() == []
+    assert window.print_button.isVisible() and not window.print_button.isEnabled()
     window.page_buttons[3].click()
-    assert window.page == main_window.COMPARE and seen() == [3]
+    assert window.page == main_window.COMPARE and seen() == [3] and window.print_button.isEnabled()
     window.step_page(1)                                 # the controller's RB
     assert window.page == main_window.LOGS and seen() == [4] and window.page_buttons[4].lit
     window.step_page(1)
@@ -97,6 +99,25 @@ def test_a_key_on_the_chosen_box_starts_on_the_benchmark_page_only(window, monke
     window.show_page(main_window.BENCHMARK)
     QTest.keyClick(window.boxes[key], Qt.Key.Key_Return)
     assert started == [key]
+
+
+def test_print_shows_the_graphs_without_their_symbols(window, monkeypatch):
+    shown = []
+    monkeypatch.setattr(PictureDialog, "exec", lambda dialog: shown.append(dialog))
+    window.show()
+    window.show_page(main_window.COMPARE)
+    window.print_button.click()
+    assert shown[0].name == f"{TOMB} on Bazzite and Windows" and shown[0].picture.width() > window.charts.width()
+    assert window.chart_symbols == (window.runs_info, window.lines_info)        # what a picture leaves out
+    assert all(symbol.isVisible() for symbol in window.chart_symbols)
+
+
+def test_print_of_one_log(window, monkeypatch):
+    shown = []
+    monkeypatch.setattr(PictureDialog, "exec", lambda dialog: shown.append(dialog))
+    dialog = LogDialog(window.entries[0].log, TOMB, 0, 0, window)
+    dialog.print_button.click()
+    assert shown[0].name in (f"{TOMB} on Windows", f"{TOMB} on Bazzite")
 
 
 def test_an_unchecked_log_does_not_count(window):
@@ -197,7 +218,8 @@ def test_a_board_that_restarted_offers_resume_and_discard(qapp, tmp_path):
                        "runs": [{"state": "Done", "average": "71.5", "note": "", "counts": False, "file": ""},
                                 {"state": "Running", "average": "—", "note": "", "counts": False, "file": ""}]})
     window = MainWindow(home=tmp_path, bazzite=tmp_path / "bazzite", threaded=False, runs=runs, machine=machine)
-    assert window.said == "The board restarted during a series. Play goes on with it."
+    assert window.said.startswith("The board restarted during a series. What Windows logged about it is in ")
+    assert "restart-" in window.said and window.said.endswith(".txt. Play goes on with the series.")
     assert window.play_button.toolTip() == "Resume: 5 runs left" and window.boxes[window.game].state == "Stopped: 5 runs left"
     assert window.stop_button.toolTip().startswith("Discard") and window.stop_button.isEnabled()
     assert [window.run_page.text(n, "State") for n in range(5)] == ["Hung"] + ["Waiting"] * 4

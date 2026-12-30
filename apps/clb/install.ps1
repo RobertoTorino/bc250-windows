@@ -167,7 +167,11 @@ if ($Uninstall) {
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)
-    Info "$AppName is uninstalled."
+    if ($Purge) {
+        Info "$AppName is uninstalled. The account is forgotten on this board."
+    } else {
+        Info "$AppName is uninstalled."
+    }
     exit 0
 }
 

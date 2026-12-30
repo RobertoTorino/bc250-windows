@@ -1,3 +1,9 @@
+Changelog: 30-12-2026 01:02:32
+
+Added. The results show the share of right answers in percent.
+Fixed. The installer says where Add to Steam is now: in the settings. The Menu tile is gone.
+Fixed. The wiki names both packages the app needs: PyQt6, and pygame-ce for a controller.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.22.0.

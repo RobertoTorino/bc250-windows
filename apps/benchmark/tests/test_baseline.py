@@ -86,6 +86,14 @@ def test_no_answer_is_not_right(board):
     assert board.look.check() == [baseline.UNREAD]
 
 
+def test_a_change_of_the_mitigations_is_named(board):
+    board.found["keep"]["Processor mitigations"] = "default"
+    board.look.check()
+    board.look.remember()
+    board.found["keep"]["Processor mitigations"] = "3 mask 3"
+    assert board.look.check() == ["Processor mitigations is 3 mask 3. In the last series: default."]
+
+
 def test_powershell_opens_no_window():
     asked = []
 

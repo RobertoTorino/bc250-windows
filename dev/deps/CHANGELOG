@@ -1,3 +1,12 @@
+Changelog: 30-12-2026 01:28:48
+
+Added. The Firmware cards of Sony are in the list: the DualSense's firmware for Win Controller Manager, the PS4's and the PS5's system software for Win PS Remote Play, and the PlayStation Portal's. The Webcam firmware card is under Firmware too, and checks the PS4 Camera's file beside the PS5 HD Camera's.
+Added. An emulator's card shows both kinds of release where the emulator publishes both. PCSX2 and shadPS4 show the latest stable release beside the nightly, RPCS3 the latest Windows build beside the stable release.
+Added. Pinned releases has a card for HelixSR, FFmpeg and the speedtest CLI, which Win Upscaler Manager, Win PS Remote Play and Win Quickfix pin. The Emulator downloads card checks KytyPS5's file too.
+Added. Each card of the machine's updates shows as soon as its own answer is in. A slow source holds back only its own card. Updates in the header shows … until it finds an update or every answer is in.
+Fixed. The cards that ask GitHub at the same time ask gh for its sign-in once.
+Fixed. The information text and a missing tool's card say that Fix installs a needed tool with winget. They said that Fix installs no tools.
+
 Changelog: 27-12-2026 07:27:16
 
 Fixed. The catalog lists KytyPS5 with the emulators that need Microsoft's Visual C++ runtime.

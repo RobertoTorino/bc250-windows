@@ -5,6 +5,7 @@ Win System Overlay reads them once a second.
 * The CPU's load from Windows' own times (GetSystemTimes), the memory from GlobalMemoryStatusEx.
 * The CPU's clock, the GPU's load and memory in use, the network and the disks from Windows' performance counters
   (PDH, by their English names, PdhAddEnglishCounterW), one query read once a second.
+* The page files in use from EnumPageFiles.
 * The memory each graphics adapter has, from D3DKMT (its segment sizes), the hardware adapters only.
 * The CPU's and GPU's temperature and the chip's power from AMD's driver library (ADL, atiadlxx.dll) where it is
   installed, else the GPU's temperature as Task Manager reads it (D3DKMT).
@@ -39,6 +40,7 @@ COUNTERS = {
     "cpu_performance": r"\Processor Information(_Total)\% Processor Performance",   # of the base: Task Manager's Speed
     "gpu_engine": r"\GPU Engine(*)\Utilization Percentage",     # per process and engine
     "gpu_dedicated": r"\GPU Adapter Memory(*)\Dedicated Usage",  # bytes, per adapter
+    "gpu_shared": r"\GPU Adapter Memory(*)\Shared Usage",        # the same, of the RAM
     "net_down": r"\Network Interface(*)\Bytes Received/sec",    # per network adapter; loopback is not one
     "net_up": r"\Network Interface(*)\Bytes Sent/sec",
     "disk_read": r"\PhysicalDisk(_Total)\Disk Read Bytes/sec",
@@ -65,6 +67,8 @@ DRIVER_CLI = Path(os.environ.get("ProgramFiles") or r"C:\Program Files") / "amdg
 DRIVER_TIMEOUT = 5
 _KV = re.compile(r"(\w+)=(\S+)")
 _SMU_MV = re.compile(r"\bgfx (\d+) mV\b")     # "gfx 824 mV no clock" or "gfx 824 mV 500 MHz"
+_GFX_WATTS = re.compile(r"\bdpm\s.*\(gfx\s+([\d.]+) W")     # "34.1 W (gfx  7.2 W soc  2.0 W)", of a dpm line
+PAGE = 4096                             # bytes in a page of Windows on this processor
 
 
 @dataclass(frozen=True)
@@ -75,17 +79,17 @@ class Fan:
 
 @dataclass(frozen=True)
 class Reading:
-    cpu_load: int | None = None             # percent, since the reading before
+    cpu_load: float | None = None           # percent, since the reading before
     cpu_mhz: int | None = None              # the CPU's clock now, as Task Manager's Speed
-    cpu_temp: int | None = None             # °C (AMD's driver, else the board's driver: TSI)
-    gpu_load: int | None = None             # percent, the busiest engine of any adapter, as Task Manager's GPU
+    cpu_temp: float | None = None           # °C (AMD's driver, else the board's driver: TSI)
+    gpu_load: float | None = None           # percent, the busiest engine of any adapter, as Task Manager's GPU
     gpu_mhz: int | None = None              # the board's driver
+    chip_watts: float | None = None         # the whole chip's power, CPU, GPU and the rest (AMD's or the board's driver)
     gpu_mv: int | None = None               # the GPU's core voltage, as the SMU reports it (the board's driver)
-    gpu_temp: int | None = None             # °C
-    chip_watts: int | None = None           # the whole chip's power, CPU, GPU and the rest (AMD's or the board's driver)
+    gpu_temp: float | None = None           # °C
     vram: tuple[int, int | None] | None = None      # bytes in use, and the adapters' own memory (None: unknown)
     ram: tuple[int, int] | None = None      # bytes in use, total
-    nvme_temp: int | None = None            # °C, the warmest NVMe drive
+    nvme_temp: float | None = None          # °C, the warmest NVMe drive
     net: tuple[float, float] | None = None  # bytes per second down and up, every network adapter or the chosen one
     disk: tuple[float, float] | None = None  # bytes per second read and written, every disk
     fans: tuple[Fan, ...] = ()              # spinning fans only, fastest first (the board's driver)
@@ -294,10 +298,10 @@ def _adapters() -> list[tuple[int, int, int]]:
     return result
 
 
-def kmt_temperature() -> int | None:
+def kmt_temperature() -> float | None:
     """The warmest hardware graphics adapter's temperature as Task Manager reads it; None when no driver says."""
     warmest = max((temperature for _, temperature, _ in _adapters()), default=0)
-    return round(warmest / 10) if warmest else None
+    return warmest / 10 if warmest else None
 
 
 def vram_total() -> int | None:
@@ -329,13 +333,13 @@ class CpuLoad:
         self._times = times
         self._last = times()
 
-    def read(self) -> int | None:
+    def read(self) -> float | None:
         now = self._times()
         last, self._last = self._last, now
         if now is None or last is None:
             return None
         idle, busy = now[0] - last[0], now[1] - last[1]
-        return round(100 * busy / (idle + busy)) if idle + busy > 0 else None
+        return round(100 * busy / (idle + busy), 1) if idle + busy > 0 else None
 
 
 class _Memory(ctypes.Structure):        # MEMORYSTATUSEX
@@ -353,6 +357,23 @@ def memory() -> tuple[int, int] | None:
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
         return None
     return status.total - status.available, status.total
+
+
+class _PageFile(ctypes.Structure):      # ENUM_PAGE_FILE_INFORMATION, in pages
+    _fields_ = [("size", ctypes.c_uint32), ("reserved", ctypes.c_uint32), ("total", ctypes.c_size_t),
+                ("used", ctypes.c_size_t), ("peak", ctypes.c_size_t)]
+
+
+def swap() -> tuple[int, int] | None:
+    """(in use, in all) of Windows' page files in bytes, which are its swap; None without one, or off Windows."""
+    if not WINDOWS:
+        return None
+    files = []
+    kind = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(_PageFile), ctypes.c_wchar_p)
+    each = kind(lambda _context, found, _name: files.append((found.contents.used, found.contents.total)) or 1)
+    if not ctypes.WinDLL("psapi").EnumPageFilesW(each, None) or not files:
+        return None
+    return sum(used for used, _ in files) * PAGE, sum(total for _, total in files) * PAGE
 
 
 def nvme_temperatures() -> list[int]:
@@ -410,10 +431,11 @@ class DriverValues:
     """What the board's GPU driver reports; all None on another machine."""
     gpu_mhz: int | None = None
     gpu_mv: int | None = None
-    gpu_temp: int | None = None
-    chip_watts: int | None = None           # the SMU's power: the whole chip, as Bazzite's PPT
-    cpu_temp: int | None = None             # TSI, the CPU's own sensor as the board's fan controller reads it
+    gpu_temp: float | None = None
+    chip_watts: float | None = None         # the SMU's power: the whole chip, as Bazzite's PPT
+    cpu_temp: float | None = None           # TSI, the CPU's own sensor as the board's fan controller reads it
     fans: tuple[Fan, ...] = ()
+    gpu_watts: float | None = None          # the chip's graphics part alone
 
 
 def _kv(lines: list[str], start: str) -> dict[str, str]:
@@ -421,11 +443,21 @@ def _kv(lines: list[str], start: str) -> dict[str, str]:
     return dict(_KV.findall(next((ln for ln in reversed(lines) if ln.startswith(f"{start} ")), "")))
 
 
-def _whole(values: dict[str, str], key: str) -> int | None:
+def _number(values: dict[str, str], key: str) -> float | None:
     try:
-        return round(float(values[key]))
+        return float(values[key])
     except (KeyError, ValueError):
         return None
+
+
+def _whole(values: dict[str, str], key: str) -> int | None:
+    found = _number(values, key)
+    return None if found is None else round(found)
+
+
+def gpu_watts(dpm: list[str]) -> float | None:
+    """The power of the chip's graphics part, from the newest dpm line of the tool's dpm answer that has it."""
+    return next((float(found[1]) for line in reversed(dpm) if (found := _GFX_WATTS.search(line))), None)
 
 
 def driver_values(telemetry: list[str], dpm: list[str]) -> DriverValues:
@@ -437,8 +469,9 @@ def driver_values(telemetry: list[str], dpm: list[str]) -> DriverValues:
     volts = next((m for ln in dpm if ln.startswith("smu metrics:") and (m := _SMU_MV.search(ln))), None)
     rpm = _whole(fan, "rpm")
     return DriverValues(gpu_mhz=_whole(gpu, "gfx_mhz") or None, gpu_mv=int(volts.group(1)) if volts else None,
-                        gpu_temp=_whole(gpu, "temperature_c"), chip_watts=_whole(gpu, "power_w"),
-                        cpu_temp=_whole(fan, "tsi_c"), fans=(Fan(f"Fan {fan.get('fan', 1)}", rpm),) if rpm else ())
+                        gpu_temp=_number(gpu, "temperature_c"), chip_watts=_number(gpu, "power_w"),
+                        cpu_temp=_number(fan, "tsi_c"), fans=(Fan(f"Fan {fan.get('fan', 1)}", rpm),) if rpm else (),
+                        gpu_watts=gpu_watts(dpm))
 
 
 class DriverTool:
@@ -493,18 +526,24 @@ def _total(values: dict[str, dict[str, float]], key: str) -> float | None:
     return sum(values[key].values()) if values.get(key) else None
 
 
-def gpu_load(engines: dict[str, float]) -> int | None:
+def gpu_memory(values: dict[str, dict[str, float]]) -> int | None:
+    """What the GPU uses, in bytes, from the counters: its own memory and what it takes of the RAM."""
+    dedicated = _total(values, "gpu_dedicated")
+    return None if dedicated is None else round(dedicated + (_total(values, "gpu_shared") or 0))
+
+
+def gpu_load(engines: dict[str, float]) -> float | None:
     """Task Manager's GPU: each engine's use added up over the programs, the busiest engine of any adapter."""
     per_engine: dict[tuple[str, ...], float] = {}
     for name, value in engines.items():
         found = ENGINE.search(name)
         if found:
             per_engine[found.groups()] = per_engine.get(found.groups(), 0.0) + value
-    return round(max(0.0, min(100.0, max(per_engine.values())))) if per_engine else None
+    return round(max(0.0, min(100.0, max(per_engine.values()))), 1) if per_engine else None
 
 
-def reading_from(values: dict[str, dict[str, float]], cpu_load: int | None, ram: tuple[int, int] | None,
-                 amd: tuple[int | None, int | None, int | None], kmt_temp: int | None, vram_size: int | None,
+def reading_from(values: dict[str, dict[str, float]], cpu_load: float | None, ram: tuple[int, int] | None,
+                 amd: tuple[int | None, int | None, int | None], kmt_temp: float | None, vram_size: int | None,
                  nvme: list[int], interface: str | None = None, driver: DriverValues = DriverValues()) -> Reading:
     """A Reading from what was read: the counters' values, the CPU's load, memory(), AmdSensors.read(), the
     adapters' memory, the NVMe drives' temperatures and the board's driver. AMD's driver comes first, then the
@@ -520,8 +559,8 @@ def reading_from(values: dict[str, dict[str, float]], cpu_load: int | None, ram:
     return Reading(
         cpu_load=cpu_load, cpu_mhz=round(base * performance / 100) or None if base and performance else None,
         cpu_temp=amd[0] or driver.cpu_temp, gpu_load=gpu_load(values.get("gpu_engine", {})),
-        gpu_mhz=driver.gpu_mhz, gpu_mv=driver.gpu_mv, gpu_temp=amd[1] or driver.gpu_temp or kmt_temp,
-        chip_watts=amd[2] or driver.chip_watts, vram=(round(dedicated), vram_size) if dedicated is not None else None, ram=ram,
+        gpu_mhz=driver.gpu_mhz, chip_watts=amd[2] or driver.chip_watts, gpu_mv=driver.gpu_mv,
+        gpu_temp=amd[1] or driver.gpu_temp or kmt_temp, vram=(round(dedicated), vram_size) if dedicated is not None else None, ram=ram,
         nvme_temp=max(nvme) if nvme else None,
         net=(down, up) if down is not None and up is not None else None,
         disk=(read, written) if read is not None and written is not None else None,
@@ -533,7 +572,7 @@ class Sensors:
 
     def __init__(self, counters: Counters | None = None, amd: AmdSensors | None = None, cpu: CpuLoad | None = None,
                  ram: Callable[[], tuple[int, int] | None] = memory,
-                 kmt: Callable[[], int | None] = kmt_temperature,
+                 kmt: Callable[[], float | None] = kmt_temperature,
                  vram: Callable[[], int | None] = vram_total,
                  nvme: Callable[[], list[int]] = nvme_temperatures, driver: DriverTool | None = None):
         self.counters = counters or Counters()
@@ -544,14 +583,29 @@ class Sensors:
         self._vram_size = vram()                    # the adapters' own memory does not change while the app runs
         self.interface: str | None = None           # the network adapter read() measures; None: all of them
         self._interfaces: list[str] | None = None   # the adapters the last read listed
+        self._values: dict[str, dict[str, float]] | None = None     # the counters at the last read
 
     def read(self) -> Reading:
         amd, driver = self.amd.read(), self.driver.read()
-        values = self.counters.values()
+        values = self._values = self.counters.values()
         self._interfaces = sorted(values.get("net_down", {}))
         return reading_from(values, self.cpu.read(), self._ram(), amd,
                             None if amd[1] is not None or driver.gpu_temp is not None else self._kmt(),
                             self._vram_size, self._nvme(), self.interface, driver)
+
+    def gpu_watts(self) -> float | None:
+        """The power of the chip's graphics part, from the board's driver."""
+        return self.driver.read().gpu_watts
+
+    def gpu_memory(self) -> int | None:
+        """What the GPU uses at the last read: its own memory and what it takes of the RAM."""
+        if self._values is None:
+            self.read()
+        return gpu_memory(self._values or {})
+
+    def swap(self) -> tuple[int, int] | None:
+        """In use and in all; None without a page file."""
+        return swap()
 
     def interfaces(self) -> list[str]:
         """The network adapters, as the counter Network Interface names them, in alphabetical order. Read once

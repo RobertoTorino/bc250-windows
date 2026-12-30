@@ -20,6 +20,7 @@ import sys
 import threading
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path, PurePath
 
 WINDOWS = sys.platform == "win32"
@@ -243,13 +244,9 @@ def fill_monitor(hwnd: int, rect: tuple[int, int, int, int]) -> None:
 BUILT_IN = (0x80000000, 6, 11, 13)      # DISPLAYCONFIG_OUTPUT_TECHNOLOGY_ INTERNAL, LVDS, DISPLAYPORT_ and UDI_EMBEDDED
 
 
-def built_in_screens() -> list[tuple[int, int]]:
-    """The top-left corners, on the desktop, of the screens built into the device (a handheld's own panel): Windows'
-    QueryDisplayConfig for each active screen's connection, its source's monitor from EnumDisplayMonitors. Empty
-    without one (a desktop PC, only a TV); OSError off Windows or when Windows has no answer."""
+def _active_paths(user32):
+    """(Windows' path of each active screen, what gives such a path's name, \\\\.\\DISPLAY1), from QueryDisplayConfig."""
     import ctypes
-    from ctypes import wintypes
-    user32 = _user32()
 
     class Luid(ctypes.Structure):                       # two DWORDs, aligned as one
         _fields_ = [("low", ctypes.c_uint32), ("high", ctypes.c_int32)]
@@ -263,23 +260,39 @@ def built_in_screens() -> list[tuple[int, int]]:
         _fields_ = [("type", ctypes.c_uint32), ("size", ctypes.c_uint32), ("adapter", Luid),
                     ("id", ctypes.c_uint32), ("gdi", ctypes.c_wchar * 32)]
 
-    class MonitorInfo(ctypes.Structure):                # MONITORINFOEXW
-        _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT), ("rcWork", wintypes.RECT),
-                    ("dwFlags", wintypes.DWORD), ("device", ctypes.c_wchar * 32)]
-
     paths, modes = ctypes.c_uint32(), ctypes.c_uint32()
     if user32.GetDisplayConfigBufferSizes(2, ctypes.byref(paths), ctypes.byref(modes)):     # QDC_ONLY_ACTIVE_PATHS
         raise OSError("Windows did not give its screens.")
     path_info, mode_info = (Path * paths.value)(), (ctypes.c_byte * (64 * max(modes.value, 1)))()
     if user32.QueryDisplayConfig(2, ctypes.byref(paths), path_info, ctypes.byref(modes), mode_info, None):
         raise OSError("Windows did not give its screens.")
+
+    def gdi_name(path) -> str:
+        name = SourceName(type=1, size=ctypes.sizeof(SourceName), adapter=path.source_adapter, id=path.source_id)
+        # DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME
+        return "" if user32.DisplayConfigGetDeviceInfo(ctypes.byref(name)) else name.gdi
+    return path_info[:paths.value], gdi_name
+
+
+def built_in_screens() -> list[tuple[int, int]]:
+    """The top-left corners, on the desktop, of the screens built into the device (a handheld's own panel): Windows'
+    QueryDisplayConfig for each active screen's connection, its source's monitor from EnumDisplayMonitors. Empty
+    without one (a desktop PC, only a TV); OSError off Windows or when Windows has no answer."""
+    import ctypes
+    from ctypes import wintypes
+    user32 = _user32()
+    paths, gdi_name = _active_paths(user32)
+
+    class MonitorInfo(ctypes.Structure):                # MONITORINFOEXW
+        _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT), ("rcWork", wintypes.RECT),
+                    ("dwFlags", wintypes.DWORD), ("device", ctypes.c_wchar * 32)]
+
     built_in = set()
-    for path in path_info[:paths.value]:
+    for path in paths:
         if path.output not in BUILT_IN:
             continue
-        name = SourceName(type=1, size=ctypes.sizeof(SourceName), adapter=path.source_adapter, id=path.source_id)
-        if not user32.DisplayConfigGetDeviceInfo(ctypes.byref(name)):    # DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME
-            built_in.add(name.gdi)
+        if name := gdi_name(path):
+            built_in.add(name)
     corners: list[tuple[int, int]] = []
     callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR, wintypes.HDC, ctypes.POINTER(wintypes.RECT),
                                   wintypes.LPARAM)
@@ -295,11 +308,59 @@ def built_in_screens() -> list[tuple[int, int]]:
     return corners
 
 
+@dataclass(frozen=True)
+class Screen:
+    """An active screen as Windows reports it. A value it does not give is "" or 0."""
+    device: str                         # \\.\DISPLAY1
+    name: str                           # from its EDID
+    maker: str                          # the EDID's three letters
+    width: int                          # its preferred mode
+    height: int
+    hz: float
+
+
+def maker_code(number: int) -> str:
+    """The three letters of an EDID's maker, from the number Windows gives: five bits each, with the bytes swapped."""
+    code = (number & 0xFF) << 8 | number >> 8
+    letters = [code >> 10 & 31, code >> 5 & 31, code & 31]
+    return "".join(chr(64 + letter) for letter in letters) if all(1 <= letter <= 26 for letter in letters) else ""
+
+
+def screens() -> list[Screen]:
+    """The active screens with their name, maker and preferred mode. No serial number is read. OSError as
+    built_in_screens() has it."""
+    import ctypes
+    user32 = _user32()
+    paths, gdi_name = _active_paths(user32)
+
+    class TargetName(ctypes.Structure):                 # DISPLAYCONFIG_TARGET_DEVICE_NAME, 420 bytes
+        _fields_ = [("type", ctypes.c_uint32), ("size", ctypes.c_uint32), ("adapter", ctypes.c_uint32 * 2),
+                    ("id", ctypes.c_uint32), ("flags", ctypes.c_uint32), ("output", ctypes.c_uint32),
+                    ("maker", ctypes.c_uint16), ("product", ctypes.c_uint16), ("connector", ctypes.c_uint32),
+                    ("name", ctypes.c_wchar * 64), ("path", ctypes.c_wchar * 128)]
+
+    class Preferred(ctypes.Structure):                  # DISPLAYCONFIG_TARGET_PREFERRED_MODE, 80 bytes
+        _fields_ = [("type", ctypes.c_uint32), ("size", ctypes.c_uint32), ("adapter", ctypes.c_uint32 * 2),
+                    ("id", ctypes.c_uint32), ("width", ctypes.c_uint32), ("height", ctypes.c_uint32),
+                    ("pixel_rate", ctypes.c_uint64), ("h_sync", ctypes.c_uint32 * 2), ("v_sync", ctypes.c_uint32 * 2),
+                    ("sizes", ctypes.c_uint32 * 4), ("standard", ctypes.c_uint32), ("lines", ctypes.c_uint32)]
+
+    def ask(kind: int, made, path):
+        found = made(type=kind, size=ctypes.sizeof(made), id=path.target_id)
+        found.adapter[:] = path.target_adapter.low, path.target_adapter.high & 0xFFFFFFFF
+        return made() if user32.DisplayConfigGetDeviceInfo(ctypes.byref(found)) else found
+    listed = []
+    for path in paths:
+        name, mode = ask(2, TargetName, path), ask(3, Preferred, path)
+        up, down = mode.v_sync
+        maker = maker_code(name.maker) if name.flags & 4 else ""                  # edidIdsValid
+        listed.append(Screen(gdi_name(path), name.name.strip(), maker, mode.width, mode.height,
+                             up / down if down else 0.0))
+    return listed
+
+
 _OUTSIDE = threading.Lock()
 BUNDLE_VARIABLES = ("QT_PLUGIN_PATH", "QML2_IMPORT_PATH")     # what PyInstaller's PyQt6 hook sets for the app itself
-# What the app's own controller reader sets for SDL (gamepad.PygameSource), for itself only
-APP_VARIABLES = ("SDL_VIDEODRIVER", "SDL_AUDIODRIVER", "SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS",
-                 "SDL_JOYSTICK_RAWINPUT", "SDL_JOYSTICK_WGI", "PYGAME_HIDE_SUPPORT_PROMPT")
 
 
 def _get_dll_directory() -> str:
@@ -322,22 +383,19 @@ def without_folder(path: str, folder: str) -> str:
 
 @contextmanager
 def outside_bundle() -> Iterator[None]:
-    """A program started within it does not see what the app set up for itself.
+    """A program started within it does not see what PyInstaller set up for the app itself.
 
-    The controller reader's SDL variables (APP_VARIABLES): gamepad.py sets SDL_VIDEODRIVER=dummy, so SDL needs no
-    window of its own, and a program the app starts inherits it. Steam draws its windows with SDL3, so a Steam started
-    by a game manager made its login window without a window (System window 0) and never signed in (the owner's
-    Ally, 30-10-2026, in Steam's logs: started with these variables Logged Off, without them signed in within 15 s);
-    an emulator that draws with SDL would show no game either. Gone from a release and from the checkout alike.
+    In an app built with PyInstaller, the bootloader sets the DLL directory to the app's _internal folder and the PyQt6
+    hook puts that folder first on PATH (and sets BUNDLE_VARIABLES), and a program the app starts inherits them: Windows
+    searches the DLL directory before System32, and Steam's folder has no VCRUNTIME140.dll, ucrtbase.dll or OpenSSL of
+    its own. From the checkout nothing changes.
 
-    In an app built with PyInstaller also the bundle: the bootloader sets the DLL
-    directory to the app's _internal folder and the PyQt6 hook puts that folder first on PATH (and sets
-    BUNDLE_VARIABLES), and a program the app starts inherits them: Windows searches the DLL directory before
-    System32, and Steam's folder has no VCRUNTIME140.dll, ucrtbase.dll or OpenSSL of its own.
+    The controller readers (gamepad.py, exit_keys.py) put SDL's variables back themselves, so a started program never
+    gets SDL's dummy drivers. A test starts a program beside each reader.
 
     steam.py starts Steam within it, start_program() and play.py any other program. All of it is put back after."""
     bundle = getattr(sys, "_MEIPASS", None) if getattr(sys, "frozen", False) else None
-    names = (*APP_VARIABLES, *(("PATH", *BUNDLE_VARIABLES) if bundle else ()))
+    names = ("PATH", *BUNDLE_VARIABLES) if bundle else ()
     with _OUTSIDE:
         folder = _get_dll_directory() if bundle else ""
         saved = {name: os.environ.get(name) for name in names}

@@ -60,6 +60,7 @@ Check 'program copied with its _internal folder' { (Test-Path (Join-Path $A $Exe
 Check 'LICENSE copied, install.ps1 not' { (Test-Path (Join-Path $A 'LICENSE')) -and -not (Test-Path (Join-Path $A 'install.ps1')) }
 Check 'Start-menu entry starts the installed exe' { (Test-Path $Menu) -and ((Target $Menu) -eq (Join-Path $A $Exe)) }
 Check 'Desktop shortcut' { (Test-Path $Desk) -and ((Target $Desk) -eq (Join-Path $A $Exe)) }
+Check 'says the install changed nothing on the board' { (Log 'log1') -match 'changed nothing on the board' }
 
 Write-Host '== 2. update without the Desktop shortcut'
 Set-Content -LiteralPath (Join-Path $A 'stale.txt') -Value 'from an older release' -Encoding ascii

@@ -236,4 +236,5 @@ if ($DesktopShortcut) {
 }
 Uninstall-Old
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
+Info "Installing the app changed nothing on the board. Put the fix on it from the app's window."
 Remove-Download

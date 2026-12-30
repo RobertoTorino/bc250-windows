@@ -35,10 +35,12 @@ from .garbage import NOTIFY_FROM, Garbage, find, items, remove, size_text
 
 WIKI = "https://robertotorino.github.io/bc250-windows/development/dashboard/#garbage-remover"
 ABOUT = ("Nexus Garbage Remover finds the files on this machine that nobody needs again. They are crash dumps, "
-         "error reports, old temporary files, pip's cache and the Recycle Bin. It shows each place with its size. "
+         "error reports, old temporary files, caches that fill up and the Recycle Bin. It shows each place with its "
+         "size. "
          "<b>Delete</b> opens a list of the places, each marked to go. Uncheck what you want to keep. "
          "<b>Delete marked</b> empties the rest. The folders stay, only what is in them goes. Every place is your own, "
-         "so nothing needs an administrator. "
+         "so nothing needs an administrator. An hourly check shows a notification when there "
+         "is 1 GB of garbage or more. "
          f"<a href='{WIKI}'>Wiki</a>")
 COLUMNS = ("What", "Where", "Size", "Files")
 EVERY_DRIVE = "Every drive"

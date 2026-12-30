@@ -24,25 +24,26 @@ WARM, HOT = 80, 90                       # °C: a temperature turns orange (the 
 TITLE = "BC-250"
 
 # key, caption; the order on the screen. The values Windows gives a user without administrator rights (core's
-# sensors.py). The board's driver also gives the GPU's clock and voltage and the fan, which have no tile yet. Windows
-# has no source of the rails or the voltage regulators for such a user.
+# sensors.py). The GPU's clock and the fan come from the board's driver. Windows has no source of the rails or the
+# voltage regulators for such a user.
 TILES = (("cpu", "CPU"), ("gpu", "GPU"), ("cpu_temp", "CPU temp"), ("gpu_temp", "GPU temp"), ("vram", "VRAM"),
-         ("ram", "RAM"), ("chip", "Chip power"), ("nvme", "NVMe temp"), ("net", "Network"),
+         ("ram", "RAM"), ("fan", "Fan"), ("chip", "Chip power"), ("nvme", "NVMe temp"), ("net", "Network"),
          ("disk", "Disk"), ("weather", "Weather"))
 DEFAULT_TILES = ("cpu", "gpu", "vram", "ram", "net", "disk")
 # What each tile shows, for the Values tab's tooltips.
 TILE_HINTS = {
     "cpu": "The CPU's load, with its clock and temperature.",
-    "gpu": "The GPU's load, with its temperature.",
+    "gpu": "The GPU's load, with its clock and temperature.",
     "cpu_temp": "The CPU's temperature in large.",
     "gpu_temp": "The GPU's temperature in large.",
     "vram": "The GPU's own memory, used and total.",
     "ram": "The memory, used and total.",
-    "chip": "What the whole chip draws, as AMD's driver reports it. It needs an AMD chip.",
+    "fan": "The fastest spinning fan. It needs the board's GPU driver.",
+    "chip": "What the whole chip draws, as AMD's or the board's GPU driver reports it: CPU, GPU and the rest together.",
     "nvme": "The SSD's temperature.",
     "net": "Download and upload, of the interface chosen below.",
     "disk": "Reads and writes of the disks.",
-    "weather": "The temperature and the sky at the place chosen on the Weather tab.",
+    "weather": "The temperature and the sky at the place chosen on the Weather page.",
 }
 # Turned clockwise by this many degrees from the screen's portrait picture, with the USB cable at the top.
 ORIENTATIONS = {"Portrait": 0, "Landscape": 90, "Portrait, upside down": 180, "Landscape, upside down": 270}
@@ -203,12 +204,17 @@ def tiles(r: Reading, keys: tuple[str, ...] | list[str], weather: Weather | None
         "cpu": lambda: Tile("CPU", f"{r.cpu_load:.0f} %" if r.cpu_load is not None else DASH,
                             _join(f"{r.cpu_mhz} MHz" if r.cpu_mhz else None, _temp(r.cpu_temp)),
                             r.cpu_load / 100 if r.cpu_load is not None else None, _temp_alert(r.cpu_temp)),
-        "gpu": lambda: Tile("GPU", f"{r.gpu_load:.0f} %" if r.gpu_load is not None else DASH, _temp(r.gpu_temp) or "",
+        # Without GPU Engine counters the clock is the value, as on Bazzite without the governor's fix-metrics.
+        "gpu": lambda: Tile("GPU", f"{r.gpu_load:.0f} %" if r.gpu_load is not None
+                            else f"{r.gpu_mhz} MHz" if r.gpu_mhz else DASH,
+                            _join(f"{r.gpu_mhz} MHz" if r.gpu_mhz and r.gpu_load is not None else None,
+                                  _temp(r.gpu_temp)),
                             r.gpu_load / 100 if r.gpu_load is not None else None, _temp_alert(r.gpu_temp)),
         "cpu_temp": lambda: _temp_tile("CPU temp", r.cpu_temp),
         "gpu_temp": lambda: _temp_tile("GPU temp", r.gpu_temp),
         "vram": lambda: Tile("VRAM", _gb(r.vram), fraction=_share(r.vram)),
         "ram": lambda: Tile("RAM", _gb(r.ram), fraction=_share(r.ram)),
+        "fan": lambda: Tile("Fan", f"{r.fan.rpm} RPM" if r.fan else DASH, r.fan.label if r.fan else ""),
         "chip": lambda: Tile("Chip power", f"{r.chip_watts:.0f} W" if r.chip_watts is not None else DASH),
         "nvme": lambda: Tile("NVMe temp", _temp(r.nvme_temp) or DASH, alert=_temp_alert(r.nvme_temp)),
         "net": lambda: Tile("Network", f"↓ {_rate(r.net[0])}" if r.net else DASH,

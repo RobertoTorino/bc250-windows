@@ -228,7 +228,7 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
     if gamelog is not None:
         names = None
         try:
-            names = source.names() if source is not None else None
+            names = getattr(source, "described", source.names)() if source is not None else None
         except Exception:  # noqa: BLE001  (the controllers then not read)
             pass
         gamelog.begin(command, names, game=str(command[-1]) if len(command) > 1 else "", started=process.pid)

@@ -6,10 +6,11 @@ starts nothing."""
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from conftest import make_disc
 
-from bc250_core import gamelog, gone, ps2_games, recorder
+from bc250_core import applog, gamelog, gone, ps2_games, recorder
 from pcsx2_manager import __main__ as entry, emulator
 
 ARGS = list(ps2_games.GAME_ARGS)               # -nogui -fullscreen --
@@ -37,6 +38,20 @@ def test_play_starts_pcsx2_with_the_game(tmp_path):
     command, cwd = ran[0]
     assert command == emulator.command(home, *ARGS, str(game))
     assert command[1:3] == ["-datapath", str(emulator.data_parent())] and cwd == home / emulator.VERSION
+
+
+def test_the_game_started_goes_to_the_apps_log(tmp_path, monkeypatch):
+    """By its file's name alone, as the Bazzite suite's run wrapper writes it."""
+    game = make_disc(tmp_path / "Ratchet.iso")
+    _install()
+    lines = []
+    monkeypatch.setattr(applog, "setup", lambda *a, **k: None)
+    monkeypatch.setattr(applog, "logger", lambda _app: SimpleNamespace(info=lines.append, error=lines.append))
+    entry.play_game([*ARGS, str(game)], run=lambda *a, **k: 0)
+    assert lines == ["Play: Ratchet.iso is started."]
+    lines.clear()
+    entry.play_game([], run=lambda *a, **k: 0)                              # PCSX2's own window: no game
+    assert lines == []
 
 
 def test_a_game_that_is_gone_starts_nothing(tmp_path, monkeypatch):

@@ -20,7 +20,7 @@ PY="$ROOT/.venv-windows/Scripts/python.exe"
 
 die() { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
 
-[ -x "$PY" ] || die "No .venv-windows in $ROOT: py -m venv .venv-windows && .venv-windows/Scripts/python.exe -m pip install -r requirements-dev.txt"
+[ -x "$PY" ] || die "No .venv-windows in $ROOT. Create it from there: powershell -ExecutionPolicy Bypass -File tools/dev-venv.ps1"
 case " $* " in *" --list "*) ;; *)
     # What earlier runs and tests left behind goes first (venvs no run uses, old pytest folders):
     # tools/clean_caches.py. It never stops a run.

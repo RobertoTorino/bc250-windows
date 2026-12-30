@@ -82,3 +82,18 @@ def test_the_emulator_log_and_the_recording_keys_go_with_the_game(tmp_path):
     plain = make_game(tmp_path / "Plain Game").parent
     entry.play_game(["--game", str(plain)], run=run)
     assert parts["recorder"].title == "Plain Game"                              # without one, its folder's name
+
+
+def test_the_log_names_the_game_that_starts(tmp_path, monkeypatch):
+    """The app's log has the game's title before the game starts (View logs shows it)."""
+    from bc250_core import applog
+    from kytyps5_manager import APP_ID
+    game = make_game(tmp_path / "PPSA21567-app0", "ASTRO BOT", "PPSA21567").parent
+    _install()
+    said = []
+    monkeypatch.setattr(applog.logger(APP_ID), "info", lambda text, *a, **k: said.append(text))
+
+    def run(command, cwd, log=None, **_parts):
+        assert said == ["Play: ASTRO BOT is started."]
+        return 0
+    assert entry.play_game(["--game", str(game), "--fullscreen"], run=run) == 0

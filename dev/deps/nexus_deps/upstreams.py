@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 import urllib.error
@@ -179,6 +180,7 @@ def _get(url: str) -> bytes:
         return response.read(4 * 1024 * 1024)
 
 
+_token_lock = threading.Lock()                          # the cards are asked at the same time
 _token: str | None = None                               # found once per run; "" when there is none
 
 
@@ -187,17 +189,19 @@ def github_token(run=subprocess.run) -> str:
     allows 5,000 requests an hour instead of 60 for the whole address. It is only sent to GitHub's API and never
     stored here."""
     global _token
-    if _token is None:
-        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-        gh = shutil.which("gh") or ""
-        if not token and gh:
-            try:
-                out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10, creationflags=NO_WINDOW)
-                token = out.stdout.strip() if out.returncode == 0 else ""
-            except (OSError, subprocess.SubprocessError):
-                token = ""
-        _token = token
-    return _token
+    with _token_lock:
+        if _token is None:
+            token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+            gh = shutil.which("gh") or ""
+            if not token and gh:
+                try:
+                    out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10,
+                              creationflags=NO_WINDOW)
+                    token = out.stdout.strip() if out.returncode == 0 else ""
+                except (OSError, subprocess.SubprocessError):
+                    token = ""
+            _token = token
+        return _token
 
 
 def _fetch(url: str, opener=urllib.request.urlopen) -> object:
@@ -258,6 +262,28 @@ def move_step(entry: dict, checkout: Path = CHECKOUT) -> Step | None:
                 (sys.executable, str(tool), entry["id"]))
 
 
+def other_release(entry: dict, fetch: Fetch = _fetch) -> tuple[str, tuple[tuple[str, str], ...]]:
+    """The emulator's other kind of release, for the card (owner, 03-12-2026: always both): the latest stable
+    release beside a nightly, or the latest build beside a release. The catalog's "other" says which: its label,
+    "repo" when it is in another repository and "show" when the release's name says more than its tag (RPCS3's
+    builds). Returns the sentence for the card and its link; ("", ()) for an emulator with one kind only."""
+    other = entry.get("other")
+    if not other:
+        return "", ()
+    api = f"https://api.github.com/repos/{other.get('repo') or entry['apps'][0]['repo']}/releases"
+    try:
+        latest = fetch(f"{api}/latest")
+        shown = str(latest.get(other.get("show", "tag_name")) or "") if isinstance(latest, dict) else ""
+        if not shown:
+            raise ValueError("not a release")
+    except (OSError, ValueError):
+        return f" {other['label']}: could not be asked.", ()
+    link = str(latest.get("html_url") or "")
+    text = other["label"].replace("Latest", "The latest", 1).removesuffix(" on GitHub")
+    text += " release" if text.endswith("stable") else ""
+    return f" {other['label']}: {shown}.", ((text, link),) if link else ()
+
+
 def check_github(entry: dict, fetch: Fetch = _fetch, checkout: Path = CHECKOUT) -> Source:
     """An emulator's card: the build its app was tested with, and GitHub's latest release. With a newer one, Move
     pin (move_step)."""
@@ -275,6 +301,7 @@ def check_github(entry: dict, fetch: Fetch = _fetch, checkout: Path = CHECKOUT) 
     except (OSError, ValueError) as exc:
         return Source(key, name, error=f"GitHub could not be asked: {exc}", group="emulators",
                       about=_github_about(entry, {}), links=_github_links(entry, {}))
+    also, also_link = other_release(entry, fetch)
     tag = str(latest["tag_name"])
     updates, note, move = (), "", None
     if newer(entry["compare"], latest, app["pin"]):
@@ -283,8 +310,8 @@ def check_github(entry: dict, fetch: Fetch = _fetch, checkout: Path = CHECKOUT) 
         note = (f"A newer nightly is out. Install in {app['name']} puts it in." if entry.get("newest") else
                 f"A newer build is out. It comes with a release of {app['name']}, after a test on a board.")
     return Source(key, name, updates, note=note, group="emulators", about=_github_about(entry, latest),
-                  links=_github_links(entry, latest), move=move,
-                  detail=f"Tested build in {app['name']}: {app['version']}. {kind}: {tag}.")
+                  links=_github_links(entry, latest) + also_link, move=move,
+                  detail=f"Tested build in {app['name']}: {app['version']}. {kind}: {tag}.{also}")
 
 
 def _github_links(entry: dict, latest: dict) -> tuple[tuple[str, str], ...]:
@@ -411,15 +438,17 @@ def read(section: str = "seen", catalog: dict | None = None, get: Get = _get,
     catalog = catalog or load()
     remembered = read_state(state)
     known = remembered.setdefault(section, {})
-    entries = catalog.get("github", [])
-    with ThreadPoolExecutor(max_workers=max(1, len(entries))) as pool:     # every emulator asked at the same time
-        emulators = list(pool.map(lambda entry: check_github(entry, fetch), entries))
+    github, sony = catalog.get("github", []), catalog.get("sony", [])
+    with ThreadPoolExecutor(max_workers=max(1, len(github) + len(sony))) as pool:     # asked at the same time
+        asked = [pool.submit(check_github, entry, fetch) for entry in github]
+        firmware = [pool.submit(check_sony, entry, known.get(entry["id"]), get) for entry in sony]
+        emulators = [job.result() for job in asked]
+        pages = [job.result() for job in firmware]
     if section == "notified":
         named = remembered.setdefault("named", {})
         emulators = [_named_once(source, named) for source in emulators]
     sources = []
-    for entry in catalog.get("sony", []):
-        source = check_sony(entry, known.get(entry["id"]), get)
+    for entry, source in zip(sony, pages):
         sources.append(source)
         if source.known:
             known[entry["id"]] = dict(source.known)

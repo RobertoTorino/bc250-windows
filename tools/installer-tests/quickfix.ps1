@@ -85,6 +85,14 @@ New-Item -ItemType Directory -Force -Path $env:BC250_STARTUP_DIR | Out-Null
 Set-Content -LiteralPath $Rescue -Value 'made by Turn on' -Encoding ascii
 $rc = Run 'log2c' @('--no-desktop-shortcut')
 Check 'an update keeps the shortcut of Rescue' { $rc -eq 0 -and (Test-Path $Rescue) }
+$other = (New-Object -ComObject WScript.Shell).CreateShortcut($Rescue)
+$other.TargetPath = Join-Path $env:WINDIR 'System32\PING.EXE'
+$other.Arguments = '-c old --rescue'
+$other.Save()
+$rc = Run 'log2d' @('--no-desktop-shortcut')
+Check 'the shortcut of Rescue starts the installed app' {
+    $rescueLink = (New-Object -ComObject WScript.Shell).CreateShortcut($Rescue)
+    $rc -eq 0 -and $rescueLink.TargetPath -eq (Join-Path $A $Exe) -and $rescueLink.Arguments -eq '--rescue' }
 
 Write-Host '== 3. refusals'
 $env:BC250_ELEVATED = '1'

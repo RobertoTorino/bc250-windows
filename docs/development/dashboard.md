@@ -112,6 +112,8 @@ tile off, and its tooltip says so.
 |---|---|
 | **Nexus Release Tool** | The release front end for a release's versions, CHANGELOG entries, pins and portal bump, and the board checks ([Releases](releases.md)). |
 | **Nexus Dependencies for Windows** | The suite's Python packages and tools on this machine, what is missing or outdated, and Fix for it ([below](#deps)). |
+| **Nexus Flight Recorder for Windows** | What the machine does, one line per second, kept for after a fault ([below](#flight-recorder)). |
+| **Nexus Garbage Remover for Windows** | The garbage on this machine, with its size, and Delete for it ([below](#garbage-remover)). |
 | **Nexus Improvements for Windows** | The issues of every app, with the open ones, the done ones and what another suite still needs ([below](#improvements)). |
 | **Nexus Installer Tests** | The suite's installer tests, one at a time ([below](#installer-tests)). |
 | **Nexus Website for Windows** | Writes an article that presents the portal and its apps, as a web page to share ([below](#website)). |
@@ -125,6 +127,8 @@ The other tiles work on the suite:
 | Tile | What it opens |
 |---|---|
 | **Convert icons** | Makes a category's icons from your images ([below](#convert-icons)). |
+| **Portal video tour** | Records the portal's tour ([below](#video-tours)). |
+| **Apps video tour** | Records a short tour of each app you check ([below](#video-tours)). |
 
 ## Test local apps
 
@@ -179,6 +183,10 @@ scale, so the text stays crisp. It takes about four times as long to record. Its
 
 A recording runs in the background, without a window, and its output shows in the dialog. **Stop** ends it with
 everything it started. **Play** opens the video in your video player.
+
+In **Portal video tour**, **Play** opens the newest video there is, also when you recorded it another time.
+**Open folder** opens the folder that video is in. [Nexus Release Tool](releases.md) records only the wiki's copy,
+so after a release that folder is `docs/videos` in the checkout.
 
 - **Portal video tour** records the portal's tour, about six minutes long. The video is
   `win-portal-tour-v<portal version>.mp4`. The dialog checks **A voice reads the captions out, with Nexus
@@ -419,7 +427,7 @@ The registry is only read.
 dev\deps\run.ps1                    # open it
 dev\deps\run.ps1 --fix              # open it and offer Fix as soon as the check is done
 dev\deps\run.ps1 --hourly           # no window: the hourly check in the background
-dev\deps\run.ps1 --sync-upstreams   # the list of emulators in line with the apps again
+dev\deps\run.ps1 --sync-upstreams   # the list of firmware and emulators in line with the apps again
 ```
 
 `dev\deps\install.ps1` adds the app to the Start menu, as [The other development apps](#the-other-development-apps)
@@ -428,6 +436,10 @@ describes.
 **The machine's updates** follow, with a card per source the machine has. Each card shows what is newer, as
 installed → new.
 
+Nexus Dependencies asks every source at the same time, with the firmware, the emulators and each pinned release. A
+card shows as soon as its own answer is in. A slow source holds back only its own card. **Updates** in the header
+shows … until it finds an update. With none, it waits for every answer.
+
 | Card | Asked with | Update runs |
 |---|---|---|
 | winget | `winget upgrade`, in English whatever the language of Windows | `winget upgrade` of the checked packages |
@@ -435,7 +447,7 @@ installed → new.
 | Python venv (.venv-windows) | `pip list --outdated` and a dry run of `requirements-dev.txt` | `pip install --upgrade` of the outdated packages within `requirements-dev.txt` |
 
 **Update** on a card asks first with its command. Then it runs the command in a window with its output. **Fix**
-runs every card's command, with the packages' fixes. A source whose tool is missing has no card. A card
+runs every card's command, with the packages' and tools' fixes. A source whose tool is missing has no card. A card
 that could not be checked, for example offline, says why.
 
 The winget card lists each package by its winget ID. It lists only the programs the suite uses. Those are the tools
@@ -447,7 +459,8 @@ The venv card lists the packages that `requirements-dev.txt` holds back, such as
 those. The card also lists the packages missing from the venv. A venv runs the Python it was made with. After a new
 Python install, the venv can run a newer Python without its packages, and the card says so.
 
-**Updates** in the header counts the updates, with the emulators' and the pinned releases' below.
+**Updates** in the header counts the updates, with the firmware's, the emulators' and the pinned
+releases' below.
 
 The **i** beside each card's name says what its Update does. It also says how to handle what goes wrong, such as
 going back to the version before, or keeping one package where it is. What needs care is said on the card itself,
@@ -458,20 +471,34 @@ in orange:
 
 An update that should not be installed by a click has no Update and shows **By hand**.
 
-**Firmware** follows when the list below names any. Each is on a card with the latest version and an i that says how
-to handle it. None of it is installed from here.
+**Firmware** follows. This is the firmware the suite's apps work with. Each is on a card with the latest version
+and an i that says how to handle it. None of it is installed from here.
+
+| Card | Asked | What an update means |
+|---|---|---|
+| DualSense firmware (and the Edge's) | Sony's firmware list | A new version since the last look. Connect the controller with a USB cable and update it in Win Controller Manager. |
+| PS4 system software | Sony's PS4 update list | A new version since the last look. Update it on the console. |
+| PS5 system software | Sony's PS5 system software page | A new version since the last look. Update it on the console. |
+| PlayStation Portal | Sony's PlayStation Portal system software page | A new version since the last look. The Portal updates itself when it is online. |
+| Webcam firmware | The firmware file Win Webcam Manager downloads, at its pinned commit and on the repository's default branch | The file is gone or has another SHA-256 at the pinned commit, or it changed on the default branch. A new pin comes with a release of Win Webcam Manager. |
+
+Sony's versions are news once. The first look learns them, and a later one shows what changed.
+
+Each card's i links to Sony's pages for it. For the controllers, these are Sony's steps to update them on a PC.
 
 **Emulators** follow. Each emulator manager installs the build it was tested with on a board. Its card shows
 that build and the latest release on GitHub.
 
 | Card | Asked | What an update means |
 |---|---|---|
-| shadPS4 | the latest stable release on GitHub | A newer release. It comes with a release of the manager, after a test on a board. |
+| shadPS4 | the latest nightly on GitHub, and the latest stable release beside it | A newer nightly. **Install** in the manager puts it in. |
 | PCSX2 | the latest nightly on GitHub, and the latest stable release beside it | A newer nightly. It comes with a release of the manager, after a test on a board. |
 | PPSSPP | the latest stable release on GitHub | A newer release. It comes with a release of the manager, after a test on a board. |
-| RPCS3 | the latest stable release on GitHub | A newer version number. It comes with a release of the manager, after a test on a board. |
+| RPCS3 | the latest stable release on GitHub, and the latest Windows build beside it | A newer version number. It comes with a release of the manager, after a test on a board. |
 | Vita3K | the latest build on GitHub | It publishes builds only, with no stable releases. A newer build comes with a release of the manager, after a test on a board. |
-| Xenia | the latest build on GitHub | It publishes builds only, with no stable releases. A newer build comes with a release of the manager, after a test on a board. |
+| Xenia, KytyPS5 | the latest build on GitHub | They publish builds only, with no stable releases. A newer build comes with a release of the manager, after a test on a board. |
+
+The release beside it is shown only. It never marks a card as newer.
 
 Nothing is installed from here. The card shows a newer build until the manager's release has it. Each card's i
 links to the release on GitHub.
@@ -495,8 +522,10 @@ checkout and asked at its upstream. The code is `dev/deps/nexus_deps/pins.py`.
 
 | Card | Asked | What moved means |
 |---|---|---|
-| Emulator downloads | Xenia's, PCSX2's, PPSSPP's, RPCS3's and Vita3K's pinned releases and shadPS4's newest nightly on GitHub | A pinned file is gone or has another SHA-256, or the nightly lacks the Windows SDL zip with a SHA-256 |
-| Webcam firmware | The firmware file Win Webcam Manager downloads, at its pinned commit and on the repository's default branch | The file is gone or has another SHA-256 at the pinned commit, or it changed on the default branch |
+| Emulator downloads, under Emulators | Xenia's, PCSX2's, PPSSPP's, RPCS3's, Vita3K's and KytyPS5's pinned releases and shadPS4's newest nightly on GitHub | A pinned file is gone or has another SHA-256, or the nightly lacks the Windows SDL zip with a SHA-256 |
+| HelixSR | The latest stable release on GitHub | A newer release than Win Upscaler Manager was checked with, or a new major version it does not offer |
+| FFmpeg | FFmpeg's release tags on GitHub | A newer release on the branch Win PS Remote Play builds. The card's i names a newer branch. |
+| speedtest CLI | Ookla's Homebrew formula | A newer release than Win Quickfix installs |
 
 A card that moved shows **By hand**, with a row per thing that moved, as pinned → new. Its i says what to do for
 each and where the pin is written. Nothing is installed or changed from here. A new pin comes with a release of the
@@ -559,6 +588,7 @@ shortcut in your Startup folder. It starts the check without a window when you s
 later, then every hour. It names any of these:
 
 - the machine's updates, per source, with how many
+- the firmware with news, each piece of news once
 - each newer build of an emulator and each moved pin, once
 - Python packages missing or to update
 - tools an installed app needs
@@ -606,7 +636,6 @@ holds a file, however small:
 | **uv's download cache** | `%LOCALAPPDATA%\uv\cache` | What is in it |
 | **VS Code's extension downloads** | `%APPDATA%\Code\CachedExtensionVSIXs` | What is in it |
 | **The local CI's cache** | Each `%LOCALAPPDATA%\*-ci-local` folder | What is in it |
-| **Claude Code's conversations** | `%USERPROFILE%\.claude\projects` | What is in each project's folder, without `memory` |
 | **Recycle Bin** | Every drive | What you deleted in Explorer |
 
 A place shows only when it is on this machine. The app finds Steam's folder in Steam's own registry key. It only
@@ -621,11 +650,10 @@ The local CI's cache holds the venvs and the downloads the local CI keeps betwee
 `bc250-windows-ci-local`. `tools/clean_caches.py` only removes a venv that no run used for a week. This row removes
 all of it, and the next run builds it again. Keep the row while a run is going.
 
-Claude Code's conversations are the history of each conversation. Without it an old conversation cannot be
-continued. The `memory` folder of each project stays and is not counted. Keep the row while a conversation is open.
+Claude Code's conversations are not garbage, so the app never lists them. Without them an old conversation cannot be
+continued. Claude Code deletes old ones itself, after the days in its `cleanupPeriodDays` setting.
 
-uv's cache is the folder `UV_CACHE_DIR` names when that variable is set. Claude Code's folder is the one
-`CLAUDE_CONFIG_DIR` names when that variable is set.
+uv's cache is the folder `UV_CACHE_DIR` names when that variable is set.
 
 Each row shows its size and its number of files. Its tooltip says what the files are. **Can be removed** shows the
 total. **Places** counts the rows.
@@ -640,7 +668,8 @@ under the table names what was not deleted. The round symbol at the right of the
 The log is `%LOCALAPPDATA%\bc250-windows-suite\nexus-garbage-remover\nexus-garbage-remover.log`. It names each place
 that was deleted, with its size.
 
-The hourly check says when there is 1 GB of garbage or more, even with the window closed. `dev\garbage\install.ps1`
+The hourly check says when there is 1 GB of garbage or more, even with the window closed. It says so once a day, or
+sooner when the garbage grew by another GB. `dev\garbage\install.ps1`
 puts a shortcut in your Startup folder, and `--uninstall` removes it. The check works as Nexus Dependencies'
 [hourly check](#the-hourly-check). Its message names the total and the three largest places. A click opens the
 window. `dev\garbage\run.ps1 --hourly` starts it by hand.
@@ -679,7 +708,8 @@ its size, and **Days kept** counts the days on the disk. Four pills follow:
 - **Log off** also records while nobody is logged on. The next paragraphs describe it.
 - **Open** opens the folder with the files.
 
-The recorder keeps running when you close the window. Only one recorder runs at a time.
+The recorder keeps running when you close the window. Only one recorder runs at a time. A recorder that already runs
+keeps its old code when the checkout changes, and the window says so. Stop it, then **Start** runs the new code.
 
 **Log off** starts the recorder when Windows starts, before anyone logs on. So a freeze at start-up or at the log-on
 screen is recorded too. It is a task of Windows' Task Scheduler, `\bc250-windows-suite\Nexus Flight Recorder`. The

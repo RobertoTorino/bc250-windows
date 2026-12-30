@@ -1,5 +1,5 @@
 {
-  "about": "The firmware and the emulators the suite's apps work with, and where Nexus Dependencies learns of their updates (nexus_deps/upstreams.py). Hand-written: id, name, what, kind, url, targets, label, how, pages, compare, stable, nightly (the app installs nightlies), newest (its Install takes the newest one), project (an emulator's GitHub project when its builds are elsewhere), and per app its app, module and constants. Synced from the portal's apps.toml and each app's emulator.py by `dev/deps/run.sh --sync-upstreams` (tests/test_upstreams.py fails while it is stale): name and launcher, and an emulator's repo, pin and version.",
+  "about": "The firmware and the emulators the suite's apps work with, and where Nexus Dependencies learns of their updates (nexus_deps/upstreams.py). Hand-written: id, name, what, kind, url, targets, label, how, pages, compare, stable, nightly (the app installs nightlies), newest (its Install takes the newest one), other (the emulator's other kind of release, shown beside it: label, repo, show), project (an emulator's GitHub project when its builds are elsewhere), and per app its app, module and constants. Synced from the portal's apps.toml and each app's emulator.py by `dev\\deps\\run.ps1 --sync-upstreams` (tests/test_upstreams.py fails while it is stale): name and launcher, and an emulator's repo, pin and version.",
   "github": [
     {
       "id": "xenia",
@@ -32,8 +32,7 @@
       "stable": false,
       "nightly": true,
       "other": {
-        "label": "Latest stable on GitHub",
-        "pick": "latest"
+        "label": "Latest stable on GitHub"
       },
       "apps": [
         {
@@ -81,6 +80,11 @@
       "what": "the PlayStation 3 emulator",
       "compare": "version",
       "stable": true,
+      "other": {
+        "label": "Latest build on GitHub",
+        "repo": "RPCS3/rpcs3-binaries-win",
+        "show": "name"
+      },
       "apps": [
         {
           "app": "rpcs3",
@@ -107,8 +111,7 @@
       "nightly": true,
       "newest": true,
       "other": {
-        "label": "Latest stable on GitHub",
-        "pick": "latest"
+        "label": "Latest stable on GitHub"
       },
       "apps": [
         {
@@ -175,5 +178,96 @@
       ]
     }
   ],
-  "sony": []
+  "sony": [
+    {
+      "id": "dualsense",
+      "name": "DualSense firmware",
+      "what": "the firmware of the DualSense and DualSense Edge controllers",
+      "kind": "controllers",
+      "url": "https://fwupdater.dl.playstation.net/fwupdater/info.json",
+      "targets": {
+        "0x0004": "DualSense",
+        "0x000B": "DualSense",
+        "0x000E": "DualSense",
+        "0x0044": "DualSense Edge"
+      },
+      "apps": [
+        {
+          "app": "controller",
+          "name": "Win Controller Manager",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-controller\\app\\Win-Controller-Manager.exe"
+        }
+      ],
+      "how": "Connect the controller with a USB cable and open {apps}: it reads the controller's firmware, compares it with Sony's and updates it (the Edge's profiles are backed up first). Bluetooth is not enough for an update.",
+      "pages": [
+        {
+          "text": "Sony's steps to update a DualSense on a PC or PS5",
+          "url": "https://www.playstation.com/en-us/support/hardware/accessories/?category=dualsense-wireless-controller&subCategory=update"
+        },
+        {
+          "text": "Sony's steps to update a DualSense Edge on a PC",
+          "url": "https://www.playstation.com/en-us/support/hardware/set-up-edge-pc/#firmware"
+        }
+      ]
+    },
+    {
+      "id": "ps4",
+      "name": "PS4 system software",
+      "what": "the PlayStation 4's system software, from Sony's update list",
+      "kind": "ps4-updatelist",
+      "url": "http://fus01.ps4.update.playstation.net/update/ps4/list/us/ps4-updatelist.xml",
+      "apps": [
+        {
+          "app": "consoles",
+          "name": "Win PS Remote Play",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-console-link\\app\\Win-PS-Remote-Play.exe"
+        }
+      ],
+      "how": "Update on the console: Settings, System Software Update. Remote Play with {apps} may need the console's newest system software.",
+      "pages": [
+        {
+          "text": "Sony's PS4 system software page",
+          "url": "https://www.playstation.com/en-us/support/hardware/ps4/system-software-info/"
+        }
+      ]
+    },
+    {
+      "id": "ps5",
+      "name": "PS5 system software",
+      "what": "the PlayStation 5's system software, from Sony's system software page",
+      "kind": "page",
+      "url": "https://www.playstation.com/en-us/support/hardware/ps5/system-software-info/",
+      "label": "PS5",
+      "apps": [
+        {
+          "app": "consoles",
+          "name": "Win PS Remote Play",
+          "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-console-link\\app\\Win-PS-Remote-Play.exe"
+        }
+      ],
+      "how": "Update on the console: Settings, System, System Software, System Software Update and Settings. Remote Play with {apps} may need the newest one.",
+      "pages": [
+        {
+          "text": "Sony's PS5 system software page",
+          "url": "https://www.playstation.com/en-us/support/hardware/ps5/system-software-info/"
+        }
+      ]
+    },
+    {
+      "id": "psportal",
+      "name": "PlayStation Portal",
+      "what": "the PlayStation Portal remote player's system software, from Sony's system software page",
+      "kind": "page",
+      "url": "https://www.playstation.com/en-us/support/hardware/psportal/system-software-info/",
+      "label": "PlayStation Portal",
+      "apps": [],
+      "how": "The Portal updates itself when it is online: Settings, System Software, System Software Update.",
+      "pages": [
+        {
+          "text": "Sony's PlayStation Portal system software page",
+          "url": "https://www.playstation.com/en-sg/support/hardware/psportal/system-software-info/"
+        }
+      ]
+    }
+  ]
 }

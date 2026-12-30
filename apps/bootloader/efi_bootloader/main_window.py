@@ -34,6 +34,8 @@ ABOUT = ("Gives the BC-250's CPU its frequency steps and idle states on Windows.
 OK, WARN = STATE_COLORS["ok"], STATE_COLORS["warn"]
 ADMIN = "Windows will ask for an administrator's approval."
 NO_BOARD = "No BC-250 GPU (PCI 1002:13FE) was found. This fix is only meant for the AMD BC-250."
+MODDED = ("The BIOS version '{}' looks modded. A BIOS that brings its own ACPI fixes must not be combined with this "
+          "fix. Tables that are there twice fail to load.")
 FIX, LOG = 0, 1                                 # the pages
 
 # action: the question, what will happen, the button's word
@@ -73,10 +75,12 @@ CORES = {"already": "Yes", "applied": "After a restart", "restart": "After a res
 
 class MainWindow(PagedWindow):
     def __init__(self, runner: engine.EngineRunner | None = None, tables=engine.fix_tables,
-                 on_board=engine.has_bc250_gpu, ask: Callable[[str, str, str], bool] | None = None) -> None:
+                 on_board=engine.has_bc250_gpu, ask: Callable[[str, str, str], bool] | None = None,
+                 modded: Callable[[], str] = engine.modded_bios) -> None:
         super().__init__(INFO, WIKI_URL)
         self.tables = tables                    # the fix's tables Windows loaded at this start
         self.on_board = on_board                # whether Windows lists the BC-250's GPU
+        self.modded = modded                    # the BIOS version when it looks modded
         self.ask_user = ask or (lambda question, facts, yes: popups.confirm(self, question, facts, yes))
         self.active_fix = False
         self.logged: bool | None = None         # whether the fix was active, as the app's log has it
@@ -236,6 +240,9 @@ class MainWindow(PagedWindow):
             return
         if action == "test" and not self.on_board() and not self.ask_user("Continue without a BC-250?", NO_BOARD,
                                                                           "Continue"):
+            return
+        if action == "test" and (bios := self.modded()) and not self.ask_user("Continue with a modded BIOS?",
+                                                                              MODDED.format(bios), "Continue"):
             return
         if action in QUESTIONS and not self.ask_user(*QUESTIONS[action]):
             return

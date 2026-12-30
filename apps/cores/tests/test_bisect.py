@@ -231,7 +231,8 @@ def test_the_report_goes_to_the_desktop(tmp_path, board_cores, home):
     reports = list(folder.glob("win-core-unlock-results-*.txt"))
     assert code == 0 and len(reports) == 1 and (folder / "runs.tsv").is_file()
     assert "Report written to %USERPROFILE%\\Desktop\\win-core-unlock" in out
-    assert "control" in reports[0].read_text()
+    report = reports[0].read_text()
+    assert "control" in report and "=== Results ===" in report and "=== Core map of the physical cores" in report
 
 
 def test_reset_deletes_the_results(tmp_path, board_cores):

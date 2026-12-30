@@ -23,7 +23,7 @@ def test_the_picture_shows_the_window_in_the_demo_state(qapp, home, settings_dir
     image = shot.render(home)
     assert (image.width(), image.height()) == (round(shot.SIZE[0] * shot.SCALE), round(shot.SIZE[1] * shot.SCALE))
     # Not blank: the tiles, icons and text. The window is the theme's black, without a wallpaper (04-12-2026).
-    assert len({image.pixel(x, y) for x in range(0, image.width(), 40) for y in range(0, image.height(), 40)}) > 30
+    assert len({image.pixel(x, y) for x in range(0, image.width(), 40) for y in range(0, image.height(), 40)}) > 50
     detect = {e.key: expand(e.detect[0]) for e in load(MANIFEST)}
     assert all(path.is_file() != (key in shot.NOT_INSTALLED) for key, path in detect.items())
 

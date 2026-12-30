@@ -32,6 +32,8 @@ def play_game(args: list[str], run=play.run) -> int:
         command = emulator.command(emulator.emulator_home(), *args)
         from . import record
         run_log, keys = record.for_game(args, log.info)
+        if run_log.title:
+            log.info(f"Play: {run_log.title} is started.")
         with emulator.with_environment():
             return run(command, Path(command[0]).parent, log=log.info, gamelog=run_log, recorder=keys)
     except (emulator.EmulatorError, OSError) as error:

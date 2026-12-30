@@ -31,6 +31,8 @@ def play_game(args: list[str], run=play.run) -> int:
         command = emulator.command(emulator.emulator_home(), *args)
         from . import record
         run_log, keys = record.for_game(args, log.info)
+        if game is not None:
+            log.info(f"Play: {game.name} is started.")      # by its file's name; PCSX2's own log has the rest
         return run(command, Path(command[0]).parent, log=log.info, gamelog=run_log, recorder=keys)
     except (emulator.EmulatorError, OSError) as error:
         log.error(f"Play: PCSX2 could not start: {error}")

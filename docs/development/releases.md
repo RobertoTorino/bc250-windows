@@ -266,7 +266,7 @@ The window has these tabs:
 - **Remove suite**
 - **Commands**
 
-**Remove suite** opens a PowerShell window that lists what of the suite is installed on this computer
+**Remove suite** opens a PowerShell window that lists what of the suite is installed on the board
 (`tools\check-release.ps1 status`). It also says whether a test put it there. Then it removes every app and the
 portal, each with its own installer (`tools\check-release.ps1 remove`). It asks for no password. The apps' shared
 cache of upstream versions goes too. Settings, history and results stay. Tick **Also remove settings, history and
@@ -274,13 +274,13 @@ results** beside the button to leave nothing of the suite (`tools\check-release.
 too, with the theme, which the apps share.
 
 **Device test** and the other tests of `tools\check-release.ps1` clean up after themselves. What they do depends on
-the computer:
+the board:
 
-- On a computer without the suite, what the test installs is marked as a test's. It is removed again when the portal
+- On a board without the suite, what the test installs is marked as a test's. It is removed again when the portal
   closes. That covers the portal and the apps installed during the test.
-- On a computer that had the suite installed, the test first saves the installed portal. It puts it back when the
-  tested portal closes. The apps installed during the test are removed. Your Board Test and Quickfix are installed
-  again from the releases the test saved. An app updated during the test stays updated.
+- On a board that had the suite installed, the test first saves the installed portal. It puts it back when the
+  tested portal closes. The apps installed during the test are removed. The board's Board Test and Quickfix are
+  installed again from the releases the test saved. An app updated during the test stays updated.
 
 `--keep` keeps what a test installed. After a test that was cut short, `tools\check-release.ps1 restore` puts the
 saved install back by hand.

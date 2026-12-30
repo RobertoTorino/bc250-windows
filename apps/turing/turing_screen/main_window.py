@@ -383,12 +383,12 @@ class MainWindow(PagedWindow):
         w, h = self.model.width, self.model.height
         return (h, w) if render.ORIENTATIONS[self.choices.get("orientation")] % 180 else (w, h)
 
-    def looks(self, trial: dict[str, str] | None = None) -> dict[str, str]:
+    def look_of(self, trial: dict[str, str] | None = None) -> dict[str, str]:
         """What is chosen, or what *trial* tries instead."""
         return {key: self.choices.get(key) for key in LOOK} | (trial or {})
 
     def theme_of(self, trial: dict[str, str] | None = None) -> render.Theme:
-        look = self.looks(trial)
+        look = self.look_of(trial)
         theme = render.THEMES.get(look["theme"], render.THEMES[render.DEFAULT_THEME])
         return render.with_colours(theme, {key: look[f"colour_{key}"] for key in render.COLOURS})
 
@@ -398,7 +398,7 @@ class MainWindow(PagedWindow):
     def draw(self, trial: dict[str, str] | None = None, when: float | None = None) -> QImage:
         width, height = self.picture_size()
         return render.draw(self.reading, self.shown_tiles(), width, height, QColor(ACCENT),
-                           title=self.looks(trial)["title"], clock=when, theme=self.theme_of(trial),
+                           title=self.look_of(trial)["title"], clock=when, theme=self.theme_of(trial),
                            picture=self.picture, weather=self.weather, place=self.place.name if self.place else "",
                            style=self.clock_style(), unavailable=self.weather_unavailable)
 

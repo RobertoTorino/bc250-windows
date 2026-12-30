@@ -12,6 +12,7 @@ ROW_GAP = 16
 TITLE_FONT, STATUS_FONT, KEYS_FONT, MESSAGE_FONT = 44, 22, 24, 20
 
 SYMBOL_PX, GLYPH_PX, SYMBOL_GAP, SYMBOL_RADIUS = 78, 56, 6, 16
+BATTERY_W, BATTERY_H, BATTERY_FONT = 58, 84, 17
 
 # A game's box: as high as a tile of the portal, as wide as two of them and the gap between them
 TILE_W, TILE_H, GAP = 244, 270, 20

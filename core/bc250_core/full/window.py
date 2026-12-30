@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: the title with the window's symbols, what the board does now, the big symbols, the app's own part, and
-the lines with a message and the keys.
+"""The window: the title with the batteries and the window's symbols, what the board does now, the big symbols, the app's
+own part, and the lines with a message and the keys.
 
 It is light on the board, because a game needs all of it. Nothing is animated. One timer reads the board, and it stops
 while another window has the focus, unless the app still watches something then (watching())."""
@@ -21,26 +21,27 @@ from ..settings import open_settings
 from ..theme import header_font, muted
 from ..widgets import accent, current_theme
 from . import design, glyphs, popups, status
-from .view import SymbolButton
+from .view import BatteryMark, SymbolButton
 
 FULL_KEY = "full_screen"
 SMALLEST_WINDOW = (640, 480)
 EVERY = 3000                            # ms between two looks at the board
 EVERY_AWAY = 10000                      # the same while another window has the focus and the app still watches
+BATTERY_LOOKS = 20                      # the batteries are read once in this many looks: a minute
 
 
 class FullWindow(QWidget):
     moved = pyqtSignal(str)             # an arrow key: up, down, left or right
     FULL_WIDTH = 0                      # px the app's own part needs at full size; 0: only the height sets the scale
 
-    def __init__(self, info: AppInfo, wiki: str, legend: str = "") -> None:
-        """Without a *legend* there is no line of keys."""
+    def __init__(self, info: AppInfo, wiki: str, legend: str = "", batteries: bool = False) -> None:
+        """Without a *legend* there is no line of keys. With *batteries* those of the controllers show in the title row."""
         super().__init__()
         self.setWindowTitle(info.name)
-        self.wiki = wiki
+        self.wiki, self.batteries = wiki, batteries
         self.settings = open_settings(info, self)
         self.sensors: Sensors | None = None                         # open only while the window is looked at
-        self.scale = 0.0
+        self.scale, self.looks = 0.0, 0
         self.active, self.closed, self.looking = True, False, False
         self.aside = False                                          # minimized for a game, until it is looked at again
         self.said, self.hint = "", ""
@@ -49,7 +50,7 @@ class FullWindow(QWidget):
         self.menu_button = SymbolButton(glyphs.menu, "Settings")
         self.minimize_button = SymbolButton(glyphs.minimize, "Minimize")
         self.close_button = SymbolButton(glyphs.close, "Close")
-        self.symbol_row, self.whole = QHBoxLayout(), QVBoxLayout(self)
+        self.battery_row, self.symbol_row, self.whole = QHBoxLayout(), QHBoxLayout(), QVBoxLayout(self)
         self.whole.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)     # the view's size follows the window's
         self.setMinimumSize(*SMALLEST_WINDOW)
         self.symbols: list[QWidget] = []
@@ -64,9 +65,11 @@ class FullWindow(QWidget):
             button.clicked.connect(lambda _checked=False, action=action: action())
         for button in self.symbols:
             button.moved.connect(self.moved)
+        self.battery_row.setSpacing(0)
         header = QHBoxLayout()
         header.addWidget(self.title)
         header.addStretch(1)
+        header.addLayout(self.battery_row)
         for button in (self.menu_button, self.minimize_button, self.close_button):
             header.addWidget(button)
         for button in row:
@@ -192,6 +195,7 @@ class FullWindow(QWidget):
             button.set_scale(scale)
         self.rescale(px)
         self.show_message()
+        self.show_batteries()
 
     # --- What the board does ----------------------------------------------------------------------------------
 
@@ -203,6 +207,7 @@ class FullWindow(QWidget):
         self.timer.start(EVERY if active else EVERY_AWAY)
         if active:
             self.aside = False
+            self.looks = 0
             self.tick()
         else:
             self.close_sensors()
@@ -212,11 +217,26 @@ class FullWindow(QWidget):
             if self.sensors is None:
                 self.sensors = self.open_sensors()
             self.status.setText(status.line(self.sensors.read()))
+            if self.batteries and self.looks % BATTERY_LOOKS == 0:
+                self.show_batteries(status.batteries())
+            self.looks += 1
             self.look()
         elif self.watching():
             self.look()
         else:
             self.timer.stop()                       # nothing to watch until the window has the focus again
+
+    def show_batteries(self, found: list[status.Battery] | None = None) -> None:
+        """Without *found* the same batteries, at another scale."""
+        marks = [self.battery_row.itemAt(i).widget() for i in range(self.battery_row.count())]
+        wanted = [mark.battery for mark in marks] if found is None else found
+        if [(mark.battery, mark.scale) for mark in marks] == [(battery, self.scale) for battery in wanted]:
+            return
+        for mark in marks:
+            self.battery_row.removeWidget(mark)
+            mark.deleteLater()
+        for battery in wanted:
+            self.battery_row.addWidget(BatteryMark(battery, self.scale or 1.0))
 
     def open_sensors(self) -> Sensors:
         return Sensors(driver=DriverTool(interval=EVERY / 1000))

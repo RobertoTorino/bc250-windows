@@ -100,6 +100,7 @@ def test_a_round(window):
     finish(page)
     assert page.screen_ == RESULTS and not page.tick_timer.isActive() and window.hint == HINT_RESULTS
     assert page.right_value.value == "2 of 10" and page.wrong_value.value == "2"
+    assert "20 % right." in page.result_card.text()
     assert "Round complete" in page.result_card.text() and "PS1. Your score is saved." in page.result_card.text()
     assert "★" not in page.result_card.text() and len(window.scores.store.scores) == 1
     assert window.focusWidget() is page.again_button and page.again_button.text() == "Retry"
@@ -134,6 +135,7 @@ def test_a_perfect_round_and_the_next(window):
     page.start(ALL)
     finish(page)
     text = page.result_card.text()
+    assert "100 % right." in text
     assert "Perfect round!" in text and "★" in text and "Trophy earned: Perfect, All." in text
     assert page.again_button.text() == "Next round" and page.again_button.caption.startswith("15 questions")
     page.again_button.click()

@@ -37,6 +37,25 @@ def test_every_app_has_a_package_and_images_at_its_root():
         assert (app / "images").is_dir(), f"{app.name}: no images/ at the app root"
 
 
+def test_escape_and_the_controller_work_in_every_app():
+    """Each app that opens a window installs core's exit_keys. Three apps that tools/new_app.py wrote had none, since
+    its template missed it (owner, 16-12-2026). An app on core's full-screen window builds that one's Keys, or a class
+    of its own on top of them (Win DatStation's TextKeys)."""
+    def installs(main: Path, text: str) -> bool:
+        if "exit_keys.install(app" in text:
+            return True
+        built = re.search(r"\b(\w*Keys)\(app\b", text)
+        if not built:
+            return False
+        own = re.compile(rf"^class {built[1]}\((?:\w+\.)?(?:Exit)?Keys\):", re.M)
+        return "from bc250_core.full.keys import Keys" in text and built[1] == "Keys" or any(
+            own.search(path.read_text(encoding="utf-8")) for path in main.parent.glob("*.py"))
+
+    missing = [main.relative_to(SUITE).as_posix() for main in sorted((SUITE / "apps").glob("*/*/__main__.py"))
+               if "create_app(" in (text := main.read_text(encoding="utf-8")) and not installs(main, text)]
+    assert not missing, f"no exit_keys.install(app): {', '.join(missing)}"
+
+
 def _installer(app: Path) -> Path:
     """An app's installer: install.ps1."""
     return app / "install.ps1"

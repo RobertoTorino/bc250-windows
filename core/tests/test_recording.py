@@ -244,6 +244,17 @@ def test_an_ffmpeg_that_does_not_close_is_ended_and_its_video_repaired(tmp_path)
     assert repaired and repaired[0][-3:-1] == ["-f", "matroska"] and taken.path.read_bytes() == b"fixed"
 
 
+@pytest.mark.parametrize("code, mended", [(0, False), (255, False), (1, True), (0xC000013A, True)])
+def test_a_video_is_repaired_only_when_ffmpeg_did_not_close_it(tmp_path, code, mended):
+    process = FakeProcess()
+    taken, _started = _recording(tmp_path, process, FakeLoopback(fails=True))
+    taken.start()
+    process.returncode = code                                   # ended by itself, or from outside
+    taken.run = lambda command, **kwargs: (Path(command[-1]).write_bytes(b"fixed"),
+                                           subprocess.CompletedProcess(command, 0, "", ""))[-1]
+    assert taken.stop() == code and taken.path.read_bytes() == (b"fixed" if mended else b"video")
+
+
 def test_no_recording_without_gdigrab(tmp_path):
     taken, started = _recording(tmp_path, FakeProcess(), FakeLoopback(), devices=DEVICES_WITHOUT)
     with pytest.raises(recording.RecordingError, match="gdigrab"):

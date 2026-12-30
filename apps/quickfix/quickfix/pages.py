@@ -199,9 +199,9 @@ class RescuePage(QuickfixPage):
 
     def __init__(self, on: Callable[[], bool] = rescue.turn_on, off: Callable[[], bool] = rescue.turn_off,
                  running: Callable[[], bool] = rescue.running, armed: Callable[[], bool] | None = None,
-                 find: Callable[[], list] = dualsense.find) -> None:
+                 find: Callable[[], list] = dualsense.find, trouble: Callable[[], str] = rescue.problem) -> None:
         super().__init__("rescue", RESCUE_INFO)
-        self.switch, self.running, self.find = {True: on, False: off}, running, find
+        self.switch, self.running, self.find, self.trouble = {True: on, False: off}, running, find, trouble
         self.armed = armed or (lambda: rescue.link().is_file())
         self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
         self.on_button = ActionButton("Turn on", "Rescue", "Starts Rescue, now and after every sign-in", (marks.BOARD,))
@@ -212,15 +212,19 @@ class RescuePage(QuickfixPage):
 
     def refresh(self) -> None:
         armed, runs, found = self.armed(), self.running(), self.find()
+        trouble = self.trouble() if armed else ""
         watchdog, service, pads = (self.boxes[caption] for caption in self.BOXES)
         watchdog.set_value("None", "Windows uses no hardware watchdog on this board")
         service.set_value("Runs" if runs else "Stopped" if armed else "Off",
+                          "Its shortcut needs Turn on" if trouble else
                           "Started at every sign-in" if armed else "Not started at sign-in",
-                          OK if runs else WARN if armed else None)
+                          WARN if trouble else OK if runs else WARN if armed else None)
         pads.set_value(str(len(found)), "DualSense and DualSense Edge, on USB or Bluetooth", OK if found else None)
-        self.on_button.setEnabled(not (armed and runs))
+        self.on_button.setEnabled(bool(trouble) or not (armed and runs))
         self.off_button.setEnabled(armed or runs)
-        self.hint = "Connect a controller to use the buttons." if armed and not found else RESCUE_HINT
+        self.hint = trouble or ("Connect a controller to use the buttons." if armed and not found else RESCUE_HINT)
+        if trouble:
+            applog.once(trouble)
 
     def turn(self, on: bool) -> None:
         applog.action(f"Turn Rescue {'on' if on else 'off'}")

@@ -79,3 +79,18 @@ def test_the_emulator_log_and_the_recording_keys_go_with_the_game(tmp_path):
     parts.clear()
     entry.play_game([], run=run)                                            # RPCS3's own window: no game
     assert parts["recorder"].title == "RPCS3" and parts["gamelog"].title == ""
+
+
+def test_the_log_names_the_game_that_starts(tmp_path, monkeypatch):
+    """The app's log has the game's title before the game starts (View logs shows it)."""
+    from bc250_core import applog
+    from rpcs3_manager import APP_ID
+    eboot = make_hdd_game(tmp_path / "game" / "NPUB30009", "flOw")
+    _install()
+    said = []
+    monkeypatch.setattr(applog.logger(APP_ID), "info", lambda text, *a, **k: said.append(text))
+
+    def run(command, cwd, log=None, **_parts):
+        assert said == ["Play: flOw is started."]
+        return 0
+    assert entry.play_game([*ARGS, str(eboot)], run=run) == 0

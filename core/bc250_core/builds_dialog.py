@@ -88,7 +88,7 @@ class BuildsDialog(QDialog):
         self.installed_table = _table(["In use", "Version", "Name", "Date", "Kind"])
         self.installed_table.itemSelectionChanged.connect(self._update_buttons)
         self.installed_table.itemDoubleClicked.connect(lambda _item: self.on_use())
-        self.use_pill = pill("Use", "Put in use", f"Put the chosen build in use: {emulator} and the games in Steam "
+        self.use_pill = pill("Use", "Put in use", f"Put the chosen build in use: {emulator} and Win Game Loader "
                                                   "start it from then on")
         self.use_pill.clicked.connect(self.on_use)
         self.delete_pill = pill("Delete", "Remove build", "Delete the chosen build. The one in use stays")

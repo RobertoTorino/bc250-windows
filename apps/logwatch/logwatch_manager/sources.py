@@ -347,9 +347,9 @@ class Limits:
 
     def look(self, r, now: float) -> None:
         hottest = max((t for t in (r.cpu_temp, r.gpu_temp) if t is not None), default=0)
-        wrong = {"hot": (hottest >= self.HOT, f"The chip is {hottest} degrees"),
+        wrong = {"hot": (hottest >= self.HOT, f"The chip is {hottest:.0f} degrees"),
                  "slow": (r.gpu_load is not None and r.gpu_mhz is not None and r.gpu_load >= self.BUSY and r.gpu_mhz < self.SLOW,
-                          f"The GPU runs at {r.gpu_mhz} MHz with a load of {r.gpu_load}%"),
+                          f"The GPU runs at {r.gpu_mhz} MHz with a load of {r.gpu_load or 0:.0f}%"),
                  "full": (bool(r.ram and r.ram[1]) and r.ram[0] >= self.FULL * r.ram[1],
                           "More than 95% of the memory is in use")}
         for key, (now_wrong, text) in wrong.items():

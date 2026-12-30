@@ -753,7 +753,7 @@ def withdraw_commands(tag: str, reason: str, now: datetime.datetime | None = Non
     date = amsterdam_now(now).strftime("%d-%m-%Y")
     notes = f"Withdrawn on {date}: {reason.strip()} Do not install this release."
     test = [
-        "# 2. Test it on a computer with the app installed: Test withdrawal on this tab (check-release.ps1 local).",
+        "# 2. Test it on a BC-250 with the app installed: Test withdrawal on this tab (check-release.ps1 local).",
         "#    The portal must show the app as \"App not available\" and remove it. Take back undoes the mark after",
         "#    a test.",
     ]

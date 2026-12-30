@@ -21,6 +21,11 @@ RETRY_S = 2.0
 RESET_WAIT_S = 3.0                              # the screen is back on USB about 2 s after a reset
 
 
+def _reason(exc: OSError) -> str:
+    """Windows' own words, without the "[Errno 5]" Python puts before them."""
+    return exc.strerror or str(exc)
+
+
 @dataclass(frozen=True)
 class State:
     kind: str                                   # "searching", "resetting", "connected", "error"
@@ -89,7 +94,7 @@ class Link(QObject):
         try:
             port = self._open(found[0].port)
         except OSError as exc:                  # Windows' reason, such as another program having the port
-            self._report(State("error", found[0], message=exc.strerror or str(exc)))
+            self._report(State("error", found[0], message=_reason(exc)))
             return None
         lcd = screen.Screen(port)
         if not self._reset_done:
@@ -107,7 +112,7 @@ class Link(QObject):
             lcd.start()
         except OSError as exc:
             port.close()
-            self._report(State("error", found[0], message=str(exc)))
+            self._report(State("error", found[0], message=_reason(exc)))
             return None
         self._report(State("connected", found[0], self.model))
         return port, lcd
@@ -122,7 +127,7 @@ class Link(QObject):
             try:
                 self._serve(lcd)
             except OSError as exc:
-                self._report(State("error", message=f"The screen stopped answering: {exc}"))
+                self._report(State("error", message=f"The screen stopped answering: {_reason(exc)}"))
                 self._reset_done = False
             finally:
                 port.close()

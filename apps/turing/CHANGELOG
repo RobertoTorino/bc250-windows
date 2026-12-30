@@ -1,3 +1,9 @@
+Changelog: 30-12-2026 01:02:06
+
+Added. A Fan tile shows the fastest spinning fan, and the GPU tile shows the clock. Both come from the board's GPU driver.
+Fixed. An error of the screen shows Windows' own words, without a number in front of them.
+Fixed. The text of the Chip power tile names the board's GPU driver too. The chapter in the wiki names the pages as the window has them.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

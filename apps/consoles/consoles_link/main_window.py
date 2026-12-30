@@ -262,7 +262,8 @@ class MainWindow(PagedWindow):
         menu.add(glyphs.view, "Show personal details", lambda: self.set_revealed(not self.revealed), on=self.revealed)
         on = self.steam_opens()
         if on is not None:
-            menu.add(glyphs.play, "Steam opens on the PS button", lambda: self.set_steam_guide(not on), on=on)
+            entry = menu.add(glyphs.play, "Steam opens on the PS button", lambda: self.set_steam_guide(not on), on=on)
+            entry.setEnabled(not self.busy)
 
     def steam_opens(self) -> bool | None:
         """Steam's own setting; None without Steam or without a Steam user."""

@@ -52,6 +52,29 @@ def test_gunmetal_waves_is_gunmetal_with_waves():
     assert (theme.WAVE_PURPLE, theme.WAVE_ORANGE) == (theme.PURPLE, theme.ORANGE)
     assert [line[0] for line in look.lines] == [theme.PURPLE, theme.ORANGE] * 3
     assert (look.opacity, look.thickness, look.period, look.fps) == (0.10, 4.0, 40.0, 10)
+    assert theme.GRAY_WINDOW["gunmetal-waves"] == theme.GRAY_WINDOW["gunmetal"]
+
+
+def test_a_theme_can_have_a_color_for_its_check_boxes(qapp):
+    """Fusion draws a check box's frame from the window's color, which does not show on black."""
+    from dataclasses import replace
+
+    from PyQt6.QtGui import QPalette
+    from PyQt6.QtWidgets import QCheckBox
+    kinds, before = ("QCheckBox", "QAbstractItemView"), qapp.palette()
+    try:
+        theme.apply_theme(qapp, theme=replace(theme.THEMES["portable"], check="#a0a0a0"))
+        assert [qapp.palette(kind).color(QPalette.ColorRole.Window).name() for kind in kinds] == ["#a0a0a0"] * 2
+        box = QCheckBox("One")
+        box.ensurePolished()
+        assert box.palette().color(QPalette.ColorRole.Window).name() == "#a0a0a0"
+        assert qapp.palette().color(QPalette.ColorRole.Window).name() == "#000000"
+    finally:
+        for kind in kinds:
+            qapp.setPalette(before, kind)
+        qapp.setPalette(before)
+        qapp.setStyleSheet("")
+    assert not any(one.check for one in theme.THEMES.values())      # none of the user's choices has one
 
 
 def test_the_file_is_in_the_suites_settings_folder(tmp_path, monkeypatch):

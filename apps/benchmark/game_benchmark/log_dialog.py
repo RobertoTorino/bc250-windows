@@ -7,11 +7,14 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QDoubleSpinBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget)
 
+from bc250_core import applog
 from bc250_core.full import design, popups
+from bc250_core.picture_dialog import PictureDialog, share_folder
+from bc250_core.symbols import RoundSymbol, camera
 from bc250_core.widgets import InfoButton, MetricBox, same_width
 
-from . import frames
-from .charts import NUMBERS, Lines
+from . import APP_ID, frames
+from .charts import NUMBERS, Lines, titled, without
 
 LINES_FONT = 12                                 # px of the chart's text at its own size
 
@@ -24,7 +27,7 @@ class LogDialog(QDialog):
         self.log, self.game = log, game
         self.length = frames.seconds(log.times)
         layout = QVBoxLayout(self)
-        self.graphs = QWidget()
+        self.graphs = QWidget()                     # what the camera prints
         graphs = QVBoxLayout(self.graphs)
         graphs.setContentsMargins(0, 0, 0, 0)
         self.boxes = {key: MetricBox(name) for name, key in NUMBERS}
@@ -37,7 +40,11 @@ class LogDialog(QDialog):
         row.addStretch(1)
         self.info = InfoButton("Set the part that counts, without menus and loading screens. The file stays as it is.",
                                "Which part counts")
-        row.addWidget(self.info, 0, Qt.AlignmentFlag.AlignTop)
+        self.print_button = RoundSymbol("Print: a picture of the graph, to save, copy or share", camera)
+        self.print_button.clicked.connect(self.print_graph)
+        self.symbols = (self.print_button, self.info)               # not in a picture
+        for symbol in self.symbols:
+            row.addWidget(symbol, 0, Qt.AlignmentFlag.AlignTop)
         graphs.addLayout(row)
         self.lines = Lines()
         self.lines.set_size(popups.px(design.POPUP_CAPTION) / LINES_FONT)
@@ -71,6 +78,12 @@ class LogDialog(QDialog):
         """(start, end) in seconds; an end of 0 is the log's own end."""
         end = self.end.value()
         return self.start.value(), 0.0 if end >= self.end.maximum() - 0.1 else end
+
+    def print_graph(self) -> None:
+        applog.action(f"Print the graph: {self.game} on {self.log.system}")
+        picture = titled(without(self.graphs, self.symbols), self.game, f"1 {self.log.system} run")
+        popups.ask(PictureDialog(picture, f"{self.game} on {self.log.system}", share_folder(APP_ID), self,
+                                 preview=popups.picture_size()))
 
     def show_part(self) -> None:
         start, end = self.part()

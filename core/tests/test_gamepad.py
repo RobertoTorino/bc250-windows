@@ -4,7 +4,7 @@ dead zone, every control as it is for a controller test, and no controller at al
 
 from __future__ import annotations
 
-from bc250_core.gamepad import DEADZONE, FIRST_REPEAT, REPEAT, Gamepad, stick_direction
+from bc250_core.gamepad import DEADZONE, FIRST_REPEAT, REPEAT, Gamepad, PygameSource, stick_direction, usb_ids
 
 
 class Clock:
@@ -165,3 +165,25 @@ def test_the_gamepad_leaves_no_sdl_variables_behind(monkeypatch):
         assert not [name for name in names if name in os.environ]
     finally:
         source.close()
+
+
+def test_a_controller_with_its_usb_ids():
+    """Vendor and product stand in SDL's GUID, the low byte first. One that holds a name instead has none."""
+    class Pad:
+        def __init__(self, name, guid):
+            self.name, self.guid = name, guid
+
+        def as_joystick(self):
+            if not self.guid:
+                raise RuntimeError("the pad just went")
+            return self
+
+        def get_guid(self):
+            return self.guid
+    source = PygameSource.__new__(PygameSource)
+    source.pads = dict(enumerate((Pad("DualSense", "030057564c050000e60c000000006800"),
+                                  Pad("Xbox 360 Controller", "03000000de280000ff11000001000000"),
+                                  Pad("Pad", "05000000506164000000000000000000"), Pad("Gone", ""))))
+    assert source.described() == ["DualSense (054c:0ce6)", "Xbox 360 Controller (28de:11ff), Steam's virtual controller",
+                                  "Pad", "Gone"]
+    assert usb_ids("no guid") == usb_ids("0300") == ""

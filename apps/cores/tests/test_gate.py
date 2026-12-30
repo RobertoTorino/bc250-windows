@@ -22,6 +22,12 @@ def test_no_results(state):
     assert not result.accepted and "Run the test first" in result.reasons[0]
 
 
+def test_no_results_shows_no_user_name(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    reason = check(tmp_path / "test").reasons[0]
+    assert "%LOCALAPPDATA%" in reason and str(tmp_path) not in reason
+
+
 def test_a_finished_clean_test_is_accepted(state):
     result = check(state(runs=all_passed()))
     assert result.accepted

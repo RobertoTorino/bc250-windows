@@ -1,3 +1,10 @@
+Changelog: 30-12-2026 01:01:17
+
+Fixed. The installer says after --uninstall --purge that a PS5 still lists the board under Link Device, and to remove it there too. After a plain --uninstall it says that the registered consoles are kept.
+Fixed. Steam opens on the PS button is grayed out in the menu while a stream or another job runs. Choosing it then did nothing.
+Fixed. The log of a stream names Windows' own video decoding (D3D11VA or DXVA2), no longer Linux's VA-API. It says so when the processor decodes the pictures instead, and the stream test counts them as software.
+Fixed. The tests load every part of Qt they need before the first window. They also check the artwork of a Steam entry, a renamed console and a Steam without users.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.22.0.

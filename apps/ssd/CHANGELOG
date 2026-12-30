@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:02:32
+
+Added. Tests check the drive's sizes, the names and speeds of its PCIe link, and that its label never has the serial number.
+Fixed. The wiki names both packages the app needs: PyQt6, and pygame-ce for a controller.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

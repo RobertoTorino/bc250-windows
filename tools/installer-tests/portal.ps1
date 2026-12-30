@@ -6,8 +6,8 @@
 # other apps kept and named without a terminal, the state of apps that are gone dropped), the questions per app
 # (cancel, skip, uninstall, an app an earlier portal installed, a Nexus app from the checkout never asked about)
 # with --purge, --uninstall --all, and the required apps bundled in the release (each through its own installer,
-# kept in releases\ and named in installed.json; one that fails stops the install). The user's folders are a temp
-# folder's: LOCALAPPDATA, APPDATA and the Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the
+# kept in releases\ and named in installed.json; one that fails, or that is not in the release, stops the install).
+# The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the
 # administrator check, since CI's runner is one, and BC250_INTERACTIVE for a terminal, with the answers piped in.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\installer-tests\portal.ps1
@@ -43,7 +43,7 @@ $Startup = Join-Path $env:BC250_STARTUP_DIR 'BC250 Windows Suite.lnk'     # what
 if ($Release) {
     Expand-Archive -LiteralPath $Release -DestinationPath (Join-Path $T 'release')
     $R = (Get-ChildItem -LiteralPath (Join-Path $T 'release') -Directory | Select-Object -First 1).FullName
-    # Its required apps are checked in part 7; parts 1 to 6 test the portal alone.
+    # Its required apps are checked in part 7. Every install needs both, so stand-ins take their place.
     $RealBundled = Join-Path $R 'bundled'
     if (Test-Path -LiteralPath $RealBundled) { Move-Item -LiteralPath $RealBundled -Destination (Join-Path $T 'bundled-real') }
 } else {
@@ -54,6 +54,19 @@ if ($Release) {
     Copy-Item -LiteralPath (Join-Path $Suite 'portal\install.ps1'), (Join-Path $Suite 'portal\LICENSE') -Destination $R
 }
 $Installer = Join-Path $R 'install.ps1'
+
+# The release's required apps, as stand-ins: an installer that writes what it was given to ran-<tag>.txt.
+New-Item -ItemType Directory -Force -Path $env:LOCALAPPDATA | Out-Null
+$Bundled = Join-Path $R 'bundled'
+function Set-Bundled {
+    foreach ($tag in 'win-check-v0.1.0', 'win-quickfix-v0.1.0') {
+        New-Item -ItemType Directory -Force -Path (Join-Path $Bundled $tag) | Out-Null
+        Set-Content -LiteralPath (Join-Path $Bundled "$tag\install.ps1") -Encoding ascii -Value (
+            'Set-Content -LiteralPath (Join-Path $env:LOCALAPPDATA (''ran-'' + (Split-Path -Leaf $PSScriptRoot) + ''.txt'')) -Value ($args -join '' '') -Encoding ascii')
+        Set-Content -LiteralPath (Join-Path $Bundled "$tag\.complete") -Value 'sha' -Encoding ascii
+    }
+}
+Set-Bundled
 
 function Run($log, [string[]]$options, $installer = $Installer) {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer @options *> (Join-Path $T $log)
@@ -254,14 +267,7 @@ $rc = Run 'log6e' @('--uninstall')
 Check 'nothing installed: says so' { $rc -eq 0 -and (Log 'log6e') -match 'is not installed: nothing to remove' }
 
 Write-Host '== 7. the required apps bundled in the release'
-$Bundled = Join-Path $R 'bundled'
-foreach ($tag in 'win-check-v0.1.0', 'win-quickfix-v0.1.0') {
-    New-Item -ItemType Directory -Force -Path (Join-Path $Bundled $tag) | Out-Null
-    # A stand-in installer: it writes what it was given to ran-<tag>.txt
-    Set-Content -LiteralPath (Join-Path $Bundled "$tag\install.ps1") -Encoding ascii -Value (
-        'Set-Content -LiteralPath (Join-Path $env:LOCALAPPDATA (''ran-'' + (Split-Path -Leaf $PSScriptRoot) + ''.txt'')) -Value ($args -join '' '') -Encoding ascii')
-    Set-Content -LiteralPath (Join-Path $Bundled "$tag\.complete") -Value 'sha' -Encoding ascii
-}
+Remove-Item -Path (Join-Path $env:LOCALAPPDATA 'ran-win-*.txt')
 $Releases = Join-Path $PortalHome 'releases'
 New-Item -ItemType Directory -Force -Path (Join-Path $Releases 'win-check-v0.0.9'), (Join-Path $Releases 'win-checker-v1.0.0') | Out-Null
 [IO.File]::WriteAllText($Records, '{"gpu": "win-gpu-v0.1.0"}')
@@ -280,6 +286,16 @@ Set-Content -LiteralPath (Join-Path $Bundled 'win-quickfix-v0.1.0\install.ps1') 
 $rc = Run 'log7c' @()
 Check 'an installer that fails stops the install' { $rc -ne 0 -and (Log 'log7c') -match 'win-quickfix-v0.1.0 could not be installed' }
 Check 'the portal not installed, its record not written' { -not (Test-Path $A) -and -not ((Get-Content -Raw -LiteralPath $Records) -match 'quickfix') }
+if (Test-Path -LiteralPath $SuiteHome) { Remove-Item -LiteralPath $SuiteHome -Recurse -Force }
+foreach ($required in @('check', 'Win Board Test'), @('quickfix', 'Win Quickfix')) {
+    $key, $name = $required
+    Remove-Item -LiteralPath $Bundled -Recurse -Force
+    Set-Bundled
+    Remove-Item -LiteralPath (Join-Path $Bundled "win-$key-v0.1.0") -Recurse -Force
+    Remove-Item -Path (Join-Path $env:LOCALAPPDATA 'ran-win-*.txt')
+    $rc = Run "log7-$key" @()
+    Check "a release without $name is refused, nothing installed" { $rc -ne 0 -and (Log "log7-$key") -match "$name is missing: run install.ps1 from the extracted release folder" -and -not (Test-Path $SuiteHome) -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'ran-win-*.txt')) }
+}
 $RealBundled = Join-Path $T 'bundled-real'
 if (Test-Path -LiteralPath $RealBundled) {
     $real = @(Get-ChildItem -LiteralPath $RealBundled -Directory)

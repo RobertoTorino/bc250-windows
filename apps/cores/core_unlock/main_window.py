@@ -714,8 +714,11 @@ class MainWindow(PagedWindow):
             return "The test starts."
         parts = [f"Running: round {self.live.get('round', '?')} of {self.p.rounds}", self._item(self.live.get("item", "?"))]
         if "load" in self.live:
-            secs, total, _temp, clock = (self.live["load"].split() + ["?"] * 4)[:4]
-            parts += [f"{_clock(secs)} of {_clock(total)}", f"{clock} MHz"]
+            secs, total, temp, clock = (self.live["load"].split() + ["?"] * 4)[:4]
+            parts += [f"{_clock(secs)} of {_clock(total)}"]
+            if temp not in ("0", "?"):          # 0: the driver's tool gave no reading
+                parts.append(f"{temp} °C")
+            parts.append(f"{clock} MHz")
         return ", ".join(parts) + ". You can leave it alone, a notification tells when it ends."
 
     # -------------------------------------------------------------- actions

@@ -30,9 +30,10 @@ PINNED = b"\x01" * firmware.PINNED.size
 MODES = [Mode(1920, 1080, 30), Mode(1280, 800, 60), Mode(2560, 800, 60), Mode(1280, 800, 60)]
 
 
-def cam(state: str, service: str = "", webcam: str = "", speed: Speed | None = FAST, video: str = "") -> Camera:
+def cam(state: str, service: str = "", webcam: str = "", speed: Speed | None = FAST, video: str = "",
+        model: str = camera.PS5) -> Camera:
     instance = BOOT_ID if state != camera.READY_STATE else BOOT_ID.replace("0580", "058C")
-    return Camera(state, Device(instance, service, 0, HUB, 1, ""), speed, webcam, video)
+    return Camera(state, Device(instance, service, 0, HUB, 1, ""), speed, webcam, video, model)
 
 
 NO_DRIVER = cam(camera.NO_DRIVER)
@@ -150,7 +151,8 @@ def make(qapp, tmp_path):
         world.warnings, world.yes = warnings, True
         home = tmp_path / "firmware"
         if have_firmware:
-            firmware.store(b"\x02" * 600, home)
+            for model in camera.MODELS:
+                firmware.store(model, b"\x02" * 600, home)
         window = MainWindow(find=lambda: list(world.cameras), allow=world.allow, load=world.load,
                             open_device=lambda instance: None, keep=world.keep, firmware_home=home,
                             preview=fakes.pop("preview", None) or FakePreview(), camera_modes=lambda: world.modes,
@@ -324,11 +326,19 @@ def test_a_slow_port_is_flagged(make):
     assert make(cam(camera.BOOT_LOADER, "WinUSB", speed=None)).usb_box.value == "—"
 
 
-def test_a_ps4_camera_is_found_but_not_loaded(make, qapp):
-    window = make(cam(camera.PS4), have_firmware=True)
+def test_a_ps4_camera_gets_its_own_firmware(make, tmp_path, qapp):
+    window = make(cam(camera.BOOT_LOADER, "WinUSB", model=camera.PS4))
+    assert window.camera_box.value == "No firmware" and window.camera_box.caption == "PS4 Camera"
+    assert "psxdev/luke_firmwares" in window.download_button.toolTip()
+    firmware.store(camera.PS5, b"\x05" * 600, window.firmware_home)
     look(qapp, window, 10)
-    assert window.camera_box.value == "Not usable" and window.camera_box.caption == "PS4 Camera"
-    assert not window.load_button.isEnabled() and not window.allow_button.isEnabled() and window.world.loads == []
+    assert window.world.loads == []                     # the PS5 HD Camera's file is not sent to it
+    own = tmp_path / "ps4.bin"
+    own.write_bytes(b"\x04" * 600)
+    window.use_path(own)
+    settle(qapp, window)
+    assert window.world.loads == [(BOOT_ID, b"\x04" * 600, "reduced")]
+    assert firmware.read(camera.PS5, window.firmware_home) == b"\x05" * 600
 
 
 def test_load_firmware_by_hand(make, qapp):
@@ -432,7 +442,7 @@ def test_download(make, qapp):
         object.__setattr__(firmware.PINNED, "sha256", firmware.sha256(PINNED))
         window.download_button.click()
         settle(qapp, window)
-        assert firmware.read(window.firmware_home) == PINNED and window.world.warnings == []
+        assert firmware.read(camera.PS5, window.firmware_home) == PINNED and window.world.warnings == []
         assert not window.download_button.isEnabled()     # the app has this file already
         assert window.download_button.toolTip() == "The app has this file already."
     finally:
@@ -444,7 +454,7 @@ def test_download_failure_is_shown(make, qapp):
     window.download_button.click()
     settle(qapp, window)
     assert len(window.world.warnings) == 1 and "not the expected one" in window.world.warnings[0]
-    assert firmware.read(window.firmware_home) is None and window.download_button.isEnabled()
+    assert firmware.read(camera.PS5, window.firmware_home) is None and window.download_button.isEnabled()
 
 
 def test_use_a_file(make, tmp_path, qapp):
@@ -452,7 +462,7 @@ def test_use_a_file(make, tmp_path, qapp):
     own = tmp_path / "own.bin"
     own.write_bytes(b"\x03" * 700)
     window.use_path(own)
-    assert firmware.read(window.firmware_home) == b"\x03" * 700
+    assert firmware.read(camera.PS5, window.firmware_home) == b"\x03" * 700
     assert window.firmware_box.value == "Own file" and "not a file the app knows" in window.firmware_box.toolTip()
     assert str(tmp_path) not in window.firmware_box.toolTip() or "%" in window.firmware_box.toolTip()
     large = tmp_path / "large.bin"

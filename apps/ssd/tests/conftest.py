@@ -4,6 +4,7 @@ suite's folders in a temp folder (so no test touches the user's settings or the 
 
 from __future__ import annotations
 
+import importlib
 import os
 import sys
 from pathlib import Path
@@ -11,6 +12,13 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# The PyQt6 modules the app and its tests import later, imported before a widget exists: Python crashed when
+# the garbage collector destroyed a leftover widget inside such an import (tools/tests/test_qt_imports.py).
+for module in ("QtNetwork", "QtTest"):
+    try:
+        importlib.import_module(f"PyQt6.{module}")
+    except ImportError:                 # not in this environment: the code that imports it says so
+        pass
 if sys.platform == "win32" and os.environ.get("SystemRoot"):
     # The offscreen platform has no fonts of its own on Windows: it takes Windows' (and Windows' message font, qapp),
     # so the tests measure a window as Windows draws it.

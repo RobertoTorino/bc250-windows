@@ -151,6 +151,8 @@ def test_bad_dump_file(window, tmp_path, monkeypatch):
     bad.write_bytes(bytes(100))
     assert not window.load_dump_file(bad)
     assert shown and window.bios.source == "running"
+    assert not window.load_dump_file(tmp_path / "gone.bin")
+    assert "gone.bin" in shown[-1][-1] and tmp_path.name not in shown[-1][-1]        # no folder: it has the user's name
 
 
 def test_show_hidden_is_remembered(qapp, board, tables_dir, stock):

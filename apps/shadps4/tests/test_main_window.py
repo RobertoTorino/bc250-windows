@@ -885,3 +885,25 @@ def test_the_logs_page_shows_the_emulators_log_too(qapp, folders):
     window.app_log_button.click()
     assert "the app's line" in window.output.toPlainText()
     window.close()
+
+
+def test_a_window_without_a_controller_says_so_on_the_desktop_once(qapp, folders, notifications):
+    """Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller
+    gone later, a window opened with one, or controllers that cannot be read, sends none."""
+    pads = Pads(["DualSense"])
+    window = _window(folders, pads=pads)
+    window.active = True
+    window.look()
+    pads.names = []
+    window.look()
+    assert not window.controllers and notifications == []
+    window.close()
+    window = _window(folders, pads=Pads(None))
+    assert notifications == []
+    window.close()
+    window = _window(folders, pads=pads)
+    window.active = True
+    window.look()
+    assert [args[1] for args in notifications] == ["No controller connected"]
+    assert "wake it" in notifications[0][2] and notifications[0][4] is window
+    window.close()

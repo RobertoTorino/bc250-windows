@@ -21,7 +21,7 @@ from bc250_core import steam
 from bc250_core.platform import private
 from bc250_core.psp_games import Game, memstick_game
 from ppsspp_manager import APP_NAME, __version__, emulator, shortcuts, style, userdata
-from ppsspp_manager.main_window import MainWindow
+from ppsspp_manager.main_window import FILE, MainWindow
 
 
 @pytest.fixture
@@ -683,4 +683,39 @@ def test_a_rename_says_what_old_shortcuts_do(qapp, folders, monkeypatch):
     window.on_rename()
     assert window.running.text() == ("Files were renamed. Old shortcuts in Steam do not start a renamed game. Win Game "
                                      "Loader does.")
+    window.close()
+
+
+def test_a_window_without_a_controller_says_so_on_the_desktop_once(qapp, folders, notifications):
+    """Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller
+    gone later, a window opened with one, or controllers that cannot be read, sends none."""
+    pads = Pads(["DualSense"])
+    window = _window(folders, pads=pads)
+    window.show_controller()
+    pads.names = []
+    window.show_controller()
+    assert window.controller.text() == "No controller" and notifications == []
+    window.close()
+    window = _window(folders, pads=Pads(None))
+    window.show_controller()
+    assert notifications == []
+    window.close()
+    window = _window(folders, pads=pads)
+    window.show_controller()
+    window.show_controller()
+    assert [args[1] for args in notifications] == ["No controller connected"]
+    assert "wake it" in notifications[0][2] and notifications[0][4] is window
+    window.close()
+
+
+def test_no_user_name_in_an_error_or_a_path(qapp, folders, tmp_path, monkeypatch):
+    """A path the window shows has the user's folder as Windows writes it for anyone, never with the user's name."""
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    window = _window(folders)
+    window.say(f"It was not changed: {tmp_path / 'one'}", ok=False)
+    assert str(tmp_path) not in window.running.text() and "%USERPROFILE%" in window.running.text()
+    window.refresh()
+    assert window.table.rowCount()
+    for row in range(window.table.rowCount()):
+        assert str(tmp_path) not in window.table.item(row, FILE).text()
     window.close()

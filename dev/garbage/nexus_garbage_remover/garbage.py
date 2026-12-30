@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import ctypes
 import getpass
+import json
 import os
 import sys
 import tempfile
@@ -25,11 +26,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from bc250_core import keep
-from bc250_core.platform import local_data, roaming_config
+from bc250_core.platform import app_data, local_data, roaming_config
+
+from . import APP_ID
 
 SHOWN_FROM = 1 << 20                    # a place with less than this is left out of the list
 ALWAYS_SHOWN = ("recycle",)             # but these show whenever they hold a file
 NOTIFY_FROM = 1 << 30                   # a background check says so from this much garbage on
+NOTIFY_AGAIN = 24 * 3600                # and again a day later, or sooner when it grew by NOTIFY_FROM
 TEMP_AGE = 24 * 3600                    # what in %TEMP% changed within this time may be in use: it stays
 CLEAN_CACHES = ("claude",)              # %TEMP%'s folders that tools/clean_caches.py looks after, with pytest-of-<user>
 
@@ -147,21 +151,14 @@ def uv_cache(local: Path) -> Path:
     return Path(os.environ["UV_CACHE_DIR"]) if os.environ.get("UV_CACHE_DIR") else local / "uv" / "cache"
 
 
-def claude_projects(home: Path) -> Path:
-    """Claude Code's conversations, a folder per project: in CLAUDE_CONFIG_DIR when it is set, else in .claude in
-    *home* (%USERPROFILE%)."""
-    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude") / "projects"
-
-
 def places(local: Path | None = None, temp: Path | None = None, steam: Path | None = None,
-           user: str | None = None, now: float | None = None, roaming: Path | None = None,
-           home: Path | None = None) -> list[Garbage]:
+           user: str | None = None, now: float | None = None, roaming: Path | None = None) -> list[Garbage]:
     """Every place the app looks at that is on this machine, with what in it would go, not measured yet. *local* is
-    %LOCALAPPDATA%, *temp* the user's %TEMP%, *steam* Steam's folder (None: none here), *roaming* %APPDATA% and
-    *home* %USERPROFILE%."""
+    %LOCALAPPDATA%, *temp* the user's %TEMP%, *steam* Steam's folder (None: none here) and *roaming* %APPDATA%.
+    Claude Code's conversations are no place here: without them an old conversation cannot be continued (owner,
+    19-12-2026)."""
     local = local or local_data()
     roaming = roaming or roaming_config()
-    home = home or Path.home()
     temp = temp or Path(tempfile.gettempdir())
     user = user or getpass.getuser()
     now = time.time() if now is None else now
@@ -215,14 +212,6 @@ def places(local: Path | None = None, temp: Path | None = None, steam: Path | No
                              "The venvs and the downloads the local CI keeps between runs. The next run builds them "
                              "again, which takes a while. Keep it while a run is going.", tuple(children(ci))))
 
-    # a project's memory folder is what Claude remembers between conversations: it stays
-    claude = claude_projects(home)
-    found.append(Garbage("claude", "Claude Code's conversations", claude,
-                         "The history of the conversations with Claude Code. Without it an old conversation cannot "
-                         "be continued. Claude's memory stays. Keep it while a conversation is open.",
-                         tuple(path for project in children(claude) if project.is_dir()
-                               for path in children(project, lambda path: path.name == "memory"))))
-
     found.append(Garbage("recycle", "Recycle Bin", None,
                          "Files you deleted in Explorer, on every drive. Emptying the Recycle Bin removes them for "
                          "good."))
@@ -242,12 +231,12 @@ def measure(place: Garbage) -> None:
 
 def find(local: Path | None = None, temp: Path | None = None, steam: Path | None = None,
          user: str | None = None, now: float | None = None,
-         steam_finder: Callable[[], Path | None] = steam_folder, roaming: Path | None = None,
-         home: Path | None = None) -> list[Garbage]:
+         steam_finder: Callable[[], Path | None] = steam_folder,
+         roaming: Path | None = None) -> list[Garbage]:
     """The places that hold garbage now, measured, the largest first."""
     found = []
     steam = steam if steam is not None else steam_finder()
-    for place in places(local, temp, steam, user, now, roaming, home):
+    for place in places(local, temp, steam, user, now, roaming):
         measure(place)
         if place.size >= SHOWN_FROM or (place.key in ALWAYS_SHOWN and place.files):
             found.append(place)
@@ -304,3 +293,34 @@ def reminder(found: list[Garbage] | None = None) -> tuple[int, str]:
     text. A notification is worth it from NOTIFY_FROM bytes on."""
     found = find() if found is None else found
     return sum(place.size for place in found), reminder_text(found)
+
+
+def should_notify(total: int, now: float, state: dict) -> bool:
+    """Whether the hourly check tells the user about *total* bytes of garbage: from NOTIFY_FROM on, once a day, or
+    sooner when it grew by NOTIFY_FROM since the last time."""
+    if total < NOTIFY_FROM:
+        return False
+    last_time, last_size = float(state.get("time", 0)), int(state.get("size", 0))
+    return now - last_time >= NOTIFY_AGAIN or total >= last_size + NOTIFY_FROM
+
+
+def state_file() -> Path:
+    """When the hourly check last told the user, and how much there was."""
+    return app_data(APP_ID) / "notified.json"
+
+
+def read_state(path: Path | None = None) -> dict:
+    try:
+        state = json.loads((path or state_file()).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return state if isinstance(state, dict) else {}
+
+
+def write_state(total: int, now: float, path: Path | None = None) -> None:
+    path = path or state_file()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"time": now, "size": total}), encoding="utf-8")
+    except OSError:
+        pass                                    # not written: the next hour tells it again

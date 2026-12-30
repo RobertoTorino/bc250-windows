@@ -6,7 +6,7 @@ from __future__ import annotations
 from conftest import FakeAmd, FakeCounters, FakeDriver
 from PyQt6.QtCore import Qt
 
-from bc250_core.sensors import CpuLoad, DriverValues, Reading, Sensors
+from bc250_core.sensors import CpuLoad, DriverValues, Fan, Reading, Sensors
 from bc250_core.gaming import ACCENT, BAD, SILVER
 from system_overlay import APP_ID, INFO, LOGO_PATH, ROOT, __version__, overlay
 
@@ -22,16 +22,19 @@ def test_icons_are_beside_the_package():
 
 def test_format_reading():
     rows = overlay.format_reading(Reading(
-        cpu_load=12, cpu_mhz=3000, cpu_temp=72, gpu_load=46, gpu_temp=91, chip_watts=95,
+        cpu_load=12, cpu_mhz=3000, cpu_temp=72, gpu_load=46, gpu_mhz=2000, gpu_mv=1056, gpu_temp=91, chip_watts=95,
         vram=(900_000_000, 6_000_000_000), ram=(4_700_000_000, 9_400_000_000), nvme_temp=40,
-        net=(2_100_000.0, 80_000.0), disk=(150_000_000.0, 0.0)), (3840, 2160, 60.0, 1.5))
+        net=(2_100_000.0, 80_000.0), disk=(150_000_000.0, 0.0),
+        fans=(Fan("Fan 2", 1169),)), (3840, 2160, 60.0, 1.5))
     assert rows == {
         "cpu": ("12 % · 3000 MHz", ""),
-        "gpu": ("46 %", ""),
+        "gpu": ("46 % · 2000 MHz", ""),
         "chip": ("95 W", ""),                                       # AMD's driver's value is the whole chip's
+        "gpu_volt": ("1056 mV", ""),
         "vram": ("0.9 / 6.0 GB", ""),
         "ram": ("4.7 / 9.4 GB", ""),
         "refresh": ("3840 × 2160 · 150 % · 60 Hz", ""),             # the Screen row
+        "fan": ("1169 RPM", ""),
         "cpu_temp": ("72 °C", ""),
         "gpu_temp": ("91 °C", BAD),
         "nvme_temp": ("40 °C", ""),
@@ -85,17 +88,22 @@ def test_without_amds_driver_the_rows_say_why(qapp):
     assert w.values["vram"].text() == "0.9 GB" and "does not say" in w.values["vram"].toolTip()
     assert w.values["nvme_temp"].toolTip() == "No NVMe drive reports one."
     assert "GPU Engine" in w.values["gpu"].toolTip()               # no engine counters on the first read
+    assert w.values["gpu_volt"].text() == overlay.DASH and "bc250kmd_cli.exe" in w.values["gpu_volt"].toolTip()
+    assert w.values["fan"].text() == overlay.DASH and w.values["fan"].toolTip() == "No fan reports a speed."
     w.close()
 
 
 def test_the_boards_driver_fills_the_rows_of_amds_driver(qapp):
-    board = DriverValues(gpu_temp=50, chip_watts=53, cpu_temp=48)
+    board = DriverValues(gpu_mhz=500, gpu_mv=824, gpu_temp=50, chip_watts=53, cpu_temp=48, fans=(Fan("Fan 2", 1166),))
     sensors = Sensors(FakeCounters(), FakeAmd((None, None, None)), CpuLoad(lambda: None), ram=lambda: None,
                       kmt=lambda: 1 / 0, vram=lambda: None, nvme=lambda: [], driver=FakeDriver(board))
     w = overlay.OverlayWindow(sensors)
     assert (w.values["cpu_temp"].text(), w.values["gpu_temp"].text(), w.values["chip"].text()) == \
         ("48 °C", "50 °C", "53 W")
-    assert all(w.values[key].toolTip() == "" for key in overlay.AMD_ROWS)
+    assert (w.values["gpu"].text(), w.values["gpu_volt"].text(), w.values["fan"].text()) == \
+        ("500 MHz", "824 mV", "1166 RPM")                          # the load needs a second reading
+    assert w.values["fan"].toolTip() == "Fan 2: 1166 RPM"
+    assert all(w.values[key].toolTip() == "" for key in (*overlay.AMD_ROWS, "gpu_volt"))
     w.close()
 
 

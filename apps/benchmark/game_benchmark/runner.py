@@ -28,7 +28,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from bc250_core import applog, processes, programs
+from bc250_core import applog, gamelog, processes, programs
 from bc250_core.platform import NO_WINDOW, allow_foreground, app_data, open_path, outside_bundle
 from bc250_core.sensors import DriverTool, memory
 
@@ -57,6 +57,11 @@ AGAIN = 0.5                             # s between two presses of one key that 
 STATES = {"Done": logging.INFO, "Waiting": logging.WARNING, "Refused": logging.ERROR, "Closed": logging.ERROR,
           "Hung": logging.ERROR}
 UNDONE = ("Not ", "Still running", "The power plan did not change")    # how a step that failed begins
+# What the System log says of a restart that nobody asked for: a start without a clean shutdown, a blue screen, a display
+# driver that stopped and a hardware error
+RESTART_EVENTS = (("Microsoft-Windows-Kernel-Power", (41,)), ("EventLog", (6008,)),
+                  ("Microsoft-Windows-WER-SystemErrorReporting", (1001,)), ("Display", (4101,)),
+                  ("Microsoft-Windows-WHEA-Logger", (1, 18, 19, 20, 46, 47)))
 SEE_EVERY = 1.2                         # s between two screenshots while a screen is waited for: a menu needs time to move
 LOW = history.LOW
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -233,8 +238,17 @@ class Machine:
         except (AttributeError, OSError):
             return ""
 
-    def last_boot_kernel(self) -> str:
-        return ""
+    def restart_events(self, since: float) -> str:
+        """What Windows logged about the restart, a line each: from the last step of the series at *since* until now."""
+        query = gamelog.event_query(RESTART_EVENTS, since, time.time())
+        try:
+            done = subprocess.run(["wevtutil", "qe", "System", f"/q:{query}", "/f:xml", f"/c:{gamelog.EVENTS_MAX}"],
+                                  capture_output=True, text=True, timeout=gamelog.TIMEOUT, creationflags=NO_WINDOW)
+        except (OSError, subprocess.SubprocessError):
+            return "Windows' System log could not be read."
+        if done.returncode:
+            return "Windows' System log could not be read."
+        return "\n".join(gamelog.parse_events(done.stdout or "")) or "Windows logged no crash, driver reset or hardware error."
 
     def look(self, marks: list[screen.Mark]) -> dict[screen.Mark, float]:
         """How much each of the marks is on the screen now."""
@@ -802,18 +816,18 @@ def left(state: dict) -> int:
 
 
 def after_restart(runs: Path, machine: Machine) -> dict | None:
-    """A series that was busy when the board restarted: its run is marked hung, and the kernel's last lines before
-    the restart go to a file in the runs folder. The state with "restarted" naming that file; None otherwise."""
+    """A series that was busy when the board restarted: its run is marked hung, and what Windows logged about
+    the restart goes to a file in the runs folder. The state with "restarted" naming that file; None otherwise."""
     state = load(runs)
     if not state or not state.get("busy") or state.get("boot") == machine.boot():
         return None
+    since = (runs / STATE).stat().st_mtime
     for run in state["runs"]:
         if run["state"] in ("Running", "Waiting"):
             run.update(state="Hung", average="—", note="The board restarted")
     stamp = datetime.datetime.now().strftime("%Y-%m-%d_%H.%M.%S")
     report = runs / f"restart-{stamp}.txt"
-    report.write_text(machine.last_boot_kernel() or "Windows keeps no lines of the boot before for this.\n",
-                      encoding="utf-8")
+    report.write_text(machine.restart_events(since) + "\n", encoding="utf-8")
     state.update(busy=False, restarted=report.name)
     save(runs, state)
     return state

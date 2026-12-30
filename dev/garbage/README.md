@@ -11,7 +11,8 @@ Nexus Garbage Remover for Windows finds the garbage on this machine and shows ea
 - crash dumps and Windows' error reports
 - Steam's crash dumps
 - old temporary files
-- pip's download cache
+- the download caches of pip, uv and VS Code
+- the local CI's cache
 - the Recycle Bin
 
 **Delete** lists the places first, each marked to go. You uncheck what you keep, and only the rest is deleted.

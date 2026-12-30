@@ -43,13 +43,14 @@ from bc250_core.full import popups
 from bc250_core.full.popups import MessageBox
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
-from bc250_core.platform import outside_bundle, private
+from bc250_core.platform import notify, outside_bundle, private
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.vita_games import Game, installed, names
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
-from . import (APP_ID, APP_NAME, INFO, __version__, controllers, emulator, library, shortcuts, style, userdata)
+from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, shortcuts, style,
+               userdata)
 from .saves_page import SavesPage
 from .style import InfoButton
 
@@ -123,6 +124,8 @@ def _with_info(state: QLabel, info: InfoButton) -> QWidget:
 
 class MainWindow(QMainWindow):
     CONTROLLER_POLL = 3000                  # ms: how often the window looks for a controller
+    # The desktop notification when the window opens without a controller (owner, 28-11-2026); another in the tests.
+    notify_desktop = staticmethod(notify)
 
     def __init__(self, home: Path | None = None, vita3k_config: Path | None = None, steam_dir: Path | None = None,
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = builds.tar_unpack,
@@ -468,13 +471,15 @@ class MainWindow(QMainWindow):
             self.controller.set_status("No controller", "warn",
                                        "No controller is connected. Switch it on, or wake it, before you start a "
                                        "game.")
-            if first:
+            if first:           # said on the desktop too (owner, 28-11-2026)
+                self.notify_desktop(APP_NAME, "No controller connected",
+                                    "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
                 self.log.warning("No controller was connected when the window opened.")
 
     def say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
         self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
-        self.running.setText(text)
+        self.running.setText(private(text))             # a path in it: no user name
         self.note(text, ok, kind)
 
     def note(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:

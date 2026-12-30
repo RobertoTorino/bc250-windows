@@ -42,6 +42,8 @@ def play_game(args: list[str], run=play.run) -> int:
         command = emulator.command(emulator.emulator_home(), *args)
         from . import record
         run_log, keys = record.for_game(game, log.info)
+        if run_log.title:
+            log.info(f"Play: {run_log.title} is started.")
         # shadPS4 asks before it quits on a close, so Enter answers it (core's play.run: confirm)
         return run(command, emulator.start_folder(), log=log.info, confirm=play.press_enter, gamelog=run_log,
                    recorder=keys)

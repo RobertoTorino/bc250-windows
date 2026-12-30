@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:02:05
+
+Fixed. A message that names the backup of the profiles shows no user name.
+Fixed. The idle watch goes on when a look at the controllers fails. It stopped until the next sign-in, and a controller on Bluetooth then stayed on. The app's log says what failed.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

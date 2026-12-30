@@ -46,7 +46,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Logging added, for its Turn off |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue.log` | What Rescue did |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue-<date>_<time>.txt` | Windows' last events before a restart by Rescue |
-| `Win Quickfix Rescue` in your Startup folder | Starts Rescue after every sign-in. Turn on adds it, and Turn off removes it |
+| `Win Quickfix Rescue` in your Startup folder | Starts Rescue after every sign-in. Turn on adds it, and Turn off removes it. Installing or updating the app lets it start the installed app |
 
 ## The window
 
@@ -176,6 +176,9 @@ The page shows three boxes:
 - **Watchdog** shows **None**. Windows uses no hardware watchdog on this board.
 - **Controller service** shows whether Rescue's program runs.
 - **Controllers** shows how many controllers it can read now.
+
+When the shortcut in your Startup folder cannot start, the page says why. It also does that when the shortcut starts
+another copy of the app. **Turn on** then writes the shortcut again. Installing or updating Win Quickfix does it too.
 
 **Turn on** needs no administrator. The program has no window. It looks at the buttons four times a second, so it takes
 almost nothing from a game.

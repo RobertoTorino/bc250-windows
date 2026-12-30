@@ -52,7 +52,7 @@ the app logs an error, until you open the log.
 profile fills in its details. The app never saves passwords or key passphrases. The Files page and the Server page use
 the same details, each with a connection of its own. Version 0.9.0 and older had a second list for the Server Manager.
 The app adds those profiles to the one list, once. A name that was in both lists with other details gets "(server)"
-behind it.
+behind it. When the app cannot read the saved profiles, the list is empty and the line above the keys says so.
 
 **Passwords.** A good password has at least 8 characters, one capital, one number and one special character. When
 a password without a key misses one of them, the app advises a better one. It connects all the same. An empty

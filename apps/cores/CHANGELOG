@@ -1,3 +1,10 @@
+Changelog: 30-12-2026 01:16:19
+
+Fixed. The report has its headings, such as Results and the core map. They were missing from the file.
+Fixed. The text without test results shows no user name in a folder.
+Added. The line at the bottom also shows the CPU's highest temperature of the running attempt, as BC-250 Core Unlock does.
+Fixed. The wiki said that the page Output shows the CPU's temperature. The line at the bottom and the report have it.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

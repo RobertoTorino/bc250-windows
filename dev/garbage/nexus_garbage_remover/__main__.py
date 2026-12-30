@@ -2,13 +2,14 @@
 """Entry point: python -m nexus_garbage_remover [--hourly] (run.ps1 starts it with the checkout's Windows venv).
 
 --hourly shows no window: the hourly check (core's hourly.py) that the shortcut in the Startup folder starts at
-sign-in. From 1 GB of garbage on, a notification says how much and where; a click opens the window."""
+sign-in. From 1 GB of garbage on, a notification says how much and where, once a day; a click opens the window."""
 
 from __future__ import annotations
 
 import argparse
 import subprocess
 import sys
+import time
 
 from bc250_core import __version__ as CORE_VERSION, applog, instance
 from bc250_core.nexus import checkout_stamp
@@ -17,11 +18,16 @@ from . import APP_ID, APP_NAME, CHECKOUT, INFO, LOGO_PATH, ROOT
 
 
 def check():
-    """One hourly check, off the GUI thread: the note to show, "" below NOTIFY_FROM."""
+    """One hourly check, off the GUI thread: the note to show, "" below NOTIFY_FROM and when the user was told within
+    a day (should_notify)."""
     from bc250_core.hourly import Note
-    from .garbage import NOTIFY_FROM, reminder
+    from .garbage import read_state, reminder, should_notify, write_state
     total, text = reminder()
-    return Note(f"{text} Click to open {APP_NAME}.") if total >= NOTIFY_FROM and text else Note()
+    now = time.time()
+    if not text or not should_notify(total, now, read_state()):
+        return Note()
+    write_state(total, now)
+    return Note(f"{text} Click to open {APP_NAME}.")
 
 
 def open_window(_fix: bool) -> None:

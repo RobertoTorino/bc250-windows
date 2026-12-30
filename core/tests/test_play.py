@@ -388,6 +388,15 @@ def test_the_emulator_log_and_the_recording_keys_follow_the_game():
     assert keys.calls == ["begin", ("tick", 4242), "close"]
 
 
+def test_the_emulator_log_gets_the_controllers_with_their_ids():
+    log, process, pad = GameLog(), Process(closes_after=None), Pad({})
+    process.poll = lambda: 0
+    process.returncode = 0
+    pad.names, pad.described = lambda: ["DualSense"], lambda: ["DualSense (054c:0ce6)"]
+    play.run(["C:/emu/emu.exe"], Path("C:/emu"), start=lambda command, cwd: process, pad=lambda: pad, gamelog=log)
+    assert log.calls[0] == ("begin", ["C:/emu/emu.exe"], ["DualSense (054c:0ce6)"], "", 4242)
+
+
 def test_without_a_controller_reader_the_log_says_the_controllers_were_not_read():
     log = GameLog()
     process = Process(closes_after=None)

@@ -5,7 +5,7 @@
 # Win Screen Manager
 
 Win Screen Manager shows the live system values of your PC on a small **Turzx USB IPS screen** on **Windows**. It
-shows the CPU, GPU, memory, temperatures, network and disk, and the weather if you want it. It reads the same values
+shows the CPU, GPU, memory, fan, temperatures, network and disk, and the weather if you want it. It reads the same values
 as [Win System Overlay](overlay.md). It needs no administrator rights and changes nothing on the computer.
 
 ## Screens
@@ -41,19 +41,19 @@ The time zone and the date can stand there too. Hover a value on the **Values** 
 | Tile | What it shows |
 |---|---|
 | CPU | the load with a bar, and the clock and temperature |
-| GPU | the load with a bar, and the temperature |
+| GPU | the load with a bar, and the clock and temperature. The clock comes from the board's GPU driver. When Windows gives no load, the tile shows the clock instead |
 | CPU temp | the CPU's temperature in large, with a bar from 0 to 100 °C |
 | GPU temp | the GPU's temperature in large, with a bar from 0 to 100 °C |
 | VRAM | used / total of the GPU's own memory, with a bar |
 | RAM | used / total, with a bar |
-| Chip power | what the whole chip draws, as AMD's graphics driver reports it. It needs an AMD chip |
+| Fan | the fastest spinning fan and its name. It needs the board's GPU driver |
+| Chip power | what the whole chip draws, as AMD's graphics driver or the board's GPU driver reports it. That is the CPU, the GPU and the rest together |
 | NVMe temp | the warmest NVMe drive's temperature |
 | Network | download, with upload beside it. It measures all network adapters, or the one chosen on the **Values** page |
 | Disk | read, with write beside it |
 | Weather | the temperature, the sky in words and an icon for it, at the place chosen on the **Weather** page. At night the icon is a moon |
 
 The values come from the same places as Win System Overlay's. Its chapter has a [table of them](overlay.md).
-The board's GPU driver also reports the GPU's clock and voltage and the fan. The app has no tiles for them yet.
 Windows has no source of the board's rails or voltage regulators for a user without administrator rights.
 
 A temperature turns the tile orange from 80 °C. A tile shows "—" when Windows does not offer
@@ -180,25 +180,26 @@ The window opens once. The screen has one port, so a second launch brings the op
 
 - `%APPDATA%\bc250-windows-suite\win-turing-screen.ini`: the window's place and every setting above. The app keeps no
   values it reads.
-- `Win Screen Manager.lnk` in your Startup folder, while **Start with Windows, minimized** is checked.
+- `Win Screen Manager.lnk` in your Startup folder, while **Start with Windows** is on.
 
 Nothing goes in the registry.
 
 ## Privacy
 
-The app sends nothing unless you choose a place on the **Weather** tab. Then it sends the name you search for, and
+The app sends nothing unless you choose a place on the **Weather** page. Then it sends the name you search for, and
 the place's coordinates every 30 minutes, to Open-Meteo. See [Privacy](../privacy.md).
 
 ## When something does not work
 
-- **The screen symbol says No screen found:** Windows lists no USB device with ID `1a86:5722` and a COM port. Plug
+- **The Screen page says No screen found:** Windows lists no USB device with ID `1a86:5722` and a COM port. Plug
   the screen in, or try another USB port or cable. The PowerShell line under [Screens](#screens) shows what Windows
   sees.
-- **The screen symbol says Error, with Windows' reason:** Windows did not open the screen's COM port. Another program
+- **The Screen page shows Windows' reason, and the screen's box is orange:** Windows did not open the screen's COM port. Another program
   may have it open. Close that program. The app tries again every two seconds.
 - **The screen shows a shifted picture:** quit the app and start it again. It restarts the screen when it connects.
-- **Chip power and CPU temp show "—":** AMD's graphics driver library is not installed, or the driver does not report
-  these values.
+- **Chip power and CPU temp show "—":** AMD's graphics driver and the board's GPU driver are not installed, or do not
+  report these values.
+- **Fan shows "—":** the board's GPU driver is not installed, or no fan spins.
 
 ## Development
 
@@ -221,7 +222,7 @@ run on any computer. The window is tested offscreen.
 - The app runs as your own user. `install.ps1` refuses an administrator's window and installs only into your own
   folders.
 - It reads Windows' list of USB devices and only reads their settings. It opens the screen's COM port and no other.
-- The only dependency is PyQt6, pinned to a major version (`PyQt6>=6.11,<7`). The release's program carries the
+- The dependencies are PyQt6 and pygame-ce, which reads the controller. PyQt6 is pinned to a major version (`PyQt6>=6.11,<7`). The release's program carries the
   PyQt6 and the `bc250_core` it was tested with. [Nexus Dependencies](../development/dashboard.md#deps) lists the
   version and its known vulnerabilities, from a checkout.
 - A release comes with `SHA256SUMS`. Check the download before you install it, as the suite's

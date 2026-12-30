@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:02:32
+
+Added. The Connection page says when the saved profiles could not be read. The list was empty without a reason.
+Added. A test checks that the button for the host's SSH server stops one that runs and starts one that is stopped.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

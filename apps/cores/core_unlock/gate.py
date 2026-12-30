@@ -19,6 +19,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bc250_core.platform import private
+
 from . import progress
 
 PASS = "PASS"
@@ -75,7 +77,7 @@ def check(state_dir: Path | None = None) -> GateResult:
     state_dir = state_dir or progress.state_dir()
     config, runs, pending = state_dir / "config", state_dir / "runs.tsv", state_dir / "pending"
     if not config.is_file():
-        return GateResult(False, reasons=[f"No test results found in {state_dir}. Run the test first."])
+        return GateResult(False, reasons=[f"No test results found in {private(state_dir)}. Run the test first."])
 
     cfg = progress.read_config(config)
     base, new = progress.ids(cfg.get("BASE_CORES", "")), progress.ids(cfg.get("NEW_CORES", ""))

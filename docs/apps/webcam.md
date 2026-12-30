@@ -5,7 +5,8 @@
 # Win Webcam Manager
 
 Win Webcam Manager makes the **PS5 HD Camera (CFI-ZEY1)** a webcam on **Windows**. After that, OBS, a browser, Discord
-or any other app can use it like any USB camera. The app changes nothing on the board.
+or any other app can use it like any USB camera. The app changes nothing on the board. A PS4 Camera on Sony's adapter
+gets [its own firmware](#ps4-camera) the same way.
 
 ## How the camera works
 
@@ -40,7 +41,7 @@ Five boxes stand on the **Camera** page. A box with an orange frame needs your a
 
 | Box | What it shows |
 |---|---|
-| **PS5 HD Camera** | The camera's state, such as **Not found**, **No access**, **No firmware** or **Ready** |
+| **PS5 HD Camera** or **PS4 Camera** | The camera's state, such as **Not found**, **No access**, **No firmware** or **Ready** |
 | **USB speed** | The speed of the camera's port |
 | **Driver** | **None**, **WinUSB** for the bootloader, or **Webcam** once Windows' webcam driver has the camera |
 | **Firmware** | The firmware file the app has. Hover it for the file's SHA-256 and its folder. |
@@ -61,13 +62,14 @@ On a port that has the driver, the button is gray. The driver stays on that port
 
 The firmware is Sony's, so the suite does not include it. Two buttons get it:
 
-- **Download** gets the firmware from a project that publishes it. The app downloads one fixed version of the file
-  and checks its SHA-256. So it uses the file it was tested with, or nothing. The button is gray when the app has
+- **Download** gets the firmware of the camera that is plugged in, from a project that publishes it. The app downloads
+  one fixed version of each file and checks its SHA-256. So it uses the file it was tested with, or nothing. The button is gray when the app has
   that file already.
 
     | Camera | Firmware | From |
     |---|---|---|
     | PS5 HD Camera | 21.01-03.20.00.04 (67 KB) | [prosperodev/hdcamera](https://github.com/prosperodev/hdcamera) |
+    | PS4 Camera | From PS4 system software 1.50 to 3.15 (65 KB) | [psxdev/luke_firmwares](https://github.com/psxdev/luke_firmwares) |
 
 - **Use a file** takes a firmware file you have.
 
@@ -79,10 +81,17 @@ the hash that the projects that publish the files quote.
 |---|---|---|
 | PS5 HD Camera 21.01-03.20.00.04, the download | `10af1aee76fe0057a88db7ebf5f3ebf32430633effb93722be4cd0a9ed4fce54` | `0fa4da31a12b662a9a80abc8b84932770df8f7e1` |
 | The same with the Discord and gamma fix | `42ce5f7033a1115988cada3ebb8e0a143e8b241661f203a12275354dd2ba0bf6` | `a5d8aadab91d78e33f4c038798c047066e6713d7` |
+| PS4 Camera, from PS4 system software 1.00 to 1.05 | `8262c2a785128a04273bbcf360e29e30c10c9f3b1c3e2571a5eea5b929f41e16` | `7390be76a163c2d4a68d939577d46d7c20165881` |
+| PS4 Camera, from PS4 system software 1.50 to 3.15, the download | `d550c4abc416385810ca181867f4dd650198e1214d371ba058005a10f420fd9b` | `fe86162309518a0ffe267075a2fcf728c5856b3e` |
+| PS4 Camera, from PS4 system software 3.50 to 5.05 | `a6f99b283b707ece098602aea823415e614db3d64b21a22c53d45476e5405b24` | `c556911796202deef1cbb051390b5c3a2e6c0a7a` |
+| PS4 Camera, from PS4 system software 6.00 to 7.02 | `09513d1068b9b5e23b09e03bca5640ed4d01830b034b9802395006b14a927b01` | `8b8a6621d358f6782c2e3b31aac2cdfb25102c00` |
 
 Any other file of a sensible size is your choice, and the app calls it an own file. The app refuses a file larger
-than 1 MB, and a file it knows to be the PS4 Camera's firmware. It keeps the file as
-`%LOCALAPPDATA%\bc250-windows-suite\win-webcam\firmware\cfi-zey1.bin`.
+than 1 MB, and a file it knows to be the other camera's firmware. It keeps the files in
+`%LOCALAPPDATA%\bc250-windows-suite\win-webcam\firmware\`:
+
+- `cfi-zey1.bin` for the PS5 HD Camera
+- `ps4-camera.bin` for the PS4 Camera
 
 ## Loading the firmware
 
@@ -134,7 +143,7 @@ size at each of its rates. The camera has two image sensors, and its modes are o
 
 The list shows what your camera reports, with the largest one-camera mode first. A size with more
 than one rate opens a list of its rates. **Start** shows the picture in the window. Not every mode gives a picture. When
-the camera sends nothing for 4 seconds, the window says so and stops the preview. Then choose another mode or rate.
+the camera sends nothing for 4 seconds, at the start or later, the window says so and stops the preview. Then choose another mode or rate.
 
 For a side-by-side mode, the fourth button picks the whole frame or either half. Each half is the lens on that side as
 you face the camera. So the left half is the lens on your left.
@@ -177,8 +186,13 @@ ordinary webcam picture. Choose the resolution in the app if it offers one.
 
 ## PS4 Camera
 
-A PS4 Camera on Sony's PlayStation Camera Adapter (CFI-ZAA1) starts as the same bootloader. The app knows it by the
-adapter between them and shows **Not usable**. The app has no firmware for it and does not load it.
+A PS4 Camera (CUH-ZEY1 or CUH-ZEY2) on Sony's PlayStation Camera Adapter (CFI-ZAA1) starts as the same bootloader. The
+app knows it by the adapter between them and shows **PS4 Camera**. The adapter does not say which of the two models it
+is.
+
+The PS4 Camera has its own firmware, which **Download** gets for it. The same USB bandwidth setting applies. Once
+loaded, it is USB ID `05a9:058a`. A PS4 Camera on a homemade adapter, without Sony's, looks like a PS5 HD Camera to
+the app. That setup is not supported.
 
 ## Install
 
@@ -212,7 +226,7 @@ Install it again to update.
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-webcam\app\` | The program, `Win-Webcam-Manager.exe` |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-webcam\firmware\cfi-zey1.bin` | The camera's firmware |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-webcam\firmware\` | The firmware of each camera |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-webcam\win-webcam.log` | The log |
 | `%APPDATA%\bc250-windows-suite\win-webcam.ini` | The settings |
 | `Pictures\Win Webcam Manager\` and `Videos\Win Webcam Manager\` | The full screen's screenshots and recordings |
@@ -269,8 +283,8 @@ tests give the window a fake camera, so they run on any computer. The window is 
   folders.
 - The elevated copy does one thing. It installs Microsoft's WinUSB driver on a device with USB ID `05a9:0580`, and
   refuses every other device.
-- The firmware download is one fixed file. The app uses it only when its size and SHA-256 are the expected ones.
-- The only dependency is PyQt6, pinned to a major version (`PyQt6>=6.11,<7`). The release's program carries the
+- Each firmware download is one fixed file. The app uses it only when its size and SHA-256 are the expected ones.
+- The dependencies are PyQt6 and pygame-ce, which reads the controller. PyQt6 is pinned to a major version (`PyQt6>=6.11,<7`). The release's program carries the
   PyQt6 and the `bc250_core` it was tested with. [Nexus Dependencies](../development/dashboard.md#deps) lists the
   version and its known vulnerabilities, from a checkout.
 - A release comes with `SHA256SUMS`. Check the download before you install it, as the suite's

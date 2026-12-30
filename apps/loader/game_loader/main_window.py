@@ -23,7 +23,7 @@ from bc250_core.full.window import EVERY, FullWindow
 from bc250_core.platform import app_data, open_path
 from bc250_core.widgets import about
 
-from . import APP_ID, APP_NAME, INFO, __version__, games, run
+from . import APP_ID, APP_NAME, INFO, __version__, games, run, session
 
 WIKI = f"{SUITE_MANUAL_URL}apps/loader/"
 ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the GOG games on this PC, the PS5 games in "
@@ -55,7 +55,7 @@ SHORT = 60                              # seconds: a game that ended sooner may 
 
 class MainWindow(FullWindow):
     def __init__(self) -> None:
-        super().__init__(INFO, WIKI, LEGEND)
+        super().__init__(INFO, WIKI, LEGEND, batteries=True)
         self.games: list[games.Game] = []
         self.boxes: list[GameTile] = []
         self.selected = ""                                          # the chosen game's key
@@ -71,6 +71,7 @@ class MainWindow(FullWindow):
         self.refresh()
         if not self.runs:
             self.pauses.back()                                      # a session that was cut off did not
+            session.recorder_back(app_data(APP_ID))
         self.resize(1280, 800)
 
     def _build(self) -> None:
@@ -285,7 +286,7 @@ class MainWindow(FullWindow):
         self.show_buttons()
         recorder = any(program.key == before.RECORDER for program in chosen)
         keys = {program.key for program in chosen if not program.pids}
-        before.close(self, [program for program in chosen if program.pids], lambda: self.launch(game, recorder, keys))
+        before.close_then(self, [program for program in chosen if program.pids], lambda: self.launch(game, recorder, keys))
 
     def launch(self, game: games.Game, recorder: bool = False, keys: set[str] | None = None) -> None:
         applog.action(f"Play: {game.title}")

@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:16:19
+
+Added. Test warns first when the BIOS version looks modded, as BC-250 Persistent ACPI does. A BIOS that brings its own ACPI fixes must not be combined with this one.
+Added. The installer says that installing the app changed nothing on the board.
+
 Changelog: 29-12-2026 23:15:37
 
 Release 0.14.0.

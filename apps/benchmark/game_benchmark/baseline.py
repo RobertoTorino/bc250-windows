@@ -36,6 +36,11 @@ $names = (Get-Process).Name
 $until = (Get-ItemProperty 'HKLM:\SOFTWARE\amdgpu-wddm\Diagnostics').GameLogUntil
 $gpu = Get-CimInstance Win32_VideoController | Where-Object { $_.CurrentHorizontalResolution } | Select-Object -First 1
 $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+$memory = Get-ItemProperty "$control\Session Manager\Memory Management"
+$mitigations = 'default'
+if ($null -ne $memory.FeatureSettingsOverride) {
+  $mitigations = "$($memory.FeatureSettingsOverride) mask $($memory.FeatureSettingsOverrideMask)"
+}
 @{hypervisor = (Get-CimInstance Win32_ComputerSystem).HypervisorPresent -eq $false
   hibernation = (Get-ItemProperty "$control\Power").HibernateEnabled -eq 0
   search = -not $search -or ($search.Status -ne 'Running' -and $search.StartType -eq 'Disabled')
@@ -50,6 +55,7 @@ $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     'GPU driver' = "$($gpu.DriverVersion)"
     'Defender real-time protection' = "$((Get-MpComputerStatus).RealTimeProtectionEnabled)"
     'GPU time limit (TdrDelay)' = "$((Get-ItemProperty "$control\GraphicsDrivers").TdrDelay)"
+    'Processor mitigations' = $mitigations
   }} | ConvertTo-Json -Compress
 """
 FIXED = {

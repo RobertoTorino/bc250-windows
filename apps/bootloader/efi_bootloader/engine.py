@@ -366,6 +366,23 @@ def _pci_devices() -> list[str]:
         return names
 
 
+def _bios_version() -> str:
+    """The BIOS version Windows read at this start. Read only."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\BIOS") as bios:
+            return str(winreg.QueryValueEx(bios, "BIOSVersion")[0])
+    except OSError:
+        return ""
+
+
+def modded_bios(read: Callable[[], str] = _bios_version) -> str:
+    """The BIOS version when its name looks modded, else "": such a BIOS may bring its own ACPI fixes. The same names
+    as BC-250 Persistent ACPI's."""
+    version = read().strip()
+    return version if re.search("mei|dxe|mod|unlock", version, re.IGNORECASE) else ""
+
+
 def has_bc250_gpu(read: Callable[[], list[str]] = _pci_devices) -> bool:
     """Whether Windows lists the BC-250's GPU (PCI 1002:13FE) among its devices."""
     return any(name.upper().startswith(GPU_ID) for name in read())

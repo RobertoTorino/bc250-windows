@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:03:01
+
+Added. The batteries of the connected DualSense controllers are at the top right of the window, as on Bazzite.
+Fixed. Nexus Flight Recorder comes back after a game that was cut off, such as by a restart of the board: the app starts it again at its next start. The app's log says it when the recorder did not stop for a game, and no longer says that it did.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.17.0.

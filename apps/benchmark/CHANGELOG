@@ -1,3 +1,9 @@
+Changelog: 30-12-2026 01:07:26
+
+Added. Print, the camera symbol on Compare and in the window of View: a picture of the graphs, to save, copy or share, as BC-250 Game Benchmark on Bazzite.
+Added. Play compares the processor's security mitigations with the last series, as set in the registry.
+Added. After a restart of the board during a series, the app keeps what Windows logged about it in a file and names that file. Before, the file said that Windows keeps nothing.
+
 Changelog: 29-12-2026 23:15:37
 
 Release 0.20.0.

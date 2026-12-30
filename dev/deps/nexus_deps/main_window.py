@@ -8,7 +8,6 @@ the widgets draw with, not the suite's."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from urllib.parse import quote
 
@@ -34,9 +33,21 @@ from .dependencies import (
     check_all, is_program, load_catalog, refused_fix, release, tool_need,
 )
 from .fixes import Plan, Step, cap_step, plan as fix_plan
-from .system import Source, Update, read_sources, steps as system_steps, summary as system_summary
-from .pins import read as read_pins
+from .system import Source, Update, jobs as source_jobs, steps as system_steps, summary as system_summary
+from .pins import PINS, card as pin_card
 from .upstreams import read as read_upstreams
+
+
+Job = Callable[[], tuple[Source, ...]]
+
+
+def system_jobs() -> list[Job]:
+    """The machine's updates as separate jobs, in the order of their cards: the machine's sources, the firmware and
+    emulators (upstreams.py), then each pin (pins.py). Each card shows as soon as its own job is done, so a slow
+    one (winget, pip) holds back only its own card."""
+    return [*((lambda job=job: (job(),)) for job in source_jobs()),
+            lambda: read_upstreams("seen"),
+            *((lambda pin=pin: tuple(source for source in (pin_card(pin),) if source is not None)) for pin in PINS)]
 
 
 # The apps' manuals: the suite's wiki
@@ -378,8 +389,9 @@ class ExternalToolCard(_Card):
         elif need == "required":
             users = _names(_app_name(source.owner, self.apps) for source in self.tool.sources
                            if source.owner in installed and source.need == "required")
-            self.status.set_status("Missing", "bad", f"{users} needs it. The wiki chapter linked below says how to "
-                                   "install it.")
+            self.status.set_status("Missing", "bad", f"{users} needs it. " + (
+                "Fix installs it with winget." if self.tool.winget else
+                "The wiki chapter linked below says how to install it."))
         elif need == "optional":
             self.status.set_status("Not installed", "info", "Optional. The apps work without it and use it when "
                                    "it is there. The app's wiki chapter (linked below) says how to install it.")
@@ -500,14 +512,6 @@ class SystemCard(QFrame):
 
 def _set_box_colour(box: MetricBox, colour: str) -> None:
     box.set_colour(colour)
-
-
-def read_system() -> tuple[Source, ...]:
-    """The machine's updates, the emulators' upstreams and the pins, asked at the same time: one after the other they
-    took twice as long (owner, 15-12-2026: the window was too slow)."""
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = (pool.submit(read_sources), pool.submit(read_upstreams, "seen"), pool.submit(read_pins, "seen"))
-        return tuple(source for job in jobs for source in job.result())
 
 
 def summary(result: CheckResult) -> tuple[list[str], list[str]]:
@@ -712,14 +716,13 @@ class DependencyWindow(QMainWindow):
         apps: dict[str, App],
         parent: QWidget | None = None,
         check: Callable[[], CheckResult] | None = None,
-        system: Callable[[], tuple[Source, ...]] | None = None,
+        system: Job | None = None,
         offer_fix: bool = False,
         ask: Callable[[Plan], Plan | None] | None = None,
     ):
-        """*check* and *system* read the packages and tools and the machine's updates,
-        *ask* puts Fix's question and returns the plan to run, with the packages that stayed checked, or None for
-        No (tests pass their own). *offer_fix* offers Fix once the first check is done
-        (--fix)."""
+        """*check* and *system* read the packages and tools and the machine's updates (by default system_jobs(), each
+        on its own), *ask* puts Fix's question and returns the plan to run, with the packages that stayed checked, or
+        None for No (tests pass their own). *offer_fix* offers Fix once the first check is done (--fix)."""
         super().__init__(parent)
         self.resize(960, 760)
         self.offer_fix = offer_fix
@@ -730,9 +733,9 @@ class DependencyWindow(QMainWindow):
         self.fix_dialog: FixDialog | None = None
         self.worker = UpdateChecker(self)
         self.worker.finished.connect(self._checked)
-        self.system_worker = UpdateChecker(self)
-        self.system_worker.finished.connect(self._system_read)
-        self._system = system or read_system
+        self._system_jobs: Callable[[], list[Job]] = (lambda: [system]) if system else system_jobs
+        self.system_workers: list[UpdateChecker] = []
+        self.system_parts: list[tuple[Source, ...] | None] = []     # per job; None until it is done
         self.system_cards: dict[str, SystemCard] = {}
         self.apps = apps
         self._check = check or (lambda: check_all(_catalog(dependencies), tools, apps, INFO.user_agent))
@@ -781,8 +784,10 @@ class DependencyWindow(QMainWindow):
         suite_name = escape(SUITE_NAME)
         about.addWidget(hint_label(f"This machine's updates and the {suite_name}'s apps on it."), 1)
         about.addWidget(InfoButton(
-            "<p><b>System</b> shows what is newer on this machine. That is the Rust toolchain, when rustup is "
-            "installed, and the checkout's development venv, within what requirements-dev.txt allows.</p>"
+            "<p><b>System</b> shows what is newer on this machine:</p><ul>"
+            "<li>the programs the suite uses that winget can upgrade</li>"
+            "<li>the Rust toolchain, when rustup is installed</li>"
+            "<li>the checkout's development venv, within what requirements-dev.txt allows</li></ul>"
             "<p><b>Update</b> on a card installs that source's updates.</p>"
             "<p>Nexus Dependencies checks each app's Python packages in the environment that app runs in. It "
             "compares them with PyPI. It looks them up in OSV.dev for known vulnerabilities (CVE). It also checks "
@@ -790,9 +795,10 @@ class DependencyWindow(QMainWindow):
             "external tools are there.</p>"
             "<p><b>Fix</b> installs what is missing or must be updated:</p><ul>"
             "<li>Python packages, with pip into the app's own environment</li>"
+            "<li>a missing tool an installed app needs, with winget, when winget has it</li>"
             "<li>the machine's updates</li></ul>"
             "<p>Fix shows every command first and asks.</p>"
-            "<p>Fix installs no tools. Each app's wiki chapter says how to install them. Click the "
+            "<p>Fix leaves optional tools out. Each app's wiki chapter says how to install them. Click the "
             "information button beside a name for what it is.</p>", "What Nexus Dependencies checks and fixes"))
         root.addLayout(about)
 
@@ -805,7 +811,7 @@ class DependencyWindow(QMainWindow):
         cards_layout.addWidget(system_heading)
         self.system_layout = QVBoxLayout()
         self.system_layout.setSpacing(10)
-        self.system_waiting = hint_label("Looking for updates: Rust and the development venv…")
+        self.system_waiting = hint_label("Looking for updates: winget, Rust and the development venv…")
         self.system_layout.addWidget(self.system_waiting)
         cards_layout.addLayout(self.system_layout)
         self.apps_heading = QLabel("Firmware")
@@ -857,9 +863,8 @@ class DependencyWindow(QMainWindow):
         self.check_updates()
 
     def check_updates(self) -> None:
-        if not self.system_worker.running:
-            self.system_waiting.setVisible(True)
-            self.system_worker.start(self._system)
+        if not self.system_running:
+            self._read_system()
         self.check_button.setEnabled(False)
         if self.worker.running:
             return
@@ -867,8 +872,30 @@ class DependencyWindow(QMainWindow):
         self.worker.start(self._check)
 
     @property
+    def system_running(self) -> bool:
+        return any(worker.running for worker in self.system_workers)
+
+    @property
     def checking(self) -> bool:
-        return self.worker.running or self.system_worker.running
+        return self.worker.running or self.system_running
+
+    def _read_system(self) -> None:
+        """Every job of the machine's updates at the same time, a worker each."""
+        for worker in self.system_workers:
+            worker.deleteLater()
+        jobs = self._system_jobs()
+        self.system_parts = [None] * len(jobs)
+        self.system_workers = []
+        self.system_waiting.setVisible(bool(jobs))
+        for index, job in enumerate(jobs):
+            worker = UpdateChecker(self)
+            worker.finished.connect(lambda result, i=index: self._system_read(i, result))
+            worker.failed.connect(lambda _error, i=index: self._system_read(i, None))
+            self.system_workers.append(worker)
+        for worker, job in zip(self.system_workers, jobs):
+            worker.start(job)
+        if not jobs:
+            self._show_system()
 
     def _check_done(self) -> None:
         """Once the packages and the machine's updates are both read: Check again is back, and --fix asks."""
@@ -880,11 +907,19 @@ class DependencyWindow(QMainWindow):
             if self.plan:
                 self.fix()
 
-    def _system_read(self, result: object) -> None:
-        sources = result if isinstance(result, tuple) and all(isinstance(item, Source) for item in result) else (
-            Source("system", "This machine", error="The machine's updates could not be read."),)
+    def _system_read(self, index: int, result: object) -> None:
+        self.system_parts[index] = (result if isinstance(result, tuple) and all(isinstance(item, Source)
+                                                                                 for item in result) else
+                                    (Source(f"system-{index}", "This machine",
+                                            error="The machine's updates could not be read."),))
+        self._show_system()
+
+    def _show_system(self) -> None:
+        """The cards of the jobs done so far, in the jobs' order. The box goes green only once every job is done."""
+        sources = tuple(source for part in self.system_parts if part for source in part)
+        waiting = None in self.system_parts
         self.sources = sources
-        self.system_waiting.setVisible(False)
+        self.system_waiting.setVisible(waiting)
         for card in self.system_cards.values():
             card.setParent(None)
             card.deleteLater()
@@ -902,8 +937,12 @@ class DependencyWindow(QMainWindow):
         tip = system_summary(sources) or "Nothing newer on this machine."
         if failed:
             tip += f" Could not be checked: {_names(failed)}."
-        self.box_system.set_value(str(count) if count or not failed else "?", tip)
-        _set_box_colour(self.box_system, ORANGE if count else GREY if failed else GREEN)
+        if waiting and not count:
+            self.box_system.set_value("…", "Still looking for updates.")
+            _set_box_colour(self.box_system, GREY)
+        else:
+            self.box_system.set_value(str(count) if count or not failed else "?", tip)
+            _set_box_colour(self.box_system, ORANGE if count else GREY if failed else GREEN)
         self._update_plan()
         self._check_done()
 

@@ -218,8 +218,8 @@ class FakeMachine:
     def boot(self) -> str:
         return self.boot_id
 
-    def last_boot_kernel(self) -> str:
-        return ""
+    def restart_events(self, since: float) -> str:
+        return "18-12-2026 09:00:00 Microsoft-Windows-Kernel-Power event 41: 0"
 
     def first_key_at(self, name: str) -> float:
         return next(at for key, at in self.keys_at if key == name)

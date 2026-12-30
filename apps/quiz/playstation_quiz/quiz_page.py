@@ -393,6 +393,7 @@ class QuizPage(QWidget):
 
     def _result_text(self, result: Result) -> Write:
         words, star = review(self.quiz.percentage) if result.saves and result.completed else ("", "")
+        words = f"{self.quiz.percentage} % right. {words}".rstrip()
         title = ("Perfect round!" if result.perfect else "Time is up" if not result.completed and not result.time_left
                  else "Round complete")
         name = category_name(result.category)
@@ -404,7 +405,7 @@ class QuizPage(QWidget):
 
         def write(px, dim):
             return ((_line("★", px(64), color) if color else "") + _line(title, px(44))
-                    + (_line(words, px(28), bold=False) if words else "") + _line(saved, px(24), dim, False))
+                    + _line(words, px(28), bold=False) + _line(saved, px(24), dim, False))
         return write
 
     def _again(self) -> None:

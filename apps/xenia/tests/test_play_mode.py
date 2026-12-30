@@ -76,3 +76,19 @@ def test_the_emulator_log_and_the_recording_keys_go_with_the_game(tmp_path):
     parts.clear()
     entry.play_game([], run=run)                                                # Xenia's own window: no game
     assert parts["recorder"].title == "Xenia" and parts["gamelog"].title == ""
+
+
+def test_the_log_names_the_game_that_starts(tmp_path, monkeypatch):
+    """The app's log has the game's title before the game starts (View logs shows it)."""
+    from conftest import make_iso
+    from bc250_core import applog
+    from xenia_manager import APP_ID
+    game = make_iso(tmp_path / "Halo 3.iso")
+    _install()
+    said = []
+    monkeypatch.setattr(applog.logger(APP_ID), "info", lambda text, *a, **k: said.append(text))
+
+    def run(command, cwd, log=None, **_parts):
+        assert said == ["Play: Halo 3 is started."]
+        return 0
+    assert entry.play_game(["--fullscreen=true", str(game)], run=run) == 0

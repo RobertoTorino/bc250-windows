@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """tools/check-release.ps1, the device test on Windows: a portal release installed from its zip, checked against
-SHA256SUMS, marked as a test install and removed again, also when the portal closes; over an install of your own,
-that one saved and put back, with the apps installed during the test removed and the portal's records given back;
+SHA256SUMS, marked as a test install and removed again, also when the portal closes; over the board's own
+install, that one saved and put back, with the apps installed during the test removed and the portal's records given back;
 status, restore and remove, with and without --purge. Remove leaves nothing of what the apps share: the cache of
 upstream versions goes, the shared settings with --purge, also where no portal is installed. The cases of the
 Bazzite suite's tools/installer-tests/release-check.sh, and of part 4 of its release.sh: a draft downloaded with a
@@ -28,9 +28,10 @@ SCRIPT = ROOT / "tools" / "check-release.ps1"
 SUITE = "bc250-windows-suite"
 
 
-def release(server: Path, version: str, starts: bool = False) -> str:
+def release(server: Path, version: str, starts: bool = False, apps: str = "0.1.0") -> str:
     """win-portal-v<version>.zip and its SHA256SUMS in *server*/<tag>/, as GitHub serves a release: the portal's own
-    install.ps1, and a program that is a stand-in: its version as text, or with *starts* a program that ends at once
+    install.ps1, stand-ins for Board Test and Quickfix *apps* (it installs nothing without them), and a program
+    that is a stand-in: its version as text, or with *starts* a program that ends at once
     (Windows' hostname.exe), as a portal that is closed right after it starts."""
     tag = f"win-portal-v{version}"
     folder = server / tag
@@ -42,6 +43,8 @@ def release(server: Path, version: str, starts: bool = False) -> str:
             zipped.write(Path(os.environ["WINDIR"]) / "System32" / "HOSTNAME.EXE", f"{tag}/program/Windows-Suite.exe")
         else:
             zipped.writestr(f"{tag}/program/Windows-Suite.exe", f"the portal {version}")
+        for key in ("check", "quickfix"):
+            zipped.writestr(f"{tag}/bundled/win-{key}-v{apps}/install.ps1", "exit 0\n")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (folder / "SHA256SUMS").write_text(f"{digest}  {tag}.zip\n", encoding="ascii")
     return tag
@@ -184,17 +187,17 @@ def test_a_release_that_does_not_match_its_checksum_is_not_installed(tmp_path, m
     assert not program(tmp_path).exists()
 
 
-def test_your_own_install_is_saved_for_the_test_and_put_back(tmp_path, machine):
+def test_the_boards_own_install_is_saved_for_the_test_and_put_back(tmp_path, machine):
     own = release(tmp_path / "server", "9.9.9")
-    assert check(machine, "release", own, "--no-start", "--keep").returncode == 0      # your own install
-    assert "your own install" in check(machine, "status").stdout
+    assert check(machine, "release", own, "--no-start", "--keep").returncode == 0      # the board's own install
+    assert "the board's own install" in check(machine, "status").stdout
     tested = release(tmp_path / "server", "9.9.10")
     run = check(machine, "release", tested, "--no-start")
     assert run.returncode == 0, run.stdout + run.stderr
-    assert "saved your own install" in run.stdout and program(tmp_path).read_text() == "the portal 9.9.10"
-    assert "a test's portal, over your own install (9.9.9)" in check(machine, "status").stdout
+    assert "saved the board's own install" in run.stdout and program(tmp_path).read_text() == "the portal 9.9.10"
+    assert "a test's portal, over the board's own install (9.9.9)" in check(machine, "status").stdout
     back = check(machine, "restore")
-    assert back.returncode == 0 and "Your own install is back." in back.stdout, back.stdout + back.stderr
+    assert back.returncode == 0 and "The board's own install is back." in back.stdout, back.stdout + back.stderr
     assert program(tmp_path).read_text() == "the portal 9.9.9"
     assert not (tmp_path / "Local" / SUITE / "before-test").exists()
     menu = tmp_path / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "BC250 Windows Suite"
@@ -207,7 +210,7 @@ def test_purge_only_goes_with_remove(machine):
     assert run.returncode == 1 and "--purge only goes with remove." in run.stdout
 
 
-def test_a_test_on_a_computer_without_the_suite_and_remove(tmp_path, machine):
+def test_a_test_on_a_board_without_the_suite_and_remove(tmp_path, machine):
     assert "Nothing of the suite is installed." in check(machine, "status").stdout
     tag = release(tmp_path / "server", "9.9.9")
     assert check(machine, "release", tag, "--no-start").returncode == 0
@@ -229,32 +232,31 @@ def test_the_test_removes_itself_when_the_portal_closes(tmp_path, machine):
     assert not (tmp_path / "Local" / SUITE).exists()
 
 
-def test_a_test_over_your_own_install_puts_it_back_with_its_records(tmp_path, machine):
+def test_a_test_over_the_boards_own_install_puts_it_back_with_its_records(tmp_path, machine):
     own = release(tmp_path / "server", "9.9.9")
     assert check(machine, "release", own, "--no-start", "--keep").returncode == 0
     mark = tmp_path / "Local" / SUITE / "TEST-INSTALL"
     assert not mark.exists()                                             # --keep leaves no mark
     records = tmp_path / "Local" / SUITE / "portal" / "installed.json"
     records.write_text('{"check": "win-check-v0.1.0"}', encoding="utf-8")
-    releases = tmp_path / "Local" / SUITE / "portal" / "releases"
-    (releases / "win-check-v0.1.0").mkdir(parents=True)                # your Board Test's release, kept by the portal
+    releases = tmp_path / "Local" / SUITE / "portal" / "releases"       # with the board's Board Test, kept by the portal
     (releases / "win-check-v0.1.0" / "install.ps1").write_text(
         "Set-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'check-again.txt') -Value ($args -join ' ')",
         encoding="ascii")
-    tested = release(tmp_path / "server", "9.9.10")
+    tested = release(tmp_path / "server", "9.9.10", apps="0.2.0")
     run = check(machine, "release", tested, "--no-start")
     assert "restore puts it back" in run.stdout and not mark.exists()
-    shutil.rmtree(releases / "win-check-v0.1.0")                         # the tested portal's Board Test took its place
-    (releases / "win-check-v0.2.0").mkdir()
+    assert not (releases / "win-check-v0.1.0").exists()                  # the tested portal's Board Test took its place
+    assert (releases / "win-check-v0.2.0").is_dir()
     records.write_text('{"check": "win-check-v0.2.0", "ssd": "win-ssd-v0.1.0"}', encoding="utf-8")
     ssd = install_ssd(tmp_path, machine)                                 # an app installed during the test
     back = check(machine, "restore")
     assert back.returncode == 0, back.stdout + back.stderr
     assert program(tmp_path).read_text() == "the portal 9.9.9" and not ssd.exists()
-    assert (tmp_path / "Local" / "check-again.txt").read_text().strip() == "--no-desktop-shortcut"   # yours again
+    assert (tmp_path / "Local" / "check-again.txt").read_text().strip() == "--no-desktop-shortcut"   # the board's again
     assert (releases / "win-check-v0.1.0" / "install.ps1").is_file() and not (releases / "win-check-v0.2.0").exists()
     assert '"check": "win-check-v0.1.0"' in records.read_text(encoding="utf-8")     # what the portal remembered
-    assert "your own install" in check(machine, "status").stdout
+    assert "the board's own install" in check(machine, "status").stdout
     again = check(machine, "restore")
     assert again.returncode != 0 and "Nothing to put back" in again.stdout
 
@@ -265,18 +267,18 @@ def test_a_mark_or_a_save_that_no_longer_names_the_entry_is_no_test(tmp_path, ma
     mark = tmp_path / "Local" / SUITE / "TEST-INSTALL"
     lines = mark.read_text(encoding="ascii").splitlines()
     mark.write_text(f"{lines[0]}\n0\n", encoding="ascii")                # an install by hand wrote the entry since
-    assert "your own install (by hand" in check(machine, "status").stdout
+    assert "the board's own install (by hand" in check(machine, "status").stdout
     closes = release(tmp_path / "server", "9.9.10", starts=True)
-    run = check(machine, "release", closes)                              # over your own: put back when it closes
+    run = check(machine, "release", closes)                              # over the board's own: put back when it closes
     assert run.returncode == 0, run.stdout + run.stderr
-    assert "putting your own install back" in run.stdout and program(tmp_path).read_text() == "the portal 9.9.9"
+    assert "putting the board's own install back" in run.stdout and program(tmp_path).read_text() == "the portal 9.9.9"
     tested = release(tmp_path / "server", "9.9.11")
     assert check(machine, "release", tested, "--no-start").returncode == 0
     (tmp_path / "Local" / SUITE / "before-test" / "entry-time").write_text("0", encoding="ascii")    # by hand since
-    assert "your own install (by hand" in check(machine, "status").stdout
+    assert "the board's own install (by hand" in check(machine, "status").stdout
     kept = release(tmp_path / "server", "9.9.12")
     assert check(machine, "release", kept, "--no-start", "--keep").returncode == 0
-    assert program(tmp_path).read_text() == "the portal 9.9.12"         # --keep: the tested portal is your own
+    assert program(tmp_path).read_text() == "the portal 9.9.12"         # --keep: the tested portal is the board's own
     assert not (tmp_path / "Local" / SUITE / "before-test").exists()
 
 
@@ -311,7 +313,7 @@ def test_no_portal_only_an_app_remove_still_takes_what_the_apps_share(tmp_path, 
     assert purged.returncode == 0 and not settings.exists(), purged.stdout + purged.stderr
 
 
-def test_local_on_a_computer_without_the_suite_leaves_nothing(tmp_path, machine):
+def test_local_on_a_board_without_the_suite_leaves_nothing(tmp_path, machine):
     run = check(checkout_portal(tmp_path, machine), "local")
     assert run.returncode == 0, run.stdout + run.stderr
     assert "The portal is closed: removing what the test installed" in run.stdout
@@ -319,18 +321,18 @@ def test_local_on_a_computer_without_the_suite_leaves_nothing(tmp_path, machine)
     assert not ssd_program(tmp_path).exists() and not (tmp_path / "Local" / SUITE).exists()
 
 
-def test_local_over_your_own_install_puts_it_back(tmp_path, machine):
+def test_local_over_the_boards_own_install_puts_it_back(tmp_path, machine):
     own = release(tmp_path / "server", "9.9.9")
     assert check(machine, "release", own, "--no-start", "--keep").returncode == 0
     records = tmp_path / "Local" / SUITE / "portal" / "installed.json"
     records.write_text('{"check": "win-check-v0.1.0"}', encoding="utf-8")
     run = check(checkout_portal(tmp_path, machine), "local")
     assert run.returncode == 0, run.stdout + run.stderr
-    assert "saved your own install" in run.stdout and "Your own install is back." in run.stdout
+    assert "saved the board's own install" in run.stdout and "The board's own install is back." in run.stdout
     assert not ssd_program(tmp_path).exists() and program(tmp_path).read_text() == "the portal 9.9.9"
     assert '"ssd"' not in records.read_text(encoding="utf-8") and '"check": "win-check-v0.1.0"' in records.read_text()
     assert not (tmp_path / "Local" / SUITE / "before-test").exists()
-    assert "your own install" in check(machine, "status").stdout
+    assert "the board's own install" in check(machine, "status").stdout
 
 
 def test_local_keep_keeps_what_the_portal_installed(tmp_path, machine):

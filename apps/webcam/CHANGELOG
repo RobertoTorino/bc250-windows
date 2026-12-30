@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:12:32
+
+Added. A PS4 Camera on Sony's adapter works too. Download gets its own firmware, and Use a file takes one of yours. The app keeps a firmware file for each of the two cameras. Not tried with a PS4 Camera yet.
+Fixed. A camera that stops sending its picture is told after 4 seconds. The app said so only when a mode never gave a picture, and else the last picture stayed.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

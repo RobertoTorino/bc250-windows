@@ -65,6 +65,9 @@ the line shows it on every page.
 A game reads the controller that is connected when it starts. So switch yours on before you start a game, or wake it.
 On the Games page, the line at the bottom says when no controller is connected.
 
+When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
+on or wake it. A click on it brings the window to the front.
+
 The app looks at the controller and shadPS4 every few seconds, and only while its window is in front. When you
 start a game from the app, the window goes out of the way. It comes back when you close the game.
 
@@ -298,6 +301,7 @@ The **Logs** page has two logs. **This app** shows everything the app said and d
 - shadPS4 installed or removed
 - what the app set up in shadPS4
 - the system modules copied
+- each game the play mode starts
 - the game folders added and taken out
 - the settings changed
 - shadNet saved

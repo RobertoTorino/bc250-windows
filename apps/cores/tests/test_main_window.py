@@ -640,7 +640,9 @@ def test_the_live_attempt(qapp, results, online, testing):
     w._on_notice(["attempt", "1", "core3", "6,7"])
     w._on_notice(["phase", "stress-ng"])
     w._on_notice(["load", "40", "60", "63", "3200"])
-    assert line(w).startswith("Running: round 1 of 3, core 3, 0:40 of 1:00, 3200 MHz.")
+    assert line(w).startswith("Running: round 1 of 3, core 3, 0:40 of 1:00, 63 °C, 3200 MHz.")
+    w._on_notice(["load", "45", "60", "0", "3200"])             # no reading: no temperature
+    assert line(w).startswith("Running: round 1 of 3, core 3, 0:45 of 1:00, 3200 MHz.")
     assert cores(w)[3] == "Testing" and cores(w)[7] == "Wait" and captions(w)[3] == "Testing"
     assert table(w)[2][4] == "Running"
     assert not any(b.isEnabled() for b in (*w.step_buttons, w.stay_button, w.status_button, w.over_button,

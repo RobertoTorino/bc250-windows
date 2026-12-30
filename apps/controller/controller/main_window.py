@@ -917,7 +917,7 @@ class MainWindow(PagedWindow):
                 if edge:
                     saved = str(profiles.backup(profiles.read(device), profiles.backup_path(home), model,
                                                 firmware.version_text(info.update)))
-                    progress.note(f"The profiles are saved in {saved}.")
+                    progress.note(f"The profiles are saved in {private(saved)}.")
                 update(device, image, progress)
             return saved
 
@@ -953,7 +953,7 @@ class MainWindow(PagedWindow):
         if failed:
             self.outcome = f"The update did not finish. {_error(result)}"
         else:
-            saved = f"\nThe profiles from before are saved in {result}." if result else ""
+            saved = f"\nThe profiles from before are saved in {private(result)}." if result else ""
             self.outcome = (f"Firmware {firmware.version_text(self.update_target)} is sent. The controller restarts "
                             "with it and comes back in a few seconds. Installed then shows its new version.\n"
                             "The update ends the Bluetooth pairing. To use Bluetooth again, remove the controller from "
@@ -1060,7 +1060,7 @@ class MainWindow(PagedWindow):
                 finally:
                     self.profiles = profiles.read(device)
         except (OSError, ValueError, profiles.ProfileError) as exc:
-            kept = f" The profiles from before are saved in {saved}." if saved else ""
+            kept = f" The profiles from before are saved in {private(saved)}." if saved else ""
             self._show_profiles(found)
             self.tell(title, f"It did not work. {_error(exc)}.{kept}")
             return False

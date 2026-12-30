@@ -9,7 +9,8 @@
 # Run it as your own user, not as administrator: everything goes in your own folders.
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-password\app: the program (Win-Password-Manager.exe with the Python, Qt and bc250_core it was
 #    tested with), its LICENSE and THIRD-PARTY-NOTICES.txt.
-#  * %APPDATA%\bc250-windows-suite\win-password.ini: the settings. The app keeps no password and writes no log.
+#  * %APPDATA%\bc250-windows-suite\win-password.ini: the settings.
+#  * %LOCALAPPDATA%\bc250-windows-suite\win-password\win-password.log: the log. The app keeps no password, and none is in the log.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
 # Nothing goes in the registry.
 # BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer

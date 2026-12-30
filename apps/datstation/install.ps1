@@ -9,7 +9,7 @@
 # Run it as your own user, not as administrator: everything goes in your own folders.
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-datstation\app: the program (Win-DatStation.exe with the Python, Qt and bc250_core it was
 #    tested with), its LICENSE and THIRD-PARTY-NOTICES.txt.
-#  * %APPDATA%\bc250-windows-suite\win-datstation.ini: the window size.
+#  * %APPDATA%\bc250-windows-suite\win-datstation.ini: full screen or not.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
 # Nothing goes in the registry.
 # BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
@@ -207,5 +207,5 @@ if ($DesktopShortcut) {
     Remove-IfThere $DesktopIcon
 }
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
-Info 'Steam Big Picture: in the app, open the Menu and choose Add to Steam. It writes the non-Steam game for you.'
+Info 'Steam Big Picture: in the app, open the settings and choose Add to Steam. It writes the non-Steam game for you.'
 Remove-Download

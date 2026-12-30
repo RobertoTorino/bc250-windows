@@ -112,6 +112,13 @@ Check 'exit 0' { $rc -eq 0 }
 Check 'app gone' { -not (Test-Path $A) }
 Check 'Start-menu entry and its folder gone' { -not (Test-Path $Menu) -and -not (Test-Path $MenuDir) }
 Check 'settings and payload kept' { (Test-Path $Ini) -and (Test-Path $Payload) }
+Check 'says so' { (Log 'log4') -match 'payload in ' }
+Remove-Item -LiteralPath (Split-Path -Parent $Payload) -Recurse -Force
+Set-Content -LiteralPath (Join-Path $AppHome "$AppId.log") -Value 'x' -Encoding ascii
+$rc = Run 'log4b' @('--uninstall')
+Check 'without a payload the folder goes too' { $rc -eq 0 -and -not (Test-Path $AppHome) }
+$rc = Run 'log4c' @('--uninstall')
+Check 'nothing left: says not installed' { $rc -eq 0 -and (Log 'log4c') -match 'is not installed' }
 
 Write-Host '== 5. reinstall, then uninstall --purge'
 $rc = Run 'log5' @()

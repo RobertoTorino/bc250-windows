@@ -35,7 +35,8 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 2. Click it, or press **Enter** or **A**. The window minimizes and the game starts.
 3. Quit the game in its own menu. The window comes back.
 
-The same click, or **Enter** or **A**, pauses a game that runs and lets it go on.
+The same click, or **Enter** or **A**, pauses a game that runs and lets it go on. Right-click a game to stop it. The app
+asks first. One game runs at a time.
 
 ## Before a game starts
 
@@ -61,7 +62,9 @@ is ended after 5 seconds. The app waits up to 15 seconds, then the game starts. 
 from.
 
 Nexus Flight Recorder stops only for the game, and starts again when the game ends. There is no recording of a crash
-during that game. A recorder that Windows started before you signed in is left alone.
+during that game. When the board stops during the game, the app starts the recorder at the app's next start. A recorder that
+Windows started before you signed in is left alone. When the recorder does not stop, the game starts all the same, and the
+app's log says that the recorder still runs.
 
 Everything and the updaters start unchecked. When you check one, Windows asks for an administrator before each game. They
 come back when the game ends. The updaters also come back when Windows restarts during a game, so your browsers keep getting
@@ -71,7 +74,8 @@ their security updates.
 
 ## The window
 
-The window fills the screen. The line under the title shows the load, the temperatures, the memory and the time.
+The window fills the screen. The line under the title shows the load, the temperatures, the memory and the time. The
+batteries of connected DualSense controllers are at the top right.
 
 Each game is a square with its picture, eight in a row. A game without a picture shows its title. The line under the games
 names the chosen game and where it comes from. It also says when the game runs or is paused, or why it cannot start.
@@ -105,6 +109,9 @@ not save.
 
 The window reads nothing while another window has the focus. It watches only a game that it just started. A small helper
 of the app waits for **PS** and **Options** until the game ends.
+
+The game itself sees the two buttons too. A paused game keeps its memory. An online game can lose its connection while it
+is paused.
 
 A paused game looks frozen. Hold **PS** and **Options** again to go on. To end a game that is really frozen, use
 [Rescue](quickfix.md#rescue).

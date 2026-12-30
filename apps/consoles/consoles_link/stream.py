@@ -117,6 +117,7 @@ class StreamStats:
     corrupt_sent: list[tuple[int, int]] = field(default_factory=list)       # frames reported to the console
     corrupt_reports: list[tuple[int, int]] = field(default_factory=list)
     decoded: int = 0                    # pictures out of the decoder
+    decoded_gpu: int = 0                # of those, the ones the GPU decoded
     audio_frames: int = 0               # 10 ms frames of sound, decoded
     audio_lost: int = 0                 # frames that never came, played as silence
     decode_errors: int = 0
@@ -296,7 +297,10 @@ class StreamConnection:
         started = perf_counter()
         try:
             frames = self.decoder.decode(sample)
+            if frames and not self.stats.decoded and self.decoder.hw and not frames[0]["hw"]:
+                self.note("The processor decodes the pictures: the graphics driver does not decode this video.")
             self.stats.decoded += len(frames)
+            self.stats.decoded_gpu += sum(bool(frame["hw"]) for frame in frames)
             if frames and self.on_picture is not None and self.picture_wanted():
                 self.on_picture(Picture.from_image(self.decoder.image()))
         except ValueError as error:
@@ -356,7 +360,8 @@ class StreamConnection:
         except ValueError as error:
             self.note(f"The video decoder did not open ({error}).")
             return
-        how = "VA-API" if self.decoder.hw else f"software (VA-API: {self.decoder.hw_error or 'not available'})"
+        how = ("the GPU where its driver can (D3D11VA or DXVA2)" if self.decoder.hw else
+               f"software (D3D11VA: {self.decoder.hw_error or 'not available'})")
         self.note(f"Video decoder: FFmpeg {self.core.FFMPEG_VERSION}, {codec.upper()}, {how}"
                   f"{', low delay' if self.low_latency else ''}.")
         try:

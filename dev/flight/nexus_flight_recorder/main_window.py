@@ -46,6 +46,7 @@ ABOUT = ("Nexus Flight Recorder writes down what this machine does, one line per
 COLUMNS = ("What", "Now", "Lowest", "Highest")
 NOT_REPORTED = "Not reported"
 TIME_HINT = "Type the time as hours and minutes, such as 00:46."
+OLDER = "The running recorder is older than this checkout's. Stop it, then Start runs this one."
 REFRESH_MS = 5000
 
 
@@ -217,6 +218,11 @@ class MainWindow(QMainWindow):
             self.state.set_status("Recording", "ok", "One line per second.")
         else:
             self.state.set_status("Stopped", "warn", "Nothing is recorded now.")
+        if now.running and not now.current:
+            if not self.line.text():
+                self.say(OLDER, ok=False)
+        elif self.line.text() == OLDER:
+            self.say("")
         self.since_box.set_value(now.since or "—")
         self.since_box.set_colour(GREEN if now.running else GREY)
         self.today_box.set_value("None" if size is None else reader.size_text(size))

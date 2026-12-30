@@ -374,7 +374,7 @@ class MemcardPage(QWidget):
 
     def _say(self, text: str, ok: bool = True) -> None:
         self.status.setStyleSheet("" if ok else f"font-weight:600;color:{style.BAD};")
-        self.status.setText(text)
+        self.status.setText(private(text))              # a path in it: no user name
         (self.log.info if ok else self.log.error)("Memory cards: %s", text)
 
     def _start(self, text: str, job: Callable[[], str], keep: str = "") -> None:

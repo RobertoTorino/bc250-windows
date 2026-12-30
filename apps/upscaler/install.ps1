@@ -10,7 +10,8 @@
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-upscaler\app: the program (Win-Upscaler-Manager.exe with the Python, Qt and bc250_core it was
 #    tested with), its LICENSE and THIRD-PARTY-NOTICES.txt.
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-upscaler: also the imported HelixSR payload, the downloaded releases
-#    and the setup's Python and shader compiler. --purge removes them.
+#    and the setup's Python and shader compiler. --purge removes them. --uninstall keeps them, and removes the folder
+#    when it holds no payload and nothing else but the app's log.
 #  * %APPDATA%\bc250-windows-suite\win-upscaler.ini: the settings. --purge removes them.
 #  * %APPDATA%\bc250-windows-suite\win-upscaler\deployments.json: the list of deployed games. The installer never
 #    touches it, nor a game.
@@ -27,6 +28,7 @@ $Suite = 'bc250-windows-suite'
 $SuiteName = 'BC250 Windows Suite'
 $AppHome = Join-Path $env:LOCALAPPDATA "$Suite\$AppId"
 $AppDir = Join-Path $AppHome 'app'
+$Payload = Join-Path $AppHome 'payload'                       # the imported HelixSR release
 $Settings = Join-Path $env:APPDATA "$Suite\$AppId.ini"
 $MenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$SuiteName"
 $MenuEntry = Join-Path $MenuDir "$AppName.lnk"
@@ -148,8 +150,8 @@ if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
 if (Elevated) { Die "Run this as your own user, not as administrator: the app and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
-    $left = @($AppDir, $MenuEntry, $DesktopIcon)
-    if ($Purge) { $left += @($Settings, $AppHome) }
+    $left = @($AppHome, $MenuEntry, $DesktopIcon)
+    if ($Purge) { $left += $Settings }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
         Info "$AppName is not installed: nothing to remove."
         exit 0
@@ -166,10 +168,19 @@ if ($Uninstall) {
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
         Info "Keeping your settings in $Settings"
+        if (-not (Test-Path -LiteralPath $Payload)) {         # the log alone does not keep the folder
+            Get-ChildItem -LiteralPath $AppHome -File -Force -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -like "$AppId.log*" -or $_.Name -like 'crash-*.log' } |
+                Remove-Item -Force -ErrorAction SilentlyContinue
+        }
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)
-    Info "$AppName is uninstalled."
+    if (Test-Path -LiteralPath $Payload) {
+        Info "Done. The imported HelixSR payload in $Payload and any deployed games stay as they were."
+    } else {
+        Info 'Done. Deployed games stay as they were.'
+    }
     exit 0
 }
 

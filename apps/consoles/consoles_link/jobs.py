@@ -161,8 +161,8 @@ def stream_profile(console: RegisteredConsole, server_type: str = "") -> stream.
 def _stats_header(console: RegisteredConsole, started: session.Session, connection: stream.StreamConnection,
                   measured) -> list[str]:
     profile = connection.profile
-    decoder = ("none" if connection.decoder is None else "the GPU (D3D11VA or DXVA2)" if connection.decoder.hw
-               else "software")
+    decoder = ("none" if connection.decoder is None else "the GPU where its driver can (D3D11VA or DXVA2)"
+               if connection.decoder.hw else "software")
     core = getattr(connection.core, "__version__", "?")
     online = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
     return [
@@ -278,7 +278,7 @@ def _run_stream(console: RegisteredConsole, started: session.Session, seconds: f
 def _stream_summary(connection: stream.StreamConnection, seconds: float) -> str:
     stats = connection.stats
     mbit = stats.frame_bytes * 8 / max(seconds, 1e-6) / 1e6
-    decoded = (f"{stats.decoded} decoded ({'GPU' if connection.decoder.hw else 'software'})"
+    decoded = (f"{stats.decoded} decoded ({'GPU' if stats.decoded_gpu else 'software'})"
                if connection.decoder is not None else "not decoded")
     return (f"{stats.frames} frames ({stats.fec_frames} rebuilt with FEC, {stats.frames_lost} lost; {decoded}), "
             f"{mbit:.1f} Mbit/s of video, {stats.audio_packets} audio packets")

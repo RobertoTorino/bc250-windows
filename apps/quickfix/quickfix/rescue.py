@@ -18,6 +18,7 @@ import datetime
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -392,6 +393,45 @@ def target(frozen: bool | None = None) -> tuple[Path, str]:
     code = (f"import sys; sys.path[:0] = {[str(repo / 'core'), str(ROOT)]!r}; "
             "from quickfix.__main__ import main; sys.exit(main())")
     return repo / ".venv-windows" / "Scripts" / "pythonw.exe", subprocess.list2cmdline(["-c", code, FLAG])
+
+
+def shortcut_program(path: Path) -> Path | None:
+    """The program a shortcut starts, read from the .lnk file itself, without a PowerShell; None when it names none."""
+    try:
+        data = path.read_bytes()
+        flags, at = struct.unpack_from("<I", data, 20)[0], 76
+        if flags & 1:                                       # the list of folders before the names
+            at += 2 + struct.unpack_from("<H", data, at)[0]
+        _size, header, has, _volume, base = struct.unpack_from("<5I", data, at)
+        if not flags & 2 or not has & 1:                    # no path on a disk of this PC
+            return None
+        if header >= 0x24:
+            text = data[at + struct.unpack_from("<I", data, at + 28)[0]:]
+            return Path(text[:len(text) & ~1].decode("utf-16-le", "replace").split("\0", 1)[0])
+        return Path(data[at + base:].split(b"\0", 1)[0].decode("mbcs" if os.name == "nt" else "utf-8", "replace"))
+    except (OSError, struct.error):
+        return None
+
+
+def problem(shortcut: Path | None = None, own: Path | None = None) -> str:
+    """Why the Startup shortcut does not start this app's Rescue; "" when it does, or when there is none. *own*: the
+    installed program, which the shortcut must start."""
+    program = shortcut_program(shortcut or link())
+    if program is None:
+        return ""
+    if own is None and getattr(sys, "frozen", False):
+        own = target()[0]
+    if not program.is_file():
+        return "Rescue's shortcut cannot start: its program is gone. Turn on writes it again."
+    try:                                                    # a checkout's Python can outlive the one it was made from
+        made_from = re.search(r"(?m)^home\s*=\s*(.+?)\s*$", (program.parent.parent / "pyvenv.cfg").read_text("utf-8"))
+    except (OSError, UnicodeDecodeError):
+        made_from = None
+    if made_from and not Path(made_from[1]).is_dir():
+        return "Rescue's shortcut cannot start: its Python is gone. Turn on writes it again."
+    if own is not None and program != own:
+        return "Rescue's shortcut starts another copy of the app. Turn on writes it again."
+    return ""
 
 
 def turn_on() -> bool:

@@ -140,6 +140,11 @@ def test_a_second_launch_opens_no_window(qapp, monkeypatch):
     assert entry.main() == 0 and asked == [entry.INFO.app_id]
 
 
+def test_the_info_names_every_development_app():
+    for app in checkout.dev_apps(CHECKOUT):
+        assert app.name in main_window.ABOUT
+
+
 def test_the_view_is_the_portals_big_picture(qapp):
     window = MainWindow()
     window.resize(1920, 1080)

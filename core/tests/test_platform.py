@@ -225,6 +225,45 @@ def test_the_built_in_screens_as_windows_has_them(desktop):
     assert all(isinstance(x, int) and isinstance(y, int) for x, y in platform.built_in_screens())
 
 
+def test_the_screens_names_as_windows_has_them(desktop):
+    found = platform.screens()
+    assert found and all(screen.device.startswith("\\\\.\\DISPLAY") and screen.width > 0 for screen in found)
+
+
+def test_a_screens_name_maker_and_preferred_mode(monkeypatch):
+    """Windows' answers with the test's own values: one screen that has them, and one that gives no name or mode."""
+    import ctypes
+
+    class User32:
+        def GetDisplayConfigBufferSizes(self, _flags, paths, modes):  # noqa: N802 (Windows' name)
+            paths._obj.value, modes._obj.value = 3, 1
+            return 0
+
+        def QueryDisplayConfig(self, _flags, paths, info, _modes, _mode_info, _topology):  # noqa: N802
+            assert ctypes.sizeof(info[0]) == 72
+            paths._obj.value = 2                                # fewer than there was room for
+            info[0].target_id, info[1].target_id, info[1].source_id = 7, 8, 1
+            return 0
+
+        def DisplayConfigGetDeviceInfo(self, asked):  # noqa: N802
+            found = asked._obj
+            assert found.size == ctypes.sizeof(found) == {1: 84, 2: 420, 3: 80}[found.type]
+            if found.type == 1:
+                found.gdi = f"\\\\.\\DISPLAY{found.id + 1}"
+            elif found.id == 8:
+                return 31                                       # ERROR_GEN_FAILURE
+            elif found.type == 2:
+                found.flags, found.maker, found.name = 5, 0xD94D, "BRAVIA"
+            else:
+                found.width, found.height = 3840, 2160
+                found.v_sync[:] = 60000, 1000
+            return 0
+    monkeypatch.setattr(platform, "_user32", User32)
+    assert platform.screens() == [platform.Screen("\\\\.\\DISPLAY1", "BRAVIA", "SNY", 3840, 2160, 60.0),
+                                  platform.Screen("\\\\.\\DISPLAY2", "", "", 0, 0, 0.0)]
+    assert platform.maker_code(0) == ""
+
+
 def test_a_window_and_its_monitor_as_windows_has_them(monkeypatch):
     """window_rect, monitor_rect and fill_monitor, as WindowManager places a window: Windows' own answers."""
     import ctypes
@@ -238,3 +277,16 @@ def test_a_window_and_its_monitor_as_windows_has_them(monkeypatch):
         with pytest.raises(OSError, match="Windows'"):
             call()
 
+
+@pytest.mark.parametrize("reader", ["gamepad import PygameSource", "exit_keys import PadReader"])
+def test_a_program_started_beside_a_controller_reader_gets_none_of_its_variables(reader):
+    """Each reader has SDL's dummy drivers in the environment only while SDL starts. What the app starts after it never
+    sees them, so outside_bundle() need not take them out."""
+    pytest.importorskip("pygame")
+    look = "import os; print(sorted(n for n in os.environ if n.startswith('SDL_') or n.startswith('PYGAME_')))"
+    code = (f"import subprocess, sys\nfrom bc250_core.{reader} as Reader\nReader()\n"
+            f"print('started', flush=True)\nsubprocess.run([sys.executable, '-c', {look!r}], check=True)")
+    clean = {name: value for name, value in os.environ.items() if not name.startswith(("SDL_", "PYGAME_"))}
+    ran = subprocess.run([sys.executable, "-c", code], env=clean, cwd=Path(platform.__file__).parents[1],
+                         capture_output=True, text=True)
+    assert ran.stdout.split() == ["started", "[]"], ran.stderr

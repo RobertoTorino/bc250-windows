@@ -95,6 +95,18 @@ def test_a_port_another_program_has_open(qapp):
         link.stop()
 
 
+def test_the_reason_is_windows_own_words(qapp, monkeypatch):
+    def gone(_screen):
+        raise OSError(31, "The screen took no data")
+    monkeypatch.setattr(screen.Screen, "hello", gone)
+    link, states = start(Ports(FakePort(fail_after=0), FakePort()))
+    try:
+        assert wait_until(qapp, lambda: "error" in kinds(states))
+        assert next(s for s in states if s.kind == "error").message == "The screen took no data"
+    finally:
+        link.stop()
+
+
 def test_unplugged_screen_is_reset_and_drawn_again(qapp):
     # Connected, then the screen goes after a few writes; it comes back, is reset again and gets the whole frame.
     ports = Ports(FakePort(fail_after=0), FakePort(fail_after=4), FakePort(fail_after=0), FakePort())

@@ -9,7 +9,7 @@ import time
 import pytest
 from PyQt6.QtGui import QColor, QImage
 
-from bc250_core.sensors import Reading
+from bc250_core.sensors import Fan, Reading
 from turing_screen import render, weather
 
 BOARD = Reading(cpu_load=12, cpu_mhz=3200, cpu_temp=72, gpu_load=None, chip_watts=95, gpu_temp=91,
@@ -33,6 +33,16 @@ def test_every_tile_with_missing_values():
     tiles = render.tiles(Reading(), [k for k, _ in render.TILES])
     assert len(tiles) == len(render.TILES)
     assert all(t.value == render.DASH and t.fraction is None and t.alert is None for t in tiles)
+
+
+def test_the_clock_and_the_fan_of_the_boards_driver():
+    reading = Reading(gpu_load=46, gpu_mhz=2000, gpu_temp=60, fans=(Fan("Fan 2", 1169),))
+    gpu, fan = render.tiles(reading, ["gpu", "fan"])
+    assert (gpu.value, gpu.detail, gpu.fraction) == ("46 %", "2000 MHz · 60 °C", 0.46)
+    assert (fan.value, fan.detail) == ("1169 RPM", "Fan 2")
+    without = render.tiles(Reading(gpu_mhz=2000, gpu_temp=60), ["gpu"])[0]         # no load: the clock is the value
+    assert (without.value, without.detail) == ("2000 MHz", "60 °C")
+    assert render.tiles(Reading(), ["fan"])[0].value == render.DASH
 
 
 def test_memory():
@@ -206,6 +216,6 @@ def test_the_chips_power_has_a_tile_of_its_own():
 
 
 def test_no_tile_for_what_windows_does_not_give():
-    """No fan, VRM, rail or 12 V input tile: a setting from before keeps only the tiles there are."""
-    assert not {"fan", "vrm", "cpu_rail", "gpu_rail", "vin"} & {key for key, _ in render.TILES}
-    assert [t.caption for t in render.tiles(BOARD, ["fan", "cpu", "vrm"])] == ["CPU"]
+    """No VRM, rail or 12 V input tile: a setting from before keeps only the tiles there are."""
+    assert not {"vrm", "cpu_rail", "gpu_rail", "vin"} & {key for key, _ in render.TILES}
+    assert [t.caption for t in render.tiles(BOARD, ["vin", "cpu", "vrm"])] == ["CPU"]

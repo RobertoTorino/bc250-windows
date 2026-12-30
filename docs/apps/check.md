@@ -308,7 +308,8 @@ less and say so:
 | 75 AMD Software | The driver packages in Windows' driver store |
 
 Tests 15 and 16 leave out events that are harmless on a healthy Windows. These are Windows Firewall 2042 and DCOM
-10001, 10010 and 10016. Test 07 names the ports and who may connect to them, never an address of your network.
+10001, 10010 and 10016. After the list comes advice for each kind of event that Windows or Microsoft explains, and for
+each service that failed. An event without a known explanation gets a line that says so. Test 07 names the ports and who may connect to them, never an address of your network.
 
 Test 24 reads the registry values that turn off the CPU mitigations. It also lists the state of each vulnerability
 as Windows runs it, the way Microsoft's SpeculationControl module reads it.
@@ -495,8 +496,8 @@ So after a freeze, the CSV's last row is the board's final operating point.
 
 1. Start **Stress** on the Overview, with 1 second between two samples.
 2. After the restart, open **Graphs** in the category **Stability and thermals** and look where the lines stop.
-3. Run the category **Crash forensics**. Test 34 lists the starts without a clean shutdown. Test 35 lists the driver
-   resets, and test 36 the stop errors and their dumps.
+3. Run the category **Crash forensics**. Test 34 lists the starts without a clean shutdown, with the last events
+   before the newest three. Test 35 lists the driver resets, and test 36 the stop errors and their dumps.
 
 ## Privacy
 

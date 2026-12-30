@@ -31,7 +31,7 @@ if [[ -z "$PY" && -x .venv-windows/Scripts/python.exe ]]; then
 fi
 if [[ -z "$PY" ]]; then
     echo "No Windows venv in the checkout. Create it from the repository's root:" >&2
-    echo "  py -m venv .venv-windows && .venv-windows/Scripts/python.exe -m pip install -r requirements-dev.txt" >&2
+    echo "  powershell -ExecutionPolicy Bypass -File tools/dev-venv.ps1" >&2
     exit 1
 fi
 if ! command -v ffmpeg >/dev/null; then

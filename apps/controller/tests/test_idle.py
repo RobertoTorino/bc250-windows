@@ -271,3 +271,22 @@ def test_the_watch_runs_once_and_the_window_sees_it(qapp, tmp_path, monkeypatch)
     assert lock is not None and idle.running() and idle.hold() is None
     lock.unlock()
     assert not idle.running()
+
+
+def test_a_step_that_fails_is_logged_and_tried_again(tmp_path, monkeypatch):
+    """On Bazzite systemd starts the service again; on Windows the watch goes on by itself."""
+    told = []
+    monkeypatch.setattr(idle.applog, "once", told.append)
+    w, _opened, _asked, _logged, _clock = watcher(tmp_path)
+    look = w.find
+
+    def broken():
+        raise RuntimeError("no answer")
+    w.find = broken
+    assert idle.next_step(w) == idle.RETRY
+    assert told == ["The idle watch could not look at the controllers: RuntimeError: no answer"]
+    w.find = look
+    assert idle.next_step(w) == idle.LOOK                           # nobody there yet
+    plug(tmp_path / "sys", bus="bluetooth")
+    w.looked = float("-inf")
+    assert idle.next_step(w) == idle.PERIOD

@@ -190,8 +190,9 @@ It installs:
 - `%LOCALAPPDATA%\bc250-windows-suite\win-upscaler\app`: the program, `Win-Upscaler-Manager.exe`.
 - A Start-menu entry named Win Upscaler Manager, in the BC250 Windows Suite folder, and a Desktop shortcut.
 
-Install it again to update. `--uninstall` leaves the imported payload and the deployed games alone. `--purge` also
-removes the payload, the downloads and the settings. It removes the setup's Python and shader compiler too. The list
+Install it again to update. `--uninstall` leaves the imported payload and the deployed games alone, and names the
+payload's folder. Without a payload it also removes the app's log, and its folder when nothing else is in it.
+`--purge` also removes the payload, the downloads and the settings. It removes the setup's Python and shader compiler too. The list
 of deployed games stays. So a reinstalled app can still restore them.
 
 ## From a terminal

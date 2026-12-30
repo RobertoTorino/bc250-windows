@@ -51,6 +51,14 @@ other.
   `tools/text_check.py` lists every hint that is too long.
 - **A title is one line** (owner, 22-12-2026). The name of an app or a quickfix fits on one line of its tile in the
   portal. `portal/tests/test_titles.py` fails on a longer one.
+- **Text in a state color sits on a dark surface** in the next lighter tint of the same hue. These are Material's 300
+  tints: orange `#ffb74d`, for errors too, green `#81c784`, blue `#64b5f6` and purple `#ce93d8`. The state fills read
+  poorly as text on the dark views. The log in Win Board Test uses them.
+- **Brand and hardware colors stay what they are.** These are:
+  - PlayStation's face-button colors in Win Controller Manager
+  - the pure colors of the light bar in Win Controller Manager
+  - a game's own artwork
+  - the red `#c62828` of a real LED, `LED_RED` in `theme.py`
 - **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
   into the family it belongs to, or it needs a reason here.
 
@@ -90,7 +98,9 @@ There is no deviation. The last ones were unified on 26-10-2026.
 
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
-| ![#c62828](design/colors/block-c62828.svg) | `#c62828` | the family | Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System Overlay. |
+| ![#c62828](design/colors/block-c62828.svg) | `#c62828` | the family | Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System Overlay. A real LED's red has it too, `LED_RED`. |
+| ![#e8505b](design/colors/block-e8505b.svg) | `#e8505b` | brand or icon | PlayStation's circle, for Win Controller Manager's circle button. |
+| ![#ff2020](design/colors/block-ff2020.svg) | `#ff2020` | hardware | The light bar's red. |
 
 ### Orange and yellow
 
@@ -99,6 +109,9 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | the family | Warn and bad: failed, an error or a problem. A toggle button while its state is on uses it too. |
 | ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | the family | A toggle button that is on, and a button that deletes, under the pointer or pressed. |
 | ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | the family | Running. |
+| ![#ffb74d](design/colors/block-ffb74d.svg) | `#ffb74d` | text tint | Orange text on a dark surface. Win Board Test's log uses it for warnings and errors, and Win SFTP Tools for password advice not followed. |
+| ![#ff9833](design/colors/block-ff9833.svg) | `#ff9833` | text tint | The words and lines of what is slower in Win Game Benchmark. |
+| ![#d28e05](design/colors/block-d28e05.svg) | `#d28e05` | deviation | Windows' bars and line in Win Game Benchmark, a darker amber that a color-blind person can tell from Bazzite's purple. |
 | ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | line tint | The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter. |
 | ![#ffd9b0](design/colors/block-ffd9b0.svg) | `#ffd9b0` | line tint | The hot center of the particles in Gunmetal. |
 
@@ -107,12 +120,20 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | the family | Ok: passed and valid. |
+| ![#81c784](design/colors/block-81c784.svg) | `#81c784` | text tint | Green text on a dark surface. Win Board Test's log uses it for success, and Win SFTP Tools for password advice followed. |
+| ![#66bb6a](design/colors/block-66bb6a.svg) | `#66bb6a` | text tint | The words and lines of what is faster in Win Game Benchmark. |
+| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | brand or icon | PlayStation's triangle, for Win Controller Manager's triangle button. |
+| ![#10d040](design/colors/block-10d040.svg) | `#10d040` | hardware | The light bar's green. |
 
 ### Blue
 
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
 | ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | the family | Info. A header box or pill in the neutral state has it as its edge. |
+| ![#64b5f6](design/colors/block-64b5f6.svg) | `#64b5f6` | text tint | Blue text on a dark surface, for the info lines of Win Board Test's log. |
+| ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | brand or icon | PlayStation's cross, for Win Controller Manager's cross button. The square is `#e48fc0`. |
+| ![#1f3e9c](design/colors/block-1f3e9c.svg) | `#1f3e9c` | brand or icon | BIOS Reader's bar and selection, with `#0b2a8a` and `#10205a`. Together they look like a classic BIOS screen. |
+| ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | hardware | The light bar's blue, the default. |
 | ![#1d4f91](design/colors/block-1d4f91.svg) | `#1d4f91` | brand or icon | Steam artwork drawn from an icon: the accent when the icon gives no bright color. |
 
 ### Purple
@@ -120,6 +141,9 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
 | ![#6a1b9a](design/colors/block-6a1b9a.svg) | `#6a1b9a` | the family | A color core offers for the edge of a box. |
+| ![#ce93d8](design/colors/block-ce93d8.svg) | `#ce93d8` | text tint | Purple text on a dark surface, for the hints in Win Board Test's log. |
+| ![#ba68c8](design/colors/block-ba68c8.svg) | `#ba68c8` | deviation | Bazzite's bars and line in Win Game Benchmark, a purple light enough for the dark window. |
+| ![#a020f0](design/colors/block-a020f0.svg) | `#a020f0` | hardware | The light bar's purple. |
 | ![#aa2bf6](design/colors/block-aa2bf6.svg) | `#aa2bf6` | line tint | The bright line in the middle of Gunmetal Waves' purple lines, the purple 60 % lighter. |
 
 ## The apps
@@ -642,7 +666,17 @@ Background colors:
 
 ### Win Game Benchmark
 
-The full-screen design from `core/bc250_core/full/`, with the suite's amber. These colors are on the page Driver. The words beside each bar say it too, so a color is never the only sign.
+The full-screen design from `core/bc250_core/full/`, with the suite's amber. These colors are in its graphs. The words beside each bar say it too, so a color is never the only sign.
+
+Text colors:
+
+- `#66bb6a` Words and lines of what is faster.
+
+  ![Sample text in #66bb6a](design/colors/text-66bb6a.svg)
+
+- `#ff9833` Words and lines of what is slower.
+
+  ![Sample text in #ff9833](design/colors/text-ff9833.svg)
 
 Background colors:
 
@@ -651,6 +685,39 @@ Background colors:
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The bar of a part or a game that is slower. |
 | ![#43a047](design/colors/block-43a047.svg) | `#43a047` | The bar of a part or a game that is faster. |
 | ![#6b6b6b](design/colors/block-6b6b6b.svg) | `#6b6b6b` | The bar of what stayed the same, and the line of the driver compared with. |
+| ![#ba68c8](design/colors/block-ba68c8.svg) | `#ba68c8` | Bazzite's bars and line. |
+| ![#d28e05](design/colors/block-d28e05.svg) | `#d28e05` | Windows' bars and line. |
+| ![#9a9a9a](design/colors/block-9a9a9a.svg) | `#9a9a9a` | The middle of the peaks' line, where nothing changed. |
+
+### Win Board Test
+
+The full-screen design from `core/bc250_core/full/`, with the suite's amber. These colors are in its log.
+
+Text colors:
+
+- `#81c784` Success.
+
+  ![Sample text in #81c784](design/colors/text-81c784.svg)
+
+- `#64b5f6` Info.
+
+  ![Sample text in #64b5f6](design/colors/text-64b5f6.svg)
+
+- `#ffb74d` A warning or an error. There is no red (owner, 05-12-2026).
+
+  ![Sample text in #ffb74d](design/colors/text-ffb74d.svg)
+
+- `#ce93d8` A hint.
+
+  ![Sample text in #ce93d8](design/colors/text-ce93d8.svg)
+
+- `#90a4ae` A note.
+
+  ![Sample text in #90a4ae](design/colors/text-90a4ae.svg)
+
+- `#ffffff` A heading.
+
+  ![Sample text in #ffffff](design/colors/text-ffffff.svg)
 
 ### Win PlayStation Quiz
 
@@ -699,6 +766,10 @@ Text colors:
 
   ![Sample text in #000000](design/colors/text-000000.svg)
 
+- `#c4c4c4` The small words of the dashboard on a picture.
+
+  ![Sample text in #c4c4c4](design/colors/text-c4c4c4.svg)
+
 Background colors:
 
 | Color | Hex | Used for |
@@ -708,8 +779,9 @@ Background colors:
 | ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The search field, and the dashboard's boxes. |
 | ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | The edge and the sign of a message on top of the portal, which stands on black. |
 | ![#333333](design/colors/block-333333.svg) | `#333333` | The dashboard's edge. |
+| ![#555555](design/colors/block-555555.svg) | `#555555` | The dashboard's round edge, when it does not fill the screen. |
 
-### The portal and the development apps
+### The portal, the other apps and the development apps
 
 Text colors:
 
@@ -720,6 +792,10 @@ Text colors:
 - `#1b1b1b` Nexus Release Tool: a note on a state color.
 
   ![Sample text in #1b1b1b](design/colors/text-1b1b1b.svg)
+
+- `#8a8a8a` Nexus Release Tool: a main button that is off.
+
+  ![Sample text in #8a8a8a](design/colors/text-8a8a8a.svg)
 
 - `#2e7d32` Installer Tests: passed.
 
@@ -733,6 +809,26 @@ Text colors:
 
   ![Sample text in #81c784](design/colors/text-81c784.svg)
 
+- `#0b2a8a` BIOS Reader: the screen's text.
+
+  ![Sample text in #0b2a8a](design/colors/text-0b2a8a.svg)
+
+- `#10205a` BIOS Reader: subtitles.
+
+  ![Sample text in #10205a](design/colors/text-10205a.svg)
+
+- `#ffffff` BIOS Reader: tabs, crumbs, the legend and the selection.
+
+  ![Sample text in #ffffff](design/colors/text-ffffff.svg)
+
+- `#6e6e6e` BIOS Reader: hidden items.
+
+  ![Sample text in #6e6e6e](design/colors/text-6e6e6e.svg)
+
+- `#7d7d8c` BIOS Reader: locked items.
+
+  ![Sample text in #7d7d8c](design/colors/text-7d7d8c.svg)
+
 Background colors:
 
 | Color | Hex | Used for |
@@ -741,6 +837,19 @@ Background colors:
 | ![#1b1b1b](design/colors/block-1b1b1b.svg) | `#1b1b1b` | Portal: the outline of the update badge on a tile, `PORTAL_COLORS.mark_edge`. |
 | ![#000000](design/colors/block-000000.svg) | `#000000` | Portal: behind the hint over the Portal Tour's video, `PORTAL_COLORS.tour_backdrop`. |
 | ![#80808028](design/colors/block-80808028.svg) | `#80808028` | Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`. |
+| ![#1f3e9c](design/colors/block-1f3e9c.svg) | `#1f3e9c` | BIOS Reader: the bar and the selection. |
+| ![#c6c6c6](design/colors/block-c6c6c6.svg) | `#c6c6c6` | BIOS Reader: the screen. |
+| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | Win Controller Manager: the triangle button. |
+| ![#e8505b](design/colors/block-e8505b.svg) | `#e8505b` | Win Controller Manager: the circle button. |
+| ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | Win Controller Manager: the cross button. |
+| ![#e48fc0](design/colors/block-e48fc0.svg) | `#e48fc0` | Win Controller Manager: the square button. |
+| ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | Win Controller Manager: the light bar's blue, the default. |
+| ![#ff2020](design/colors/block-ff2020.svg) | `#ff2020` | Light bar: red. |
+| ![#10d040](design/colors/block-10d040.svg) | `#10d040` | Light bar: green. |
+| ![#a020f0](design/colors/block-a020f0.svg) | `#a020f0` | Light bar: purple. |
+| ![#ffffff](design/colors/block-ffffff.svg) | `#ffffff` | Light bar: white. |
+| ![#2b2f34](design/colors/block-2b2f34.svg) | `#2b2f34` | The window of Gunmetal and Gunmetal Waves before 04-12-2026, `GRAY_WINDOW`, for an app that keeps it. |
+| ![#35332f](design/colors/block-35332f.svg) | `#35332f` | The window of Warm before 04-12-2026, `GRAY_WINDOW`. |
 
 ## The portal's colors, sizes and fonts
 

@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 01:44:41
+
+Fixed. The findings about heat and the GPU's load give whole numbers.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.4.0.

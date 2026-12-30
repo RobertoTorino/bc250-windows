@@ -10,10 +10,10 @@ from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
 
-from bc250_core import keep, widgets
+from bc250_core import dualsense, hid, keep, theme, widgets
 from bc250_core.full import design, glyphs, keys, popups, status
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
-from bc250_core.full.view import GameBox, GameTile, InfoSymbol, SymbolButton
+from bc250_core.full.view import BatteryMark, GameBox, GameTile, InfoSymbol, SymbolButton
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.sensors import Reading
 
@@ -188,8 +188,8 @@ class Sensors:
 
 
 class App(PagedWindow):
-    def __init__(self, info, pages=2):
-        super().__init__(info, "https://example.org/", "Made by a test")
+    def __init__(self, info, pages=2, **given):
+        super().__init__(info, "https://example.org/", "Made by a test", **given)
         self.opened: list[Sensors] = []
         self.off, self.go = SymbolButton(glyphs.stop, "Stop"), SymbolButton(glyphs.record, "Record: now")
         self.off.setEnabled(False)
@@ -338,3 +338,73 @@ def test_a_long_question_goes_wider_and_stays_on_the_screen(qapp, full_size, mon
     for words in (5, 900):
         popups.MessageBox.question(parent, "Continue?", "word " * words)
     assert seen[1].width() > seen[0].width() and seen[1].height() <= room.height()
+
+
+def _dualsense(name, status, bus="usb", report=None):
+    """A controller and its newest report, *status* the byte with the battery."""
+    info = hid.Info(name, name, dualsense.VENDOR, 0x0CE6, 1, 5, bus, 64, 63, 64)
+    data = bytearray(64 if bus == "usb" else 78)
+    data[0] = report or (dualsense.REPORT_USB if bus == "usb" else dualsense.REPORT_BT)
+    data[dualsense.STATUS + (1 if bus == "usb" else 2)] = status
+    return dualsense.Controller(name, 0x0CE6, bus, info), bytes(data)
+
+
+def test_the_batteries_of_the_connected_controllers():
+    """The level comes from the controller's own report. One another program has alone, one with an error and one that
+    sends the short Bluetooth report give none."""
+    made = [_dualsense("a", 0x08), _dualsense("b", 0x11, "bluetooth"), _dualsense("c", 0x2A), _dualsense("d", 0xA0),
+            _dualsense("e", 0x08, "bluetooth", report=0x01), _dualsense("held", 0x08)]
+    reports = {controller.node: data for controller, data in made}
+
+    class Device:
+        def __init__(self, info):
+            if info.path == "held":
+                raise OSError("in use")
+            self.data = reports[info.path]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            pass
+
+        def latest(self, timeout_ms):
+            assert timeout_ms <= 50
+            return self.data
+    found = status.batteries(lambda: [controller for controller, _data in made], Device)
+    assert found == [status.Battery("DualSense", 85, False), status.Battery("DualSense", 15, True),
+                     status.Battery("DualSense", 100, False)]
+
+    def none():
+        raise OSError("no HID")
+    assert status.batteries(none) == []
+
+
+def test_the_batteries_stand_in_the_title_row_when_the_app_asks(qapp, full_size, info, settings_dir, monkeypatch):
+    looked = []
+    monkeypatch.setattr(status, "batteries", lambda: looked.append(1) or [status.Battery("DualSense", 85, False),
+                                                                          status.Battery("DualSense", 15, True)])
+    plain, window = App(info), App(info, batteries=True)
+    for one in (plain, window):
+        one.resize(1280, 720)
+        one.show()
+        one.start_looking()
+        one.tick()
+    assert plain.battery_row.count() == 0 and window.battery_row.count() == 2 and looked == [1]
+    marks = [window.battery_row.itemAt(i).widget() for i in range(2)]
+    assert marks[0].scale == pytest.approx(0.72) and "85 %" in marks[0].toolTip()
+    window.tick()
+    assert looked == [1]                                        # once a minute, not at every look
+    window.resize(2560, 1440)
+    QApplication.processEvents()
+    assert window.battery_row.itemAt(0).widget().scale == 1.0
+    plain.close()
+    window.close()
+
+
+def test_a_low_battery_is_orange_and_a_full_one_green(qapp):
+    def colors(percent):
+        image = BatteryMark(status.Battery("DualSense", percent, False), 1.0).grab().toImage()
+        return {image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())}
+    assert theme.GREEN in colors(80) and theme.ORANGE not in colors(80)
+    assert theme.ORANGE in colors(20) and theme.GREEN not in colors(20)

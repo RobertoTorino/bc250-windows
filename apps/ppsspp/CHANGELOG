@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:01:11
+
+Added. When the window opens without a controller, a Windows notification says so and asks to switch it on or wake it, as in bc250-bazzite.
+Fixed. The File column and an error under the tabs show no user name in a path.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 1.5.0.

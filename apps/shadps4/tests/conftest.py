@@ -5,6 +5,7 @@ encrypted the way real packages are (pkg_builder.py), since no game package can 
 
 from __future__ import annotations
 
+import importlib
 import os
 import struct
 import sys
@@ -13,6 +14,13 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# The PyQt6 modules the app and its tests import later, imported before a widget exists: Python crashed when
+# the garbage collector destroyed a leftover widget inside such an import (tools/tests/test_qt_imports.py).
+for module in ("QtNetwork",):
+    try:
+        importlib.import_module(f"PyQt6.{module}")
+    except ImportError:                 # not in this environment: the code that imports it says so
+        pass
 if sys.platform == "win32" and os.environ.get("SystemRoot"):
     # The offscreen platform has no fonts of its own on Windows: it takes Windows' (and Windows' message font, qapp),
     # so the tests measure a window as Windows draws it.
@@ -200,3 +208,12 @@ class Pads:
 
     def close(self) -> None:
         self.closed = True
+
+
+@pytest.fixture(autouse=True)
+def notifications(monkeypatch):
+    """No real desktop notification from a window in the tests: what each would say is kept here."""
+    from shadps4_manager.main_window import MainWindow
+    sent: list[tuple] = []
+    monkeypatch.setattr(MainWindow, "notify_desktop", staticmethod(lambda *args: sent.append(args) or True))
+    return sent

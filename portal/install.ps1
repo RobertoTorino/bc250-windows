@@ -480,15 +480,18 @@ if (-not (Test-Path -LiteralPath (Join-Path $Program $Exe))) {
     Die ("No program\$Exe beside install.ps1: this installs a release (win-portal-v<x.y.z>.zip, unpacked). " +
          'Build a release with tools/build_release.py.')
 }
+$Bundled = Join-Path $Src 'bundled'
+foreach ($required in @('check', 'Win Board Test'), @('quickfix', 'Win Quickfix')) {
+    $found = Get-ChildItem -LiteralPath $Bundled -Directory -ErrorAction SilentlyContinue | Where-Object {
+        $_.Name -match "^win-$($required[0])-v\d+\.\d+\.\d+$" -and (Test-Path -LiteralPath (Join-Path $_.FullName 'install.ps1')) }
+    if (-not $found) { Die "$($required[1]) is missing: run install.ps1 from the extracted release folder." }
+}
 
 # --- The required apps, bundled in the release ---------------------------------------------------
 # First, while the release folder is whole: the portal's own update runs this script from a folder under the
 # portal's state.
-$Bundled = Join-Path $Src 'bundled'
-if (Test-Path -LiteralPath $Bundled) {
-    foreach ($folder in Get-ChildItem -LiteralPath $Bundled -Directory | Sort-Object Name) {
-        Install-Required $folder.FullName
-    }
+foreach ($folder in Get-ChildItem -LiteralPath $Bundled -Directory | Sort-Object Name) {
+    Install-Required $folder.FullName
 }
 
 # --- The portal --------------------------------------------------------------------------------

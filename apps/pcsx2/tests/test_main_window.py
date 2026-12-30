@@ -885,3 +885,38 @@ def test_games_uninstall_takes_the_old_shortcut_too(qapp, folders, monkeypatch):
     assert window.running.text() == "One: deleted One.iso (the disc image), its shortcut in Steam."
     assert not first.file.exists() and shortcuts.in_steam(folders["steam_dir"]) == {str(second.file)}
     window.close()
+
+
+def test_a_window_without_a_controller_says_so_on_the_desktop_once(qapp, folders, notifications):
+    """Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller
+    gone later, a window opened with one, or controllers that cannot be read, sends none."""
+    pads = Pads(["DualSense"])
+    window = _window(folders, pads=pads)
+    window.show_controller()
+    pads.names = []
+    window.show_controller()
+    assert window.controller.text() == "No controller" and notifications == []
+    window.close()
+    window = _window(folders, pads=Pads(None))
+    window.show_controller()
+    assert notifications == []
+    window.close()
+    window = _window(folders, pads=pads)
+    window.show_controller()
+    window.show_controller()
+    assert [args[1] for args in notifications] == ["No controller connected"]
+    assert "wake it" in notifications[0][2] and notifications[0][4] is window
+    window.close()
+
+
+def test_no_user_name_in_an_error_or_a_path(qapp, folders, tmp_path, monkeypatch):
+    """A path the window shows has the user's folder as Windows writes it for anyone, never with the user's name."""
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    window = _window(folders)
+    window.say(f"It was not changed: {tmp_path / 'one'}", ok=False)
+    assert str(tmp_path) not in window.running.text() and "%USERPROFILE%" in window.running.text()
+    asked = []
+    monkeypatch.setattr(window, "_ask", lambda title, text: asked.append(text) and False)
+    window.on_install()
+    assert len(asked) == 1 and str(tmp_path) not in asked[0]
+    window.close()

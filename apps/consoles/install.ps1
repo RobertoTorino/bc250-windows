@@ -3,13 +3,14 @@
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1                          # install or update
 #   powershell -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut    # Start-menu entry only
-#   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # remove the app; keeps settings and log
-#   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings and log
+#   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # remove the app; keeps its settings and the registered consoles
+#   powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings and the registered consoles' keys
 #
 # Run it as your own user, not as administrator: everything goes in your own folders.
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-console-link\app: the program (Win-PS-Remote-Play.exe with the Python, Qt and bc250_core it was
 #    tested with), its LICENSE and THIRD-PARTY-NOTICES.txt.
-#  * %LOCALAPPDATA%\bc250-windows-suite\win-console-link: the log.
+#  * %LOCALAPPDATA%\bc250-windows-suite\win-console-link: consoles.json with the keys of the registered consoles,
+#    the history, the streams' statistics and the log. --purge removes them.
 #  * %APPDATA%\bc250-windows-suite\win-console-link.ini: the settings.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
 # Nothing goes in the registry.
@@ -157,16 +158,20 @@ if ($Uninstall) {
     Remove-IfEmpty $MenuDir
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings and the log'
+        Info 'Removing the settings, the registered consoles and the log'
         Remove-IfThere $Settings
         Remove-IfThere $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
-        Info "Keeping your settings in $Settings and the log in $AppHome"
+        Info "Keeping your settings in $Settings, and the registered consoles and the log in $AppHome"
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)
-    Info "$AppName is uninstalled."
+    if ($Purge) {
+        Info "$AppName is uninstalled. A PS5 still lists the board under Link Device. Remove it there too."
+    } else {
+        Info "$AppName is uninstalled."
+    }
     exit 0
 }
 

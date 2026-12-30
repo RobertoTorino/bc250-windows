@@ -26,7 +26,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import dualsense as controller, hid
+from bc250_core import applog, dualsense as controller, hid
 
 from . import bluetooth, inputs
 
@@ -37,6 +37,7 @@ TRIGGER = 0.1
 PERIOD = 0.2                        # how often the watched controllers are asked whether they were used
 SAVE = 5.0                          # the last-used times go to the state file at most this often
 LOOK = 2.0                          # how often Windows is asked for the controllers, and the pause while none is there
+RETRY = 10.0                        # the pause after a step that failed
 MESSAGE_MS = 10_000                 # how long Windows shows the message
 STEAM_KEY, RUNNING_APP = r"Software\Valve\Steam", "RunningAppID"
 
@@ -250,10 +251,20 @@ def minutes_setting() -> Callable[[], int]:
     return minutes
 
 
+def next_step(watcher: Watcher) -> float:
+    """One step of the watch, and the seconds until the next. One that fails goes to the app's log and is tried again:
+    nothing on Windows starts the watch again before the next sign-in."""
+    try:
+        watcher.step()
+    except Exception as error:  # noqa: BLE001 (the watch goes on)
+        applog.once(f"The idle watch could not look at the controllers: {type(error).__name__}: {error}")
+        return RETRY
+    return PERIOD if watcher.watched else LOOK
+
+
 def run() -> int:
     """The process the Startup shortcut starts: one per user, no window, until sign-out. What it did goes to the
     app's log, and a message from an icon in the notification area says which controller went off."""
-    from bc250_core import applog
     from PyQt6.QtCore import QTimer
     from PyQt6.QtGui import QIcon
     from PyQt6.QtWidgets import QApplication, QSystemTrayIcon
@@ -282,8 +293,7 @@ def run() -> int:
     timer = QTimer(singleShot=True)
 
     def step() -> None:
-        watcher.step()
-        timer.start(round((PERIOD if watcher.watched else LOOK) * 1000))
+        timer.start(round(next_step(watcher) * 1000))
     timer.timeout.connect(step)
     step()
     try:

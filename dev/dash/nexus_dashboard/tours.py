@@ -33,8 +33,11 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from bc250_core.platform import private
+
 RECORD_TOUR = Path("tools") / "record-tour.sh"
 RECORD_APP_TOUR = Path("tools") / "record-app-tour.sh"
+WIKI_VIDEO = Path("docs") / "videos" / "portal-tour.mp4"     # the wiki's copy, the one Nexus Release Tool records
 MANIFEST = Path("portal") / "apps.toml"
 SECONDS = 40                                        # an app's tour, as tools/app_tour.py makes it by default
 SIZES = ("1080p", "1440p", "2160p")                 # the video's size (tools/tour_frames.py); the first is the default
@@ -149,6 +152,13 @@ def portal_video(checkout: Path, size: str = SIZES[0]) -> Path:
     """Where tools/record-tour.sh writes the portal's tour (-2160p before .mp4 for 4K)."""
     version = (checkout / "portal" / "VERSION").read_text(encoding="utf-8").strip()
     return videos_dir() / f"{video_prefix(checkout)}portal-tour-v{version}{size_suffix(size)}.mp4"
+
+
+def portal_videos(checkout: Path) -> list[Path]:
+    """The recorded videos of the portal's tour, the newest first: those in the Videos folder and the wiki's copy in
+    the checkout."""
+    found = [*videos_dir().glob(f"{video_prefix(checkout)}portal-tour-v*.mp4"), checkout / WIKI_VIDEO]
+    return sorted((path for path in found if path.is_file()), key=lambda path: path.stat().st_mtime, reverse=True)
 
 
 def portal_command(checkout: Path, out: Path, music: bool, wiki: bool, size: str = SIZES[0],
@@ -286,7 +296,7 @@ class TourDialog(QDialog):
         layout.addWidget(self.output, 1)
         buttons = QHBoxLayout()
         self.folder_button = QPushButton("Open folder")
-        self.folder_button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(videos_dir()))))
+        self.folder_button.clicked.connect(self._open_folder)
         buttons.addWidget(self.folder_button)
         self.play_button = QPushButton("Play")
         self.play_button.clicked.connect(self._play_last)
@@ -345,7 +355,10 @@ class TourDialog(QDialog):
     def update_buttons(self) -> None:
         self.record_button.setEnabled(self.checkout is not None and not self.running() and bool(self.runs()))
         self.stop_button.setEnabled(self.running())
-        self.play_button.setEnabled(bool(self.made) and self.play is not None and not self.running())
+        video = self.last_video()
+        self.play_button.setEnabled(video is not None and self.play is not None and not self.running())
+        self.play_button.setToolTip(f"Open {self.shown(video)}" if video is not None else "")
+        self.folder_button.setToolTip(f"Open {self.shown(self.folder())}")
 
     def record(self) -> None:
         if self.checkout is None or self.running():
@@ -407,9 +420,28 @@ class TourDialog(QDialog):
     def finished_all(self) -> None:
         """After the last run."""
 
+    def last_video(self) -> Path | None:
+        """The video Play opens: the last one made here."""
+        return self.made[-1] if self.made else None
+
+    def folder(self) -> Path:
+        """The folder Open folder opens: the one of Play's video, else the Videos folder."""
+        video = self.last_video()
+        return video.parent if video is not None else videos_dir()
+
+    def shown(self, path: Path) -> str:
+        """*path* for a tooltip, without the user's name: from the checkout's folder on, else from %USERPROFILE% on."""
+        if self.checkout is not None and path.is_relative_to(self.checkout):
+            return str(path.relative_to(self.checkout.parent))
+        return private(path)
+
     def _play_last(self) -> None:
-        if self.made and self.play is not None:
-            self.play(self.made[-1])
+        video = self.last_video()
+        if video is not None and self.play is not None:
+            self.play(video)
+
+    def _open_folder(self) -> None:
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.folder())))
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if self.running():
@@ -452,6 +484,13 @@ class PortalTourDialog(TourDialog):
         out = portal_video(self.checkout, size)
         return [(portal_command(self.checkout, out, self.music.isChecked(), self.wiki.isChecked(), size,
                                 self.voice.isChecked()), out)]
+
+    def last_video(self) -> Path | None:
+        """The last one made here, else the newest there is, also one that Nexus Release Tool recorded (owner,
+        16-12-2026)."""
+        if self.made or self.checkout is None:
+            return super().last_video()
+        return next(iter(portal_videos(self.checkout)), None)
 
     def finished_all(self) -> None:
         if not self.made:

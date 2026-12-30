@@ -31,6 +31,19 @@ def test_since_comes_from_the_recorder_s_file(tmp_path):
     assert control.since(tmp_path) == ""
 
 
+def test_a_recorder_with_older_code_is_not_the_checkouts(tmp_path):
+    assert control.current(tmp_path)                        # no file: nothing is known
+    state = tmp_path / recorder.STATE
+    state.write_text(json.dumps({"pid": 1, "code": recorder.code()}), encoding="utf-8")
+    assert control.current(tmp_path)
+    state.write_text(json.dumps({"pid": 1, "code": "other"}), encoding="utf-8")
+    assert not control.current(tmp_path)
+    state.write_text(json.dumps({"pid": 1}), encoding="utf-8")          # a recorder from before it wrote its code
+    assert not control.current(tmp_path)
+    state.write_text("[]", encoding="utf-8")
+    assert control.current(tmp_path)
+
+
 def test_no_recorder_under_names_nobody_uses():
     assert not control.running("-nobody-uses-this") and not control.stop("-nobody-uses-this")
 

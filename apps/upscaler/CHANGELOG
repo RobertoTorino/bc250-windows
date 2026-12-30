@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 01:16:19
+
+Added. The uninstall names the folder of the imported HelixSR payload that it keeps, and says that deployed games stay as they were.
+Fixed. Without a payload, the uninstall removes the app's folder too when only the app's log is in it.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

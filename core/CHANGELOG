@@ -1,3 +1,17 @@
+Changelog: 30-12-2026 01:16:44
+
+Added. The full-screen window can show the batteries of the connected DualSense controllers in its title row, for an app that asks for it with batteries=True.
+Added. picture_dialog.py has PictureDialog, a picture of what a window shows with Save, Copy and Share. symbols.py has the drawing camera.
+Added. full/before.py has close() with bc250-bazzite's arguments, still_open() and close_then(), which waits until the programs are gone.
+Added. theme.py has GRAY_WINDOW, LED_RED and a theme's check, the color of a check box's frame. No theme uses check yet.
+Added. sensors.py has gpu_watts(), gpu_memory() and swap().
+Added. platform.py has screens(), the active screens with their name, maker and preferred mode.
+Added. The emulator log names each monitor with its maker and preferred mode, and each controller with its USB IDs. Steam's virtual controller is named as such.
+Fixed. A recording that something else ended is repaired, and the notice says that it was cut off and names the video. Before, the video kept no length and the notice did not name it.
+Fixed. A load, a temperature and the chip's power keep their decimals.
+Fixed. outside_bundle() takes out only what PyInstaller sets. The controller readers put SDL's variables back themselves, and a test starts a program beside each reader.
+Fixed. The hint of Use in the window with the builds names Win Game Loader, which starts the games, and no longer Steam.
+
 Changelog: 29-12-2026 23:15:39
 
 Version 1.18.0.

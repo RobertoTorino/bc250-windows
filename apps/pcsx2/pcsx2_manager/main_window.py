@@ -41,13 +41,13 @@ from bc250_core.full import popups
 from bc250_core.full.popups import MessageBox
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
-from bc250_core.platform import private
+from bc250_core.platform import notify, private
 from bc250_core.ps2_games import Game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
-from . import APP_ID, APP_NAME, INFO, __version__, controllers, emulator, library, memcards
+from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, memcards
 from . import pcsx2_settings
 from . import shortcuts, style, userdata
 from .memcard_page import MemcardPage
@@ -104,6 +104,8 @@ def _with_info(state: QLabel, info: InfoButton) -> QWidget:
 
 class MainWindow(QMainWindow):
     CONTROLLER_POLL = 3000                  # ms: how often the window looks for a controller
+    # The desktop notification when the window opens without a controller (owner, 28-11-2026); another in the tests.
+    notify_desktop = staticmethod(notify)
 
     def __init__(self, home: Path | None = None, pcsx2_home: Path | None = None, steam_dir: Path | None = None,
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = builds.tar_unpack,
@@ -435,13 +437,15 @@ class MainWindow(QMainWindow):
                                        "No controller is connected. Switch it on, or wake it, before you start a "
                                        "game. Without one, PCSX2 plays with the "
                                        "keyboard only, and Select + Start cannot quit the game.")
-            if first:
+            if first:           # said on the desktop too (owner, 28-11-2026)
+                self.notify_desktop(APP_NAME, "No controller connected",
+                                    "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
                 self.log.warning("No controller was connected when the window opened.")
 
     def say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
         self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
-        self.running.setText(text)
+        self.running.setText(private(text))             # a path in it: no user name
         self.note(text, ok, kind)
 
     def note(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
@@ -712,7 +716,7 @@ class MainWindow(QMainWindow):
             return
         if not emulator.unchanged(self.home) and not self._ask(
                 "Install", f"Download PCSX2 {emulator.VERSION} from GitHub (about {emulator.SIZE_MB} MB)?\n\nIt is "
-                f"checked against the SHA-256 this app holds for it before it is installed in {self.home}."):
+                f"checked against the SHA-256 this app holds for it before it is installed in {private(self.home)}."):
             return
         home, fetch, unpack = self.home, self.fetch, self.unpack
 

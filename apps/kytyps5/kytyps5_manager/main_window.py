@@ -39,13 +39,13 @@ from bc250_core.full import popups
 from bc250_core.full.popups import MessageBox
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
-from bc250_core.platform import open_path, outside_bundle, private
+from bc250_core.platform import notify, open_path, outside_bundle, private
 from bc250_core.ps5_games import MAX_DEPTH, Game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, WrappedLabel
 
-from . import APP_ID, APP_NAME, INFO, __version__, controllers, emulator, library, shortcuts, style
+from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, shortcuts, style
 from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/kytyps5/"
@@ -63,6 +63,7 @@ HEIGHT = 606                            # the window opens this high; it was 800
 NOT_INSTALLED = "Not installed. Install it with the Install button."
 INSTALLED = "Installed. Uninstall with the Uninstall button."
 VERSIONS_TIP = "Put another installed KytyPS5 build in use, or download one in the version manager"
+RUNNING_REMOVE = "KytyPS5 is running. Close it first, then remove the game."
 RUNNING_START = "KytyPS5 is running. Close it first, then start the game."
 START_WAIT = 30                         # seconds Start game waits for KytyPS5 to run
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk. A window first lists what would go, "
@@ -102,6 +103,8 @@ def _with_info(state: QLabel, info: InfoButton) -> QWidget:
 
 class MainWindow(QMainWindow):
     CONTROLLER_POLL = 3000                  # ms: how often the window looks for a controller
+    # The desktop notification when the window opens without a controller (owner, 28-11-2026); another in the tests.
+    notify_desktop = staticmethod(notify)
 
     def __init__(self, home: Path | None = None, steam_dir: Path | None = None,
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = emulator.unpack,
@@ -395,13 +398,15 @@ class MainWindow(QMainWindow):
             self.controller.set_status("No controller", "warn",
                                        "No controller is connected. Switch it on, or wake it, before you start a "
                                        "game.")
-            if first:
+            if first:           # said on the desktop too (owner, 28-11-2026)
+                self.notify_desktop(APP_NAME, "No controller connected",
+                                    "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
                 self.log.warning("No controller was connected when the window opened.")
 
     def say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
         self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
-        self.running.setText(text)
+        self.running.setText(private(text))             # a path in it: no user name
         self.note(text, ok, kind)
 
     def note(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
@@ -546,7 +551,8 @@ class MainWindow(QMainWindow):
     def on_install(self) -> None:
         if not emulator.unchanged(self.home) and not self._ask(
                 "Install", f"Download KytyPS5 {emulator.VERSION} from GitHub (about {emulator.SIZE_MB} MB)?\n\nThe app "
-                f"checks the file against the SHA-256 it holds for it.\nThen it installs KytyPS5 in {self.home}."):
+                f"checks the file against the SHA-256 it holds for it.\n"
+                f"Then it installs KytyPS5 in {private(self.home)}."):
             return
         home, fetch, unpack = self.home, self.fetch, self.unpack
 
@@ -564,6 +570,9 @@ class MainWindow(QMainWindow):
         self.versions_menu.popup(self.emulator_box.mapToGlobal(self.emulator_box.rect().bottomLeft()))
 
     def use_build(self, folder: str) -> None:
+        if self.kyty_running():
+            self.say(RUNNING_START.replace("start the game", "change the version"), ok=False)
+            return
         try:
             builds.use(self.home, folder, emulator.MEMBER)
         except (builds.BuildError, OSError) as error:
@@ -588,6 +597,9 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def on_remove(self) -> None:
+        if self.kyty_running():
+            self.say("KytyPS5 is running. Close it first, then remove it.", ok=False)
+            return
         text = "Remove the installed KytyPS5, every build of it?\n\nIts saves stay."
         if self.in_steam:
             text += "\nThe games in Steam no longer start until it is installed again."
@@ -625,6 +637,9 @@ class MainWindow(QMainWindow):
         deletes nothing. The saves stay."""
         game = self.chosen()
         if game is None:
+            return
+        if self.kyty_running():
+            self.say(RUNNING_REMOVE, ok=False)
             return
         items, why = library.removal_items(game, self.folders, self.games, str(game.eboot) in self.in_steam)
         if not items:

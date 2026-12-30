@@ -408,7 +408,7 @@ class MainWindow(PagedWindow):
             self._show_state()
             self.refresh()
         else:
-            self.tell(f"Not signed in: {payload}", logging.ERROR)
+            self.tell(f"Not signed in: {payload}", logging.INFO if self.cancel_sign_in else logging.ERROR)
             self._show_state()
 
     def on_sign_out(self) -> None:

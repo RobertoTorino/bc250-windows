@@ -6,12 +6,9 @@ from __future__ import annotations
 import sys
 
 import pytest
-from PyQt6.QtCore import QEvent
-from PyQt6.QtGui import QFocusEvent
-from PyQt6.QtWidgets import QApplication
 
 from bc250_core import programs
-from bc250_core.full import before, popups
+from bc250_core.full import before
 from bc250_core.processes import Detail
 
 
@@ -78,46 +75,3 @@ def test_the_log_has_every_program_once_with_all_its_memory():
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own services")
 def test_windows_gives_the_services_that_run():
     assert "RpcSs" in programs.services()
-
-
-def test_many_rows_scroll_and_the_one_with_the_focus_is_in_sight(qapp, settings_dir):
-    from PyQt6.QtCore import QSettings
-    rows = [before.Program(f"p{n}", f"Program {n}", True, 300, [n]) for n in range(1, 13)]
-    dialog = before.CheckDialog("A game", rows, QSettings("x", "y"))
-    dialog.scroll.setFixedHeight(80)                    # popups.ask() makes the rows larger than this test does
-    dialog.show()
-    qapp.processEvents()
-    dialog.scroll.ensureWidgetVisible(dialog.boxes[0])
-    event = QFocusEvent(QEvent.Type.FocusIn)
-    QApplication.sendEvent(dialog.boxes[-1], event)
-    assert dialog.scroll.verticalScrollBar().value() > 0 and len(dialog.chosen()) == 12
-    dialog.close()
-
-
-def test_no_button_is_too_narrow_for_its_words(qapp, settings_dir, monkeypatch):
-    from PyQt6.QtCore import QSettings
-    dialog = before.CheckDialog("A game", [before.Program("a", "A", True, 300, [1])], QSettings("x", "y"),
-                                start="Start the benchmark of this one game")
-    widths = []
-
-    def look(shown):
-        shown.show()
-        qapp.processEvents()
-        widths.extend((button.width(), button.sizeHint().width()) for button in shown.buttons.buttons())
-        return before.CANCEL
-    monkeypatch.setattr(before.CheckDialog, "exec", look)
-    popups.ask(dialog)
-    dialog.close()
-    assert widths and all(width >= wanted for width, wanted in widths)
-
-
-def test_before_a_benchmark_every_row_says_what_happens(qapp, settings_dir):
-    from PyQt6.QtCore import QSettings
-    rows = [before.Program("galaxyclient.exe", "GOG Galaxy", True, 260, [6]),
-            before.Program(before.RECORDER, before.flight.NAME, True),
-            before.Program("plan", "Set the power plan to High performance", True, note="Back after the series")]
-    dialog = before.CheckDialog("A game", rows, QSettings("x", "y"), start="Start benchmark")
-    assert [box.text() for box in dialog.boxes] == ["Close GOG Galaxy", "Stop Nexus Flight Recorder",
-                                                   "Set the power plan to High performance"]
-    assert dialog.windowTitle() == "Before the benchmark"
-    assert [button.text() for button in dialog.buttons.buttons()] == ["Start benchmark", "Cancel"]

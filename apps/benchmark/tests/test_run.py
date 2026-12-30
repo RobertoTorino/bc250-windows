@@ -4,11 +4,20 @@ out, a run with other settings refused, and a run started by hand when the keys 
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from fake_game import BOARD, FakeMachine
 
+from bc250_core.platform import NO_WINDOW
 from game_benchmark import frames, games, hand, measures, runner
 from game_benchmark.profiles import CYBERPUNK, SOTTR
+
+# Two values of Kernel-Power 41, in the form wevtutil gives an event
+RESTART = ("<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider "
+           "Name='Microsoft-Windows-Kernel-Power'/><EventID>41</EventID><TimeCreated "
+           "SystemTime='2026-12-18T08:00:00.1234567Z'/></System><EventData><Data Name='BugcheckCode'>278</Data>"
+           "<Data Name='BugcheckParameter1'>0x0</Data></EventData></Event>")
 
 
 def test_the_games_processes_are_looked_up_only_when_one_is_gone(tmp_path, monkeypatch):
@@ -166,8 +175,21 @@ def test_a_restart_of_the_board_during_a_series(machine, tmp_path):
                                 {"state": "Running", "average": "—", "note": "", "counts": False, "file": ""}]})
     state = runner.after_restart(runs, machine)
     assert [run["state"] for run in state["runs"]] == ["Done", "Hung"] and not state["busy"]
-    assert (runs / state["restarted"]).read_text() == "Windows keeps no lines of the boot before for this.\n"
+    assert (runs / state["restarted"]).read_text(encoding="utf-8").endswith("Kernel-Power event 41: 0\n")
     assert runner.after_restart(runs, machine) is None             # told once
+
+
+def test_what_windows_logged_about_a_restart(tmp_path, monkeypatch):
+    asked, answers = [], [SimpleNamespace(returncode=0, stdout=RESTART), SimpleNamespace(returncode=0, stdout=""),
+                          SimpleNamespace(returncode=5, stdout="")]
+    monkeypatch.setattr(runner.subprocess, "run", lambda argv, **options: asked.append((argv, options)) or answers.pop(0))
+    machine = runner.Machine(tmp_path)
+    assert machine.restart_events(1.0).endswith("Microsoft-Windows-Kernel-Power event 41: 278, 0x0")
+    argv, options = asked[0]
+    assert argv[:3] == ["wevtutil", "qe", "System"] and options["creationflags"] == NO_WINDOW
+    assert "Microsoft-Windows-WHEA-Logger" in argv[3] and "1970-01-01T00:00:01" in argv[3]
+    assert machine.restart_events(1.0) == "Windows logged no crash, driver reset or hardware error."
+    assert machine.restart_events(1.0) == "Windows' System log could not be read."
 
 
 

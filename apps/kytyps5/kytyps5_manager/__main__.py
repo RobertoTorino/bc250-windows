@@ -29,6 +29,8 @@ def play_game(args: list[str], run=play.run) -> int:
     try:
         command = emulator.command(emulator.emulator_home(), *args)
         run_log, keys = record.for_game(game, log.info)
+        if run_log.title:
+            log.info(f"Play: {run_log.title} is started.")
         return run(command, emulator.start_folder(), log=log.info, gamelog=run_log, recorder=keys)
     except (emulator.EmulatorError, OSError) as error:
         log.error(f"Play: KytyPS5 could not start: {error}")

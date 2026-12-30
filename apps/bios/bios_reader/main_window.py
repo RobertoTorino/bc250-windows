@@ -68,8 +68,9 @@ class MainWindow(QMainWindow):
         try:
             loaded = biosmod.load_dump(path, self.identity())
         except (OSError, ValueError) as exc:
-            applog.result(f"Could not read {path.name}: {exc}", logging.ERROR)     # Qt's own message has no line
-            QMessageBox.warning(self, window_title("Open dump"), f"Could not read {path.name}:\n{exc}")
+            why = getattr(exc, "strerror", None) or exc     # an OSError's own text has the path, with the user's name
+            applog.result(f"Could not read {path.name}: {why}", logging.ERROR)     # Qt's own message has no line
+            QMessageBox.warning(self, window_title("Open dump"), f"Could not read {path.name}:\n{why}")
             return False
         self.set_bios(loaded)
         return True

@@ -70,6 +70,8 @@ def test_the_real_recorder_starts_once_and_stops_when_asked():
             time.sleep(0.2)
         time.sleep(2.5)
         assert control.since(recorder.out_folder())
+        assert '"code"' in (recorder.out_folder() / recorder.STATE).read_text(encoding="utf-8")
+        assert control.current(recorder.out_folder())
         assert control.stop(names)
         assert process.wait(timeout=15) == 0 and not control.running(names)
     finally:

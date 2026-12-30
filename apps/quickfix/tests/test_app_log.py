@@ -79,7 +79,7 @@ def test_the_group_without_the_account(log, qapp, tmp_path, monkeypatch):
 
 
 def test_rescue(log, qapp, monkeypatch):
-    page = RescuePage(lambda: True, lambda: False, lambda: True, lambda: True, list)
+    page = RescuePage(lambda: True, lambda: False, lambda: True, lambda: True, list, lambda: "")
     window = heard(page, monkeypatch, qapp)
     page.turn(True)
     page.turn(False)

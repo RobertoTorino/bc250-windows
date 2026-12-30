@@ -7,6 +7,7 @@ at the pinned commit) and its clock fixed as its tests fix it."""
 from __future__ import annotations
 
 import hashlib
+import importlib
 import os
 import shutil
 import struct
@@ -17,6 +18,13 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# The PyQt6 modules the app and its tests import later, imported before a widget exists: Python crashed when
+# the garbage collector destroyed a leftover widget inside such an import (tools/tests/test_qt_imports.py).
+for module in ("QtNetwork",):
+    try:
+        importlib.import_module(f"PyQt6.{module}")
+    except ImportError:                 # not in this environment: the code that imports it says so
+        pass
 if sys.platform == "win32" and os.environ.get("SystemRoot"):
     # The offscreen platform has no fonts of its own on Windows: it takes Windows' (and Windows' message font, qapp),
     # so the tests measure a window as Windows draws it.
@@ -197,3 +205,12 @@ class Pads:
 
     def close(self):
         self.closed = True
+
+
+@pytest.fixture(autouse=True)
+def notifications(monkeypatch):
+    """No real desktop notification from a window in the tests: what each would say is kept here."""
+    from pcsx2_manager.main_window import MainWindow
+    sent: list[tuple] = []
+    monkeypatch.setattr(MainWindow, "notify_desktop", staticmethod(lambda *args: sent.append(args) or True))
+    return sent

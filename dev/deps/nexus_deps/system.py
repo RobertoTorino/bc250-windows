@@ -270,9 +270,10 @@ def _guarded(key: str, name: str, job: Callable[[], Source]) -> Source:
         return Source(key, name, error=str(exc))
 
 
-def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
-                 checkout: Path = CHECKOUT) -> tuple[Source, ...]:
-    """Every source this machine has, asked at the same time; in a fixed order."""
+def jobs(run: Run = subprocess.run, which: Which = shutil.which,
+         checkout: Path = CHECKOUT) -> list[Callable[[], Source]]:
+    """A job per source this machine has, in a fixed order, each guarded: a failure is its card's error. The window
+    runs each on its own, so a slow source holds back only its own card."""
     jobs: list[tuple[str, str, Callable[[], Source]]] = []
     if winget := which("winget"):
         known = suite_packages(checkout)
@@ -281,10 +282,17 @@ def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
         jobs.append(("rust", "Rust", lambda: check_rust(run, rustup)))
     if venv_python(checkout / VENV).is_file():
         jobs.append(("venv", f"Python venv ({VENV})", lambda: check_venv(run, checkout)))
-    if not jobs:
+    return [lambda job=job: _guarded(*job) for job in jobs]
+
+
+def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
+                 checkout: Path = CHECKOUT) -> tuple[Source, ...]:
+    """Every source this machine has (jobs), asked at the same time; in a fixed order."""
+    found = jobs(run, which, checkout)
+    if not found:
         return ()
-    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
-        return tuple(pool.map(lambda job: _guarded(*job), jobs))
+    with ThreadPoolExecutor(max_workers=len(found)) as pool:
+        return tuple(pool.map(lambda job: job(), found))
 
 
 def steps(sources: tuple[Source, ...]) -> tuple[Step, ...]:

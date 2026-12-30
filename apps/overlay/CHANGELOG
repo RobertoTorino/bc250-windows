@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 01:00:05
+
+Added. On the board, the GPU row shows the clock too, and the rows GPU volt and Fan are new. The values come from the board's GPU driver. Hovering Fan names each fan. Without the driver these rows show a dash and say why.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 0.21.0.

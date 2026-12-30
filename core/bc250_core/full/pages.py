@@ -269,10 +269,11 @@ class Page:
 class PagedWindow(FullWindow):
     """An app makes its pages and hands them to set_pages(). What it reads at every look goes in look()."""
 
-    def __init__(self, info: AppInfo, wiki: str, footer: str = "", legend: str = "", logo: Path | None = None) -> None:
+    def __init__(self, info: AppInfo, wiki: str, footer: str = "", legend: str = "", logo: Path | None = None,
+                 batteries: bool = False) -> None:
         """*footer*: a few words in the accent at the bottom right, such as whose work the app runs on. With a *logo*,
         an SVG file, they stand before it in the text's color."""
-        super().__init__(info, wiki, legend or LEGEND)
+        super().__init__(info, wiki, legend or LEGEND, batteries)
         self.own_legend = bool(legend)
         self.pages: list[Page] = []
         self.page = 0

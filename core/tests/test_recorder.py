@@ -27,9 +27,10 @@ class FakeKeys:
 
 
 class FakeRecording:
-    def __init__(self, region, path, log, title, fps, fails=False, dies=False):
+    def __init__(self, region, path, log, title, fps, fails=False, dies=False, code=0):
         self.region, self.path, self.title, self.fps = region, path, title, fps
-        self.fails, self.dies = fails, dies
+        self.fails, self.dies, self.code = fails, dies, code
+        self.words = "Could not grab"
         self.sound = True
         self.on = False
         self.stopped = False
@@ -46,10 +47,10 @@ class FakeRecording:
 
     def stop(self, wait=10):
         self.on, self.stopped = False, True
-        return 0
+        return self.code
 
     def said(self):
-        return "Could not grab"
+        return self.words
 
 
 def _recorder(tmp_path, keys=None, region=REGION, **kwargs):
@@ -133,6 +134,40 @@ def test_a_recording_that_stops_at_once_says_what_ffmpeg_said(tmp_path):
     keys.queue = ["Alt+F8"]
     taken.tick(1, 0.0)
     assert said[-1][2] == "The recording stopped at once. ffmpeg said: Could not grab"
+
+
+def _ended_from_outside(tmp_path, code, words=""):
+    taken, keys, said, lines, made = _recorder(tmp_path, code=code)
+    taken.begin()
+    keys.queue = ["Alt+F8"]
+    taken.tick(1, 0.0)
+    made[0].on, made[0].words = False, words
+    return taken, said, lines, made[0]
+
+
+def test_a_recording_cut_off_from_outside_names_its_video(tmp_path):
+    taken, said, lines, made = _ended_from_outside(tmp_path, 1)
+    taken.tick(1, 0.1)
+    assert said[-1] == (False, "Recording cut off", "The recording was cut off. The video up to that moment was saved "
+                                                    f"as {made.path.name}.")
+    assert "Recording: ffmpeg ended with exit code 1." in lines
+    taken.tick(1, 0.2)
+    assert len(said) == 2                                       # said once
+
+
+def test_a_recording_that_closed_its_video_by_itself(tmp_path):
+    for code in recording.CLOSED:
+        taken, said, _lines, made = _ended_from_outside(tmp_path, code)
+        taken.tick(1, 0.1)
+        assert said[-1][1:] == ("Recording", "The recording ended by itself. The video was saved as "
+                                             f"{made.path.name}.")
+
+
+def test_a_recording_that_ended_without_a_video(tmp_path):
+    taken, said, _lines, made = _ended_from_outside(tmp_path, 1, "No space left")
+    made.path.unlink()
+    taken.tick(1, 0.1)
+    assert said[-1][1:] == ("Recording", "The recording ended by itself. ffmpeg said: No space left")
 
 
 def test_the_game_ending_saves_the_recording_and_lets_go_of_the_keys(tmp_path):

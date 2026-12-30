@@ -26,12 +26,11 @@ DASH = "—"
 DOT = " · "
 WARM, HOT = 80, 90                       # °C: a temperature turns amber, then orange
 BACKGROUNDS = {"Solid": 95, "Light see-through": 75, "See-through": 55, "Very see-through": 35}   # % opacity
-# The rows Windows gives a user without administrator rights (core's sensors.py). The board's driver also gives
-# the GPU's clock and voltage and the fan, which have no row yet. Windows has no source of the rails or the voltage
-# regulators for such a user.
-ROWS = (("cpu", "CPU"), ("gpu", "GPU"), ("chip", "Chip power"), ("vram", "VRAM"), ("ram", "RAM"), ("refresh", "Screen"),
-        ("cpu_temp", "CPU temp"), ("gpu_temp", "GPU temp"), ("nvme_temp", "NVMe temp"), ("net", "Network"),
-        ("disk", "Disk"))
+# The rows Windows gives a user without administrator rights (core's sensors.py). The GPU's clock and voltage and the
+# fan come from the board's driver. Windows has no source of the rails or the voltage regulators for such a user.
+ROWS = (("cpu", "CPU"), ("gpu", "GPU"), ("chip", "Chip power"), ("gpu_volt", "GPU volt"), ("vram", "VRAM"), ("ram", "RAM"),
+        ("refresh", "Screen"), ("fan", "Fan"), ("cpu_temp", "CPU temp"), ("gpu_temp", "GPU temp"),
+        ("nvme_temp", "NVMe temp"), ("net", "Network"), ("disk", "Disk"))
 AMD_ROWS = ("chip", "cpu_temp")             # the rows AMD's driver library or the board's driver fills
 WIDEST = "↓ 100.0 MB/s · ↑ 100.0 MB/s"     # the longest value a row shows, for a steady width
 Screen = tuple[int, int, float, float]     # the screen the window is on: width, height (pixels), refresh (Hz), scale
@@ -78,12 +77,15 @@ def format_reading(reading: Reading, screen: Screen | None) -> dict[str, tuple[s
     return {
         "cpu": (_join(f"{r.cpu_load:.0f} %" if r.cpu_load is not None else None,
                       f"{r.cpu_mhz} MHz" if r.cpu_mhz else None), ""),
-        "gpu": (f"{r.gpu_load:.0f} %" if r.gpu_load is not None else DASH, ""),
+        "gpu": (_join(f"{r.gpu_load:.0f} %" if r.gpu_load is not None else None,
+                      f"{r.gpu_mhz} MHz" if r.gpu_mhz else None), ""),
         # The drivers' power value is the whole chip's (ASIC power, PPT): CPU, GPU and the rest together.
         "chip": (f"{r.chip_watts:.0f} W" if r.chip_watts is not None else DASH, ""),
+        "gpu_volt": (f"{r.gpu_mv} mV" if r.gpu_mv else DASH, ""),
         "vram": (_gb(r.vram), ""),
         "ram": (_gb(r.ram), ""),
         "refresh": (_screen(screen), ""),          # the key from when the row showed the refresh rate alone
+        "fan": (f"{r.fan.rpm} RPM" if r.fan else DASH, ""),
         "cpu_temp": _temp(r.cpu_temp),
         "gpu_temp": _temp(r.gpu_temp),
         "nvme_temp": _temp(r.nvme_temp),
@@ -168,6 +170,10 @@ class OverlayWindow(QWidget):
             self._color(key, colour)
         self.values["gpu"].setToolTip("" if reading.gpu_load is not None else
                                       "No GPU load. Windows has no GPU Engine counters for the graphics driver.")
+        self.values["gpu_volt"].setToolTip("" if reading.gpu_mv else
+                                           "No reading. The board's driver reports it through bc250kmd_cli.exe.")
+        self.values["fan"].setToolTip("\n".join(f"{f.label}: {f.rpm} RPM" for f in reading.fans)
+                                      or "No fan reports a speed.")
         self.values["vram"].setToolTip("" if reading.vram is None or reading.vram[1] else
                                        "The graphics driver does not say how much memory the GPU has.")
         for key in AMD_ROWS:

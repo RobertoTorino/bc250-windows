@@ -364,6 +364,61 @@ def test_the_machines_updates_have_a_card_each(qapp):
         window.close()
 
 
+def test_each_card_shows_as_soon_as_its_own_job_is_done(qapp, monkeypatch):
+    """A slow source holds back only its own card; the cards keep the jobs' order."""
+    import threading
+    from nexus_deps import main_window
+    from nexus_deps.system import Source, Update
+    gate = threading.Event()
+    rust = Source("rust", "Rust", (Update("rustup", "1", "2"),), step=Step("rustup", "1 update", _python("")))
+    monkeypatch.setattr(main_window, "system_jobs", lambda: [lambda: (gate.wait(5), rust)[1:],
+                                                             lambda: (Source("venv", "Python venv"),)])
+    window = DependencyWindow(load_catalog(SAMPLE), load_tools(SAMPLE), load_apps(SAMPLE),
+                              check=lambda: CheckResult([], [], frozenset()), ask=lambda plan: None)
+    try:
+        assert _wait_for(lambda: "venv" in window.system_cards)
+        assert list(window.system_cards) == ["venv"] and not window.system_waiting.isHidden()
+        assert window.box_system.value.text() == "…" and not window.check_button.isEnabled()
+        gate.set()
+        assert _wait_for(lambda: window.check_button.isEnabled())
+        assert list(window.system_cards) == ["rust", "venv"] and window.system_waiting.isHidden()
+        assert window.box_system.value.text() == "1" and [step.kind for step in window.plan.steps] == ["rustup"]
+    finally:
+        gate.set()
+        window.close()
+
+
+def test_fix_checks_again_as_soon_as_its_steps_are_over(qapp):
+    """The cards show what an Update did while its dialog is still open; Fix is back once it closes."""
+    from nexus_deps.system import Source, Update
+    checks: list[int] = []
+    rust = Source("rust", "Rust", (Update("rustup", "1", "2"),), step=Step("rustup", "1 update", _python("")))
+    window = DependencyWindow(load_catalog(SAMPLE), load_tools(SAMPLE), load_apps(SAMPLE), system=lambda: (rust,),
+                              ask=lambda plan: plan,
+                              check=lambda: checks.append(1) or CheckResult([], [], frozenset()))
+    try:
+        assert _wait_for(lambda: window.check_button.isEnabled()) and len(checks) == 1
+        window.fix()
+        dialog = window.fix_dialog
+        assert _wait_for(lambda: len(checks) == 2 and window.check_button.isEnabled(), 5000)
+        assert dialog.isVisible() and not window.fix_button.isEnabled()
+        dialog.reject()
+        assert window.fix_button.isEnabled() and len(checks) == 2
+    finally:
+        window.close()
+
+
+def test_a_missing_tool_winget_has_is_for_fix(qapp):
+    _dependencies, tools = _catalog()
+    missing = [ToolStatus(tools["Visual C++ Redistributable"]), ToolStatus(tools["Xenia"])]
+    window = _window(CheckResult([], missing, frozenset({"xenia"})))
+    try:
+        assert "Fix installs it with winget." in window.tool_cards["Visual C++ Redistributable"].status.toolTip()
+        assert "wiki chapter linked below" in window.tool_cards["Xenia"].status.toolTip()
+    finally:
+        window.close()
+
+
 def test_a_machine_source_up_to_date_or_failed_has_no_update(qapp):
     from nexus_deps.system import Source
     window = _window(CheckResult([], [], frozenset()), system=(Source("rust", "Rust", error="offline"),

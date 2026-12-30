@@ -262,6 +262,24 @@ def test_an_unreadable_list_of_profiles_is_an_empty_list_and_a_line_in_the_log(q
     assert ConnectionPage(store).profiles == [] and logged.error.called
 
 
+def test_the_window_says_that_the_profiles_could_not_be_read(qapp) -> None:
+    store = common.default_profile_store()
+    store.path.parent.mkdir(parents=True, exist_ok=True)
+    store.path.write_text("{")
+    window = MainWindow()
+    window.open_page(CONNECTION)
+    assert window.said == connection_page.UNREADABLE
+    window.open_page(SERVER)
+    assert window.said == ""
+    window.ask_details()
+    assert window.page == CONNECTION and window.said == connection_page.UNREADABLE
+    store.path.unlink()
+    window.connection_page.read_profiles()
+    window.open_page(CONNECTION)
+    assert window.said == ""
+    window.close()
+
+
 def test_the_password_dialog_says_what_is_missing(qapp) -> None:
     page = details()
     dialog = connection_page.LineDialog("Password", "", page.password_note, page, secret=True)
@@ -354,6 +372,17 @@ def test_server_status_updates_its_box_and_button(qapp, state, active, word, sho
     tab.perform_action = actions.append
     tab.toggle_service()
     assert actions == ["stop" if active else "start"]
+
+
+@pytest.mark.parametrize(("state", "action"), [("active", "stop"), ("inactive", "start"), ("failed", "start")])
+def test_the_service_button_does_what_the_state_asks_for(qapp, monkeypatch, state, action) -> None:
+    tab = server_page()
+    tab._ssh = Mock()
+    actions: list[str] = []
+    monkeypatch.setattr(tab, "perform_action", actions.append)
+    tab._show_status(state)
+    tab.toggle_service()
+    assert actions == [action]
 
 
 def test_unknown_server_status_disables_start_stop_button(qapp) -> None:

@@ -387,7 +387,7 @@ def test_the_icons_are_the_nexus_drawing():
 
 
 def test_remove_suite_runs_check_release_remove_on_the_board(window, monkeypatch):
-    """Remove suite (owner, 15-11-2026): check-release.ps1 remove in a terminal, on this computer."""
+    """Remove suite (owner, 15-11-2026): check-release.ps1 remove in a terminal, on the board."""
     from nexus_release_tool import plan as rp
     w, _app = window
     launched = []

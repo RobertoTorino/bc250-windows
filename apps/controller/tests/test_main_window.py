@@ -12,6 +12,8 @@ import pytest
 from conftest import FakeDevice, find, machine, plug, unplug
 from PyQt6.QtWidgets import QAbstractButton, QDialog, QLabel
 
+from bc250_core.platform import private
+
 from controller import firmware, main_window, updater
 from controller.main_window import CONTROLLER, FIRMWARE, NONE, PROFILES, WARN
 from test_firmware import image
@@ -279,7 +281,7 @@ def test_update_downloads_backs_up_and_sends(make, tmp_path, qapp):
     [backup] = (tmp_path / "home" / "profiles").glob("profiles-*.json")
     assert json.loads(backup.read_text())["profiles"][0]["name"] == "Default Profile"
     assert "restarts" in said(window) and "The update ends the Bluetooth pairing" in said(window)
-    assert seen == ["Updating"] and str(backup) in said(window)
+    assert seen == ["Updating"] and private(backup) in said(window)
 
 
 def test_update_with_the_image_kept_names_its_check(make, tmp_path, qapp):
@@ -860,7 +862,8 @@ def test_clear_asks_backs_up_and_empties(make, tmp_path, editor):
     assert list((tmp_path / "home" / "profiles").glob("profiles-*.json"))
 
 
-def test_a_write_the_controller_refuses_says_so_with_the_backup(make, tmp_path, editor):
+def test_a_write_the_controller_refuses_says_so_with_the_backup(make, tmp_path, editor, monkeypatch):
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     main_window.ControlSettings(main_window.INFO).set("intro_seen", True)
     plug(tmp_path / "sys")
 
@@ -871,7 +874,8 @@ def test_a_write_the_controller_refuses_says_so_with_the_backup(make, tmp_path, 
     window.slot_buttons["Square"].click()
     window.edit_button.click()
     assert "did not keep the profile in Fn + Square" in window.warnings[-1]
-    assert "The profiles from before are saved in" in window.warnings[-1]
+    assert "The profiles from before are saved in %USERPROFILE%" in window.warnings[-1]
+    assert str(tmp_path) not in window.warnings[-1]                     # no user name on the screen
     assert slots(window)[1] == ("Fn + □", "Empty")
 
 

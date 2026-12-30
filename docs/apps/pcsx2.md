@@ -54,6 +54,9 @@ well, and orange when not. Hold the pointer over a symbol to read its state in f
 - **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
 - **Info**, an *i*, shows the app's version and the links to PCSX2's release notes and to this wiki on a click
 
+When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
+on or wake it. A click on it brings the window to the front.
+
 The window is black with silver text, whatever theme you choose in the portal.
 
 A game reads the controller that is connected when it starts. So switch your controller on first.
@@ -306,6 +309,7 @@ This tab shows everything the app said and did, with the time. The log holds the
 - every change to Steam
 - every error
 
+A game that starts in the [play mode](#the-play-mode) is logged by its file's name.
 The next time the window looks, the app sums up PCSX2's own log of its last run in one line. That line says which
 game, how long it was played, until when, and with which controller. PCSX2 writes its log over at every start. So
 when you play two games before the window looks, the app sums up only the last run.

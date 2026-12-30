@@ -3,10 +3,11 @@
 # tools\build_release.py, let the portal's own code (portal\bc250_portal\sources.py, Sources.prepare) fetch it from a
 # folder that stands in for GitHub and check it against its SHA256SUMS, refuse a tampered copy, then run the install
 # and uninstall commands of its entry in portal\apps.toml in the fetched folder, as the portal does. The entry's tag
-# is set to the built one, so the test does not depend on what apps.toml pins. The user's folders are a temp
+# is set to the built one, so the test does not depend on what apps.toml pins. Win Board Test's release is built too:
+# its program must know the checksum of the test engine beside it, and block a changed engine. The user's folders are a temp
 # folder's: LOCALAPPDATA, APPDATA and the Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the
 # administrator check.
-# The build needs a Python with PyInstaller, pillow and the app's requirements: -Python names one. Without it, the
+# The builds need a Python with PyInstaller, pillow and the two apps' requirements: -Python names one. Without it, the
 # test makes a venv in its temp folder and installs them there, which needs the network.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\installer-tests\release.ps1
@@ -37,7 +38,8 @@ Write-Host '== 1. build the release'
 if (-not $Python) {
     Native 'log-venv' python @('-m', 'venv', (Join-Path $T 'venv')) | Out-Null
     $Python = Join-Path $T 'venv\Scripts\python.exe'
-    Native 'log-venv' $Python @('-m', 'pip', 'install', '-q', '-r', (Join-Path $Suite "apps\$Key\requirements.txt"), 'pyinstaller', 'pillow') | Out-Null
+    Native 'log-venv' $Python @('-m', 'pip', 'install', '-q', '-r', (Join-Path $Suite "apps\$Key\requirements.txt"),
+        '-r', (Join-Path $Suite 'apps\check\requirements.txt'), 'pyinstaller', 'pillow') | Out-Null
 }
 $rc = Native 'log-build' $Python @((Join-Path $Suite 'tools\build_release.py'), $Tag, $Dist)
 $Zip = Join-Path $Dist "$Tag.zip"
@@ -172,6 +174,49 @@ $rc = Invoke-Commands 'log-uninstall2' $uninstall
 Check "uninstalled, the portal's files untouched" {
     $rc -eq 0 -and -not (Test-Path $Installed) -and (Test-Path (Join-Path $SuiteHome "portal\app\$Qt"))
 }
+
+Write-Host "== 6. Win Board Test's release knows its test engine"
+# The checksum comes out of the built program itself (_build_info in PyInstaller's archive), and the app's own check
+# (apps\check\board_test\integrity.py) compares it with the engine in the release.
+$CheckTag = "win-check-v$((Get-Content -Raw -LiteralPath (Join-Path $Suite 'apps\check\VERSION')).Trim())"
+$CheckDist = Join-Path $T 'dist-check'
+$rc = Native 'log-build-check' $Python @((Join-Path $Suite 'tools\build_release.py'), $CheckTag, $CheckDist)
+$CheckZip = Join-Path $CheckDist "$CheckTag.zip"
+Check 'exit 0, the zip' { $rc -eq 0 -and (Test-Path $CheckZip) }
+$engine = @'
+import json, shutil, sys, types
+from pathlib import Path
+from PyInstaller.archive.readers import CArchiveReader
+
+exe, work = Path(sys.argv[1]), Path(sys.argv[2])
+program = CArchiveReader(str(exe))
+modules = program.open_embedded_archive(next(name for name, entry in program.toc.items() if entry[-1] == "z"))
+recorded = types.ModuleType("board_test._build_info")
+exec(modules.extract("board_test._build_info"), recorded.__dict__)
+sys.modules["board_test._build_info"] = recorded
+from board_test.integrity import check_engine, warning
+
+engine = exe.parent / "_internal" / "board-test.ps1"
+released = check_engine(engine)
+changed = work / engine.name
+shutil.copy(engine, changed)
+with changed.open("ab") as file:
+    file.write(b"# changed\n")
+print(json.dumps({"release": released.release, "ok": released.ok, "note": warning(released),
+                  "blocked": check_engine(changed).blocked}))
+'@
+Set-Content -LiteralPath (Join-Path $T 'engine.py') -Value $engine -Encoding utf8
+$seen = $null
+if (Test-Path $CheckZip) {
+    Expand-Archive -LiteralPath $CheckZip -DestinationPath (Join-Path $T 'check')
+    $env:PYTHONPATH = "$(Join-Path $Suite 'apps\check');$(Join-Path $Suite 'core')"
+    $rc = Native 'log-engine' $Python @((Join-Path $T 'engine.py'), (Join-Path $T "check\$CheckTag\program\Win-Board-Test.exe"), $T)
+    $env:PYTHONPATH = ''
+    if ($rc -eq 0) { $seen = (Get-Content -LiteralPath (Join-Path $T 'log-engine') | Select-Object -Last 1) | ConvertFrom-Json }
+}
+Check 'Board Test is a release build, without the development note' { $seen -and $seen.release -and -not $seen.note }
+Check 'its engine matches the recorded checksum' { $seen -and $seen.ok }
+Check 'a changed engine is blocked' { $seen -and $seen.blocked }
 
 if ($script:fail -eq 0) {
     Write-Host 'ALL OK'

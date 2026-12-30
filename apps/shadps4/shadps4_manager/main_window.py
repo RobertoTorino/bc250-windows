@@ -44,14 +44,14 @@ from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import Output, Page, PagedWindow, Table, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.keep_dialog import KeepDialog
-from bc250_core.platform import open_path, private
+from bc250_core.platform import notify, open_path, private
 from bc250_core.ps4_games import Game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.theme import STATE_COLORS, muted
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import about, accent, current_theme
 
-from . import (APP_ID, APP_NAME, INFO, __version__, controllers, emulator, extract, library,
+from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, extract, library,
                shadnet, shortcuts, style, userdata)
 from .lists import ListTable, button, enable, show
 from .saves_page import SavesPage
@@ -124,6 +124,8 @@ class ShadSettings(SettingsStore):
 
 class MainWindow(PagedWindow):
     FULL_WIDTH = 1880
+    # The desktop notification when the window opens without a controller (owner, 28-11-2026); another in the tests.
+    notify_desktop = staticmethod(notify)
 
     def __init__(self, home: Path | None = None, shad_home: Path | None = None, steam_dir: Path | None = None,
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = emulator.unpack,
@@ -384,6 +386,9 @@ class MainWindow(PagedWindow):
         if self.controllers is False and not found:         # the window's first look
             self.log.warning("The controllers could not be read." if found is None else
                              "No controller was connected when the window opened.")
+            if found is not None:                           # said on the desktop too (owner, 28-11-2026)
+                self.notify_desktop(APP_NAME, "No controller connected",
+                                    "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
         self.controllers = found
 
     def report(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:

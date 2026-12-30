@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Every installer that points its menu entry at images/$APP_ID-128.png has that file and the WebP icon beside it: a
-renamed icon otherwise leaves the menu entry and the Desktop icon without one, and nothing else fails. And every app
-icon is a copy of its category's icon in icons/ (icons/categories.toml)."""
+"""Every program has its icon: tools/build_release.py builds images/<APP_ID>.webp into it, which the Start menu and
+the Desktop show, and a renamed icon otherwise stops the release's build. And every app icon is a copy of its category's icon in icons/ (icons/categories.toml)."""
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -14,6 +14,17 @@ from PIL import Image
 SUITE = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(SUITE / "tools"))                # sync_icons.py
 import sync_icons  # noqa: E402
+
+
+PROGRAMS = sorted(path.parent for path in [SUITE / "portal" / "VERSION", *SUITE.glob("apps/*/VERSION")])
+
+
+@pytest.mark.parametrize("folder", PROGRAMS, ids=lambda p: p.name)
+def test_every_program_has_its_icon(folder):
+    [init] = [main.with_name("__init__.py") for main in folder.glob("*/__main__.py")]
+    app_id = re.search(r'^APP_ID = "(.*)"$', init.read_text(encoding="utf-8"), re.M)[1]
+    assert (folder / "images" / f"{app_id}-128.png").is_file()
+    assert (folder / "images" / f"{app_id}.webp").is_file()
 
 
 def test_icon_copies_match_their_category():

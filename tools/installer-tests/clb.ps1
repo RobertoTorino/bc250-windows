@@ -111,6 +111,7 @@ if ($rc -eq 0) { $rc = Run 'log5b' @('--uninstall', '--purge') }
 Check 'exit 0' { $rc -eq 0 }
 Check 'Desktop shortcut removed' { -not (Test-Path $Desk) }
 Check 'settings removed and the account forgotten' { -not (Test-Path $Ini) -and -not (Test-Path $Account) -and -not (Test-Path $AppHome) }
+Check 'and said so' { (Log 'log5b') -match 'account is forgotten' }
 Check 'the empty suite folders removed' { -not (Test-Path (Join-Path $env:LOCALAPPDATA 'bc250-windows-suite')) -and -not (Test-Path (Join-Path $env:APPDATA 'bc250-windows-suite')) }
 
 Write-Host '== 6. installed by hand from a download: the download removed on a yes, kept on a no'

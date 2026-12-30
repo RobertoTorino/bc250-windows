@@ -170,15 +170,22 @@ class Recorder:
         code = taken.stop()
         if recording.saved(taken.path):
             return True, (f"The recording was saved as {private(taken.path)}."
-                          + ("" if code is not None else " ffmpeg had to be ended, so its end was repaired."))
+                          + ("" if code in recording.CLOSED else " ffmpeg had to be ended, so its end was repaired."
+                             if code is None else " It was cut off before its end."))
         return False, f"The recording was not saved. ffmpeg said: {private(taken.said() or 'nothing')}"
 
     def _ended_by_itself(self) -> None:
         taken, self.taken = self.taken, None
         assert taken is not None
-        taken.stop()
-        self.tell(False, f"The recording ended by itself. ffmpeg said: {private(taken.said() or 'nothing')}",
-                  "", "Recording")
+        code, said = taken.stop(), taken.said()
+        self.log(f"Recording: ffmpeg ended with exit code {code}.")
+        if not recording.saved(taken.path):
+            self.tell(False, f"The recording ended by itself. ffmpeg said: {private(said or 'nothing')}", "", "Recording")
+        elif code in recording.CLOSED:
+            self.tell(False, f"The recording ended by itself. The video was saved as {taken.path.name}.", "", "Recording")
+        else:
+            self.tell(False, f"The recording was cut off. The video up to that moment was saved as {taken.path.name}."
+                      + (f" ffmpeg said: {private(said)}" if said else ""), "", "Recording cut off")
 
     def screenshot(self, pid: int) -> tuple[bool, str]:
         """Saves a picture of the game: (whether it was saved, what to say)."""

@@ -10,7 +10,7 @@ import sys
 import pytest
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import QDialog, QFileDialog
+from PyQt6.QtWidgets import QAbstractButton, QDialog, QFileDialog
 
 from bc250_core.sensors import Reading
 from turing_screen import autostart, main_window, render, screen, weather
@@ -188,6 +188,20 @@ def test_landscape_is_turned_for_the_screen(make):
     frame, width, height = link.frames[-1]
     assert (width, height) == (320, 480) and len(frame) == 320 * 480 * 2
     assert all((each.image.width(), each.image.height()) == (480, 320) for each in window.previews)
+
+
+def test_everything_fits_in_a_low_window(make, qapp):
+    window, _ = make()
+    window.resize(1280, 720)
+    window.show()
+    for number in range(4):
+        window.open_page(number)
+        for _ in range(3):
+            qapp.processEvents()
+        page = window.pages[number].contents
+        for button in page.findChildren(QAbstractButton):
+            corner = button.mapTo(page, button.rect().bottomRight())
+            assert corner.y() <= page.height() and corner.x() <= page.width(), button.text()
 
 
 def test_the_last_update_has_a_box(make):

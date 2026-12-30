@@ -66,7 +66,14 @@ def test_a_ready_camera_comes_first():
 def test_a_ps4_camera_behind_sonys_adapter():
     adapter = device(ADAPTER_HUB, "USBHUB3")
     found = camera.find(**finder([device(BOOT, "WinUSB", parent=ADAPTER_HUB)], extra=[adapter]))
-    assert found[0].state == camera.PS4 and found[0].name == "PS4 Camera"
+    assert found[0].state == camera.BOOT_LOADER and found[0].model == camera.PS4 and found[0].name == "PS4 Camera"
+
+
+def test_a_ps4_camera_with_its_firmware():
+    ready, video = READY.replace("058C", "058A"), VIDEO.replace("058C", "058A")
+    kids = {ready: [device(video, "usbvideo", parent=ready, name="USB Camera-OV580")]}
+    [found] = camera.find(**finder([device(ready, "usbccgp")], kids))
+    assert (found.state, found.name, found.video) == (camera.READY_STATE, "PS4 Camera", video)
 
 
 def test_a_slow_port():

@@ -4,6 +4,7 @@ and read back: what it starts, its artwork, bringing it up to date and taking it
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from bc250_core import steam
@@ -57,6 +58,46 @@ def test_the_job_writes_the_entry_with_its_art_and_takes_it_out(qapp, tmp_path):
     assert again.ok and len(steam.shortcuts(folder)) == 1             # brought up to date, not added twice
     gone = jobs.steam_entry(CONSOLE, folder, LOGO_PATH, remove=True, closed=with_steam_closed)
     assert gone.ok and "no longer in Steam" in gone.message and steam_shortcuts.in_steam(folder) == set()
+
+
+def test_a_renamed_console_keeps_its_entry_and_the_other_games_stay(qapp, tmp_path):
+    folder = steam_folder(tmp_path)
+    other = {"appid": -1234, "AppName": "RetroArch", "Exe": '"C:\\RetroArch\\retroarch.exe"', "LaunchOptions": "",
+             "LastPlayTime": 1700000000, "tags": {"0": "Emulators"}}
+    path = folder / "userdata" / "170579662" / "config" / "shortcuts.vdf"
+    path.write_bytes(steam.write_vdf({"shortcuts": {"0": other}}))
+
+    def closed(change):
+        change()
+        return True
+    assert "starts again" in jobs.steam_entry(CONSOLE, folder, LOGO_PATH, closed=closed).message
+    values = steam.read_vdf(path.read_bytes())
+    values["shortcuts"]["1"]["LastPlayTime"] = 1750000000
+    path.write_bytes(steam.write_vdf(values))
+    renamed = replace(CONSOLE, nickname="Bedroom")
+    assert jobs.steam_entry(renamed, folder, LOGO_PATH, closed=closed).ok
+    values = steam.read_vdf(path.read_bytes())["shortcuts"]
+    assert list(values) == ["0", "1"] and values["0"] == other
+    assert values["1"]["AppName"] == "Bedroom (PS Remote Play)" and values["1"]["LastPlayTime"] == 1750000000
+    assert jobs.steam_entry(renamed, folder, LOGO_PATH, remove=True, closed=closed).ok
+    assert steam.read_vdf(path.read_bytes()) == {"shortcuts": {"0": other}}
+
+
+def test_the_artwork_has_steams_sizes(qapp, tmp_path):
+    from PyQt6.QtGui import QImage
+    art = steam_shortcuts.draw_art(CONSOLE, LOGO_PATH)
+    assert QImage.fromData(art["_logo"], "PNG").size() == QImage(str(LOGO_PATH)).size()     # the icon, over the banner
+    for suffix, size in steam.ART.items():
+        if suffix != "_logo":
+            image = QImage.fromData(art[suffix], "PNG")
+            assert (image.width(), image.height()) == size, suffix
+    logo = QImage.fromData(steam_shortcuts.draw_art(CONSOLE, tmp_path / "none.png")["_logo"], "PNG")
+    assert (logo.width(), logo.height()) == steam.ART["_logo"]      # without the icon: the console's name
+
+
+def test_a_steam_without_users_is_said(qapp, tmp_path):
+    outcome = jobs.steam_entry(CONSOLE, tmp_path / "nowhere", LOGO_PATH, closed=lambda change: change() or False)
+    assert not outcome.ok and "no users" in outcome.message
 
 
 def test_steam_that_does_not_close_changes_nothing(tmp_path):

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The portal checks of a release of the BC250 Windows Suite, as the Nexus Release Tool's buttons run them, and
-# what they leave on this computer:
+# what they leave on the board:
 #
 #   check-release.ps1 local             # before the push: start the portal from this checkout (a checkout has no
 #                                       # built program to install); it installs the apps apps.toml pins from
@@ -11,20 +11,22 @@
 #   check-release.ps1 draft [TAG]       # the device test of a release: the portal's draft release the release
 #                                       # workflow made, downloaded with gh (a draft needs the sign-in)
 #   ... --no-start                      # install only, do not start the portal
-#   ... --keep                          # keep what the test installed: it is this computer's own install from then on
-#   check-release.ps1 restore           # put your own install back, after a test that did not get to it
+#   ... --keep                          # keep what the test installed: it is the board's own install from then on
+#   check-release.ps1 restore           # put the board's own install back, after a test that did not get to it
 #   check-release.ps1 status            # what of the suite is installed here, and whether a test put it there
 #   check-release.ps1 remove [--purge]  # remove the suite: every app and the portal, each with its own installer,
-#                                       # and the apps' shared cache; --purge also removes their settings and state
+#                                       # and the apps' shared cache; --purge also removes their
+#                                       # settings, history and results, and the settings the apps share
 #
-# A test on a computer without the suite removes everything again when the portal closes: the portal, Board Test,
+# A test on a board without the suite removes everything again when the portal closes: the portal, Board Test,
 # Quickfix and the apps installed during the test, and what the portal remembered. It marks its install
 # (TEST-INSTALL in the suite's folder, with the time of the portal's Start-menu entry, which every install writes
-# anew: an install by hand ends the mark), which status shows. A computer that had the suite installed gets it
+# anew: an install by hand ends the mark), which status shows. A board that had the suite installed gets it
 # back: the test saves the installed portal and the releases of Board Test and Quickfix (before-test in the suite's
 # folder), installs the tested portal over it (local: starts the checkout's), and when that portal closes puts the
-# saved ones back and removes the apps installed during the test. An app updated during the test stays updated. --keep makes the tested
-# portal your own; restore does the putting back by hand, after --no-start or a test that was cut short.
+# saved ones back and removes the apps installed during the test. An app updated during the test stays updated.
+# --keep makes the tested portal the board's own; restore does the putting back by hand, after --no-start or a test
+# that was cut short.
 # The release is downloaded into %TEMP%\bc250-release-check\, emptied first. BC250_RELEASE_URL overrides the
 # download address, BC250_DESKTOP_DIR the Desktop folder and BC250_ELEVATED the administrator check (tests). Run it
 # as your own user, not as administrator.
@@ -45,7 +47,7 @@ $SharedSettings = Join-Path $env:APPDATA 'bc250-windows-suite'    # the portal's
 $MenuEntry = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$AppName\$AppName.lnk"
 $DesktopDir = if ($env:BC250_DESKTOP_DIR) { $env:BC250_DESKTOP_DIR } else { [Environment]::GetFolderPath('Desktop') }   # tests
 $DesktopIcon = Join-Path $DesktopDir "$AppName.lnk"
-$Saved = Join-Path $SuiteHome 'before-test'                     # your own install, while a test's portal stands in
+$Saved = Join-Path $SuiteHome 'before-test'                     # the board's own install, while a test's portal stands in
 $Mark = Join-Path $SuiteHome 'TEST-INSTALL'                     # where the test came from, and the entry's time
 
 function Info([string]$Text) { Write-Host '==> ' -ForegroundColor Magenta -NoNewline; Write-Host $Text }
@@ -109,7 +111,7 @@ function Test-TestInstall {
         ((Get-Content -LiteralPath $Mark)[1] -eq (Get-EntryTime))
 }
 
-# Whether your own install is saved and a test's portal stands in its place: the save is there and names the entry
+# Whether the board's own install is saved and a test's portal stands in its place: the save is there and names the entry
 # as it is (an install by hand since ends it), or the test's install did not get as far as naming it.
 function Test-SavedOwn {
     if (-not (Test-Path -LiteralPath (Join-Path $Saved 'app'))) { return $false }
@@ -148,9 +150,9 @@ function New-Shortcut([string]$Link, [string]$Target) {
     $shortcut.Save()
 }
 
-# Saves your own install before a test goes over it: the portal's program folder, what the portal remembers of the
+# Saves the board's own install before a test goes over it: the portal's program folder, what the portal remembers of the
 # apps, which apps are installed and whether the Desktop shortcut is there. The tested portal installs its own Board
-# Test and Quickfix and drops the releases kept of yours: those releases are saved too, to install them again.
+# Test and Quickfix and drops the releases kept of the board's: those releases are saved too, to install them again.
 function Save-Own {
     if (Test-Path -LiteralPath $Saved) { Remove-Item -LiteralPath $Saved -Recurse -Force }
     New-Item -ItemType Directory -Path $Saved | Out-Null
@@ -176,8 +178,8 @@ function Uninstall-App($App, [string[]]$Options) {
     return $true
 }
 
-# Puts your own install back: removes the apps installed during the test, puts the saved program folder back with
-# its shortcuts, installs your Board Test and Quickfix again from their saved releases, and gives the portal back
+# Puts the board's own install back: removes the apps installed during the test, puts the saved program folder back with
+# its shortcuts, installs the board's Board Test and Quickfix again from their saved releases, and gives the portal back
 # what it remembered of the apps, of Board Test and Quickfix as before the test. An app that was there before and was
 # updated during the test stays as it is, with its record.
 function Restore-Own {
@@ -243,7 +245,7 @@ tmp.replace(path)
     Invoke-Python $code @($Records, $Saved)
     Remove-Item -LiteralPath $Saved -Recurse -Force
     if ($failed) { Die 'Not everything the test installed could be removed: see above.' }
-    Info 'Your own install is back.'
+    Info "The board's own install is back."
 }
 
 function Show-Status {
@@ -254,10 +256,10 @@ function Show-Status {
         if (Test-TestInstall) {
             Write-Host "Portal ${version}: a test install ($((Get-Content -LiteralPath $Mark)[0]))"
         } elseif (Test-SavedOwn) {
-            Write-Host ("Portal ${version}: a test's portal, over your own install ($(Get-PortalVersion (Join-Path $Saved 'app'))): " +
+            Write-Host ("Portal ${version}: a test's portal, over the board's own install ($(Get-PortalVersion (Join-Path $Saved 'app'))): " +
                         'check-release.ps1 restore puts that back')
         } else {
-            Write-Host "Portal ${version}: your own install (by hand, or kept from a test)"
+            Write-Host "Portal ${version}: the board's own install (by hand, or kept from a test)"
         }
     } else {
         Write-Host 'Portal: not installed'
@@ -301,16 +303,16 @@ function Finish([string]$Where) {
     if ($script:isSaved) {
         Set-Content -LiteralPath (Join-Path $Saved 'entry-time') -Value (Get-EntryTime) -Encoding Ascii
     } elseif ($script:own) {
-        Info 'The suite was installed here already: what this test installed stays, as your own install.'
+        Info "The suite was installed here already: what this test installed stays, as the board's own install."
     } elseif ($script:keep) {
-        Info 'Kept (--keep): what this test installed stays, as your own install.'
+        Info "Kept (--keep): what this test installed stays, as the board's own install."
     } else {
         New-Item -ItemType Directory -Force -Path $SuiteHome | Out-Null
         Set-Content -LiteralPath $Mark -Value @("$Where, $(Get-Date -Format 'dd-MM-yyyy HH:mm')", (Get-EntryTime)) -Encoding Ascii
     }
     if (-not $script:start) {
         if (Test-TestInstall) { Info 'A test install: check-release.ps1 remove takes it away again.' }
-        if ($script:isSaved) { Info 'Your own install is saved: check-release.ps1 restore puts it back.' }
+        if ($script:isSaved) { Info "The board's own install is saved: check-release.ps1 restore puts it back." }
         exit 0
     }
     if (-not $script:isSaved -and -not (Test-TestInstall)) {
@@ -319,7 +321,7 @@ function Finish([string]$Where) {
         exit 0
     }
     if ($script:isSaved) {
-        Info 'Starting the portal. Close it to finish: the test then puts your own install back.'
+        Info "Starting the portal. Close it to finish: the test then puts the board's own install back."
     } else {
         Info 'Starting the portal. Close it to finish: the test then removes what it installed.'
     }
@@ -327,7 +329,7 @@ function Finish([string]$Where) {
     Start-Sleep -Seconds 3                  # a portal that starts itself again (its Restart) is back within this
     while (Get-PortalProcesses) { Start-Sleep -Seconds 2 }
     if ($script:isSaved) {
-        Info 'The portal is closed: putting your own install back'
+        Info "The portal is closed: putting the board's own install back"
         Restore-Own
     } else {
         Info 'The portal is closed: removing the test install'
@@ -355,7 +357,7 @@ $elevated = if ($env:BC250_ELEVATED) { $env:BC250_ELEVATED -eq '1' } else {
 if ($elevated) { Die 'Run this as your own user, not as administrator.' }
 if ($Purge -and $Mode -ne 'remove') { Die '--purge only goes with remove.' }
 
-# The suite is your own when a portal is installed that no test marked. A test over it saves it first, to put it
+# The suite is the board's own when a portal is installed that no test marked. A test over it saves it first, to put it
 # back when the tested portal closes: not with --keep, and not again when an earlier test's save still waits.
 $script:own = (Test-Path -LiteralPath $Program) -and -not (Test-TestInstall)
 $script:isSaved = $false
@@ -364,12 +366,12 @@ if (($Mode -in 'release', 'draft' -or ($Mode -eq 'local' -and $script:start)) -a
         if (Test-Path -LiteralPath $Saved) { Remove-Item -LiteralPath $Saved -Recurse -Force }
     } elseif (Test-SavedOwn) {
         $script:isSaved = $true
-        Info "An earlier test's portal is installed: your own install is still saved, and comes back after this test."
+        Info "An earlier test's portal is installed: the board's own install is still saved, and comes back after this test."
     } else {
         Close-Portal
         Save-Own
         $script:isSaved = $true
-        Info 'The suite is installed here: saved your own install, to put it back after the test.'
+        Info "The suite is installed here: saved the board's own install, to put it back after the test."
     }
 }
 
@@ -387,7 +389,7 @@ switch ($Mode) {
     'local' {
         # The portal from this checkout: it installs the apps apps.toml pins from their GitHub releases. A checkout
         # has no built program to install, so the installed portal, if any, stays in its place. When the portal
-        # closes, your own install comes back as after a release's test; on a computer without the suite, what the
+        # closes, the board's own install comes back as after a release's test; on a board without the suite, what the
         # test installed goes, with what the portal remembered.
         if (-not $script:start) { Info 'Nothing to install: local starts the portal from this checkout.'; exit 0 }
         $before = @(Get-InstalledApps | ForEach-Object { $_.Key })
@@ -396,14 +398,14 @@ switch ($Mode) {
         if ($script:keep) {
             Info "Starting the portal from this checkout ($Repo). Kept (--keep): what it installs stays."
         } elseif ($script:isSaved) {
-            Info "Starting the portal from this checkout ($Repo). Close it to finish: the test then puts your own install back."
+            Info "Starting the portal from this checkout ($Repo). Close it to finish: the test then puts the board's own install back."
         } else {
             Info "Starting the portal from this checkout ($Repo). Close it to finish: the test then removes what it installed."
         }
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'portal\run.ps1')
         if ($script:keep) { exit 0 }
         if ($script:isSaved) {
-            Info 'The portal is closed: putting your own install back'
+            Info "The portal is closed: putting the board's own install back"
             Restore-Own
             exit 0
         }

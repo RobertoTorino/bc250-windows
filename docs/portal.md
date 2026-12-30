@@ -499,22 +499,24 @@ that install, the Development tab's tile opens it too.
 
     - the board
     - the BIOS, with UEFI and Secure Boot
-    - the CPU, with its model, the cores and threads, the top clock and the clock at that moment
-    - each GPU, with its name, chip, PCI ID and driver version
+    - the CPU, with its model, the cores and threads, the top clock, the clock of the fastest core at that moment and
+      the microcode
+    - each GPU, with its name, chip, PCI ID, driver version, VRAM, shared memory, VBIOS and PCIe link
     - the memory Windows can use, the memory installed and the page file
     - the drives, with the free space in your home folder
-    - the monitors in use, by name
+    - the monitors in use, by name, each with its preferred mode
     - the resolution, refresh rate and scale of each screen in use
-    - the sound cards
-    - the network adapters, with the link speed of one in use
-    - the USB devices
-    - the keyboards and pointing devices
+    - the sound cards, with the numbers of their codec
+    - the network adapters and Bluetooth controllers, with their driver, and the link of each adapter
+    - the USB devices, with their speed
+    - the input devices, such as keyboards, mice and controllers, each with its bus, such as USB, Bluetooth or PS/2
+    - the sensors, with the temperatures, the fan speeds, the chip's power and the GPU's clock and voltage at that
+      moment
     - the OS, with its version
 
-    It shows no temperatures or fan speeds. The portal asks Windows for it all each time the window opens, which
-    takes a few seconds. What a system does not report is left out. **Copy** puts it
-    all on the clipboard as text, for an issue or a forum post. It holds nothing personal. It has no host or user
-    name, no serial numbers, and no MAC or IP addresses.
+    The portal asks Windows for it all each time the window opens, which takes a few seconds. What a system does not
+    report is left out. **Copy** puts it all on the clipboard as text, for an issue or a forum post. It holds nothing
+    personal. It has no host or user name, no serial numbers, and no MAC or IP addresses.
 
 ## Install
 
@@ -593,7 +595,8 @@ start it with its own `run.ps1`.
 
 To install the portal, build its release on Windows with `tools/build_release.py`. A portal tag needs `--bundle`
 with a folder that holds the releases of Board Test and Quickfix. Then run the `install.ps1` of the unpacked zip.
-It installs Board Test and Quickfix first, from the zip's `bundled` folder.
+It installs Board Test and Quickfix first, from the zip's `bundled` folder. When one of them is missing there, it
+says so and installs nothing.
 
 ## apps.toml and releases
 
@@ -610,7 +613,7 @@ describes its fields. CI checks these rules with
   [Withdrawing a release](#withdrawing-a-release) describes. It is not for the required apps, Board Test and
   Quickfix, which are always installed.
 - **Required apps.** `required = true` marks an app that the portal installs with itself and lists without
-  Uninstall. These are Board Test, with the key `check`, and BC-250 Quickfix. Board Test is always the first tile. A
+  Uninstall. These are Board Test, with the key `check`, and Win Quickfix. Board Test is always the first tile. A
   portal release bundles the pinned release of each one.
 - **Quickfixes.** An app made of small quickfixes lists them as `[[apps.<key>.quickfixes]]` tables. Each table has a
   key, name, summary and launch. A quickfix that changes the board also has `changes_board` with its `board_change`.
@@ -677,8 +680,8 @@ For a release by hand, follow these steps before the portal tag:
 2. Run `tools\check-release.ps1 local`. It starts the portal from this checkout, through `portal\run.ps1`. That is
    this portal version, with its new pins in `apps.toml`. It installs the apps from their pinned releases. It
    refuses a download unless its checksum matches the pin. A checkout has no built program, so the installed portal
-   stays in its place. When the portal closes, the test cleans up as a release's test does. Your own install comes
-   back, with your Board Test and Quickfix. On a computer without the suite, the apps the test installed go, with
+   stays in its place. When the portal closes, the test cleans up as a release's test does. The board's own install comes
+   back, with its Board Test and Quickfix. On a board without the suite, the apps the test installed go, with
    what the portal remembered. `--keep` keeps what it installed.
 3. The apps whose pin changed show an orange dot and an orange **Update** in their menu. Update them, then open each one and
    check that it starts and works. Afterward, the orange dots and the update count in the header are gone.
@@ -703,17 +706,17 @@ replace a running program. Then it starts the portal. Check that the portal star
 one, and that the apps install. A portal from the checkout shows an orange banner at the top, "Local build". The
 published release has none.
 
-A test cleans up after itself. On a computer without the suite, the test marks what it installs as a test's. It
+A test cleans up after itself. On a board without the suite, the test marks what it installs as a test's. It
 removes that again when the portal closes. That covers the portal and the apps installed during the test. A
-computer that had the suite installed gets it back. The test saves the installed portal and puts it back when the
-tested portal closes. Your Board Test and Quickfix are installed again then, from the releases the test saved.
-`--keep` keeps what a test installed. Installing by hand afterward makes it your own.
+board that had the suite installed gets it back. The test saves the installed portal and puts it back when the
+tested portal closes. The board's Board Test and Quickfix are installed again then, from the releases the test saved.
+`--keep` keeps what a test installed. Installing by hand afterward makes it the board's own.
 
 ```powershell
 tools\check-release.ps1 status            # what of the suite is installed, and whether a test put it there
 tools\check-release.ps1 restore           # put back the install a test went over, when the test did not
 tools\check-release.ps1 remove            # remove every app, the portal, Board Test and Quickfix; settings stay
-tools\check-release.ps1 remove --purge    # their settings and state too: nothing of the suite is left
+tools\check-release.ps1 remove --purge    # their settings, history and results too: nothing of the suite is left
 ```
 
 `remove` runs each part's own installer to remove it. The portal's installer then asks nothing. With everything

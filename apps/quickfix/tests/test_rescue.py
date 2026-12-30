@@ -247,3 +247,30 @@ def test_the_service_loads_no_qt():
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                          env={**os.environ, "PYTHONPATH": paths})
     assert out.stdout.strip() == "[]", out.stderr
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows' shortcuts")
+def test_a_shortcut_that_does_not_start_this_app_is_reported(tmp_path):
+    installed, other = tmp_path / "app" / "Win-Quickfix.exe", tmp_path / "venv" / "Scripts" / "pythonw.exe"
+    for program in (installed, other):
+        program.parent.mkdir(parents=True)
+        program.write_bytes(b"MZ")
+    shortcut = rescue.link(tmp_path)
+    assert rescue.shortcut_program(shortcut) is None and rescue.problem(shortcut, installed) == ""      # turned off
+    rescue.platform.make_shortcut(shortcut, installed, rescue.FLAG)
+    assert rescue.shortcut_program(shortcut) == installed and rescue.problem(shortcut, installed) == ""
+    rescue.platform.make_shortcut(shortcut, other, rescue.FLAG)
+    assert "another copy" in rescue.problem(shortcut, installed)
+    config = tmp_path / "venv" / "pyvenv.cfg"
+    config.write_text(f"home = {tmp_path}\nversion = 3.15\n", encoding="utf-8")
+    assert "another copy" in rescue.problem(shortcut, installed)
+    config.write_text(f"home = {tmp_path / 'gone'}\nversion = 3.15\n", encoding="utf-8")
+    assert "its Python is gone" in rescue.problem(shortcut, installed)
+    other.unlink()
+    assert "its program is gone" in rescue.problem(shortcut, installed)
+
+
+def test_a_file_that_is_no_shortcut_is_no_problem(tmp_path):
+    shortcut = rescue.link(tmp_path)
+    shortcut.write_bytes(b"not a shortcut")
+    assert rescue.shortcut_program(shortcut) is None and rescue.problem(shortcut, tmp_path / "x.exe") == ""

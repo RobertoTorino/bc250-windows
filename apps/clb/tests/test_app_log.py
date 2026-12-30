@@ -63,3 +63,10 @@ def test_a_sign_in_that_fails(log, qapp, signed_in):  # noqa: F811
     window, _transport = signed_in
     window._signed_in((False, "The code is no longer valid."))
     assert log()[-1:] == [line("RESULT", "Not signed in: The code is no longer valid.", "ERROR")]
+
+
+def test_a_sign_in_the_user_cancels_is_no_error(log, qapp, signed_in):  # noqa: F811
+    window, _transport = signed_in
+    window.cancel_sign_in = True
+    window._signed_in((False, "Signing in was canceled."))
+    assert log()[-1:] == [line("RESULT", "Not signed in: Signing in was canceled.")]

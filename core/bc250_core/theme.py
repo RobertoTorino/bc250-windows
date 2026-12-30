@@ -135,6 +135,7 @@ class Theme:
     menu: str = ""      # a menu's background, a right-click one too; "" leaves Qt's own
     red: str = ""       # a failure's color; "" is our orange, as in the suite (owner, 05-12-2026: no red)
     round_symbols: bool = True      # the info and refresh symbols in CU Unlock's look; False: filled in the accent
+    check: str = ""     # what Fusion draws a check box's frame from, a bit darker; "" is the window's color
     portal: PortalColors | None = None  # the portal's own colors (PORTAL_THEMES); None in a theme the portal never uses
     waves: WaveLook | None = None       # slow wave lines behind the portal's view (core's waves.py); None: none
     particles: ParticleLook | None = None   # the falling particles the Particles pill offers; None: not offered
@@ -183,6 +184,8 @@ THEMES: dict[str, Theme] = {
     for name, t in PORTAL_THEMES.items()
 }
 DEFAULT_THEME = "portable"
+# The dark themes' gray window before 04-12-2026, for an app that keeps it.
+GRAY_WINDOW = {"gunmetal": "#2b2f34", "gunmetal-waves": "#2b2f34", "warm": "#35332f"}
 
 
 def theme_file() -> Path:
@@ -215,6 +218,7 @@ THEME = THEMES[theme_name()]
 # Result colors and a purple. A state shows as a colored edge or dot on the theme's surfaces.
 GREEN, ORANGE, BLUE, GREY = "#2e7d32", "#ef6c00", "#1565c0", "#3a3f4b"
 RED = ORANGE                    # no red: our orange takes its place, in the apps and the portal (owner, 05-12-2026)
+LED_RED = "#c62828"             # a red that is a fact, not a state: the color of a real LED
 # The exception to "no red" (owner, 06-12-2026): the second step of a state that has two, past the orange one, so the
 # steps differ. A temperature from 90 °C in System Overlay, a battery at 10 % or less in the Controller Manager.
 ALARM_RED = "#c62828"
@@ -351,6 +355,11 @@ QMenu::separator {{ height:1px; background:{ring(theme)}; margin:4px 8px; }}
 def apply_theme(app: QApplication, extra: str = "", theme: Theme = THEME) -> None:
     """The theme's palette and style sheet on *app*, with *extra* (the app's own app-wide sheet) after it."""
     app.setPalette(palette(theme))
+    if theme.check:
+        boxes = palette(theme)
+        boxes.setColor(QPalette.ColorRole.Window, QColor(theme.check))
+        for kind in ("QCheckBox", "QAbstractItemView"):
+            app.setPalette(boxes, kind)
     app.setStyleSheet(stylesheet(theme) + extra)
 
 

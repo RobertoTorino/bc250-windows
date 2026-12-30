@@ -10,11 +10,13 @@ them. Nothing on the computer changes, and it needs no administrator rights.
 | Row | What it shows | Source |
 |---|---|---|
 | CPU | load over the last second and the average core clock | Windows' CPU times, the counter Processor Information |
-| GPU | load over the last second, of the busiest engine, as Task Manager shows it | the counter GPU Engine |
+| GPU | load over the last second, of the busiest engine, as Task Manager shows it, and the clock | the counter GPU Engine, the board's GPU driver |
 | Chip power | what the whole chip draws: CPU, GPU and the rest together | AMD's graphics driver, else the board's GPU driver |
+| GPU volt | the GPU's core voltage | the board's GPU driver |
 | VRAM | used / total of the GPU's own memory | the counter GPU Adapter Memory, the graphics driver |
 | RAM | used / total | Windows' memory status |
 | Screen | the resolution, scale and refresh rate of the screen the window is on | Qt |
+| Fan | the fastest spinning fan. Hover it to see every fan. | the board's GPU driver |
 | CPU temp | the CPU's temperature | AMD's graphics driver, else the board's GPU driver |
 | GPU temp | the GPU's temperature | AMD's graphics driver, else the board's GPU driver, else the graphics driver as Task Manager reads it |
 | NVMe temp | the warmest NVMe drive | the drive's health log |
@@ -29,7 +31,9 @@ BC-250, the board's GPU driver reports them through its tool `bc250kmd_cli.exe`.
 second. Without either, these rows show "—", and hovering one says why. The GPU temperature then comes from the
 graphics driver, as Task Manager reads it.
 
-The board's GPU driver also reports the GPU's clock and voltage and the fan. The overlay has no rows for them yet.
+The GPU's clock and voltage and the fan come from the same tool. On another computer the GPU row shows the load
+only, and the rows GPU volt and Fan show "—".
+
 Windows has no source of the board's rails or voltage regulators for a user without administrator rights.
 
 A row shows "—" when Windows does not offer its value. Temperatures turn amber from 80 °C and orange from 90 °C.
@@ -102,6 +106,7 @@ The app collects no personal data and sends none. It makes no network requests.
 
 - **Chip power and CPU temp show "—":** AMD's graphics driver library is not installed, or the driver does not report
   these values.
+- **GPU volt and Fan show "—":** the board's GPU driver is not installed.
 - **GPU shows "—":** Windows has no GPU Engine counters for the graphics driver.
 - **VRAM shows only what is in use:** the graphics driver does not say how much memory the GPU has.
 - **A game covers the overlay:** the game runs in exclusive fullscreen. Choose windowed or borderless in the game.

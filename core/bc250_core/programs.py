@@ -149,12 +149,13 @@ def text(found: list[Program]) -> str:
     return "Uses memory now: " + ", ".join(f"{program.name} {size(program)}" for program in found[:3]) + "." if found else ""
 
 
-def close(chosen: list[Program]) -> None:
+def close(chosen: list[Program], run: Callable[[list[str]], object] = processes.start) -> None:
+    """Asks the windows of each program to close. *run* starts Steam's own command."""
     import ctypes
     open_now = windows()
     for program in chosen:
         if program.key == STEAM:
-            processes.start(shutdown_command())
+            run(shutdown_command())
             continue
         for pid in program.pids:
             for window in open_now.get(pid, []):

@@ -93,6 +93,19 @@ def test_start_and_stop(recordings, monkeypatch):
     assert fake.actions == [("start",), ("stop",)] and "next second" in w.line.text()
 
 
+def test_a_recorder_with_older_code_is_named(recordings):
+    fake = Fake(running=True, current=False)
+    w = window(recordings, fake)
+    assert w.line.text() == main_window.OLDER and "color" in w.line.styleSheet()
+    w.say("Something else.")
+    w.refresh()
+    assert w.line.text() == "Something else."               # it takes no other message's place
+    w.say(main_window.OLDER)
+    fake.state = control.State(running=True)
+    w.refresh()
+    assert w.line.text() == ""
+
+
 def test_a_failed_start_says_why(recordings, monkeypatch):
     monkeypatch.setattr(main_window.QTimer, "singleShot", lambda *a: None)
     fake = Fake()

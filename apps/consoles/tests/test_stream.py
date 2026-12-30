@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from consoles_link import launchspec, stream, tkproto
+from consoles_link import jobs, launchspec, stream, tkproto
 from consoles_link.rpcrypt import RPCrypt
 from consoles_link.target import Target
 
@@ -109,6 +109,32 @@ def test_a_core_without_decoder_is_noted():
     connection._on_frame({"fec": False, "frames_lost": 0}, b"frame")
     assert connection.decoder is None and connection.stats.decoded == 0 and connection.stats.frames == 1
     assert "This native core has no video decoder" in connection.log[0]
+
+
+@pytest.mark.parametrize("on_gpu", [True, False])
+def test_the_log_and_the_summary_say_what_decodes(on_gpu):
+    """Direct3D 11 opens on a graphics driver without video decoding too; FFmpeg then decodes on the processor."""
+    class Decoder:
+        hw, hw_error = True, None
+
+        def __init__(self, codec, hw):
+            pass
+
+        def decode(self, sample):
+            return [{"width": 160, "height": 96, "hw": on_gpu}]
+
+    class Core:
+        DECODER, FFMPEG_VERSION = True, "7"
+    Core.Decoder = Decoder
+    connection = stream.StreamConnection("127.0.0.1", Target.PS4_10, SESSION_ID, None, core=Core())
+    connection.audio = tkproto.AudioHeader(2, 16, 48000, 480)
+    connection._open_decoder()
+    assert "the GPU where its driver can (D3D11VA or DXVA2)." in connection.log[0]
+    for _ in range(2):
+        connection._on_frame({"fec": False, "frames_lost": 0}, b"frame")
+    said = [line for line in connection.log if "The processor decodes the pictures" in line]
+    assert len(said) == (0 if on_gpu else 1)
+    assert f"2 decoded ({'GPU' if on_gpu else 'software'})" in jobs._stream_summary(connection, 1.0)
 
 
 @pytest.fixture

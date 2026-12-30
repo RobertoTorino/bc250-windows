@@ -75,7 +75,7 @@ CI's `rules` job checks the rest:
 
 - `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore` in every folder
 - LF line endings
-- executable `.sh` files
+- executable `.sh` files, which `bash -n` can read
 
 ## The package
 
@@ -268,7 +268,7 @@ Menus and questions come from `full/popups.py`, at a size to read from the couch
 for a message or a question. `yes=` and `no=` name its buttons. All of them have the window's own black behind them.
 An app without `FullWindow` calls `fit_screen()` once, which sets their size by the screen. The test
 `tools/tests/test_large_popups.py` fails on an app that uses Qt's own small menu or message instead. The module `full/before.py` asks before a game what to
-close, and closes it.
+close. Its `close()` closes the programs, and `close_then()` also waits until they are gone.
 
 ### One step as administrator
 
@@ -623,6 +623,9 @@ check. The tests of `tools/check-release.ps1` set both too.
     - It provides a `qapp` fixture.
     - It points QSettings, `%LOCALAPPDATA%` and `%APPDATA%` at a temp folder, so tests never touch your settings.
     - It keeps the settings in `.ini` files there, never in the registry.
+- **PyQt6 modules first:** `conftest.py` imports every PyQt6 module the folder uses before a widget exists.
+  The modules are in its `for module in (...)` line. A PyQt6 module imported for the first time while widgets
+  exist can crash Python. `tools/tests/test_qt_imports.py` names each module a `conftest.py` misses.
 - **Fakes stand in for the board.** Fake readings of Windows, fake downloads and fake programs take its place. Data recorded on a
   real board makes good fixtures. Tests also cover other setups.
 - **Every app has `tests/`** and a `requirements-dev.txt`, which is its `requirements.txt` plus pytest. CI reads
@@ -644,6 +647,8 @@ check. The tests of `tools/check-release.ps1` set both too.
     - The portal's `Sources` refuses a copy of the zip with one byte changed.
     - It installs again from the small zip, and checks that Qt is one file with two links.
     - The install and uninstall commands of the app's entry in `portal/apps.toml` run in the unpacked folder.
+    - It builds Win Board Test's release too. The built program must know the checksum of its test engine, and a
+      changed engine must be blocked.
 - **`./test.sh`** runs every test folder in the repository. These are core, tools, `dev/`, the portal and the
   apps.
 
@@ -780,10 +785,13 @@ After the generator, what is left is the app itself:
 | Packages and `images/` at the app root, no wrapper folder | `tools/tests/test_layout.py` |
 | `install.ps1` at the app root, with the standard options, refusing an administrator, no registry | `tools/tests/test_layout.py` |
 | Every app has `tests/` and `requirements-dev.txt`, and CI runs them | `tools/tests/test_layout.py` |
-| `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore` in every folder, LF line endings and executable scripts | CI's `rules` job |
+| `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore` in every folder, LF line endings and executable scripts that `bash -n` can read | CI's `rules` job |
 | Version copies equal `VERSION` | `tools/check_versions.py` |
 | Every app and portal entry has an installer test, and CI runs it | `tools/tests/test_installer_tests.py` |
+| Windows PowerShell can read every `.ps1` script | `tools/tests/test_installer_tests.py` |
 | No app carries a copy of a core module | `tools/tests/test_no_core_copies.py` |
+| Every `conftest.py` imports its folder's PyQt6 modules before a widget exists | `tools/tests/test_qt_imports.py` |
+| Escape and a controller work every app that opens a window | `tools/tests/test_layout.py` |
 | Nexus Dependencies' catalog matches the requirements files, the portal's apps, and the tools the apps, core and the portal use | `dev/deps/tests/test_dependencies.py` |
 | Every app, the portal and the development apps start through core and log their start, their errors and their end | `tools/tests/test_app_logs.py` |
 | `portal/apps.toml` rules and version bumps | `tools/check_manifest.py` |

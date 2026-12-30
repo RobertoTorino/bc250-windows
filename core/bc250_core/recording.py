@@ -50,6 +50,7 @@ PICTURE_EXTENSION = ".png"              # a screenshot: nothing of the picture i
 GRABBER = "gdigrab"                     # ffmpeg's input that reads the screen with the processor
 TIMEOUT = 10                            # s, for one ffmpeg question and for a screenshot
 STOP_WAIT = 10                          # s ffmpeg gets to close the file
+CLOSED = (0, 255)                       # ffmpeg's exit codes when it closed the file; after any other it has no length
 UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')       # not in a file's name, also not on a FAT or NTFS drive
 NO_WINDOW = 0x08000000                  # CREATE_NO_WINDOW: ffmpeg without a console window over the game
 
@@ -516,7 +517,7 @@ class Recording:
 
     def stop(self, wait: float = STOP_WAIT) -> int | None:
         """ffmpeg asked to close the file ("q"), ended when it takes longer than *wait*; then the sound. Its exit
-        code, None when it had to be ended (the video is then repaired)."""
+        code, None when it had to be ended. A video it did not close is repaired."""
         if self.process is None:
             return None
         code: int | None
@@ -533,7 +534,7 @@ class Recording:
             self.process.wait()
             code = None
         self._drop_sound()
-        if code is None and saved(self.path):
+        if code not in CLOSED and saved(self.path):
             repair(self.ffmpeg, self.path, self.run)
         return code
 

@@ -49,7 +49,7 @@ from . import applog
 POLL_MS = 30
 GRACE_S = 0.5                   # the controller counts once the app has had the focus this long (the press that
                                 # closed another)
-# What SDL reads when it starts, gone from the environment again after (the names core's platform.py lists)
+# What SDL reads when it starts, gone from the environment again after
 # RAWINPUT and WGI, two of SDL's ways to find controllers on Windows, took 12% of a core all the time, also while nothing
 # read the controller (measured 20-12-2026 with a DualSense Edge). HIDAPI, XInput and DirectInput stay on.
 SDL_VARIABLES = {"SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy", "SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS": "1",

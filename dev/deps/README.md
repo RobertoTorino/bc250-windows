@@ -13,6 +13,8 @@ shows the updates of the machine:
 - what winget can upgrade
 - Rust, when rustup is installed
 - the development venv
+- the firmware and the emulators the suite's apps work with
+- the releases the apps pin
 
 **Fix** installs what is missing, outdated or newer. It shows every command first and asks. An hourly notification
 tells you when something needs you. Nexus Dependencies is a development app. It runs from the checkout it lives in and has no

@@ -287,6 +287,14 @@ other.
   `tools/text_check.py` lists every hint that is too long.
 - **A title is one line** (owner, 22-12-2026). The name of an app or a quickfix fits on one line of its tile in the
   portal. `portal/tests/test_titles.py` fails on a longer one.
+- **Text in a state color sits on a dark surface** in the next lighter tint of the same hue. These are Material's 300
+  tints: orange `#ffb74d`, for errors too, green `#81c784`, blue `#64b5f6` and purple `#ce93d8`. The state fills read
+  poorly as text on the dark views. The log in Win Board Test uses them.
+- **Brand and hardware colors stay what they are.** These are:
+  - PlayStation's face-button colors in Win Controller Manager
+  - the pure colors of the light bar in Win Controller Manager
+  - a game's own artwork
+  - the red `#c62828` of a real LED, `LED_RED` in `theme.py`
 - **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
   into the family it belongs to, or it needs a reason here.
 
@@ -314,25 +322,47 @@ FAMILIES = [
     ("Red", [
         ("#c62828", "family", "Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and "
                               "the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System "
-                              "Overlay."),
+                              "Overlay. A real LED's red has it too, `LED_RED`."),
+        ("#e8505b", "brand", "PlayStation's circle, for Win Controller Manager's circle button."),
+        ("#ff2020", "hardware", "The light bar's red."),
     ]),
     ("Orange and yellow", [
         ("#ef6c00", "family", "Warn and bad: failed, an error or a problem. A toggle button while its state is on "
                               "uses it too."),
         ("#f57c00", "family", "A toggle button that is on, and a button that deletes, under the pointer or pressed."),
         ("#fdd835", "family", "Running."),
+        ("#ffb74d", "tint", "Orange text on a dark surface. Win Board Test's log uses it for warnings and errors, and "
+                            "Win SFTP Tools for password advice not followed."),
+        ("#ff9833", "tint", "The words and lines of what is slower in Win Game Benchmark."),
+        ("#d28e05", "deviation", "Windows' bars and line in Win Game Benchmark, a darker amber that a color-blind "
+                                 "person can tell from Bazzite's purple."),
         ("#ffb97f", "line", "The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter."),
         ("#ffd9b0", "line", "The hot center of the particles in Gunmetal."),
     ]),
     ("Green", [
         ("#2e7d32", "family", "Ok: passed and valid."),
+        ("#81c784", "tint", "Green text on a dark surface. Win Board Test's log uses it for success, and Win SFTP "
+                            "Tools for password advice followed."),
+        ("#66bb6a", "tint", "The words and lines of what is faster in Win Game Benchmark."),
+        ("#3dbf9c", "brand", "PlayStation's triangle, for Win Controller Manager's triangle button."),
+        ("#10d040", "hardware", "The light bar's green."),
     ]),
     ("Blue", [
         ("#1565c0", "family", "Info. A header box or pill in the neutral state has it as its edge."),
+        ("#64b5f6", "tint", "Blue text on a dark surface, for the info lines of Win Board Test's log."),
+        ("#6f9fe8", "brand", "PlayStation's cross, for Win Controller Manager's cross button. The square is "
+                             "`#e48fc0`."),
+        ("#1f3e9c", "brand", "BIOS Reader's bar and selection, with `#0b2a8a` and `#10205a`. Together they look like a "
+                             "classic BIOS screen."),
+        ("#0050ff", "hardware", "The light bar's blue, the default."),
         ("#1d4f91", "brand", "Steam artwork drawn from an icon: the accent when the icon gives no bright color."),
     ]),
     ("Purple", [
         ("#6a1b9a", "family", "A color core offers for the edge of a box."),
+        ("#ce93d8", "tint", "Purple text on a dark surface, for the hints in Win Board Test's log."),
+        ("#ba68c8", "deviation", "Bazzite's bars and line in Win Game Benchmark, a purple light enough for the dark "
+                                 "window."),
+        ("#a020f0", "hardware", "The light bar's purple."),
         ("#aa2bf6", "line", "The bright line in the middle of Gunmetal Waves' purple lines, the purple 60 % lighter."),
     ]),
 ]
@@ -509,22 +539,58 @@ STYLESHEETS = {
 OTHER_TEXT = [
     ("#c0c0c0", "Portal: the hint over the Portal Tour's video, on black."),
     ("#1b1b1b", "Nexus Release Tool: a note on a state color."),
+    ("#8a8a8a", "Nexus Release Tool: a main button that is off."),
     ("#2e7d32", "Installer Tests: passed."),
     ("#ffb74d", "SFTP: the password warning, and the password rules not met."),
     ("#81c784", "SFTP: the password rules met."),
+    ("#0b2a8a", "BIOS Reader: the screen's text."),
+    ("#10205a", "BIOS Reader: subtitles."),
+    ("#ffffff", "BIOS Reader: tabs, crumbs, the legend and the selection."),
+    ("#6e6e6e", "BIOS Reader: hidden items."),
+    ("#7d7d8c", "BIOS Reader: locked items."),
 ]
 OTHER_BLOCKS = [
     ("#04060c", "Portal: the intro's backdrop, `PORTAL_COLORS.intro_backdrop`."),
     ("#1b1b1b", "Portal: the outline of the update badge on a tile, `PORTAL_COLORS.mark_edge`."),
     ("#000000", "Portal: behind the hint over the Portal Tour's video, `PORTAL_COLORS.tour_backdrop`."),
     ("#80808028", "Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`."),
+    ("#1f3e9c", "BIOS Reader: the bar and the selection."),
+    ("#c6c6c6", "BIOS Reader: the screen."),
+    ("#3dbf9c", "Win Controller Manager: the triangle button."),
+    ("#e8505b", "Win Controller Manager: the circle button."),
+    ("#6f9fe8", "Win Controller Manager: the cross button."),
+    ("#e48fc0", "Win Controller Manager: the square button."),
+    ("#0050ff", "Win Controller Manager: the light bar's blue, the default."),
+    ("#ff2020", "Light bar: red."),
+    ("#10d040", "Light bar: green."),
+    ("#a020f0", "Light bar: purple."),
+    ("#ffffff", "Light bar: white."),
+    ("#2b2f34", "The window of Gunmetal and Gunmetal Waves before 04-12-2026, `GRAY_WINDOW`, for an app that keeps it."),
+    ("#35332f", "The window of Warm before 04-12-2026, `GRAY_WINDOW`."),
 ]
 
-# Win Game Benchmark: the bars on the page Driver.
+# Win Board Test: the lines of the log.
+CHECK_TEXT = [
+    ("#81c784", "Success."),
+    ("#64b5f6", "Info."),
+    ("#ffb74d", "A warning or an error. There is no red (owner, 05-12-2026)."),
+    ("#ce93d8", "A hint."),
+    ("#90a4ae", "A note."),
+    ("#ffffff", "A heading."),
+]
+
+# Win Game Benchmark: the bars on the page Driver, the two systems' bars and lines, and the drawing of peaks and valleys.
+BENCHMARK_TEXT = [
+    ("#66bb6a", "Words and lines of what is faster."),
+    ("#ff9833", "Words and lines of what is slower."),
+]
 BENCHMARK_BLOCKS = [
     ("#ef6c00", "The bar of a part or a game that is slower."),
     ("#43a047", "The bar of a part or a game that is faster."),
     ("#6b6b6b", "The bar of what stayed the same, and the line of the driver compared with."),
+    ("#ba68c8", "Bazzite's bars and line."),
+    ("#d28e05", "Windows' bars and line."),
+    ("#9a9a9a", "The middle of the peaks' line, where nothing changed."),
 ]
 
 # Win PlayStation Quiz: the full-screen design with the suite's amber, and these on top of it.
@@ -544,6 +610,7 @@ LOGWATCH_TEXT = [
     ("#f5a524", "The word WARNING, and in a line the words that were looked for."),
     ("#909090", "The word INFO, and the small words of the dashboard."),
     ("#000000", "The word CRITICAL, on orange."),
+    ("#c4c4c4", "The small words of the dashboard on a picture."),
 ]
 LOGWATCH_BLOCKS = [
     ("#ef6c00", "The badge behind the word CRITICAL, and the edge of a box that counts CRITICAL or ERROR."),
@@ -551,6 +618,7 @@ LOGWATCH_BLOCKS = [
     ("#0a0a0a", "The search field, and the dashboard's boxes."),
     ("#f5a524", "The edge and the sign of a message on top of the portal, which stands on black."),
     ("#333333", "The dashboard's edge."),
+    ("#555555", "The dashboard's round edge, when it does not fill the screen."),
 ]
 
 GAMING_TEXT = [
@@ -699,14 +767,16 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
                        "whatever the theme, in five colors: black, the amber, green, orange and silver.", GAMING_TEXT,
                        GAMING_BLOCKS))
     out.append(section("Win Game Benchmark", "The full-screen design from `core/bc250_core/full/`, with the suite's "
-                       "amber. These colors are on the page Driver. The words beside each bar say it too, so a color is "
-                       "never the only sign.", [], BENCHMARK_BLOCKS))
+                       "amber. These colors are in its graphs. The words beside each bar say it too, so a color is "
+                       "never the only sign.", BENCHMARK_TEXT, BENCHMARK_BLOCKS))
+    out.append(section("Win Board Test", "The full-screen design from `core/bc250_core/full/`, with the suite's amber. "
+                       "These colors are in its log.", CHECK_TEXT, []))
     out.append(section("Win PlayStation Quiz", "The full-screen design from `core/bc250_core/full/`, with the "
                        "suite's amber. These colors come on top of it.", QUIZ_TEXT, QUIZ_BLOCKS))
     out.append(section("Logwatch Manager", "The full-screen design from `core/bc250_core/full/`, with the suite's amber. "
                        "These colors come on top of it. The words of the levels stand in capitals, so a color is never the "
                        "only sign.", LOGWATCH_TEXT, LOGWATCH_BLOCKS))
-    out.append(section("The portal and the development apps", "", OTHER_TEXT, OTHER_BLOCKS))
+    out.append(section("The portal, the other apps and the development apps", "", OTHER_TEXT, OTHER_BLOCKS))
     out.append(portal_sizes())
     out.append(design_icons.section(ROOT))
     FILES["DESIGN.md"] = "\n".join(out).rstrip("\n") + "\n"

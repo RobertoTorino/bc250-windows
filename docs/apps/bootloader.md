@@ -38,6 +38,8 @@ did not lower the idle power at the wall.
   nothing while Secure Boot is on.
 - **BitLocker suspended.** A changed boot path can make BitLocker ask for the recovery key. The app stops and
   changes nothing while BitLocker protects the system drive.
+- **A BIOS without ACPI fixes of its own.** Tables that are there twice fail to load. **Test** warns when the BIOS
+  version looks modded, and asks whether to continue.
 
 ## Install
 
@@ -68,8 +70,8 @@ It installs:
 - `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader\app`: the program, `EFI-Bootloader.exe`.
 - A Start-menu entry named EFI Bootloader, in the BC250 Windows Suite folder, and a Desktop shortcut.
 
-Installing the app changes nothing on the board. Removing the app leaves the fix on the board. Use **Remove** in
-the window first when you want the fix gone.
+Installing the app changes nothing on the board, and the installer says so. Removing the app leaves the fix on
+the board. Use **Remove** in the window first when you want the fix gone.
 
 ## Using it
 

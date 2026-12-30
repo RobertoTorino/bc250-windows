@@ -10,7 +10,7 @@
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\app: the program (Win-PlayStation-Quiz.exe with the Python, Qt and bc250_core it was
 #    tested with), its LICENSE and THIRD-PARTY-NOTICES.txt.
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-playstation-quiz\scores.json: the quiz scores and trophies.
-#  * %APPDATA%\bc250-windows-suite\win-playstation-quiz.ini: the window size and the music setting.
+#  * %APPDATA%\bc250-windows-suite\win-playstation-quiz.ini: full screen or not, and the music setting.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
 # Nothing goes in the registry.
 # BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
@@ -208,5 +208,5 @@ if ($DesktopShortcut) {
     Remove-IfThere $DesktopIcon
 }
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
-Info 'Steam Big Picture: in the app, open the Menu tile and choose Add to Steam. It writes the non-Steam game for you.'
+Info 'Steam Big Picture: in the app, open the settings and choose Add to Steam. It writes the non-Steam game for you.'
 Remove-Download

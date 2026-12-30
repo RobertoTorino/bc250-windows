@@ -1,3 +1,9 @@
+Changelog: 29-12-2026 22:49:01
+
+Added. Tests 15 and 16 give advice with the events they find, and say so when an event has no known explanation.
+Added. Test 34 shows the last events of the System log before a start without a clean shutdown.
+Fixed. Test 47 named Proton, which Windows does not use.
+
 Changelog: 29-12-2026 23:15:37
 
 Release 0.22.0.

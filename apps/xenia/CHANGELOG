@@ -1,3 +1,9 @@
+Changelog: 30-12-2026 01:02:57
+
+Added. When the window opens without a controller, a Windows notification says so and asks to switch it on or wake it, as in bc250-bazzite.
+Added. The log names the game that the play mode starts.
+Fixed. An error under the tabs and the question before Install show no user name in a path.
+
 Changelog: 29-12-2026 23:15:38
 
 Release 1.5.0.

@@ -25,8 +25,8 @@ servers see your IP address, as any website you open does.
   their window opens. They download the release you install.
 - [Win Upscaler Manager](apps/upscaler.md#privacy) asks for HelixSR's newest releases when its window opens. You can
   turn this off. Its *Get HelixSR* downloads the HelixSR release you pick.
-- [Win Webcam Manager](apps/webcam.md#privacy) downloads the PS5 HD Camera's firmware from a project on GitHub. It
-  does this only with **Download**, after it asked you.
+- [Win Webcam Manager](apps/webcam.md#privacy) downloads the firmware of the PS5 HD Camera or the PS4
+  Camera from a project on GitHub. It does this only with **Download**, after it asked you.
 
 **Sony** (`fwupdater.dl.playstation.net`): [Win Controller Manager](apps/controller.md#the-firmware-update) asks Sony's
 update server for the controllers' latest firmware when its window opens. It asks at most once a day, and you can
@@ -49,6 +49,8 @@ them whether newer versions or known vulnerabilities exist. The rest of its card
 - Those tools talk to their own servers, as they do when you run them yourself.
 - Its emulator and pinned-release cards ask GitHub's API (`api.github.com`) for the emulators' releases. With a
   `gh auth login`, it sends that sign-in's token to GitHub's API only.
+- Its card of the PlayStation firmware asks Sony for its firmware lists and reads Sony's system software pages
+  (`www.playstation.com`). It sends nothing about the board.
 
 **Only when you ask for it:**
 

@@ -517,7 +517,9 @@ def test_steam_ps_button_setting(qapp, config_dir, tmp_path, monkeypatch):
         monkeypatch.setattr(steam_settings, "steam_running", lambda: True)
         _menu(w, "Steam opens").trigger()
         assert ops.calls[-1] == ("steam_guide_focus", False) and len(w.answers.asked) == 1
-        assert not _menu(w, "Steam opens").isChecked()
+        assert not _menu(w, "Steam opens").isChecked() and _menu(w, "Steam opens").isEnabled()
+        w.busy = True                                               # a stream or another job runs
+        assert not _menu(w, "Steam opens").isEnabled() and _menu(w, "Show personal details").isEnabled()
     finally:
         w.close()
 

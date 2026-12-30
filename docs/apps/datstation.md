@@ -167,9 +167,10 @@ and the music are in [Win PlayStation Quiz](quiz.md#development).
 
 - The app runs as your own user. `install.ps1` refuses an administrator's window and installs only into your own
   folders.
-- The only dependency is PyQt6, pinned to a major version (`PyQt6>=6.11,<7`). The release's program carries the
-  PyQt6 and the `bc250_core` it was tested with. [Nexus Dependencies](../development/dashboard.md#deps) lists the
-  version and its known vulnerabilities, from a checkout.
+- The app needs PyQt6 (`PyQt6>=6.11,<7`), and pygame-ce (`pygame-ce>=2.5,<3`) to read a controller. Each is pinned to
+  a major version. The release's program carries both, and the `bc250_core` it was tested with.
+  [Nexus Dependencies](../development/dashboard.md#deps) lists the versions and their known vulnerabilities, from a
+  checkout.
 - The app reads the feed with Python's standard library over HTTPS and parses it with `xml.etree`. It resolves no
   external entities, and it shows titles as plain text only.
 - The app opens a link only when it is HTTPS on a PlayStation host. Windows opens it in your default browser.

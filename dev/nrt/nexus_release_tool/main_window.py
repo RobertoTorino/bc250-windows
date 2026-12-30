@@ -205,7 +205,7 @@ class RemovePage(QWidget):
                                       "ticked")
         self.remove_button.clicked.connect(self.remove)
         self.purge_box = QCheckBox("Also remove settings, history and results")
-        self.purge_box.setToolTip(f"Leave nothing of the suite on this computer ({SCRIPT} remove --purge). Every "
+        self.purge_box.setToolTip(f"Leave nothing of the suite on this board ({SCRIPT} remove --purge). Every "
                                   "app's settings, history and results go too, with the "
                                   "theme, which the apps share. It cannot be undone")
         self.output = StepLog(self, "Remove suite", window.step_wrote, opens=False)   # lines while you click

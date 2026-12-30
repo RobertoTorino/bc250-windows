@@ -108,10 +108,6 @@ def say(text: str = "") -> None:
     print(text, flush=True)
 
 
-def hdr(text: str) -> None:
-    say(f"\n=== {text} ===")
-
-
 class Script:
     """One run of the script: the port of its functions, over the files in its folder."""
 
@@ -134,6 +130,9 @@ class Script:
         self.prime95_bin = ""
 
     # ---- small helpers
+    def hdr(self, text: str) -> None:
+        self.say(f"\n=== {text} ===")
+
     def ev(self, *words) -> None:
         """A line for the window (BC250_GUI=1), not for people."""
         if self.run.gui:
@@ -227,7 +226,7 @@ class Script:
 
     # ---- the core map
     def draw_core_map(self, base: list[int], new: list[int], current: str = "") -> None:
-        hdr("Core map of the physical cores, 2 threads each")
+        self.hdr("Core map of the physical cores, 2 threads each")
         if not new:
             new = [c for c in range(cpu.CORE_COUNT) if c not in base]
         order = [*base, *new]
@@ -264,7 +263,7 @@ class Script:
         ctrl_fail = postctrl_fail = False
         consistent, random, mixed = [], [], []
         shown = list(self.items) if phase == "control" else ["control", *self.items]
-        hdr("Results")
+        self.hdr("Results")
         self.say(f"Phase: {phase}   Rounds: {self.run.rounds}   Load: {self.load_desc()} per attempt")
         if base:
             self.draw_core_map(base, new)
@@ -472,7 +471,7 @@ class Script:
         log = self.logs / f"{stamp}-r{rnd}-{item}.log"
         plog = self.logs / f"{stamp}-r{rnd}-{item}-prime95.log"
         listed = cpu.thread_list(threads) or "-"
-        hdr(f"Round {rnd}/{self.run.rounds}: {item}  (threads {listed})")
+        self.hdr(f"Round {rnd}/{self.run.rounds}: {item}  (threads {listed})")
         self.ev("attempt", rnd, item, listed)
         if base:
             self.draw_core_map(base, new, item)
@@ -604,7 +603,7 @@ class Script:
         mask = run.scan_mask.lower()
 
         if run.mode == "scan":
-            hdr("Scan (reads only, writes nothing)")
+            self.hdr("Scan (reads only, writes nothing)")
             self.say(f"Presence mask: {mask or 'not read'}   Threads online: {threads_now}   "
                      f"Cores online: {' '.join(map(str, online))}")
             self.say(f"stress-ng: {private(self.find('stress-ng.exe')) or 'not found'}")
@@ -629,7 +628,7 @@ class Script:
             p_tool = pend[5] if len(pend) > 5 else "stress-ng"
             p_start = float(pend[6]) if len(pend) > 6 and pend[6].isdigit() else time.time() - 86400
             if p_boot != self.boot:
-                hdr("The last attempt did not finish")
+                self.hdr("The last attempt did not finish")
                 self.say(f"Round {p_round}, {p_item} (threads {p_threads}). The system went down while the load was "
                          "running.")
                 events = cpu.whea_events(p_start)[-5:]
@@ -685,7 +684,7 @@ class Script:
                 self.die(f"--only needs an item of this run: {' '.join(self.items)}")
             run.only = ""
 
-        hdr(f"{APP_NAME} test {__version__}")
+        self.hdr(f"{APP_NAME} test {__version__}")
         self.say(f"Phase: {phase}   Presence mask: {mask or 'not read'}   Threads online: {threads_now}")
         self.say(f"Stock cores: {' '.join(map(str, base)) or '?'}" + (f"   New cores: {' '.join(map(str, new))}"
                                                                          if new else ""))
@@ -706,7 +705,7 @@ class Script:
                 changes.append(f"load tool {old_tool} -> {run.load_tool}. Earlier attempts ran with {old_tool} and "
                                "still count")
             if changes:
-                hdr("Settings changed during a run")
+                self.hdr("Settings changed during a run")
                 for change in changes:
                     self.say(f"- {change}")
                 self.say("The report will list the load per attempt. For a uniform result, use --reset and start "
@@ -746,7 +745,7 @@ class Script:
             warnings.append(f"The system is busy ({busy} threads at full load). Background work on the tested cores "
                             "muddies the result.")
         if warnings:
-            hdr("Before you start")
+            self.hdr("Before you start")
             for warning in warnings:
                 self.say(f"- {warning}")
             if self.ask("Continue anyway? [y/N]", "y", "warnings").lower() != "y":
@@ -805,7 +804,7 @@ class Script:
             self.say("")
             self.say("The control failed. Fix the board, power or heat first. The test doesn't offer the unlock.")
             return 1
-        hdr("Control passed - ready to unlock")
+        self.hdr("Control passed - ready to unlock")
         self.say("The next step turns on the unlock: the switch cores.on for bc250acpi.efi. It takes effect at the "
                  "next start. The window removes the switch after that start, so a full power off reverts it.")
         self.ev("offer-unlock")

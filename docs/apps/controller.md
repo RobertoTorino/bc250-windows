@@ -105,7 +105,8 @@ These are the buttons beside the drawing:
     off. A message in the notification area says which one. An example is **DualSense Edge switched off: Not used
     for 10 minutes. Press the PS button to switch it on again.** If switching it off fails, the message says so
     and why. Hold the PS button for 10 seconds then. The app's log keeps the same lines, and says when the watch
-    saw a game start and end.
+    saw a game start and end. When the watch cannot look at the controllers, the log says why, and the watch tries
+    again after 10 seconds.
 - **Test vibration** runs the left motor, then the right one, almost a second each. The drawing shakes on that
   side. You should feel each motor on its own side. A motor that stays still while the drawing shakes is worth a
   closer look.

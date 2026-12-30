@@ -580,7 +580,7 @@ impl Takion {
 
 /// The video decoder (decoder.rs): Decoder(codec="h264" or "hevc", hw=True, low_delay=False). decode(sample) gives the frames it
 /// completed as dicts (width, height, hw); image() the last one's picture.
-/// hw tells whether VA-API runs, hw_error why not when it was asked for.
+/// hw tells whether the GPU decodes (D3D11VA or DXVA2), hw_error why not when it was asked for.
 #[cfg(feature = "decoder")]
 #[pyclass(name = "Decoder", module = "win_console_link_core", unsendable)]
 struct Decoder(crate::decoder::Decoder);

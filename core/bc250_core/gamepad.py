@@ -58,6 +58,17 @@ def stick_direction(x: float, y: float) -> str | None:
     return "down" if y > 0 else "up"
 
 
+def usb_ids(guid: str) -> str:
+    """The vendor and product in SDL's *guid* of a controller as "054c:0ce6"; "" for one that has none."""
+    try:
+        data = bytes.fromhex(guid)
+    except ValueError:
+        return ""
+    if len(data) != 16 or data[6:8] != b"\0\0" or data[10:12] != b"\0\0" or data[4:6] == b"\0\0":
+        return ""
+    return f"{data[5]:02x}{data[4]:02x}:{data[9]:02x}{data[8]:02x}"
+
+
 class PygameSource:
     """The controllers' events, as ("button", name, pressed), ("axis", name, value) and ("removed", name, False)."""
 
@@ -94,6 +105,18 @@ class PygameSource:
     def names(self) -> list[str]:
         """The open controllers' names, as SDL knows them."""
         return [str(getattr(pad, "name", "")) for pad in self.pads.values()]
+
+    def described(self) -> list[str]:
+        """The names with each controller's USB IDs, for a log. Steam's own controller is named as such."""
+        found = []
+        for pad, name in zip(self.pads.values(), self.names()):
+            try:
+                ids = usb_ids(pad.as_joystick().get_guid())
+            except Exception:  # noqa: BLE001  (the name alone)
+                ids = ""
+            found.append(name + (f" ({ids})" if ids else "")
+                         + (", Steam's virtual controller" if ids.startswith("28de:") else ""))
+        return found
 
     def events(self) -> list[tuple[str, str, float | bool]]:
         pygame = self.pygame

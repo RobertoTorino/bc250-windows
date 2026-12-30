@@ -23,13 +23,14 @@ from bc250_core.full import before, design, glyphs, popups
 from bc250_core.full.view import GameBox, InfoSymbol, PageButton, SymbolButton
 from bc250_core.full.window import EVERY, FullWindow
 from bc250_core.keep_dialog import KeepDialog
+from bc250_core.picture_dialog import PictureDialog, share_folder
 from bc250_core.platform import open_path, private, show_in_folder
 from bc250_core.programs import STEAM
 from bc250_core.widgets import InfoButton, about
 
-from . import (APP_NAME, INFO, LOGO_PATH, __version__, board, frames, games, history, logs, measures, names, profiles,
+from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, board, frames, games, history, logs, measures, names, profiles,
                driver_bench, ready, report, runner, well_known)
-from .charts import Bars, Lines, heading, legend, set_heading, without
+from .charts import Bars, Lines, heading, legend, set_heading, titled, without
 from .driver_page import DriverPage
 from .hand import HandAlert
 from .log_dialog import LogDialog
@@ -122,7 +123,8 @@ class MainWindow(FullWindow):
         self.saved = runner.load(self.runs_folder)                  # a series to resume
         if restarted := runner.after_restart(self.runs_folder, self.machine):
             self.saved = restarted
-            self.after_reading = "The board restarted during a series. Play goes on with it."
+            self.after_reading = (f"The board restarted during a series. What Windows logged about it is in "
+                                  f"{private(self.runs_folder / restarted['restarted'])}. Play goes on with the series.")
             applog.shown(self.after_reading, logging.WARNING)
         self.run_page.reset(self.saved)
         if scene := driver_bench.left_over(self.runs_folder / driver_bench.FOLDER):
@@ -139,6 +141,7 @@ class MainWindow(FullWindow):
         self.stop_button = SymbolButton(glyphs.stop, "Stop")
         self.add_button = SymbolButton(glyphs.add, "Add: copy the runs of BC-250 Game Benchmark on Bazzite from a folder")
         self.refresh_button = SymbolButton(glyphs.refresh, "Refresh: read the logs again")
+        self.print_button = SymbolButton(glyphs.camera, "Print: a picture of the graphs, to save, copy or share")
         self.info_button = InfoSymbol(about(APP_NAME, __version__, ABOUT))
         self.log_button = SymbolButton(glyphs.log, "Log: every step of the series, with its time")
         self.exit_button = SymbolButton(glyphs.leave, "Exit: end the game of a series, and close")
@@ -151,12 +154,12 @@ class MainWindow(FullWindow):
                             (self.view_button, self.edit_button, self.delete_button, self.folder_button), ())
         for button, action in ((self.play_button, self.start), (self.stop_button, self.stop),
                                (self.add_button, self.add_bazzite), (self.refresh_button, self.refresh),
-                               (self.log_button, self.open_log),
+                               (self.print_button, self.print_graphs), (self.log_button, self.open_log),
                                (self.exit_button, self.exit), (self.save_button, self.save_report),
                                (self.view_button, self.view_log), (self.edit_button, self.edit_log),
                                (self.delete_button, self.delete_logs), (self.folder_button, self.open_folder)):
             button.clicked.connect(lambda _checked=False, action=action: action())
-        row = [self.play_button, self.stop_button, self.add_button, self.refresh_button,
+        row = [self.play_button, self.stop_button, self.add_button, self.refresh_button, self.print_button,
                self.info_button, self.log_button, self.exit_button]
         row += [button for buttons in self.own_buttons for button in buttons]
         self.page_buttons = [PageButton(name) for name in PAGES]
@@ -246,7 +249,7 @@ class MainWindow(FullWindow):
         for number, buttons in enumerate(self.own_buttons):
             for button in buttons:
                 button.setVisible(number == page)
-        for button in (self.add_button, self.refresh_button):   # of the games' runs, as the boxes are
+        for button in (self.add_button, self.refresh_button, self.print_button):    # of the games' runs, as the boxes are
             button.setVisible(page != DRIVER)
         self.box_area.setVisible(page != DRIVER)
         self._fit_boxes()
@@ -457,7 +460,9 @@ class MainWindow(FullWindow):
                                     "Stop: end the series after this run")
         self.add_button.setEnabled(not running)
         self.log_button.setEnabled((self.runs_folder / runner.STEPS).is_file())
-        self.save_button.setEnabled(any(self.stats.values()))
+        compared = any(self.stats.values())
+        self.print_button.setEnabled(compared and self.page == COMPARE)
+        self.save_button.setEnabled(compared)
         chosen = self.selected()
         self.view_button.setEnabled(len(chosen) == 1 and chosen[0].log is not None)
         self.edit_button.setEnabled(len(chosen) == 1)
@@ -667,7 +672,7 @@ class MainWindow(FullWindow):
             self.preparing = True
             self.show_buttons()
             keys = {program.key for program in chosen if not program.pids}      # the series does these itself
-            before.close(self, [program for program in chosen if program.pids], lambda: self.run_series(profile, keys))
+            before.close_then(self, [program for program in chosen if program.pids], lambda: self.run_series(profile, keys))
 
     def asks(self) -> bool:
         return self.settings.value(ASK_KEY, True, type=bool)
@@ -853,6 +858,14 @@ class MainWindow(FullWindow):
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
         without(self.charts, self.chart_symbols).save(buffer, "WEBP")
         return bytes(buffer.data())
+
+    def print_graphs(self) -> None:
+        game = self.games[self.game]
+        applog.action(f"Print the graphs: {game}")
+        counted = " and ".join(f"{len(found)} {system}" for system, found in self.stats.items())
+        picture = titled(without(self.charts, self.chart_symbols), game, f"{counted} runs")
+        popups.ask(PictureDialog(picture, f"{game} on Bazzite and Windows", share_folder(APP_ID), self,
+                                 preview=popups.picture_size()))
 
     def save_report(self) -> None:
         game = self.games[self.game]

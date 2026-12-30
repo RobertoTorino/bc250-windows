@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The other releases the apps pin (pins.py): read from the apps' own files and asked at their upstream, here with
-GitHub's answers made up. In this suite that is the file each emulator manager downloads, and the webcam's firmware."""
+GitHub's answers made up. In this suite that is the file each emulator manager downloads, the webcam's
+firmware, HelixSR, FFmpeg and the speedtest CLI."""
 
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ def files_github(replaced: str = "", lost: str = "", no_asset: str = "", no_dige
 
 def test_the_pinned_files_of_the_emulator_managers():
     same = pins.check_files(CHECKOUT, files_github())
-    assert same.drift == [] and same.latest == "the same files" and len(same.fine) == 6
+    assert same.drift == [] and same.latest == "the same files" and len(same.fine) == 7
     assert same.fine[-1].endswith("what Install takes") and "xenia " in same.pinned
     replaced = pins.check_files(CHECKOUT, files_github(replaced="xenia"))
     assert "the asset was replaced" in replaced.drift[0] and replaced.latest == "changed for xenia"
@@ -84,8 +85,8 @@ def test_a_card_in_step_and_one_that_moved():
     assert source.updates == () and source.note == "" and not source.outdated
     assert source.detail.startswith("Pinned: xenia ") and source.detail.endswith("On GitHub: the same files.")
     assert "The pin is in each manager&#x27;s emulator.py." in source.about
-    assert ("Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager and Win "
-            "shadPS4 Manager") in source.about and "<b>In step</b>" in source.about
+    assert ("Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager, Win "
+            "KytyPS5 Manager and Win shadPS4 Manager") in source.about and "<b>In step</b>" in source.about
 
     moved = pins.check_files(CHECKOUT, files_github(replaced="xenia"))
     source = pins.card(pin("files"), check=lambda path, checkout: moved)
@@ -105,9 +106,11 @@ def test_a_card_that_could_not_be_asked_and_an_app_the_checkout_lacks(tmp_path):
 
 
 def test_the_webcam_apps_pin_is_read_from_its_file():
-    [firmware] = pins.load_firmware(CHECKOUT / "apps" / "webcam" / "webcam" / "firmware.py")
-    assert firmware.model == "cfi-zey1" and firmware.repo == "prosperodev/hdcamera"
-    assert len(firmware.commit) == 40 and len(firmware.sha256) == 64 and firmware.path.endswith(".bin")
+    ps5, ps4 = pins.load_firmware(CHECKOUT / "apps" / "webcam" / "webcam" / "firmware.py")
+    assert ps5.model == "cfi-zey1" and ps5.repo == "prosperodev/hdcamera"
+    assert ps4.model == "PS4" and ps4.repo == "psxdev/luke_firmwares"
+    for firmware in (ps5, ps4):
+        assert len(firmware.commit) == 40 and len(firmware.sha256) == 64 and firmware.path.endswith(".bin")
 
 
 def test_webcam_firmware():
@@ -135,8 +138,60 @@ def test_webcam_firmware():
     assert "is not the pinned file" in replaced[0]
 
 
+def test_the_other_pins_are_read_from_the_apps():
+    helix = pins.load_helixsr_pin(CHECKOUT / "apps" / "upscaler" / "upscaler" / "acquire.py")
+    assert helix.KNOWN_VERSION.split(".")[0] == str(helix.SUPPORTED_MAJOR)
+    ffmpeg = pins.script_value(CHECKOUT / "apps" / "consoles" / "native" / "ffmpeg" / "build.sh", "FFMPEG_VERSION")
+    speedtest = pins.script_value(CHECKOUT / "apps" / "quickfix" / "install-tools.ps1", "SpeedtestVersion")
+    assert len(ffmpeg.split(".")) >= 2 and all(part.isdigit() for part in ffmpeg.split("."))
+    assert len(speedtest.split(".")) == 3 and all(part.isdigit() for part in speedtest.split("."))
+    with pytest.raises(ValueError, match="sets no NOTHING"):
+        pins.script_value(CHECKOUT / "apps" / "quickfix" / "install-tools.ps1", "NOTHING")
+
+
+def helixsr(tag: str, *zips: str) -> pins.Report:
+    answer = {"tag_name": tag, "published_at": "2026-12-20T10:00:00Z", "html_url": "https://github.com/h",
+              "assets": [{"name": name} for name in zips]}
+    return pins.check_helixsr(pins.HelixPin("3.4.1", 3), lambda url: answer)
+
+
+def test_helixsr():
+    same = helixsr("v3.4.1")
+    assert same.rows == [] and same.fine == ["no stable release newer than 3.4.1"]
+    newer = helixsr("v3.5.0", "HelixSR-3.5.0.zip")
+    assert newer.rows == [Update("HelixSR", "v3.4.1", "v3.5.0")]
+    assert "its HelixSR-3.5.0.zip is there" in newer.drift[0] and "set KNOWN_VERSION to 3.5.0" in newer.drift[0]
+    assert newer.links == [("The latest release", "https://github.com/h")]
+    assert "it has no HelixSR-3.5.0.zip (zips: other.zip)" in helixsr("v3.5.0", "other.zip").drift[0]
+    major = helixsr("v4.0.0", "HelixSR-4.0.0.zip")
+    assert "a new major version: the app stays on 3.x" in major.drift[0] and len(major.rows) == 1
+
+
+def test_ffmpeg():
+    def ask(*tags: str) -> pins.Report:
+        return pins.check_ffmpeg("7.1.2", lambda url: [{"ref": f"refs/tags/{tag}"} for tag in tags])
+    same = ask("n7.1.1", "n7.1.2", "n7.2-dev")
+    assert same.rows == [] and same.drift == [] and same.latest == "FFmpeg 7.1.2 (7.1.x: 7.1.2)"
+    fixes = ask("n7.1.2", "n7.1.10", "n7.1.9")
+    assert fixes.rows == [Update("FFmpeg", "7.1.2", "7.1.10")] and "FFMPEG_SHA256" in fixes.drift[0]
+    branch = ask("n7.1.2", "n8.0")                  # a newer branch is in the i alone (owner, 14-12-2026)
+    assert branch.rows == [] and "FFmpeg 8.0 is a newer branch than 7.1" in branch.drift[0]
+    with pytest.raises(ValueError, match="has no release tag"):
+        ask("v1")
+
+
+def test_speedtest():
+    formula = b'class Speedtest < Formula\n  version "%s"\nend\n'
+    assert pins.check_speedtest("1.2.0", lambda url: formula % b"1.2.0").rows == []
+    newer = pins.check_speedtest("1.2.0", lambda url: formula % b"1.3.1")
+    assert newer.rows == [Update("speedtest", "1.2.0", "1.3.1")] and "install-tools.ps1" in newer.drift[0]
+    with pytest.raises(ValueError, match="names no version"):
+        pins.check_speedtest("1.2.0", lambda url: b"nothing")
+
+
 def test_the_cards_name_the_suites_apps():
-    assert [item.id for item in pins.PINS] == ["files", "webcam"]
+    assert [item.id for item in pins.PINS] == ["files", "webcam", "helixsr", "ffmpeg", "speedtest"]
+    assert [item.group for item in pins.PINS] == ["emulators", "apps", "pins", "pins", "pins"]
     assert all(item.path(CHECKOUT) is not None for item in pins.PINS)
     for item in pins.PINS:                      # every app a card names is in the suite
         for app in item.apps:

@@ -2,6 +2,7 @@
 """The tour dialogs: the apps of the checkout, the commands for tools/record-tour.sh and tools/record-app-tour.sh,
 and the runs in Git Bash, with stand-in scripts that write the video they name."""
 
+import os
 import time
 from pathlib import Path
 
@@ -269,6 +270,37 @@ def test_the_portal_dialog_says_that_the_wiki_keeps_its_old_copy(qapp, tmp_path,
     assert dialog.made and "--wiki" not in dialog.output.toPlainText()
     assert "The wiki still has its old copy" in dialog.output.toPlainText()
     dialog.close()
+
+
+def test_the_portal_dialog_opens_the_newest_video_and_its_folder(qapp, tmp_path, videos, monkeypatch):
+    """Play and Open folder work without a recording in this window (owner, 16-12-2026): Nexus Release Tool records
+    only the wiki's copy, in the checkout, and the Videos folder stays empty."""
+    opened, played = [], []
+    monkeypatch.setattr(tours.QDesktopServices, "openUrl", lambda url: opened.append(Path(url.toLocalFile())))
+    root = checkout(tmp_path)
+    dialog = PortalTourDialog(root, played.append)
+    assert not dialog.play_button.isEnabled()                   # no video yet
+    dialog.folder_button.click()
+    dialog.close()
+
+    wiki = root / "docs" / "videos" / "portal-tour.mp4"
+    wiki.parent.mkdir(parents=True)
+    wiki.touch()
+    dialog = PortalTourDialog(root, played.append)
+    assert dialog.play_button.toolTip() == f"Open {Path('suite/docs/videos/portal-tour.mp4')}"
+    dialog.play_button.click()
+    dialog.folder_button.click()
+    dialog.close()
+
+    videos.mkdir()
+    newer = videos / "win-portal-tour-v6.3.0-2160p.mp4"
+    newer.touch()
+    os.utime(wiki, (1, 1))
+    dialog = PortalTourDialog(root, played.append)
+    dialog.play_button.click()
+    dialog.folder_button.click()
+    dialog.close()
+    assert played == [wiki, newer] and opened == [videos, wiki.parent, videos]
 
 
 def test_a_checkout_without_the_tour_scripts_gets_the_dialog_grayed_out(qapp, tmp_path):

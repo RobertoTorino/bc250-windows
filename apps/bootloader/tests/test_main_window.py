@@ -66,8 +66,9 @@ def made(qapp, monkeypatch):
     monkeypatch.setattr(MainWindow, "open_sensors", lambda _self: Sensors())
     windows: list[MainWindow] = []
 
-    def make(tables=(), on_board=True) -> MainWindow:
-        window = MainWindow(FakeRunner(), tables=lambda: list(tables), on_board=lambda: on_board, ask=Asked())
+    def make(tables=(), on_board=True, modded="") -> MainWindow:
+        window = MainWindow(FakeRunner(), tables=lambda: list(tables), on_board=lambda: on_board, ask=Asked(),
+                            modded=lambda: modded)
         window.resize(1280, 720)
         window.show()
         windows.append(window)
@@ -213,6 +214,16 @@ def test_a_machine_that_is_no_bc250_is_warned_first(made):
     window.ask_user.reply = False
     window.test_button.click()
     assert window.ask_user.questions == ["Continue without a BC-250?"] and window.runner.started == []
+    window.ask_user.reply = True
+    window.test_button.click()
+    assert len(window.ask_user.questions) == 3 and window.runner.started == ["test"]
+
+
+def test_a_bios_that_looks_modded_is_warned_about_first(made):
+    window = made(modded="P3.00 MeiMeiDXE v3")
+    window.ask_user.reply = False
+    window.test_button.click()
+    assert window.ask_user.questions == ["Continue with a modded BIOS?"] and window.runner.started == []
     window.ask_user.reply = True
     window.test_button.click()
     assert len(window.ask_user.questions) == 3 and window.runner.started == ["test"]

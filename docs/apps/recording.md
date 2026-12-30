@@ -80,6 +80,9 @@ it holds Alt+F8 to Alt+F11 with Windows' `RegisterHotKey`. That needs no adminis
 The manager finds the emulator's window by the emulator's process, never by a name. It takes the largest window of
 the emulator, on any monitor.
 
+The title comes from the game itself, as the manager shows it under **Your games**. Without one, it is the name of
+the game's file or folder.
+
 A recording must not take the graphics card's memory, which the game needs. So `ffmpeg` runs in this way:
 
 - It reads the picture from the screen with `gdigrab`, at the window's place. That copies the picture with the
@@ -96,6 +99,9 @@ The recording runs inside the play mode, so it ends with the game. **Alt+F10** a
 that takes longer than 10 seconds, the manager ends `ffmpeg`. A video that was cut off so has no length in it. The
 manager then copies it into a new file with `ffmpeg`, without encoding it again. The copy has its length and takes
 the video's place.
+
+Another program or Windows can also end `ffmpeg` during a recording. The notice then says that the recording was cut off
+and names the video. The manager repairs that video in the same way.
 
 A screenshot is one frame that `ffmpeg` reads from the same place, saved as a PNG file.
 

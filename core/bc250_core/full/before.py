@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFrame, QGrid
                              QWidget)
 
 from .. import flight, programs
+from ..processes import Detail
 from ..programs import Program, programs as open_programs, size
 from . import popups
 
@@ -40,6 +41,23 @@ def worth_asking(listed: list[Program]) -> bool:
 def checked(program: Program, settings) -> bool:
     """As the user left it. Before that, whether it can close without a loss."""
     return str(settings.value(KEY + program.key, "1" if program.closes else "0")) == "1"
+
+
+def close(listed, run=None, then: Callable[[], None] | None = None) -> None:
+    """Closes the programs of *listed*; a row without processes of its own, such as the recorder, is left to its owner.
+    *run* starts Steam's own command. With *then* it is close_then(window, chosen, then), as the apps called it before."""
+    if then is not None:
+        close_then(listed, run, then)
+        return
+    listed = [program for program in listed if program.pids]
+    if run is None:
+        programs.close(listed)
+    else:
+        programs.close(listed, run)
+
+
+def still_open(listed: list[Program], running: list[Detail] | None = None) -> list[Program]:
+    return programs.still_open(listed) if running is None else programs.still_open(listed, running)
 
 
 class CheckDialog(QDialog):
@@ -112,7 +130,7 @@ class CheckDialog(QDialog):
         self.done(CLOSE)
 
 
-def close(window, chosen: list[Program], then: Callable[[], None]) -> None:
+def close_then(window, chosen: list[Program], then: Callable[[], None]) -> None:
     """Closes the programs of *chosen*, the recorder excepted, and calls *then*, unless *window* closed meanwhile."""
     chosen = [program for program in chosen if program.key != RECORDER]
     if chosen:
@@ -124,7 +142,7 @@ def close(window, chosen: list[Program], then: Callable[[], None]) -> None:
 def _wait(window, chosen: list[Program], then: Callable[[], None], began: float, ended: bool = False) -> None:
     if window.closed:
         return
-    waited, left = time.monotonic() - began, programs.still_open(chosen) if chosen else []
+    waited, left = time.monotonic() - began, still_open(chosen) if chosen else []
     if not left or waited >= CLOSING:
         then()
         return

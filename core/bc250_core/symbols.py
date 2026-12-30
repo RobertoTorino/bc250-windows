@@ -6,7 +6,8 @@ share symbols too (owner, 05-12-2026). This module adds the drawn signs. The emu
 color while all is well and another otherwise (gaming.py: the green and the orange). An info symbol opens its text
 on a click, as core's InfoButton does. Each sign is drawn to the same square in the ring's center, so a letter and a
 drawing are one size and centered alike. The drawings are the portal's glyphs (install, globe, Steam) on the same
-64 x 64 grid, and a gamepad, a monitor, a drive, a clipboard, a chip, a board, a check mark and a gear of their kind."""
+64 x 64 grid, and a gamepad, a monitor, a drive, a clipboard, a chip, a board, a check mark, a gear and a camera of
+their kind."""
 
 from __future__ import annotations
 
@@ -102,6 +103,16 @@ def globe(painter: QPainter, colour: QColor) -> None:
     painter.drawEllipse(QRectF(12, 12, 40, 40))
     painter.drawEllipse(QRectF(24, 12, 16, 40))
     _line(painter, (12, 32), (52, 32))
+
+
+def camera(painter: QPainter, colour: QColor) -> None:
+    """A camera, as the portal's Screenshot: print what the window shows (picture_dialog.py)."""
+    pen = painter.pen()
+    pen.setWidthF(5)
+    painter.setPen(pen)
+    _line(painter, (22, 18), (26, 11), (38, 11), (42, 18))
+    painter.drawRoundedRect(QRectF(7, 18, 50, 35), 6, 6)
+    painter.drawEllipse(QRectF(22, 24, 20, 20))
 
 
 def steam(painter: QPainter, colour: QColor) -> None:

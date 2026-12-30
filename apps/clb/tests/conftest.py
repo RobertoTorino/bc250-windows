@@ -6,6 +6,7 @@ network). The answers are shaped as the services answer; the values are made up.
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import sys
@@ -15,6 +16,13 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# The PyQt6 modules the app and its tests import later, imported before a widget exists: Python crashed when
+# the garbage collector destroyed a leftover widget inside such an import.
+for module in ("QtMultimedia", "QtNetwork"):
+    try:
+        importlib.import_module(f"PyQt6.{module}")
+    except ImportError:                 # not in this environment: the code that imports it says so
+        pass
 if sys.platform == "win32" and os.environ.get("SystemRoot"):
     # The offscreen platform has no fonts of its own on Windows: it takes Windows' (and Windows' message font, qapp),
     # so the tests measure a window as Windows draws it.

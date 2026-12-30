@@ -30,6 +30,7 @@ HELD = 1.0                              # s both are down
 POLL = 0.25                             # s between two looks at the buttons
 LIGHT = "SDL_JOYSTICK_WGI"             # one of SDL's ways to find controllers: it took 4% of a thread all the time
 AGAIN = 3.0                             # s between two looks at what a launcher left running
+STOPPED = "recorder-stopped"            # the file with what starts the recorder again, in the app's folder
 
 
 def pack(game: Game, recorder: bool, paused: bool = False) -> str:
@@ -75,6 +76,34 @@ def toggle(game: Game) -> None:
         pc_games.pause(found, hold)
 
 
+def recorder_off(folder: Path) -> str:
+    """Stops the recorder and returns what starts it again. That is kept in a file too, for when the session is cut off."""
+    again = flight.stop()
+    if again:
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / STOPPED).write_text(again, encoding="utf-8")
+        except OSError as error:
+            applog.once(f"{flight.NAME} comes back only when this game ends normally: {error.strerror or error}")
+    if flight.runs():
+        applog.result(f"{flight.NAME} still runs.", logging.WARNING)
+    elif again:
+        applog.result(f"{flight.NAME} is stopped until the game ends.")
+    return again
+
+
+def recorder_back(folder: Path, again: str = "") -> None:
+    """Starts the recorder that was stopped for a game. Nothing to start is fine, and so is a second time."""
+    path = folder / STOPPED
+    try:
+        again = again or path.read_text(encoding="utf-8")
+        path.unlink(missing_ok=True)
+    except (OSError, ValueError):
+        pass
+    if again and not flight.runs():
+        flight.start(again)
+
+
 def _start(game: Game) -> subprocess.Popen:
     with outside_bundle():                  # the game does not see what the app set up for itself
         return subprocess.Popen(game.command, cwd=game.starts_in, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -114,14 +143,13 @@ def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
 def main(text: str) -> int:
     applog.setup(APP_ID, private=True)
     game, recorder, paused = unpack(text)
-    again = flight.stop() if recorder else ""
-    if again:
-        applog.result(f"{flight.NAME} is stopped until the game ends.")
+    folder = app_data(APP_ID)
+    again = recorder_off(folder) if recorder else ""
     pad = _pad()
     log = GameLog(run.log_file(), game.title, program=game.program.name, title="",
                   build=" ".join(part for part in (game.source, game.build) if part))
     try:
-        log.begin(game.command, pad.names() if pad else None)
+        log.begin(game.command, pad.described() if pad else None)
         try:
             process = _start(game)
         except OSError as error:
@@ -134,15 +162,13 @@ def main(text: str) -> int:
         status = watch(game, process, pad)
         level, how = exit_text(status)
         applog.result(f"{game.title} ended ({how}) after {time.monotonic() - began:.0f} s.", getattr(logging, level))
-        if again:
-            flight.start(again)
-            again = ""
+        recorder_back(folder, again)
+        again = ""
         log.end(status)
         return status
     finally:
         if pad is not None:
             pad.close()
-        if again:
-            flight.start(again)
+        recorder_back(folder, again)
         if paused:
-            pauses.Pauses(app_data(APP_ID)).back()
+            pauses.Pauses(folder).back()

@@ -79,7 +79,8 @@ def test_rescue_turns_on_and_off(qapp):
             return True
         return change
     pads: list[object] = []
-    page = RescuePage(turn(True), turn(False), lambda: now["runs"], lambda: now["armed"], lambda: pads)
+    page = RescuePage(turn(True), turn(False), lambda: now["runs"], lambda: now["armed"], lambda: pads,
+                      lambda: "")
     page.refresh()
     assert [page.boxes[name].value for name in page.BOXES] == ["None", "Off", "0"]
     assert page.on_button.isEnabled() and not page.off_button.isEnabled()
@@ -100,9 +101,19 @@ def test_rescue_says_when_it_did_not_start(qapp):
 
     def refused():
         raise RuntimeError("Could not write the shortcut")
-    page = RescuePage(lambda: False, refused, lambda: False, lambda: True, list)
+    page = RescuePage(lambda: False, refused, lambda: False, lambda: True, list, lambda: "")
     page.say = lambda text, _level: said.append(text)
     page.refresh()
     page.on_button.click()
     page.off_button.click()
     assert said == ["The controller service did not start.", "Could not write the shortcut"]
+
+
+def test_a_shortcut_that_does_not_start_rescue_is_said_and_turn_on_repairs_it(qapp):
+    trouble = ["Rescue's shortcut cannot start: its Python is gone. Turn on writes it again."]
+    page = RescuePage(lambda: not trouble.clear(), lambda: True, lambda: True, lambda: True, lambda: ["edge"],
+                      lambda: trouble[0] if trouble else "")
+    page.refresh()
+    assert page.hint == trouble[0] and page.on_button.isEnabled()
+    page.on_button.click()
+    assert "Hold PS and Create" in page.hint and not page.on_button.isEnabled()

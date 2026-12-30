@@ -14,7 +14,7 @@ from bc250_core import AppInfo
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 
-# The app keeps no settings and writes no file: a password is only in its window.
+# The app keeps whether it is full screen, and a log without a password: a password is only in its window.
 INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH, tag_prefix="win-password-v",
                settings_org=SUITE, settings_ini=True)
 

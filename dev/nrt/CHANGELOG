@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 01:58:17
+
+Fixed. The hint of the box that also removes the settings, and the commands after Retract, say board, as in bc250-bazzite.
+
 Changelog: 28-12-2026 18:01:33
 
 Fixed. Finished is gray as long as anything runs on GitHub, for a minute after Publish, and while GitHub does not answer. It turns green all over when the release is out and nothing runs anymore.

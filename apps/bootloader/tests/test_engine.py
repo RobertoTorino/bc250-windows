@@ -262,9 +262,16 @@ def test_the_boards_gpu_among_windows_devices():
     assert not engine.has_bc250_gpu(lambda: ["VEN_10DE&DEV_2684&SUBSYS_00000000&REV_A1"])
 
 
+@pytest.mark.parametrize("version, modded", [("P5.00", False), ("P3.00", False), ("", False), ("P3.00_MOD", True),
+                                             ("P3.00 MeiMeiDXE v3", True), ("P2.00 Unlocked", True)])
+def test_a_bios_version_that_looks_modded(version, modded):
+    assert engine.modded_bios(lambda: version) == (version if modded else "")
+
+
 def test_the_registry_reads_work_on_this_machine():
     """Read only, whatever the machine is: lists of names, no error."""
     assert isinstance(engine.fix_tables(), list) and isinstance(engine.has_bc250_gpu(), bool)
+    assert isinstance(engine._bios_version(), str)
 
 
 # --- The start log and the idle states -----------------------------------------------------------------------
@@ -298,3 +305,8 @@ def test_the_idle_states_follow_the_port_of_c2():
     assert engine.parse_status(KEPT.replace("c2=0x414", "c2=0x0")).idle_states == "1"
     assert engine.parse_status(KEPT.replace("c2=0x414", "c2=?")).idle_states == ""
     assert engine.parse_status(PLAIN).idle_states == ""
+
+
+def test_the_installer_says_that_the_board_is_unchanged():
+    script = (Path(engine.__file__).resolve().parents[1] / "install.ps1").read_text(encoding="utf-8")
+    assert "Installing the app changed nothing on the board. Put the fix on it from the app's window." in script

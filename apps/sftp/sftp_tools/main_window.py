@@ -89,13 +89,19 @@ class MainWindow(PagedWindow):
         super().rescale(px)
         self.sftp_tab.set_scale(self.scale)
 
+    def open_page(self, number: int) -> None:
+        super().open_page(number)
+        if number == CONNECTION and self.connection_page.problem:
+            self.say(self.connection_page.problem)
+
     def _page_said(self, number: int, text: str) -> None:
         if number == self.page:
             self.say(text)
 
     def ask_details(self) -> None:
         self.open_page(CONNECTION)
-        self.say("Fill in a host, or choose a profile with A. Then connect.")
+        if not self.connection_page.problem:
+            self.say("Fill in a host, or choose a profile with A. Then connect.")
         (self.connection_page.table if self.connection_page.profiles else self.connection_page.host_button).setFocus()
 
     # ------------------------------------------------------------------ the log

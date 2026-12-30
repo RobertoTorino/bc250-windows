@@ -52,7 +52,8 @@ INTERVAL_MS, AWAY_MS = 1000, 3000   # between two looks for the camera; the seco
 AUTO_GRACE_S = 2.0                  # a bootloader just plugged in: Windows finishes setting it up first
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/webcam/"
 ABOUT = ("Makes the PS5 HD Camera (CFI-ZEY1) a webcam on Windows. The camera has no memory of its own. It needs its "
-         "firmware each time you plug it in, as on a PlayStation. Then every app lists it as a webcam.<br><br>"
+         "firmware each time you plug it in, as on a PlayStation. Then every app lists it as a webcam. "
+         "A PS4 Camera on Sony's adapter gets its own firmware the same way.<br><br>"
          "The app keeps the camera's exposure on automatic while it is open. Leave it open while you use the "
          "camera in another app.<br><br>"
          "<b>USB bandwidth</b>: the firmware asks for the most video bandwidth USB 3 has. Some USB controllers refuse "
@@ -280,6 +281,11 @@ class MainWindow(PagedWindow):
         """The camera the window shows: a ready one first (camera.find sorts them so)."""
         return self.cameras[0] if self.cameras else None
 
+    def model(self) -> str:
+        """The camera the firmware is for: the one that is there, else the PS5 HD Camera."""
+        found = self.current()
+        return found.model if found else camera.PS5
+
     def refresh(self) -> None:
         """The refresh symbol: looks again, and tries what failed once more (the exposure, a load by itself)."""
         self.kept_for, self.kept_problem = "", ""
@@ -301,10 +307,11 @@ class MainWindow(PagedWindow):
         self._sync_preview()
 
     def _auto_load(self, boots: list[Camera], now: float) -> None:
-        if self.loading or not self.choices.get("autoload") or firmware.read(self.firmware_home) is None:
+        if self.loading or not self.choices.get("autoload"):
             return
         for boot in boots:
-            if boot.instance not in self.tried and now - self.seen[boot.instance] >= AUTO_GRACE_S:
+            if (boot.instance not in self.tried and now - self.seen[boot.instance] >= AUTO_GRACE_S
+                    and firmware.read(boot.model, self.firmware_home) is not None):
                 self.tried.add(boot.instance)
                 self.start_load(boot, quiet=True)
                 return
@@ -316,8 +323,6 @@ class MainWindow(PagedWindow):
             return "Loading", None, "The app sends the firmware. The camera comes back as a webcam in a few seconds."
         if found is None:
             return "Not found", None, f"No camera found.\n\n{PLUG_IN}"
-        if state == camera.PS4:
-            return "Not usable", WARN, "This is a PS4 Camera on Sony's adapter. The app has no firmware for it."
         if state == camera.READY_STATE and not found.webcam:
             return "Starting", None, "The camera is back. Windows sets up the webcam."
         if state == camera.READY_STATE:
@@ -327,7 +332,7 @@ class MainWindow(PagedWindow):
                 "almost black.")
         sends = "The app sends the firmware by itself" if self.choices.get("autoload") else "Load firmware sends it"
         by_itself = f"{sends}, and the camera becomes a webcam."
-        get = f"Download gets the firmware, {firmware.PINNED.size // 1024} KB from GitHub."
+        get = f"Download gets the firmware, {firmware.PINS[self.model()].size // 1024} KB from GitHub."
         if state == camera.NO_DRIVER:
             steps = ["Allow access gives it Microsoft's driver. Windows asks for an administrator.",
                      *([get] if data is None else []), by_itself]
@@ -342,7 +347,7 @@ class MainWindow(PagedWindow):
 
     def show_state(self) -> None:
         found = self.current()
-        data = firmware.read(self.firmware_home)
+        data = firmware.read(self.model(), self.firmware_home)
         state = found.state if found else ""
         word, color, text = self._state(found, data)
         if word != self.logged:             # once: the app looks again and again
@@ -371,11 +376,12 @@ class MainWindow(PagedWindow):
             else "The bootloader has its driver on this USB port." if state == camera.BOOT_LOADER
             else "Needed once for each USB port, before the camera has its firmware.")
         self.load_button.setEnabled(state == camera.BOOT_LOADER and data is not None and not self.loading)
-        pinned = data is not None and firmware.sha256(data) == firmware.PINNED.sha256
-        self.download_button.setEnabled(not self.download_job.running and not pinned)
+        pinned = firmware.PINS[self.model()]
+        has_it = data is not None and firmware.sha256(data) == pinned.sha256
+        self.download_button.setEnabled(not self.download_job.running and not has_it)
         self.download_button.setToolTip(
-            "The app has this file already." if pinned else
-            f"Downloads the camera's firmware ({firmware.PINNED.size // 1024} KB) from {firmware.PINNED.source} "
+            "The app has this file already." if has_it else
+            f"Downloads the {name}'s firmware ({pinned.size // 1024} KB) from {pinned.source} "
             "and checks it.")
         _show(self.bandwidth_button, BANDWIDTH_NAMES[self.bandwidth()].partition(":")[0], "USB bandwidth")
         auto = bool(self.choices.get("autoload"))
@@ -464,7 +470,8 @@ class MainWindow(PagedWindow):
         check = (f"SHA-256 checked: it is the known file {found.name}." if found else
                  "SHA-256 checked: not a file the app knows. Using it is your choice. The camera may not take it.")
         self.firmware_box.set_value(firmware.short(data), f"{check}\nSHA-256 {digest}\n"
-                                    f"{private(firmware.path(self.firmware_home))}", None if found else WARN)
+                                    f"{private(firmware.path(self.model(), self.firmware_home))}",
+                                    None if found else WARN)
 
     def allow_access(self) -> None:
         found = self.current()
@@ -491,7 +498,7 @@ class MainWindow(PagedWindow):
 
     def start_load(self, boot: Camera | None = None, quiet: bool = False) -> None:
         boot = boot or self.current()
-        data = firmware.read(self.firmware_home) if boot and boot.state == camera.BOOT_LOADER else None
+        data = firmware.read(boot.model, self.firmware_home) if boot and boot.state == camera.BOOT_LOADER else None
         if data is None or self.loading:
             return
         bandwidth = self.choices.get("bandwidth")
@@ -512,13 +519,14 @@ class MainWindow(PagedWindow):
         self.look_for_camera()
 
     def download(self) -> None:
-        pinned = firmware.PINNED
+        model = self.model()
+        pinned = firmware.PINS[model]
         if self.confirm(
-            self, "Download the camera's firmware?",
+            self, f"Download the {camera.MODELS[model]}'s firmware?",
             f"The file is {pinned.size // 1024} KB, from {pinned.source}.\n"
             "The app checks that it is the expected file.\n"
             "This is the app's only use of the network.", "Download"):
-            self.download_job.start(_job(firmware.download, self.firmware_home, self.get))
+            self.download_job.start(_job(firmware.download, model, self.firmware_home, self.get))
             self.show_state()
 
     def _download_done(self, result) -> None:
@@ -537,7 +545,7 @@ class MainWindow(PagedWindow):
 
     def use_path(self, path: Path) -> None:
         try:
-            firmware.take(path, self.firmware_home)
+            firmware.take(self.model(), path, self.firmware_home)
         except firmware.FirmwareError as exc:
             self.tell("Use a firmware file", f"{path.name} was not used: {exc}")
             return

@@ -253,6 +253,8 @@ It installs:
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-link\app`: the program, `Win-PS-Remote-Play.exe`.
 - A Start-menu entry named Win PS Remote Play, in the BC250 Windows Suite folder, and a Desktop shortcut.
 
+After `--purge`, a PS5 still lists the board under Link Device. Remove it there too.
+
 Install it again to update. The program carries these parts:
 
 - PyQt6 and cryptography

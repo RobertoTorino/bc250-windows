@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import datetime
+import hashlib
 import json
 import os
 import sys
@@ -38,7 +39,7 @@ KEEP_DAYS = 7
 SYNC_S = 2
 MUTEX = "Local\\nexus-flight-recorder"         # the user's own session
 STOP = "Local\\nexus-flight-recorder-stop"
-STATE = "recorder.json"                         # when the recorder started, beside the files
+STATE = "recorder.json"                         # when the recorder started and its code, beside the files
 LOG = "recorder.log"                            # its own log: the window writes the app's
 STOP_FILE = "recorder.stop"                     # Stop for a recorder in another session
 FRESH_S = 5                                     # a day file written this recently: its recorder runs
@@ -50,6 +51,15 @@ COLUMNS = ("time", "boot", *(f.name for f in fields(sources.Reading)))
 
 def out_folder() -> Path:
     return app_data(APP_ID)
+
+
+def code() -> str:
+    """What the checkout's recorder.py and sources.py hold now. The recorder writes it down when it starts, so the
+    window sees a recorder that still runs older ones."""
+    digest = hashlib.sha256()
+    for name in ("recorder.py", "sources.py"):
+        digest.update(SCRIPT.with_name(name).read_bytes())
+    return digest.hexdigest()
 
 
 def cell(value: object) -> str:
@@ -197,8 +207,8 @@ def main(argv: list[str] | None = None) -> int:
     stop_file.unlink(missing_ok=True)           # a Stop for an earlier recorder
     reader = None
     try:
-        state.write_text(json.dumps({"since": started.isoformat(timespec="seconds"), "pid": os.getpid()}),
-                         encoding="utf-8")
+        state.write_text(json.dumps({"since": started.isoformat(timespec="seconds"), "pid": os.getpid(),
+                                     "code": code()}), encoding="utf-8")
         log.info("Recording started")
         reader = sources.Sources()
         lines = record(out, reader.read, lambda seconds: signals.wait(seconds) or stop_file.exists(),

@@ -12,8 +12,9 @@
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-quickfix: the log.
 #  * %APPDATA%\bc250-windows-suite\win-quickfix.ini: the settings.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
-#  * Made by the app, when Rescue is turned on: "Win Quickfix Rescue.lnk" in your Startup folder. An update keeps it
-#    and starts Rescue's service again. --uninstall stops the service and removes the shortcut.
+#  * Made by the app, when Rescue is turned on: "Win Quickfix Rescue.lnk" in your Startup folder. An install or update
+#    lets it start the installed program and starts Rescue's service again. --uninstall stops the service and removes
+#    the shortcut.
 # Nothing goes in the registry.
 # BC250_DESKTOP_DIR, BC250_STARTUP_DIR and BC250_ELEVATED stand in for the Desktop and Startup folders and the
 # administrator check in the installer tests (tools/installer-tests/quickfix.ps1).
@@ -227,9 +228,22 @@ if ($DesktopShortcut) {
 } else {
     Remove-IfThere $DesktopIcon
 }
-if ((Test-Path -LiteralPath $RescueLink) -and -not $env:BC250_STARTUP_DIR) {
-    Info 'Starting Rescue again'
-    Start-Process -FilePath $Target -ArgumentList '--rescue' -WorkingDirectory $AppDir
+if (Test-Path -LiteralPath $RescueLink) {
+    # Turned on in another copy of the app, such as a checkout: its Python may be gone, and then Windows shows an error
+    # at every sign-in.
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($RescueLink)
+    if ($shortcut.TargetPath -ne $Target -or $shortcut.Arguments -ne '--rescue') {
+        Info "Rescue's Startup shortcut starts the installed app now"
+        $shortcut.TargetPath = $Target
+        $shortcut.Arguments = '--rescue'
+        $shortcut.WorkingDirectory = $AppDir
+        $shortcut.Description = "$AppName, Rescue's controller service"
+        $shortcut.Save()
+    }
+    if (-not $env:BC250_STARTUP_DIR) {
+        Info 'Starting Rescue again'
+        Start-Process -FilePath $Target -ArgumentList '--rescue' -WorkingDirectory $AppDir
+    }
 }
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
 Remove-Download

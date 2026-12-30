@@ -32,7 +32,7 @@ from pathlib import Path
 
 from . import processes
 from .applog import DATE, KEPT, MAX_BYTES
-from .platform import private
+from .platform import Screen, private, screens
 from .processes import Snapshot
 
 RUNNING = "emulator.running"            # beside the log while a game runs: when it started
@@ -139,9 +139,21 @@ def memory_line(when: str, read: Callable[[], tuple[int, int, int, int] | None] 
     return f"Memory {when}: {free} MiB of {total} MiB available, page file {swap_free} MiB of {swap} MiB free."
 
 
+def own_mode(screen: Screen | None) -> str:
+    """What a monitor says of itself, after its line: ", the name (MAK), preferred mode 3840x2160 at 60 Hz"."""
+    if screen is None:
+        return ""
+    name = f"{screen.name} ({screen.maker})" if screen.name and screen.maker else screen.name or screen.maker
+    mode = f"preferred mode {screen.width}x{screen.height}" if screen.width and screen.height else ""
+    if mode and screen.hz:
+        mode += f" at {screen.hz:.2f}".rstrip("0").rstrip(".") + " Hz"
+    return "".join(f", {part}" for part in (name, mode) if part)
+
+
 def monitors() -> list[str]:
     """Every monitor Windows shows the desktop on, by its adapter's output, with the graphics card's name and the
-    mode: "\\\\.\\DISPLAY1 (the card): 1920x1080 at 60 Hz"."""
+    mode: "\\\\.\\DISPLAY1 (the card): 1920x1080 at 60 Hz". Then its own name, maker and preferred mode, where Windows
+    gives them."""
     try:
         import ctypes
         from ctypes import wintypes
@@ -162,6 +174,10 @@ def monitors() -> list[str]:
         user32 = ctypes.windll.user32  # type: ignore[attr-defined]
     except (AttributeError, OSError):
         return []
+    try:
+        known = {screen.device: screen for screen in screens()}
+    except (AttributeError, OSError):
+        known = {}
     found = []
     index = 0
     device = Device()
@@ -173,7 +189,8 @@ def monitors() -> list[str]:
         mode = Mode()
         mode.size = ctypes.sizeof(Mode)
         if user32.EnumDisplaySettingsW(device.name, -1, ctypes.byref(mode)):     # ENUM_CURRENT_SETTINGS
-            found.append(f"{device.name} ({device.string}): {mode.width}x{mode.height} at {mode.frequency} Hz")
+            found.append(f"{device.name} ({device.string}): {mode.width}x{mode.height} at {mode.frequency} Hz"
+                         + own_mode(known.get(device.name)))
         device = Device()
         device.cb = ctypes.sizeof(Device)
     return found

@@ -8,8 +8,8 @@
 # Win DatStation
 
 The PlayStation knowledge part of the [DatStation](https://github.com/RobertoTorino/DatStation) Android app, on
-**Windows**. A front page of tiles opens the history of every PlayStation console and every system software release.
-Other tiles open the region codes explained, Sony's user guides and the latest PlayStation news. The quiz is an app of
+**Windows**. It has the history of every PlayStation console and every system software release.
+It also has the region codes explained, Sony's user guides and the latest PlayStation news. The quiz is an app of
 its own, Win PlayStation Quiz.
 
 How to install and use it: [Win DatStation in the wiki](https://robertotorino.github.io/bc250-windows/apps/datstation/).

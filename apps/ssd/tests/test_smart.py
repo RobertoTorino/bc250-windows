@@ -32,6 +32,24 @@ def test_the_serial_is_not_in_the_drives_repr():
     assert "SERIAL" not in repr(drive)
 
 
+def test_the_label_never_holds_the_serial():
+    [drive] = smart.read_drives(FakeSource())
+    assert drive.serial and drive.serial not in drive.label and "SERIAL" not in drive.label
+
+
+@pytest.mark.parametrize("size, text", [(999, "999 B"), (500107862016, "500.1 GB"), (2000398934016, "2.0 TB"),
+                                        (16 * 10**15, "16000.0 TB")])
+def test_sizes_in_decimal_units(size, text):
+    assert smart.size_text(size) == text
+
+
+@pytest.mark.parametrize("speed, width, text, mbps", [(2, 2, "PCIe 2.0 x2", 1000), (3, 4, "PCIe 3.0 x4", 3940),
+                                                      (4, 4, "PCIe 4.0 x4", 7876), (5, 4, "PCIe 5.0 x4", 15752),
+                                                      (None, 4, "", None), (3, None, "", None), (0, 0, "", None)])
+def test_a_pcie_links_name_and_what_it_carries(speed, width, text, mbps):
+    assert smart.pcie(speed, width) == text and smart.pcie_mbps(speed, width) == mbps
+
+
 def test_only_nvme_drives_are_listed_by_their_number():
     """The owner, 07-12-2026: NVMe only. The SATA SSD and the USB stick are left out."""
     drives = smart.read_drives(FakeSource([generic(), hynix(), samsung()] + setups().found[3:]))

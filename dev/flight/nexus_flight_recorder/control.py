@@ -26,7 +26,7 @@ from xml.sax.saxutils import escape
 
 from bc250_core import platform
 
-from .recorder import MUTEX, SCRIPT, STATE, STOP, STOP_FILE, out_folder, running_elsewhere
+from .recorder import MUTEX, SCRIPT, STATE, STOP, STOP_FILE, code, out_folder, running_elsewhere
 
 SYNCHRONIZE = 0x00100000
 EVENT_MODIFY_STATE = 0x0002
@@ -48,6 +48,7 @@ class State:
     since: str = ""                             # HH:MM today, DD-MM HH:MM before
     at_sign_in: bool = False
     before_sign_in: bool = False
+    current: bool = True                        # the running recorder is this checkout's code
 
 
 def _kernel():
@@ -114,6 +115,16 @@ def since(out: Path | None = None, today: datetime.date | None = None) -> str:
     except (OSError, ValueError, KeyError, TypeError):
         return ""
     return f"{started:%H:%M}" if started.date() == (today or datetime.date.today()) else f"{started:%d-%m %H:%M}"
+
+
+def current(out: Path | None = None) -> bool:
+    """Whether the running recorder started with the code the checkout has now, from the file it writes. True when
+    that file cannot be read: then nothing is known."""
+    try:
+        found = json.loads(((out or out_folder()) / STATE).read_text(encoding="utf-8"))
+        return found.get("code") == code()
+    except (OSError, ValueError, AttributeError):
+        return True
 
 
 def startup_folder() -> Path:
@@ -276,8 +287,9 @@ def set_before_sign_in(on: bool, out: Path | None = None, elevate: Elevate = ele
 
 def state(out: Path | None = None, folder: Path | None = None, task: Callable[[], bool] = before_sign_in) -> State:
     now = running(out=out)
-    return State(now, since(out) if now else "", at_sign_in(folder), task())
+    return State(now, since(out) if now else "", at_sign_in(folder), task(), current(out) if now else True)
 
 
-__all__ = ["State", "argv", "at_sign_in", "before_sign_in", "elevated", "running", "set_at_sign_in",
-           "set_before_sign_in", "shortcut", "since", "start", "startup_folder", "state", "stop", "task_xml", "user_sid"]
+__all__ = ["State", "argv", "at_sign_in", "before_sign_in", "current", "elevated", "running",
+           "set_at_sign_in", "set_before_sign_in", "shortcut", "since", "start", "startup_folder", "state", "stop",
+           "task_xml", "user_sid"]

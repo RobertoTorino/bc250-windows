@@ -50,6 +50,9 @@ well, and orange when not. Hold the pointer over a symbol to read its state in f
 - **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
 - **Info**, an *i*, shows the app's version and the links to PPSSPP's release notes and to this wiki on a click
 
+When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
+on or wake it. A click on it brings the window to the front.
+
 The window is black with silver text, whatever theme you choose in the portal.
 
 A game reads the controller that is connected when it starts. So switch your controller on first.

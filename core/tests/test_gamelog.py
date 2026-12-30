@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import os
 import subprocess
+from dataclasses import replace
 
 from bc250_core import gamelog
+from bc250_core.platform import Screen
 
 FACTS = [("INFO", "Board: PC-2, Maker Board 2, BIOS 1.0 of 01/01/2026."), ("INFO", "Display \\\\.\\DISPLAY2 (Card): "
                                                                                      "2560x1440 at 144 Hz.")]
@@ -212,3 +214,19 @@ def test_what_steam_passes_on_about_controllers_is_named():
            "SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD": "1", "PATH": "x"}
     assert gamelog.steam_line(env) == ("Steam: started from Steam. Controllers: SDL_GAMECONTROLLER_IGNORE_DEVICES="
                                        "0x054c/0x09cc, SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1.")
+
+
+def test_what_a_monitor_says_of_itself():
+    screen = Screen("\\\\.\\DISPLAY1", "BRAVIA", "SNY", 3840, 2160, 59.94)
+    assert gamelog.own_mode(screen) == ", BRAVIA (SNY), preferred mode 3840x2160 at 59.94 Hz"
+    assert gamelog.own_mode(replace(screen, maker="", hz=60.0)) == ", BRAVIA, preferred mode 3840x2160 at 60 Hz"
+    assert gamelog.own_mode(replace(screen, name="", hz=0.0)) == ", SNY, preferred mode 3840x2160"
+    assert gamelog.own_mode(Screen("x", "", "", 0, 0, 0.0)) == gamelog.own_mode(None) == ""
+
+
+def test_the_monitors_without_windows_own_names(monkeypatch):
+    """The line stays as it was when Windows gives no names, as in a session without a desktop."""
+    def none():
+        raise OSError("Windows did not give its screens.")
+    monkeypatch.setattr(gamelog, "screens", none)
+    assert all("preferred mode" not in line for line in gamelog.monitors())

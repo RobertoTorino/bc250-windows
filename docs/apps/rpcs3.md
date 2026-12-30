@@ -62,6 +62,9 @@ The window is black with silver text, whatever theme you choose in the portal.
 
 A game reads the controller that is connected when it starts. So switch your controller on first.
 
+When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
+on or wake it. A click on it brings the window to the front.
+
 Under the header is a second row of pills.
 Each pill shows what it is for on top and what it does under it:
 
@@ -319,6 +322,7 @@ This tab shows everything the app said and did, with the time. The log holds the
 
 - RPCS3 installed or removed
 - what the app set up in RPCS3
+- each game the play mode starts
 - the firmware
 - the packages, with what each package came to. RPCS3's own log says that.
 - every change to Steam

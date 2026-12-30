@@ -33,7 +33,7 @@ def machine(tmp_path: Path) -> tuple[Path, Path, Path]:
 def look(tmp_path: Path, steam: Path | None = None) -> list[garbage.Garbage]:
     local, temp, _steam = machine(tmp_path)
     return garbage.find(local, temp, steam, user="tester", now=NOW, steam_finder=lambda: None,
-                        roaming=tmp_path / "Roaming", home=tmp_path / "Home")
+                        roaming=tmp_path / "Roaming")
 
 
 def test_it_finds_the_full_places_largest_first(tmp_path):
@@ -94,20 +94,17 @@ def test_uvs_cache_is_where_its_variable_says(tmp_path, monkeypatch):
     assert place.key == "uv" and place.where == tmp_path / "elsewhere"
 
 
-def test_claudes_conversations_go_and_its_memory_stays(tmp_path, monkeypatch):
-    """A project's memory folder is not garbage: it is not measured, and Delete leaves it with its files."""
-    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
-    projects = tmp_path / "Home" / ".claude" / "projects"
-    fill(projects / "one" / "memory", 5 << 20, "MEMORY.md")
-    assert look(tmp_path) == []
-    fill(projects / "one", 2 << 20, "session.jsonl")
-    fill(projects / "one" / "session" / "tool-results", 1 << 20)
-    fill(projects / "two", 1 << 20, "session.jsonl")
-    [place] = look(tmp_path)
-    assert (place.key, place.size, place.files) == ("claude", 4 << 20, 3)
-    assert garbage.remove([place]) == []
-    assert sorted(path.relative_to(projects).as_posix() for path in projects.rglob("*")) == [
-        "one", "one/memory", "one/memory/MEMORY.md", "two"]
+def test_claudes_folder_is_never_a_place(tmp_path, monkeypatch):
+    """Claude Code's conversations are not garbage: no place is in its folder or holds it (owner, 19-12-2026)."""
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    local, temp, _steam = machine(tmp_path)
+    for claude in (tmp_path / ".claude", tmp_path / "elsewhere"):
+        monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude))
+        fill(claude / "projects" / "one", 2 << 20, "session.jsonl")
+        for place in garbage.places(local, temp, None, "tester", NOW, tmp_path / "Roaming"):
+            if place.where is not None:
+                assert not place.where.is_relative_to(claude) and not claude.is_relative_to(place.where), place.key
+        assert look(tmp_path) == []
 
 
 def test_temp_keeps_what_is_new_and_what_clean_caches_looks_after(tmp_path):
@@ -234,7 +231,7 @@ def test_steam_where_its_key_says(tmp_path, monkeypatch):
     assert steam is not None and steam.resolve() == folder.resolve()
     local, temp, _steam = machine(tmp_path)
     found = garbage.find(local, temp, None, user="tester", now=NOW, steam_finder=garbage.steam_folder,
-                         roaming=tmp_path / "Roaming", home=tmp_path / "Home")
+                         roaming=tmp_path / "Roaming")
     assert [place.key for place in found] == ["steam-dumps"]
 
 
@@ -248,11 +245,30 @@ def test_pips_cache_where_pip_cache_dir_says(tmp_path, monkeypatch):
     assert garbage.pip_cache(tmp_path / "Local") == tmp_path / "Local" / "pip" / "cache"
 
 
-def test_the_hourly_check_speaks_from_a_gigabyte_on(monkeypatch):
-    """The background check (core's hourly.py) says nothing below NOTIFY_FROM; from there on, how much and where."""
+def test_it_tells_from_a_gigabyte_once_a_day():
+    gb = garbage.NOTIFY_FROM
+    assert not garbage.should_notify(gb - 1, 1000.0, {})
+    assert garbage.should_notify(gb, NOW, {})
+    assert not garbage.should_notify(gb, 1000.0 + 3600, {"time": 1000.0, "size": gb})
+    assert garbage.should_notify(2 * gb, 1000.0 + 3600, {"time": 1000.0, "size": gb})       # it grew by a GB
+    assert garbage.should_notify(gb, 1000.0 + garbage.NOTIFY_AGAIN, {"time": 1000.0, "size": gb})
+
+
+def test_the_hourly_check_speaks_from_a_gigabyte_on_and_not_every_hour(monkeypatch):
+    """The background check (core's hourly.py) says nothing below NOTIFY_FROM; from there on, how much and where, once
+    a day or sooner when it grew by another GB."""
     from bc250_core.hourly import Note
     from nexus_garbage_remover import __main__ as entry
-    monkeypatch.setattr(garbage, "reminder", lambda: (garbage.NOTIFY_FROM - 1, "Almost 1 GB."))
-    assert entry.check() == Note()
-    monkeypatch.setattr(garbage, "reminder", lambda: (garbage.NOTIFY_FROM, "1.0 GB of garbage can be removed."))
-    assert entry.check() == Note("1.0 GB of garbage can be removed. Click to open Nexus Garbage Remover for Windows.")
+    gb = garbage.NOTIFY_FROM
+    monkeypatch.setattr(garbage, "reminder", lambda: (gb - 1, "Almost 1 GB."))
+    assert entry.check() == Note() and not garbage.state_file().exists()
+    monkeypatch.setattr(garbage, "reminder", lambda: (gb, "1.0 GB of garbage can be removed."))
+    told = Note("1.0 GB of garbage can be removed. Click to open Nexus Garbage Remover for Windows.")
+    assert entry.check() == told
+    assert entry.check() == Note()                          # an hour later: told already
+    garbage.write_state(gb, time.time() - garbage.NOTIFY_AGAIN)
+    assert entry.check() == told                            # a day later
+    monkeypatch.setattr(garbage, "reminder", lambda: (2 * gb, "2.0 GB of garbage can be removed."))
+    assert entry.check().text.startswith("2.0 GB")          # it grew by a GB
+    garbage.state_file().write_text("[]", encoding="utf-8")
+    assert garbage.read_state() == {}

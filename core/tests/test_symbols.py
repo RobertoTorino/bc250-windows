@@ -59,7 +59,8 @@ def test_a_state_symbol_names_what_the_state_leaves_out(gaming_theme):
 
 @pytest.mark.parametrize("drawing", [symbols.install, symbols.gamepad, symbols.globe, symbols.steam,
                                      symbols.monitor, symbols.drive,
-                                     symbols.clipboard, symbols.chip, symbols.board, symbols.check, symbols.gear])
+                                     symbols.clipboard, symbols.chip, symbols.board, symbols.check, symbols.gear,
+                                     symbols.camera])
 def test_each_drawing_lies_inside_the_ring(gaming_theme, drawing):
     """The sign is in the middle square, half the symbol, and the circle around it stays black."""
     symbol = gaming.state_symbol("X", drawing)

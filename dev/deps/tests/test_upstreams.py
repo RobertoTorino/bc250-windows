@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """catalogs/upstreams.json in sync with the apps, and the cards of Sony's firmware from Sony's answers (as they were
-on 09-11-2026). The suite has no app yet and its list is empty: the cards are tested with sample_upstreams.json, a
-sample list, and the sync with a checkout made here."""
+on 09-11-2026). The cards are tested with sample_upstreams.json, a sample list, and the sync with a checkout
+made here."""
 
 from __future__ import annotations
 
@@ -169,6 +169,69 @@ def test_an_emulator_card_compares_the_pin_with_github():
     assert newer.updates and newer.note.startswith("A newer nightly is out. Install in")
     failed = upstreams.check_github(_github("pcsx2"), fetch=lambda url: (_ for _ in ()).throw(OSError("offline")))
     assert failed.error.startswith("GitHub could not be asked") and failed.group == "emulators"
+
+
+def _own(key):
+    """The emulator's entry in the suite's own catalog."""
+    return next(item for item in upstreams.load()["github"] if item["id"] == key)
+
+
+def test_a_card_shows_both_kinds_of_release_where_the_emulator_has_both():
+    """Owner, 03-12-2026: always both, the latest stable release and the latest build or nightly."""
+    api = "https://api.github.com/repos/"
+
+    def github(answers):
+        return lambda url: answers[url.removeprefix(api)]
+
+    rpcs3 = upstreams.check_github(_own("rpcs3"), fetch=github({
+        "RPCS3/rpcs3/releases/latest": {"tag_name": "v0.0.44", "html_url": "https://github.com/l"},
+        "RPCS3/rpcs3-binaries-win/releases/latest": {"tag_name": "build-67d3", "name": "0.0.44-20684",
+                                                     "html_url": "https://github.com/b"}}))
+    assert rpcs3.detail.endswith("Latest stable on GitHub: v0.0.44. Latest build on GitHub: 0.0.44-20684.")
+    assert rpcs3.links[1:] == (("The latest release", "https://github.com/l"),
+                               ("The latest build", "https://github.com/b"))
+    pcsx2 = upstreams.check_github(_own("pcsx2"), fetch=github({
+        "PCSX2/pcsx2/releases?per_page=1": [{"tag_name": "v2.0.0"}],
+        "PCSX2/pcsx2/releases/latest": {"tag_name": "v2.99.0", "html_url": "https://github.com/s"}}))
+    assert pcsx2.detail.endswith("Latest nightly on GitHub: v2.0.0. Latest stable on GitHub: v2.99.0.")
+    assert pcsx2.links[-1] == ("The latest stable release", "https://github.com/s")
+    assert pcsx2.updates == ()                                  # the other kind never makes a card newer
+
+    def offline_beside(url):
+        if url.endswith("releases/latest"):
+            raise OSError("offline")
+        return [{"tag_name": "v2.0.0"}]
+    half = upstreams.check_github(_own("pcsx2"), fetch=offline_beside)
+    assert not half.error and half.detail.endswith("Latest stable on GitHub: could not be asked.")
+    for one in ("ppsspp", "vita3k", "xenia", "kytyps5"):        # one kind of release only
+        assert "other" not in _own(one)
+    assert upstreams.other_release(_own("xenia"), fetch=lambda url: 1 / 0) == ("", ())
+
+
+def test_the_suites_firmware_is_listed_with_its_apps():
+    """The DualSense's firmware with Win Controller Manager, the consoles' with Win PS Remote Play."""
+    listed = {item["id"]: [app["app"] for app in item["apps"]] for item in upstreams.load()["sony"]}
+    assert listed == {"dualsense": ["controller"], "ps4": ["consoles"], "ps5": ["consoles"], "psportal": []}
+
+
+def test_gh_is_asked_for_its_token_once(monkeypatch):
+    """The cards are asked at the same time: the first one asks gh, the others wait for its answer."""
+    import subprocess
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    asked = []
+
+    def run(argv, **_kwargs):
+        asked.append(argv)
+        time.sleep(0.05)
+        return subprocess.CompletedProcess(argv, 0, "token\n", "")
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    monkeypatch.setattr(upstreams, "_token", None)
+    monkeypatch.setattr(upstreams.shutil, "which", lambda name: name)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert list(pool.map(lambda _n: upstreams.github_token(run), range(4))) == ["token"] * 4
+    assert len(asked) == 1
 
 
 def test_the_reminder_names_a_newer_build_once(tmp_path):

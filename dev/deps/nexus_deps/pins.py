@@ -5,15 +5,21 @@ packages dependencies.py's.
 
 Each pin is read from the app's own file in the checkout, without importing the app, and asked at its upstream:
 
-* the file Xenia's, PCSX2's, PPSSPP's, RPCS3's and Vita3K's managers download (BUILD, TAG or VERSION, ASSET and
-  SHA256 in their emulator.py): the pinned
-  release must still have the file, published with the pinned SHA-256 (or without one, which older uploads lack: the
-  app checks the download itself). And shadPS4's newest nightly, which its Install takes: it must have the Windows SDL zip with a SHA-256, or
-  Install fails.
+* the file Xenia's, PCSX2's, PPSSPP's, RPCS3's, Vita3K's and KytyPS5's managers download (BUILD, TAG or VERSION,
+  ASSET and SHA256 in their emulator.py): the pinned release must still have the file, published with the pinned
+  SHA-256 (or without one, which older uploads lack: the app checks the download itself). And shadPS4's newest nightly,
+  which its Install takes: it must have the Windows SDL zip with a SHA-256, or Install fails.
 * the webcam's firmware (PINNED in apps/webcam/webcam/firmware.py): the file must still be the pinned one at its
   commit (SHA-256), and the same on the repository's default branch.
+* HelixSR, which Win Upscaler Manager sets up (KNOWN_VERSION and SUPPORTED_MAJOR in its acquire.py): GitHub's latest
+  stable release against the newest one the app was checked against.
+* FFmpeg, which Win PS Remote Play builds its decoder from (FFMPEG_VERSION in native/ffmpeg/build.sh): FFmpeg's release
+  tags.
+* Ookla's speedtest CLI, which Win Quickfix installs ($SpeedtestVersion in its install-tools.ps1): the release Ookla's
+  Homebrew formula names, as Ookla publishes no API.
 
-A card each: the emulators' files under Emulators, the webcam's firmware under Pinned releases. Each card is "by hand": a new pin comes with a release of the app, after a try on a board, and
+A card each: the emulators' files under Emulators, the webcam's firmware under Firmware, the others under Pinned
+releases. Each card is "by hand": a new pin comes with a release of the app, after a try on a board, and
 nothing is installed or changed from here. The card's row says what moved, its "i" what to do and where the pin is
 written. An app that is not in the checkout has no card."""
 
@@ -36,9 +42,13 @@ from .system import Source, Update
 API = "https://api.github.com/repos/{repo}"
 SHAD_ASSET = re.compile(r"shadps4-win64-sdl-(.+)\.zip")      # the zip Install takes, as emulator.py's _ASSET
 FILES = {"xenia": ("REPO", "BUILD"), "pcsx2": ("REPO", "TAG"), "ppsspp": ("REPO", "TAG"),
-         "rpcs3": ("BUILDS", "TAG"), "vita3k": ("BUILDS", "VERSION")}
+         "rpcs3": ("BUILDS", "TAG"), "vita3k": ("BUILDS", "VERSION"), "kytyps5": ("REPO", "TAG")}
 # A manager whose emulator.py pins one file: its repository's and tag's names (RPCS3's Windows builds and Vita3K's
 # builds are in a repository of their own, BUILDS; a Vita3K build's tag is its number, VERSION)
+HELIXSR_REPO = "lonewolf0622/HelixSR"
+FFMPEG_REPO = "FFmpeg/FFmpeg"                 # its GitHub mirror: a release is tagged n<version> there too
+FFMPEG_TAG = re.compile(r"refs/tags/n(\d+(?:\.\d+)+)")
+SPEEDTEST_FORMULA = "https://raw.githubusercontent.com/teamookla/homebrew-speedtest/master/speedtest.rb"
 FIRMWARE_RAW = re.compile(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([0-9a-f]{40})/(.+)")
 MOVED = "{name} moved. The i beside the name says what to do."
 
@@ -48,6 +58,11 @@ Get = upstreams.Get                      # any other URL -> its body
 
 def _gone(error: OSError) -> bool:
     return isinstance(error, urllib.error.HTTPError) and error.code == 404
+
+
+def _version(tag: str) -> tuple[int, ...]:
+    parts = tag.lstrip("v.").split("-")[0].split(".")
+    return tuple(int(p) for p in parts if p.isdigit())
 
 
 @dataclass
@@ -67,6 +82,96 @@ class Report:
         self.drift.append(line)
         if link and link[1]:
             self.links.append(link)
+
+
+def script_value(path: Path, name: str) -> str:
+    """A script's NAME=value: a shell script's, or PowerShell's $NAME = 'value'."""
+    found = re.search(rf"""^\$?{name}\s*=\s*["']?([^"'\s]+)""", path.read_text(encoding="utf-8"), re.MULTILINE)
+    if not found:
+        raise ValueError(f"{path.name} sets no {name}")
+    return found.group(1)
+
+
+@dataclass
+class HelixPin:
+    """What the Upscaler knows of HelixSR: the constants of acquire.py."""
+    KNOWN_VERSION: str
+    SUPPORTED_MAJOR: int
+
+
+def load_helixsr_pin(path: Path) -> HelixPin:
+    values = upstreams.constants(path)
+    return HelixPin(str(values["KNOWN_VERSION"]), int(values["SUPPORTED_MAJOR"]))
+
+
+def check_helixsr(pin: HelixPin, fetch: Fetch = upstreams._fetch) -> Report:
+    report = Report(f"v{pin.KNOWN_VERSION}", held="Known")
+    latest = fetch(f"{API.format(repo=HELIXSR_REPO)}/releases/latest")
+    report.latest = str(latest.get("tag_name", ""))
+    version, day = report.latest.lstrip("v"), str(latest.get("published_at", ""))[:10]
+    page = ("The latest release", str(latest.get("html_url") or ""))
+    if _version(report.latest)[:1] > (pin.SUPPORTED_MAJOR,):
+        report.moved("HelixSR", report.pinned, report.latest,
+                     f"{report.latest} is out ({day}), a new major version: the app stays on {pin.SUPPORTED_MAJOR}.x "
+                     f"(SUPPORTED_MAJOR) and does not offer it. Look at what changed (setup options, the files in "
+                     f"the zip, helixsr.ini), move the app to it and try it on the board.", page)
+    elif _version(report.latest) > _version(pin.KNOWN_VERSION):
+        zips = [str(a.get("name")) for a in latest.get("assets", []) if str(a.get("name", "")).endswith(".zip")]
+        zip_line = (f"its HelixSR-{version}.zip is there" if f"HelixSR-{version}.zip" in zips
+                    else f"it has no HelixSR-{version}.zip (zips: {', '.join(zips) or 'none'}): the app needs one")
+        report.moved("HelixSR", report.pinned, report.latest,
+                     f"{report.latest} is out ({day}): the app already offers it; {zip_line}. Look at what changed "
+                     f"(setup options, the files in the zip, helixsr.ini), try it on the board, then set "
+                     f"KNOWN_VERSION to {version}.", page)
+    else:
+        report.fine.append(f"no stable release newer than {pin.KNOWN_VERSION}")
+    return report
+
+
+def check_ffmpeg(ffmpeg: str, fetch: Fetch = upstreams._fetch) -> Report:
+    """PS Remote Play builds FFmpeg from one release (FFMPEG_VERSION, with its tarball's SHA-256). A newer FFmpeg on
+    the pinned branch (7.1.x) is its fixes, a newer branch a bigger move."""
+    report = Report(f"FFmpeg {ffmpeg}", held="Builds", newest="Newest")
+    refs = fetch(f"{API.format(repo=FFMPEG_REPO)}/git/matching-refs/tags/n")
+    versions = {m.group(1) for m in (FFMPEG_TAG.fullmatch(str(r.get("ref", ""))) for r in refs) if m}
+    if not versions:
+        raise ValueError(f"{FFMPEG_REPO} has no release tag")
+    branch = ffmpeg.split(".")[:2]
+    newest = max(versions, key=_version)
+    on_branch = max((v for v in versions if v.split(".")[:2] == branch), key=_version, default=ffmpeg)
+    report.latest = f"FFmpeg {newest} ({'.'.join(branch)}.x: {on_branch})"
+    if _version(on_branch) > _version(ffmpeg):
+        report.moved("FFmpeg", ffmpeg, on_branch,
+                     f"FFmpeg {on_branch} is out, on the pinned {'.'.join(branch)} branch: a new version of the app "
+                     f"could build it (FFMPEG_VERSION, FFMPEG_SHA256 in apps/consoles/native/ffmpeg/build.sh), after "
+                     f"the stream is tried on the board.",
+                     ("FFmpeg's downloads", "https://ffmpeg.org/download.html"))
+    if _version(newest)[:2] > _version(ffmpeg)[:2]:
+        # the "i" alone, no row (owner, 14-12-2026): the card is orange only for a newer release on the branch
+        report.drift.append(f"FFmpeg {newest} is a newer branch than {'.'.join(branch)}: moving the app to it needs "
+                            f"a look at the decoder calls its native core makes, and a try on the board.")
+    if not report.drift:
+        report.fine.append(f"no FFmpeg release newer than {ffmpeg}")
+    return report
+
+
+def check_speedtest(version: str, get: Get = upstreams._get) -> Report:
+    """Win Quickfix installs one release of Ookla's speedtest CLI ($SpeedtestVersion). Ookla publishes no API: its
+    Homebrew formula names the current one."""
+    report = Report(version, held="Installs", newest="Current")
+    formula = get(SPEEDTEST_FORMULA).decode("utf-8", "replace")
+    found = re.search(r'^\s*version "([^"]+)"', formula, re.MULTILINE)
+    if not found:
+        raise ValueError("Ookla's formula names no version")
+    report.latest = found.group(1)
+    if _version(report.latest) > _version(version):
+        report.moved("speedtest", version, report.latest,
+                     f"speedtest {report.latest} is out: the app could install it ($SpeedtestVersion in "
+                     f"apps/quickfix/install-tools.ps1), once Ookla has its Windows zip and it is tried on the board.",
+                     ("Ookla's speedtest CLI", "https://www.speedtest.net/apps/cli"))
+    else:
+        report.fine.append(f"no release newer than {version}")
+    return report
 
 
 def emulator_module(checkout: Path, app: str) -> Path | None:
@@ -151,7 +256,7 @@ def check_files(checkout: Path = CHECKOUT, fetch: Fetch = upstreams._fetch) -> R
 
 @dataclass
 class Firmware:
-    """The firmware file the webcam app downloads, pinned at a commit of a GitHub repository (firmware.PINNED)."""
+    """A firmware file the webcam app downloads, pinned at a commit of a GitHub repository (firmware.PINNED)."""
     model: str
     repo: str
     commit: str
@@ -160,25 +265,34 @@ class Firmware:
 
 
 def load_firmware(path: Path) -> list[Firmware]:
-    """firmware.py's PINNED, read without importing the app: Pinned(url=..., sha256=...), for the camera MODEL
-    names."""
+    """firmware.py's PINNED, for the camera MODEL names, and the other cameras' in its PINS, read without importing the
+    app: Pinned(url=..., sha256=...)."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    found, model = [], ""
+    found, names = [], {}
+
+    def add(camera: str, call: ast.expr) -> None:
+        if not isinstance(call, ast.Call):
+            return                                          # PINNED itself, by its name in PINS
+        values = {k.arg: ast.literal_eval(k.value) for k in call.keywords if k.arg in ("url", "sha256")}
+        where = FIRMWARE_RAW.fullmatch(str(values.get("url", "")))
+        if where and "sha256" in values:
+            found.append(Firmware(camera, where.group(1), where.group(2), where.group(3), str(values["sha256"])))
+
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)):
             continue
         name, value = node.targets[0].id, node.value
-        if name == "MODEL" and isinstance(value, ast.Constant):
-            model = str(value.value)
-        if name == "PINNED" and isinstance(value, ast.Call):
-            values = {k.arg: ast.literal_eval(k.value) for k in value.keywords if k.arg in ("url", "sha256")}
-            where = FIRMWARE_RAW.fullmatch(str(values.get("url", "")))
-            if where and "sha256" in values:
-                found.append(Firmware("", where.group(1), where.group(2), where.group(3), str(values["sha256"])))
-    if not found or not model:
+        if isinstance(value, ast.Constant):
+            names[name] = str(value.value)
+        if name == "PINNED":
+            add("MODEL", value)
+        if name == "PINS" and isinstance(value, ast.Dict):
+            for key, call in zip(value.keys, value.values):
+                add(key.id if isinstance(key, ast.Name) else "", call)
+    if not found or "MODEL" not in names or not all(firmware.model for firmware in found):
         raise ValueError(f"{path.name} pins no firmware")
     for firmware in found:
-        firmware.model = model
+        firmware.model = names.get(firmware.model, firmware.model)     # PS4 comes from camera.py: its own name
     return found
 
 
@@ -254,12 +368,24 @@ def _first_emulator(checkout: Path) -> Path | None:
 
 PINS = (
     Pin("files", "Emulator downloads", "the files the emulator managers download from GitHub",
-        ("xenia", "pcsx2", "ppsspp", "rpcs3", "vita3k", "shadps4"), _first_emulator,
+        ("xenia", "pcsx2", "ppsspp", "rpcs3", "vita3k", "kytyps5", "shadps4"), _first_emulator,
         lambda _path, checkout: check_files(checkout), ("", ""), group="emulators",
         where="each manager's emulator.py", holders=()),
     Pin("webcam", "Webcam firmware", "the firmware file the app downloads for the PS5 HD Camera", ("webcam",),
         _file("apps", "webcam", "webcam", "firmware.py"), lambda path, _checkout: check_webcam(load_firmware(path)),
-        ("", "")),
+        ("", ""), group="apps"),
+    Pin("helixsr", "HelixSR", "the upscaler the app sets up", ("upscaler",),
+        _file("apps", "upscaler", "upscaler", "acquire.py"),
+        lambda path, _checkout: check_helixsr(load_helixsr_pin(path)),
+        ("HelixSR on GitHub", f"https://github.com/{HELIXSR_REPO}")),
+    Pin("ffmpeg", "FFmpeg", "the video library the app builds its decoder from", ("consoles",),
+        _file("apps", "consoles", "native", "ffmpeg", "build.sh"),
+        lambda path, _checkout: check_ffmpeg(script_value(path, "FFMPEG_VERSION")),
+        ("FFmpeg's downloads", "https://ffmpeg.org/download.html")),
+    Pin("speedtest", "speedtest CLI", "Ookla's speedtest, which the app installs for the speed test", ("quickfix",),
+        _file("apps", "quickfix", "install-tools.ps1"),
+        lambda path, _checkout: check_speedtest(script_value(path, "SpeedtestVersion")),
+        ("Ookla's speedtest CLI", "https://www.speedtest.net/apps/cli")),
 )
 
 

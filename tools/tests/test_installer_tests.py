@@ -6,9 +6,14 @@ appears there without a change."""
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path
+
+import pytest
 
 SUITE = Path(__file__).resolve().parents[2]
 TESTS = SUITE / "tools" / "installer-tests"
@@ -61,6 +66,31 @@ def test_the_release_chain_is_tested():
     text = (TESTS / "release.ps1").read_text(encoding="utf-8")
     for part in ("tools\\build_release.py", "Sources(", "SourceError", "entry.install", "entry.uninstall"):
         assert part in text, part
+
+
+def test_the_released_board_test_knows_its_engine():
+    """release.ps1 builds Win Board Test's release, reads the engine's checksum out of the built program and checks
+    the released engine and a changed copy with the app's own check_engine()."""
+    text = (TESTS / "release.ps1").read_text(encoding="utf-8")
+    for part in ('"win-check-v$(', "board_test._build_info", "check_engine(engine)", "check_engine(changed).blocked",
+                 "$seen.release", "$seen.ok", "$seen.blocked"):
+        assert part in text, part
+
+
+@pytest.mark.skipif(shutil.which("powershell") is None, reason="needs Windows PowerShell")
+def test_powershell_reads_every_script():
+    """Windows PowerShell parses every script of the suite, without running it: what CI's bash -n does for the .sh
+    files. A script with a mistake in it otherwise fails only when it runs."""
+    scripts = sorted(path for pattern in ("portal/*.ps1", "apps/*/*.ps1", "apps/*/*/board/*.ps1", "dev/*/*.ps1",
+                                          "tools/*.ps1", "tools/installer-tests/*.ps1") for path in SUITE.glob(pattern))
+    names = "\n".join(str(path) for path in scripts)
+    code = ("$bad = 0; foreach ($f in $input) { $errors = $null; "
+            "[void][Management.Automation.Language.Parser]::ParseFile($f, [ref]$null, [ref]$errors); "
+            "foreach ($e in $errors) { $bad = 1; Write-Output \"$f $e\" } }; exit $bad")
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", code], input=names, env=env,
+                            capture_output=True, text=True, timeout=120)
+    assert len(scripts) > 40 and result.returncode == 0, result.stdout + result.stderr
 
 
 def test_every_installer_test_is_for_something_that_exists():

@@ -93,6 +93,7 @@ Play first looks at the settings of Windows and of the GPU driver. When one is n
 | The GPU driver's game logs | Off | In [Win GPU Driver](driver.md) |
 | The desktop | 1920 x 1080 at 100%, also at a first series | In the Windows settings, under **System**, **Display** |
 | The screen's refresh rate, the Windows build, Defender's real-time protection, the GPU driver and its changed settings | As in the last series | Where you changed it |
+| The processor's security mitigations, as set in the registry | As in the last series | Where you changed them |
 | The GPU's speed, in GFLOPS | Within 3% of the last series | See below |
 | Whether Windows Defender leaves the game's folder alone | As in the game's last series | In Windows Security, under **Exclusions** |
 
@@ -164,6 +165,10 @@ began. It keeps no picture of your screen.
 The app keeps the series after every step. When a series stops, a run hangs or the board restarts, you don't start
 over. Play then goes on with the runs that are left, after a new warm-up that does not count. The board must be the same
 as at the start of the series. Stop discards the saved series. Its runs that count stay on **Logs**.
+
+When the board restarted during a series, the line at the bottom says so at the next start of the app. What Windows logged
+about it goes to `restart-<date>.txt`, in the folder with the runs. That is a start without a normal shutdown, a blue screen,
+a GPU driver that stopped or a hardware error.
 
 The app writes every step of a series to `steps.log`, with its time. The file is in the folder
 `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds each key the app sends, each wait and each screen it saw or missed. It also
@@ -264,6 +269,15 @@ Compare shows the runs of both systems side by side. The Windows runs are the se
 runs from a folder, such as a USB stick with BC-250 Game Benchmark's runs. Copy its whole folder, so the board's readings
 and the kernel of each series come along. **Save** writes the comparison as one web page. It also names the kernels and
 the drivers of the runs.
+
+The camera symbol makes a picture of the graphs. The window that **View** opens on **Logs** has one too. You see the
+picture first, with three pills under it:
+
+| Pill | What it does |
+|---|---|
+| Save | Saves the picture as a PNG where you choose |
+| Copy | Puts it on the clipboard, to paste in a chat or a forum post |
+| Share | Shows it in File Explorer, to share it from there |
 
 ### Logs
 

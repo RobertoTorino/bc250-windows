@@ -1,3 +1,11 @@
+Changelog: 30-12-2026 01:20:59
+
+Added. Sys info has the sensors: the temperatures, the fan speeds, the chip's power and the GPU's clock and voltage.
+Added. Sys info shows the CPU's microcode, the GPU's VRAM, shared memory, VBIOS and PCIe link, each monitor's preferred mode, the codec of a sound card, the driver and link of a network adapter, the Bluetooth controllers and the speed of a USB device.
+Added. Sys info names the bus and the numbers of each input device, and lists controllers too.
+Fixed. Sys info shows the screen's own resolution at a scale such as 175 %, and the clock of the fastest core.
+Fixed. The installer stops before it installs anything when Win Board Test or Win Quickfix is missing in the release.
+
 Changelog: 29-12-2026 23:15:39
 
 Release 8.9.0. Pins win-check-v0.22.0, win-quickfix-v0.22.0, win-xenia-v1.5.0, win-shadps4-v1.11.0, win-pcsx2-v1.5.0, win-ppsspp-v1.5.0, win-rpcs3-v1.5.0, win-vita3k-v1.5.0, win-sftp-v0.21.0, win-password-v0.21.0, win-quiz-v0.22.0, win-datstation-v0.22.0, win-ssd-v0.21.0, win-overlay-v0.21.0, win-controller-v0.21.0, win-turing-v0.21.0, win-bios-v0.21.0, win-upscaler-v0.21.0, win-clb-v0.22.0, win-bootloader-v0.14.0, win-consoles-v0.22.0, win-kytyps5-v1.5.0, win-webcam-v0.21.0, win-cores-v0.21.0, win-driver-v0.20.0, win-benchmark-v0.20.0, win-loader-v0.17.0, win-settings-v0.19.0, win-logwatch-v0.4.0.

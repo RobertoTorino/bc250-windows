@@ -43,6 +43,9 @@ The window is black with silver text, whatever theme you choose in the portal.
 
 A game reads the controller that is connected when it starts. So switch your controller on first.
 
+When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
+on or wake it. A click on it brings the window to the front.
+
 Under the header is a second row of pills.
 Each pill shows what it is for on top and what it does under it:
 
@@ -143,6 +146,9 @@ says so. Delete it by hand.
 **Exit KytyPS5**, the first button under the games, closes KytyPS5 from the app. The button is on only while
 KytyPS5 runs. A click ends KytyPS5 at once, with no question. A game that is running ends without saving.
 
+While KytyPS5 runs, the app does not remove it or a game, and does not change its version. The line under the tabs then
+asks you to close it first.
+
 The app does not open KytyPS5's own window, `kyty_launcher.exe`. That window starts a game from the build's own
 folder, so its saves would go there.
 
@@ -197,6 +203,7 @@ save, the line under the tabs says that there are no saves yet.
 This tab shows everything the app said and did, with the time. The log holds these things:
 
 - KytyPS5 installed or removed
+- each game the play mode starts
 - the games deleted
 - every change to Steam
 - every error

@@ -39,13 +39,13 @@ from bc250_core.full import popups
 from bc250_core.full.popups import MessageBox
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.log_page import LogPage
-from bc250_core.platform import private
+from bc250_core.platform import notify, private
 from bc250_core.psp_games import Game, installed, memstick_game, scan
 from bc250_core.settings import SettingsStore
 from bc250_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bc250_core.widgets import AppHeader, MetricBox, WrappedLabel
 
-from . import (APP_ID, APP_NAME, INFO, __version__, controllers, emulator, library, renamer,
+from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emulator, library, renamer,
                shortcuts, style, userdata)
 from .saves_page import SavesPage
 from .style import InfoButton
@@ -99,6 +99,8 @@ def _with_info(state: QLabel, info: InfoButton) -> QWidget:
 
 class MainWindow(QMainWindow):
     CONTROLLER_POLL = 3000                  # ms: how often the window looks for a controller
+    # The desktop notification when the window opens without a controller (owner, 28-11-2026); another in the tests.
+    notify_desktop = staticmethod(notify)
 
     def __init__(self, home: Path | None = None, memstick: Path | None = None, steam_dir: Path | None = None,
                  fetch: emulator.Download = emulator.download, unpack: builds.Unpack = emulator.unpack,
@@ -408,13 +410,15 @@ class MainWindow(QMainWindow):
             self.controller.set_status("No controller", "warn",
                                        "No controller is connected. Switch it on, or wake it, before you start a "
                                        "game.")
-            if first:
+            if first:           # said on the desktop too (owner, 28-11-2026)
+                self.notify_desktop(APP_NAME, "No controller connected",
+                                    "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
                 self.log.warning("No controller was connected when the window opened.")
 
     def say(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
         self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
-        self.running.setText(text)
+        self.running.setText(private(text))             # a path in it: no user name
         self.note(text, ok, kind)
 
     def note(self, text: str, ok: bool = True, kind: str = applog.RESULT) -> None:
@@ -509,7 +513,8 @@ class MainWindow(QMainWindow):
         self.table.setRowCount(len(self.games))
         for row, game in enumerate(self.games):
             kind = KINDS.get(game.kind, game.kind)
-            for column, text in ((GAME, game.title), (SERIAL, game.disc_id), (KIND, kind), (FILE, str(game.file))):
+            for column, text in ((GAME, game.title), (SERIAL, game.disc_id), (KIND, kind),
+                                 (FILE, private(game.file))):          # no user name on the screen
                 self.table.setItem(row, column, QTableWidgetItem(text))
             self.table.setCellWidget(row, SCREEN, self._screen_box(game))
             if game.kind == "chd":

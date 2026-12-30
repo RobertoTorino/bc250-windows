@@ -75,3 +75,44 @@ def test_a_drag_is_a_part_of_the_picture_drawn(qapp):
     view.mouseReleaseEvent(mouse(QMouseEvent.Type.MouseButtonRelease, 600, 250))
     view.mouseMoveEvent(mouse(QMouseEvent.Type.MouseMove, 700, 250))      # released: nothing
     assert dragged == [(0.25, 0.25)]
+
+
+class FakeCamera:
+    def __init__(self):
+        self.stopped = False
+
+    def stop(self):
+        self.stopped = True
+
+
+class FakeSink:
+    def __init__(self, target):
+        self.videoFrameChanged = self
+        self.target = target
+
+    def disconnect(self, target):
+        assert target == self.target
+
+
+class Frame:
+    def toImage(self):  # noqa: N802 (Qt's name)
+        return QImage(16, 8, QImage.Format.Format_RGB32)
+
+
+def test_a_camera_that_stops_sending_is_told(qapp):
+    """Not only a mode without a first frame: each frame drawn starts the wait again."""
+    now = [100.0]
+    shows = preview.Preview(clock=lambda: now[0])
+    camera = shows.camera = FakeCamera()
+    shows.sink = FakeSink(shows._frame)
+    failed, drawn = [], []
+    shows.failed.connect(failed.append)
+    shows.picture.connect(drawn.append)
+    shows._frame(Frame())
+    assert len(drawn) == 1 and shows.silence.isActive() and failed == []
+    shows._silent()
+    assert failed == [preview.NO_PICTURE] and camera.stopped and not shows.running and not shows.silence.isActive()
+
+
+def test_both_cameras_are_known_by_their_device_path():
+    assert preview.DEVICE_IDS == ("vid_05a9&pid_058c", "vid_05a9&pid_058a")

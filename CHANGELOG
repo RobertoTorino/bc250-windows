@@ -1,3 +1,10 @@
+Changelog: 30-12-2026 01:58:19
+
+Added. The tests check that every app closes with Escape and a controller, that every conftest.py imports its PyQt6 modules first, that every program has its icon and that PowerShell can read every script. CI checks the shell scripts with bash -n.
+Added. The installer tests check the engine of a built Win Board Test, the registered consoles, the forgotten account, the kept payload, the shortcut of Rescue and a portal release without Board Test or Quickfix.
+Added. The design page lists the colors of the apps that were missing.
+Fixed. check-release.ps1 speaks of the board's own install. The tour scripts and ci-local.sh name tools/dev-venv.ps1 when the venv is missing.
+
 Changelog: 29-12-2026 21:43:24
 
 Fixed. A new app carries pygame-ce, which reads the controller (tools/new_app.py). The template gave the controller to the window, but its requirements had PyQt6 alone. A test in tools/tests/test_layout.py finds an app without it. The 15 apps that missed it have it now.

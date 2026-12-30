@@ -15,6 +15,7 @@ VALUES = {
                    "pid_1234_luid_0x00000000_0x0000F2A1_phys_0_eng_3_engtype_VideoDecode": 20.0},
     "gpu_dedicated": {"luid_0x00000000_0x0000F2A1_phys_0": 5_623_808.0,
                       "luid_0x00000000_0x0000F3B2_phys_0": 1_000_000.0},
+    "gpu_shared": {"luid_0x00000000_0x0000F2A1_phys_0": 2_000_000.0},
     "net_down": {"Intel[R] Wi-Fi 6 AX201 160MHz": 1738.0, "Realtek USB GbE Family Controller": 262.0},
     "net_up": {"Intel[R] Wi-Fi 6 AX201 160MHz": 585.0, "Realtek USB GbE Family Controller": 15.0},
     "disk_read": {"_Total": 4594.9},
@@ -35,7 +36,7 @@ DPM = [
     "throttler 0x0000",
     "08:07:37.072 dpm  500 MHz  820 mV (SMU  500 MHz VID 116)  49.6 C busy   0.0% avg   0.4% want 1000 cap 2000",
 ]
-BOARD = sensors.DriverValues(gpu_mhz=500, gpu_mv=824, gpu_temp=50, chip_watts=53, cpu_temp=48,
+BOARD = sensors.DriverValues(gpu_mhz=500, gpu_mv=824, gpu_temp=49.6, chip_watts=53.3, cpu_temp=48.0,
                              fans=(sensors.Fan("Fan 2", 1166),))
 
 
@@ -91,7 +92,7 @@ def test_a_reading_from_windows_answers():
     reading = sensors.reading_from(VALUES, 4, (14_608_216_064, 68_580_696_064), (None, None, None), 45,
                                    4_260_364_288, [45, 38])
     assert reading == sensors.Reading(
-        cpu_load=4, cpu_mhz=3636, cpu_temp=None, gpu_load=46, gpu_temp=45, chip_watts=None,
+        cpu_load=4, cpu_mhz=3636, cpu_temp=None, gpu_load=45.5, gpu_temp=45, chip_watts=None,
         vram=(6_623_808, 4_260_364_288), ram=(14_608_216_064, 68_580_696_064), nvme_temp=45,
         net=(2000.0, 600.0), disk=(4594.9, 143464.1))
 
@@ -103,7 +104,7 @@ def test_amds_driver_comes_first():
 
 def test_the_boards_driver_fills_what_amds_driver_does_not():
     reading = sensors.reading_from({}, None, None, (None, None, None), 45, None, [], driver=BOARD)
-    assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (48, 50, 53)
+    assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (48.0, 49.6, 53.3)
     assert (reading.gpu_mhz, reading.gpu_mv, reading.fans) == (500, 824, (sensors.Fan("Fan 2", 1166),))
     assert reading.fan == sensors.Fan("Fan 2", 1166)
     reading = sensors.reading_from({}, None, None, (72, 61, 95), 45, None, [], driver=BOARD)
@@ -122,6 +123,28 @@ def test_a_fan_line_the_driver_marks_not_valid_is_no_fan():
     lines = [ln.replace("valid=1", "valid=0") if ln.startswith("fan ") else ln for ln in TELEMETRY]
     found = sensors.driver_values(lines, [])
     assert found.fans == () and found.cpu_temp is None and found.gpu_mhz == 500
+
+
+def test_the_gpus_own_watts():
+    """The dpm line's gfx part, in the form Win Game Benchmark's recorded answer has it."""
+    line = "08:07:37.072 dpm 1500 MHz  900 mV (SMU 1500 MHz VID 100)  60.0 C power  36.0 W avg  34.1 W (gfx  7.2 W soc  2.0 W)"
+    assert sensors.gpu_watts([*DPM, line]) == 7.2 and sensors.gpu_watts(DPM) is None
+    assert sensors.driver_values(TELEMETRY, [*DPM, line]).gpu_watts == 7.2
+
+
+def test_the_gpus_memory_is_its_own_and_what_it_takes_of_the_ram():
+    found = sensors.Sensors(FakeCounters(), FakeAmd(), sensors.CpuLoad(lambda: None), ram=lambda: None,
+                            kmt=lambda: None, vram=lambda: None, nvme=lambda: [],
+                            driver=FakeDriver(sensors.DriverValues(gpu_watts=7.2)))
+    assert found.gpu_memory() == 8_623_808 and found.gpu_watts() == 7.2
+    assert sensors.gpu_memory({"gpu_dedicated": {"a": 5.0}}) == 5 and sensors.gpu_memory({}) is None
+
+
+def test_the_fields_stand_in_bc250_bazzites_order():
+    import dataclasses
+    assert [field.name for field in dataclasses.fields(sensors.Reading)] == [
+        "cpu_load", "cpu_mhz", "cpu_temp", "gpu_load", "gpu_mhz", "chip_watts", "gpu_mv", "gpu_temp", "vram", "ram",
+        "nvme_temp", "net", "disk", "fans"]
 
 
 def test_no_answer_from_the_driver_is_all_none():
@@ -158,7 +181,7 @@ def test_nothing_from_windows_is_all_none():
 
 def test_the_gpu_load_is_the_busiest_engine():
     """Task Manager's GPU: an engine's use added up over the programs, the busiest engine wins, at most 100."""
-    assert sensors.gpu_load(VALUES["gpu_engine"]) == 46
+    assert sensors.gpu_load(VALUES["gpu_engine"]) == 45.5
     assert sensors.gpu_load({"pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_3D": 70.0,
                              "pid_2_luid_0x0_0x1_phys_0_eng_0_engtype_3D": 60.0}) == 100
     assert sensors.gpu_load({}) is None
@@ -208,7 +231,7 @@ def test_no_kmt_call_when_the_boards_driver_has_the_gpu_temperature():
     found = sensors.Sensors(FakeCounters({}), FakeAmd(), sensors.CpuLoad(lambda: None),
                             ram=lambda: None, kmt=lambda: 1 / 0, vram=lambda: None, nvme=lambda: [],
                             driver=FakeDriver(BOARD))
-    assert found.read().gpu_temp == 50
+    assert found.read().gpu_temp == 49.6
 
 
 def test_windows_own_readers_answer_on_windows():
@@ -218,6 +241,8 @@ def test_windows_own_readers_answer_on_windows():
         return
     assert isinstance(sensors.nvme_temperatures(), list)
     assert sensors.memory() is not None and sensors.system_times() is not None
+    pages = sensors.swap()                                      # None on a machine without a page file
+    assert pages is None or 0 <= pages[0] <= pages[1]
     reader = sensors.Sensors()
     assert isinstance(reader.read(), sensors.Reading)
     reader.close()

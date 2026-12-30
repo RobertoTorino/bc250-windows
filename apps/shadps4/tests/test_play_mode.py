@@ -102,3 +102,18 @@ def test_the_emulator_log_copies_the_log_this_run_writes(tmp_path):
     (tmp_path / "old").mkdir()
     assert sorted(path.name for path in record.own_logs(tmp_path)) == ["CUSA00001.log", "shad_log.txt"]
     assert record.own_logs(tmp_path / "missing") == []
+
+
+def test_the_log_names_the_game_that_starts(tmp_path, monkeypatch):
+    """The app's log has the game's title before the game starts (View logs shows it)."""
+    from bc250_core import applog
+    from shadps4_manager import APP_ID
+    game = _game(tmp_path)
+    _install()
+    said = []
+    monkeypatch.setattr(applog.logger(APP_ID), "info", lambda text, *a, **k: said.append(text))
+
+    def run(command, cwd, log=None, **_parts):
+        assert said == ["Play: CUSA00001 is started."]
+        return 0
+    assert entry.play_game(["-f", "true", "-g", str(game)], run=run) == 0

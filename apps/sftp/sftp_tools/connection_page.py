@@ -26,6 +26,7 @@ from .profiles import ConnectionProfile, ConnectionProfileStore, merge
 PASSWORD_RULES = "A good password has 8 characters, 1 capital letter, 1 number and 1 special character."
 KEY_FIRST = "A password is less secure than an SSH key."
 NOT_SET = "Not set"
+UNREADABLE = "The saved profiles could not be read. The log says why."
 
 
 class LineDialog(QDialog):
@@ -64,6 +65,7 @@ class ConnectionPage(QWidget):
         self.host, self.port, self.username, self.password, self.key_filename = "", 22, "", "", ""
         self.name = ""                                      # of the profile the details came from
         self.profiles: list[ConnectionProfile] = []
+        self.problem = ""                                   # why the list of profiles is empty
         self.host_button = make_button(NOT_SET, "Host", self.type_host)
         self.port_button = make_button("22", "Port", self.type_port)
         self.user_button = make_button(NOT_SET, "User", self.type_user)
@@ -180,11 +182,12 @@ class ConnectionPage(QWidget):
 
     # ------------------------------------------------------------------ the profiles
     def read_profiles(self) -> None:
+        self.problem = ""
         try:
             self.profiles = sorted(self.store.list_profiles(), key=lambda profile: profile.name.casefold())
         except (OSError, ValueError) as error:
             get_logger().error("Could not read profiles: %s", error)
-            self.profiles = []
+            self.profiles, self.problem = [], UNREADABLE
         self.table.setRowCount(len(self.profiles))
         for y, profile in enumerate(self.profiles):
             for x, text in enumerate((profile.name, profile.host, str(profile.port), profile.username,

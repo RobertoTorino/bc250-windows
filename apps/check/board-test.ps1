@@ -295,6 +295,43 @@ public static class Bc250Spec {
 # them and leave them out (owner, 09-12-2026)
 $Noise = @('Microsoft-Windows-Windows Firewall With Advanced Security/2042', 'Microsoft-Windows-DistributedCOM/10001',
            'Microsoft-Windows-DistributedCOM/10010', 'Microsoft-Windows-DistributedCOM/10016')
+# What an event means and what to do, by provider and id: only what Windows' own message or Microsoft's page says of it.
+# An event that is not here has no known explanation, and Explain-Events says so.
+$Advice = @(
+  @('^Display/4101$', 'The GPU stopped answering and Windows restarted its driver. Test 35 lists these resets.'),
+  @('WHEA-Logger/', 'The hardware reported an error. Test 25 lists these. Go back to the stock cores and clocks, and see whether it stays away.'),
+  @('WER-SystemErrorReporting/1001$', 'Windows stopped with a blue screen. Test 36 shows its code.'),
+  @('Kernel-Power/41$|^EventLog/6008$', 'Windows started without a clean shutdown before it. Test 34 shows the last events before that start.'),
+  @('^(disk|stornvme|storahci)/|^(Microsoft-Windows-)?Ntfs/55$', 'A drive or its connection reported a problem. Back up your data, then check the drive with test 10.'),
+  @('Resource-Exhaustion-Detector/2004$', 'Windows ran low on memory. Close programs, and see test 37.'),
+  @('Kernel-Processor-Power/37$', 'The firmware limited the speed of the processor. Test 40 lists these.'),
+  @('^HidBth/2$', 'A Bluetooth controller, keyboard or mouse went out of range or stopped answering.'),
+  @('^BTHUSB/31$', 'The Bluetooth adapter cannot filter Bluetooth Low Energy messages by itself. Windows says this may use more power, and names no other effect.'),
+  @('TPM-WMI/1801$', 'Newer Secure Boot certificates are ready and are not in the BIOS yet. Microsoft has published guidance for this update.')
+)
+# A HINT for each known kind of event, for each service that failed, and for the sources without an explanation
+function Explain-Events { param([object[]]$Events)
+  $count = { param($n) if ($n -eq 1) { '[1 event]' } else { "[$n events]" } }
+  $rest = @($Events)
+  foreach ($a in $Advice) {
+    $hit = @($rest | Where-Object { "$($_.ProviderName)/$($_.Id)" -match $a[0] })
+    if ($hit.Count) { Hint "$(& $count $hit.Count) $($a[1])"; $rest = @($rest | Where-Object { "$($_.ProviderName)/$($_.Id)" -notmatch $a[0] }) } }
+  # The Service Control Manager names the service first, and after the waiting time in 7009 and 7011
+  $ids = 7000, 7001, 7009, 7011, 7022, 7023, 7024, 7031, 7034, 7038
+  $scm = @($rest | Where-Object { $_.ProviderName -eq 'Service Control Manager' -and $ids -contains $_.Id })
+  $rest = @($rest | Where-Object { -not ($_.ProviderName -eq 'Service Control Manager' -and $ids -contains $_.Id) })
+  $scm | Group-Object { "$($_.Properties[$(if (7009, 7011 -contains $_.Id) { 1 } else { 0 })].Value)" } | Sort-Object Count -Descending | Select-Object -First 5 | ForEach-Object {
+    Hint "$(& $count $_.Count) The service $($_.Name) did not start, did not answer or ended by itself. The lines above say which. It matters only when something you use does not work." }
+  $rest | Group-Object ProviderName, Id | Sort-Object Count -Descending | Select-Object -First 3 | ForEach-Object {
+    Hint "$(& $count $_.Count) from $($_.Group[0].ProviderName) $($_.Group[0].Id), no known explanation. Search its message online if it repeats." } }
+# The last events of the System log before the start at $Start, without $Noise, oldest first
+function Report-Before { param([datetime]$Start, [int]$Most = 5)
+  $e = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; EndTime = $Start.AddSeconds(-1) } -MaxEvents 40 -ErrorAction SilentlyContinue |
+    Where-Object { $Noise -notcontains "$($_.ProviderName)/$($_.Id)" } | Select-Object -First $Most)
+  if (-not $e.Count) { Info ("The System log has no events from before the start of {0:yyyy-MM-dd HH:mm}." -f $Start); return }
+  Info ("The last events before the start of {0:yyyy-MM-dd HH:mm}:" -f $Start)
+  [array]::Reverse($e)
+  foreach ($x in $e) { Info ("  {0:yyyy-MM-dd HH:mm:ss} {1} {2}: {3}" -f $x.TimeCreated, $x.ProviderName, $x.Id, (Event-Text $x)) } }
 # The System log's events of $Level since $Since, without $Noise: a WARNING with each source once, newest first
 function Report-Log { param([datetime]$Since, [int[]]$Level, [string]$What)
   $all = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = $Level; StartTime = $Since } -ErrorAction SilentlyContinue)
@@ -304,6 +341,7 @@ function Report-Log { param([datetime]$Since, [int[]]$Level, [string]$What)
   Warn "$($real.Count) $What, by source:"
   $real | Group-Object ProviderName, Id | Select-Object -First 50 | ForEach-Object { $e = $_.Group[0]
     Info ("{0} x {1} {2}, newest {3}: {4}" -f $_.Count, $e.ProviderName, $e.Id, $e.TimeCreated, ((Event-Text $e))) }
+  Explain-Events $real
 }
 
 # ---- the tests -----------------------------------------------------------------------------------------------------
@@ -1147,6 +1185,9 @@ Test '34' 'Previous Boot Shutdown Integrity Test' 'Starts that followed a loss o
       if ($x.Unclean) { Warn ("{0:yyyy-MM-dd HH:mm}: without a clean shutdown before it" -f $x.T) }
       elseif ($x.Before -eq 13) { Info ("{0:yyyy-MM-dd HH:mm}: after a clean shutdown" -f $x.T) }
       else { Info ("{0:yyyy-MM-dd HH:mm}: no shutdown recorded before it" -f $x.T) } } }
+  $bad = @($last | Where-Object Unclean | Select-Object -Last 3)
+  foreach ($x in $bad) { Report-Before $x.T }
+  if ($bad.Count) { Hint 'When those events show nothing, the board stopped before Windows could write a line. With Logwatch Service on, Search in Logwatch Manager shows more.' }
 }
 
 Test '35' 'GPU Hang and Reset History Test' 'Times Windows had to reset the graphics driver' {
@@ -1254,8 +1295,8 @@ Test '47' 'Vulkan Futureproof Matrix Test' 'Hard evidence of what this GPU can a
   $t = $hw -join "`n"
   Info ("Judging the hardware device: " + ([regex]::Match($t, 'deviceName\s*=\s*(.+)').Groups[1].Value.Trim()))
   $api = [regex]::Match($t, 'apiVersion\s*=\s*(\d+\.\d+\.\d+)').Groups[1].Value; Info "Vulkan API version: $(if ($api) { $api } else { 'unknown' })"
-  if ($api -and [version]$api -ge [version]'1.3.0') { Ok "Vulkan $(([version]$api).ToString(2)) meets what DXVK 2.x and vkd3d-proton (DX12) require. Current Proton versions run on this driver." }
-  else { Warn "Vulkan $api is below 1.3, and recent DXVK/vkd3d-proton need 1.3. Update the GPU driver." }
+  if ($api -and [version]$api -ge [version]'1.3.0') { Ok "Vulkan $(([version]$api).ToString(2)) meets the 1.3 that DXVK 2.x needs." }
+  else { Warn "Vulkan $api is below the 1.3 that DXVK 2.x needs. Update the GPU driver." }
   Info 'Feature matrix, where yes means the driver exposes it on this GPU:'
   foreach ($e in 'VK_KHR_acceleration_structure', 'VK_KHR_ray_query', 'VK_KHR_ray_tracing_pipeline', 'VK_EXT_mesh_shader', 'VK_KHR_fragment_shading_rate', 'VK_EXT_graphics_pipeline_library') {
     Write-Line ("{0,-4} {1}" -f $(if ($t -match "\b$e\b") { 'yes' } else { 'no' }), $e) }
