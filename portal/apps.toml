@@ -438,9 +438,9 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-game-benchmark\\app
 [apps.loader]
 name = "Win Game Loader"
 summary = "Starts your PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open."
-tag = "win-loader-v0.19.0"
-sha256 = "eaaef014c173efe06be9f892c03a453c3f75be4faf420638d96a50845022f9e8"
-small_sha256 = "bd5a719c27efa4e1ead8761e1d353f5e297cd013386c104022418024aa564f45"
+tag = "win-loader-v0.20.0"
+sha256 = ""
+small_sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
