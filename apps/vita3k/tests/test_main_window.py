@@ -898,3 +898,15 @@ def test_no_user_name_in_an_error_or_a_path(qapp, folders, tmp_path, monkeypatch
     window.say(f"It was not changed: {tmp_path / 'one'}", ok=False)
     assert str(tmp_path) not in window.running.text() and "%USERPROFILE%" in window.running.text()
     window.close()
+
+
+def test_uninstall_waits_until_the_emulator_is_closed(qapp, folders, monkeypatch):
+    """Windows keeps files that are in use, so a removal beside a running Vita3K left some and said it was removed."""
+    from vita3k_manager import emulator
+    removed, said = [], []
+    monkeypatch.setattr(emulator, "remove", removed.append)
+    window = _window(folders, vita3k_running=lambda: True)
+    monkeypatch.setattr(window, "say", lambda text, ok=True, **_more: said.append((text, ok)))
+    window.on_remove()
+    assert removed == [] and said == [("Vita3K is running. Close it first, then remove it.", False)]
+    window.close()

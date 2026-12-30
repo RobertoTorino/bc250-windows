@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4570 test functions (4570 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4598 test functions (4598 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -21,25 +21,25 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/datstation](#appsdatstation) | 6 | 32 |  |
 | [apps/driver](#appsdriver) | 5 | 28 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 68 |  |
-| [apps/loader](#appsloader) | 4 | 50 |  |
+| [apps/loader](#appsloader) | 4 | 51 |  |
 | [apps/logwatch](#appslogwatch) | 11 | 123 |  |
 | [apps/overlay](#appsoverlay) | 2 | 21 |  |
 | [apps/password](#appspassword) | 3 | 24 |  |
-| [apps/pcsx2](#appspcsx2) | 15 | 143 |  |
-| [apps/ppsspp](#appsppsspp) | 13 | 100 |  |
+| [apps/pcsx2](#appspcsx2) | 15 | 144 |  |
+| [apps/ppsspp](#appsppsspp) | 13 | 101 |  |
 | [apps/quickfix](#appsquickfix) | 7 | 48 |  |
 | [apps/quiz](#appsquiz) | 5 | 36 |  |
-| [apps/rpcs3](#appsrpcs3) | 12 | 117 |  |
+| [apps/rpcs3](#appsrpcs3) | 12 | 118 |  |
 | [apps/settings](#appssettings) | 3 | 38 |  |
 | [apps/sftp](#appssftp) | 12 | 114 |  |
-| [apps/shadps4](#appsshadps4) | 17 | 160 |  |
+| [apps/shadps4](#appsshadps4) | 17 | 161 |  |
 | [apps/ssd](#appsssd) | 5 | 46 |  |
 | [apps/turing](#appsturing) | 8 | 87 |  |
 | [apps/upscaler](#appsupscaler) | 8 | 81 |  |
-| [apps/vita3k](#appsvita3k) | 11 | 89 |  |
-| [apps/webcam](#appswebcam) | 10 | 91 |  |
-| [apps/xenia](#appsxenia) | 9 | 83 |  |
-| [core](#core) | 50 | 469 |  |
+| [apps/vita3k](#appsvita3k) | 11 | 90 |  |
+| [apps/webcam](#appswebcam) | 11 | 108 |  |
+| [apps/xenia](#appsxenia) | 9 | 84 |  |
+| [core](#core) | 50 | 473 |  |
 | [dev/dash](#devdash) | 6 | 57 |  |
 | [dev/deps](#devdeps) | 6 | 128 |  |
 | [dev/flight](#devflight) | 6 | 47 |  |
@@ -54,7 +54,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 291 |  |
 | [tools](#tools) | 57 | 366 |  |
-| **All** | | **4570** | **0 s** |
+| **All** | | **4598** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -1513,7 +1513,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-50 tests in 4 files.
+51 tests in 4 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1566,6 +1566,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_session.py` | `test_a_game_of_an_emulator_keeps_its_file` |  |  | A game of an emulator keeps its file. |
 | `test_session.py` | `test_both_buttons_for_a_second_count_once` |  |  | Both buttons for a second count once. |
 | `test_session.py` | `test_holding_them_holds_the_game` |  |  | Holding them holds the game. |
+| `test_session.py` | `test_the_notice_about_the_controller_runs_beside_the_game` |  |  | The session gives the notice its time at every look, with and without a controller reader. |
 | `test_session.py` | `test_a_launcher_that_left_is_not_the_games_end` |  |  | A launcher that left is not the games end. |
 
 ## apps/logwatch
@@ -1759,7 +1760,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/pcsx2
 
-143 tests in 15 files.
+144 tests in 15 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1833,6 +1834,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_games_uninstall_takes_the_old_shortcut_too` |  |  | Games uninstall takes the old shortcut too. |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, a window opened with one, or controllers that cannot be read, sends none. |
 | `test_main_window.py` | `test_no_user_name_in_an_error_or_a_path` |  |  | A path the window shows has the user's folder as Windows writes it for anyone, never with the user's name. |
+| `test_main_window.py` | `test_uninstall_waits_until_the_emulator_is_closed` |  |  | Windows keeps files that are in use, so a removal beside a running PCSX2 left some and said it was removed. |
 | `test_memcard_icon.py` | `test_rez_as_mymcs_opengl_viewer_draws_it` |  |  | Rez as mymcs opengl viewer draws it. |
 | `test_memcard_icon.py` | `test_vertex_colours_and_light` |  |  | Vertex colours and light. |
 | `test_memcard_icon.py` | `test_back_faces_are_left_out` |  |  | Back faces are left out. |
@@ -1909,7 +1911,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ppsspp
 
-100 tests in 13 files.
+101 tests in 13 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1981,6 +1983,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_rename_says_what_old_shortcuts_do` |  |  | An old shortcut in Steam names the file, so it does not start a renamed game. |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, a window opened with one, or controllers that cannot be read, sends none. |
 | `test_main_window.py` | `test_no_user_name_in_an_error_or_a_path` |  |  | A path the window shows has the user's folder as Windows writes it for anyone, never with the user's name. |
+| `test_main_window.py` | `test_uninstall_waits_until_the_emulator_is_closed` |  |  | Windows keeps files that are in use, so a removal beside a running PPSSPP left some and said it was removed. |
 | `test_play_mode.py` | `test_play_starts_ppsspp_with_the_game` |  |  | Play starts ppsspp with the game. |
 | `test_play_mode.py` | `test_a_game_that_is_gone_starts_nothing` |  |  | A game that is gone starts nothing. |
 | `test_play_mode.py` | `test_ppsspp_that_cannot_start_is_an_error` |  |  | Ppsspp that cannot start is an error. |
@@ -2114,7 +2117,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/rpcs3
 
-117 tests in 12 files.
+118 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2188,6 +2191,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_clean_up_shares_the_second_row` |  |  | Four pills fill the second row, each a quarter; with Steam Clean up at its end the five share it (owner, 26-12-2026). |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, a window opened with one, or controllers that cannot be read, sends none. |
 | `test_main_window.py` | `test_what_the_window_says_shows_no_user_name` |  |  | A path in the line under the tabs has the user's folder as Windows writes it for anyone. |
+| `test_main_window.py` | `test_uninstall_waits_until_the_emulator_is_closed` |  |  | Windows keeps files that are in use, so a removal beside a running RPCS3 left some and said it was removed. |
 | `test_play_mode.py` | `test_play_starts_rpcs3_with_the_game_and_its_folder` |  |  | Play starts rpcs3 with the game and its folder. |
 | `test_play_mode.py` | `test_a_game_that_is_gone_starts_nothing` |  |  | A game that is gone starts nothing. |
 | `test_play_mode.py` | `test_rpcs3_that_cannot_start_is_an_error` |  |  | Rpcs3 that cannot start is an error. |
@@ -2404,7 +2408,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/shadps4
 
-160 tests in 17 files.
+161 tests in 17 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2519,6 +2523,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_shadps4_processes_are_found_and_ended_with_what_they_started` |  |  | The matcher finds shadPS4's process; end() ends what it started first, then shadPS4. |
 | `test_main_window.py` | `test_the_logs_page_shows_the_emulators_log_too` |  |  | Two buttons choose the app's log or what shadPS4 printed (owner, 26-11-2026; emulator.log beside it, which the play mode writes: core's gamelog). |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, a window opened with one, or controllers that cannot be read, sends none. |
+| `test_main_window.py` | `test_uninstall_waits_until_the_emulator_is_closed` |  |  | Windows keeps files that are in use, so a removal beside a running shadPS4 left some and said it was removed. |
 | `test_pkg.py` | `test_sanitize_file_name` |  |  | Sanitize file name. |
 | `test_pkg.py` | `test_find_pfsc_offset_priorities` |  |  | Find pfsc offset priorities. |
 | `test_pkg.py` | `test_decompress_pfsc_roundtrip` |  |  | Decompress pfsc roundtrip. |
@@ -2806,7 +2811,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/vita3k
 
-89 tests in 11 files.
+90 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2874,6 +2879,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_games_uninstall_takes_the_old_shortcut_too` |  |  | Games uninstall takes the old shortcut too. |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, a window opened with one, or controllers that cannot be read, sends none. |
 | `test_main_window.py` | `test_no_user_name_in_an_error_or_a_path` |  |  | A path the window shows has the user's folder as Windows writes it for anyone, never with the user's name. |
+| `test_main_window.py` | `test_uninstall_waits_until_the_emulator_is_closed` |  |  | Windows keeps files that are in use, so a removal beside a running Vita3K left some and said it was removed. |
 | `test_play_mode.py` | `test_play_starts_vita3k_with_the_game_and_its_folder` |  |  | Play starts vita3k with the game and its folder. |
 | `test_play_mode.py` | `test_vita3k_that_cannot_start_is_an_error` |  |  | Vita3k that cannot start is an error. |
 | `test_play_mode.py` | `test_the_emulator_log_and_the_recording_keys_go_with_the_game` |  |  | While the game runs, Vita3K's own log is copied into the emulator log beside the app's log (core's gamelog, View logs shows it), and Alt+F8 to Alt+F11 record the game, named after its title (core's recorder; record.py). |
@@ -2902,7 +2908,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/webcam
 
-91 tests in 10 files.
+108 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2915,22 +2921,30 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_camera.py` | `test_the_ready_camera_with_its_webcam_name` |  |  | The ready camera with its webcam name. |
 | `test_camera.py` | `test_a_ready_camera_comes_first` |  |  | A ready camera comes first. |
 | `test_camera.py` | `test_a_ps4_camera_behind_sonys_adapter` |  |  | A ps4 camera behind sonys adapter. |
-| `test_camera.py` | `test_a_ps4_camera_with_its_firmware` |  |  | A ps4 camera with its firmware. |
 | `test_camera.py` | `test_a_slow_port` |  |  | A slow port. |
 | `test_camera.py` | `test_other_devices_are_left_out` |  |  | Other devices are left out. |
+| `test_controls.py` | `test_the_range_and_the_default_are_the_cameras_own` |  |  | The range and the default are the cameras own. |
+| `test_controls.py` | `test_the_answers_of_the_real_camera` |  |  | The answers of the real camera. |
+| `test_controls.py` | `test_an_answer_without_a_range_is_no_setting` |  |  | An answer without a range is no setting. |
+| `test_controls.py` | `test_only_what_the_camera_has_is_read` |  |  | Only what the camera has is read. |
+| `test_controls.py` | `test_a_press_stays_on_a_step_within_the_range` |  |  | A press stays on a step within the range. |
+| `test_controls.py` | `test_the_words_of_a_value` |  |  | The words of a value. |
+| `test_controls.py` | `test_the_values_are_set_and_read_back` |  |  | The values are set and read back. |
+| `test_controls.py` | `test_a_value_the_camera_refuses_is_named` |  |  | A value the camera refuses is named. |
+| `test_controls.py` | `test_without_a_wish_nothing_is_written` |  |  | Without a wish nothing is written. |
 | `test_driver.py` | `test_only_the_boot_loader_is_bound` |  |  | Only the boot loader is bound. |
 | `test_driver.py` | `test_the_elevated_copy_refuses_another_device` |  |  | The elevated copy refuses another device. |
 | `test_driver.py` | `test_the_elevated_copy_reports_a_failure` |  |  | The elevated copy reports a failure. |
 | `test_driver.py` | `test_the_elevated_command_from_the_checkout` |  |  | The elevated command from the checkout. |
 | `test_driver.py` | `test_the_elevated_command_of_the_installed_program` |  |  | The elevated command of the installed program. |
 | `test_driver.py` | `test_what_each_outcome_says` |  |  | What each outcome says. |
-| `test_firmware.py` | `test_each_pin_is_a_known_file_of_its_model` |  |  | Each pin is a known file of its model. |
+| `test_firmware.py` | `test_the_pinned_file_is_a_known_one` |  |  | The pinned file is a known one. |
 | `test_firmware.py` | `test_download_stores_the_checked_file` |  |  | Download stores the checked file. |
 | `test_firmware.py` | `test_download_refuses_another_file` |  |  | Download refuses another file. |
 | `test_firmware.py` | `test_download_says_why_it_failed` |  |  | Download says why it failed. |
 | `test_firmware.py` | `test_an_own_file_is_taken` |  |  | An own file is taken. |
 | `test_firmware.py` | `test_what_cannot_be_the_firmware_is_refused` |  |  | What cannot be the firmware is refused. |
-| `test_firmware.py` | `test_the_other_cameras_firmware_is_refused` |  |  | The other cameras firmware is refused. |
+| `test_firmware.py` | `test_a_ps4_cameras_firmware_is_refused` |  |  | A ps4 cameras firmware is refused. |
 | `test_firmware.py` | `test_a_missing_file_says_so` |  |  | A missing file says so. |
 | `test_firmware.py` | `test_the_folder_is_the_suites` |  |  | The folder is the suites. |
 | `test_loader.py` | `test_chunks_carry_their_offset` |  |  | Chunks carry their offset. |
@@ -2956,7 +2970,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_allow_access_is_offered_only_while_the_boot_loader_has_no_driver` |  |  | Allow access is offered only while the boot loader has no driver. |
 | `test_main_window.py` | `test_allow_access_declined` |  |  | Allow access declined. |
 | `test_main_window.py` | `test_a_slow_port_is_flagged` |  |  | A slow port is flagged. |
-| `test_main_window.py` | `test_a_ps4_camera_gets_its_own_firmware` |  |  | A ps4 camera gets its own firmware. |
+| `test_main_window.py` | `test_a_ps4_camera_is_found_but_not_loaded` |  |  | A ps4 camera is found but not loaded. |
 | `test_main_window.py` | `test_load_firmware_by_hand` |  |  | Load firmware by hand. |
 | `test_main_window.py` | `test_the_bandwidth_setting_goes_with_the_load` |  |  | The bandwidth setting goes with the load. |
 | `test_main_window.py` | `test_a_failed_load_by_hand_is_shown` |  |  | A failed load by hand is shown. |
@@ -2977,6 +2991,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_full_screen_screenshot_and_recording` |  |  | Full screen screenshot and recording. |
 | `test_main_window.py` | `test_full_screen_mode_steps` |  |  | Full screen mode steps. |
 | `test_main_window.py` | `test_closing_the_window_ends_a_recording` |  |  | Closing the window ends a recording. |
+| `test_main_window.py` | `test_picture_settings_stand_beside_the_picture` |  |  | Picture settings stand beside the picture. |
+| `test_main_window.py` | `test_without_a_ready_camera_there_are_no_picture_settings` |  |  | Without a ready camera there are no picture settings. |
+| `test_main_window.py` | `test_a_press_sets_the_camera_and_is_kept` |  |  | A press sets the camera and is kept. |
+| `test_main_window.py` | `test_the_value_and_defaults_go_back_to_the_cameras_own` |  |  | The value and defaults go back to the cameras own. |
+| `test_main_window.py` | `test_a_camera_plugged_in_again_gets_the_users_settings` |  |  | A camera plugged in again gets the users settings. |
+| `test_main_window.py` | `test_a_setting_the_camera_refuses_is_told_and_not_kept` |  |  | A setting the camera refuses is told and not kept. |
+| `test_main_window.py` | `test_settings_that_are_not_readable_count_as_none` |  |  | Settings that are not readable count as none. |
+| `test_main_window.py` | `test_every_button_beside_the_picture_fits` |  |  | Every button beside the picture fits. |
 | `test_modes.py` | `test_one_camera_or_both` |  |  | One camera or both. |
 | `test_modes.py` | `test_order_and_default` |  |  | Order and default. |
 | `test_modes.py` | `test_chosen_falls_back_to_the_default` |  |  | Chosen falls back to the default. |
@@ -2985,13 +3007,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_picture.py` | `test_a_camera_that_is_waking_is_asked_again` |  |  | It may answer with its old mode while it wakes (the owner's Ally X, 01-11-2026). |
 | `test_picture.py` | `test_a_camera_that_keeps_its_exposure_is_let_go` |  |  | A camera that keeps its exposure is let go. |
 | `test_picture.py` | `test_the_request_is_the_size_the_driver_expects` |  |  | KSPROPERTY_CAMERACONTROL_S is 40 bytes on 64-bit Windows: 36 gave ERROR_INSUFFICIENT_BUFFER. |
+| `test_picture.py` | `test_a_property_is_asked_by_its_set_and_number` |  |  | A property is asked by its set and number. |
+| `test_picture.py` | `test_a_closed_driver_is_not_asked` |  |  | A closed driver is not asked. |
 | `test_preview.py` | `test_the_zoom_steps_and_stops_at_its_ends` |  |  | The zoom steps and stops at its ends. |
 | `test_preview.py` | `test_the_zoomed_part_moves_within_the_picture` |  |  | The zoomed part moves within the picture. |
 | `test_preview.py` | `test_the_area_that_shows` |  |  | The area that shows. |
 | `test_preview.py` | `test_shown_cuts_and_grays` |  |  | Shown cuts and grays. |
 | `test_preview.py` | `test_a_drag_is_a_part_of_the_picture_drawn` |  |  | A drag is a part of the picture drawn. |
 | `test_preview.py` | `test_a_camera_that_stops_sending_is_told` |  |  | Not only a mode without a first frame: each frame drawn starts the wait again. |
-| `test_preview.py` | `test_both_cameras_are_known_by_their_device_path` |  |  | Both cameras are known by their device path. |
 | `test_record.py` | `test_a_new_file_is_named_after_the_app_and_the_time` |  |  | A new file is named after the app and the time. |
 | `test_record.py` | `test_the_folders_are_the_users_pictures_and_videos` |  |  | The folders are the users pictures and videos. |
 | `test_record.py` | `test_a_screenshot_is_a_png_in_a_new_folder` |  |  | A screenshot is a png in a new folder. |
@@ -3000,7 +3023,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/xenia
 
-83 tests in 9 files.
+84 tests in 9 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3064,6 +3087,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_games_uninstall_takes_the_old_shortcut_too` |  |  | Games uninstall takes the old shortcut too. |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, a window opened with one, or controllers that cannot be read, sends none. |
 | `test_main_window.py` | `test_what_the_window_says_shows_no_user_name` |  |  | A path in the line under the tabs has the user's folder as Windows writes it for anyone. |
+| `test_main_window.py` | `test_uninstall_waits_until_the_emulator_is_closed` |  |  | Windows keeps files that are in use, so a removal beside a running Xenia left some and said it was removed. |
 | `test_play_mode.py` | `test_play_starts_xenia_with_the_game` |  |  | Play starts xenia with the game. |
 | `test_play_mode.py` | `test_a_game_that_is_gone_starts_nothing` |  |  | A game that is gone starts nothing. |
 | `test_play_mode.py` | `test_xenia_that_cannot_start_is_an_error` |  |  | Xenia that cannot start is an error. |
@@ -3090,7 +3114,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-469 tests in 50 files.
+473 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3299,6 +3323,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_nexus.py` | `test_the_header_shows_the_stamp_without_a_version` |  |  | The header shows the stamp without a version. |
 | `test_notice.py` | `test_the_banner_shows_on_every_screen_and_goes_after_its_time` |  |  | The banner shows on every screen and goes after its time. |
 | `test_notice.py` | `test_a_second_show_replaces_the_first` |  |  | A second show replaces the first. |
+| `test_notice.py` | `test_a_game_without_a_controller_is_told_once` |  |  | A game without a controller is told once. |
+| `test_notice.py` | `test_a_controller_that_connects_takes_the_notice_away` |  |  | A controller that connects takes the notice away. |
+| `test_notice.py` | `test_nothing_is_said_with_a_controller_or_without_a_reader` |  |  | Nothing is said with a controller or without a reader. |
+| `test_notice.py` | `test_a_notice_that_cannot_show_does_not_stop_the_game` |  |  | A notice that cannot show does not stop the game. |
 | `test_notify.py` | `test_the_message_comes_from_the_apps_icon` |  |  | The message comes from the apps icon. |
 | `test_notify.py` | `test_without_a_notification_area_only_the_taskbar_button_asks` |  |  | Without a notification area only the taskbar button asks. |
 | `test_particles.py` | `test_only_once_shown` |  |  | Nothing until the pill turns them on; then the particles and their tails. |

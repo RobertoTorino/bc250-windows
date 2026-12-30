@@ -1,3 +1,11 @@
+Changelog: 30-12-2026 09:42:31
+
+Added. The Picture page has Picture settings: brightness, contrast, gain, white balance and the frequency against flicker, beside the picture. The camera reports the ranges and the defaults itself. The app keeps your values and sets them again after a replug. Contrast, gain, white balance, the frequency and Defaults were tried with a PS5 HD Camera on Windows on BC-250.
+
+Changelog: 30-12-2026 09:11:53
+
+Fixed. The support for the PS4 Camera is out again (owner, 30-12-2026). The app is for the PS5 HD Camera only.
+
 Changelog: 30-12-2026 08:24:47
 
 Release 0.22.0.

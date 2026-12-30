@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 09:11:53
+
+Fixed. The Webcam firmware card reads the PS5 HD Camera's firmware only. Win Webcam Manager no longer has the PS4 Camera's.
+
 Changelog: 30-12-2026 01:28:48
 
 Added. The Firmware cards of Sony are in the list: the DualSense's firmware for Win Controller Manager, the PS4's and the PS5's system software for Win PS Remote Play, and the PlayStation Portal's. The Webcam firmware card is under Firmware too, and checks the PS4 Camera's file beside the PS5 HD Camera's.

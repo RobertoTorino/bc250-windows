@@ -760,6 +760,9 @@ class MainWindow(PagedWindow):
         self.refresh()
 
     def on_remove(self) -> None:
+        if self.shad_running():                     # Windows keeps the files of a program that runs
+            self.report("shadPS4 is running. Close it first, then remove it.", ok=False)
+            return
         text = "Every build of it goes. Its own folder, with your saves, settings and system modules, stays."
         if self.in_steam:
             text += " The games in Steam no longer start until you install it again."

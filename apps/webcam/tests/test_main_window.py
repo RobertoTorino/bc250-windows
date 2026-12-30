@@ -7,6 +7,7 @@ window and full screen. Fakes stand in for the camera, Windows' prompt, the down
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 
 import pytest
 from PyQt6.QtCore import QObject, Qt, pyqtSignal
@@ -16,7 +17,9 @@ from PyQt6.QtWidgets import QLabel
 
 from bc250_core.theme import STATE_COLORS
 
-from webcam import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, camera, firmware, loader, main_window
+from webcam import (
+    APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, camera, controls, firmware, loader, main_window,
+)
 from webcam.camera import Camera
 from webcam.devices import Device, Speed
 from webcam.main_window import MainWindow
@@ -26,14 +29,15 @@ HUB = "USB\\VID_0BDA&PID_0411\\6&1&0&2"
 BOOT_ID = "USB\\VID_05A9&PID_0580\\7&1&0&1"
 VIDEO_ID = "USB\\VID_05A9&PID_058C&MI_00\\8&1&0&0000"
 FAST = Speed(True, True)
+CONTROLS = (controls.Control("brightness", controls.Range(0, 200, 1, 100), 100),
+            controls.Control("white_balance", controls.Range(2800, 6500, 10, 4600), 4600, True, True))
 PINNED = b"\x01" * firmware.PINNED.size
 MODES = [Mode(1920, 1080, 30), Mode(1280, 800, 60), Mode(2560, 800, 60), Mode(1280, 800, 60)]
 
 
-def cam(state: str, service: str = "", webcam: str = "", speed: Speed | None = FAST, video: str = "",
-        model: str = camera.PS5) -> Camera:
+def cam(state: str, service: str = "", webcam: str = "", speed: Speed | None = FAST, video: str = "") -> Camera:
     instance = BOOT_ID if state != camera.READY_STATE else BOOT_ID.replace("0580", "058C")
-    return Camera(state, Device(instance, service, 0, HUB, 1, ""), speed, webcam, video, model)
+    return Camera(state, Device(instance, service, 0, HUB, 1, ""), speed, webcam, video)
 
 
 NO_DRIVER = cam(camera.NO_DRIVER)
@@ -116,6 +120,9 @@ class World:
         self.keep_error: OSError | None = None
         self.now = 100.0
         self.modes = list(MODES)
+        self.asked: list[dict] = []             # what the picture settings were set to
+        self.refused: set[str] = set()
+        self.has = {control.key: control for control in CONTROLS}
 
     def allow(self, instance: str) -> str:
         self.allowed.append(instance)
@@ -135,6 +142,15 @@ class World:
         self.kept.append(video)
         return Kept(self.kept)
 
+    def adjust(self, _driver, wanted) -> controls.Answer:
+        """The camera's picture settings, as controls.apply() sets and reads them."""
+        self.asked.append(dict(wanted))
+        for key, value in wanted.items():
+            if key not in self.refused:
+                auto = value == controls.AUTO
+                self.has[key] = replace(self.has[key], automatic=auto, value=self.has[key].value if auto else value)
+        return controls.Answer(tuple(self.has.values()), tuple(key for key in wanted if key in self.refused))
+
 
 @pytest.fixture
 def make(qapp, tmp_path):
@@ -151,14 +167,13 @@ def make(qapp, tmp_path):
         world.warnings, world.yes = warnings, True
         home = tmp_path / "firmware"
         if have_firmware:
-            for model in camera.MODELS:
-                firmware.store(model, b"\x02" * 600, home)
+            firmware.store(b"\x02" * 600, home)
         window = MainWindow(find=lambda: list(world.cameras), allow=world.allow, load=world.load,
                             open_device=lambda instance: None, keep=world.keep, firmware_home=home,
                             preview=fakes.pop("preview", None) or FakePreview(), camera_modes=lambda: world.modes,
                             clock=lambda: world.now, recording=fakes.pop("recording", None) or FakeRecording(),
                             pictures=lambda: tmp_path / "Pictures", videos=lambda: tmp_path / "Videos",
-                            ask=ask, confirm=lambda *_a, **_k: world.yes, **fakes)
+                            ask=ask, confirm=lambda *_a, **_k: world.yes, adjust=world.adjust, **fakes)
         window.watch.stop()                 # the tests look when they mean to
         window.world = world
         window.show()
@@ -177,7 +192,7 @@ def settle(qapp, window) -> None:
     while time.monotonic() < end:
         qapp.processEvents()
         if not any(job.running for job in (window.allow_job, window.load_job, window.keep_job,
-                                           window.download_job)):
+                                           window.controls_job, window.download_job)):
             qapp.processEvents()
             return
         time.sleep(0.01)
@@ -326,19 +341,11 @@ def test_a_slow_port_is_flagged(make):
     assert make(cam(camera.BOOT_LOADER, "WinUSB", speed=None)).usb_box.value == "—"
 
 
-def test_a_ps4_camera_gets_its_own_firmware(make, tmp_path, qapp):
-    window = make(cam(camera.BOOT_LOADER, "WinUSB", model=camera.PS4))
-    assert window.camera_box.value == "No firmware" and window.camera_box.caption == "PS4 Camera"
-    assert "psxdev/luke_firmwares" in window.download_button.toolTip()
-    firmware.store(camera.PS5, b"\x05" * 600, window.firmware_home)
+def test_a_ps4_camera_is_found_but_not_loaded(make, qapp):
+    window = make(cam(camera.PS4), have_firmware=True)
     look(qapp, window, 10)
-    assert window.world.loads == []                     # the PS5 HD Camera's file is not sent to it
-    own = tmp_path / "ps4.bin"
-    own.write_bytes(b"\x04" * 600)
-    window.use_path(own)
-    settle(qapp, window)
-    assert window.world.loads == [(BOOT_ID, b"\x04" * 600, "reduced")]
-    assert firmware.read(camera.PS5, window.firmware_home) == b"\x05" * 600
+    assert window.camera_box.value == "Not usable" and window.camera_box.caption == "PS4 Camera"
+    assert not window.load_button.isEnabled() and not window.allow_button.isEnabled() and window.world.loads == []
 
 
 def test_load_firmware_by_hand(make, qapp):
@@ -442,7 +449,7 @@ def test_download(make, qapp):
         object.__setattr__(firmware.PINNED, "sha256", firmware.sha256(PINNED))
         window.download_button.click()
         settle(qapp, window)
-        assert firmware.read(camera.PS5, window.firmware_home) == PINNED and window.world.warnings == []
+        assert firmware.read(window.firmware_home) == PINNED and window.world.warnings == []
         assert not window.download_button.isEnabled()     # the app has this file already
         assert window.download_button.toolTip() == "The app has this file already."
     finally:
@@ -454,7 +461,7 @@ def test_download_failure_is_shown(make, qapp):
     window.download_button.click()
     settle(qapp, window)
     assert len(window.world.warnings) == 1 and "not the expected one" in window.world.warnings[0]
-    assert firmware.read(camera.PS5, window.firmware_home) is None and window.download_button.isEnabled()
+    assert firmware.read(window.firmware_home) is None and window.download_button.isEnabled()
 
 
 def test_use_a_file(make, tmp_path, qapp):
@@ -462,7 +469,7 @@ def test_use_a_file(make, tmp_path, qapp):
     own = tmp_path / "own.bin"
     own.write_bytes(b"\x03" * 700)
     window.use_path(own)
-    assert firmware.read(camera.PS5, window.firmware_home) == b"\x03" * 700
+    assert firmware.read(window.firmware_home) == b"\x03" * 700
     assert window.firmware_box.value == "Own file" and "not a file the app knows" in window.firmware_box.toolTip()
     assert str(tmp_path) not in window.firmware_box.toolTip() or "%" in window.firmware_box.toolTip()
     large = tmp_path / "large.bin"
@@ -605,3 +612,97 @@ def test_closing_the_window_ends_a_recording(make):
     window.toggle_recording()
     window.close()
     assert recording.stopped == 1 and window.full_picture is None
+
+
+def words(window) -> dict[str, str]:
+    return {key: row[1].text() for key, row in window.settings_side.rows.items()}
+
+
+def test_picture_settings_stand_beside_the_picture(make):
+    window = make(READY)
+    assert window.settings_button.isEnabled()
+    window.settings_button.click()
+    assert window.settings_side.isVisible() and window.picture.isVisible() and not window.start_button.isVisible()
+    assert words(window) == {"brightness": "100", "contrast": "—", "gain": "—", "white_balance": "Automatic",
+                             "flicker": "—"}
+    assert not window.settings_side.rows["gain"][2].isEnabled()             # the camera does not have it
+    window.settings_side.back_button.click()
+    assert window.start_button.isVisible() and not window.settings_side.isVisible()
+
+
+def test_without_a_ready_camera_there_are_no_picture_settings(make):
+    assert not make(BOOT).settings_button.isEnabled()
+
+
+def test_a_press_sets_the_camera_and_is_kept(qapp, make):
+    window = make(READY)
+    less, _value, more = window.settings_side.rows["brightness"]
+    more.click()
+    more.click()                                        # while the first is still on its way
+    assert words(window)["brightness"] == "120"
+    settle(qapp, window)
+    assert window.world.has["brightness"].value == 120 and words(window)["brightness"] == "120"
+    less.click()
+    settle(qapp, window)
+    assert window.choices.controls() == {"brightness": 110}
+
+
+def test_the_value_and_defaults_go_back_to_the_cameras_own(qapp, make):
+    window = make(READY)
+    rows = window.settings_side.rows
+    rows["brightness"][2].click()
+    rows["white_balance"][2].click()
+    settle(qapp, window)
+    assert words(window)["white_balance"] == "4780 K"
+    rows["white_balance"][1].click()
+    settle(qapp, window)
+    assert words(window)["white_balance"] == "Automatic" and window.choices.controls() == {"brightness": 110}
+    window.settings_side.defaults_button.click()
+    settle(qapp, window)
+    assert words(window)["brightness"] == "100" and window.choices.controls() == {}
+
+
+def test_a_camera_plugged_in_again_gets_the_users_settings(qapp, make):
+    window = make(READY)
+    window.settings_side.rows["brightness"][2].click()
+    settle(qapp, window)
+    window.world.cameras = []
+    look(qapp, window)
+    assert not window.settings_button.isEnabled() and words(window)["brightness"] == "—"
+    window.world.has = {control.key: control for control in CONTROLS}       # the camera forgot them
+    window.world.cameras = [READY]
+    look(qapp, window)
+    settle(qapp, window)
+    assert window.world.asked[-1] == {"brightness": 110} and words(window)["brightness"] == "110"
+
+
+def test_a_setting_the_camera_refuses_is_told_and_not_kept(qapp, make):
+    window = make(READY)
+    window.world.refused = {"brightness"}
+    window.settings_side.rows["brightness"][2].click()
+    settle(qapp, window)
+    assert "did not take" in window.said and window.choices.controls() == {} and words(window)["brightness"] == "100"
+
+
+def test_settings_that_are_not_readable_count_as_none(make):
+    window = make(READY)
+    window.choices.set("controls", "[1]")
+    assert window.choices.controls() == {}
+    window.choices.set("controls", '{"brightness": true, "gain": 3, "other": 4, "white_balance": "auto"}')
+    assert window.choices.controls() == {"gain": 3, "white_balance": "auto"}
+
+
+@pytest.mark.parametrize("size", [(1920, 1080), (1880, 1000), (1280, 720)])
+def test_every_button_beside_the_picture_fits(qapp, make, size):
+    window = make(READY)
+    window.showNormal = lambda: None
+    window.setWindowState(Qt.WindowState.WindowNoState)
+    window.resize(*size)
+    for buttons in ((window.start_button, window.settings_button),
+                    (window.settings_side.rows["brightness"][0], window.settings_side.back_button)):
+        qapp.processEvents()
+        place = window.beside
+        for button in buttons:
+            bottom = button.mapTo(place, button.rect().bottomLeft()).y()
+            assert button.isVisible() and 0 <= bottom <= place.height(), (size, bottom, place.height())
+        window.open_controls()

@@ -112,7 +112,3 @@ def test_a_camera_that_stops_sending_is_told(qapp):
     assert len(drawn) == 1 and shows.silence.isActive() and failed == []
     shows._silent()
     assert failed == [preview.NO_PICTURE] and camera.stopped and not shows.running and not shows.silence.isActive()
-
-
-def test_both_cameras_are_known_by_their_device_path():
-    assert preview.DEVICE_IDS == ("vid_05a9&pid_058c", "vid_05a9&pid_058a")

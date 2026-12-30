@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window, in core's full-screen template (owner, 22-12-2026), on two pages:
 
-  Picture  what the camera shows, large, with Start and Stop, the full screen, the mode, and which half to show.
+  Picture  what the camera shows, large, with Start and Stop, the full screen, the mode, which half to show, and the
+           picture settings (settings_side.py), which take the buttons' place beside the picture.
   Camera   the camera's state, its USB speed, driver, firmware and exposure, what to do next, and the buttons for it.
 
 Every second it looks for the camera among Windows' USB devices (camera.py), and every three seconds while another
@@ -13,20 +14,21 @@ Once the camera is a webcam, the app sets its exposure to automatic and keeps it
 
 The preview shows the camera's picture in every mode it reports (preview.py), also full screen (full_picture.py),
 with screenshots, recordings, zoom and black and white; the window owns the look (preview.Look) and the recording
-(record.Recording). Slow steps run off the window's thread."""
+(record.Recording). The picture settings go through the driver that is kept open (controls.py). Slow steps run off the window's thread."""
 
 from __future__ import annotations
 
 import logging
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
 from PyQt6.QtCore import QRect, QStandardPaths, Qt, QTimer
 from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import (
-    QDialog, QDialogButtonBox, QFileDialog, QGridLayout, QLabel, QPlainTextEdit, QVBoxLayout, QWidget,
+    QDialog, QDialogButtonBox, QFileDialog, QGridLayout, QLabel, QPlainTextEdit, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from bc250_core import applog, window_title
@@ -39,11 +41,14 @@ from bc250_core.theme import STATE_COLORS
 from bc250_core.updates import UpdateChecker, failure_text
 from bc250_core.widgets import about, accent
 
-from . import APP_ID, APP_NAME, INFO, __version__, camera, driver, firmware, loader, modes, picture, record, winusb
+from . import (
+    APP_ID, APP_NAME, INFO, __version__, camera, controls, driver, firmware, loader, modes, picture, record, winusb,
+)
 from . import preview as picture_look
 from .camera import Camera
 from .full_picture import FullPicture
 from .settings import BANDWIDTH_NAMES, VIEWS, CameraSettings
+from .settings_side import SettingsSide, SideButton
 
 PICTURE, CAMERA = range(2)          # the pages
 NONE = "—"
@@ -52,8 +57,7 @@ INTERVAL_MS, AWAY_MS = 1000, 3000   # between two looks for the camera; the seco
 AUTO_GRACE_S = 2.0                  # a bootloader just plugged in: Windows finishes setting it up first
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/webcam/"
 ABOUT = ("Makes the PS5 HD Camera (CFI-ZEY1) a webcam on Windows. The camera has no memory of its own. It needs its "
-         "firmware each time you plug it in, as on a PlayStation. Then every app lists it as a webcam. "
-         "A PS4 Camera on Sony's adapter gets its own firmware the same way.<br><br>"
+         "firmware each time you plug it in, as on a PlayStation. Then every app lists it as a webcam.<br><br>"
          "The app keeps the camera's exposure on automatic while it is open. Leave it open while you use the "
          "camera in another app.<br><br>"
          "<b>USB bandwidth</b>: the firmware asks for the most video bandwidth USB 3 has. Some USB controllers refuse "
@@ -129,14 +133,15 @@ class MainWindow(PagedWindow):
                  camera_modes: Callable[[], list[modes.Mode]] = picture_look.camera_modes,
                  clock: Callable[[], float] = time.monotonic, recording: record.Recording | None = None,
                  pictures: Callable[[], Path] = record.pictures, videos: Callable[[], Path] = record.videos,
-                 ask: Callable[[QDialog], int] = popups.ask, confirm: Callable[..., bool] = popups.confirm) -> None:
+                 ask: Callable[[QDialog], int] = popups.ask, confirm: Callable[..., bool] = popups.confirm,
+                 adjust: Callable[..., controls.Answer] = controls.apply) -> None:
         """*find*, *allow*, *load*, *open_device* and *keep*: the camera's steps (tests pass fakes); *preview*: the
         camera's frames; *recording*, *pictures* and *videos*: the full screen's recording and where its screenshots
-        and videos go; *ask* and *confirm* show a dialog."""
+        and videos go; *ask* and *confirm* show a dialog; *adjust* sets and reads the picture settings."""
         super().__init__(INFO, WIKI_URL)
         self.choices = CameraSettings(INFO, self)
         self.find, self.allow, self.load, self.open_device, self.keep = find, allow, load, open_device, keep
-        self.ask, self.confirm = ask, confirm
+        self.ask, self.confirm, self.adjust = ask, confirm, adjust
         self.firmware_home = firmware_home
         self.get = get or firmware._get
         self.camera_modes = camera_modes
@@ -152,6 +157,8 @@ class MainWindow(PagedWindow):
         self.kept = None                    # the webcam's driver, kept open with Auto Exposure
         self.kept_for = ""                  # the video interface the app set, or tried to set, the exposure of
         self.kept_problem = ""              # why the exposure was not set
+        self.controls: dict[str, controls.Control] = {}     # the picture settings the camera has, as they show
+        self.wanted: dict[str, int | str] = {}              # those still to be set
         self.ready = ""                     # the webcam the preview is for: its video interface
         self.modes: list[modes.Mode] = []
         self.image: QImage | None = None    # the last frame, whole
@@ -179,6 +186,9 @@ class MainWindow(PagedWindow):
         self.keep_job = UpdateChecker(self)
         self.keep_job.finished.connect(self._keep_done)
         self.keep_job.failed.connect(lambda error: self._keep_done(OSError(failure_text(error))))
+        self.controls_job = UpdateChecker(self)
+        self.controls_job.finished.connect(self._controls_done)
+        self.controls_job.failed.connect(lambda error: self._controls_done(OSError(failure_text(error))))
         self.download_job = UpdateChecker(self)
         self.download_job.finished.connect(self._download_done)
         self.download_job.failed.connect(
@@ -202,28 +212,40 @@ class MainWindow(PagedWindow):
         return [again, save, InfoSymbol(about(APP_NAME, __version__, ABOUT))]
 
     @staticmethod
-    def _button(word: str, caption: str, action: Callable[[], object], tooltip: str = "") -> StateButton:
-        button = StateButton(word, caption, tooltip)
+    def _button(word: str, caption: str, action: Callable[[], object], tooltip: str = "",
+                kind: type[StateButton] = StateButton) -> StateButton:
+        button = kind(word, caption, tooltip)
         button.clicked.connect(lambda: action())
         return button
 
     def _picture_page(self) -> QWidget:
         self.picture = picture_look.FramedPicture()
-        self.start_button = self._button("Start", "The picture", self.toggle_preview)
-        self.full_button = self._button("Full screen", "Zoom, record, screenshot", self.enter_full,
-                                        "Esc brings you back.")
-        self.mode_button = self._button("No mode", "", self.open_modes, "Every mode the camera reports. A mode gives "
-                                        "one camera's picture, or both side by side.")
-        self.view_button = self._button("Whole frame", "", self.open_views, "A mode with both cameras sends their "
-                                        "pictures side by side in one frame. Each half is the lens on that side as "
-                                        "you face the camera.")
-        page = QWidget()
-        whole, column = QGridLayout(page), QGridLayout()
-        for y, button in enumerate((self.start_button, self.full_button, self.mode_button, self.view_button)):
+        side = partial(self._button, kind=SideButton)
+        self.start_button = side("Start", "The picture", self.toggle_preview)
+        self.full_button = side("Full screen", "Zoom, record, screenshot", self.enter_full,
+                                "Esc brings you back.")
+        self.mode_button = side("No mode", "", self.open_modes, "Every mode the camera reports. A mode gives "
+                                "one camera's picture, or both side by side.")
+        self.view_button = side("Whole frame", "", self.open_views, "A mode with both cameras sends their "
+                                "pictures side by side in one frame. Each half is the lens on that side as "
+                                "you face the camera.")
+        self.settings_button = side("Picture settings", "Brightness, contrast and more", self.open_controls)
+        self.settings_side = SettingsSide()
+        self.settings_side.stepped.connect(self.step_control)
+        self.settings_side.put_back.connect(self.reset_control)
+        self.settings_side.defaults.connect(self.reset_controls)
+        self.settings_side.back.connect(self.close_controls)
+        page, buttons, self.beside = QWidget(), QWidget(), QStackedWidget()
+        whole, column = QGridLayout(page), QGridLayout(buttons)
+        column.setContentsMargins(0, 0, 0, 0)
+        for y, button in enumerate((self.start_button, self.full_button, self.mode_button, self.view_button,
+                                    self.settings_button)):
             column.addWidget(button, y, 0)
-        column.setRowStretch(4, 1)
+        column.setRowStretch(5, 1)
+        self.beside.addWidget(buttons)
+        self.beside.addWidget(self.settings_side)
         whole.addWidget(self.picture, 0, 0)
-        whole.addLayout(column, 0, 1)
+        whole.addWidget(self.beside, 0, 1)
         whole.setColumnStretch(0, 3)
         whole.setColumnStretch(1, 1)
         return page
@@ -281,11 +303,6 @@ class MainWindow(PagedWindow):
         """The camera the window shows: a ready one first (camera.find sorts them so)."""
         return self.cameras[0] if self.cameras else None
 
-    def model(self) -> str:
-        """The camera the firmware is for: the one that is there, else the PS5 HD Camera."""
-        found = self.current()
-        return found.model if found else camera.PS5
-
     def refresh(self) -> None:
         """The refresh symbol: looks again, and tries what failed once more (the exposure, a load by itself)."""
         self.kept_for, self.kept_problem = "", ""
@@ -307,11 +324,10 @@ class MainWindow(PagedWindow):
         self._sync_preview()
 
     def _auto_load(self, boots: list[Camera], now: float) -> None:
-        if self.loading or not self.choices.get("autoload"):
+        if self.loading or not self.choices.get("autoload") or firmware.read(self.firmware_home) is None:
             return
         for boot in boots:
-            if (boot.instance not in self.tried and now - self.seen[boot.instance] >= AUTO_GRACE_S
-                    and firmware.read(boot.model, self.firmware_home) is not None):
+            if boot.instance not in self.tried and now - self.seen[boot.instance] >= AUTO_GRACE_S:
                 self.tried.add(boot.instance)
                 self.start_load(boot, quiet=True)
                 return
@@ -323,6 +339,8 @@ class MainWindow(PagedWindow):
             return "Loading", None, "The app sends the firmware. The camera comes back as a webcam in a few seconds."
         if found is None:
             return "Not found", None, f"No camera found.\n\n{PLUG_IN}"
+        if state == camera.PS4:
+            return "Not usable", WARN, "This is a PS4 Camera on Sony's adapter. The app has no firmware for it."
         if state == camera.READY_STATE and not found.webcam:
             return "Starting", None, "The camera is back. Windows sets up the webcam."
         if state == camera.READY_STATE:
@@ -332,7 +350,7 @@ class MainWindow(PagedWindow):
                 "almost black.")
         sends = "The app sends the firmware by itself" if self.choices.get("autoload") else "Load firmware sends it"
         by_itself = f"{sends}, and the camera becomes a webcam."
-        get = f"Download gets the firmware, {firmware.PINS[self.model()].size // 1024} KB from GitHub."
+        get = f"Download gets the firmware, {firmware.PINNED.size // 1024} KB from GitHub."
         if state == camera.NO_DRIVER:
             steps = ["Allow access gives it Microsoft's driver. Windows asks for an administrator.",
                      *([get] if data is None else []), by_itself]
@@ -347,7 +365,7 @@ class MainWindow(PagedWindow):
 
     def show_state(self) -> None:
         found = self.current()
-        data = firmware.read(self.model(), self.firmware_home)
+        data = firmware.read(self.firmware_home)
         state = found.state if found else ""
         word, color, text = self._state(found, data)
         if word != self.logged:             # once: the app looks again and again
@@ -376,12 +394,11 @@ class MainWindow(PagedWindow):
             else "The bootloader has its driver on this USB port." if state == camera.BOOT_LOADER
             else "Needed once for each USB port, before the camera has its firmware.")
         self.load_button.setEnabled(state == camera.BOOT_LOADER and data is not None and not self.loading)
-        pinned = firmware.PINS[self.model()]
-        has_it = data is not None and firmware.sha256(data) == pinned.sha256
-        self.download_button.setEnabled(not self.download_job.running and not has_it)
+        pinned = data is not None and firmware.sha256(data) == firmware.PINNED.sha256
+        self.download_button.setEnabled(not self.download_job.running and not pinned)
         self.download_button.setToolTip(
-            "The app has this file already." if has_it else
-            f"Downloads the {name}'s firmware ({pinned.size // 1024} KB) from {pinned.source} "
+            "The app has this file already." if pinned else
+            f"Downloads the camera's firmware ({firmware.PINNED.size // 1024} KB) from {firmware.PINNED.source} "
             "and checks it.")
         _show(self.bandwidth_button, BANDWIDTH_NAMES[self.bandwidth()].partition(":")[0], "USB bandwidth")
         auto = bool(self.choices.get("autoload"))
@@ -444,11 +461,14 @@ class MainWindow(PagedWindow):
         else:
             self.kept = result
             applog.result("Auto Exposure set, the webcam kept open.")
+            self._set_controls(self.choices.controls())     # the camera forgot them
         self.show_state()
 
     def _release_exposure(self) -> None:
         kept, self.kept = self.kept, None
         self._close(kept)
+        self.wanted.clear()
+        self._show_controls({})
 
     @staticmethod
     def _close(kept) -> None:
@@ -457,6 +477,86 @@ class MainWindow(PagedWindow):
                 kept.close()
             except OSError:
                 pass
+
+    # ------------------------------------------------------- picture settings
+    def _set_controls(self, wanted: dict[str, int | str]) -> None:
+        """The *wanted* values to the camera, off the window's thread, one job at a time. It reads all settings back."""
+        self.wanted.update(wanted)
+        if self.kept is None or self.controls_job.running:
+            return                          # _controls_done sends what came meanwhile
+        kept, sent = self.kept, dict(self.wanted)
+        self.wanted.clear()
+        self.controls_job.start(_job(lambda: (kept, self.adjust(kept, sent))))
+
+    def _controls_done(self, result) -> None:
+        if isinstance(result, OSError):
+            applog.result(f"The picture settings failed: {result.strerror or result}", logging.ERROR)
+            return
+        kept, answer = result
+        if kept is not self.kept:           # the camera left meanwhile, and another may be there now
+            if self.kept is not None:
+                self._set_controls(self.choices.controls())
+            return
+        if answer.refused:
+            chosen = self.choices.controls()
+            self.choices.set_controls({key: value for key, value in chosen.items() if key not in answer.refused})
+            names = ", ".join(controls.NAMES[key] for key in answer.refused)
+            self.say(f"The camera did not take this setting: {names}.", logging.WARNING)
+        if self.wanted:                     # pressed again meanwhile: the window shows that value already
+            self._set_controls({})
+        else:
+            if not answer.controls:
+                applog.result("The camera reports no picture settings.", logging.WARNING)
+            self._show_controls({control.key: control for control in answer.controls})
+
+    def _show_controls(self, found: dict[str, controls.Control]) -> None:
+        self.controls = found
+        self.settings_side.show_controls(found.values())
+        self.settings_button.setEnabled(bool(found))
+
+    def open_controls(self) -> None:
+        self.beside.setCurrentWidget(self.settings_side)
+        self.settings_side.first().setFocus()
+        self._set_controls({})              # another app may have changed them
+
+    def close_controls(self) -> None:
+        self.beside.setCurrentIndex(0)
+        (self.settings_button if self.settings_button.isEnabled() else self.first()).setFocus()
+
+    def step_control(self, key: str, direction: int) -> None:
+        control = self.controls.get(key)
+        if control is None:
+            return
+        value = control.moved(direction)
+        if value == control.value and not control.automatic:
+            return                          # at the end of its range
+        self.choices.set_controls({**self.choices.controls(), key: value})
+        self._change({key: value})
+
+    def reset_control(self, key: str) -> None:
+        self._put_back([key])
+
+    def reset_controls(self) -> None:
+        self._put_back(list(self.controls))
+
+    def _put_back(self, keys: list[str]) -> None:
+        """To the camera's own values. They are not kept: the camera has them itself after a replug."""
+        self.choices.set_controls({key: value for key, value in self.choices.controls().items() if key not in keys})
+        self._change({key: self.controls[key].original for key in keys
+                      if key in self.controls and self.controls[key].original is not None})
+
+    def _change(self, wanted: dict[str, int | str]) -> None:
+        """The window shows the *wanted* values at once, and the camera gets them."""
+        if not wanted:
+            return
+        self.say("")
+        shown = dict(self.controls)
+        for key, value in wanted.items():
+            automatic = value == controls.AUTO
+            shown[key] = replace(shown[key], automatic=automatic, value=shown[key].value if automatic else int(value))
+            applog.change(f"{controls.NAMES[key]}: {shown[key].shown}")
+        self._show_controls(shown)
+        self._set_controls(wanted)
 
     # --------------------------------------------------------------- firmware
     def _show_firmware(self, data: bytes | None, needed: bool) -> None:
@@ -470,8 +570,7 @@ class MainWindow(PagedWindow):
         check = (f"SHA-256 checked: it is the known file {found.name}." if found else
                  "SHA-256 checked: not a file the app knows. Using it is your choice. The camera may not take it.")
         self.firmware_box.set_value(firmware.short(data), f"{check}\nSHA-256 {digest}\n"
-                                    f"{private(firmware.path(self.model(), self.firmware_home))}",
-                                    None if found else WARN)
+                                    f"{private(firmware.path(self.firmware_home))}", None if found else WARN)
 
     def allow_access(self) -> None:
         found = self.current()
@@ -498,7 +597,7 @@ class MainWindow(PagedWindow):
 
     def start_load(self, boot: Camera | None = None, quiet: bool = False) -> None:
         boot = boot or self.current()
-        data = firmware.read(boot.model, self.firmware_home) if boot and boot.state == camera.BOOT_LOADER else None
+        data = firmware.read(self.firmware_home) if boot and boot.state == camera.BOOT_LOADER else None
         if data is None or self.loading:
             return
         bandwidth = self.choices.get("bandwidth")
@@ -519,14 +618,13 @@ class MainWindow(PagedWindow):
         self.look_for_camera()
 
     def download(self) -> None:
-        model = self.model()
-        pinned = firmware.PINS[model]
+        pinned = firmware.PINNED
         if self.confirm(
-            self, f"Download the {camera.MODELS[model]}'s firmware?",
+            self, "Download the camera's firmware?",
             f"The file is {pinned.size // 1024} KB, from {pinned.source}.\n"
             "The app checks that it is the expected file.\n"
             "This is the app's only use of the network.", "Download"):
-            self.download_job.start(_job(firmware.download, model, self.firmware_home, self.get))
+            self.download_job.start(_job(firmware.download, self.firmware_home, self.get))
             self.show_state()
 
     def _download_done(self, result) -> None:
@@ -545,7 +643,7 @@ class MainWindow(PagedWindow):
 
     def use_path(self, path: Path) -> None:
         try:
-            firmware.take(self.model(), path, self.firmware_home)
+            firmware.take(path, self.firmware_home)
         except firmware.FirmwareError as exc:
             self.tell("Use a firmware file", f"{path.name} was not used: {exc}")
             return
@@ -883,6 +981,7 @@ class MainWindow(PagedWindow):
         self.preview.stop()
         self.load_job.stop(15000)
         self.keep_job.stop(5000)
+        self.controls_job.stop(5000)
         self.download_job.stop(1000)
         self.allow_job.stop(1000)
         self.kept_for = ""

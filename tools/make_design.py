@@ -272,8 +272,6 @@ other.
   - green `#2e7d32` for ok
   - orange `#ef6c00` for warn
   - orange `#ef6c00` for bad too, since there is no red (owner, 05-12-2026)
-  - red `#c62828`, `ALARM_RED` in `theme.py`, as the one exception (owner, 06-12-2026): the second step of a state
-    that has two. This is a temperature from 90 °C in System Overlay.
   - blue `#1565c0` for info
   - yellow `#fdd835` for running
   - gray `#3a3f4b` for neutral
@@ -321,8 +319,7 @@ FAMILIES = [
     ]),
     ("Red", [
         ("#c62828", "family", "Nexus's failure color, `RED` in `nexus.py`, in the development apps. The apps and "
-                              "the portal have no red, but for `ALARM_RED`: a temperature from 90 °C in System "
-                              "Overlay. A real LED's red has it too, `LED_RED`."),
+                              "the portal have no red. Only a real LED's red has it too, `LED_RED`."),
         ("#e8505b", "brand", "PlayStation's circle, for Win Controller Manager's circle button."),
         ("#ff2020", "hardware", "The light bar's red."),
     ]),

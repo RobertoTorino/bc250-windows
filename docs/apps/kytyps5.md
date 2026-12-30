@@ -254,6 +254,8 @@ the app.
   KytyPS5 then has ten seconds to close before the app ends it.
 - The play mode starts KytyPS5 in the folder with its saves, and gives it the file for its log.
 - The play mode copies KytyPS5's log into the emulator log under [View logs](#view-logs).
+- When the game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller
+  connects.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 

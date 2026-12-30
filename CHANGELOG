@@ -1,3 +1,11 @@
+Changelog: 30-12-2026 09:28:38
+
+Fixed. The design no longer names red for a temperature from 90 °C. Win System Overlay shows it in orange already.
+
+Changelog: 30-12-2026 09:10:25
+
+Fixed. The README's list of development apps names Nexus Flight Recorder for Windows.
+
 Changelog: 30-12-2026 01:58:19
 
 Added. The tests check that every app closes with Escape and a controller, that every conftest.py imports its PyQt6 modules first, that every program has its icon and that PowerShell can read every script. CI checks the shell scripts with bash -n.

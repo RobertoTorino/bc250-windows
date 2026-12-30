@@ -89,7 +89,7 @@ The buttons under them:
 - **Settings** opens shadPS4's own window (Big Picture). It has the picture, such as VSync, FSR and HDR, the sound, the
   language, the trophy messages, the controller's buttons and a game's own settings.
 - **Uninstall** takes every build of shadPS4 out, after it asks. shadPS4's own folder stays, with your saves, settings
-  and system modules.
+  and system modules. While shadPS4 runs, the app asks you to close it first.
 - **Account** sets up your [shadNet](#shadnet) account.
 - **Clean up Steam** takes the shortcuts that this app made out of Steam. The button is there only while Steam has some.
   See [Old shortcuts in Steam](#old-shortcuts-in-steam).
@@ -550,6 +550,8 @@ app.
 - The play mode starts shadPS4 in the folder that holds its own folder. See
   [shadPS4's own folder](#shadps4s-own-folder).
 - The play mode copies shadPS4's log into the emulator log on the [Logs](#logs) page.
+- When the game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller
+  connects.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 

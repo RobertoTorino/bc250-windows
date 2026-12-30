@@ -719,3 +719,15 @@ def test_no_user_name_in_an_error_or_a_path(qapp, folders, tmp_path, monkeypatch
     for row in range(window.table.rowCount()):
         assert str(tmp_path) not in window.table.item(row, FILE).text()
     window.close()
+
+
+def test_uninstall_waits_until_the_emulator_is_closed(qapp, folders, monkeypatch):
+    """Windows keeps files that are in use, so a removal beside a running PPSSPP left some and said it was removed."""
+    from ppsspp_manager import emulator
+    removed, said = [], []
+    monkeypatch.setattr(emulator, "remove", removed.append)
+    window = _window(folders, ppsspp_running=lambda: True)
+    monkeypatch.setattr(window, "say", lambda text, ok=True, **_more: said.append((text, ok)))
+    window.on_remove()
+    assert removed == [] and said == [("PPSSPP is running. Close it first, then remove it.", False)]
+    window.close()

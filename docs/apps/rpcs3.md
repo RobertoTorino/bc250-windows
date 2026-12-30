@@ -103,7 +103,7 @@ The state lines say this:
     - **RPCS3 Install** downloads RPCS3 from GitHub, about 36 MB. The app checks it against its checksum before it
       installs it.
     - **RPCS3 Uninstall** removes RPCS3 again. RPCS3's own folder stays, with the firmware, your saves, settings and
-      installed games.
+      installed games. While RPCS3 runs, the app asks you to close it first.
 - **Firmware** says **Uninstalled.**, or shows the version RPCS3 has and nothing else, such as **4.93**.
     - The folder's path is in the tooltip.
     - The **i** beside it says where the firmware comes from.
@@ -412,6 +412,8 @@ shows no window of the app.
   RPCS3 then has ten seconds to close before the app ends it.
 - The play mode gives RPCS3 its own folder, with the firmware, saves, settings and installed games.
 - The play mode copies RPCS3's log into the emulator log under [View logs](#view-logs).
+- When the game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller
+  connects.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 

@@ -98,7 +98,7 @@ def test_a_game_that_is_added_and_removed(log, window, tmp_path, monkeypatch):  
 def test_the_session_says_how_a_game_ended(log, monkeypatch, tmp_path, status, level, how):
     quiet_session(monkeypatch, tmp_path)
     monkeypatch.setattr(session, "_start", lambda _game: None)
-    monkeypatch.setattr(session, "watch", lambda *_: status)
+    monkeypatch.setattr(session, "watch", lambda *_, **_more: status)
     assert session.main(session.pack(Game("gog:1", GAME, "GOG", tmp_path / "game.exe"), False)) == status
     assert log() == [line("RESULT", f"{GAME} started."), line("RESULT", f"{GAME} ended ({how}) after 0 s.", level)]
 
@@ -127,7 +127,7 @@ def test_the_recorder_stops_for_the_game_and_starts_again(log, monkeypatch, tmp_
     quiet_session(monkeypatch, tmp_path)
     recorder, kept = Recorder(monkeypatch), tmp_path / "data" / session.STOPPED
     monkeypatch.setattr(session, "_start", lambda _game: None)
-    monkeypatch.setattr(session, "watch", lambda *_: 0 if kept.read_text(encoding="utf-8") and not recorder.running else 1)
+    monkeypatch.setattr(session, "watch", lambda *_, **_more: 0 if kept.read_text(encoding="utf-8") and not recorder.running else 1)
     assert session.main(session.pack(Game("gog:1", GAME, "GOG", tmp_path / "game.exe"), True)) == 0
     assert recorder.started == ["recorder.py --run"] and not kept.exists()
     assert log()[0] == line("RESULT", "Nexus Flight Recorder is stopped until the game ends.")
@@ -137,7 +137,7 @@ def test_a_recorder_that_does_not_stop_is_a_warning(log, monkeypatch, tmp_path):
     quiet_session(monkeypatch, tmp_path)
     recorder = Recorder(monkeypatch, stops=False)
     monkeypatch.setattr(session, "_start", lambda _game: None)
-    monkeypatch.setattr(session, "watch", lambda *_: 0)
+    monkeypatch.setattr(session, "watch", lambda *_, **_more: 0)
     assert session.main(session.pack(Game("gog:1", GAME, "GOG", tmp_path / "game.exe"), True)) == 0
     assert log()[0] == line("RESULT", "Nexus Flight Recorder still runs.", "WARNING") and not recorder.started
 

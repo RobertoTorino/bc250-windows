@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 09:28:34
+
+Added. When a game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller connects. The play mode of the game managers shows it, and Win Game Loader for its other games.
+Fixed. theme.py no longer has ALARM_RED. No app drew it, and the design has no red.
+
 Changelog: 30-12-2026 08:24:48
 
 Version 1.19.0.

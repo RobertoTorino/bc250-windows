@@ -219,9 +219,6 @@ THEME = THEMES[theme_name()]
 GREEN, ORANGE, BLUE, GREY = "#2e7d32", "#ef6c00", "#1565c0", "#3a3f4b"
 RED = ORANGE                    # no red: our orange takes its place, in the apps and the portal (owner, 05-12-2026)
 LED_RED = "#c62828"             # a red that is a fact, not a state: the color of a real LED
-# The exception to "no red" (owner, 06-12-2026): the second step of a state that has two, past the orange one, so the
-# steps differ. A temperature from 90 °C in System Overlay, a battery at 10 % or less in the Controller Manager.
-ALARM_RED = "#c62828"
 PURPLE = "#6a1b9a"
 ACCENT = THEME.accent
 

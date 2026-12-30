@@ -3,7 +3,7 @@
 became our orange). The colors are read from core's theme.py. A color word whose constant has another hue now is
 stale: it may not stand in the tours' scripts, the portal's code and tiles, the website's copy, the wiki's pages for
 the people using the suite, or the texts the apps and core show (owner, 06-12-2026: Board Test and the GPU Manager
-said red too). A red that is a fact stays, and so does core's ALARM_RED: FACTS names the files that have one. The
+said red too). A red that is a fact stays: FACTS names the files that have one. The
 wiki's Development chapter is left out, since Nexus's development apps keep their own red."""
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ FACTS = {                                           # a file with a red that is 
     "core/bc250_core/platform.py": "PowerShell's own red for an error in a terminal window",
     "docs/apps/benchmark.md": "Red Dead Redemption 2, a game's name",
     "docs/apps/controller.md": "the light bar's red",
-    "docs/apps/overlay.md": "a temperature's ALARM_RED from 90 °C",
     "docs/SECURITY.md": "Nexus Dependencies' red, RED in core's nexus.py",
 }
 

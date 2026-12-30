@@ -94,7 +94,7 @@ The two state lines say this:
     - **PPSSPP Install** downloads PPSSPP from its GitHub release, about 19 MB. The app checks it against its
       checksum before it installs it.
     - **PPSSPP Uninstall** removes PPSSPP again. PPSSPP's memory stick stays, with your saves, settings and memory
-      stick games.
+      stick games. While PPSSPP runs, the app asks you to close it first.
 - **Game folder** shows where the app looks for games. These are `Games\PSP` in your user folder and a removable
   drive's `Games\PSP`.
     - The **i** beside them says what goes there.
@@ -330,6 +330,8 @@ window of the app.
   PPSSPP then has ten seconds to close before the app ends it.
 - The play mode points the build at PPSSPP's memory stick, with your saves and settings.
 - The play mode copies PPSSPP's log into the emulator log under [View logs](#view-logs).
+- When the game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller
+  connects.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 

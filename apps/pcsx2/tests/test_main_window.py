@@ -920,3 +920,15 @@ def test_no_user_name_in_an_error_or_a_path(qapp, folders, tmp_path, monkeypatch
     window.on_install()
     assert len(asked) == 1 and str(tmp_path) not in asked[0]
     window.close()
+
+
+def test_uninstall_waits_until_the_emulator_is_closed(qapp, folders, monkeypatch):
+    """Windows keeps files that are in use, so a removal beside a running PCSX2 left some and said it was removed."""
+    from pcsx2_manager import emulator
+    removed, said = [], []
+    monkeypatch.setattr(emulator, "remove", removed.append)
+    window = _window(folders, pcsx2_running=lambda: True)
+    monkeypatch.setattr(window, "say", lambda text, ok=True, **_more: said.append((text, ok)))
+    window.on_remove()
+    assert removed == [] and said == [("PCSX2 is running. Close it first, then remove it.", False)]
+    window.close()

@@ -113,6 +113,8 @@ of the app waits for **PS** and **Options** until the game ends.
 The game itself sees the two buttons too. A paused game keeps its memory. An online game can lose its connection while it
 is paused.
 
+When a game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller connects.
+
 A paused game looks frozen. Hold **PS** and **Options** again to go on. To end a game that is really frozen, use
 [Rescue](quickfix.md#rescue).
 

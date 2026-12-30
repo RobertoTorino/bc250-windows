@@ -176,6 +176,11 @@ def _notice():
     return Banner(seconds=GRACE + SHOWN)                # up until the play mode ends, which takes it down
 
 
+def _no_controller(source, log: Callable[[str], None]):
+    from .notice import NoController
+    return NoController(source, lambda line: log(f"Play: {line}"))
+
+
 def _show_notice(make: Callable[[], object], now: float, log: Callable[[str], None]):
     """The CLOSING notice put up, or None when it cannot show (logged; the game closes all the same)."""
     try:
@@ -214,7 +219,8 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
     the game closes all the same. *windows*: what an emulator's windows need while the game runs (owner, 05-11-2026:
     Vita3K's library window minimized beside its game), called every WINDOWS_EVERY seconds with its process until the
     quit; what it says it did is logged, each line once, and one that fails is logged and not called again. Without a
-    controller reader (no pygame-ce, no SDL) the game still runs, only without the chord and the rumble. *gamelog*:
+    controller reader (no pygame-ce, no SDL) the game still runs, only without the chord and the rumble. A game that
+    starts without a controller gets a notice over it (core's notice.NoController). *gamelog*:
     the emulator log of the run (core's gamelog.GameLog), begun with the controllers SDL sees, fed while the game
     runs and ended with the exit code. *recorder*: the recording keys (core's recorder.Recorder), held while the
     game runs and let go, with a recording saved, when it ends. OSError when the emulator cannot start."""
@@ -234,6 +240,7 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
         gamelog.begin(command, names, game=str(command[-1]) if len(command) > 1 else "", started=process.pid)
     if recorder is not None:
         recorder.begin()
+    warning = _no_controller(source, log)
     pressed: set[str] = set()
     since = asked = banner = looked = None
     told: set[str] = set()
@@ -245,6 +252,7 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
                 elif kind == "removed":
                     pressed.clear()
             now = clock()
+            warning.tick(now)
             since = (since if since is not None else now) if all(b in pressed for b in CHORD) else None
             if asked is None and since is not None and now - since >= hold:
                 asked = now
@@ -277,7 +285,7 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
             banner = _tick_notice(banner, clock(), log)
             sleep(POLL)
     finally:
-        for done in (recorder and recorder.close, banner and banner.hide, source and source.close):
+        for done in (warning.close, recorder and recorder.close, banner and banner.hide, source and source.close):
             try:
                 if done:
                     done()

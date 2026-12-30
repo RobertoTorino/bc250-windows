@@ -813,6 +813,9 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def on_remove(self) -> None:
+        if self.rpcs3_running():                     # Windows keeps the files of a program that runs
+            self.say("RPCS3 is running. Close it first, then remove it.", ok=False)
+            return
         text = ("Remove the installed RPCS3, every build of it?\n\nIts own folder, with the firmware, your saves, "
                 "settings and installed games, stays.")
         if self.in_steam:

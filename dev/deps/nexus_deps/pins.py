@@ -256,7 +256,7 @@ def check_files(checkout: Path = CHECKOUT, fetch: Fetch = upstreams._fetch) -> R
 
 @dataclass
 class Firmware:
-    """A firmware file the webcam app downloads, pinned at a commit of a GitHub repository (firmware.PINNED)."""
+    """The firmware file the webcam app downloads, pinned at a commit of a GitHub repository (firmware.PINNED)."""
     model: str
     repo: str
     commit: str
@@ -265,34 +265,25 @@ class Firmware:
 
 
 def load_firmware(path: Path) -> list[Firmware]:
-    """firmware.py's PINNED, for the camera MODEL names, and the other cameras' in its PINS, read without importing the
-    app: Pinned(url=..., sha256=...)."""
+    """firmware.py's PINNED, read without importing the app: Pinned(url=..., sha256=...), for the camera MODEL
+    names."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    found, names = [], {}
-
-    def add(camera: str, call: ast.expr) -> None:
-        if not isinstance(call, ast.Call):
-            return                                          # PINNED itself, by its name in PINS
-        values = {k.arg: ast.literal_eval(k.value) for k in call.keywords if k.arg in ("url", "sha256")}
-        where = FIRMWARE_RAW.fullmatch(str(values.get("url", "")))
-        if where and "sha256" in values:
-            found.append(Firmware(camera, where.group(1), where.group(2), where.group(3), str(values["sha256"])))
-
+    found, model = [], ""
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)):
             continue
         name, value = node.targets[0].id, node.value
-        if isinstance(value, ast.Constant):
-            names[name] = str(value.value)
-        if name == "PINNED":
-            add("MODEL", value)
-        if name == "PINS" and isinstance(value, ast.Dict):
-            for key, call in zip(value.keys, value.values):
-                add(key.id if isinstance(key, ast.Name) else "", call)
-    if not found or "MODEL" not in names or not all(firmware.model for firmware in found):
+        if name == "MODEL" and isinstance(value, ast.Constant):
+            model = str(value.value)
+        if name == "PINNED" and isinstance(value, ast.Call):
+            values = {k.arg: ast.literal_eval(k.value) for k in value.keywords if k.arg in ("url", "sha256")}
+            where = FIRMWARE_RAW.fullmatch(str(values.get("url", "")))
+            if where and "sha256" in values:
+                found.append(Firmware("", where.group(1), where.group(2), where.group(3), str(values["sha256"])))
+    if not found or not model:
         raise ValueError(f"{path.name} pins no firmware")
     for firmware in found:
-        firmware.model = names.get(firmware.model, firmware.model)     # PS4 comes from camera.py: its own name
+        firmware.model = model
     return found
 
 

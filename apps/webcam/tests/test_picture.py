@@ -49,3 +49,42 @@ def test_a_camera_that_keeps_its_exposure_is_let_go():
 def test_the_request_is_the_size_the_driver_expects():
     """KSPROPERTY_CAMERACONTROL_S is 40 bytes on 64-bit Windows: 36 gave ERROR_INSUFFICIENT_BUFFER."""
     assert ctypes.sizeof(picture._CameraControl) == (40 if ctypes.sizeof(ctypes.c_void_p) == 8 else 36)
+
+
+class Kernel:
+    """DeviceIoControl that notes the request and answers with *data*."""
+
+    def __init__(self, data: bytes = b""):
+        self.data, self.asked, self.closed = data, [], 0
+
+    def DeviceIoControl(self, _handle, _code, request, size, out, room, got, _overlapped):  # noqa: N802 (Windows' name)
+        self.asked.append(bytes(ctypes.string_at(request, size)))
+        ctypes.memmove(out, self.data[:room], min(room, len(self.data)))
+        got._obj.value = len(self.data)
+        return True
+
+    def CloseHandle(self, _handle):  # noqa: N802 (Windows' name)
+        self.closed += 1
+
+
+def driver(kernel) -> picture.Driver:
+    opened = picture.Driver.__new__(picture.Driver)
+    opened.kernel, opened.handle, opened.busy = kernel, 7, picture.threading.Lock()
+    return opened
+
+
+def test_a_property_is_asked_by_its_set_and_number():
+    kernel = Kernel(b"\x01\x02\x03")
+    camera = driver(kernel)
+    assert camera.describe((picture.PROPSETID_VIDCAP_CAMERACONTROL, 4)) == b"\x01\x02\x03"
+    assert kernel.asked[0][:24] == (bytes.fromhex("7033e1c6ac30d011a18c00a0c9118956") + b"\x04\0\0\0" + b"\0\x02\0\0")
+
+
+def test_a_closed_driver_is_not_asked():
+    kernel = Kernel()
+    camera = driver(kernel)
+    camera.close()
+    camera.close()
+    with pytest.raises(OSError):
+        camera.auto()
+    assert kernel.closed == 1 and kernel.asked == []

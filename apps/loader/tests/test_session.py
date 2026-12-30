@@ -87,6 +87,14 @@ def test_holding_them_holds_the_game():
     assert changed == [GAME]
 
 
+def test_the_notice_about_the_controller_runs_beside_the_game():
+    """The session gives the notice its time at every look, with and without a controller reader."""
+    clock, told = Clock(), []
+    warning = type("Warning", (), {"tick": lambda _self, now: told.append(now)})()
+    session.watch(GAME, Process(3), None, clock.sleep, clock, lambda _games: {}, None, warning)
+    assert told == [100.0, 100.0 + session.POLL]
+
+
 def test_a_launcher_that_left_is_not_the_games_end():
     clock, looks = Clock(), [{"game": [1]}, {"game": [1]}, {}]
     began = clock.now

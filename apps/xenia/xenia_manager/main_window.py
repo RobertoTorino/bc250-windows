@@ -611,6 +611,9 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def on_remove(self) -> None:
+        if self.xenia_running():                     # Windows keeps the files of a program that runs
+            self.say("Xenia is running. Close it first, then remove it.", ok=False)
+            return
         text = ("Remove the installed Xenia, every build of it?\n\nIts own folder, with its settings, saves and "
                 "installed content, stays.")
         if self.in_steam:

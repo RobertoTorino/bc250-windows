@@ -685,6 +685,9 @@ class MainWindow(QMainWindow):
         self._start(f"Downloading Vita3K build {emulator.VERSION}…", job)
 
     def on_remove(self) -> None:
+        if self.vita3k_running():                     # Windows keeps the files of a program that runs
+            self.say("Vita3K is running. Close it first, then remove it.", ok=False)
+            return
         text = ("Remove the installed Vita3K, every build of it?\n\nIts own folders, with the firmware, your games, "
                 "saves and settings, stay.")
         if self.in_steam:

@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 09:28:01
+
+Added. When a game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller connects.
+Fixed. Uninstall waits until RPCS3 is closed. It said that RPCS3 was removed while files of a running RPCS3 stayed on the disk.
+
 Changelog: 30-12-2026 08:24:47
 
 Release 1.6.0.

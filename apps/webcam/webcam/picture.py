@@ -10,11 +10,12 @@ the bright picture.
 
 The exposure is the kernel streaming property DirectShow's IAMCameraControl uses (PROPSETID_VIDCAP_CAMERACONTROL,
 KSPROPERTY_CAMERACONTROL_EXPOSURE, IOCTL_KS_PROPERTY on the camera's KSCATEGORY_VIDEO_CAMERA interface), with the
-standard library only. Nothing here needs an administrator."""
+standard library only. controls.py reads and sets the picture settings through the same open driver. Nothing here needs an administrator."""
 
 from __future__ import annotations
 
 import ctypes
+import threading
 import time
 import uuid
 from collections.abc import Callable
@@ -26,7 +27,10 @@ KSCATEGORY_VIDEO_CAMERA = "E5323777-F976-4F5B-9B55-B94699C46E44"
 PROPSETID_VIDCAP_CAMERACONTROL = "C6E13370-30AC-11D0-A18C-00A0C9118956"
 IOCTL_KS_PROPERTY = 0x2F0003
 KSPROPERTY_TYPE_GET, KSPROPERTY_TYPE_SET = 0x1, 0x2
+KSPROPERTY_TYPE_BASICSUPPORT, KSPROPERTY_TYPE_DEFAULTVALUES = 0x200, 0x10000
 KSPROPERTY_CAMERACONTROL_EXPOSURE = 4
+EXPOSURE = (PROPSETID_VIDCAP_CAMERACONTROL, KSPROPERTY_CAMERACONTROL_EXPOSURE)
+SUPPORT_BYTES = 512                         # room for a property's description: its range and step, or its default
 FLAGS_AUTO, FLAGS_MANUAL = 0x1, 0x2
 GENERIC_READ, GENERIC_WRITE = 0x80000000, 0x40000000
 TRIES, PAUSE_S = 6, 0.5                     # the camera may answer with its old mode while it wakes
@@ -37,7 +41,7 @@ class _Property(ctypes.Structure):
 
 
 class _CameraControl(ctypes.Structure):
-    """KSPROPERTY_CAMERACONTROL_S; 40 bytes on 64-bit Windows (KSPROPERTY's union aligns it to 8)."""
+    """KSPROPERTY_CAMERACONTROL_S, and KSPROPERTY_VIDEOPROCAMP_S, which is the same; 40 bytes on 64-bit Windows (KSPROPERTY's union aligns it to 8)."""
     _fields_ = [("Property", _Property), ("Value", w.LONG), ("Flags", w.ULONG), ("Capabilities", w.ULONG),
                 ("Padding", w.ULONG)]
 
@@ -58,6 +62,7 @@ class Driver:
 
     def __init__(self, video: str, kernel=None):
         self.kernel = kernel or _kernel()
+        self.busy = threading.Lock()        # close() waits for a call on another thread: its handle must stay
         paths = devices.interfaces(video, KSCATEGORY_VIDEO_CAMERA)
         if not paths:
             raise OSError(None, "Windows has not set the webcam up yet.", None, 2)
@@ -66,32 +71,58 @@ class Driver:
             code = ctypes.get_last_error()
             raise OSError(None, f"The webcam could not be opened: {ctypes.FormatError(code).strip()}", None, code)
 
-    def _call(self, kind: int, flags: int = 0) -> _CameraControl:
+    def _call(self, which: tuple[str, int], kind: int, out, value: int = 0, flags: int = 0) -> int:
+        """Property *which* (its set and number) asked or set; the answer goes into *out*, and its size is returned."""
         request = _CameraControl()
-        request.Property.Set[:] = list(uuid.UUID(PROPSETID_VIDCAP_CAMERACONTROL).bytes_le)
-        request.Property.Id, request.Property.Flags = KSPROPERTY_CAMERACONTROL_EXPOSURE, kind
-        request.Flags = flags
-        answer = _CameraControl()
+        request.Property.Set[:] = list(uuid.UUID(which[0]).bytes_le)
+        request.Property.Id, request.Property.Flags = which[1], kind
+        request.Value, request.Flags = value, flags
+        out = request if out is None else out
         got = w.DWORD()
-        out = answer if kind == KSPROPERTY_TYPE_GET else request
-        if not self.kernel.DeviceIoControl(self.handle, IOCTL_KS_PROPERTY, ctypes.byref(request),
-                                           ctypes.sizeof(request), ctypes.byref(out), ctypes.sizeof(out),
-                                           ctypes.byref(got), None):
-            code = ctypes.get_last_error()
-            raise OSError(None, f"The webcam did not answer: {ctypes.FormatError(code).strip()}", None, code)
-        return answer
+        with self.busy:
+            if not self.handle:
+                raise OSError(None, "The webcam is gone.", None, 0)
+            if not self.kernel.DeviceIoControl(self.handle, IOCTL_KS_PROPERTY, ctypes.byref(request),
+                                               ctypes.sizeof(request), ctypes.byref(out), ctypes.sizeof(out),
+                                               ctypes.byref(got), None):
+                code = ctypes.get_last_error()
+                raise OSError(None, f"The webcam did not answer: {ctypes.FormatError(code).strip()}", None, code)
+        return got.value
+
+    def read(self, which: tuple[str, int]) -> tuple[int, int, int]:
+        """The property's value, its flags (automatic or not) and the flags it can have."""
+        answer = _CameraControl()
+        self._call(which, KSPROPERTY_TYPE_GET, answer)
+        return answer.Value, answer.Flags, answer.Capabilities
+
+    def write(self, which: tuple[str, int], value: int, flags: int) -> None:
+        self._call(which, KSPROPERTY_TYPE_SET, None, value, flags)
+
+    def describe(self, which: tuple[str, int], kind: int = KSPROPERTY_TYPE_BASICSUPPORT) -> bytes:
+        """What the driver says of the property: a KSPROPERTY_DESCRIPTION with its members, here the range."""
+        answer = (ctypes.c_ubyte * SUPPORT_BYTES)()
+        size = self._call(which, kind, answer)
+        return bytes(answer)[:size]
+
+    def defaults(self, which: tuple[str, int]) -> bytes:
+        """The same with the default; empty when the driver gives none."""
+        try:
+            return self.describe(which, KSPROPERTY_TYPE_DEFAULTVALUES)
+        except OSError:
+            return b""
 
     def auto(self) -> bool:
         """Whether the exposure is automatic now."""
-        return bool(self._call(KSPROPERTY_TYPE_GET).Flags & FLAGS_AUTO)
+        return bool(self.read(EXPOSURE)[1] & FLAGS_AUTO)
 
     def set_auto(self) -> None:
-        self._call(KSPROPERTY_TYPE_SET, FLAGS_AUTO)
+        self.write(EXPOSURE, 0, FLAGS_AUTO)
 
     def close(self) -> None:
-        if self.handle:
-            self.kernel.CloseHandle(self.handle)
-            self.handle = None
+        with self.busy:
+            if self.handle:
+                self.kernel.CloseHandle(self.handle)
+                self.handle = None
 
 
 def keep(video: str, open_driver: Callable[[str], Driver] = Driver,

@@ -106,11 +106,9 @@ def test_a_card_that_could_not_be_asked_and_an_app_the_checkout_lacks(tmp_path):
 
 
 def test_the_webcam_apps_pin_is_read_from_its_file():
-    ps5, ps4 = pins.load_firmware(CHECKOUT / "apps" / "webcam" / "webcam" / "firmware.py")
-    assert ps5.model == "cfi-zey1" and ps5.repo == "prosperodev/hdcamera"
-    assert ps4.model == "PS4" and ps4.repo == "psxdev/luke_firmwares"
-    for firmware in (ps5, ps4):
-        assert len(firmware.commit) == 40 and len(firmware.sha256) == 64 and firmware.path.endswith(".bin")
+    [firmware] = pins.load_firmware(CHECKOUT / "apps" / "webcam" / "webcam" / "firmware.py")
+    assert firmware.model == "cfi-zey1" and firmware.repo == "prosperodev/hdcamera"
+    assert len(firmware.commit) == 40 and len(firmware.sha256) == 64 and firmware.path.endswith(".bin")
 
 
 def test_webcam_firmware():

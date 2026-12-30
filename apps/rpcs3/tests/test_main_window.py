@@ -1072,3 +1072,15 @@ def test_what_the_window_says_shows_no_user_name(qapp, folders, tmp_path, monkey
     window.say(f"A file in {tmp_path / 'Games'} could not be read.", ok=False)
     assert str(tmp_path) not in window.running.text() and "%USERPROFILE%" in window.running.text()
     window.close()
+
+
+def test_uninstall_waits_until_the_emulator_is_closed(qapp, folders, monkeypatch):
+    """Windows keeps files that are in use, so a removal beside a running RPCS3 left some and said it was removed."""
+    from rpcs3_manager import emulator
+    removed, said = [], []
+    monkeypatch.setattr(emulator, "remove", removed.append)
+    window = _window(folders, rpcs3_running=lambda: True)
+    monkeypatch.setattr(window, "say", lambda text, ok=True, **_more: said.append((text, ok)))
+    window.on_remove()
+    assert removed == [] and said == [("RPCS3 is running. Close it first, then remove it.", False)]
+    window.close()

@@ -634,6 +634,9 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def on_remove(self) -> None:
+        if self.ppsspp_running():                     # Windows keeps the files of a program that runs
+            self.say("PPSSPP is running. Close it first, then remove it.", ok=False)
+            return
         text = ("Remove the installed PPSSPP, every build of it?\n\nIts own folder, with your saves, settings and "
                 "memory stick games, stays.")
         if self.in_steam:

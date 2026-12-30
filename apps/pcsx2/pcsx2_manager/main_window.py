@@ -758,6 +758,9 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def on_remove(self) -> None:
+        if self.pcsx2_running():                     # Windows keeps the files of a program that runs
+            self.say("PCSX2 is running. Close it first, then remove it.", ok=False)
+            return
         text = ("Remove the installed PCSX2, every build of it?\n\nIts own folder, with the BIOS, your memory cards, "
                 "saves and settings, stays.")
         if self.in_steam:

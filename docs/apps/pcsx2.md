@@ -99,7 +99,7 @@ The three state lines say this:
       app was made with. The app checks it against its checksum before it installs it.
     - The app then sets PCSX2 up. See [PCSX2's settings](#pcsx2s-settings).
     - **PCSX2 Uninstall** removes PCSX2 again. PCSX2's own folder stays, with the BIOS, your memory cards, saves and
-      settings.
+      settings. While PCSX2 runs, the app asks you to close it first.
 - **BIOS** shows the name of the BIOS dump PCSX2 uses, and nothing else. Without a dump, it says **Not installed.**
     - The **i** beside it says what PCSX2 needs the BIOS for, and where it goes.
     - Put your dump in `Games\PS2\BIOS` in your user folder. Put the files with the same name beside it, such as
@@ -364,6 +364,8 @@ window of the app.
   PCSX2 then has ten seconds to close before the app ends it.
 - The play mode gives PCSX2 the folder with its BIOS, memory cards, saves and settings.
 - The play mode copies PCSX2's log into the emulator log under [View logs](#view-logs).
+- When the game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller
+  connects.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 

@@ -121,7 +121,7 @@ The pills do this:
 - **Vita3K Install** downloads Vita3K from GitHub, about 24 MB. The app checks it against its checksum before it
   installs it.
 - **Vita3K Uninstall** removes Vita3K again. The app's Vita3K folder stays, with the firmware, your games, saves and
-  settings.
+  settings. While Vita3K runs, the app asks you to close it first.
 - **Games Install** installs one of your games. Its window opens in the game folder. It offers two ways:
     - **From a file**: the app hands a `.vpk` or `.zip` to Vita3K. Vita3K installs it and then starts it in its own
       window. A `.pkg` asks for the game's zRIF license key. Vita3K then installs it without a window.
@@ -328,6 +328,8 @@ the game's title ID. An old shortcut in Steam does the same. The play mode shows
 - Hold **View**, **LB** and **RB** together for two seconds to close the game. A notice over the game says so.
   Vita3K then has ten seconds to close before the app ends it.
 - The play mode copies Vita3K's log into the emulator log under [View logs](#view-logs).
+- When the game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller
+  connects.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 

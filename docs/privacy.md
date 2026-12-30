@@ -25,8 +25,8 @@ servers see your IP address, as any website you open does.
   their window opens. They download the release you install.
 - [Win Upscaler Manager](apps/upscaler.md#privacy) asks for HelixSR's newest releases when its window opens. You can
   turn this off. Its *Get HelixSR* downloads the HelixSR release you pick.
-- [Win Webcam Manager](apps/webcam.md#privacy) downloads the firmware of the PS5 HD Camera or the PS4
-  Camera from a project on GitHub. It does this only with **Download**, after it asked you.
+- [Win Webcam Manager](apps/webcam.md#privacy) downloads the PS5 HD Camera's firmware from a project on GitHub. It
+  does this only with **Download**, after it asked you.
 
 **Sony** (`fwupdater.dl.playstation.net`): [Win Controller Manager](apps/controller.md#the-firmware-update) asks Sony's
 update server for the controllers' latest firmware when its window opens. It asks at most once a day, and you can

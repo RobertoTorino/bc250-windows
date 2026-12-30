@@ -87,6 +87,7 @@ The pills do this:
   app holds for its build. When another build is in use, the tooltip and the log say so. **Install** then puts the
   app's own build back in use.
 - **Uninstall** removes Xenia again. Xenia's own folder stays, with its settings, saves and installed content.
+  While Xenia runs, the app asks you to close it first.
 
 ### Versions
 
@@ -320,6 +321,8 @@ window of the app.
   Xenia then has ten seconds to close before the app ends it.
 - The play mode gives Xenia the folder with its settings and saves, and the file for its log.
 - The play mode copies Xenia's log into the emulator log under [View logs](#view-logs).
+- When the game starts without a controller, a notice over the game says so for 8 seconds. It goes when a controller
+  connects.
 - While the game runs, the play mode holds the keys to [record a game](#record-a-game) and
   [take a screenshot](#take-a-screenshot). It lets go of them when the game ends.
 

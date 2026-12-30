@@ -20,10 +20,9 @@ from PyQt6.QtWidgets import QSizePolicy, QWidget
 from bc250_core.theme import muted, ring
 from bc250_core.widgets import current_theme
 
-from . import camera
 from .modes import Mode
 
-DEVICE_IDS = tuple(f"vid_{camera.VENDOR}&pid_{product}" for product in camera.READY)    # in the webcam's device path
+DEVICE_ID = "vid_05a9&pid_058c"             # in the webcam's Windows device path
 FRAME_GAP_S = 1 / 30                        # the most pictures a second the window draws
 SILENT_MS = 4000                            # no frame for this long: the camera sends nothing in this mode, or no more
 # The camera sends nothing at all in some modes: every 1080-line mode at 15 fps (1920x1080, 3840x1080, 5148x1088;
@@ -199,7 +198,7 @@ def camera_modes() -> list[Mode]:
 def _device():
     from PyQt6.QtMultimedia import QMediaDevices
     return next((device for device in QMediaDevices.videoInputs()
-                 if any(each in bytes(device.id()).decode(errors="replace").lower() for each in DEVICE_IDS)), None)
+                 if DEVICE_ID in bytes(device.id()).decode(errors="replace").lower()), None)
 
 
 class Preview(QObject):

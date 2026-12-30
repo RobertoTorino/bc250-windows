@@ -907,3 +907,15 @@ def test_a_window_without_a_controller_says_so_on_the_desktop_once(qapp, folders
     assert [args[1] for args in notifications] == ["No controller connected"]
     assert "wake it" in notifications[0][2] and notifications[0][4] is window
     window.close()
+
+
+def test_uninstall_waits_until_the_emulator_is_closed(qapp, folders, monkeypatch):
+    """Windows keeps files that are in use, so a removal beside a running shadPS4 left some and said it was removed."""
+    from shadps4_manager import emulator
+    removed, said = [], []
+    monkeypatch.setattr(emulator, "remove", removed.append)
+    window = _window(folders, shad_running=lambda: True)
+    monkeypatch.setattr(window, "report", lambda text, ok=True, **_more: said.append((text, ok)))
+    window.on_remove()
+    assert removed == [] and said == [("shadPS4 is running. Close it first, then remove it.", False)]
+    window.close()

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Runs beside a game, from its start to its end: the app's own program with --session and the game. It starts the game,
 writes the log, and listens to the controllers. Holding PS and Options for a second holds the game where it is, and
-once more lets it go on, without the window (owner, 19-12-2026). Without a controller library the game runs all the same.
+once more lets it go on, without the window (owner, 19-12-2026). A game that starts without a controller gets a notice
+over it. Without a controller library the game runs all the same.
 How the game started and ended is in the app's own log too, which the window may write at the same time.
 
 It takes almost nothing from the game: it looks at the buttons four times a second, and at the processes only when the
@@ -17,7 +18,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import applog, flight, pauses, pc_games
+from bc250_core import applog, flight, notice, pauses, pc_games, play
 from bc250_core.gamelog import GameLog, exit_text
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data, outside_bundle
@@ -125,7 +126,7 @@ def _pad():
 
 def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
           clock: Callable[[], float] = time.monotonic, running: Callable[[list[Game]], dict] = pc_games.running,
-          change: Callable[[Game], None] = toggle) -> int:
+          change: Callable[[Game], None] = toggle, warning=None) -> int:
     """Until the game has ended, also when its program was a launcher that started the game and left. Its exit code."""
     chord, look = Chord(clock), 0.0
     while True:
@@ -137,6 +138,8 @@ def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
             chord.feed(pad.events())
             if chord.held():
                 change(game)
+        if warning is not None:
+            warning.tick(clock())
         sleep(POLL)
 
 
@@ -146,6 +149,8 @@ def main(text: str) -> int:
     folder = app_data(APP_ID)
     again = recorder_off(folder) if recorder else ""
     pad = _pad()
+    # An emulator's play mode says it itself
+    warning = None if play.FLAG in game.arguments else notice.NoController(pad, applog.result)
     log = GameLog(run.log_file(), game.title, program=game.program.name, title="",
                   build=" ".join(part for part in (game.source, game.build) if part))
     try:
@@ -159,7 +164,7 @@ def main(text: str) -> int:
             return 1
         applog.result(f"{game.title} started.")
         began = time.monotonic()
-        status = watch(game, process, pad)
+        status = watch(game, process, pad, warning=warning)
         level, how = exit_text(status)
         applog.result(f"{game.title} ended ({how}) after {time.monotonic() - began:.0f} s.", getattr(logging, level))
         recorder_back(folder, again)
@@ -167,6 +172,8 @@ def main(text: str) -> int:
         log.end(status)
         return status
     finally:
+        if warning is not None:
+            warning.close()
         if pad is not None:
             pad.close()
         recorder_back(folder, again)
