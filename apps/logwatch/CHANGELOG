@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 06:06:43
+
+Release 0.8.0.
+
 Changelog: 31-12-2026 05:55:00
 
 Added. The page Recorder, in place of Nexus Flight Recorder for Windows. It shows the last, the lowest and the highest of each value in the last 10 minutes, around a time you choose, or up to a fault, and the program that was busiest.
