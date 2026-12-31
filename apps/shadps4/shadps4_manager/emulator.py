@@ -38,14 +38,14 @@ from bc250_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-VERSION = "2026-12-26-cc8e058"          # the nightly this version of the app was made with (its folder name)
-TAG = "Pre-release-shadPS4-2026-12-26-cc8e0583ecf37cfe1f6c48934e055ba8bda1196c"
-ASSET = "shadps4-win64-sdl-2026-12-26-cc8e058.zip"
-SHA256 = "ef1686c9691d3e474bce94899fc715cba744df56ae23115dab7157210db5b609"
-SIZE = 33704996                         # bytes of the zip
+VERSION = "2026-12-30-e8f519e"          # the nightly this version of the app was made with (its folder name)
+TAG = "Pre-release-shadPS4-2026-12-30-e8f519eebf630d31e5f76b05099d568cfce2ebc9"
+ASSET = "shadps4-win64-sdl-2026-12-30-e8f519e.zip"
+SHA256 = "0355ecd57c785ec882e9436e639761e4dd884975eb98855ef9cae378554b67fb"
+SIZE = 33741150                         # bytes of the zip
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
-NAME = "Pre-release-shadPS4-2026-12-26-cc8e058"                 # the release's name on GitHub
-PUBLISHED = "2026-12-26"
+NAME = "Pre-release-shadPS4-2026-12-30-e8f519e"                 # the release's name on GitHub
+PUBLISHED = "2026-12-30"
 MEMBER = "shadPS4.exe"                  # shadPS4's program, the same name in every build
 REPO = "shadps4-emu/shadPS4"
 URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"

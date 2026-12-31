@@ -39,14 +39,14 @@ from bc250_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-BUILD = 4784                            # Vita3K's build number, counted over its whole history
+BUILD = 4831                            # Vita3K's build number, counted over its whole history
 VERSION = str(BUILD)                    # how the app names it; also the folder it is installed in
 SEMVER = "0.2.1"                        # what it calls itself (Vita3K --version: v0.2.1 4464-586891c5)
-COMMIT = "303d56c2de65cdbc93f6c075941ad969827dfb67"
-PUBLISHED = "2026-12-27"                # when GitHub published it
-ASSET = "vita3k-4784-303d56c2d-windows-x86_64.7z"  # the file name: its short commit grows with the history
-SHA256 = "506b99bab9531d127f9397c5a176133ab0e48fd0dc311477e4337cb989540742"
-SIZE = 24879125                         # bytes of the archive
+COMMIT = "c804ebf31ddb088818507312dcbf2ff7b6e1727a"
+PUBLISHED = "2026-12-30"                # when GitHub published it
+ASSET = "vita3k-4831-c804ebf31-windows-x86_64.7z"  # the file name: its short commit grows with the history
+SHA256 = "be9cb5270b56445c707959c3e35b055b648d44d25e5ed0ae4d111a3b1d69cb9b"
+SIZE = 24897603                         # bytes of the archive
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "Vita3K.exe"                   # Vita3K's program, the same name in every build
 # A build of one's own is Vita3K's archive: its program needs the Qt files and the folders beside it.

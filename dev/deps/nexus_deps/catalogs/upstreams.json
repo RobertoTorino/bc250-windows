@@ -17,8 +17,8 @@
             "version": "VERSION"
           },
           "repo": "xenia-canary/xenia-canary",
-          "pin": "2026-12-24T20:49:32Z",
-          "version": "9f27f98",
+          "pin": "2026-12-30T22:46:44Z",
+          "version": "e589269",
           "name": "Win Xenia Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-xenia\\app\\Win-Xenia-Manager.exe"
         }
@@ -44,8 +44,8 @@
             "version": "VERSION"
           },
           "repo": "PCSX2/pcsx2",
-          "pin": "2.9.265",
-          "version": "2.9.265",
+          "pin": "2.9.276",
+          "version": "2.9.276",
           "name": "Win PCSX2 Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-pcsx2\\app\\Win-PCSX2-Manager.exe"
         }
@@ -123,8 +123,8 @@
             "version": "VERSION"
           },
           "repo": "shadps4-emu/shadPS4",
-          "pin": "2026-12-26",
-          "version": "2026-12-26-cc8e058",
+          "pin": "2026-12-30",
+          "version": "2026-12-30-e8f519e",
           "name": "Win shadPS4 Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-shadps4\\app\\Win-shadPS4-Manager.exe"
         }
@@ -146,8 +146,8 @@
             "version": "VERSION"
           },
           "repo": "Vita3K/Vita3K-builds",
-          "pin": "4784",
-          "version": "4784",
+          "pin": "4831",
+          "version": "4831",
           "name": "Win Vita3K Manager",
           "launcher": "%LOCALAPPDATA%\\bc250-windows-suite\\win-vita3k\\app\\Win-Vita3K-Manager.exe"
         }
