@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 00:42:07
+
+Release 0.1.0.
+
 Changelog: 31-12-2026 20:41:32
 
 Added. Win CU Unlock shows a map of the GPU's Compute Units: which ones are on, which ones are off and which ones failed the test, with the mask of each row. An unlocked board shows them by itself, from the GPU's driver. The results file of BC-250 CU Unlock on Bazzite, which you choose with the folder symbol, says which ones are bad and which 24 a stock board has on. The app only shows, and changes nothing on the board.

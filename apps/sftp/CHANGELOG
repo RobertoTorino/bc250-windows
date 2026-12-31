@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 00:42:08
+
+Release 0.26.0.
+
 Changelog: 31-12-2026 17:56:34
 
 Fixed. A damaged setting for sizes and a date that cannot be shown are in the log. A pressed button is there by its name, never with the host or the user.

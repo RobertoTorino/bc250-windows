@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 00:42:09
+
+Version 1.23.0.
+
 Changelog: 31-12-2026 17:56:34
 
 Added. Every button that is pressed and every menu entry that is chosen is in the app's log, before what it does. What you type never is.

@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 00:42:07
+
+Release 0.1.0.
+
 Changelog: 31-12-2026 22:42:28
 
 Added. Win CEC Manager turns the TV on, puts it in standby, switches it to the board and sets its volume, over HDMI-CEC. It shows whether the TV is on, its name and the input the board is on. It needs the suite's GPU driver, 39v10 or newer. Windows asks for permission once, when the app opens.

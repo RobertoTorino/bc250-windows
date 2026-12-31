@@ -5,7 +5,7 @@ APP_NAME = "Logwatch Manager"
 APP_ID = "win-logwatch"
 EXE_NAME = "Logwatch-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 from pathlib import Path
 
