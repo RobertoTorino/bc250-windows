@@ -344,7 +344,8 @@ GitHub build looks at these times:
 - every 10 seconds after a push, until GitHub has started its runs, a few seconds after the push
 - every 5 minutes otherwise
 
-**Refresh** looks at once. Its pill reads *Refreshing…* while it reads the checkout and GitHub's runs. That takes a
+**Refresh** looks at once. When the window opens, its pill reads *Reading…* until the checkout is read. That takes a
+few seconds, and no step can be pressed before it is done. After a click, the pill reads *Refreshing…* while it reads the checkout and GitHub's runs. That takes a
 second or two. Then it reads *Refreshed* with the time. When a run it saw running finishes, a desktop notification
 says whether it passed. It needs no GitHub token. Answers that did not change do not count against GitHub's limit of
 60 requests an hour.

@@ -1,5 +1,5 @@
 {
- "next": 343,
+ "next": 344,
  "apps": [
   {
    "number": 0,
@@ -1476,6 +1476,13 @@
      "text": "Finished turns green when nothing runs on GitHub anymore, and Open run is gone.",
      "copy": true,
      "note": "**For:** bc250-bazzite, ps5-bazzite and windows-portable.\n\nAsked for by the owner, 28-12-2026. During a release the last pill, 16. Open run, was lit, so the release looked finished.\n\n- The pill 16. Open run is gone. The GitHub build pill in the header opens the run.\n- 14. Finished is gray as long as anything runs on GitHub. It turns green all over when the release is out and nothing runs anymore.\n- It stays gray for a minute after Publish, because GitHub starts its last runs a moment later. It also stays gray while GitHub does not answer.\n\n**Copy from:** `dev/nrt/nexus_release_tool/release_page.py`, `main_window.py`, `flow.py`, `dev/nrt/tests/test_flow.py`"
+    },
+    {
+     "id": 343,
+     "text": "Open the window of Nexus Release Tool at once, and ask git each question once per look.",
+     "note": "Asked for by the owner, 31-12-2026: starting it on Windows on BC-250 took too long.\n\nMeasured there: 4.0 s before the window appeared, 3.4 s of it for starting 44 programs, 21 of them repeats. One git call takes 42 ms on Windows on BC-250 and 3 ms on Bazzite on BC-250.\n\nBuilt in bc250-windows: `one_reading()` and `ask()` in `plan.py` keep an answer for one look only. `read_ahead()` in `flow.py` reads the checkout in a thread, and `ReleaseWindow(later=True)` shows the window before that is done. No step can be pressed until then. Now the window shows after 0.7 s and is filled in after 2.2 to 2.5 s.\n\nTo copy to bc250-bazzite and ps5-bazzite, to keep the tool the same in every suite. It gains less there: on Bazzite on BC-250 it opens in 1.3 s.\n\n**Copy from:** `dev/nrt/nexus_release_tool/plan.py`, `dev/nrt/nexus_release_tool/flow.py`, `dev/nrt/nexus_release_tool/main_window.py`, `dev/nrt/nexus_release_tool/release_page.py`, `dev/nrt/nexus_release_tool/__main__.py`, `dev/nrt/tests/test_flow.py`, `dev/nrt/tests/test_main_window.py` in bc250-windows.",
+     "copy": true,
+     "done": "31-12-2026"
     }
    ]
   },

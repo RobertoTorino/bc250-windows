@@ -21,6 +21,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -155,8 +156,8 @@ def video_reason(root: Path, python: str = sys.executable) -> str:
     if not script.is_file():
         return ""
     try:
-        done = subprocess.run([python, str(script), "--check"], cwd=root, capture_output=True, text=True,
-                              timeout=60, check=False, creationflags=NO_WINDOW)
+        done = rp.ask([python, str(script), "--check"], cwd=root, capture_output=True, text=True,
+                      timeout=60, check=False, creationflags=NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"The portal video check could not run ({exc}). The release waits until it does."
     return "" if done.returncode == 0 else VIDEO_STALE
@@ -170,16 +171,40 @@ def website_reason(root: Path, python: str = sys.executable) -> str:
     if not (app / "nexus_website" / "__main__.py").is_file():
         return ""
     try:
-        done = subprocess.run([python, "-m", "nexus_website", "--check"], cwd=app, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=60, check=False,
-                              env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"},
-                              creationflags=NO_WINDOW)
+        done = rp.ask([python, "-m", "nexus_website", "--check"], cwd=app, capture_output=True, text=True,
+                      encoding="utf-8", errors="replace", timeout=60, check=False,
+                      env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"},
+                      creationflags=NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"The website check could not run ({exc})."
     if done.returncode == 0:
         return ""
     said = done.stderr.strip().splitlines()
     return done.stdout.strip() or f"The website check could not run ({said[-1] if said else done.returncode})."
+
+
+def read_ahead(root: Path, base: str) -> dict:
+    """The answers of everything the window asks about the checkout when it opens, for one_reading() in the window's
+    own thread. Runs in a worker thread, so it touches no widget. The two checks that start Python go beside git's."""
+    with rp.one_reading() as answers, ThreadPoolExecutor(2) as pool:
+        def beside(check: Callable[[Path], str]) -> None:
+            with rp.one_reading(answers):
+                check(root)
+        checks = [pool.submit(beside, check) for check in (video_reason, website_reason)]
+        units = rp.load_units(root)
+        if releases_on_github(root):
+            picks(root)
+        waiting_portals(root)
+        rp.withdrawable(root, units)
+        rp.bad_tags(root, units)
+        rp.fingerprint(root, base)
+        rp.git_state(root, base)
+        rp.behind(root, base)
+        unpushed_release(root, base)
+        ready(root, base)
+        for check in checks:
+            check.result()
+    return answers
 
 
 def ready(root: Path, base: str = "origin/main") -> list[str]:

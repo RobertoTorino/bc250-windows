@@ -562,8 +562,10 @@ class ReleasePage(QWidget):
 
     def show_state(self) -> None:
         """Each step's state and line, shown by its pills (their edge and their tooltip), and only the pills of the
-        step to do now lit (none while a command runs)."""
+        step to do now lit (none while a command runs). Not before the checkout is read."""
         window = self.release_window
+        if window.reading:
+            return
         idle = not window.commands.is_running() and bool(window.commands.bash)
         facts = self.facts = self.read_facts()
         self.choose_drafts(facts.drafts)              # before the lines, which name where the chosen one is tested

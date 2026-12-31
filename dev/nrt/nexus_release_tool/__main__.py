@@ -50,7 +50,7 @@ def main() -> int:
     if instance.already_running(INFO.app_id):       # a double-click on the Desktop icon starts it twice
         return 0
     from .main_window import ReleaseWindow
-    window = ReleaseWindow(settings=open_settings(INFO))
+    window = ReleaseWindow(settings=open_settings(INFO), later=True)
     window.show()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     return exec_app(app)

@@ -744,14 +744,16 @@ class ReleaseWindow(QMainWindow):
     def __init__(self, root: Path = CHECKOUT, launch=launch_in_terminal,
                  runs_source=rp.fetch_runs, notify=desktop_notify, settings=None,
                  status_source=rp.fetch_github_status, claude_source=rp.fetch_claude_usage,
-                 jobs_source=rp.fetch_jobs, times_source=None):
+                 jobs_source=rp.fetch_jobs, times_source=None, later: bool = False):
         """*runs_source* reads the GitHub Actions runs (None: no build indicator and no ticker); *jobs_source* the
         jobs of a run, for the ticker (None: the runs only); *notify* shows a desktop
         notification; *settings* keeps the command line's history (None: this session only); *status_source* reads
         githubstatus.com (None: no GitHub status); *claude_source* reads Claude Code's usage (None: no Claude pill);
         *times_source* reads how long the last two releases took (flow.release_times when the runs come from GitHub,
-        else none)."""
+        else none). *later*: the checkout is read in a thread once the window shows (read_in); until then no step can
+        be pressed."""
         super().__init__()
+        self.reading = later                    # the checkout is not read yet
         self.times_source = times_source or (flow.release_times if runs_source is rp.fetch_runs else None)
         self.root = root
         self.settings = settings
@@ -820,10 +822,28 @@ class ReleaseWindow(QMainWindow):
         columns.addWidget(self.tabs, 1)
         lay.addLayout(columns, 1)
         self.setCentralWidget(central)
-        self.reload()
+        self.reader = UpdateChecker(self)
+        self.reader.finished.connect(self.read_in)
+        self.reader.failed.connect(lambda _error: self.read_in(None))      # read here then, where the error shows
+        if later:
+            self.refresh_pill.caption.setText("Reading…")
+            self.refresh_pill.setEnabled(False)
+            self.tabs.setEnabled(False)
+            self.reader.start(lambda: flow.read_ahead(root, self.base_ref))
+        else:
+            self.reload()
         self.build.check()
         self.github_status.check()
         self.claude.check()
+
+    def read_in(self, answers: dict | None) -> None:
+        """The checkout is read: the window fills, and the steps can be pressed."""
+        self.reading = False
+        with rp.one_reading(answers):
+            self.reload()
+        self.tabs.setEnabled(True)
+        self.refresh_pill.setEnabled(True)
+        self.refresh_pill.caption.setText("Click to refresh")
 
     def offer(self, commands: str) -> None:
         """A step showed the commands to run next: the Commands menu lists them."""
@@ -854,12 +874,7 @@ class ReleaseWindow(QMainWindow):
             self.run_git(rp.push_command())
 
     def fingerprint(self) -> str:
-        """The checkout as the window reads it: HEAD, the last push, the working tree and the tags. A command that
-        left them as they were needs no reload (owner, 01-11-2026: the window was slow, and read the checkout again
-        after every command)."""
-        return "\n".join(rp.git(self.root, *args) or "" for args in (
-            ("rev-parse", "HEAD"), ("rev-parse", "-q", "--verify", self.base()), ("status", "--porcelain"),
-            ("for-each-ref", "--format=%(refname) %(objectname)", "refs/tags")))
+        return rp.fingerprint(self.root, self.base())
 
     def command_finished(self) -> None:
         """A command ended: the checkout is read again when it changed anything, else only the steps' pills and
@@ -898,6 +913,10 @@ class ReleaseWindow(QMainWindow):
             self.refresh_pill.caption.setText(f"Refreshed {time.strftime('%H:%M')}")
 
     def reload(self) -> None:
+        with rp.one_reading():
+            self._reload()
+
+    def _reload(self) -> None:
         units = self.units = rp.load_units(self.root)
         self.release_page.fill()
         self.withdraw_page.fill(units)
@@ -910,6 +929,7 @@ class ReleaseWindow(QMainWindow):
         self.seen = self.fingerprint()
 
     def closeEvent(self, event) -> None:
+        self.reader.stop()
         self.build.stop()
         self.release_page.time_checker.stop(2000)       # a look at the releases' times still under way
         self.ticker.stop()

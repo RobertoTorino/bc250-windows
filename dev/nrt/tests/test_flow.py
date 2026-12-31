@@ -1350,3 +1350,33 @@ def test_the_step_that_runs_is_blue_all_over(release_window, monkeypatch):
     assert blue("finish", rp.pull_command(), run=_run(head)) == ["15. Pull"]
     assert blue("commit", "git status", dirty=True) == []                               # no step of the release
     assert blue("", run=_run(head)) == []
+
+
+def test_refresh_shows_a_file_changed_after_the_last_look(release_window):
+    """What git said is kept for one look only: a changed file shows at the next Refresh."""
+    w = release_window
+    new = w.root / "apps/test/new.py"
+    before = w.release_page.commit_button.caption.text()
+    new.write_text("x = 99\n", encoding="utf-8")
+    w.refresh()
+    assert w.release_page.commit_button.caption.text() == "1 file changed" and w.release_page.states["commit"] == "now"
+    new.unlink()
+    w.refresh()
+    assert w.release_page.commit_button.caption.text() == before == "Your changes"
+
+
+def test_a_checkout_that_cannot_be_read_in_the_thread_is_read_by_the_window(suite, monkeypatch):
+    pytest.importorskip("PyQt6.QtWidgets")
+    from PyQt6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    from nexus_release_tool import main_window
+
+    def broken(root, base):
+        raise OSError("no thread for you")
+    monkeypatch.setattr(main_window.flow, "read_ahead", broken)
+    monkeypatch.setattr("sys.excepthook", lambda *_: None)
+    w = main_window.ReleaseWindow(suite, runs_source=None, status_source=None, claude_source=None, later=True)
+    w.reader._thread.wait()
+    app.processEvents()
+    assert [u.key for u in w.units] and w.tabs.isEnabled() and not w.reading
+    w.close()

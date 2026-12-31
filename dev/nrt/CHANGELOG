@@ -1,3 +1,8 @@
+Changelog: 31-12-2026 07:48:16
+
+Fixed. The window opens at once and reads the checkout while it already shows. It opened only after it had read everything, which took about 4 seconds on Windows. Until the checkout is read, Refresh says Reading… and no step can be pressed.
+Fixed. The window asks git each question once per look at the checkout. It started 44 programs for one look, and 21 of them asked what was already known. Every new look asks again, so Refresh shows what changed.
+
 Changelog: 30-12-2026 21:09:55
 
 Added. The whole pill of the step that runs now is blue, one at a time, here or on GitHub. While GitHub makes the release, Start release is blue and says The release is running. Finished stays gray and then green.
