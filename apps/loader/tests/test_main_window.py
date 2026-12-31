@@ -39,7 +39,6 @@ def board(tmp_path, monkeypatch):
     monkeypatch.setattr(pc_games, "running", lambda games: {games[0].key: list(runs)} if runs and games else {})
     monkeypatch.setattr(main_window.programs, "programs", lambda: [])
     monkeypatch.setattr(before, "open_programs", lambda: [])
-    monkeypatch.setattr(before.flight, "runs", lambda: False)
     monkeypatch.setattr(main_window.pauses.Pauses, "rows", lambda *_: [])
     monkeypatch.setattr(main_window, "app_data", lambda _app: tmp_path / "data")
     monkeypatch.setattr(main_window.popups, "confirm", lambda *_: True)
@@ -102,20 +101,6 @@ def test_the_batteries_of_the_controllers_are_in_the_title_row(window):
     window.looks = 0
     window.tick()
     assert [window.battery_row.itemAt(n).widget().battery.percent for n in range(window.battery_row.count())] == [60]
-
-
-def test_the_recorder_of_a_session_that_was_cut_off_comes_back(qapp, board, monkeypatch, tmp_path):
-    kept, started = tmp_path / "data" / main_window.session.STOPPED, []
-    monkeypatch.setattr(before.flight, "start", started.append)
-    kept.parent.mkdir(parents=True)
-    kept.write_text("recorder.py --run", encoding="utf-8")
-    board.append(samples.process(20, "Cyberpunk2077.exe"))
-    MainWindow().close()                                # the game still runs: not now
-    assert kept.is_file() and not started
-    board.clear()
-    MainWindow().close()
-    MainWindow().close()
-    assert started == ["recorder.py --run"] and not kept.exists()
 
 
 def test_the_line_names_the_chosen_game_and_what_it_does(window, board, monkeypatch):
@@ -278,9 +263,8 @@ def test_it_asks_only_while_the_menu_says_so(window, monkeypatch):
     assert len(asked) == 1 and len(started) == 1 and not window.asks()
 
 
-def test_what_is_checked_closes_first_and_the_recorder_stops_for_the_game(window, monkeypatch):
+def test_what_is_checked_closes_first_and_the_game_starts_after_it(window, monkeypatch):
     galaxy = before.Program("galaxyclient.exe", "GOG Galaxy", True, 300, [6])
-    recorder = before.Program(before.RECORDER, before.flight.NAME, True)
     closed, ended, started, still = [], [], [], [galaxy]
     monkeypatch.setattr(before.programs, "close", closed.extend)
     monkeypatch.setattr(main_window.programs, "still_open", lambda _chosen: list(still))
@@ -288,10 +272,10 @@ def test_what_is_checked_closes_first_and_the_recorder_stops_for_the_game(window
     monkeypatch.setattr(before, "LAUNCHER", 0.0)
     monkeypatch.setattr(before, "STEP", 10)
     monkeypatch.setattr(run, "start", lambda _game, *rest: started.append(rest))
-    window.prepare(window.game(), [galaxy, recorder])
+    window.prepare(window.game(), [galaxy])
     assert closed == [galaxy] and not started
     QTest.qWait(100)
-    assert ended == [galaxy] and started == [(True, False)]
+    assert ended == [galaxy] and started == [(False,)]
 
 
 def test_a_pause_lasts_until_the_session_ends_it(window, monkeypatch):
@@ -305,7 +289,7 @@ def test_a_pause_lasts_until_the_session_ends_it(window, monkeypatch):
                         or before.CLOSE)
     monkeypatch.setattr(run, "start", lambda _game, *rest: started.append(rest))
     window.start_game()                                 # a pause alone is worth the question
-    assert stopped == [{"Everything"}] and started == [(False, True)] and not back
+    assert stopped == [{"Everything"}] and started == [(True,)] and not back
 
     def fails(*_):
         raise OSError(2, "No such file")

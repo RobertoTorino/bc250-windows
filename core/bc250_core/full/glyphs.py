@@ -184,3 +184,9 @@ def wiki(p: QPainter, color: QColor) -> None:
 
 def check(p: QPainter, _color: QColor) -> None:
     _line(p, (14, 33), (27, 46), (50, 18))
+
+
+def clock(p: QPainter, color: QColor) -> None:
+    _pen(p, color, 7)
+    p.drawEllipse(QRectF(11, 11, 42, 42))
+    _line(p, (32, 21), (32, 33), (41, 38))

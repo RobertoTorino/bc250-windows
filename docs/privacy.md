@@ -102,8 +102,8 @@ Each app keeps its settings in `%APPDATA%\bc250-windows-suite\<app>.ini`. It kee
 upload none of it. Removing an app with `--purge` removes the settings and logs too.
 
 [Logwatch Manager](apps/logwatch.md#privacy) records more, once you turn on its service: Windows' events, the driver's log,
-the logs of the apps and which program connects to which address. It also records the titles of windows and the words of
-error messages. It keeps this in
+the logs of the apps and which program connects to which address. It records which program was busiest in each second. It
+also records the titles of windows and the words of error messages. It keeps this in
 `%ProgramData%\bc250-windows-suite\logwatch` for 4 weeks at most, where only you and an administrator can read it. Its
 window masks names, addresses, serial numbers and keys, and leaves out titles and messages.
 

@@ -1,3 +1,9 @@
+Changelog: 31-12-2026 05:55:00
+
+Fixed. flight.py is gone, and the question before a game has no row for Nexus Flight Recorder anymore. That app is the page Recorder of Logwatch Manager now.
+Added. full/glyphs.py has the clock, and a list to choose from is as large as the rest of a dialog.
+Added. sensors.py reads a counter of a program above 100%, for a program on more than one CPU.
+
 Changelog: 31-12-2026 04:20:33
 
 Version 1.21.0.

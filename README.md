@@ -73,7 +73,6 @@ The portal's Development tab opens **[Nexus Dashboard for Windows](dev/dash)**, 
 
 - Nexus Release Tool
 - Nexus Dependencies for Windows
-- Nexus Flight Recorder for Windows
 - Nexus Improvements for Windows
 - Nexus Installer Tests
 - Nexus Sound Lab

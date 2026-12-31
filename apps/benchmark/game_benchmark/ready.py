@@ -14,8 +14,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from bc250_core import flight, instance, pauses, processes, programs
-from bc250_core.full.before import RECORDER
+from bc250_core import instance, pauses, processes, programs
 from bc250_core.platform import NO_WINDOW, SUITE
 from bc250_core.programs import Program
 
@@ -135,10 +134,6 @@ class Ready:
         if PORTAL in keys:
             lines.append(f"{PORTAL_NAME} closed" if self.ask(PORTAL, instance.QUIT) == "yes" else
                          f"{PORTAL_NAME} is busy, so it stays open")
-        if RECORDER in keys and (again := flight.stop()):
-            state["recorder"] = again
-            self._keep(state)
-            lines.append("Nexus Flight Recorder stopped")
         if WSL in keys:
             self.run("wsl", "--shutdown")
             lines.append("WSL is still running" if self._pids(WSL_PROGRAMS) else "WSL shut down")
@@ -184,6 +179,4 @@ class Ready:
             self.run("powercfg", "/setactive", plan[0])
         if state.get("transparency") == 1:
             self.set_effects(1)
-        if state.get("recorder") and not flight.runs():
-            flight.start(str(state["recorder"]))
         self._keep({})

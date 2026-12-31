@@ -316,6 +316,21 @@ def test_a_line_of_the_counters_has_every_column():
     assert ",1024," in line
 
 
+def test_what_the_recorder_page_needs_more_is_at_the_end_of_the_line():
+    from bc250_core.sensors import Reading
+    read = SimpleNamespace(read=lambda: Reading(), close=lambda: None)
+    values = {"queue": {"": 3.0}, "commit": {"": 5 * 2 ** 20}, "pagefile": {"": 12.4}, "pages_in": {"": 0.4},
+              "gpu_shared": {"a": 2 ** 20, "b": 2 ** 20}, "disk_idle": {"": 101.0},
+              "process": {"_Total": 1200.0, "Idle": 900.0, "game#2": 250.0, "chrome": 9.0}}
+    closed = []
+    source = sources.Counters(lambda: read, lambda: SimpleNamespace(values=lambda: values, close=lambda: closed.append(1)))
+    assert source.line(NOW).split(",")[-7:] == ["3", "5", "12", "0", "2", "0", "game"]
+    values.clear()                                      # the first look has none: two make a rate
+    assert source.line(NOW).split(",")[-7:] == [""] * 7
+    source.close()
+    assert closed == [1]
+
+
 @pytest.mark.parametrize(("provider", "number", "data", "text", "level", "finding"), [
     ("Microsoft-Windows-StorPort", 549, {}, "The sense code was (0x5,0x24,0x0).", INFO, ""),
     ("Microsoft-Windows-StorPort", 549, {}, "The sense code was (0x3,0x11,0x0).", ERROR, "The drive reported an error"),

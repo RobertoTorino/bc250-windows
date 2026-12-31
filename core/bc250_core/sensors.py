@@ -13,8 +13,7 @@ Win System Overlay reads them once a second.
 * On the board, the GPU's clock, voltage, temperature and power, the fan and the CPU's temperature (TSI) from the
   board's GPU driver (bc250-windows-driver), through its tool bc250kmd_cli.exe, on a thread of its own.
 
-The counters, ADL and D3DKMT readers are Nexus Flight Recorder's (dev/flight), tried there. Every value is None
-where Windows has none, so its row shows a dash."""
+Every value is None where Windows has none, so its row shows a dash."""
 
 from __future__ import annotations
 
@@ -46,7 +45,7 @@ COUNTERS = {
     "disk_read": r"\PhysicalDisk(_Total)\Disk Read Bytes/sec",
     "disk_write": r"\PhysicalDisk(_Total)\Disk Write Bytes/sec",
 }
-UNCAPPED = {"gpu_engine"}                   # a value above 100 is a real one there
+UNCAPPED = {"gpu_engine", "process"}        # a value above 100 is a real one there
 PDH_FMT_DOUBLE = 0x00000200
 PDH_FMT_NOCAP100 = 0x00008000
 PDH_MORE_DATA = 0x800007D2

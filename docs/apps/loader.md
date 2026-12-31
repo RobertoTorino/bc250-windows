@@ -44,7 +44,6 @@ The app looks for programs that the game can do without. It asks when one of the
 
 - a web browser
 - Steam, GOG Galaxy, the Epic Games Launcher or another launcher
-- Nexus Flight Recorder
 - Everything, the file search, as a service
 - an updater of Brave, Edge, Google or OneDrive on this PC
 
@@ -60,11 +59,6 @@ because it may hold work you did not save.
 The app closes a program as its own close button does. The program can still ask to save. A launcher that only hides
 is ended after 5 seconds. The app waits up to 15 seconds, then the game starts. It never lists the program it was started
 from.
-
-Nexus Flight Recorder stops only for the game, and starts again when the game ends. There is no recording of a crash
-during that game. When the board stops during the game, the app starts the recorder at the app's next start. A recorder that
-Windows started before you signed in is left alone. When the recorder does not stop, the game starts all the same, and the
-app's log says that the recorder still runs.
 
 Everything and the updaters start unchecked. When you check one, Windows asks for an administrator before each game. They
 come back when the game ends. The updaters also come back when Windows restarts during a game, so your browsers keep getting

@@ -11,12 +11,11 @@ from PyQt6.QtCore import QEvent, Qt, QTimer
 from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFrame, QGridLayout, QLabel, QScrollArea, QVBoxLayout,
                              QWidget)
 
-from .. import flight, programs
+from .. import programs
 from ..processes import Detail
 from ..programs import Program, programs as open_programs, size
 from . import popups
 
-RECORDER = "flight-recorder"                            # its key in the list
 KEY = "close/"                                          # in the settings, with the program's key: 1 or 0
 CANCEL, PLAY, CLOSE = 0, 1, 2
 ROWS, ROW_HIGH = 8, 84                                  # before they scroll
@@ -26,11 +25,8 @@ STEP = 300                                              # ms between two looks a
 
 
 def found() -> list[Program]:
-    """What to ask about, the recorder last."""
-    listed = open_programs()
-    if flight.runs():
-        listed.append(Program(RECORDER, flight.NAME, True))
-    return listed
+    """What to ask about."""
+    return open_programs()
 
 
 def worth_asking(listed: list[Program]) -> bool:
@@ -44,7 +40,7 @@ def checked(program: Program, settings) -> bool:
 
 
 def close(listed, run=None, then: Callable[[], None] | None = None) -> None:
-    """Closes the programs of *listed*; a row without processes of its own, such as the recorder, is left to its owner.
+    """Closes the programs of *listed*; a row without processes of its own, such as the power plan, is left to its owner.
     *run* starts Steam's own command. With *then* it is close_then(window, chosen, then), as the apps called it before."""
     if then is not None:
         close_then(listed, run, then)
@@ -76,12 +72,9 @@ class CheckDialog(QDialog):
         grid.setColumnStretch(0, 1)
         self.boxes: list[QCheckBox] = []
         for row, program in enumerate(listed):
-            recorder = program.key == RECORDER
-            text = (f"Stop {program.name}" if recorder else f"Close {program.name}" if program.pids else program.name) if start else (
-                f"{program.name}, starts again after the game" if recorder else program.name)
-            box = QCheckBox(text)
+            box = QCheckBox(f"Close {program.name}" if start and program.pids else program.name)
             box.setChecked(checked(program, settings))
-            detail = QLabel(("Back after the series" if start else "Not while you play") if recorder else program.note or size(program))
+            detail = QLabel(program.note or size(program))
             detail.setStyleSheet("color:palette(placeholder-text);")
             grid.addWidget(box, row, 0)
             grid.addWidget(detail, row, 1)
@@ -131,8 +124,7 @@ class CheckDialog(QDialog):
 
 
 def close_then(window, chosen: list[Program], then: Callable[[], None]) -> None:
-    """Closes the programs of *chosen*, the recorder excepted, and calls *then*, unless *window* closed meanwhile."""
-    chosen = [program for program in chosen if program.key != RECORDER]
+    """Closes the programs of *chosen* and calls *then*, unless *window* closed meanwhile."""
     if chosen:
         programs.close(chosen)
         window.say(f"Closing {', '.join(program.name for program in chosen)}.")

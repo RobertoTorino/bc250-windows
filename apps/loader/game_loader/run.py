@@ -19,12 +19,12 @@ def log_file(game: Game | None = None) -> Path:
     return (game.root if game and game.file and game.root else app_data(APP_ID)) / EMULATOR_LOG
 
 
-def start(game: Game, recorder: bool = False, paused: bool = False,
+def start(game: Game, paused: bool = False,
           starter: Callable[[list[str]], None] = processes.start) -> None:
-    """*recorder*: Nexus Flight Recorder stops until the game ends. *paused*: core's pauses end with the game."""
+    """*paused*: core's pauses end with the game."""
     from . import session
     allow_foreground()                  # the game's window may come to the front
-    starter(elevated.command(__package__, ROOT, session.FLAG, session.pack(game, recorder, paused)))
+    starter(elevated.command(__package__, ROOT, session.FLAG, session.pack(game, paused)))
 
 
 def stop(found: Iterable[processes.Detail], end: Callable[[list[int]], object] = processes.end) -> None:

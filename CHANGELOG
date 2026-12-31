@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 05:55:00
+
+Fixed. Nexus Flight Recorder for Windows (dev/flight) is gone. Logwatch Manager has its page Recorder in place of it: Logwatch Service wrote most of the same values each second already.
+
 Changelog: 31-12-2026 03:21:12
 
 Added. Win Garbage Remover (apps/garbage) is an app of the portal. It was the development app Nexus Garbage Remover for Windows in dev/, and has its own chapter in the wiki.

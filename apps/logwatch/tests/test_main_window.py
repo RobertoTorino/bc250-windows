@@ -28,7 +28,7 @@ from logwatch_manager import (
     places,
     store,
 )
-from logwatch_manager.main_window import LogsDialog, MainWindow
+from logwatch_manager.main_window import IGNORED, RECORDER, SERVICE_PAGE, LogsDialog, MainWindow
 from logwatch_manager.records import CRITICAL, ERROR, Record, own
 from logwatch_manager.search_page import PeriodDialog
 
@@ -143,7 +143,7 @@ def test_a_line_is_ignored_and_recorded_again(board):
     assert (entry.why, entry.level, entry.name, entry.text) == (ignored.FALSE, ERROR, "python.exe", "Application Error 1000")
     assert board.told == [control.CHANGED] and window.said == "False positive: the line is skipped from now on."
     places.skipped().write_text(json.dumps({entry.key: 12}))
-    window.open_page(2)
+    window.open_page(IGNORED)
     row = [window.ignored_table.item(0, x).text() for x in range(1, 6)]
     assert row == ["ERROR", "python.exe", "False positive", "12", "Application Error 1000"]
     window.ignored_table.selectRow(0)
@@ -193,7 +193,7 @@ def test_a_finding_opens_the_lines_around_it(board):
 
 def test_the_service_page_and_turning_it_on_and_off(board):
     window = board.window
-    window.open_page(3)
+    window.open_page(SERVICE_PAGE)
     assert window.on_box.value == "Off" and window.on_button.isEnabled() and not window.off_button.isEnabled()
     assert (window.lines_box.value, window.level_boxes[ERROR].value, window.weeks_box.value) == ("6", "2", "4 weeks")
     window.on_button.click()
@@ -314,3 +314,12 @@ def test_only_a_known_action_and_a_real_user_reach_windows(monkeypatch, tmp_path
 
 def test_a_checkout_never_becomes_a_service(tmp_path):
     assert control.perform("on", str(tmp_path), str(tmp_path), "S-1-5-21-1-2-3-1001") == control.NOT_BUILT
+
+
+def test_the_recorder_page_has_its_clock(board, monkeypatch):
+    window, asked = board.window, []
+    window.open_page(RECORDER)
+    assert window.time_button.isVisible() and window.recorder_page.until_box.value == "—"
+    monkeypatch.setattr(window.recorder_page, "choose", asked.append)
+    window.time_button.click()
+    assert asked == [window.time_button]

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window, core's full-screen template: Search, Findings and Service. The lines themselves are the service's
-(store.py); the window only reads them, and only while it has the focus."""
+"""The window, core's full-screen template: Search, Findings, Recorder, Ignored and Service. The lines themselves are
+the service's (store.py); the window only reads them, and only while it has the focus."""
 
 from __future__ import annotations
 
@@ -25,12 +25,13 @@ from . import INFO, ROOT, __version__, control, ignored, options, places, store
 from .dashboard import LINES, Dashboard
 from .parts import Lines, one_line, stamp
 from .records import CRITICAL, ERROR, LEVELS, SERVICE, SOURCES, WARNING, Record, without_free_text
+from .recorder_page import RecorderPage
 from .search_page import SearchPage
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/logwatch/"
 ABOUT = ("Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once."
          f"<br><br>Version {__version__}. License: GPL-3.0-or-later.")
-SEARCH, FINDINGS, IGNORED, SERVICE_PAGE = range(4)
+SEARCH, FINDINGS, RECORDER, IGNORED, SERVICE_PAGE = range(5)
 CLOSES, SECOND = 3, 1000                # s until the window closes when the service is on, and the ms of one
 ON_FACTS = ("Windows starts the service with every start, with all rights, because the driver's log needs them. A copy of the "
             "program goes to Program Files, and the logs go to ProgramData. A task of Windows tells "
@@ -106,7 +107,10 @@ class MainWindow(PagedWindow):
         for button, action in ((self.on_button, self.turn_on), (self.off_button, self.turn_off),
                                (self.dashboard_button, self.toggle_dashboard)):
             button.clicked.connect(lambda _checked=False, action=action: action())
-        self.refreshes = [SymbolButton(glyphs.refresh, word) for word in ("Search", *["Read it again"] * 3)]
+        self.recorder_page = RecorderPage(folder, self.mask)
+        self.time_button = SymbolButton(glyphs.clock, "Which minutes: the last ones, a time, or before a fault")
+        self.time_button.clicked.connect(lambda _checked=False: self.recorder_page.choose(self.time_button))
+        self.refreshes = [SymbolButton(glyphs.refresh, word) for word in ("Search", *["Read it again"] * 4)]
         self.refreshes[SEARCH].clicked.connect(lambda _checked=False: self.search_page.search())
         for button in self.refreshes[1:]:
             button.clicked.connect(lambda _checked=False: self.refresh())
@@ -115,6 +119,8 @@ class MainWindow(PagedWindow):
                  "Press A to see the available actions."),
             Page("Findings", (self.refreshes[FINDINGS], InfoSymbol(ABOUT)), findings_page,
                  "A on a finding opens the lines around it."),
+            Page("Recorder", (self.time_button, self.refreshes[RECORDER], InfoSymbol(ABOUT)), self.recorder_page,
+                 "The clock shows a time you choose, or the minutes before a fault."),
             Page("Ignored", (self.refreshes[IGNORED], InfoSymbol(ABOUT)), ignored_page,
                  "A on a line records it again."),
             Page("Service", (self.refreshes[SERVICE_PAGE], InfoSymbol(ABOUT)), rows(
@@ -144,6 +150,7 @@ class MainWindow(PagedWindow):
     def rescale(self, px) -> None:
         super().rescale(px)
         self.search_page.set_scale(self.scale)
+        self.recorder_page.rescale(px)
 
     def look(self) -> None:
         """At every look at the board: only the page that shows."""
@@ -158,6 +165,9 @@ class MainWindow(PagedWindow):
                 self.findings_table.fill([(stamp(r.time), LEVELS[r.level], self.mask(r.name),
                                            self.mask(r.finding) + (f", {times} times" if times > 1 else ""))
                                           for r, times in found])
+            return
+        if self.page == RECORDER:
+            self.recorder_page.refresh()
             return
         if self.page == IGNORED:
             self.show_ignored()

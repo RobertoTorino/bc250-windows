@@ -71,7 +71,6 @@ class MainWindow(FullWindow):
         self.refresh()
         if not self.runs:
             self.pauses.back()                                      # a session that was cut off did not
-            session.recorder_back(app_data(APP_ID))
         self.resize(1280, 800)
 
     def _build(self) -> None:
@@ -284,11 +283,10 @@ class MainWindow(FullWindow):
         """Closes what was *chosen*, then starts the game."""
         self.preparing = True
         self.show_buttons()
-        recorder = any(program.key == before.RECORDER for program in chosen)
         keys = {program.key for program in chosen if not program.pids}
-        before.close_then(self, [program for program in chosen if program.pids], lambda: self.launch(game, recorder, keys))
+        before.close_then(self, [program for program in chosen if program.pids], lambda: self.launch(game, keys))
 
-    def launch(self, game: games.Game, recorder: bool = False, keys: set[str] | None = None) -> None:
+    def launch(self, game: games.Game, keys: set[str] | None = None) -> None:
         applog.action(f"Play: {game.title}")
         stopped = self.pauses.stop(keys or set(), PAUSE_WAIT)
         for line in stopped:
@@ -296,7 +294,7 @@ class MainWindow(FullWindow):
         paused = bool(stopped)
         self.preparing = False
         try:
-            run.start(game, recorder, paused)
+            run.start(game, paused)
         except OSError as error:
             self.pauses.back()
             self.say(f"{game.title} did not start: {error.strerror}.", logging.ERROR)

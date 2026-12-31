@@ -18,7 +18,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import applog, flight, notice, pauses, pc_games, play
+from bc250_core import applog, notice, pauses, pc_games, play
 from bc250_core.gamelog import GameLog, exit_text
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data, outside_bundle
@@ -31,21 +31,20 @@ HELD = 1.0                              # s both are down
 POLL = 0.25                             # s between two looks at the buttons
 LIGHT = "SDL_JOYSTICK_WGI"             # one of SDL's ways to find controllers: it took 4% of a thread all the time
 AGAIN = 3.0                             # s between two looks at what a launcher left running
-STOPPED = "recorder-stopped"            # the file with what starts the recorder again, in the app's folder
 
 
-def pack(game: Game, recorder: bool, paused: bool = False) -> str:
+def pack(game: Game, paused: bool = False) -> str:
     """The game as one argument of a command."""
     return json.dumps({"title": game.title, "source": game.source, "program": str(game.program),
                        "arguments": game.arguments, "folder": str(game.starts_in), "root": str(game.root or ""),
-                       "build": game.build, "file": str(game.file or ""), "recorder": recorder, "paused": paused})
+                       "build": game.build, "file": str(game.file or ""), "paused": paused})
 
 
-def unpack(text: str) -> tuple[Game, bool, bool]:
+def unpack(text: str) -> tuple[Game, bool]:
     data = json.loads(text)
     return (Game("game", data["title"], data["source"], Path(data["program"]), data["arguments"], Path(data["folder"]),
                  Path(data["root"]) if data["root"] else None, data["build"],
-                 file=Path(data["file"]) if data.get("file") else None), bool(data["recorder"]), bool(data.get("paused")))
+                 file=Path(data["file"]) if data.get("file") else None), bool(data.get("paused")))
 
 
 class Chord:
@@ -75,34 +74,6 @@ def toggle(game: Game) -> None:
         hold = not pc_games.paused(found)
         applog.action(f"{'Pause' if hold else 'Go on'}: {game.title} (PS + Options)")
         pc_games.pause(found, hold)
-
-
-def recorder_off(folder: Path) -> str:
-    """Stops the recorder and returns what starts it again. That is kept in a file too, for when the session is cut off."""
-    again = flight.stop()
-    if again:
-        try:
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / STOPPED).write_text(again, encoding="utf-8")
-        except OSError as error:
-            applog.once(f"{flight.NAME} comes back only when this game ends normally: {error.strerror or error}")
-    if flight.runs():
-        applog.result(f"{flight.NAME} still runs.", logging.WARNING)
-    elif again:
-        applog.result(f"{flight.NAME} is stopped until the game ends.")
-    return again
-
-
-def recorder_back(folder: Path, again: str = "") -> None:
-    """Starts the recorder that was stopped for a game. Nothing to start is fine, and so is a second time."""
-    path = folder / STOPPED
-    try:
-        again = again or path.read_text(encoding="utf-8")
-        path.unlink(missing_ok=True)
-    except (OSError, ValueError):
-        pass
-    if again and not flight.runs():
-        flight.start(again)
 
 
 def _start(game: Game) -> subprocess.Popen:
@@ -145,9 +116,7 @@ def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
 
 def main(text: str) -> int:
     applog.setup(APP_ID, private=True)
-    game, recorder, paused = unpack(text)
-    folder = app_data(APP_ID)
-    again = recorder_off(folder) if recorder else ""
+    game, paused = unpack(text)
     pad = _pad()
     # An emulator's play mode says it itself
     warning = None if play.FLAG in game.arguments else notice.NoController(pad, applog.result)
@@ -167,8 +136,6 @@ def main(text: str) -> int:
         status = watch(game, process, pad, warning=warning)
         level, how = exit_text(status)
         applog.result(f"{game.title} ended ({how}) after {time.monotonic() - began:.0f} s.", getattr(logging, level))
-        recorder_back(folder, again)
-        again = ""
         log.end(status)
         return status
     finally:
@@ -176,6 +143,5 @@ def main(text: str) -> int:
             warning.close()
         if pad is not None:
             pad.close()
-        recorder_back(folder, again)
         if paused:
-            pauses.Pauses(folder).back()
+            pauses.Pauses(app_data(APP_ID)).back()

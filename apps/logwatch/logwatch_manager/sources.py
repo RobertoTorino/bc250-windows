@@ -362,21 +362,46 @@ class Limits:
                                         self.FINDINGS[key]))
 
 
+# What Windows counts beside core's sensors, by the English names (any Windows language)
+MORE = {
+    "queue": r"\System\Processor Queue Length",         # threads ready to run, waiting for a CPU
+    "commit": r"\Memory\Committed Bytes",
+    "pagefile": r"\Paging File(_Total)\% Usage",
+    "pages_in": r"\Memory\Pages Input/sec",             # pages read from the disk
+    "gpu_shared": r"\GPU Adapter Memory(*)\Shared Usage",
+    "disk_idle": r"\PhysicalDisk(_Total)\% Idle Time",
+    "process": r"\Process(*)\% Processor Time",         # of one CPU, so above 100 for a program on several
+}
+NO_PROGRAM = {"_Total", "Idle"}
+
+
+def busiest(programs: dict[str, float]) -> str:
+    """The program with the most CPU time: its name only, without Windows' "#2" for a second copy."""
+    found = [(value, name) for name, value in programs.items() if name not in NO_PROGRAM and value > 0]
+    return re.sub(r"#\d+$", "", max(found)[1]).replace(",", " ") if found else ""
+
+
 class Counters:
-    """The load, the clocks, the temperatures, the memory and the drives, a line a second beside the day's lines. They
-    are kept beside the lines, and not searched."""
+    """The load, the clocks, the temperatures, the memory, the drives and the busiest program, a line a second beside the
+    day's lines. They are kept beside the lines, and not searched. New columns come at the end only: a day can have lines
+    from before them (minutes.py)."""
 
     FIELDS = ("cpu_load", "cpu_mhz", "cpu_temp", "gpu_load", "gpu_mhz", "gpu_mv", "gpu_temp", "chip_watts", "nvme_temp")
     HEADER = "time," + ",".join(FIELDS) + ",vram_mib,ram_mib,read_bytes,written_bytes,down_bytes,up_bytes,fan_rpm"
+    HEADER += ",queue,commit_mib,pagefile,pages_in,shared_mib,disk_busy,busiest"
 
-    def __init__(self, sensors: Callable[[], object]) -> None:
+    def __init__(self, sensors: Callable[[], object], more: Callable[[], object] | None = None) -> None:
+        """*more* opens a reader of MORE's counters: core's Counters, or a test's."""
         self.open, self.sensors = sensors, None
+        self.open_more, self.more = more, None
         self.limits = Limits()
 
     def line(self, now: float) -> str:
         if self.sensors is None:
             self.sensors = self.open()
+            self.more = self.open_more() if self.open_more else None
         r = self.sensors.read()
+        m = self.more.values() if self.more else {}
         self.limits.look(r, now)
 
         def pair(values, part: int, unit: int = 1):
@@ -384,6 +409,16 @@ class Counters:
         values = [getattr(r, f) for f in self.FIELDS]
         values += [pair(r.vram, 0, 1 << 20), pair(r.ram, 0, 1 << 20), pair(r.disk, 0), pair(r.disk, 1), pair(r.net, 0),
                    pair(r.net, 1), r.fan.rpm if r.fan else None]
+
+        def one(key: str) -> float | None:
+            return next(iter(m[key].values()), None) if m.get(key) else None
+
+        def whole(value: float | None, unit: int = 1) -> int | None:
+            return None if value is None else round(value / unit)
+        idle = one("disk_idle")
+        values += [whole(one("queue")), whole(one("commit"), 1 << 20), whole(one("pagefile")), whole(one("pages_in")),
+                   whole(sum(m["gpu_shared"].values()), 1 << 20) if m.get("gpu_shared") else None,
+                   None if idle is None else round(max(0.0, min(100.0, 100 - idle))), busiest(m.get("process", {}))]
         stamp = datetime.fromtimestamp(now).strftime("%Y-%m-%d %H:%M:%S")
         return ",".join([stamp, *("" if v is None else str(v) for v in values)])
 
@@ -395,6 +430,9 @@ class Counters:
         if self.sensors is not None:
             self.sensors.close()
             self.sensors = None
+        if self.more is not None:
+            self.more.close()
+            self.more = None
 
 
 class Network:

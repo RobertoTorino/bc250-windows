@@ -49,18 +49,18 @@ def down(name):
 
 def test_the_game_reaches_the_session_whole():
     started = []
-    run.start(GAME, True, True, started.append)
+    run.start(GAME, True, started.append)
     command, = started
     assert command[-2] == session.FLAG
-    game, recorder, paused = session.unpack(command[-1])
-    assert recorder and paused and (game.title, game.program, game.arguments, game.starts_in, game.root, game.build) == (
+    game, paused = session.unpack(command[-1])
+    assert paused and (game.title, game.program, game.arguments, game.starts_in, game.root, game.build) == (
         GAME.title, GAME.program, GAME.arguments, GAME.folder, GAME.root, GAME.build)
 
 
 def test_a_game_of_an_emulator_keeps_its_file():
     game = Game("ps4:1", "A PS4 Game", "PS4", Path("C:/m/app/m.exe"), ["--play"], root=Path("C:/m"), file=Path("C:/g/eboot.bin"))
-    assert session.unpack(session.pack(game, False))[0].file == game.file
-    assert session.unpack(session.pack(GAME, False))[0].file is None
+    assert session.unpack(session.pack(game))[0].file == game.file
+    assert session.unpack(session.pack(GAME))[0].file is None
     assert run.log_file(game) == Path("C:/m/emulator.log") != run.log_file(GAME) == run.log_file()
 
 

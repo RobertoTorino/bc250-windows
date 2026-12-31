@@ -81,7 +81,6 @@ def nothing_open(monkeypatch):
     """No test sees or closes a program of the machine it runs on."""
     from bc250_core.full import before
     monkeypatch.setattr(before, "open_programs", lambda: [])
-    monkeypatch.setattr(before.flight, "runs", lambda: False)
 
 
 @pytest.fixture

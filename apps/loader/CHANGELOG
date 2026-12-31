@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 05:55:00
+
+Fixed. The question before a game and the game itself leave Nexus Flight Recorder out. That app is the page Recorder of Logwatch Manager now.
+
 Changelog: 31-12-2026 04:20:32
 
 Release 0.21.0.

@@ -1,3 +1,8 @@
+Changelog: 31-12-2026 05:55:00
+
+Added. The page Recorder, in place of Nexus Flight Recorder for Windows. It shows the last, the lowest and the highest of each value in the last 10 minutes, around a time you choose, or up to a fault, and the program that was busiest.
+Added. The counters have the threads waiting for a CPU, the committed memory, the page file in use, the pages read from the drive, the GPU's shared memory, how busy the drive is and the name of the busiest program. They cost about 0.6% of one thread. A day file from before this has fewer values in its first lines.
+
 Changelog: 31-12-2026 04:20:32
 
 Release 0.7.0.

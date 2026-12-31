@@ -61,7 +61,6 @@ powershell -ExecutionPolicy Bypass -File dev\nrt\install.ps1 --uninstall --purge
 | App | Installer | The settings |
 |---|---|---|
 | Nexus Dependencies for Windows | `dev\deps\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-deps.ini` |
-| Nexus Flight Recorder for Windows | `dev\flight\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-flight-recorder.ini` |
 | Nexus Improvements for Windows | `dev\improvements\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-improvements.ini` |
 | Nexus Installer Tests | `dev\itests\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-installer-tests.ini` |
 | Nexus Release Tool | `dev\nrt\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-release-tool.ini` |
@@ -74,8 +73,7 @@ powershell -ExecutionPolicy Bypass -File dev\nrt\install.ps1 --uninstall --purge
 The shortcuts' icon is in `%LOCALAPPDATA%\bc250-windows-suite\<app ID>\`. Nexus Sound Lab keeps the sounds it
 played in that folder too. Nexus TTS keeps its speech engine there. `--uninstall` keeps the settings and that
 folder's other files. `--uninstall --purge` removes them too. The installer of Nexus Dependencies also adds its
-[hourly check](#the-hourly-check) to your Startup folder. Nexus Flight Recorder's `--uninstall` removes the
-shortcut that **Log on** wrote, and the task of **Log off** after Windows' question. When nothing of an app is installed, `--uninstall`
+[hourly check](#the-hourly-check) to your Startup folder. When nothing of an app is installed, `--uninstall`
 says so and removes nothing.
 
 ## The window
@@ -112,7 +110,6 @@ tile off, and its tooltip says so.
 |---|---|
 | **Nexus Release Tool** | The release front end for a release's versions, CHANGELOG entries, pins and portal bump, and the board checks ([Releases](releases.md)). |
 | **Nexus Dependencies for Windows** | The suite's Python packages and tools on this machine, what is missing or outdated, and Fix for it ([below](#deps)). |
-| **Nexus Flight Recorder for Windows** | What the machine does, one line per second, kept for after a fault ([below](#flight-recorder)). |
 | **Nexus Improvements for Windows** | The issues of every app, with the open ones, the done ones and what another suite still needs ([below](#improvements)). |
 | **Nexus Installer Tests** | The suite's installer tests, one at a time ([below](#installer-tests)). |
 | **Nexus Website for Windows** | Writes an article that presents the portal and its apps, as a web page to share ([below](#website)). |
@@ -615,69 +612,6 @@ Each card has one status, the most urgent that applies. The boxes at the top cou
 | **Check failed** | package | The check could not reach PyPI (no network). |
 
 The check sends the names and versions of the Python packages to PyPI and OSV.dev, nothing else.
-
-## Flight Recorder
-
-**Nexus Flight Recorder for Windows** (`dev/flight/`) writes down what this machine does, one line per second. After
-a crash or a freeze, the minutes before it are on the disk. A test afterward often cannot bring a fault back. The
-recording shows what the machine was doing when it happened.
-
-The recorder is a background process of your own, without a window. It needs no administrator. Its files are in
-`%LOCALAPPDATA%\bc250-windows-suite\nexus-flight-recorder`, one per day. The recorder keeps the newest 7 days. A
-day is about 8 MB. A line reaches the disk within 2 seconds. Each line holds:
-
-- the time and when Windows started
-- the CPU's load and clock, and the threads waiting for a CPU
-- the CPU's temperature and the chip's power, where AMD's driver reports them
-- the GPU's load, temperature and memory, and the shared memory the GPU uses
-- the ACPI thermal zone's temperature and its limit
-- the memory in use, the memory load and the committed memory
-- the page file in use and the pages read from disk
-- how busy the disk is
-- the name of the program that used the most CPU in that second
-
-Each machine reports other values. The recorder reads what Windows reports at run time, on any machine. A value a
-machine doesn't report stays empty, and the table shows **Not reported** for it. An ACPI thermal zone is not always
-a real sensor. On some machines its temperature never changes. Windows' WMI also offers an ACPI temperature, but
-only to an administrator. On the machine the app was tested on, it gave the same zone with the same value. So the
-recorder doesn't ask WMI.
-
-The window shows the recorder's state in its header. **Recording since** is the time it started. **Today's file** is
-its size, and **Days kept** counts the days on the disk. Four pills follow:
-
-- **Start** or **Stop** does that with the recorder. It stops at its next second.
-- **Log on** starts the recorder when you log on. It puts a shortcut in your own Startup folder.
-- **Log off** also records while nobody is logged on. The next paragraphs describe it.
-- **Open** opens the folder with the files.
-
-The recorder keeps running when you close the window. Only one recorder runs at a time. A recorder that already runs
-keeps its old code when the checkout changes, and the window says so. Stop it, then **Start** runs the new code.
-
-**Log off** starts the recorder when Windows starts, before anyone logs on. So a freeze at start-up or at the log-on
-screen is recorded too. It is a task of Windows' Task Scheduler, `\bc250-windows-suite\Nexus Flight Recorder`. The
-task runs the recorder as you, with your own rights, and without your password. Only an administrator can add or
-remove such a task. So Windows asks for an administrator when you turn **Log off** on or off, for that task only.
-The recorder itself never runs as an administrator.
-
-The task's recorder runs in another Windows session. The window sees it by its day file, which it writes every
-second. **Stop** stops it with the file `recorder.stop` in the recorder's folder.
-`dev\flight\install.ps1 --uninstall` removes the task too, after Windows' question.
-
-Type a time after **Show the minutes around**, such as `00:46`, and pick the day. The table then shows each value's
-last, lowest and highest between 5 minutes before and 5 minutes after that time. Without a time it shows the last
-10 minutes and follows the recording. The line under the table names the programs that were busiest in those
-minutes. It also says when Windows started again in them.
-
-**Or before a fault** lists the faults in Windows' System log of the last days:
-
-- **Unexpected shutdown**: Windows stopped without shutting down, logged as EventLog 6008 or Kernel-Power 41
-- **Stop error**: a blue screen, logged as WER-SystemErrorReporting 1001
-
-Windows logs a fault at the next start. Event 6008 holds the last time Windows marked itself as running. Pick a fault,
-and the table shows the minutes up to the last line recorded before it.
-
-The recorder uses about 2 percent of one thread. Its log is `recorder.log` in its folder. The window's log is
-`nexus-flight-recorder.log` beside it.
 
 ## Website
 

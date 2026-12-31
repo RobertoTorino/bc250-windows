@@ -103,7 +103,7 @@ only when Windows logs that the service failed, and a minute after you sign in, 
 | System | Windows' events and crash reports, what happens to the windows, the screen and the devices, and the drivers Windows installs |
 | Apps | The logs of the suite's apps, and the steps of a benchmark series |
 | Games | What the emulators print, and 3DMark's log |
-| Counters | Temperatures, load, clocks and memory, each second |
+| Counters | Temperatures, load, clocks, memory, the drive, the network and the busiest program, each second. They are on the page [Recorder](#recorder) |
 | Network | Which program connects to which address |
 
 A line of our own apps starts with tags: `Logwatch | ERROR | Win Game Loader |`. So you can search for a level or an
@@ -238,6 +238,43 @@ Findings are, among others:
 - a GPU timeout, and a black screen that Windows made a report of
 - an error in one of our own apps
 
+## Recorder
+
+This page shows what the board did in the minutes before a freeze or a crash. It reads the counters that Logwatch Service
+writes each second. The three boxes give the first second, the last second and the program that was busiest most often.
+Hold the pointer over that box for the next programs.
+
+Below them each value has three numbers:
+
+- **Last** is the value in the last second.
+- **Lowest** and **Highest** are its limits in those minutes.
+
+A dash means that nothing was recorded for it. The board does not report every value all the time, and lines of an older version of the
+service have fewer values.
+
+The clock at the top chooses which minutes:
+
+| Choice | What you see |
+|---|---|
+| **The last minutes** | The last 10 minutes. The page follows the recording |
+| **Around a time** | 5 minutes before and 5 minutes after a time you choose |
+| A fault, with its date and time | The 10 minutes up to the last second that was recorded before it |
+
+The menu has the 8 newest faults that still have counters. A fault is a finding with the level CRITICAL, or a recording
+that was cut off.
+
+| Value | What it is |
+|---|---|
+| **Threads waiting** | Work that was ready while every CPU thread was busy |
+| **Committed** | Memory that Windows promised to programs, in RAM or in the page file |
+| **Page file in use** | How full the page file is |
+| **Pages read** | Pieces of memory that Windows read back from the drive, each second. A high number makes everything slow |
+| **Its own memory** and **Shared memory** | The GPU's part of the memory, and what it uses of the rest |
+| **Whole chip** | The power of the CPU and the GPU together |
+
+There are no counters while **Logging: Full** or the log **Counters** is off, and none during a game's series of
+[Win Game Benchmark](benchmark.md). With a controller, the lists for the day, the hour and the minute open with A.
+
 ## The dashboard
 
 **Show dashboard** opens a see-through window on top of the others. It shows how many CRITICAL, ERROR and WARNING lines there
@@ -267,7 +304,7 @@ The menu at the top right has these:
 
 The app and the service send nothing. The logs can hold names, network addresses and the titles of your games, and they are
 written as they came. The titles of your windows and the words of error messages are recorded too, such as the name of a folder
-or a web page you have open. All of it stays on your own disk, in a folder that only you and an administrator can read.
+or a web page you have open. The counters hold the name of the busiest program in each second. All of it stays on your own disk, in a folder that only you and an administrator can read.
 
 The app has no function to share the logs. While **Masked** is lit, the table hides what is private, for example when others
 look along:

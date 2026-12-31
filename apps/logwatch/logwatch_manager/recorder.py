@@ -19,7 +19,7 @@ from pathlib import Path
 from bc250_core.platform import SUITE
 
 from . import __version__, ignored, options
-from .records import CRITICAL, INFO, SERVICE, WARNING, Record, own
+from .records import CRITICAL, CUT_OFF, INFO, SERVICE, WARNING, Record, own
 from .store import Store
 
 # Seconds between two looks at a source
@@ -84,7 +84,7 @@ class Recorder:
         if alive and not self.memory.get("stopped"):
             until = datetime.fromtimestamp(alive).strftime("%d-%m-%Y %H:%M:%S")
             lines.append(self.say(now, f"The recording before this one was cut off. Its last sign was at {until}.", WARNING,
-                                  "The recording was cut off"))
+                                  CUT_OFF))
         now_there, before = self.versions(self.home), self.memory.get("versions", {})
         lines.append(self.say(now, "The board runs " + ", ".join(f"{k} {v}" for k, v in now_there.items()) + "."))
         if before:

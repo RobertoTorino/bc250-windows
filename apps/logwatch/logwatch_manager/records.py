@@ -14,6 +14,7 @@ LEVELS = ("INFO", "WARNING", "ERROR", "CRITICAL")
 SOURCES = {"driver": "Driver", "sbl": "sbl", "system": "System", "apps": "Apps", "games": "Games",
            "counters": "Counters", "network": "Network"}
 SERVICE = "Logwatch Service"
+CUT_OFF = "The recording was cut off"  # its finding after a freeze or a power loss
 # What kind of line one of our own apps wrote (owner, 27-12-2026): Logwatch | INFO | Win Loader | ACTION | text
 KINDS = ("START", "ACTION", "RESULT", "CHANGE", "END")
 LONGEST = 8000                          # characters of one line: a longer one is cut

@@ -1,5 +1,5 @@
 {
- "next": 341,
+ "next": 342,
  "apps": [
   {
    "number": 0,
@@ -1365,7 +1365,7 @@
   },
   {
    "number": 29,
-   "name": "Nexus Flight Recorder for Windows",
+   "name": "Nexus Flight Recorder for Windows (now in Logwatch Manager)",
    "description": "Writes down what this machine does, one line per second, so the minutes before a fault are there afterward.",
    "issues": [
     {
@@ -2247,6 +2247,12 @@
      "text": "The mask for sharing also hides passwords, tokens, license keys and the key in a link.",
      "copy": true,
      "note": "Built 29-12-2026 in the core of bc250-windows. Needed by bc250-bazzite and ps5-bazzite, where an app shares logs.\n\nFiles: `core/bc250_core/sharing.py` and `core/tests/test_sharing.py`."
+    },
+    {
+     "id": 341,
+     "text": "Flight Recorder is the page Recorder of Logwatch Manager.",
+     "note": "Owner, 31-12-2026: Flight Recorder goes to the portal, unless it can be integrated in Logwatch. The pictures of the page are approved.\n\nLogwatch Service wrote most of the values already, so a second recorder would do the work twice. The service got the seven values it missed. The app `dev/flight` is gone, with its hooks in core, Win Game Loader and Win Game Benchmark.\n\nThe Bazzite suites have no Logwatch Manager. There Flight Recorder is an app of the portal.",
+     "done": "31-12-2026"
     }
    ]
   }

@@ -240,9 +240,8 @@ def test_a_changed_board_is_orange_and_says_what_it_was(window):
 def test_play_asks_first_and_makes_the_board_ready(window, monkeypatch):
     galaxy = before.Program("galaxyclient.exe", "GOG Galaxy", True, 260, [6])
     steam = before.Program("steam.exe", "Steam", True, 300, [7])
-    recorder = before.Program(before.RECORDER, before.flight.NAME, True)
     order, answers = [], [before.CANCEL, before.CLOSE]
-    monkeypatch.setattr(before, "found", lambda: [steam, galaxy, recorder])
+    monkeypatch.setattr(before, "found", lambda: [steam, galaxy])
     window.machine.open_steps = [before.Program("power-plan", "High performance", True, note="Back after the series"),
                                  before.Program("Spooler", "Stop the print spooler", False, note="Administrator")]
 
@@ -254,10 +253,10 @@ def test_play_asks_first_and_makes_the_board_ready(window, monkeypatch):
     monkeypatch.setattr(before.programs, "still_open", lambda _chosen: [])
     monkeypatch.setattr(runner.Series, "start", lambda series, _threaded: order.append(series.keys))
     window.play_button.click()
-    asked = ["GOG Galaxy", before.flight.NAME, "High performance"]      # not Steam: it starts this game
+    asked = ["GOG Galaxy", "High performance"]      # not Steam: it starts this game
     assert order == [asked] and window.series is None
     window.play_button.click()
-    assert order == [asked, asked, ["galaxyclient.exe"], {before.RECORDER, "power-plan"}] and not window.preparing
+    assert order == [asked, asked, ["galaxyclient.exe"], {"power-plan"}] and not window.preparing
     window.series = None
 
 

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4604 test functions (4604 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4568 test functions (4568 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -22,8 +22,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/driver](#appsdriver) | 5 | 28 |  |
 | [apps/garbage](#appsgarbage) | 2 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 68 |  |
-| [apps/loader](#appsloader) | 4 | 51 |  |
-| [apps/logwatch](#appslogwatch) | 11 | 123 |  |
+| [apps/loader](#appsloader) | 4 | 48 |  |
+| [apps/logwatch](#appslogwatch) | 12 | 137 |  |
 | [apps/overlay](#appsoverlay) | 2 | 21 |  |
 | [apps/password](#appspassword) | 3 | 24 |  |
 | [apps/pcsx2](#appspcsx2) | 15 | 144 |  |
@@ -43,7 +43,6 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [core](#core) | 50 | 474 |  |
 | [dev/dash](#devdash) | 6 | 58 |  |
 | [dev/deps](#devdeps) | 6 | 128 |  |
-| [dev/flight](#devflight) | 6 | 47 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
 | [dev/nrt](#devnrt) | 5 | 152 |  |
@@ -54,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 291 |  |
 | [tools](#tools) | 57 | 366 |  |
-| **All** | | **4604** | **0 s** |
+| **All** | | **4568** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -76,7 +75,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `datstation.ps1` | Exercise apps/datstation/install.ps1. |
 | `deps.ps1` | Exercise dev\deps\install.ps1, Nexus Dependencies for Windows. |
 | `driver.ps1` | Exercise apps/driver/install.ps1. |
-| `flight.ps1` | Exercise dev\flight\install.ps1, Nexus Flight Recorder for Windows. |
 | `garbage.ps1` | Exercise apps/garbage/install.ps1. |
 | `improvements.ps1` | Exercise dev\improvements\install.ps1, Nexus Improvements for Windows. |
 | `itests.ps1` | Exercise dev\itests\install.ps1, Nexus Installer Tests. |
@@ -1550,7 +1548,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/loader
 
-51 tests in 4 files.
+48 tests in 4 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1574,8 +1572,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_log.py` | `test_a_service_that_did_not_stop_is_a_warning` |  |  | A service that did not stop is a warning. |
 | `test_log.py` | `test_a_game_that_is_added_and_removed` |  |  | A game that is added and removed. |
 | `test_log.py` | `test_the_session_says_how_a_game_ended` |  |  | The session says how a game ended. |
-| `test_log.py` | `test_the_recorder_stops_for_the_game_and_starts_again` |  |  | The recorder stops for the game and starts again. |
-| `test_log.py` | `test_a_recorder_that_does_not_stop_is_a_warning` |  |  | A recorder that does not stop is a warning. |
 | `test_log.py` | `test_the_session_says_why_a_game_did_not_start` |  |  | The session says why a game did not start. |
 | `test_log.py` | `test_the_two_buttons_are_in_the_log` |  |  | The two buttons are in the log. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
@@ -1583,7 +1579,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_first_game_is_chosen_at_once` |  |  | The first game is chosen at once. |
 | `test_main_window.py` | `test_eight_squares_fill_a_row` |  |  | Eight squares fill a row. |
 | `test_main_window.py` | `test_the_batteries_of_the_controllers_are_in_the_title_row` |  |  | The batteries of the controllers are in the title row. |
-| `test_main_window.py` | `test_the_recorder_of_a_session_that_was_cut_off_comes_back` |  |  | The recorder of a session that was cut off comes back. |
 | `test_main_window.py` | `test_the_line_names_the_chosen_game_and_what_it_does` |  |  | The line names the chosen game and what it does. |
 | `test_main_window.py` | `test_a_ps4_game_that_cannot_start_says_what_to_install` |  |  | A ps4 game that cannot start says what to install. |
 | `test_main_window.py` | `test_one_click_or_key_starts_a_game_once` |  |  | One click or key starts a game once. |
@@ -1597,7 +1592,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_an_added_game_is_kept_and_can_be_removed` |  |  | An added game is kept and can be removed. |
 | `test_main_window.py` | `test_without_games_the_window_says_how_to_get_one` |  |  | Without games the window says how to get one. |
 | `test_main_window.py` | `test_it_asks_only_while_the_menu_says_so` |  |  | It asks only while the menu says so. |
-| `test_main_window.py` | `test_what_is_checked_closes_first_and_the_recorder_stops_for_the_game` |  |  | What is checked closes first and the recorder stops for the game. |
+| `test_main_window.py` | `test_what_is_checked_closes_first_and_the_game_starts_after_it` |  |  | What is checked closes first and the game starts after it. |
 | `test_main_window.py` | `test_a_pause_lasts_until_the_session_ends_it` |  |  | Everything and the updaters stop before the game; a game that did not start puts them back at once. |
 | `test_session.py` | `test_the_game_reaches_the_session_whole` |  |  | The game reaches the session whole. |
 | `test_session.py` | `test_a_game_of_an_emulator_keeps_its_file` |  |  | A game of an emulator keeps its file. |
@@ -1608,7 +1603,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/logwatch
 
-123 tests in 11 files.
+137 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1657,6 +1652,19 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_message_comes_once` |  |  | A message comes once. |
 | `test_main_window.py` | `test_only_a_known_action_and_a_real_user_reach_windows` |  |  | Only a known action and a real user reach windows. |
 | `test_main_window.py` | `test_a_checkout_never_becomes_a_service` |  |  | A checkout never becomes a service. |
+| `test_main_window.py` | `test_the_recorder_page_has_its_clock` |  |  | The recorder page has its clock. |
+| `test_minutes.py` | `test_a_moment_is_found_in_the_file` |  |  | A moment is found in the file. |
+| `test_minutes.py` | `test_minutes_go_over_midnight_and_a_day_without_a_file_is_no_fault` |  |  | Minutes go over midnight and a day without a file is no fault. |
+| `test_minutes.py` | `test_the_last_the_lowest_and_the_highest` |  |  | The last the lowest and the highest. |
+| `test_minutes.py` | `test_lines_from_before_the_new_columns_are_read` |  |  | Lines from before the new columns are read. |
+| `test_minutes.py` | `test_a_line_that_was_cut_off_by_the_stop_is_no_fault` |  |  | A line that was cut off by the stop is no fault. |
+| `test_minutes.py` | `test_before_a_fault_what_came_after_the_new_start_is_left_out` |  |  | Before a fault what came after the new start is left out. |
+| `test_minutes.py` | `test_one_stop_is_one_fault` |  |  | One stop is one fault. |
+| `test_minutes.py` | `test_every_value_of_the_page_is_a_column_of_the_file` |  |  | Every value of the page is a column of the file. |
+| `test_minutes.py` | `test_the_page_shows_the_last_minutes_masked` |  |  | The page shows the last minutes masked. |
+| `test_minutes.py` | `test_a_time_is_chosen_from_lists` |  |  | A time is chosen from lists. |
+| `test_minutes.py` | `test_the_menu_has_the_faults` |  |  | The menu has the faults. |
+| `test_minutes.py` | `test_nothing_recorded_yet` |  |  | Nothing recorded yet. |
 | `test_on_top.py` | `test_which_program_is_ours` |  |  | Which program is ours. |
 | `test_on_top.py` | `test_a_game_waits_and_the_portal_does_not` |  |  | A game waits and the portal does not. |
 | `test_on_top.py` | `test_it_takes_no_focus_and_fits` |  |  | It takes no focus and fits. |
@@ -1706,6 +1714,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_sources.py` | `test_windows_ending_for_a_restart` |  |  | Windows ending for a restart. |
 | `test_sources.py` | `test_a_connection_is_a_line_when_it_opens_and_when_it_is_gone` |  |  | A connection is a line when it opens and when it is gone. |
 | `test_sources.py` | `test_a_line_of_the_counters_has_every_column` |  |  | A line of the counters has every column. |
+| `test_sources.py` | `test_what_the_recorder_page_needs_more_is_at_the_end_of_the_line` |  |  | What the recorder page needs more is at the end of the line. |
 | `test_sources.py` | `test_what_went_wrong_is_a_finding` |  |  | What went wrong is a finding. |
 | `test_sources.py` | `test_of_powershell_only_the_errors_are_asked_for` |  |  | Of powershell only the errors are asked for. |
 | `test_store.py` | `test_a_line_comes_back_as_it_went` |  |  | A line comes back as it went. |
@@ -3829,60 +3838,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_question_names_a_steps_packages_below_it` |  |  | The question names a steps packages below it. |
 | `test_window.py` | `test_a_cards_update_installs_the_checked_packages_alone` |  |  | A cards update installs the checked packages alone. |
 | `test_window.py` | `test_a_package_above_a_cap_offers_move_cap_and_fix_never_moves_it` |  |  | Move cap (owner, 04-12-2026): as an emulator card's Move pin, on the card of a package whose latest release an app's cap leaves out. |
-
-## dev/flight
-
-47 tests in 6 files.
-
-| File | Test | Cases | Time | What it checks |
-|---|---|---|---|---|
-| `test_control.py` | `test_start_runs_the_script_without_a_window` |  |  | Start runs the script without a window. |
-| `test_control.py` | `test_since_comes_from_the_recorder_s_file` |  |  | Since comes from the recorder s file. |
-| `test_control.py` | `test_a_recorder_with_older_code_is_not_the_checkouts` |  |  | A recorder with older code is not the checkouts. |
-| `test_control.py` | `test_no_recorder_under_names_nobody_uses` |  |  | No recorder under names nobody uses. |
-| `test_control.py` | `test_at_sign_in_is_a_shortcut_in_the_startup_folder` |  |  | At sign in is a shortcut in the startup folder. |
-| `test_control.py` | `test_the_startup_folder_is_the_user_s_own` |  |  | Under %APPDATA%, which the conftest moved into a temp folder. |
-| `test_control.py` | `test_the_task_before_sign_in_runs_the_recorder_at_windows_start_with_the_user_s_own_rights` |  |  | The task before sign in runs the recorder at windows start with the user s own rights. |
-| `test_control.py` | `test_before_sign_in_asks_windows_once_for_schtasks` |  |  | Before sign in asks windows once for schtasks. |
-| `test_control.py` | `test_a_no_to_windows_question_or_a_failure_says_so` |  |  | A no to windows question or a failure says so. |
-| `test_control.py` | `test_whether_the_task_is_there_needs_no_administrator` |  |  | Whether the task is there needs no administrator. |
-| `test_control.py` | `test_the_user_s_sid_is_read_without_the_user_s_name` |  |  | The user s sid is read without the user s name. |
-| `test_control.py` | `test_a_recorder_in_another_session_is_seen_and_stopped_with_a_file` |  |  | A recorder in another session is seen and stopped with a file. |
-| `test_control.py` | `test_a_recorder_whose_process_this_session_cannot_open_is_seen_by_its_day_file` |  |  | The task's recorder runs in session 0: its process cannot be opened from here, its file can be read. |
-| `test_faults.py` | `test_one_fault_per_start_at_the_shutdown_s_own_time` |  |  | One fault per start at the shutdown s own time. |
-| `test_faults.py` | `test_one_event_alone_and_nothing` |  |  | One event alone and nothing. |
-| `test_faults.py` | `test_a_6008_without_its_time_counts_from_when_it_was_logged` |  |  | A 6008 without its time counts from when it was logged. |
-| `test_faults.py` | `test_read_runs_one_powershell_query` |  |  | Read runs one powershell query. |
-| `test_main_window.py` | `test_a_running_recorder` |  |  | A running recorder. |
-| `test_main_window.py` | `test_the_minutes_around_a_typed_time` |  |  | The minutes around a typed time. |
-| `test_main_window.py` | `test_start_and_stop` |  |  | Start and stop. |
-| `test_main_window.py` | `test_a_recorder_with_older_code_is_named` |  |  | A recorder with older code is named. |
-| `test_main_window.py` | `test_a_failed_start_says_why` |  |  | A failed start says why. |
-| `test_main_window.py` | `test_at_sign_in` |  |  | At sign in. |
-| `test_main_window.py` | `test_before_sign_in` |  |  | Before sign in. |
-| `test_main_window.py` | `test_a_no_to_windows_question_says_so` |  |  | A no to windows question says so. |
-| `test_main_window.py` | `test_a_failed_shortcut_says_so` |  |  | A failed shortcut says so. |
-| `test_main_window.py` | `test_the_minutes_before_a_fault` |  |  | The minutes before a fault. |
-| `test_main_window.py` | `test_a_fault_without_a_recording_before_it` |  |  | A fault without a recording before it. |
-| `test_main_window.py` | `test_no_faults_and_no_recordings` |  |  | No faults and no recordings. |
-| `test_reader.py` | `test_days_newest_first` |  |  | Days newest first. |
-| `test_reader.py` | `test_the_minutes_around_a_time` |  |  | The minutes around a time. |
-| `test_reader.py` | `test_the_last_minutes_read_only_the_end_of_the_file` |  |  | The last minutes read only the end of the file. |
-| `test_reader.py` | `test_the_line_before_a_fault` |  |  | The line before a fault. |
-| `test_reader.py` | `test_typed_times` |  |  | Typed times. |
-| `test_recorder.py` | `test_a_line_has_every_column` |  |  | A line has every column. |
-| `test_recorder.py` | `test_the_boot_is_when_windows_started` |  |  | The boot is when windows started. |
-| `test_recorder.py` | `test_a_file_per_day_and_the_newest_seven_kept` |  |  | A file per day and the newest seven kept. |
-| `test_recorder.py` | `test_the_real_recorder_starts_once_and_stops_when_asked` |  |  | The real recorder starts once and stops when asked. |
-| `test_sources.py` | `test_a_machine_with_two_gpus` |  |  | A machine with two gpus. |
-| `test_sources.py` | `test_a_machine_without_gpu_counters_or_thermal_zones` |  |  | A machine without gpu counters or thermal zones. |
-| `test_sources.py` | `test_nothing_read_is_an_empty_reading` |  |  | Nothing read is an empty reading. |
-| `test_sources.py` | `test_amd_s_driver_gives_the_temperatures_and_the_power_first` |  |  | Amd s driver gives the temperatures and the power first. |
-| `test_sources.py` | `test_the_gpu_load_adds_up_each_engine_over_the_programs` |  |  | The gpu load adds up each engine over the programs. |
-| `test_sources.py` | `test_the_busiest_program` |  |  | The busiest program. |
-| `test_sources.py` | `test_the_cpu_load_is_the_busy_part_since_the_last_read` |  |  | The cpu load is the busy part since the last read. |
-| `test_sources.py` | `test_the_sources_read_once_a_second` |  |  | The sources read once a second. |
-| `test_sources.py` | `test_windows_answers_without_an_administrator` |  |  | What any Windows has: the CPU's times, the memory, the uptime and the CPU counters. |
 
 ## dev/improvements
 

@@ -58,6 +58,10 @@ def make_recorder(log: logging.Logger, notify=lambda: None) -> Recorder:
     def sensors():
         from bc250_core.sensors import DriverTool, Sensors
         return Sensors(driver=DriverTool(interval=5))           # the driver's tool costs 75 ms: not each second
+
+    def more():
+        from bc250_core.sensors import Counters
+        return Counters(sources.MORE)
     makers = {
         "driver": lambda memory, _o: sources.DriverLog(memory, sources.booted),
         "drawing": lambda memory, _o: sources.DrawingLogs(drawing, memory),
@@ -66,7 +70,7 @@ def make_recorder(log: logging.Logger, notify=lambda: None) -> Recorder:
         "system": lambda memory, o: events.Events(memory, o.full, o.weeks),
         "apps": lambda memory, _o: sources.AppLogs(home, memory),
         "reports": lambda memory, _o: sources.CrashReports(reports, memory),
-        "counters": lambda _m, _o: sources.Counters(sensors),
+        "counters": lambda _m, _o: sources.Counters(sensors, more),
         "network": lambda _m, _o: sources.Network(),
         "windows": lambda memory, _o: sources.WindowLines(home, memory, Helper(log)),
         "programs": lambda memory, _o: programs.ThreeDMark(home.parents[1], memory),

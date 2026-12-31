@@ -15,27 +15,24 @@ from bc250_core.processes import Detail
 from bc250_core.programs import Program
 
 CHROME = Program("chrome.exe", "Google Chrome", True, 1229, [4210])
-RECORDER = Program(before.RECORDER, before.flight.NAME, True)
 PLAN = Program("power-plan", "Set the power plan to High performance", True, note="Back after the series")
 
 
 def test_before_a_game(qapp, tmp_path):
-    dialog = before.CheckDialog("A", [CHROME, RECORDER], QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    dialog = before.CheckDialog("A", [CHROME, PLAN], QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
     assert dialog.windowTitle() == "Close these before A?" and dialog.play_button.text() == "Just play"
-    assert [box.text() for box in dialog.boxes] == ["Google Chrome",
-                                                   "Nexus Flight Recorder, starts again after the game"]
+    assert [box.text() for box in dialog.boxes] == ["Google Chrome", "Set the power plan to High performance"]
 
 
 def test_before_a_benchmark_every_row_says_what_happens(qapp, tmp_path):
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
-    dialog = before.CheckDialog("A", [CHROME, RECORDER, PLAN], settings, start="Start benchmark")
+    dialog = before.CheckDialog("A", [CHROME, PLAN], settings, start="Start benchmark")
     assert dialog.windowTitle() == "Before the benchmark" and dialog.play_button is None
-    assert [box.text() for box in dialog.boxes] == ["Close Google Chrome", "Stop Nexus Flight Recorder",
-                                                   "Set the power plan to High performance"]
+    assert [box.text() for box in dialog.boxes] == ["Close Google Chrome", "Set the power plan to High performance"]
     assert [button.text() for button in dialog.buttons.buttons()] == ["Start benchmark", "Cancel"]
-    dialog.boxes[2].setChecked(False)
+    dialog.boxes[1].setChecked(False)
     dialog.close_button.click()
-    assert dialog.result() == before.CLOSE and dialog.chosen() == [CHROME, RECORDER]
+    assert dialog.result() == before.CLOSE and dialog.chosen() == [CHROME]
     assert settings.value("close/power-plan") == "0"
 
 
@@ -69,10 +66,10 @@ def test_no_button_is_too_narrow_for_its_words(qapp, settings_dir, monkeypatch):
 
 
 def test_what_is_closed_and_what_is_still_open(monkeypatch):
-    """Steam gets its own command. A row without processes, such as the recorder, is left to its owner."""
+    """Steam gets its own command. A row without processes, such as the power plan, is left to its owner."""
     monkeypatch.setattr(programs, "windows", lambda: {})
     steam, ran = Program("steam.exe", "Steam", True, 300, [7]), []
-    before.close([CHROME, steam, RECORDER, PLAN], ran.append)
+    before.close([CHROME, steam, PLAN], ran.append)
     assert ran == [programs.shutdown_command()]
     assert before.still_open([CHROME, steam], [Detail(4210, 1, "Chrome.exe", 1, 0, False)]) == [CHROME]
 
@@ -88,7 +85,7 @@ def test_what_follows_the_closing_waits_for_it(qapp, monkeypatch):
     monkeypatch.setattr(before, "STEP", 1)
     monkeypatch.setattr(programs, "close", lambda chosen: done.append([program.key for program in chosen]))
     monkeypatch.setattr(programs, "still_open", lambda _chosen: left.pop(0))
-    before.close(window, [CHROME, RECORDER], lambda: done.append("then"))
+    before.close(window, [CHROME], lambda: done.append("then"))
     assert done == [["chrome.exe"]] and window.said == "Closing Google Chrome."
     until = time.monotonic() + 5        # not a number of rounds: Windows can run hundreds in a millisecond
     while "then" not in done and time.monotonic() < until:

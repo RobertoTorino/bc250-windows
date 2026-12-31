@@ -114,7 +114,6 @@ Play then looks at what takes something from the game. It asks what to do about 
 |---|---|
 | A launcher, a web browser, XDM or a large program | Closes, as in [Win Game Loader](loader.md#before-a-game-starts). Steam or Ubisoft Connect is not in the list when it has to start the game. |
 | BC250 Windows Suite, the portal | Closes, when it is open. Open it again after the series. While it installs or downloads, the row is unchecked and it stays open. |
-| Nexus Flight Recorder | Stops for the series |
 | WSL | Shuts down, with all that runs in it |
 | The power plan | Changes to High performance |
 | Transparency effects | Go off |
@@ -125,7 +124,7 @@ Play then looks at what takes something from the game. It asks what to do about 
 
 **Start benchmark** does the checked rows. Uncheck a row to leave it as it is for this one series. The next time, every
 row is checked again, except WSL and large programs that may have unsaved work. The series does not start when Windows
-refuses one of the checked steps. After the series, the app puts back the recorder, the power plan, the transparency effects, the services and the updaters. When the app or the
+refuses one of the checked steps. After the series, the app puts back the power plan, the transparency effects, the services and the updaters. When the app or the
 board stopped halfway, it does that at its next start. The updaters and Windows Update also come back when Windows starts. WSL and the closed programs stay closed.
 
 The app only asks when a row is checked. **Ask before a benchmark** in the ☰ menu turns the question off. The app then

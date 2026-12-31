@@ -119,7 +119,7 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
 - `images/` with the icon, and `tests/`
 - `install.ps1`, `run.ps1`, `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore`
 
-The values come from core's `sensors.py`. Its readers are Nexus Flight Recorder's, tried there. The tests give the
+The values come from core's `sensors.py`. The tests give the
 window fake readers, so they run on any computer. The window is tested offscreen.
 
 ```powershell
