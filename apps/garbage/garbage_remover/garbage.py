@@ -7,8 +7,8 @@ pytest's runs and an assistant's scratch folders in %TEMP%) are not here: tools/
 every local CI run (owner, 22-11-2026: "handled by that app only", the rest in this app). The local CI's whole cache
 is a place here (owner, 13-12-2026): emptying it takes the venvs still in use too, and the next run builds them again.
 
-The app deletes nothing on its own: the window lists the places on core's keep page first (workspace rule 54), and
-remove() empties only the places the user left marked Delete. A place's folder stays; what is in it goes.
+The app deletes nothing on its own: the window lists the places first, asks, and remove() empties only the places that are
+still checked. A place's folder stays; what is in it goes.
 
 Qt-free: reminder() is the hourly check's measure, for a background check without a window."""
 
@@ -116,7 +116,7 @@ def recycle_bin() -> tuple[int, int]:
 
 def empty_recycle_bin() -> int:
     """Empties the Recycle Bin of every drive (the Shell's SHEmptyRecycleBinW), without the Shell's own question: the
-    keep page asked already. The HRESULT, 0 when it went."""
+    window asked already. The HRESULT, 0 when it went."""
     if sys.platform != "win32":
         return 0
     flags = SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND
@@ -248,16 +248,6 @@ def size_text(size: int) -> str:
 
 
 # --------------------------------------------------------------------------------------------- deleting
-def items(found: list[Garbage]) -> list[keep.Item]:
-    """The keep page's rows, one per place, each marked Delete at first. The Recycle Bin has no paths, so the page
-    shows no size beside it: its label carries the size."""
-    rows = []
-    for place in found:
-        label = place.what if place.entries else f"{place.what} ({size_text(place.size)})"
-        rows.append(keep.Item(place.key, label, place.entries, size=place.size))
-    return rows
-
-
 def remove(chosen: list[Garbage], delete: Callable[[list[Path]], list[str]] = keep.delete,
            empty: Callable[[], int] | None = None, query: Callable[[], tuple[int, int]] | None = None) -> list[str]:
     """Empties the *chosen* places: their entries through core's keep.delete, the Recycle Bin through the Shell

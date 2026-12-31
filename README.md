@@ -36,6 +36,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[Win Quickfix](apps/quickfix)**: Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed.
 - <img src="portal/images/apps/settings.webp" width="20" height="20" alt=""/> **[Win Settings Manager](apps/settings)**: Turns off parts of Windows that a game does not need, and puts them back.
 - <img src="portal/images/apps/logwatch.webp" width="20" height="20" alt=""/> **[Logwatch Manager](apps/logwatch)**: Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once.
+- <img src="portal/images/apps/garbage.webp" width="20" height="20" alt=""/> **[Win Garbage Remover](apps/garbage)**: Finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes what you check.
 
 **Management**: managing what goes with the board.
 
@@ -73,7 +74,6 @@ The portal's Development tab opens **[Nexus Dashboard for Windows](dev/dash)**, 
 - Nexus Release Tool
 - Nexus Dependencies for Windows
 - Nexus Flight Recorder for Windows
-- Nexus Garbage Remover for Windows
 - Nexus Improvements for Windows
 - Nexus Installer Tests
 - Nexus Sound Lab

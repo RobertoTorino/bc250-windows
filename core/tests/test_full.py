@@ -8,12 +8,13 @@ import datetime
 import pytest
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPixmap
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
 
 from bc250_core import dualsense, hid, keep, theme, widgets
 from bc250_core.full import design, glyphs, keys, popups, status
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
-from bc250_core.full.view import BatteryMark, GameBox, GameTile, InfoSymbol, SymbolButton
+from bc250_core.full.view import BatteryMark, CheckRow, GameBox, GameTile, InfoSymbol, SymbolButton
 from bc250_core.keep_dialog import KeepDialog
 from bc250_core.sensors import Reading
 
@@ -408,3 +409,17 @@ def test_a_low_battery_is_orange_and_a_full_one_green(qapp):
         return {image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())}
     assert theme.GREEN in colors(80) and theme.ORANGE not in colors(80)
     assert theme.ORANGE in colors(20) and theme.GREEN not in colors(20)
+
+
+def test_a_row_is_unchecked_by_a_key_and_moves_the_focus(qapp):
+    row, moves = CheckRow("Recycle Bin", "Every drive", "3 files", "3.0 MB"), []
+    row.moved.connect(moves.append)
+    QTest.keyClick(row, Qt.Key.Key_Space)
+    assert not row.isChecked()
+    row.click()
+    QTest.keyClick(row, Qt.Key.Key_Down)
+    assert row.isChecked() and moves == ["down"]
+    row.set_scale(0.7)
+    assert row.height() == round(design.CHECK_H * 0.7)
+    row.resize(800, row.height())
+    row.grab()

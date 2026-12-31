@@ -62,7 +62,6 @@ powershell -ExecutionPolicy Bypass -File dev\nrt\install.ps1 --uninstall --purge
 |---|---|---|
 | Nexus Dependencies for Windows | `dev\deps\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-deps.ini` |
 | Nexus Flight Recorder for Windows | `dev\flight\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-flight-recorder.ini` |
-| Nexus Garbage Remover for Windows | `dev\garbage\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-garbage-remover.ini` |
 | Nexus Improvements for Windows | `dev\improvements\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-improvements.ini` |
 | Nexus Installer Tests | `dev\itests\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-installer-tests.ini` |
 | Nexus Release Tool | `dev\nrt\install.ps1` | `%APPDATA%\bc250-windows-suite\nexus-release-tool.ini` |
@@ -74,7 +73,7 @@ powershell -ExecutionPolicy Bypass -File dev\nrt\install.ps1 --uninstall --purge
 
 The shortcuts' icon is in `%LOCALAPPDATA%\bc250-windows-suite\<app ID>\`. Nexus Sound Lab keeps the sounds it
 played in that folder too. Nexus TTS keeps its speech engine there. `--uninstall` keeps the settings and that
-folder's other files. `--uninstall --purge` removes them too. The installers of Nexus Dependencies and Nexus Garbage Remover also add their
+folder's other files. `--uninstall --purge` removes them too. The installer of Nexus Dependencies also adds its
 [hourly check](#the-hourly-check) to your Startup folder. Nexus Flight Recorder's `--uninstall` removes the
 shortcut that **Log on** wrote, and the task of **Log off** after Windows' question. When nothing of an app is installed, `--uninstall`
 says so and removes nothing.
@@ -114,7 +113,6 @@ tile off, and its tooltip says so.
 | **Nexus Release Tool** | The release front end for a release's versions, CHANGELOG entries, pins and portal bump, and the board checks ([Releases](releases.md)). |
 | **Nexus Dependencies for Windows** | The suite's Python packages and tools on this machine, what is missing or outdated, and Fix for it ([below](#deps)). |
 | **Nexus Flight Recorder for Windows** | What the machine does, one line per second, kept for after a fault ([below](#flight-recorder)). |
-| **Nexus Garbage Remover for Windows** | The garbage on this machine, with its size, and Delete for it ([below](#garbage-remover)). |
 | **Nexus Improvements for Windows** | The issues of every app, with the open ones, the done ones and what another suite still needs ([below](#improvements)). |
 | **Nexus Installer Tests** | The suite's installer tests, one at a time ([below](#installer-tests)). |
 | **Nexus Website for Windows** | Writes an article that presents the portal and its apps, as a web page to share ([below](#website)). |
@@ -617,63 +615,6 @@ Each card has one status, the most urgent that applies. The boxes at the top cou
 | **Check failed** | package | The check could not reach PyPI (no network). |
 
 The check sends the names and versions of the Python packages to PyPI and OSV.dev, nothing else.
-
-## Garbage Remover
-
-**Nexus Garbage Remover for Windows** (`dev/garbage/`) shows the garbage on this machine and deletes what you
-choose. Garbage is files nobody needs again, which fill up a disk over time. `tools/clean_caches.py` removes our
-tools' old leftovers before every local CI run.
-
-The table lists each place that holds 1 MB of garbage or more, the largest first. The Recycle Bin shows whenever it
-holds a file, however small:
-
-| What | Where | What goes |
-|---|---|---|
-| **Crash dumps** | `%LOCALAPPDATA%\CrashDumps` | The `.dmp` files in it |
-| **Windows' error reports** | `%LOCALAPPDATA%\Microsoft\Windows\WER` | What is in `ReportArchive` and `ReportQueue` |
-| **Steam's crash dumps** | `dumps` in Steam's folder | What is in it |
-| **Temporary files** | `%TEMP%` | What did not change for a day |
-| **pip's download cache** | `%LOCALAPPDATA%\pip\cache` | What is in it |
-| **uv's download cache** | `%LOCALAPPDATA%\uv\cache` | What is in it |
-| **VS Code's extension downloads** | `%APPDATA%\Code\CachedExtensionVSIXs` | What is in it |
-| **The local CI's cache** | Each `%LOCALAPPDATA%\*-ci-local` folder | What is in it |
-| **Recycle Bin** | Every drive | What you deleted in Explorer |
-
-A place shows only when it is on this machine. The app finds Steam's folder in Steam's own registry key. It only
-reads the key.
-
-Two folders in `%TEMP%` are left out. `tools/clean_caches.py` looks after them:
-
-- `pytest-of-<your user name>`, the test runs of pytest
-- `claude`, the scratch folders of an assistant
-
-The local CI's cache holds the venvs and the downloads the local CI keeps between runs, in
-`bc250-windows-ci-local`. `tools/clean_caches.py` only removes a venv that no run used for a week. This row removes
-all of it, and the next run builds it again. Keep the row while a run is going.
-
-Claude Code's conversations are not garbage, so the app never lists them. Without them an old conversation cannot be
-continued. Claude Code deletes old ones itself, after the days in its `cleanupPeriodDays` setting.
-
-uv's cache is the folder `UV_CACHE_DIR` names when that variable is set.
-
-Each row shows its size and its number of files. Its tooltip says what the files are. **Can be removed** shows the
-total. **Places** counts the rows.
-
-**Delete** deletes nothing yet. It opens a list of the places, each with its size and checked to go. Uncheck a place
-to keep it. **Delete marked** deletes the places still checked. **Cancel** deletes nothing. The folders themselves
-stay, and only their content goes. The Recycle Bin is emptied through Windows itself, on every drive.
-
-Every place belongs to you, so nothing needs an administrator. A file that a program still uses stays. The line
-under the table names what was not deleted. The round symbol at the right of the title looks again.
-
-The log is `%LOCALAPPDATA%\bc250-windows-suite\nexus-garbage-remover\nexus-garbage-remover.log`. It names each place
-that was deleted, with its size.
-
-The hourly check says when there is 1 GB of garbage or more, even with the window closed. It says so once a day, or
-sooner when the garbage grew by another GB. `dev\garbage\install.ps1`
-puts a shortcut in your Startup folder, and `--uninstall` removes it. The check works as Nexus Dependencies'
-[hourly check](#the-hourly-check). Its message names the total and the three largest places. A click opens the
-window. `dev\garbage\run.ps1 --hourly` starts it by hand.
 
 ## Flight Recorder
 

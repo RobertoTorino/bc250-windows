@@ -33,6 +33,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/quickfix.webp){ .app-icon } [Win Quickfix](quickfix.md) | Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed. |
 | ![](../assets/apps/settings.webp){ .app-icon } [Win Settings Manager](settings.md) | Turns off parts of Windows that a game does not need, and puts them back. |
 | ![](../assets/apps/logwatch.webp){ .app-icon } [Logwatch Manager](logwatch.md) | Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once. |
+| ![](../assets/apps/garbage.webp){ .app-icon } [Win Garbage Remover](garbage.md) | Finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes what you check. |
 
 **Management**: managing what goes with the board.
 

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4601 test functions (4601 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
+4604 test functions (4604 cases counting the parametrized ones) in 44 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -20,6 +20,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/cores](#appscores) | 11 | 138 |  |
 | [apps/datstation](#appsdatstation) | 6 | 32 |  |
 | [apps/driver](#appsdriver) | 5 | 28 |  |
+| [apps/garbage](#appsgarbage) | 2 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 68 |  |
 | [apps/loader](#appsloader) | 4 | 51 |  |
 | [apps/logwatch](#appslogwatch) | 11 | 123 |  |
@@ -39,11 +40,10 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 11 | 90 |  |
 | [apps/webcam](#appswebcam) | 11 | 108 |  |
 | [apps/xenia](#appsxenia) | 9 | 84 |  |
-| [core](#core) | 50 | 473 |  |
+| [core](#core) | 50 | 474 |  |
 | [dev/dash](#devdash) | 6 | 58 |  |
 | [dev/deps](#devdeps) | 6 | 128 |  |
 | [dev/flight](#devflight) | 6 | 47 |  |
-| [dev/garbage](#devgarbage) | 2 | 28 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
 | [dev/nrt](#devnrt) | 5 | 152 |  |
@@ -54,7 +54,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 291 |  |
 | [tools](#tools) | 57 | 366 |  |
-| **All** | | **4601** | **0 s** |
+| **All** | | **4604** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -77,7 +77,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `deps.ps1` | Exercise dev\deps\install.ps1, Nexus Dependencies for Windows. |
 | `driver.ps1` | Exercise apps/driver/install.ps1. |
 | `flight.ps1` | Exercise dev\flight\install.ps1, Nexus Flight Recorder for Windows. |
-| `garbage.ps1` | Exercise dev\garbage\install.ps1, Nexus Garbage Remover for Windows. |
+| `garbage.ps1` | Exercise apps/garbage/install.ps1. |
 | `improvements.ps1` | Exercise dev\improvements\install.ps1, Nexus Improvements for Windows. |
 | `itests.ps1` | Exercise dev\itests\install.ps1, Nexus Installer Tests. |
 | `kytyps5.ps1` | Exercise apps/kytyps5/install.ps1. |
@@ -1435,6 +1435,43 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_mock.py` | `test_every_step_of_the_way_back_says_it_is_a_mock` |  |  | Every step of the way back says it is a mock. |
 | `test_mock.py` | `test_going_back_needs_a_restore_point_and_restoring_a_backup` |  |  | Going back needs a restore point and restoring a backup. |
 | `test_mock.py` | `test_the_limit_holds_the_second_restore_point_until_it_is_off` |  |  | The limit holds the second restore point until it is off. |
+
+## apps/garbage
+
+30 tests in 2 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_garbage.py` | `test_it_finds_the_full_places_largest_first` |  |  | It finds the full places largest first. |
+| `test_garbage.py` | `test_only_dump_files_go_from_crashdumps` |  |  | Only dump files go from crashdumps. |
+| `test_garbage.py` | `test_windows_error_reports_and_steams_dumps_only_where_they_are` |  |  | Windows error reports and steams dumps only where they are. |
+| `test_garbage.py` | `test_the_development_caches_are_places` |  |  | uv's cache, VS Code's extension installers and each local CI's cache (owner, 13-12-2026). |
+| `test_garbage.py` | `test_uvs_cache_is_where_its_variable_says` |  |  | Uvs cache is where its variable says. |
+| `test_garbage.py` | `test_claudes_folder_is_never_a_place` |  |  | Claude Code's conversations are not garbage: no place is in its folder or holds it (owner, 19-12-2026). |
+| `test_garbage.py` | `test_temp_keeps_what_is_new_and_what_clean_caches_looks_after` |  |  | Temp keeps what is new and what clean caches looks after. |
+| `test_garbage.py` | `test_a_folder_with_one_new_file_stays` |  |  | A folder with one new file stays. |
+| `test_garbage.py` | `test_no_link_or_junction_is_followed` |  |  | A link in a place is not one of its entries: deleting would reach outside it. |
+| `test_garbage.py` | `test_the_recycle_bin_shows_with_any_file_in_it` |  |  | The recycle bin shows with any file in it. |
+| `test_garbage.py` | `test_remove_empties_the_places_and_keeps_their_folders` |  |  | Remove empties the places and keeps their folders. |
+| `test_garbage.py` | `test_remove_says_what_stayed` |  |  | Remove says what stayed. |
+| `test_garbage.py` | `test_the_recycle_bin_is_emptied_through_the_shell` |  |  | The recycle bin is emptied through the shell. |
+| `test_garbage.py` | `test_the_reminder_gives_the_total_and_a_line` |  |  | The reminder gives the total and a line. |
+| `test_garbage.py` | `test_a_machine_without_any_of_the_places` |  |  | No CrashDumps, no WER folder, no pip, no Steam, an empty Recycle Bin: nothing to show, and no error. |
+| `test_garbage.py` | `test_a_place_that_cannot_be_read_counts_as_nothing` |  |  | A place that cannot be read counts as nothing. |
+| `test_garbage.py` | `test_without_steams_key_steam_is_not_looked_for` |  |  | Without steams key steam is not looked for. |
+| `test_garbage.py` | `test_steam_where_its_key_says` |  |  | Steam in another folder or on another drive: the key names it, read only. |
+| `test_garbage.py` | `test_pips_cache_where_pip_cache_dir_says` |  |  | Pips cache where pip cache dir says. |
+| `test_garbage.py` | `test_it_tells_from_a_gigabyte_once_a_day` |  |  | It tells from a gigabyte once a day. |
+| `test_garbage.py` | `test_the_hourly_check_speaks_from_a_gigabyte_on_and_not_every_hour` |  |  | The background check (core's hourly.py) says nothing below NOTIFY_FROM; from there on, how much and where, once a day or sooner when it grew by another GB. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_a_clean_machine` |  |  | A clean machine. |
+| `test_main_window.py` | `test_every_row_is_checked_and_unchecking_keeps_a_place` |  |  | Every row is checked and unchecking keeps a place. |
+| `test_main_window.py` | `test_the_first_row_has_the_focus_once_the_places_are_found` |  |  | The first row has the focus once the places are found. |
+| `test_main_window.py` | `test_delete_asks_first_and_takes_only_what_is_checked` |  |  | Delete asks first and takes only what is checked. |
+| `test_main_window.py` | `test_what_stayed_is_said` |  |  | What stayed is said. |
+| `test_main_window.py` | `test_a_job_that_fails_leaves_the_window_usable` |  |  | A job that fails leaves the window usable. |
+| `test_main_window.py` | `test_where_hides_the_user_folder` |  |  | Where hides the user folder. |
 
 ## apps/kytyps5
 
@@ -3114,7 +3151,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-473 tests in 50 files.
+474 tests in 50 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3263,6 +3300,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_full.py` | `test_the_batteries_of_the_connected_controllers` |  |  | The level comes from the controller's own report. |
 | `test_full.py` | `test_the_batteries_stand_in_the_title_row_when_the_app_asks` |  |  | The batteries stand in the title row when the app asks. |
 | `test_full.py` | `test_a_low_battery_is_orange_and_a_full_one_green` |  |  | A low battery is orange and a full one green. |
+| `test_full.py` | `test_a_row_is_unchecked_by_a_key_and_moves_the_focus` |  |  | A row is unchecked by a key and moves the focus. |
 | `test_gamelog.py` | `test_the_levels_of_what_the_emulator_wrote` |  |  | The levels of what the emulator wrote. |
 | `test_gamelog.py` | `test_how_a_game_ended` |  |  | How a game ended. |
 | `test_gamelog.py` | `test_a_game_from_start_to_end` |  |  | A game from start to end. |
@@ -3845,41 +3883,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_sources.py` | `test_the_cpu_load_is_the_busy_part_since_the_last_read` |  |  | The cpu load is the busy part since the last read. |
 | `test_sources.py` | `test_the_sources_read_once_a_second` |  |  | The sources read once a second. |
 | `test_sources.py` | `test_windows_answers_without_an_administrator` |  |  | What any Windows has: the CPU's times, the memory, the uptime and the CPU counters. |
-
-## dev/garbage
-
-28 tests in 2 files.
-
-| File | Test | Cases | Time | What it checks |
-|---|---|---|---|---|
-| `test_garbage.py` | `test_it_finds_the_full_places_largest_first` |  |  | It finds the full places largest first. |
-| `test_garbage.py` | `test_only_dump_files_go_from_crashdumps` |  |  | Only dump files go from crashdumps. |
-| `test_garbage.py` | `test_windows_error_reports_and_steams_dumps_only_where_they_are` |  |  | Windows error reports and steams dumps only where they are. |
-| `test_garbage.py` | `test_the_development_caches_are_places` |  |  | uv's cache, VS Code's extension installers and each local CI's cache (owner, 13-12-2026). |
-| `test_garbage.py` | `test_uvs_cache_is_where_its_variable_says` |  |  | Uvs cache is where its variable says. |
-| `test_garbage.py` | `test_claudes_folder_is_never_a_place` |  |  | Claude Code's conversations are not garbage: no place is in its folder or holds it (owner, 19-12-2026). |
-| `test_garbage.py` | `test_temp_keeps_what_is_new_and_what_clean_caches_looks_after` |  |  | Temp keeps what is new and what clean caches looks after. |
-| `test_garbage.py` | `test_a_folder_with_one_new_file_stays` |  |  | A folder with one new file stays. |
-| `test_garbage.py` | `test_no_link_or_junction_is_followed` |  |  | A link in a place is not one of its entries: deleting would reach outside it. |
-| `test_garbage.py` | `test_the_recycle_bin_shows_with_any_file_in_it` |  |  | The recycle bin shows with any file in it. |
-| `test_garbage.py` | `test_the_keep_page_rows_are_marked_delete_with_their_size` |  |  | The keep page rows are marked delete with their size. |
-| `test_garbage.py` | `test_remove_empties_the_places_and_keeps_their_folders` |  |  | Remove empties the places and keeps their folders. |
-| `test_garbage.py` | `test_remove_says_what_stayed` |  |  | Remove says what stayed. |
-| `test_garbage.py` | `test_the_recycle_bin_is_emptied_through_the_shell` |  |  | The recycle bin is emptied through the shell. |
-| `test_garbage.py` | `test_the_reminder_gives_the_total_and_a_line` |  |  | The reminder gives the total and a line. |
-| `test_garbage.py` | `test_a_machine_without_any_of_the_places` |  |  | No CrashDumps, no WER folder, no pip, no Steam, an empty Recycle Bin: nothing to show, and no error. |
-| `test_garbage.py` | `test_a_place_that_cannot_be_read_counts_as_nothing` |  |  | A place that cannot be read counts as nothing. |
-| `test_garbage.py` | `test_without_steams_key_steam_is_not_looked_for` |  |  | Without steams key steam is not looked for. |
-| `test_garbage.py` | `test_steam_where_its_key_says` |  |  | Steam in another folder or on another drive: the key names it, read only. |
-| `test_garbage.py` | `test_pips_cache_where_pip_cache_dir_says` |  |  | Pips cache where pip cache dir says. |
-| `test_garbage.py` | `test_it_tells_from_a_gigabyte_once_a_day` |  |  | It tells from a gigabyte once a day. |
-| `test_garbage.py` | `test_the_hourly_check_speaks_from_a_gigabyte_on_and_not_every_hour` |  |  | The background check (core's hourly.py) says nothing below NOTIFY_FROM; from there on, how much and where, once a day or sooner when it grew by another GB. |
-| `test_main_window.py` | `test_the_window_lists_the_places` |  |  | The window lists the places. |
-| `test_main_window.py` | `test_nothing_goes_without_the_keep_page` |  |  | Nothing goes without the keep page. |
-| `test_main_window.py` | `test_only_the_rows_left_marked_delete_go` |  |  | Only the rows left marked delete go. |
-| `test_main_window.py` | `test_a_problem_shows_in_red` |  |  | A problem shows in red. |
-| `test_main_window.py` | `test_a_clean_machine` |  |  | A clean machine. |
-| `test_main_window.py` | `test_where_hides_the_user_folder` |  |  | Where hides the user folder. |
 
 ## dev/improvements
 

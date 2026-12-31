@@ -14,7 +14,6 @@ the checkout. Each app opens in a window of its own:
 - [Nexus Sound Lab](../sounds)
 - [Nexus Dependencies for Windows](../deps)
 - [Nexus Flight Recorder](../flight)
-- [Nexus Garbage Remover](../garbage)
 - [Nexus Improvements for Windows](../improvements)
 - [Nexus TTS](../text)
 - [Nexus Text Check for Windows](../textcheck)

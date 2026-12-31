@@ -47,6 +47,8 @@ MARK_PX, MARK_LEFT, MARK_BOTTOM, MARK_LINE = 34, 14, 12, 3      # a button's sym
 OUTPUT_FONT = 22
 PAGE_TOP = 20
 FOOTER_FONT = 30
+CHECK_H, CHECK_BOX, CHECK_GAP = 70, 34, 8               # a row that is checked or not, its box and the gap between two
+CHECK_FONT, CHECK_SMALL = 26, 21
 LOGO_H, LOGO_FONT = 72, 26                              # with a logo: its height, and the words before it
 
 # What opens over the view, to be read from the couch (owner, 19-12-2026)

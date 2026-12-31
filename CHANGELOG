@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 03:21:12
+
+Added. Win Garbage Remover (apps/garbage) is an app of the portal. It was the development app Nexus Garbage Remover for Windows in dev/, and has its own chapter in the wiki.
+
 Changelog: 31-12-2026 00:00:29
 
 Fixed. The Gaming category has a new icon in icons/gaming/, a blue controller with circuits in place of the steel one. Every app of the category has it. Game Loader's own icon was the same picture, so own = true in icons/categories.toml and icons/<key>/ are gone again.

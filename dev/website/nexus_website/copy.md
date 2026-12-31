@@ -111,6 +111,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | bios | Every BIOS setting, hidden menus included, read-only. |
 | settings | Turns off the parts of Windows a game does not need, and puts them back with Undo all. |
 | logwatch | Keeps the logs of the driver, Windows and your games, and searches them at once. |
+| garbage | Crash dumps, old caches and the Recycle Bin, gone once you say so. |
 | quickfix | Small fixes for one job each, always installed. |
 | controller | Battery and firmware updates for the DualSense and DualSense Edge. |
 | turing | Live system values on a small USB screen, in your own theme. |

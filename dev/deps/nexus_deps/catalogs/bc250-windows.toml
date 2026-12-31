@@ -148,6 +148,10 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-settings\\app\\Win-Settin
 name = "Logwatch Manager"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-logwatch\\app\\Logwatch-Manager.exe"]
 
+[app.garbage]
+name = "Win Garbage Remover"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-garbage\\app\\Win-Garbage-Remover.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -626,6 +630,10 @@ specifier = ">=6.11,<7"
 owner = "logwatch"
 specifier = ">=6.11,<7"
 
+[[dependency.source]]
+owner = "garbage"
+specifier = ">=6.11,<7"
+
 [[dependency]]
 name = "pygame-ce"
 description = "A community-maintained game library for Python, built on SDL. The portal reads a game controller with it (the pad's buttons under SDL's common names), to move around Suite Big Picture Mode, and a game manager reads it for the controller state in its window and, in its play mode, for the buttons that close a game; none of them opens a window or plays sound with it."
@@ -740,6 +748,10 @@ specifier = ">=2.5,<3"
 
 [[dependency.source]]
 owner = "kytyps5"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "garbage"
 specifier = ">=2.5,<3"
 
 [[dependency]]

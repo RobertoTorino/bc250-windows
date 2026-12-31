@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import time
+
 from PyQt6.QtCore import QEvent, QEventLoop, QSettings
 from PyQt6.QtGui import QFocusEvent
 from PyQt6.QtWidgets import QApplication
@@ -88,8 +90,7 @@ def test_what_follows_the_closing_waits_for_it(qapp, monkeypatch):
     monkeypatch.setattr(programs, "still_open", lambda _chosen: left.pop(0))
     before.close(window, [CHROME, RECORDER], lambda: done.append("then"))
     assert done == [["chrome.exe"]] and window.said == "Closing Google Chrome."
-    for _ in range(200):
-        if "then" in done:
-            break
+    until = time.monotonic() + 5        # not a number of rounds: Windows can run hundreds in a millisecond
+    while "then" not in done and time.monotonic() < until:
         QApplication.processEvents(QEventLoop.ProcessEventsFlag.WaitForMoreEvents, 10)
     assert done[-1] == "then"

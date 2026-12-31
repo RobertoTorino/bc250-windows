@@ -29,7 +29,6 @@ LEFT_OUT = {                                    # the file and the function of t
     ("apps/sftp/sftp_tools/client_tab.py", "open_remote_directory"): "a folder on the other machine",
     ("dev/nrt/nexus_release_tool/main_window.py", "remove"): "a path inside the checkout",
     ("dev/textcheck/nexus_text_check/main_window.py", "_fill"): "a path inside the checkout",
-    ("dev/garbage/nexus_garbage_remover/main_window.py", "_show"): "a number of files",
     ("dev/nrt/nexus_release_tool/release_page.py", "show_state"): "a number of files",
 }
 

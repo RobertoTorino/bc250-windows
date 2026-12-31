@@ -12,6 +12,7 @@
 -r apps/consoles/requirements-dev.txt
 -r apps/cores/requirements-dev.txt
 -r apps/driver/requirements-dev.txt
+-r apps/garbage/requirements-dev.txt
 -r apps/kytyps5/requirements-dev.txt
 -r apps/loader/requirements-dev.txt
 -r apps/logwatch/requirements-dev.txt
@@ -37,7 +38,6 @@
 -r dev/dash/requirements-dev.txt
 -r dev/deps/requirements-dev.txt
 -r dev/flight/requirements-dev.txt
--r dev/garbage/requirements-dev.txt
 -r dev/improvements/requirements-dev.txt
 -r dev/itests/requirements-dev.txt
 -r dev/nrt/requirements-dev.txt

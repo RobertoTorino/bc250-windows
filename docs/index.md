@@ -79,6 +79,8 @@ guides.
 [Win Settings Manager](apps/settings.md) turns off parts of Windows that a game does not need, and puts them back.
 
 [Logwatch Manager](apps/logwatch.md) keeps the logs of the driver, Windows, the apps and the games, and searches them at once.
+
+[Win Garbage Remover](apps/garbage.md) finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes what you check.
 </div>
 </div>
 

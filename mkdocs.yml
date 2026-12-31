@@ -78,6 +78,7 @@ nav:
       - System:
           - Logwatch Manager: apps/logwatch.md
           - Win BIOS Reader: apps/bios.md
+          - Win Garbage Remover: apps/garbage.md
           - Win Quickfix: apps/quickfix.md
           - Win Settings Manager: apps/settings.md
       - Management:

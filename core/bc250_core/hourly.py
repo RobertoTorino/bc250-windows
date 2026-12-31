@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """An app's hourly check in the background (owner, 07-12-2026: "Startup shortcut + tray", for Nexus Dependencies and
-Nexus Garbage Remover).
+Garbage Remover, which is Win Garbage Remover since 31-12-2026).
 
 The app's install.ps1 puts a shortcut in the user's Startup folder (startup_folder(), as Windows reports it), so the
 check starts at sign-in; --uninstall removes it. It runs without a window: run() runs the app's check off the GUI

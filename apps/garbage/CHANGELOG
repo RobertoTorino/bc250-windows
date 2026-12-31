@@ -1,0 +1,3 @@
+Changelog: 31-12-2026 03:21:12
+
+Added. Win Garbage Remover is an app of the portal, on the System tab. It was the development app Nexus Garbage Remover for Windows (dev/garbage), and finds and deletes the same places. The window is core's full-screen template: a row per place, checked at first, with a controller too. Delete asks once, with the checked places and their sizes, in place of the list that opened. The installer puts the hourly check in the Startup folder, and an update or --uninstall stops the one that runs.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What Nexus Garbage Remover for Windows finds, how it deletes, and that nothing goes before the keep page."""
+"""What Win Garbage Remover finds, how it deletes, and when the hourly check speaks."""
 
 from __future__ import annotations
 
@@ -9,8 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from bc250_core import keep
-from nexus_garbage_remover import garbage
+from garbage_remover import garbage
 
 NOW = time.time()
 OLD = NOW - 3 * 24 * 3600                       # three days before NOW: old enough to go from %TEMP%
@@ -145,16 +144,6 @@ def test_the_recycle_bin_shows_with_any_file_in_it(tmp_path, monkeypatch):
     assert (place.key, place.size, place.files, place.where) == ("recycle", 72 << 10, 2, None)
 
 
-def test_the_keep_page_rows_are_marked_delete_with_their_size(tmp_path, monkeypatch):
-    local, _temp, _steam = machine(tmp_path)
-    fill(local / "CrashDumps", 3 << 20, "a.dmp")
-    monkeypatch.setattr(garbage, "recycle_bin", lambda: (2 << 20, 4))
-    rows = garbage.items(look(tmp_path))
-    assert [(row.key, row.label, row.delete, row.size) for row in rows] == [
-        ("dumps", "Crash dumps", True, 3 << 20), ("recycle", "Recycle Bin (2.0 MB)", True, 2 << 20)]
-    assert keep.total(rows) == 5 << 20
-
-
 def test_remove_empties_the_places_and_keeps_their_folders(tmp_path):
     local, temp, _steam = machine(tmp_path)
     fill(local / "CrashDumps", 2 << 20, "a.dmp")
@@ -258,12 +247,12 @@ def test_the_hourly_check_speaks_from_a_gigabyte_on_and_not_every_hour(monkeypat
     """The background check (core's hourly.py) says nothing below NOTIFY_FROM; from there on, how much and where, once
     a day or sooner when it grew by another GB."""
     from bc250_core.hourly import Note
-    from nexus_garbage_remover import __main__ as entry
+    from garbage_remover import __main__ as entry
     gb = garbage.NOTIFY_FROM
     monkeypatch.setattr(garbage, "reminder", lambda: (gb - 1, "Almost 1 GB."))
     assert entry.check() == Note() and not garbage.state_file().exists()
     monkeypatch.setattr(garbage, "reminder", lambda: (gb, "1.0 GB of garbage can be removed."))
-    told = Note("1.0 GB of garbage can be removed. Click to open Nexus Garbage Remover for Windows.")
+    told = Note("1.0 GB of garbage can be removed. Click to open Win Garbage Remover.")
     assert entry.check() == told
     assert entry.check() == Note()                          # an hour later: told already
     garbage.write_state(gb, time.time() - garbage.NOTIFY_AGAIN)

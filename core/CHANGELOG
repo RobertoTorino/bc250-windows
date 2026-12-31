@@ -1,3 +1,8 @@
+Changelog: 31-12-2026 03:21:12
+
+Added. full/view.py has CheckRow, a row of a list that is checked or not, for Win Garbage Remover. Its sizes are in full/design.py.
+Fixed. The test of the question before a game waits up to 5 seconds. It counted 200 rounds, which Windows sometimes ran in under 2 ms, and then failed.
+
 Changelog: 30-12-2026 10:27:05
 
 Version 1.20.0.

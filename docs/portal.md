@@ -237,7 +237,6 @@ opens them all:
 
 - Nexus Release Tool
 - Nexus Dependencies for Windows, for the suite's packages and tools on this machine
-- Nexus Garbage Remover for Windows, for crash dumps, temporary files, caches and the Recycle Bin
 - Nexus Installer Tests, which runs the installer tests one at a time
 - Nexus Sound Lab, for short sound effects for the windows
 - Nexus TTS, which speaks a text aloud

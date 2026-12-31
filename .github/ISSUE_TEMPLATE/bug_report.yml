@@ -38,6 +38,7 @@ body:
         - loader
         - settings
         - logwatch
+        - garbage
     validations:
       required: true
   - type: textarea

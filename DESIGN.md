@@ -1041,7 +1041,7 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | Win GPU Driver (`driver`)<br>Win Game Benchmark (`benchmark`)<br>Win Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | Win Controller Manager (`controller`)<br>Win Password Manager (`password`)<br>Win SFTP Manager (`sftp`)<br>Win Screen Manager (`turing`)<br>Win Webcam Manager (`webcam`) |
 | <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | EFI Bootloader (`bootloader`)<br>Win Board Test (`check`)<br>Win Core Unlock (`cores`)<br>Win SSD Check (`ssd`)<br>Win System Overlay (`overlay`) |
-| <img src="icons/system/system-128.png" width="64" alt=""> | System | Logwatch Manager (`logwatch`)<br>Win BIOS Reader (`bios`)<br>Win Quickfix (`quickfix`)<br>Win Settings Manager (`settings`) |
+| <img src="icons/system/system-128.png" width="64" alt=""> | System | Logwatch Manager (`logwatch`)<br>Win BIOS Reader (`bios`)<br>Win Garbage Remover (`garbage`)<br>Win Quickfix (`quickfix`)<br>Win Settings Manager (`settings`) |
 
 ### The portal's symbols
 
