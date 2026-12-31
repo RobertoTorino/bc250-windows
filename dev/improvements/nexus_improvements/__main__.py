@@ -24,7 +24,10 @@ def main() -> int:
     app = create_app(INFO, qt_args, theme=NEXUS)           # Nexus's design, not a suite's theme
     if instance.already_running(INFO.app_id):              # a second launch brings the running window to the front
         return 0
-    from .main_window import MainWindow
+    from .main_window import TEXT, MainWindow
+    font = app.font()
+    font.setPixelSize(TEXT)
+    app.setFont(font)
     window = MainWindow()
     window.show()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
