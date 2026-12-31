@@ -230,3 +230,12 @@ def test_the_monitors_without_windows_own_names(monkeypatch):
         raise OSError("Windows did not give its screens.")
     monkeypatch.setattr(gamelog, "screens", none)
     assert all("preferred mode" not in line for line in gamelog.monitors())
+
+
+def test_who_asked_for_a_restart_without_the_user_and_the_pc():
+    event = ("<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='User32'/>"
+             "<EventID>1074</EventID><TimeCreated SystemTime='2026-12-18T08:00:00.1234567Z'/></System><EventData>"
+             "<Data Name='param1'>C:\\Windows\\TrustedInstaller.exe (MY-PC)</Data><Data Name='param2'>MY-PC</Data>"
+             "<Data Name='param7'>MY-PC\\me</Data></EventData></Event>")
+    [line] = gamelog.parse_events(event)
+    assert line.endswith("User32 event 1074: TrustedInstaller.exe asked for it") and "MY-PC" not in line

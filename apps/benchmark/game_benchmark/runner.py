@@ -58,9 +58,9 @@ STATES = {"Done": logging.INFO, "Waiting": logging.WARNING, "Refused": logging.E
           "Hung": logging.ERROR}
 UNDONE = ("Not ", "Still running", "The power plan did not change")    # how a step that failed begins
 # What the System log says of a restart that nobody asked for: a start without a clean shutdown, a blue screen, a display
-# driver that stopped and a hardware error
+# driver that stopped and a hardware error. And the program that asked for a restart, such as Windows Update
 RESTART_EVENTS = (("Microsoft-Windows-Kernel-Power", (41,)), ("EventLog", (6008,)),
-                  ("Microsoft-Windows-WER-SystemErrorReporting", (1001,)), ("Display", (4101,)),
+                  ("Microsoft-Windows-WER-SystemErrorReporting", (1001,)), ("Display", (4101,)), ("User32", (1074,)),
                   ("Microsoft-Windows-WHEA-Logger", (1, 18, 19, 20, 46, 47)))
 SEE_EVERY = 1.2                         # s between two screenshots while a screen is waited for: a menu needs time to move
 LOW = history.LOW
@@ -308,6 +308,7 @@ class Series(QObject):
         self.stopping = False                   # Stop: no run after this one
         self.cancelled = False                  # the window closes: leave the game as it is
         self.abandoned = False                  # Stop while the series waits for a hand: end the game
+        self.opened = False                     # the series started the game, so it may end it too
         self.copied: list[Path] = []
         self.keys = keys or set()               # the steps that make the board ready
         self.wrong = wrong or []                # settings that are not right, and the user started anyway
@@ -371,7 +372,11 @@ class Series(QObject):
             self._log(f"Stopped: {error}")
             if "board" in self.state:               # a series that began: Resume goes on with it
                 self._end(str(error))
-            self.done.emit(False, str(error) + self._unkept())
+            ended = self.opened and not self.cancelled and self.machine.running(self.profile.program)
+            if ended:                               # it would stay open, and keep the GPU busy
+                self._kill()
+                self._log("The game was ended")
+            self.done.emit(False, str(error) + " The game was ended." * ended + self._unkept())
         else:
             finished = sum(run["counts"] for run in self.state["runs"]) >= COUNTED
             self._end(history.ALL_DONE if finished else "Stopped after a run")
@@ -528,6 +533,7 @@ class Series(QObject):
         m, profile = self.machine, self.profile
         if problem := m.launch(profile):
             raise Stopped(problem)
+        self.opened = True
         again = m.now() + START_AGAIN if profile.ubisoft else None
 
         def opened() -> bool:
@@ -606,8 +612,12 @@ class Series(QObject):
         m.stop_reading()
         return samples
 
-    def _hung(self, run: int, why: str) -> None:
+    def _kill(self) -> None:
         self.machine.kill(self.profile)
+        self.opened = False
+
+    def _hung(self, run: int, why: str) -> None:
+        self._kill()
         self._record(run, "Hung", "—", why[0].upper() + why[1:])
         raise Stopped(f"{self._called(run)} hung: {why}. The game was ended. Resume goes on from here.")
 
@@ -753,7 +763,7 @@ class Series(QObject):
 
     def _check(self) -> None:
         if self.abandoned:
-            self.machine.kill(self.profile)
+            self._kill()
             raise Stopped("Stopped by hand. The game was ended.")
         if self.cancelled:
             raise Stopped("Canceled.")

@@ -9,12 +9,14 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from collections.abc import Callable
 
+from bc250_core import powerplan
 from bc250_core.platform import NO_WINDOW, powershell_argv
 from bc250_core.sensors import DriverTool
 
 NONE = "—"
-# One PowerShell call for all of it: the processor, the GPU, the power plan's limit and a restart Windows Update waits for
+# One PowerShell call for all of it: the processor, the GPU, the power plan's name and a restart Windows Update waits for
 _QUERY = r"""
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $gpu = Get-CimInstance Win32_VideoController | Where-Object { $_.Name -like '*BC-250*' -or $_.AdapterCompatibility -like '*AMD*' } | Select-Object -First 1
@@ -22,16 +24,14 @@ $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08
 $memory = (Get-ChildItem $key -ErrorAction SilentlyContinue | ForEach-Object { Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue } |
            Where-Object { $_.DriverDesc -eq $gpu.Name } | Select-Object -First 1).'HardwareInformation.qwMemorySize'
 $plan = (powercfg /getactivescheme) -replace '.*\((.*)\).*', '$1'
-$limit = powercfg /query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX | Select-String 'Current AC Power Setting Index'
 $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $sys = (Get-CimInstance Win32_SystemDriver -Filter "Name='bc250kmd'").PathName
 $file = if ($sys) { (Get-FileHash -LiteralPath $sys -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash }
 $waiting = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
 @{cores=$cpu.NumberOfCores; threads=$cpu.NumberOfLogicalProcessors; clock=$cpu.MaxClockSpeed; gpu=$gpu.Name;
-  driver=$gpu.DriverVersion; memory=$memory; plan=$plan; limit="$limit"; build="$($os.CurrentBuild).$($os.UBR)";
+  driver=$gpu.DriverVersion; memory=$memory; plan=$plan; build="$($os.CurrentBuild).$($os.UBR)";
   version=$os.DisplayVersion; waiting=$waiting; file=$file} | ConvertTo-Json -Compress
 """
-_HEX = re.compile(r"0x([0-9a-fA-F]+)")
 _MAX = re.compile(r"\bdpm\s+\d+ MHz.*\bcap \d+ max (\d+)\b")
 
 
@@ -59,12 +59,17 @@ def cpu(found: dict) -> str:
     return f"{cores} cores, {threads} threads" if cores and threads else NONE
 
 
-def cpu_clock(found: dict) -> str:
+def cpu_limit() -> int | None:
+    """The power plan's highest processor state, in %."""
+    return powerplan.plugged_in(powerplan.PROCESSOR, powerplan.HIGHEST_STATE)
+
+
+def cpu_clock(found: dict, limit: int | None) -> str:
     """The power plan's highest processor state, and the processor's own top clock."""
-    limit, clock = _HEX.search(str(found.get("limit") or "")), _number(found.get("clock"))
-    if not limit or not clock:
+    clock = _number(found.get("clock"))
+    if limit is None or not clock:
         return NONE
-    return f"{int(limit[1], 16)}% of {clock} MHz, {found.get('plan') or 'power plan'}"
+    return f"{limit}% of {clock} MHz, {found.get('plan') or 'power plan'}"
 
 
 def memory_split(found: dict) -> str:
@@ -78,7 +83,7 @@ def gpu_clock(lines: list[str]) -> str:
     return f"{found[1]} MHz" if found else NONE
 
 
-def read(run=subprocess.run, tool: DriverTool | None = None) -> dict[str, str]:
+def read(run=subprocess.run, tool: DriverTool | None = None, limit: Callable[[], int | None] = cpu_limit) -> dict[str, str]:
     """The board's values, by their names in the window."""
     found = query(run)
     waiting = found.get("waiting")
@@ -86,7 +91,7 @@ def read(run=subprocess.run, tool: DriverTool | None = None) -> dict[str, str]:
         "Cores": cpu(found),
         "GPU clock limit": gpu_clock((tool or DriverTool()).lines("dpm")),
         "Memory split": memory_split(found),
-        "CPU clock limit": cpu_clock(found),
+        "CPU clock limit": cpu_clock(found, limit()),
         "Windows": f"{found['version']} build {found['build']}" if found.get("build") and found.get("version") else NONE,
         "GPU driver": str(found.get("driver") or NONE),
         "Driver file": str(found.get("file") or NONE)[:12].lower(),     # two builds can have one version (the Driver page)

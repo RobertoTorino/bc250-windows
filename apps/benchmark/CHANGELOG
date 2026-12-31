@@ -1,3 +1,11 @@
+Changelog: 31-12-2026 06:26:44
+
+Fixed. A series that stops because something is wrong ends the game it started. The game stayed open and kept the GPU busy. A game that you started stays open, and so does the game when you close the app.
+Fixed. The driver test never presses the button of Steel Nomad Light, which is another test. Tried with made-up screens only.
+Added. The driver test keeps the version of 3DMark and Geekbench with their scores. Scores of two versions are not compared, and the page says so. An update during the test stops it.
+Added. The file about a restart during a series names the program that asked for it, such as Windows Update.
+Fixed. The CPU clock limit is read in every language of Windows.
+
 Changelog: 31-12-2026 06:06:42
 
 Release 0.23.1.

@@ -327,3 +327,20 @@ def test_gpg_is_found_where_git_for_windows_keeps_it(tmp_path, monkeypatch):
     monkeypatch.setattr(move_pin.shutil, "which", found.get)
     assert move_pin.git_tool("gpg") == str((tmp_path / "Git" / "usr" / "bin" / "gpg.exe").resolve())
     assert move_pin.git_tool("gpgconf") is None
+
+
+def test_gpg_starts_no_agent_and_never_waits_forever(monkeypatch):
+    """Git for Windows' gpg can wait forever for the gpg-agent it starts."""
+    asked = []
+
+    def run(command, **how):
+        asked.append((command, how["stdin"]))
+        if "--verify" in command:
+            raise move_pin.subprocess.TimeoutExpired(command, how["timeout"])
+        return move_pin.subprocess.CompletedProcess(command, 0, "", "")
+    monkeypatch.setattr(move_pin, "git_tool", lambda name: name)
+    monkeypatch.setattr(move_pin.subprocess, "run", run)
+    with pytest.raises(move_pin.CheckError, match="no answer in 60 seconds"):
+        move_pin.verify_signature(b"tarball", b"signature", b"key")
+    assert len(asked) == 2
+    assert all("--no-autostart" in command and stdin == move_pin.subprocess.DEVNULL for command, stdin in asked)

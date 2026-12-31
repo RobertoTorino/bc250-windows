@@ -98,6 +98,7 @@ class Result:
     known: dict[str, list[dict[str, int]]] = field(default_factory=dict)
     known_warm_up: dict[str, dict[str, int]] = field(default_factory=dict)
     pages: dict[str, list[str]] = field(default_factory=dict)
+    versions: dict[str, str] = field(default_factory=dict)                      # of the programs of these tests; {} in an older one
     times: list[list[float]] = field(default_factory=list)                      # from when to when it ran; [] in an older result
     name: str = ""                                                              # its file
 
@@ -248,6 +249,9 @@ class Tool:
     def installed(self, key: str) -> bool:
         return key == OURS or self.desk.installed(key)
 
+    def version_of(self, key: str) -> str:
+        return self.desk.version(key)
+
     def known(self, key: str) -> well_known.SteelNomad | well_known.Geekbench:
         return well_known.runner(key, self.desk)
 
@@ -352,10 +356,14 @@ class Bench(QObject):
         test, runner = well_known.test(key), self.tool.known(key)
         found: list[dict[str, int]] = []
         pages: list[str] = []
+        version = self.tool.version_of(key)
         try:
             for run in range(RUNS):
                 if self.stopping:
                     return False
+                if (now := self.tool.version_of(key)) != version:
+                    raise BenchError(f"{test.name} was updated during the test, from {version or 'an unknown version'} to "
+                                     f"{now or 'an unknown version'}. Press Play again.")
                 called = self._next(test.name, run, test.length)
                 if run < FIRST:
                     logs.turn(True)
@@ -369,6 +377,8 @@ class Bench(QObject):
         finally:
             runner.close()
         result.known_warm_up[key], result.known[key], result.pages[key] = found[0], found[FIRST:], pages
+        if version:
+            result.versions[key] = version
         return True
 
     def _run(self, scene: Scene) -> tuple[dict[str, float], list[float]]:
@@ -427,6 +437,7 @@ def filled(one: Result | None, results: list[Result]) -> Result | None:
             whole.known = {**whole.known, key: before.known[key]}
             whole.known_warm_up = {**whole.known_warm_up, key: before.known_warm_up.get(key, {})}
             whole.pages = {**whole.pages, key: before.pages.get(key, [])}
+            whole.versions = {**whole.versions, **({key: before.versions[key]} if key in before.versions else {})}
             used = True
         if used:
             whole.times += before.times or [[before.started, before.started + seconds([OURS])]]
@@ -464,9 +475,15 @@ def change(new: Result, old: Result | None, scene: Scene) -> float | None:
     return 100 * (b - a) / a if a and b else None
 
 
+def updated(new: Result, old: Result, test: str) -> bool:
+    """Whether two versions of a well-known test made the scores. An older result does not say its version."""
+    return bool(new.versions.get(test) and old.versions.get(test)) and new.versions[test] != old.versions[test]
+
+
 def score_change(new: Result | None, old: Result | None, test: str, part: str = well_known.TOTAL) -> float | None:
-    """How much higher the score of a well-known test is in %, minus for lower. None without it on both."""
-    if new is None or old is None:
+    """How much higher the score of a well-known test is in %, minus for lower. None without it on both, and when the test itself
+    was updated between them."""
+    if new is None or old is None or updated(new, old, test):
         return None
     a, b = old.score(test, part), new.score(test, part)
     return 100 * (b - a) / a if a and b else None
@@ -590,6 +607,8 @@ def look(new: Result, old: Result | None, found: dict[str, tuple[float, bool] | 
     elif new.scenes and old.scenes:
         lines.append("No part of the driver is clearly slower or faster.")
     lines += from_known(new, old)
+    lines += [f"{test.name} was updated from {old.versions[test.key]} to {new.versions[test.key]}, so its scores are not compared."
+              for test in well_known.TESTS if updated(new, old, test.key)]
     if said := features(new, old):
         lines.append(f"The driver says something else about itself: {'; '.join(said)}.")
     return lines

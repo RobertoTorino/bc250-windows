@@ -262,12 +262,6 @@ def test_game_bars_recording_needs_no_restart_and_no_administrator(pc, registry)
     assert registry.read(BY_KEY["gamebar"]) == 1 and pc.board().before == {}
 
 
-def test_powercfgs_answer_is_read():
-    answer = ("    Power Setting GUID: 7648efa3-dd9c-4e3e-b566-50f929386280  (Power button action)\n"
-              "    Current AC Power Setting Index: 0x00000003\n    Current DC Power Setting Index: 0x00000001\n")
-    assert b.power_value(answer) == SHUT_DOWN and b.power_value("") is None
-
-
 def test_the_power_button_is_read_off_this_pc():
     """The real power plan, read only: one of the five actions Windows has."""
     assert b.Registry().read(BY_KEY["powerbutton"]) in BY_KEY["powerbutton"].allowed

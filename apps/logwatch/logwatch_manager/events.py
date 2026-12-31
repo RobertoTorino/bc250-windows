@@ -12,6 +12,7 @@ import re
 import sys
 import time as clock
 import xml.etree.ElementTree as ElementTree
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from . import findings
@@ -19,6 +20,9 @@ from .records import CRITICAL, ERROR, INFO, LONGEST, WARNING, Record
 
 LEFT_OUT = re.compile(r"^Security$|PowerShell", re.IGNORECASE)
 SHELL, SHELL_ERROR = "Microsoft-Windows-PowerShell/Operational", 4100       # of this one only the errors, never a script
+# A script by its path alone. The line of the program that ran it can end in .ps1 too, and has the whole command
+_SCRIPT = re.compile(r"= ([A-Za-z]:\\(?:(?!\.exe\b)[^:\r\n])*\.ps1)\s*$", re.MULTILINE | re.IGNORECASE)
+_GUID = re.compile(r"<Data Name='Guid'>([^<]*)<")
 CLASSIC = ("System", "Application", "Setup")
 CHANNELS = r"SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels"
 AT_ONCE = 200                           # logs in one subscription: Windows takes 256 at most
@@ -28,6 +32,9 @@ LEVELS = {1: CRITICAL, 2: ERROR, 3: WARNING}
 SPACE = "{http://schemas.microsoft.com/win/2004/08/events/event}"
 SUBSCRIBE_OLDEST, TOLERATE = 2, 0x1000
 RENDER_XML, MESSAGE_EVENT = 1, 1
+# Off and on: the network and the Bluetooth devices go with it, and that is no fault. The board does not sleep
+PAUSES = ("Kernel-Power 109:", "Kernel-General 12:", "Kernel-General 13:")
+AROUND = 60                             # s before and after such a pause, and how long a network may be gone before that is told
 
 
 def parse(xml: str, message: str = "") -> tuple[Record, tuple[str, int]] | None:
@@ -49,16 +56,23 @@ def parse(xml: str, message: str = "") -> tuple[Record, tuple[str, int]] | None:
             if len(value) == 0 and value is not part:
                 data[value.get("Name") or str(place - 1)] = (value.text or "").strip()
     if number == SHELL_ERROR and channel == SHELL:
-        script = re.search(r"Script Name = (\S.*)", data.get("ContextInfo", ""))
-        message = message.partition("Context:")[0] + (f"In {script[1].strip()}" if script else "")
-        if message.strip() == "Error Message = System error.":     # what loading a part of .NET gives, and the script goes on
-            level = 0
+        level, message = shell_error(data, level)
     text = " ".join((message or ", ".join(v for v in data.values() if v)).split())
-    found = findings.of_event(provider, number, data, text)
+    found = findings.of_event(provider, number, data)
     short = provider.removeprefix("Microsoft-Windows-")
     name = found.name if found else short
     return (Record(time, found.level if found else LEVELS.get(level, INFO), "system", name,
                    f"{short} {number}: {text}"[:LONGEST], found.text if found else ""), (channel, row))
+
+
+def shell_error(data: dict[str, str], level: int) -> tuple[int, str]:
+    """An error of PowerShell: the error itself, and the script it was in. The rest of the event has the whole command, which can
+    have a key in it. An error without a second line, its number, is what loading a part of .NET gives, and the script goes on."""
+    lines = [line for line in data.get("Payload", "").splitlines() if line.strip()]
+    script = _SCRIPT.search(data.get("ContextInfo", ""))
+    for place in {0, len(lines) - 1} if lines else ():
+        lines[place] = lines[place].partition(" = ")[2] or lines[place]     # without its label, in Windows' language
+    return level if len(lines) > 1 else 0, " ".join([*lines, *([f"In {script[1]}"] if script else [])]) or "An error"
 
 
 def channels() -> list[str]:
@@ -153,8 +167,8 @@ class Events:
         return buffer.value if self.api.EvtFormatMessage(publisher, event, 0, 0, None, MESSAGE_EVENT, size, buffer,
                                                          ctypes.byref(used)) else ""
 
-    def poll(self, _now: float) -> list[Record]:
-        found: list[Record] = []
+    def poll(self, now: float) -> list[Record]:
+        found: list[tuple[Record, str]] = []
         whole = True
         for handle in self.handles:
             left = MOST // len(self.handles)
@@ -171,21 +185,54 @@ class Events:
                     finally:
                         self.api.EvtClose(event)
                     if read is not None and self._new(*read):
-                        found += [read[0], *self._network(read[0])]
+                        network = _GUID.search(xml) if read[0].text.startswith("NetworkProfile ") else None
+                        found.append((read[0], network[1] if network else ""))
             whole = whole and left > 0
         if whole:                       # else a start in the middle of a long read would miss what is left
             self.memory["events"] = self.newest
-        return found
+        return self._pauses(found) + (self._networks(now) if whole else [])
 
-    def _network(self, record: Record) -> list[Record]:
-        """How long the network was gone, once it is back."""
-        if record.text.startswith("NetworkProfile 10001:"):
-            self.memory["network gone"] = record.time
-        elif record.text.startswith("NetworkProfile 10000:") and "Identifying" not in record.text:
-            gone = record.time - self.memory.pop("network gone", 0.0)
-            if 0 <= gone < 3600:
-                return [Record(record.time, INFO, "system", "Network", f"The network is back after {max(1, round(gone))} seconds.")]
-        return []
+    def _pauses(self, found: list[tuple[Record, str]]) -> list[Record]:
+        """A Bluetooth device that dropped out because of a shutdown is no finding. *found*: each event, and the number of its
+        network. The networks wait for _networks()."""
+        made, waiting = [], self.memory.setdefault("networks", [])
+        for record, network in found:
+            if record.text.startswith(PAUSES):
+                self.memory["pause"] = record.time
+                waiting.append([record.time, "pause", ""])
+            elif record.text.startswith("HidBth 2:") and 0 <= record.time - self.memory.get("pause", 0.0) < AROUND:
+                record = replace(record, level=INFO, finding="")
+            elif record.text.startswith("NetworkProfile 10001:"):
+                waiting.append([record.time, "gone", network])
+            elif record.text.startswith("NetworkProfile 10000:"):
+                waiting.append([record.time, "back", network])
+            made.append(record)
+        return made
+
+    def _networks(self, now: float) -> list[Record]:
+        """A network that was gone while the board was on: once it is back, or when it stays away. Each log is read by itself,
+        so this waits until all are read: else a shutdown can come before what happened hours earlier."""
+        made: list[Record] = []
+        steps, self.memory["networks"] = sorted(self.memory.get("networks", [])), []
+        for time, what, network in [*steps, [now, "", ""]]:
+            away = self.memory.get("network away")
+            paused = away and self.memory.get("network pause", 0.0) > away["time"] - AROUND
+            if away and not away["told"] and not paused and time - away["time"] >= AROUND:
+                away["told"] = True
+                made.append(Record(away["time"], WARNING, "system", findings.NETWORK,
+                                   f"The network was gone for more than {AROUND} seconds.", "The network was gone"))
+            if what == "pause":
+                self.memory["network pause"] = time
+            elif what == "gone":
+                self.memory["network away"] = {"time": time, "network": network, "told": False}
+            elif what == "back" and away and away["network"] == network:
+                # While Windows still looks at a network, that has a number of its own
+                del self.memory["network away"]
+                if away["told"] or not paused:
+                    text = f"The network is back after {max(1, round(time - away['time']))} seconds."
+                    made.append(Record(time, INFO, "system", findings.NETWORK, text) if away["told"] else
+                                Record(time, WARNING, "system", findings.NETWORK, text, "The network was gone"))
+        return made
 
     def _new(self, record: Record, place: tuple[str, int]) -> bool:
         """Whether the recorder does not have it yet: after a start the last ones come again."""

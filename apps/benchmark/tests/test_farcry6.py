@@ -62,13 +62,13 @@ def test_the_message_of_ubisoft_connect_does_not_always_come(machine, tmp_path, 
 def test_a_run_with_another_scale_stops_the_series(machine, tmp_path, qapp):
     machine.wrong = {"Resolution_Scale": "1.00"}
     _found, seen = series(machine, tmp_path)
-    assert seen["done"] == [(False, "The run had other settings: Resolution Scale.")]
+    assert seen["done"] == [(False, "The run had other settings: Resolution Scale. The game was ended.")]
 
 
 def test_a_warm_up_without_frames_stops_the_series(machine, tmp_path, qapp):
     machine.frames_missing = {1}
     _found, seen = series(machine, tmp_path)
-    assert seen["done"] == [(False, recorder.NOTHING)] and machine.runs == 1
+    assert seen["done"] == [(False, f"{recorder.NOTHING} The game was ended.")] and machine.runs == 1
 
 
 def test_a_later_run_without_frames_does_not_count(machine, tmp_path, qapp):

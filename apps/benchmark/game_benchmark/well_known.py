@@ -40,6 +40,7 @@ PAGE = re.compile(r"https://browser\.geekbench\.com/v7/gpu/\d+")
 SCORE = re.compile(r"GPU Score\s+(\d+)")
 SAVED = "3DMark-SteelNomad-*.3dmark-result"
 REASON = re.compile(r"Message: ([^\r\n]+)")
+INSTALLED = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
 LOG_END = 64 << 10                      # bytes of 3DMark's log to look for the reason in
 
 _READ = r"""
@@ -123,12 +124,23 @@ def words(said: str) -> list[Word]:
     return found
 
 
+def _light(name: Word, found: list[Word]) -> bool:
+    """Whether *name*, a Nomad, is the one of Steel Nomad Light, which is another test: Light is beside it or right under it."""
+    return any(word.text.lower() == "light" and -name.h <= word.y - name.y <= 2 * name.h
+               and abs(word.x - name.x) <= name.w + 4 * name.h for word in found)
+
+
 def button(found: list[Word]) -> tuple[int, int] | None:
-    """Where Steel Nomad starts: RUN AGAIN under its result, else the RUN under its name."""
+    """Where Steel Nomad starts: RUN AGAIN under its result, else the RUN under its name. None on a screen that has Steel Nomad
+    Light alone."""
+    nomads = [word for word in found if word.text.lower() == "nomad"]
+    names = [word for word in nomads if not _light(word, found)]
+    if nomads and not names:
+        return None
     for word in found:
         if word.text.upper() == "AGAIN":
             return word.middle
-    for name in (word for word in found if word.text.lower() == "nomad"):
+    for name in names:
         under = [word for word in found if word.text.upper() == "RUN" and word.y > name.y and abs(word.x - name.x) < 200]
         if under:
             return min(under, key=lambda word: word.y).middle
@@ -168,6 +180,24 @@ def why(log: str) -> str:
     return f"3DMark says: {found[-1].strip()}"
 
 
+def listed_version(name: str) -> str:
+    """The version of the program called *name* in Windows' list of installed programs, "" without it."""
+    try:
+        import winreg
+        for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):  # type: ignore[attr-defined]
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, INSTALLED, 0, winreg.KEY_READ | view) as top:  # type: ignore[attr-defined]
+                for place in range(winreg.QueryInfoKey(top)[0]):  # type: ignore[attr-defined]
+                    with winreg.OpenKey(top, winreg.EnumKey(top, place)) as key:  # type: ignore[attr-defined]
+                        try:
+                            if winreg.QueryValueEx(key, "DisplayName")[0] == name:  # type: ignore[attr-defined]
+                                return str(winreg.QueryValueEx(key, "DisplayVersion")[0])  # type: ignore[attr-defined]
+                        except OSError:                 # a program without a name or a version
+                            continue
+    except (ImportError, OSError):
+        pass
+    return ""
+
+
 def _programs() -> Path:
     return Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
 
@@ -186,6 +216,11 @@ class Desk:
 
     def installed(self, key: str) -> bool:
         return self.program(key).is_file()
+
+    def version(self, key: str) -> str:
+        """As Windows lists the program: the files of both give no version of their own (Windows on BC-250, 31-12-2026). "" when
+        it is not in the list."""
+        return listed_version({STEEL: "3DMark", GEEKBENCH: "Geekbench 7"}[key])
 
     def saved(self) -> set[str]:
         """The names of Steel Nomad's results. The files are not opened."""

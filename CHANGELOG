@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 06:26:44
+
+Fixed. tools/move_pin.py cannot hang on gpg anymore when it checks FFmpeg's signature. It starts no gpg-agent, and stops after 60 seconds without an answer.
+
 Changelog: 31-12-2026 05:55:00
 
 Fixed. Nexus Flight Recorder for Windows (dev/flight) is gone. Logwatch Manager has its page Recorder in place of it: Logwatch Service wrote most of the same values each second already.

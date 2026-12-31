@@ -72,6 +72,7 @@ class FakeTool:
         self.ran: list[str] = []                        # the well-known tests' runs, and the logs
         self.faster, self.known_wrong, self.there = 1.0, "", set(bench.ALL)
         self.after = lambda: None                       # what happens during a run
+        self.versions = {"steelnomad": ["2.32"], "geekbench": ["7.1.2"]}         # one a look; the last stays
 
     def new_driver(self, version: str, file: str, **slower: float) -> None:
         self.values = {**self.values, "GPU driver": version, "Driver file": file}
@@ -105,6 +106,10 @@ class FakeTool:
 
     def installed(self, key: str) -> bool:
         return key in self.there
+
+    def version_of(self, key: str) -> str:
+        found = self.versions[key]
+        return found.pop(0) if len(found) > 1 else found[0]
 
     def known(self, key: str) -> FakeKnown:
         return FakeKnown(self, key)
@@ -559,6 +564,33 @@ def test_steel_nomad_is_started_with_its_button():
     desk.screens = [[]]
     with pytest.raises(well_known.KnownError, match="did not show the button"):
         steel.run()
+
+
+def test_the_button_of_steel_nomad_and_not_of_light():
+    """Made-up screens: Steel Nomad Light was not seen in 3DMark on the board."""
+    light = "439|409|62|14|Nomad\n510|409|40|14|Light\n516|535|26|10|RUN"
+    under = "439|409|62|14|Nomad\n400|428|40|14|Light\n516|535|26|10|RUN"
+    both = light + "\n1090|409|62|14|Nomad\n1167|535|26|10|RUN"
+    assert well_known.button(well_known.words(light)) is None and well_known.button(well_known.words(under)) is None
+    assert well_known.button(well_known.words(both)) == (1180, 540)
+    assert well_known.button(well_known.words(light + "\n191|733|40|10|AGAIN")) is None
+    assert well_known.button(well_known.words(HOME)) == (529, 540)
+
+
+def test_a_test_that_was_updated_is_not_compared(qapp, tmp_path, tool):
+    old = run(tmp_path, tool)
+    assert old.versions == {"steelnomad": "2.32", "geekbench": "7.1.2"} and bench.load(tmp_path)[0].versions == old.versions
+    tool.versions["steelnomad"], tool.faster = ["2.33"], 1.05
+    new = run(tmp_path, tool, 1)
+    assert bench.score_change(new, old, "steelnomad") is None and bench.score_change(new, old, "geekbench") is not None
+    assert "3DMark Steel Nomad was updated from 2.32 to 2.33, so its scores are not compared." in bench.look(new, old, {})
+    old.versions = {}                                   # an older result does not say it
+    assert bench.score_change(new, old, "steelnomad") is not None
+    tool.versions["geekbench"], ended = ["7.1.2", "7.1.2", "7.2.0"], []
+    worker = bench.Bench(tmp_path, tool, ["geekbench"])
+    worker.done.connect(lambda result, text: ended.append((result, text)))
+    worker.start(threaded=False)
+    assert ended[0][0] is None and "was updated during the test, from 7.1.2 to 7.2.0" in ended[0][1]
 
 
 def test_a_failed_steel_nomad_says_why():

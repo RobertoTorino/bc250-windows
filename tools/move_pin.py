@@ -62,6 +62,7 @@ KYTYPS5 = SUITE / "apps" / "kytyps5" / "kytyps5_manager" / "emulator.py"
 SHAD_ASSET = re.compile(r"shadps4-win64-sdl-(.+)\.zip")
 API = "https://api.github.com/repos/{repo}"
 TIMEOUT = 30
+GPG_TIMEOUT = 60
 
 SHA = "sha256:"
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -385,7 +386,8 @@ def signed_by(status: str) -> set[str]:
 
 def verify_signature(data: bytes, signature: bytes, key: bytes) -> None:
     """*signature* is a good signature of *data* by FFmpeg's release key (FFMPEG_FINGERPRINT). gpg checks it in a
-    keyring of its own that holds *key* alone, so the user's keyring stays as it is."""
+    keyring of its own that holds *key* alone, so the user's keyring stays as it is. A public key needs no gpg-agent, and Git
+    for Windows' gpg can wait forever for the one it starts."""
     gpg = git_tool("gpg")
     if not gpg:
         raise CheckError("gpg is needed to check FFmpeg's signature: Git for Windows brings it")
@@ -396,15 +398,14 @@ def verify_signature(data: bytes, signature: bytes, key: bytes) -> None:
         for name, content in (("key.asc", key), ("ffmpeg.tar.xz", data), ("ffmpeg.tar.xz.asc", signature)):
             (files / name).write_bytes(content)
         # Paths relative to the folder: Git for Windows' gpg is an MSYS program and reads C:\... as a relative path
-        base = [gpg, "--batch", "--no-tty", "--homedir", home.name]
-        subprocess.run([*base, "--import", "key.asc"], cwd=files, capture_output=True, check=False)
-        done = subprocess.run([*base, "--status-fd", "1", "--verify", "ffmpeg.tar.xz.asc", "ffmpeg.tar.xz"],
-                              cwd=files, capture_output=True, text=True, check=False)
-        gpgconf = git_tool("gpgconf")
-        if gpgconf:
-            subprocess.run([gpgconf, "--homedir", home.name, "--kill", "all"], cwd=files, capture_output=True,
-                           check=False)
-    if FFMPEG_FINGERPRINT not in signed_by(done.stdout):
+        base = [gpg, "--batch", "--no-tty", "--no-autostart", "--homedir", home.name]
+        try:
+            for step in (["--import", "key.asc"], ["--status-fd", "1", "--verify", "ffmpeg.tar.xz.asc", "ffmpeg.tar.xz"]):
+                status = subprocess.run([*base, *step], cwd=files, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                        check=False, timeout=GPG_TIMEOUT).stdout
+        except subprocess.TimeoutExpired as error:
+            raise CheckError(f"gpg gave no answer in {GPG_TIMEOUT} seconds") from error
+    if FFMPEG_FINGERPRINT not in signed_by(status):
         raise CheckError("the tarball has no good signature by FFmpeg's release key")
 
 

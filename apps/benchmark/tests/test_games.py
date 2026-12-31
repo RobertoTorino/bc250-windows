@@ -81,8 +81,8 @@ def answer(found: dict):
 def test_the_board_is_read_without_an_administrator():
     found = board.read(answer({"cores": 8, "threads": 16, "clock": 3200, "gpu": "BC-250 GPU", "driver": "40.7.216.117",
                                "memory": 8 * 2**30, "plan": "High performance",
-                               "limit": "    Current AC Power Setting Index: 0x00000064", "build": "26300.10253",
-                               "version": "26H2", "waiting": False, "file": "0123456789ABCDEF"}), SimpleNamespace(lines=lambda *_a: ANSWER))
+                               "build": "26300.10253",
+                               "version": "26H2", "waiting": False, "file": "0123456789ABCDEF"}), SimpleNamespace(lines=lambda *_a: ANSWER), lambda: 100)
     assert found == {"Cores": "8 cores, 16 threads", "GPU clock limit": "1800 MHz", "Memory split": "8192 MB",
                      "CPU clock limit": "100% of 3200 MHz, High performance", "Windows": "26H2 build 26300.10253",
                      "GPU driver": "40.7.216.117", "Driver file": "0123456789ab", "Update waiting": "No"}
@@ -90,5 +90,5 @@ def test_the_board_is_read_without_an_administrator():
 
 
 def test_no_answer_from_windows_is_dashes():
-    found = board.read(lambda *_a, **_k: type("Out", (), {"stdout": "not json"})(), SimpleNamespace(lines=lambda *_a: []))
+    found = board.read(lambda *_a, **_k: type("Out", (), {"stdout": "not json"})(), SimpleNamespace(lines=lambda *_a: []), lambda: 100)
     assert set(found.values()) == {"—"}

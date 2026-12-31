@@ -1,3 +1,8 @@
+Changelog: 31-12-2026 06:26:44
+
+Added. powerplan.py reads a value of the active power plan from Windows itself. powercfg's answer is in the language of Windows.
+Added. gamelog.py names the program that asked for a restart, from Windows' event 1074. It leaves the user's account and the PC's name out.
+
 Changelog: 31-12-2026 06:06:44
 
 Version 1.21.1.

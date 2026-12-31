@@ -5,12 +5,14 @@ start-up lines with the words fail and fault in them (read on Windows on BC-250,
 
 from __future__ import annotations
 
+import functools
 import re
+import sys
 from dataclasses import dataclass
 
 from .records import CRITICAL, ERROR, INFO, WARNING
 
-GPU, BOARD, DRIVE = "GPU driver", "Windows", "Drive"
+GPU, BOARD, DRIVE, NETWORK = "GPU driver", "Windows", "Drive", "Network"
 # Windows' own codes: a blue screen, or a report of the kernel that Windows survived
 CODES = {0x116: "the GPU did not recover from a timeout", 0x117: "GPU timeout", 0x141: "GPU timeout",
          0x1A8: "Black screen", 0x1B0: "the GPU driver failed", 0x1B8: "Black screen"}
@@ -20,11 +22,12 @@ _TROUBLE = re.compile(r"timeout seq \d+|^wddm: \*\*\*|\*\*\* TDR|engine fault|re
                       r"RestartFromTimeout(?::| succeeded| failed)|ResetFromTimeout(?::| failed)|ResetEngine node|start failed")
 _TIMEOUT = re.compile(r"timeout seq \d+ fence")
 _DRAWING = re.compile(r"^[0-9a-f]+:(err|warn|fixme):")
-_SENSE = re.compile(r"sense code was \((0x[0-9a-f]+)", re.IGNORECASE)
 _DRIVE_FAILED = {3, 4, 0xB}             # the medium, the hardware, or it gave up
-# The services sound, Bluetooth and the network need. Others stop at every shutdown, so those say nothing
-SERVICES = {"Windows Audio", "Windows Audio Endpoint Builder", "Bluetooth Support Service", "Bluetooth Audio Gateway Service",
-            "DHCP Client", "DNS Client", "WLAN AutoConfig"}
+# The services sound, Bluetooth and the network need, by the names that are the same in every language. Others stop at every
+# shutdown, so those say nothing
+SERVICES = {"audiosrv", "audioendpointbuilder", "bthserv", "btagservice", "dhcp", "dnscache", "wlansvc"}
+# Windows' two messages about memory that runs out, by their numbers, and their titles in English
+MEMORY = {0xC00002C8: "Virtual Memory Minimum Too Low", 0xC000012D: "Out of Virtual Memory"}
 _DOUBT = re.compile(r"\bfailed 0x(?!0+\b)|\bNOT (?:delivered|dispatched)\b|\bemergency\b|power lost")
 
 
@@ -45,23 +48,56 @@ def of_code(code: int, blue: bool) -> Finding:
                    f"Windows report 0x{code:X}")
 
 
-def of_event(provider: str, number: int, data: dict[str, str], text: str = "") -> Finding | None:
-    """*data*: the event's values by their names, or by "0", "1" and so on for an event without names. *text*: what Windows
-    says about it."""
+def _number(text: str) -> int:
+    try:
+        return int(text, 0)
+    except ValueError:
+        return 0
+
+
+def _service(value: str) -> str:
+    """A service's own name: the last value of its event, as the bytes of UTF-16."""
+    try:
+        return bytes.fromhex(value).decode("utf-16-le").partition("\0")[0].lower()
+    except ValueError:
+        return ""
+
+
+@functools.cache
+def memory_titles() -> tuple[str, ...]:
+    """The titles of Windows' messages about memory that runs out, in the language of Windows."""
+    if sys.platform != "win32":
+        return tuple(MEMORY.values())
+    import ctypes
+    kernel, found = ctypes.WinDLL("kernel32"), []
+    kernel.GetModuleHandleW.restype = ctypes.c_void_p
+    kernel.FormatMessageW.argtypes = [ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_wchar_p,
+                                      ctypes.c_uint32, ctypes.c_void_p]
+    for number, english in MEMORY.items():
+        words = ctypes.create_unicode_buffer(2048)      # "{the title}", and then the message. 0xA00: from ntdll, as it is
+        kernel.FormatMessageW(0xA00, kernel.GetModuleHandleW("ntdll.dll"), number, 0, words, len(words), None)
+        title = re.match(r"\{(.+?)\}", words.value)
+        found.append(title[1] if title else english)
+    return tuple(found)
+
+
+def of_event(provider: str, number: int, data: dict[str, str]) -> Finding | None:
+    """*data*: the event's values by their names, or by "0", "1" and so on for an event without names. What Windows says about
+    it is in the language of Windows, so that is not read."""
     values = list(data.values())
-    if provider == "Microsoft-Windows-StorPort" and number == 549 and (sense := _SENSE.search(text)):
+    if provider == "Microsoft-Windows-StorPort" and number == 549:
         # What the drive answered. 5: it does not know the question, 0 and 6: nothing is wrong (Windows on BC-250, 29-12-2026)
-        if int(sense[1], 16) in _DRIVE_FAILED:
+        if _number(data.get("SenseKey", "")) in _DRIVE_FAILED:
             return Finding(ERROR, DRIVE, "The drive reported an error")
         return Finding(INFO, DRIVE, "")
-    if provider == "Service Control Manager" and number in (7023, 7024, 7031, 7034) and values and values[0] in SERVICES:
+    if provider == "Service Control Manager" and number in (7023, 7024, 7031, 7034) and values and _service(values[-1]) in SERVICES:
         return Finding(ERROR, values[0], "The service stopped by itself")
     if provider == "Microsoft-Windows-NetworkProfile" and number == 10001:
-        return Finding(WARNING, "Network", "The network was gone")
+        return Finding(INFO, NETWORK, "")               # at every shutdown too, so events.py makes the finding
     if provider == "HidBth" and number == 2:
         return Finding(WARNING, "Devices", "A Bluetooth device dropped out")
     if (provider == "Microsoft-Windows-Resource-Exhaustion-Detector" and number == 2004
-            or provider == "Application Popup" and "virtual memory" in text.lower()):
+            or provider == "Application Popup" and values and any(title in values[0] for title in memory_titles())):
         return Finding(WARNING, BOARD, "The memory is almost full")
     if provider == "Microsoft-Windows-Kernel-Power" and number == 41:
         return Finding(CRITICAL, BOARD, "The board stopped without a normal shutdown")

@@ -46,6 +46,12 @@ KINDS = {"SWD#MMDEVAPI": "", "DISPLAY": "Monitor", "HID": "Controller, keyboard 
          "BTHENUM": "Bluetooth device", "BTHLE": "Bluetooth device"}      # "": the sound has its own look
 SAME = 3.0                              # s: one device reports itself several times
 ASKED_TO_STOP = {0xC000013A, 0xC0000142}        # Ctrl+C, and a program that starts while Windows closes
+LANGUAGES = {0xE0434352, 0xE06D7363}            # an error that a .NET or a C++ program did not catch
+
+
+def went_wrong(code: int) -> bool:
+    """Whether a program's exit code is an error of Windows. Any other number is the program's own business, -1 too."""
+    return 0xC0000000 <= code < 0xD0000000 and code not in ASKED_TO_STOP or code in LANGUAGES
 
 
 @dataclass(frozen=True)
@@ -133,9 +139,8 @@ class Story:
         self.looks = 0
 
     def ended(self, program: str, code: int) -> None:
-        """Windows' own error codes start at 0xC0000000. A small number is the program's own business."""
         self.looks = 0
-        bad = code >= 0xC0000000 and code not in ASKED_TO_STOP
+        bad = went_wrong(code)
         shown = f"0x{code:X}" if code > 0xFFFF else str(code)
         self.write(ERROR if bad else INFO, program, f"{program} ended with code {shown}.", f"Ended with error {shown}" if bad else "")
 

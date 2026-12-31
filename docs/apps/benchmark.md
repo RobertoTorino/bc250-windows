@@ -163,11 +163,11 @@ began. It keeps no picture of your screen.
 
 The app keeps the series after every step. When a series stops, a run hangs or the board restarts, you don't start
 over. Play then goes on with the runs that are left, after a new warm-up that does not count. The board must be the same
-as at the start of the series. Stop discards the saved series. Its runs that count stay on **Logs**.
+as at the start of the series. A series that stops because something is wrong also ends the game it started. Stop discards the saved series. Its runs that count stay on **Logs**.
 
 When the board restarted during a series, the line at the bottom says so at the next start of the app. What Windows logged
 about it goes to `restart-<date>.txt`, in the folder with the runs. That is a start without a normal shutdown, a blue screen,
-a GPU driver that stopped or a hardware error.
+a GPU driver that stopped or a hardware error. When a program asked for the restart, such as Windows Update, the file names it.
 
 The app writes every step of a series to `steps.log`, with its time. The file is in the folder
 `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds each key the app sends, each wait and each screen it saw or missed. It also
@@ -318,6 +318,9 @@ A test that you stop is not kept, but the tests that were done before it are. Th
 - **Geekbench 7**: the free version puts every result on geekbench.com, where everyone can see it. The app opens the result in your
   browser, reads the eleven scores from the screen and closes the page. The eleven scores together must give the total. If they don't, the app tries once more, and
   else keeps only the total of that run.
+
+The app keeps the version of both programs with their scores. An update can change a score without a new driver. So the app doesn't compare
+the scores of two versions, and **Where to look** says why. An update during the test stops it.
 
 At the start, Windows asks for your permission. The app needs it to turn on the driver's logs for each program, during the warm-up runs only, because writing
 them takes time. Without your permission the test runs as well, but without these logs.

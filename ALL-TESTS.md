@@ -4,13 +4,13 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4568 test functions (4568 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4580 test functions (4580 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
-| [apps/benchmark](#appsbenchmark) | 19 | 202 |  |
+| [apps/benchmark](#appsbenchmark) | 19 | 204 |  |
 | [apps/bios](#appsbios) | 7 | 63 |  |
 | [apps/bootloader](#appsbootloader) | 3 | 49 |  |
 | [apps/check](#appscheck) | 22 | 239 |  |
@@ -23,7 +23,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/garbage](#appsgarbage) | 2 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 68 |  |
 | [apps/loader](#appsloader) | 4 | 48 |  |
-| [apps/logwatch](#appslogwatch) | 12 | 137 |  |
+| [apps/logwatch](#appslogwatch) | 12 | 144 |  |
 | [apps/overlay](#appsoverlay) | 2 | 21 |  |
 | [apps/password](#appspassword) | 3 | 24 |  |
 | [apps/pcsx2](#appspcsx2) | 15 | 144 |  |
@@ -31,7 +31,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/quickfix](#appsquickfix) | 7 | 48 |  |
 | [apps/quiz](#appsquiz) | 5 | 36 |  |
 | [apps/rpcs3](#appsrpcs3) | 12 | 118 |  |
-| [apps/settings](#appssettings) | 3 | 38 |  |
+| [apps/settings](#appssettings) | 3 | 37 |  |
 | [apps/sftp](#appssftp) | 12 | 114 |  |
 | [apps/shadps4](#appsshadps4) | 17 | 161 |  |
 | [apps/ssd](#appsssd) | 5 | 46 |  |
@@ -40,7 +40,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 11 | 90 |  |
 | [apps/webcam](#appswebcam) | 11 | 108 |  |
 | [apps/xenia](#appsxenia) | 9 | 84 |  |
-| [core](#core) | 50 | 474 |  |
+| [core](#core) | 51 | 477 |  |
 | [dev/dash](#devdash) | 6 | 58 |  |
 | [dev/deps](#devdeps) | 6 | 128 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
@@ -52,8 +52,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 291 |  |
-| [tools](#tools) | 57 | 366 |  |
-| **All** | | **4568** | **0 s** |
+| [tools](#tools) | 57 | 367 |  |
+| **All** | | **4580** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -109,7 +109,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/benchmark
 
-202 tests in 19 files.
+204 tests in 19 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -174,6 +174,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_driver.py` | `test_play_asks_which_tests` |  |  | Play asks which tests. |
 | `test_driver.py` | `test_the_tiles_and_the_peaks` |  |  | The tiles and the peaks. |
 | `test_driver.py` | `test_steel_nomad_is_started_with_its_button` |  |  | Steel nomad is started with its button. |
+| `test_driver.py` | `test_the_button_of_steel_nomad_and_not_of_light` |  |  | Made-up screens: Steel Nomad Light was not seen in 3DMark on the board. |
+| `test_driver.py` | `test_a_test_that_was_updated_is_not_compared` |  |  | A test that was updated is not compared. |
 | `test_driver.py` | `test_a_failed_steel_nomad_says_why` |  |  | A failed steel nomad says why. |
 | `test_driver.py` | `test_a_running_test_is_marked_for_logwatch` |  |  | A running test is marked for logwatch. |
 | `test_driver.py` | `test_geekbench_is_read_from_its_page` |  |  | Geekbench is read from its page. |
@@ -1603,7 +1605,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/logwatch
 
-137 tests in 12 files.
+144 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1715,8 +1717,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_sources.py` | `test_a_connection_is_a_line_when_it_opens_and_when_it_is_gone` |  |  | A connection is a line when it opens and when it is gone. |
 | `test_sources.py` | `test_a_line_of_the_counters_has_every_column` |  |  | A line of the counters has every column. |
 | `test_sources.py` | `test_what_the_recorder_page_needs_more_is_at_the_end_of_the_line` |  |  | What the recorder page needs more is at the end of the line. |
-| `test_sources.py` | `test_what_went_wrong_is_a_finding` |  |  | What went wrong is a finding. |
+| `test_sources.py` | `test_what_went_wrong_is_a_finding` |  |  | Whatever the language of Windows: only its numbers and names are read. |
 | `test_sources.py` | `test_of_powershell_only_the_errors_are_asked_for` |  |  | Of powershell only the errors are asked for. |
+| `test_sources.py` | `test_a_service_that_says_nothing_has_no_finding` |  |  | A service that says nothing has no finding. |
+| `test_sources.py` | `test_an_error_of_powershell_without_its_command` |  |  | The labels are in the language of Windows, and the program's own line has the whole command, with a key in it. |
+| `test_sources.py` | `test_a_network_that_was_gone_is_told_when_it_is_back` |  |  | A network that was gone is told when it is back. |
+| `test_sources.py` | `test_a_network_that_stays_away_is_told_once` |  |  | A network that stays away is told once. |
+| `test_sources.py` | `test_the_network_goes_at_every_shutdown_and_start` |  |  | The network goes at every shutdown and start. |
+| `test_sources.py` | `test_a_shutdown_that_is_read_first_hides_no_earlier_loss` |  |  | The service reads each log by itself, so after a time without it the shutdown of the evening can come first. |
+| `test_sources.py` | `test_a_bluetooth_device_that_goes_with_a_shutdown_is_no_fault` |  |  | A bluetooth device that goes with a shutdown is no fault. |
 | `test_store.py` | `test_a_line_comes_back_as_it_went` |  |  | A line comes back as it went. |
 | `test_store.py` | `test_a_search_finds_a_part_of_a_word_the_newest_first` |  |  | A search finds a part of a word the newest first. |
 | `test_store.py` | `test_short_words_signs_and_quotes_are_looked_for_too` |  |  | Short words signs and quotes are looked for too. |
@@ -2288,7 +2297,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/settings
 
-38 tests in 3 files.
+37 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2313,7 +2322,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_board.py` | `test_this_pc_is_read_without_an_error` |  |  | Reads Windows itself, and changes nothing. |
 | `test_board.py` | `test_the_power_button_counts_at_once` |  |  | A value of the power plan needs no restart: the box says Off at once, and Undo all puts Sleep back. |
 | `test_board.py` | `test_game_bars_recording_needs_no_restart_and_no_administrator` |  |  | Windows turned it on again after a new GPU driver, and a benchmark ran with it (23-12-2026). |
-| `test_board.py` | `test_powercfgs_answer_is_read` |  |  | Powercfgs answer is read. |
 | `test_board.py` | `test_the_power_button_is_read_off_this_pc` |  |  | The real power plan, read only: one of the five actions Windows has. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
@@ -3160,7 +3168,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-474 tests in 50 files.
+477 tests in 51 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3324,6 +3332,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_gamelog.py` | `test_what_steam_passes_on_about_controllers_is_named` |  |  | What steam passes on about controllers is named. |
 | `test_gamelog.py` | `test_what_a_monitor_says_of_itself` |  |  | What a monitor says of itself. |
 | `test_gamelog.py` | `test_the_monitors_without_windows_own_names` |  |  | The line stays as it was when Windows gives no names, as in a session without a desktop. |
+| `test_gamelog.py` | `test_who_asked_for_a_restart_without_the_user_and_the_pc` |  |  | Who asked for a restart without the user and the pc. |
 | `test_gamepad.py` | `test_the_buttons_the_window_acts_on` |  |  | The buttons the window acts on. |
 | `test_gamepad.py` | `test_a_held_direction_repeats` |  |  | A held direction repeats. |
 | `test_gamepad.py` | `test_the_left_stick_moves_the_right_stick_does_not` |  |  | The left stick moves the right stick does not. |
@@ -3450,6 +3459,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_play.py` | `test_the_emulator_log_and_the_recording_keys_follow_the_game` |  |  | The emulator log (core's gamelog) begins with the controllers SDL sees and ends with the exit code; the recording keys (core's recorder) are looked at while the game runs and let go at its end. |
 | `test_play.py` | `test_the_emulator_log_gets_the_controllers_with_their_ids` |  |  | The emulator log gets the controllers with their ids. |
 | `test_play.py` | `test_without_a_controller_reader_the_log_says_the_controllers_were_not_read` |  |  | Without a controller reader the log says the controllers were not read. |
+| `test_powerplan.py` | `test_the_real_plan_is_read` |  |  | The real plan is read. |
+| `test_powerplan.py` | `test_off_windows_there_is_none` |  |  | Off windows there is none. |
 | `test_processes.py` | `test_find_gives_only_the_programs_processes` |  |  | Find gives only the programs processes. |
 | `test_processes.py` | `test_find_gives_nothing_when_windows_gives_no_list` |  |  | Find gives nothing when windows gives no list. |
 | `test_processes.py` | `test_tree_lists_children_before_their_parents` |  |  | Tree lists children before their parents. |
@@ -4605,7 +4616,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-366 tests in 57 files.
+367 tests in 57 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4822,6 +4833,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_move_pin.py` | `test_a_tarball_whose_signature_fails_is_not_pinned` |  |  | A tarball whose signature fails is not pinned. |
 | `test_move_pin.py` | `test_move_ffmpeg_writes_both_files_and_the_changelog` |  |  | Move ffmpeg writes both files and the changelog. |
 | `test_move_pin.py` | `test_gpg_is_found_where_git_for_windows_keeps_it` |  |  | gpg is not on Windows' PATH; Git for Windows brings one in its usr\bin. |
+| `test_move_pin.py` | `test_gpg_starts_no_agent_and_never_waits_forever` |  |  | Git for Windows' gpg can wait forever for the gpg-agent it starts. |
 | `test_move_requirement.py` | `test_the_new_cap_is_just_above_the_release` |  |  | The new cap is just above the release. |
 | `test_move_requirement.py` | `test_a_less_or_equal_cap_is_refused` |  |  | A less or equal cap is refused. |
 | `test_move_requirement.py` | `test_a_copy_is_the_requirement_written_out_whole` |  |  | A copy is the requirement written out whole. |

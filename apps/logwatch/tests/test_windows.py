@@ -56,7 +56,8 @@ def test_a_program_that_does_not_answer_is_told_once_with_how_long(told):
 
 
 @pytest.mark.parametrize(("code", "level", "finding"), [
-    (0, INFO, ""), (1, INFO, ""), (0xC0000005, ERROR, "Ended with error 0xC0000005"), (0xC000013A, INFO, "")])
+    (0, INFO, ""), (1, INFO, ""), (0xC0000005, ERROR, "Ended with error 0xC0000005"), (0xC000013A, INFO, ""),
+    (0xFFFFFFFF, INFO, ""), (0xE0434352, ERROR, "Ended with error 0xE0434352")])
 def test_the_end_of_a_program(told, code, level, finding):
     told.story.ended("game.exe", code)
     assert (told.lines[0][0], told.lines[0][3]) == (level, finding)

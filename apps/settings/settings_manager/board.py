@@ -10,13 +10,12 @@ from __future__ import annotations
 import json
 import logging
 import os
-import re
 import subprocess
 import time
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bc250_core import applog, processes, programs
+from bc250_core import applog, powerplan, processes, programs
 from bc250_core.platform import outside_bundle, powershell_argv, powershell_env
 
 from .catalog import BY_KEY, SETTINGS, Setting
@@ -66,12 +65,6 @@ def powercfg(*words: str) -> str:
     return done.stdout
 
 
-def power_value(answer: str) -> int | None:
-    """The plugged-in value in powercfg's answer to /qh: "Current AC Power Setting Index: 0x00000001"."""
-    found = re.search(r"Current AC Power Setting Index:\s*0x([0-9a-fA-F]+)", answer)
-    return int(found.group(1), 16) if found else None
-
-
 def task_command(setting: Setting, on: bool) -> list[str]:
     """The task that ends the setting's program once after every sign-in, as Windows' own account: no window shows."""
     system = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
@@ -96,7 +89,7 @@ class Registry:
         return (winreg.HKEY_CURRENT_USER if setting.user else winreg.HKEY_LOCAL_MACHINE), setting.path
 
     def _power(self, setting: Setting) -> bool:
-        """A value of the power plan, through powercfg. In the tests it is a value under *root*."""
+        """A value of the power plan. In the tests it is a value under *root*."""
         return bool(setting.power[0]) and not self.root
 
     def there(self, setting: Setting) -> bool:
@@ -118,11 +111,8 @@ class Registry:
         import winreg
         if setting.package:
             return int(_has_package(winreg.HKEY_CURRENT_USER, OWN_APPX, setting.package))
-        if self._power(setting):                # /qh: Windows hides the power button's setting from /q
-            try:
-                return power_value(powercfg("/qh", "SCHEME_CURRENT", *setting.power))
-            except OSError:
-                return None
+        if self._power(setting):
+            return powerplan.plugged_in(*setting.power)
         try:
             with winreg.OpenKey(*self._place(setting)) as key:
                 found = winreg.QueryValueEx(key, setting.value)[0]

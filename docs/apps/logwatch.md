@@ -126,7 +126,7 @@ Only what was recorded at least twice on a real board stands in this table. A na
 | The recording ends without a normal stop | Yes, with the time of its last sign | The recording was cut off |
 | Another program comes to the front | Yes, which one | System, search for `came to the front` |
 | The resolution or the scale of the screen changes | Yes, from what to what | System, search for `The screen changed` |
-| The network goes away | Yes | The network was gone |
+| The network goes away while the board is on | Yes, with how long it was gone | The network was gone |
 | The TV or monitor is disconnected | Yes, with its name | The name, with `is gone` |
 | Windows installs the GPU driver | Yes, every step | System, search for `Driver install` |
 | One of our own apps fails | Yes, the error | The app's name, with the error |

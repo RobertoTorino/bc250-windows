@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from logwatch_manager import events, findings, sources, startlog
-from logwatch_manager.records import CRITICAL, ERROR, INFO, WARNING
+from logwatch_manager.records import CRITICAL, ERROR, INFO, WARNING, Record
 
 NOW = datetime(2026, 12, 27, 14, 46).timestamp()
 
@@ -331,18 +331,93 @@ def test_what_the_recorder_page_needs_more_is_at_the_end_of_the_line():
     assert closed == [1]
 
 
-@pytest.mark.parametrize(("provider", "number", "data", "text", "level", "finding"), [
-    ("Microsoft-Windows-StorPort", 549, {}, "The sense code was (0x5,0x24,0x0).", INFO, ""),
-    ("Microsoft-Windows-StorPort", 549, {}, "The sense code was (0x3,0x11,0x0).", ERROR, "The drive reported an error"),
-    ("Service Control Manager", 7034, {"param1": "Windows Audio"}, "", ERROR, "The service stopped by itself"),
-    ("Microsoft-Windows-NetworkProfile", 10001, {"Name": "Network"}, "", WARNING, "The network was gone"),
-    ("Application Popup", 26, {"0": "x"}, "Windows - Virtual Memory Minimum Too Low", WARNING, "The memory is almost full"),
-    ("HidBth", 2, {"0": "x"}, "", WARNING, "A Bluetooth device dropped out")])
-def test_what_went_wrong_is_a_finding(provider, number, data, text, level, finding):
-    found = findings.of_event(provider, number, data, text)
+@pytest.mark.parametrize(("provider", "number", "data", "level", "finding"), [
+    ("Microsoft-Windows-StorPort", 549, {"SenseKey": "5"}, INFO, ""),
+    ("Microsoft-Windows-StorPort", 549, {"SenseKey": "0x3"}, ERROR, "The drive reported an error"),
+    ("Service Control Manager", 7034, {"param1": "Windows-Audio", "param2": "1", "2": "audiosrv".encode("utf-16-le").hex()}, ERROR,
+     "The service stopped by itself"),
+    ("Application Popup", 26, {"Caption": f"Windows - {findings.memory_titles()[0]}", "Message": "x"}, WARNING,
+     "The memory is almost full"),
+    ("HidBth", 2, {"0": "x"}, WARNING, "A Bluetooth device dropped out")])
+def test_what_went_wrong_is_a_finding(provider, number, data, level, finding):
+    """Whatever the language of Windows: only its numbers and names are read."""
+    found = findings.of_event(provider, number, data)
     assert (found.level, found.text) == (level, finding)
 
 
 def test_of_powershell_only_the_errors_are_asked_for():
     asked = events.query([events.SHELL, "System"], 0, True)
     assert asked.count(f"EventID={events.SHELL_ERROR}") == 1
+
+
+def test_a_service_that_says_nothing_has_no_finding():
+    maps = {"param1": "Windows Audio", "1": "MapsBroker".encode("utf-16-le").hex()}
+    assert findings.of_event("Service Control Manager", 7023, maps) is None
+    assert findings.of_event("Service Control Manager", 7023, {"param1": "Windows Audio"}) is None
+
+
+SHELL_CONTEXT = "        Host Application = C:\\Windows\\powershell.exe -Token geheim -File C:\\{0}.ps1\r\n        Scriptnaam = {1}\r\n"
+
+
+def test_an_error_of_powershell_without_its_command():
+    """The labels are in the language of Windows, and the program's own line has the whole command, with a key in it."""
+    data = [("ContextInfo", SHELL_CONTEXT.format("a", "C:\\Tools\\b.ps1")),
+            ("Payload", "Foutmelding = Cannot find path = x\r\nVolledige fout-id = PathNotFound,Get\r\n")]
+    record, _place = events.parse(event("Microsoft-Windows-PowerShell", 4100, 3, data, events.SHELL), "Context: geheim")
+    assert record.text == "PowerShell 4100: Cannot find path = x PathNotFound,Get In C:\\Tools\\b.ps1" and record.level == WARNING
+    data = [("ContextInfo", SHELL_CONTEXT.format("a", "")), ("Payload", "Foutmelding = Systeemfout.\r\n")]
+    record, _place = events.parse(event("Microsoft-Windows-PowerShell", 4100, 3, data, events.SHELL), "Context: geheim")
+    assert record.text == "PowerShell 4100: Systeemfout." and record.level == INFO
+
+
+HOME, LOOKING = "{a9b4}", "{4f8a}"
+
+
+def network(number, at, which=HOME):
+    return Record(at, INFO, "system", "Network", f"NetworkProfile {number}: x"), which
+
+
+def paused(at, text="Kernel-Power 109: x"):
+    return Record(at, INFO, "system", "Kernel-Power", text), ""
+
+
+def told(source, now, *found):
+    source._pauses(list(found))
+    return [(r.time, r.text, r.finding) for r in source._networks(now)]
+
+
+def test_a_network_that_was_gone_is_told_when_it_is_back():
+    source = events.Events({}, True, 4)
+    assert told(source, 1010, network(10001, 1000), network(10000, 1003, LOOKING), network(10000, 1005), network(10000, 1006)) == [
+        (1005, "The network is back after 5 seconds.", "The network was gone")]
+    assert told(source, 5000) == []
+
+
+def test_a_network_that_stays_away_is_told_once():
+    source = events.Events({}, True, 4)
+    assert told(source, 1030, network(10001, 1000)) == []
+    assert told(source, 1061) == [(1000, "The network was gone for more than 60 seconds.", "The network was gone")]
+    assert told(source, 1100) == []
+    assert told(source, 1310, network(10000, 1300)) == [(1300, "The network is back after 300 seconds.", "")]
+
+
+@pytest.mark.parametrize("pause", [980, 1030])
+def test_the_network_goes_at_every_shutdown_and_start(pause):
+    source = events.Events({}, True, 4)
+    assert told(source, 2000, network(10001, 1000), paused(pause)) == []
+    assert told(source, 2010, network(10000, 2000)) == []
+
+
+def test_a_shutdown_that_is_read_first_hides_no_earlier_loss():
+    """The service reads each log by itself, so after a time without it the shutdown of the evening can come first."""
+    source = events.Events({}, True, 4)
+    source._pauses([paused(9000)])
+    assert told(source, 9500, network(10001, 1000), network(10000, 1007)) == [
+        (1007, "The network is back after 7 seconds.", "The network was gone")]
+
+
+def test_a_bluetooth_device_that_goes_with_a_shutdown_is_no_fault():
+    lost = Record(1010, WARNING, "system", "Devices", "HidBth 2: x", "A Bluetooth device dropped out")
+    source = events.Events({}, True, 4)
+    assert source._pauses([(lost, "")])[0].finding == lost.finding
+    assert source._pauses([paused(1000), (lost, "")])[1].finding == ""

@@ -68,7 +68,7 @@ def test_a_run_with_upscaling_stops_the_series(tmp_path, qapp):
     done = []
     found.done.connect(lambda *args: done.append(args))
     found.start(threaded=False)
-    assert done == [(False, "The run had other settings: FSR2Enabled.")] and not found.copied
+    assert done == [(False, "The run had other settings: FSR2Enabled. The game was ended.")] and not found.copied
 
 
 def test_a_series_writes_its_steps(tmp_path, qapp):

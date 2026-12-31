@@ -232,6 +232,9 @@ def parse_events(xml: str) -> list[str]:
             except ValueError:
                 stamp = ""
         name = provider.get("Name", "") if provider is not None else ""
+        if (name, number) == ("User32", "1074"):        # who asked for a restart. The rest has the user's account and the PC's name
+            asked = re.search(r"([^\\/]+\.exe)\b", data[0], re.IGNORECASE) if data else None
+            data = [f"{asked[1]} asked for it" if asked else "asked for by a program"]
         lines.append(f"{stamp} {name} event {number}: {', '.join(data[:8])}".strip())
     return lines
 

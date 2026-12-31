@@ -1,5 +1,5 @@
 {
- "next": 342,
+ "next": 343,
  "apps": [
   {
    "number": 0,
@@ -767,6 +767,12 @@
      "text": "Decide whether the one red of the design, a temperature from 90 °C, stays.",
      "note": "Found by the comparison of 30-12-2026.\n\nDESIGN.md has red #c62828 as one exception (owner, 06-12-2026): a temperature from 90 °C in Win System Overlay. The app shows orange. The later rule says there is no red.\n\nTo decide: the exception goes out of DESIGN.md, or the app shows red.\n\nDone 30-12-2026, on the owner's word: the exception is out of DESIGN.md, theme.py and the wiki. The app shows orange, as before.",
      "done": "30-12-2026"
+    },
+    {
+     "id": 342,
+     "text": "Fix what windows-portable found in Logwatch, Game Benchmark and Nexus Dependencies.",
+     "note": "Handover of windows-portable, 31-12-2026: 12 points, each checked against the code and the logs of Windows on BC-250.\n\nBuilt: the FFmpeg pin (tools/move_pin.py), Logwatch's findings without Windows' language, exit codes, PowerShell's errors and the network at a shutdown, the game that stays open after a series that stops, Steel Nomad Light's button, the versions of 3DMark and Geekbench, the program that asked for a restart, and the CPU clock limit. Win Settings Manager read the power button in the same way as the CPU clock limit, so that is changed too.\n\nDifferent from the handover, because the board's logs say so: a network that Windows still looks at is told by its number, not by its name and description, which are always the same here. The message about memory that runs out stays, because Windows wrote it on 24-12-2026 and wrote no event 2004. The version of 3DMark and Geekbench comes from Windows' list of programs, because their files do not have it.\n\nSteel Nomad Light's button was tried with made-up screens only.\n\nbc250-bazzite has the fix for the game that stays open too, and bc250-bazzite and ps5-bazzite have the one of tools/move_pin.py.",
+     "done": "31-12-2026"
     }
    ]
   },

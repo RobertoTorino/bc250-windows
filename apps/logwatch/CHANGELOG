@@ -1,3 +1,10 @@
+Changelog: 31-12-2026 06:26:44
+
+Fixed. The findings of the drive, the services, the memory and the network no longer depend on the language of Windows.
+Fixed. The network was gone is a finding only while the board is on, with how long it was gone. A shutdown or a start gave one too. A network that stays away is told after 60 seconds. A Bluetooth device that drops out within a minute after a shutdown or a start is no finding anymore.
+Fixed. A program that ends with a number of its own, such as -1, no longer counts as a crash. An error that a .NET or a C++ program did not catch counts now.
+Fixed. A line about an error of PowerShell never has the command, in any language of Windows. It could hold a password or a key.
+
 Changelog: 31-12-2026 06:06:43
 
 Release 0.8.0.

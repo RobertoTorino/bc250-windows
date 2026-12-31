@@ -75,7 +75,7 @@ def test_a_run_with_other_settings_stops_the_series(machine, tmp_path, qapp):
     machine.wrong = {"VSync": "true"}
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(False, "The run had other settings: VSync.")]
+    assert seen["done"] == [(False, "The run had other settings: VSync. The game was ended.")] and not machine.on
     assert seen["ran"][-1][1:] == ("Refused", "71.5", "Other settings") and not found.copied
 
 
@@ -83,7 +83,7 @@ def test_a_board_that_changes_stops_the_series(machine, tmp_path, qapp):
     machine.boards = [dict(BOARD), dict(BOARD), {**BOARD, "Memory split": "4096 MB"}]
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(False, "The board changed: Memory split.")]
+    assert seen["done"] == [(False, "The board changed: Memory split. The game was ended.")] and machine.killed == 1
     assert len(found.copied) == 1 and seen["checked"][-1][1]["Memory split"] == "4096 MB"
 
 
@@ -106,7 +106,7 @@ def test_the_desktop_must_be_the_agreed_one(machine, tmp_path, qapp):
     machine.desktop = "Resolution: 3840 x 2160, Refresh rate: 120hz"
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
-    assert seen["done"] == [(False, "The game did not see a desktop of 1920 x 1080, Refresh rate: 60hz.")]
+    assert seen["done"] == [(False, "The game did not see a desktop of 1920 x 1080, Refresh rate: 60hz. The game was ended.")]
 
 
 def test_a_running_game_or_one_never_started_is_refused(machine, tmp_path, qapp):
@@ -114,6 +114,7 @@ def test_a_running_game_or_one_never_started_is_refused(machine, tmp_path, qapp)
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
     assert seen["done"] == [(False, "Shadow of the Tomb Raider is running. Quit it first.")]
+    assert machine.on and not machine.killed                            # the user's own game stays open
     machine.on = False
     machine.has_game = False
     found, seen = series(machine, tmp_path, qapp)
@@ -188,6 +189,7 @@ def test_what_windows_logged_about_a_restart(tmp_path, monkeypatch):
     argv, options = asked[0]
     assert argv[:3] == ["wevtutil", "qe", "System"] and options["creationflags"] == NO_WINDOW
     assert "Microsoft-Windows-WHEA-Logger" in argv[3] and "1970-01-01T00:00:01" in argv[3]
+    assert "EventID=1074" in argv[3]
     assert machine.restart_events(1.0) == "Windows logged no crash, driver reset or hardware error."
     assert machine.restart_events(1.0) == "Windows' System log could not be read."
 
@@ -295,7 +297,7 @@ def test_a_warm_up_without_gpu_values_stops_the_series(machine, tmp_path, qapp):
     found, seen = series(machine, tmp_path, qapp)
     found.start(threaded=False)
     assert seen["done"] == [(False, "The board gave no GPU power, GPU clock, GPU temp in the warm-up. "
-                                    "No run counts without them.")]
+                                    "No run counts without them. The game was ended.")]
     assert machine.runs == 1 and not found.copied
 
 
