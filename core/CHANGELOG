@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 07:14:32
+
+Version 1.22.0.
+
 Changelog: 31-12-2026 06:26:44
 
 Added. powerplan.py reads a value of the active power plan from Windows itself. powercfg's answer is in the language of Windows.

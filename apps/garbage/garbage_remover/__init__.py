@@ -6,7 +6,7 @@ APP_NAME = "Win Garbage Remover"
 APP_ID = "win-garbage"
 EXE_NAME = "Win-Garbage-Remover"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 from pathlib import Path
 

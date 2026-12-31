@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 07:14:30
+
+Release 0.24.0.
+
 Changelog: 31-12-2026 06:26:44
 
 Fixed. A series that stops because something is wrong ends the game it started. The game stayed open and kept the GPU busy. A game that you started stays open, and so does the game when you close the app.
