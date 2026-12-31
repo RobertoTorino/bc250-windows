@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 04:20:33
+
+Version 1.21.0.
+
 Changelog: 31-12-2026 03:21:12
 
 Added. full/view.py has CheckRow, a row of a list that is checked or not, for Win Garbage Remover. Its sizes are in full/design.py.
