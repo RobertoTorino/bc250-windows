@@ -118,7 +118,7 @@ The page **ACPI fix**:
 | Remove | deletes the boot entries and the fix's files on the EFI partition |
 | Status | reads the boot entries, the files on the EFI partition, this start's status and the start log. It changes nothing. |
 
-A chip on a button means that it changes the board. A shield means that it only needs an administrator. The box under
+A button in the accent color changes the board or asks for an administrator. The box under
 the buttons shows what the last action printed.
 
 The page **Start log** shows the last 16 starts that went through the fix, the newest first, after **Status** read

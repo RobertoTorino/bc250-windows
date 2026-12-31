@@ -39,9 +39,9 @@ function Link($path) { (New-Object -ComObject WScript.Shell).CreateShortcut($pat
 Write-Host '== 1. install'
 $rc = Run 'log1' @()
 Check 'exit 0' { $rc -eq 0 }
-Check 'Start-menu entry starts run.ps1 of this checkout, hidden' {
+Check 'Start-menu entry starts this checkout, without a terminal' {
     $l = Link $Menu
-    (Test-Path $Menu) -and $l.TargetPath -like '*\powershell.exe' -and $l.Arguments -like "*-WindowStyle Hidden*-File `"$App\run.ps1`"" -and $l.WorkingDirectory -eq $App
+    (Test-Path $Menu) -and $l.TargetPath -like '*\.venv-windows\Scripts\pythonw.exe' -and $l.Arguments -like "`"*\tools\start.pyw`" `"$App`"" -and $l.WorkingDirectory -eq $App
 }
 Check 'Desktop shortcut' { (Test-Path $Desk) -and (Link $Desk).Arguments -eq (Link $Menu).Arguments }
 Check 'the icon: an .ico around the 128 px PNG' {
@@ -50,8 +50,8 @@ Check 'the icon: an .ico around the 128 px PNG' {
     $b.Length -eq $png.Length + 22 -and $b[2] -eq 1 -and $b[4] -eq 1 -and $b[22] -eq 0x89 -and $b[23] -eq 0x50
 }
 Check 'the shortcuts use it' { (Link $Menu).IconLocation -eq "$Icon,0" }
-Check 'the Startup shortcut starts run.ps1 --hourly, hidden' {
-    (Test-Path $Hourly) -and (Link $Hourly).Arguments -like "*-WindowStyle Hidden*-File `"$App\run.ps1`" --hourly"
+Check 'the Startup shortcut starts the hourly check, without a terminal' {
+    (Test-Path $Hourly) -and (Link $Hourly).Arguments -like "`"*\tools\start.pyw`" `"$App`" --hourly"
 }
 Check 'nothing copied from the checkout' { -not (Get-ChildItem -Recurse -LiteralPath $env:LOCALAPPDATA -Filter *.py) }
 Check 'nothing written but the icon and the Start-menu entry' {       # Windows keeps its own caches in a Microsoft folder

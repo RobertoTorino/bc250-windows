@@ -312,7 +312,7 @@ class Recorder:
         for name, source in self.sources.items():
             try:
                 taken[name] = source() if source is not None else {}
-            except Exception:                               # a source going away at the end: nothing to report
+            except Exception:                               # silent: a source going away at the end
                 taken[name] = {}
         return taken
 

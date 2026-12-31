@@ -289,3 +289,13 @@ def test_every_page_fits(window, qapp, size):
                 if widget.isVisible():
                     bottom = widget.mapTo(window, widget.rect().bottomLeft()).y()
                     assert bottom < window.message.geometry().top(), (window.pages[number].name, key, widget.text())
+
+
+def test_what_starts_a_run_is_colored_while_windows_asks_for_an_administrator(window):
+    starts = [*window.overview.starts.values(), *window.tests.buttons()]
+    assert len(starts) == 4 + len(TESTS) and len(window.plays) == 3
+    window._admin_allowed = True
+    for on in (False, True):
+        window.prefs.set("privacy/run_as_admin", on)
+        window._on_setting_changed("privacy/run_as_admin")
+        assert {button.colored for button in starts} == {play.lit for play in window.plays} == {on}

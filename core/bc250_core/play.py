@@ -15,8 +15,8 @@ still does what the emulator does with it.
 A game that is no longer there (missing(): renamed, moved or deleted) is not started: the
 app's play mode shows core's gone screen instead (owner, 01-11-2026).
 
-launcher() is what a shortcut starts: the app's program in a release, its run.ps1 from the checkout (in a hidden
-PowerShell window: Steam cannot set PYTHONPATH). Windows only; the standard library, core's gamepad reader and its notice."""
+launcher() is what a shortcut starts: the app's program in a release, tools\\start.pyw from the
+checkout (checkout_start(): no terminal, and Steam cannot set PYTHONPATH). Windows only; the standard library, core's gamepad reader and its notice."""
 
 from __future__ import annotations
 
@@ -36,7 +36,6 @@ POLL = 0.05                     # s between two looks at the controller and the 
 WINDOWS_EVERY = 0.5             # s between two looks at the emulator's windows, for run(windows=)
 CHORD = ("back", "leftshoulder", "rightshoulder")    # SDL's names of View, LB and RB
 FLAG = "--play"                 # the app's argument for its play mode
-POWERSHELL = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
 QUIT_HINT = "In the game, hold View, LB and RB together to quit."
 # The notice over the game once the chord is held (owner, 05-11-2026: show that the game is being quit), and the
 # least time it shows: an emulator that closes at once would take it away before it could be read
@@ -44,14 +43,22 @@ CLOSING = ("Closing the game", "View, LB and RB were held.")
 SHOWN = 1.0
 
 
+def checkout_start(app_root: Path, wait: bool = False) -> tuple[str, list[str]]:
+    """(the program, its arguments) that starts the app in *app_root* from the checkout without a terminal: the venv's
+    pythonw with tools\\start.pyw. *wait*: it ends when the app ends, for Steam."""
+    repo = next((folder for folder in app_root.parents if (folder / "tools" / "start.pyw").is_file()), app_root.parent)
+    return str(Path(sys.executable).with_name("pythonw.exe")), [str(repo / "tools" / "start.pyw"),
+                                                                *(["--wait"] if wait else []), str(app_root)]
+
+
 def launcher(app_root: Path, frozen: bool | None = None, program: str | None = None) -> tuple[str, list[str]]:
     """(the program a shortcut starts, the arguments before the emulator's): the app's own program with --play in a
-    release (*frozen*: built with PyInstaller), its run.ps1 in a hidden PowerShell window from the checkout."""
+    release (*frozen*: built with PyInstaller), checkout_start() from the checkout."""
     frozen = getattr(sys, "frozen", False) if frozen is None else frozen
     if frozen:
         return program or sys.executable, [FLAG]
-    return POWERSHELL, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File",
-                        str(app_root / "run.ps1"), FLAG]
+    program, before = checkout_start(app_root, wait=True)
+    return program, [*before, FLAG]
 
 
 def launch_options(before: Sequence[str], options: str) -> str:
@@ -60,8 +67,9 @@ def launch_options(before: Sequence[str], options: str) -> str:
 
 
 def programs(exe_name: str) -> set[str]:
-    """The program names (in lower case) a shortcut of the app's play mode starts: the app's own, or PowerShell."""
-    return {f"{exe_name}.exe".lower(), "powershell.exe"}
+    """The program names (in lower case) a shortcut of the app's play mode starts: the app's own, or the
+    checkout's pythonw (PowerShell in a shortcut made before)."""
+    return {f"{exe_name}.exe".lower(), "pythonw.exe", "powershell.exe"}
 
 
 def played(exe: str, options: str, app_root: Path) -> bool:
@@ -235,8 +243,8 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
         names = None
         try:
             names = getattr(source, "described", source.names)() if source is not None else None
-        except Exception:  # noqa: BLE001  (the controllers then not read)
-            pass
+        except Exception as error:  # noqa: BLE001  (the controllers then not read)
+            log(f"Play: the names of the controllers could not be read ({error}).")
         gamelog.begin(command, names, game=str(command[-1]) if len(command) > 1 else "", started=process.pid)
     if recorder is not None:
         recorder.begin()
@@ -289,8 +297,8 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
             try:
                 if done:
                     done()
-            except Exception:  # noqa: BLE001  (closing never fails the play mode)
-                pass
+            except Exception as error:  # noqa: BLE001  (closing never fails the play mode)
+                log(f"Play: a part of the play mode did not close ({error}).")
     log(f"Play: the emulator ended (exit code {process.returncode}).")
     if gamelog is not None:
         gamelog.end(process.returncode or 0, stopped=asked is not None)

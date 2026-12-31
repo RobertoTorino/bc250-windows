@@ -84,6 +84,7 @@ def test_rescue_turns_on_and_off(qapp):
     page.refresh()
     assert [page.boxes[name].value for name in page.BOXES] == ["None", "Off", "0"]
     assert page.on_button.isEnabled() and not page.off_button.isEnabled()
+    assert page.on_button.colored and page.off_button.colored
     page.on_button.click()
     assert page.boxes["Controller service"].value == "Runs" and "Connect" in page.hint
     assert not page.on_button.isEnabled() and page.off_button.isEnabled()

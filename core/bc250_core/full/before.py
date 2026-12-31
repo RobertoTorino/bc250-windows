@@ -104,6 +104,9 @@ class CheckDialog(QDialog):
         self.cancel_button = self.buttons.addButton("Cancel", role)
         self.cancel_button.clicked.connect(self.reject)
         layout.addWidget(self.buttons)
+        for box in self.boxes:
+            box.toggled.connect(self.color_button)
+        self.color_button()
         self.close_button.setDefault(True)
         self.close_button.setFocus()
 
@@ -115,6 +118,10 @@ class CheckDialog(QDialog):
 
     def chosen(self) -> list[Program]:
         return [program for program, box in zip(self.programs, self.boxes) if box.isChecked()]
+
+    def color_button(self) -> None:
+        """The first button is colored while a checked row asks Windows for an administrator."""
+        popups.color(self.close_button, any("administrator" in program.note for program in self.chosen()))
 
     def close_and_play(self) -> None:
         for program, box in zip(self.programs, self.boxes):

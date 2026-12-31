@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 from collections.abc import Callable
 
+from bc250_core import applog
+
 from .inputs import PadState, Vibration
 
 # What SDL reads when it starts, and what pygame sets itself: in the environment only while SDL starts, so a
@@ -64,8 +66,8 @@ class PygameSource:
             if self.controller.is_controller(index):
                 pad = self.controller.Controller(index)
                 self.pads[pad.id] = pad
-        except Exception:  # noqa: BLE001  (a pad that cannot be opened is left alone)
-            pass
+        except Exception as error:  # noqa: BLE001  (a pad that cannot be opened is left alone)
+            applog.once(f"A controller could not be opened: {type(error).__name__}: {error}")
 
     def _first(self):
         return next(iter(self.pads.values()), None)
@@ -101,7 +103,7 @@ class PygameSource:
                 pad.rumble(vibration.left, vibration.right, max(1, vibration.duration_ms))
             else:
                 pad.stop_rumble()
-        except Exception:  # noqa: BLE001  (a pad without motors)
+        except Exception:  # noqa: BLE001  (silent: a pad without motors)
             pass
 
     def close(self) -> None:
@@ -109,13 +111,14 @@ class PygameSource:
         try:
             self.controller.quit()
             self.pygame.display.quit()
-        except Exception:  # noqa: BLE001  (closing never fails the app)
-            pass
+        except Exception as error:  # noqa: BLE001  (closing never fails the app)
+            applog.once(f"The controllers were not let go: {type(error).__name__}: {error}")
 
 
 def open_source(factory: Callable[[], object] = PygameSource) -> object | None:
     """The controller source; None when pygame-ce or SDL cannot start (the stream then has the keyboard only)."""
     try:
         return factory()
-    except Exception:  # noqa: BLE001  (no pygame-ce, or no SDL)
+    except Exception as error:  # noqa: BLE001  (no pygame-ce, or no SDL)
+        applog.once(f"The controllers cannot be read: {type(error).__name__}: {error}")
         return None

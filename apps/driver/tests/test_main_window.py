@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window offscreen: core's template with its two pages, the driver it reads, the switch for the driver's logs and
+"""The window offscreen: core's template with its three pages, the driver it reads, the switch for the driver's logs and
 the practice. No test starts the elevated copy."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from bc250_core.full import popups
 from bc250_core.full.pages import PagedWindow
 from bc250_core.sensors import Reading
 from gpu_driver import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, driver, mock, recovery
-from gpu_driver.main_window import FOOTER, LOGS_OFF, LOGS_ON, MOCK, MainWindow
+from gpu_driver.main_window import FOOTER, LOGS_OFF, LOGS_ON, MOCK, PRACTICE_PAGE, MainWindow
 
 
 class Sensors:
@@ -75,10 +75,12 @@ def test_the_window_is_the_suites_template(made):
     window.resize(1280, 720)
     window.show()
     assert isinstance(window, PagedWindow) and window.windowTitle() == APP_NAME
-    assert [page.name for page in window.pages] == ["Driver", "Practice"] and window.footer.text() == FOOTER
+    assert [page.name for page in window.pages] == ["Driver", "Settings", "Practice"] and window.footer.text() == FOOTER
     assert window.logo.isVisible() and window.logo.renderer.isValid()       # the Nagi logo
+    assert (window.title.x() < window.divider.x() < window.footer.x() < window.logo.x()         # | Powered by Nagi
+            and window.logo.geometry().bottom() < window.stack.y())
     window.grab()
-    window.open_page(1)
+    window.open_page(PRACTICE_PAGE)
     assert window.buttons[mock.INSTALL].isVisible() and not window.record_button.isVisible()
     window.grab()
 
@@ -94,6 +96,7 @@ def test_the_boxes_show_the_driver(made, reading, word, version):
     assert (window.driver_box.value, window.version_box.value) == (word, version)
     assert reading[1] in window.version_box.toolTip()
     assert window.record_button.isEnabled() == (reading[0] in (driver.RIGHT, driver.OTHER))
+    assert window.record_button.lit and window.stop_button.lit          # Windows asks for an administrator
 
 
 def test_a_failed_reading_is_said(made):
@@ -109,15 +112,15 @@ def test_the_logs_follow_the_registry(made):
     left = [0]
     window = made(left=lambda: left[0], count=lambda: 3)
     assert (window.logs_box.value, window.files_box.value, window.hint) == ("Off", "3", LOGS_OFF)
-    assert not window.stop_button.isEnabled() and not window.record_button.lit
+    assert not window.stop_button.isEnabled()
     left[0] = 58
     window.look()
     assert (window.logs_box.value, window.hint) == ("On, 58 min", LOGS_ON)
-    assert window.stop_button.isEnabled() and window.record_button.lit
-    window.open_page(1)
+    assert window.stop_button.isEnabled()
+    window.open_page(PRACTICE_PAGE)
     left[0] = 0
     window.look()                                               # the other page keeps its own hint
-    assert window.hint == window.pages[1].hint
+    assert window.hint == window.pages[PRACTICE_PAGE].hint
     window.open_page(0)
     assert window.hint == LOGS_OFF
 

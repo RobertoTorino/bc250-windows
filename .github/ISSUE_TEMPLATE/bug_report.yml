@@ -39,6 +39,9 @@ body:
         - settings
         - logwatch
         - garbage
+        - compute
+        - vram
+        - cec
     validations:
       required: true
   - type: textarea

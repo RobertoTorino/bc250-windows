@@ -55,6 +55,7 @@ driver ships with Windows. The app asks first, and then Windows asks for an admi
 app's only administrator step.
 
 Windows keeps a device for each USB port. So you press **Allow access** once for each port you plug the camera into.
+The button has the accent color, because it changes the board.
 On a port that has the driver, the button is gray. The driver stays on that port when you remove the app.
 
 ## The firmware

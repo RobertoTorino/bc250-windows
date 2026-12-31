@@ -16,6 +16,8 @@ from collections.abc import Callable
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QImage
 
+from bc250_core import applog
+
 from . import ice
 from .auth import Account, AuthError
 from .net import HttpError
@@ -68,7 +70,8 @@ class FrameConverter:
             frame, arrived = item
             try:
                 image = self.convert(frame)
-            except Exception:  # noqa: BLE001  (a frame that cannot be converted is skipped)
+            except Exception as error:  # noqa: BLE001  (a frame that cannot be converted is skipped)
+                applog.once(f"A picture of the stream was skipped: {type(error).__name__}: {error}")
                 continue
             self.deliver(image, int(frame.pts or 0), arrived)
 
@@ -162,8 +165,8 @@ class Stream(QObject):
         def audio(frame) -> None:
             try:
                 self.sound.emit(sound(frame))
-            except Exception:  # noqa: BLE001  (a frame that cannot be resampled is skipped)
-                pass
+            except Exception as error:  # noqa: BLE001  (a frame that cannot be resampled is skipped)
+                applog.once(f"A piece of the stream's sound was skipped: {type(error).__name__}: {error}")
         return Events(video=video, audio=audio, ready=self.ready.emit,
                       closed=lambda reason: threading.Thread(target=self._end, args=(reason,), daemon=True).start(),
                       dialog=self.dialog.emit, vibration=self.vibration.emit, log=self.log.emit)

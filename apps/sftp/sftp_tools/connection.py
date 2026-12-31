@@ -111,7 +111,7 @@ def connect_ssh(
                 # Clean up client before raising
                 try:
                     client.close()
-                except Exception:
+                except Exception:               # silent: the error that ended the connection is the one that counts
                     pass
             raise
         except Exception as error:
@@ -120,7 +120,7 @@ def connect_ssh(
             if client_to_close is not None:
                 try:
                     client_to_close.close()
-                except Exception:
+                except Exception:               # silent: the error that ended the connection is the one that counts
                     pass
 
             # If we have retries left, wait and try again

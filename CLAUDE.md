@@ -10,8 +10,6 @@
 - Windows on PS5: still to be started
 - Windows on ROG XBOX Ally X: paused for the moment
 
-**What another suite can use.** An improvement that another suite can use goes into Nexus Improvements, in the same change as the code. Add it to `dev/improvements/issues.json` of the suite it was made in, with `"copy": true`, so it stands under To copy. Name the suites that need it and the files to copy. This replaces the old `IMPROVEMENTS.md` and `CHANGES.md`.
-
 **System settings.** A change to a system's settings is made by our own program, never by hand. It is documented: what it changes, what else stops working, and how to undo it.
 
 1. Play a nice sound when your work is finished or if you have to stop for a question.
@@ -20,7 +18,6 @@
     - the wiki: the app's chapter and every other chapter that names what changed
     - the website: the app's line in Nexus Website's `copy.md`, and the article written into `bc250-suite`
     - the CHANGELOGs: an entry with its kind for each part that changed, the website's included
-    - Nexus Improvements (`dev/improvements/issues.json`): under To copy, what the other suites need to copy
     - `portal/apps.toml`: the app's entry, and its `board_change` matching the wiki box
     - the READMEs, the home page and the apps lists
     - the Privacy page and the disclaimer: every app that goes over the network, and every name that belongs to someone else
@@ -35,36 +32,26 @@
 9. When code changes, search the whole wiki for the changed files and the names they define, and correct every mention, not only the app's own chapter. `tools/check_wiki.py` lists the sections that name a changed file, and `tools/tests/test_wiki_names.py` fails on a name the wiki gives that is gone.
 10. Every change gets a CHANGELOG entry: the root one for suite-wide changes, otherwise the app's, core's, portal's or dev app's. Format: a `Changelog: DD-MM-YYYY HH:MM:SS` line, a blank line, then plain sentences, newest first. Use Europe/Amsterdam time: `python3 -c "import datetime, zoneinfo; print(datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Amsterdam')).strftime('%d-%m-%Y %H:%M:%S'))"` (on Windows with `.venv-windows/Scripts/python.exe`; never `TZ=Europe/Amsterdam date`). Every CHANGELOG entry starts with its kind: `Breaking.` (major), `Added.` (minor) or `Fixed.` (patch), 0.x apps too.
 11. NRT works out versions from the CHANGELOG kinds since the last tag. `dev/` apps are never released.
-12. `VERSION` is the single source of an app's version. Copies in code (`__version__`, shell `VERSION=`, pyproject, Cargo) must match: `tools/check_versions.py`.
-13. An app's README has a short introduction, then "How to install and use it: [<app name> in the wiki](https://robertotorino.github.io/<project-name>/apps/<key>/).", then its License section (in bc250-bazzite the address is `https://robertotorino.github.io/<project-name>/apps/<key>/`, in bc250-windows `https://robertotorino.github.io/<project-name>/apps/<key>/`). Badges, install blocks and license notices stay.
-14. Keep the wiki current: new information, ways of working or logic go into its chapter in the same change as the code, written for the person using it. The handover names the chapters changed. Nexus's tooling is documented on the Nexus page (`nexus/docs/`); the projects document their own copies in their own wikis.
-15. An app that changes how the board runs is marked `changes_board` and the portal asks first. Frame it as standard caution: the apps are software-only and reversible. Every such app has a `board_change` in `portal/apps.toml`: a few plain sentences, written from the code, on what it touches, what stays after a reboot or power off, what it never touches and how it is undone. The tile tooltip shows it under "Changes the board". The app's wiki chapter opens with the same text, word for word, in a `!!! warning "Changes the board"` box after the title. Rewrite both together; `tools/check_manifest.py` compares them. The portal's question before such an app keeps "Read the app's manual first and know how to undo the change." and "Read their manuals first."
-16. Shared code comes from core (bundled per app). On Windows the installer puts the program in the suite's folder under `%LOCALAPPDATA%`, and writes a Start-menu entry and an optional Desktop shortcut. On Bazzite it writes a launcher in `~/.local/bin` whose exec line names the app's python, a menu entry and an optional Desktop icon. Every app and every `portal/apps.toml` entry has an installer test, run by CI (`tools/tests/test_installer_tests.py` checks it). It is `tools/installer-tests/<name>.ps1` in the Windows suites and `<name>.sh` in the Bazzite suites.
-17. An app's icons are copies of its category's icon: `icons/categories.toml` assigns them and `tools/sync_icons.py` writes them.
-18. A new app's name carries the device prefix: "PS5 <Name>" in bazzite-console, "BC-250 <Name>" in bc250-bazzite, "Win <Name>" in bc250-windows. bc250-windows's tags start with `win-`, and its development apps are named "Nexus <Name> for Windows".
-19. A suite keeps the design of its system. Bazzite suites use the Bazzite design (purple), the Windows suites their own, Nexus its own (`nexus/docs/stylesheets/nexus.css`). bc250-windows uses Windows design: near-black with one amber, theme `portable`, and Windows Portable's logo. Never carry one system's design to another. `dev/` apps use Nexus's names and design (teal, theme `NEXUS`, icon from `tools/make_icons.py`).
-20. Text: every text file is LF in git and in the working tree (`* text=auto eol=lf`). On Windows, check line endings by counting bytes in Python.
-21. A checkout with `core.fileMode=false` records new files as 100644. Run `tools/fix-modes.sh` before committing so every `.sh` is executable; CI fails otherwise.
-22. One venv per OS at the repo root, `.venv-linux/` and `.venv-windows/`; `./test.sh` picks it. The system `python3` has no PyQt6. Create one with `python3 -m venv .venv-linux && .venv-linux/bin/python -m pip install -r requirements-dev.txt` (Windows, Git Bash: `py -m venv .venv-windows && .venv-windows/Scripts/python.exe -m pip install -r requirements-dev.txt`).
-23. Tests keep settings in a temp folder (conftest fixtures turn them into .ini files) and never write to the Windows registry.
-24. Keep path and link case exact: Linux and GitHub are case-sensitive.
-25. `./test.sh` runs core, tools and `dev/` everywhere, and only the suites whose `SYSTEM` matches (`NEXUS_SYSTEM=bazzite` or `windows` picks by hand).
-26. Install missing tooling right away and go on (`winget install` on Windows, `brew install` on Bazzite, or a distrobox); never ask first and never work around it. A tool needed more than once is installed for good and listed under The development machine in the Development chapter (`docs/development/index.md`) in each suite, and in `nexus/docs/machine.md` in Nexus. Delete scratch files as soon as they are not needed. On Linux, put anything large under `/var/tmp` and remove it when done; never leave large files under `/tmp/claude-<uid>`.
-27. Code reads like the code around it: the same comment density, naming and idiom. Docs are plain, short sentences for the person using the tool, as `.claude/writing.md` describes. Run `python3 tools/text_check.py --details FILE` on new text. CHANGELOG entries don't go through the text check.
-28. American English in everything written: color, gray, center, canceled, license, catalog, labeled, behavior, authorized, afterward, toward, anymore; **check** and **uncheck** a box; **ID**. Identifiers, settings keys, file names and recorded data keep their spelling.
-29. Pictures are WebP wherever WebP is accepted. A PNG stays only where WebP isn't accepted: a favicon, the `-128.png` menu and Desktop icons, the source drawings in `icons/` and `nexus/images/`, and pictures a ported tool brought with it.
-30. The manual (`docs/`, built with MkDocs) is called "the wiki" in user-facing text. The header link and the Home page's footer say Wiki. The repository's own GitHub wiki stays unused.
-31. A rewrite keeps every command, path, number, link, limit, parsed string, settings key and the disclaimer. Headings stay word for word. Button and field labels change only to correct their English, with tests and wiki changing along. A wrong fact is corrected and named in the CHANGELOG.
-32. No version or build numbers in new text, except where the text is about that version.
-33. An app never deletes anything of the user's on its own. It shows core's `keep.py` page first: a row each with its size, marked Delete at first, A turns one to Keep, X deletes the rows still marked Delete, B deletes nothing.
-34. Install every app through the portal, so what is installed stays in step. A portal run from a checkout installs the released apps from that checkout.
-35. The portal installs as a copy in the home folder, with no `/opt` and no sudo, admin or adminstrator.
-36. Core is bundled per app at release time. The suite's shared venv holds only PyQt6 and pygame-ce. `dev/` apps carry `.checkout-only`, import core directly and are no portal tiles. The portal never installs them. Its Development tab has one tile that starts Nexus Dashboard through the launcher of its own `install.sh`.
-37. Data an app's package reads sits in the package or beside it in the app folder. `docs/development/architecture.md` has the steps for a new app.
-38. System-wide packages' updates and security fixes are the system's. Our own code and the Python packages in our apps' environments are ours. An rpm-ostree change is active after a restart, which Nexus Deps advises and never does.
-39. GitHub's Latest release is the newest portal. The Windows suite's `release.yml` never makes it, and Nexus's `docs.yml` publishes its wiki.
-40. `.claude/text-decisions.md` holds the owner's decisions on the text. The `/rewrite-text` command rewrites text with its workflow.
-41. The root `VERSION` is Nexus's own, bumped by NRT (Nexus Release Tool).
-42. Before a change to a window's design, show a screenshot of the proposal and wait for the decison of the owner.
-43. On Windows, podman is installed inside WSL (Ubuntu), not on Windows' PATH. Never install it again. Run the text check inside WSL: `wsl -e bash -lc "cd /mnt/c/Projects/<repo> && python3 tools/text_check.py --details FILE"`.
-44. Work that is not suite work becomes a derived project with its own rules.
+12. An app's README has a short introduction, then "How to install and use it: [<app name> in the wiki](https://robertotorino.github.io/<project-name>/apps/<key>/).", then its License section (in bc250-bazzite the address is `https://robertotorino.github.io/<project-name>/apps/<key>/`, in bc250-windows `https://robertotorino.github.io/<project-name>/apps/<key>/`). Badges, install blocks and license notices stay.
+13. Keep the wiki current: new information, ways of working or logic go into its chapter in the same change as the code, written for the person using it. The handover names the chapters changed. Nexus's tooling is documented on the Nexus page (`nexus/docs/`); the projects document their own copies in their own wikis.
+14. A new app's name carries the device prefix: "PS5 <Name>" in bazzite-console, "BC-250 <Name>" in bc250-bazzite, "Win <Name>" in bc250-windows. bc250-windows's tags start with `win-`, and its development apps are named "Nexus <Name> for Windows".
+15. A checkout with `core.fileMode=false` records new files as 100644. Run `tools/fix-modes.sh` before committing so every `.sh` is executable; CI fails otherwise.
+16. One venv per OS at the repo root, `.venv-linux/` and `.venv-windows/`; `./test.sh` picks it. The system `python3` has no PyQt6. Create one with `python3 -m venv .venv-linux && .venv-linux/bin/python -m pip install -r requirements-dev.txt` (Windows, Git Bash: `py -m venv .venv-windows && .venv-windows/Scripts/python.exe -m pip install -r requirements-dev.txt`).
+17. Tests keep settings in a temp folder (conftest fixtures turn them into .ini files) and never write to the Windows registry.
+18. Keep path and link case exact: Linux and GitHub are case-sensitive.
+19. `./test.sh` runs core, tools and `dev/` everywhere, and only the suites whose `SYSTEM` matches (`NEXUS_SYSTEM=bazzite` or `windows` picks by hand).
+20. Install missing tooling right away and go on (`winget install` on Windows, `brew install` on Bazzite, or a distrobox); never ask first and never work around it. A tool needed more than once is installed for good and listed under The development machine in the Development chapter (`docs/development/index.md`) in each suite, and in `nexus/docs/machine.md` in Nexus. Delete scratch files as soon as they are not needed. On Linux, put anything large under `/var/tmp` and remove it when done; never leave large files under `/tmp/claude-<uid>`.
+21. Code reads like the code around it: the same comment density, naming and idiom. Docs are plain, short sentences for the person using the tool, as `.claude/writing.md` describes. Run `python3 tools/text_check.py --details FILE` on new text. CHANGELOG entries don't go through the text check.
+22. American English in everything written: color, gray, center, canceled, license, catalog, labeled, behavior, authorized, afterward, toward, anymore; **check** and **uncheck** a box; **ID**. Identifiers, settings keys, file names and recorded data keep their spelling.
+23. The manual (`docs/`, built with MkDocs) is called "the wiki" in user-facing text. The header link and the Home page's footer say Wiki. The repository's own GitHub wiki stays unused.
+24. A rewrite keeps every command, path, number, link, limit, parsed string, settings key and the disclaimer. Headings stay word for word. Button and field labels change only to correct their English, with tests and wiki changing along. A wrong fact is corrected and named in the CHANGELOG.
+25. No version or build numbers in new text, except where the text is about that version.
+26. Install every app through the portal, so what is installed stays in step. A portal run from a checkout installs the released apps from that checkout.
+27. The portal installs as a copy in the home folder, with no `/opt` and no sudo, admin or adminstrator.
+28. System-wide packages' updates and security fixes are the system's. Our own code and the Python packages in our apps' environments are ours. An rpm-ostree change is active after a restart, which Nexus Deps advises and never does.
+29. GitHub's Latest release is the newest portal. The Windows suite's `release.yml` never makes it, and Nexus's `docs.yml` publishes its wiki.
+30. `.claude/text-decisions.md` holds the owner's decisions on the text. The `/rewrite-text` command rewrites text with its workflow.
+31. The root `VERSION` is Nexus's own, bumped by NRT (Nexus Release Tool).
+32. Before a change to a window's design, show a screenshot of the proposal and wait for the decison of the owner.
+33. On Windows, podman is installed inside WSL (Ubuntu), not on Windows' PATH. Never install it again. Run the text check inside WSL: `wsl -e bash -lc "cd /mnt/c/Projects/<repo> && python3 tools/text_check.py --details FILE"`.
+34. Work that is not suite work becomes a derived project with its own rules.

@@ -30,13 +30,12 @@ def test_arm_and_disarm(tmp_path):
 
 
 def test_the_shortcut_starts_the_same_app():
-    """A release starts its own program; a checkout starts its run.ps1 in a hidden PowerShell window."""
+    """A release starts its own program; a checkout starts through core's checkout_start()."""
     program, arguments = resume.target(frozen=True)
     assert program == Path(resume.sys.executable) and arguments == "--resume"
     program, arguments = resume.target(frozen=False)
-    assert program.name.lower() == "powershell.exe"
-    assert f'"{ROOT / "run.ps1"}"' in arguments or str(ROOT / "run.ps1") in arguments
-    assert arguments.endswith("--resume") and "-WindowStyle Hidden" in arguments
+    assert program.name.lower() == "pythonw.exe"            # no terminal
+    assert "start.pyw" in arguments and str(ROOT) in arguments and arguments.endswith("--resume")
 
 
 def test_restart_says_when_windows_refused(board):

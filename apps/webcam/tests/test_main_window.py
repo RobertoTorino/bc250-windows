@@ -314,6 +314,7 @@ def test_allow_access_is_offered_only_while_the_boot_loader_has_no_driver(make, 
     window = make(NO_DRIVER)
     assert window.camera_box.value == "No access" and window.driver_box.value == "None"
     assert window.allow_button.isEnabled() and not window.load_button.isEnabled()
+    assert window.allow_button.colored                     # a driver, which stays
     window.allow_button.click()
     settle(qapp, window)
     assert window.world.allowed == [BOOT_ID] and window.world.warnings == []

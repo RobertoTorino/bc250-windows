@@ -11,6 +11,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QItemSelectionModel, QPoint, Qt
 from PyQt6.QtWidgets import QDialog, QMessageBox, QWidget
 
+from bc250_core import presses
 from bc250_core.full import popups
 from bc250_core.platform import private
 
@@ -752,3 +753,10 @@ def test_nothing_is_drawn_each_second_while_the_transfers_page_is_not_looked_at(
     window.open_page(TRANSFERS)
     assert window.stack.currentWidget() is window.transfer_page
     window.close()
+
+
+def test_the_log_names_a_detail_and_never_what_it_is(qapp) -> None:
+    page = ConnectionPage(common.default_profile_store())
+    page.set_details(host="home-server", username="someone", key_filename="C:/keys/mine")
+    buttons = (page.host_button, page.port_button, page.user_button, page.password_button, page.key_button)
+    assert [presses.name_of(button) for button in buttons] == ["Host", "Port", "User", "Password", "Private key"]

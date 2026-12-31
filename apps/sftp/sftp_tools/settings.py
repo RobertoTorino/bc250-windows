@@ -113,8 +113,8 @@ class SettingsStore:
                 if isinstance(value, dict):
                     try:
                         values[key] = SizeFormat(**{k: v for k, v in value.items() if k in ("format", "thousands_separator", "decimal_places")})
-                    except Exception:
-                        pass
+                    except Exception as error:
+                        applog.once(f"The size format in the settings is damaged, so the default is used: {error}")
             elif type(value) is type(getattr(defaults, key)):
                 values[key] = value
         settings = AppSettings(**values)

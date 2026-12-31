@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What opens over a window is read from the couch (owner, 22-12-2026): the hover text, the menus and the questions of
-the portal and of every app are core's large ones, full/popups.py. Qt's own QMenu and QMessageBox are tiny on a TV."""
+the portal and of every app are core's large ones, full/popups.py. Qt's own QMenu, QMessageBox and QToolTip are tiny on a TV."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 SUITE = Path(__file__).resolve().parents[2]
-PLAIN = re.compile(r"\b(?:QMenu\(|QMessageBox\((?!\))|QMessageBox\.(?:question|warning|critical|information|about)\b)")
+PLAIN = re.compile(r"\b(?:QMenu\(|QMessageBox\((?!\))|QMessageBox\.(?:question|warning|critical|information|about)\b|QToolTip\b)")
 # Where Qt's own stays, with how many times and why
 ALLOWED = {
     "portal/bc250_portal/__main__.py": 2,       # the portal crashed or has no app list: nothing of its own to draw with
@@ -27,13 +27,13 @@ def sources(folder: Path) -> list[Path]:
 
 
 @pytest.mark.parametrize("folder", FOLDERS, ids=lambda p: p.name)
-def test_no_small_menu_or_message(folder):
+def test_no_small_menu_message_or_hover_text(folder):
     found = {}
     for path in sources(folder):
         count, name = len(PLAIN.findall(path.read_text(encoding="utf-8"))), path.relative_to(SUITE).as_posix()
         if count > ALLOWED.get(name, 0):
             found[name] = count
-    assert not found, "use popups.Menu, popups.confirm() or popups.MessageBox of bc250_core.full"
+    assert not found, "use popups.Menu, popups.confirm() or popups.MessageBox of bc250_core.full, and setToolTip()"
 
 
 @pytest.mark.parametrize("folder", FOLDERS, ids=lambda p: p.name)

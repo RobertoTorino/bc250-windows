@@ -13,7 +13,7 @@ from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QLabel, QLineEdit, QTableWidgetItem, QVBoxLayout,
                              QWidget)
 
-from bc250_core import applog
+from bc250_core import applog, presses
 from bc250_core.full import popups
 from bc250_core.full.pages import Table
 from bc250_core.platform import private
@@ -71,6 +71,8 @@ class ConnectionPage(QWidget):
         self.user_button = make_button(NOT_SET, "User", self.type_user)
         self.password_button = make_button(NOT_SET, "Password", self.type_password)
         self.key_button = make_button(NOT_SET, "Private key", self.open_key_menu)
+        for button in (self.host_button, self.port_button, self.user_button, self.password_button, self.key_button):
+            presses.named(button, button.caption)       # their words are the user's own details
         self.save_button = make_button("Save profile", "Never the password", self.save_profile)
         self.delete_button = make_button("Delete profile", "Asks first", self.delete_profile)
         self.table = Table(("Saved profile", "Host", "Port", "User", "Private key"), wide=0)

@@ -23,11 +23,13 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/overlay.webp" width="20" height="20" alt=""/> **[Win System Overlay](apps/overlay)**: A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk.
 - <img src="portal/images/apps/bootloader.webp" width="20" height="20" alt=""/> **[EFI Bootloader](apps/bootloader)**: Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts.
 - <img src="portal/images/apps/cores.webp" width="20" height="20" alt=""/> **[Win Core Unlock](apps/cores)**: Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock.
+- <img src="portal/images/apps/compute.webp" width="20" height="20" alt=""/> **[Win CU Unlock](apps/compute)**: Shows which Compute Units of the GPU are on and which are bad, from the results of BC-250 CU Unlock.
+- <img src="portal/images/apps/vram.webp" width="20" height="20" alt=""/> **[Win Memory Manager](apps/vram)**: Shows how the board divides its memory between the GPU and Windows, and changes that split.
 
 **Graphics**: graphics features for games.
 
 - <img src="portal/images/apps/upscaler.webp" width="20" height="20" alt=""/> **[Win Upscaler Manager](apps/upscaler)**: Deploy HelixSR into games. HelixSR is an FSR 3.1 drop-in upscaler with DLSS-style networks.
-- <img src="portal/images/apps/driver.webp" width="20" height="20" alt=""/> **[Win GPU Driver](apps/driver)**: Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts.
+- <img src="portal/images/apps/driver.webp" width="20" height="20" alt=""/> **[Win GPU Driver](apps/driver)**: Shows whether the GPU runs the suite's driver, changes its GPU clock, CUs and fan, turns its logs on and off, and practices its install.
 - <img src="portal/images/apps/benchmark.webp" width="20" height="20" alt=""/> **[Win Game Benchmark](apps/benchmark)**: Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's.
 
 **System**: handy tools around the board.
@@ -45,6 +47,7 @@ This list follows the portal's categories.
 - <img src="portal/images/apps/controller.webp" width="20" height="20" alt=""/> **[Win Controller Manager](apps/controller)**: The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup.
 - <img src="portal/images/apps/turing.webp" width="20" height="20" alt=""/> **[Win Screen Manager](apps/turing)**: CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"), with the time, the date and the weather, in your own theme and colors.
 - <img src="portal/images/apps/webcam.webp" width="20" height="20" alt=""/> **[Win Webcam Manager](apps/webcam)**: The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.
+- <img src="portal/images/apps/cec.webp" width="20" height="20" alt=""/> **[Win CEC Manager](apps/cec)**: Turn the TV on and off, switch it to the board and set its volume, over HDMI-CEC.
 
 **Gaming**: apps for playing.
 

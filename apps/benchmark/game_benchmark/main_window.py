@@ -442,6 +442,7 @@ class MainWindow(FullWindow):
         profile = profiles.for_title(self.games.get(self.game, ""))
         saved = self.resumable(profile) if profile else None
         idle = not running and not self.preparing and self.bench is None
+        self.play_button.set_lit(self.page == DRIVER or not self.asks())     # no question first: Windows asks right away
         if self.page == DRIVER:
             self.play_button.setEnabled(idle)
             self.play_button.setToolTip("Start: choose what to test, and test the driver")
@@ -681,6 +682,7 @@ class MainWindow(FullWindow):
         self.settings.setValue(ASK_KEY, on)
         self.settings.sync()
         applog.change(f"Ask before a benchmark: {'on' if on else 'off'}")
+        self.show_buttons()
 
     def fill_menu(self, menu: popups.Menu) -> None:
         menu.add(glyphs.ask, "Ask before a benchmark", lambda: self.set_asks(not self.asks()), on=self.asks())

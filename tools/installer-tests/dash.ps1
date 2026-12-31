@@ -70,9 +70,9 @@ function Link($path) { (New-Object -ComObject WScript.Shell).CreateShortcut($pat
 Write-Host '== 1. install'
 $rc = Run 'log1' @()
 Check 'exit 0' { $rc -eq 0 }
-Check 'Start-menu entry starts run.ps1 of this checkout, hidden' {
+Check 'Start-menu entry starts this checkout, without a terminal' {
     $l = Link $Menu
-    (Test-Path $Menu) -and $l.TargetPath -like '*\powershell.exe' -and $l.Arguments -like "*-WindowStyle Hidden*-File `"$App\run.ps1`"" -and $l.WorkingDirectory -eq $App
+    (Test-Path $Menu) -and $l.TargetPath -like '*\.venv-windows\Scripts\pythonw.exe' -and $l.Arguments -like "`"*\tools\start.pyw`" `"$App`"" -and $l.WorkingDirectory -eq $App
 }
 Check 'Desktop shortcut' { (Test-Path $Desk) -and (Link $Desk).Arguments -eq (Link $Menu).Arguments }
 Check 'the icon: an .ico around the 128 px PNG' {
@@ -86,10 +86,8 @@ Check "the dev venv is made, with the checkout's requirements" {
     (Test-Path (Join-Path $Venv 'Scripts\python.exe')) -and (Log 'log1') -match [regex]::Escape("Creating the dev venv in $Venv") -and
     (Log 'log1') -match 'The dev venv is ready' -and (Get-Content -Raw (Join-Path $T 'pip.log')) -match [regex]::Escape("-r $Repo\requirements-dev.txt")
 }
-Check 'what the Start-menu entry starts takes its arguments' {
-    $script = (Link $Menu).Arguments -replace '^.*-File "([^"]+)"$', '$1'
-    $help = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script --help
-    $LASTEXITCODE -eq 0 -and ($help -join "`n") -match 'run\.ps1 +# open the window'
+Check 'the Start-menu entry names files that are there' {
+    @([regex]::Matches((Link $Menu).Arguments, '"([^"]+)"') | Where-Object { Test-Path -LiteralPath $_.Groups[1].Value }).Count -eq 2
 }
 
 Write-Host '== 1b. again: the venv stays'

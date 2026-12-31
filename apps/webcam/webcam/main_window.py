@@ -213,8 +213,9 @@ class MainWindow(PagedWindow):
 
     @staticmethod
     def _button(word: str, caption: str, action: Callable[[], object], tooltip: str = "",
-                kind: type[StateButton] = StateButton) -> StateButton:
+                kind: type[StateButton] = StateButton, colored: bool = False) -> StateButton:
         button = kind(word, caption, tooltip)
+        button.set_colored(colored)
         button.clicked.connect(lambda: action())
         return button
 
@@ -254,7 +255,8 @@ class MainWindow(PagedWindow):
         self.camera_box, self.usb_box = ValueBox(camera.NAME), ValueBox("USB speed")
         self.driver_box, self.firmware_box, self.exposure_box = (ValueBox(caption) for caption in
                                                                  ("Driver", "Firmware", "Exposure"))
-        self.allow_button = self._button("Allow access", "Once per USB port", self.allow_access)
+        self.allow_button = self._button("Allow access", "Once per USB port", self.allow_access,
+                                         colored=True)
         self.load_button = self._button("Load firmware", "Sends it now", partial(self.start_load, quiet=False))
         self.download_button = self._button("Download", "The firmware", self.download)
         self.file_button = self._button("Use a file", "Firmware you have", self.use_file, "For example one with a fix "

@@ -24,6 +24,21 @@ def test_before_a_game(qapp, tmp_path):
     assert [box.text() for box in dialog.boxes] == ["Google Chrome", "Set the power plan to High performance"]
 
 
+def test_the_first_button_is_colored_while_a_checked_row_needs_an_administrator(qapp, tmp_path):
+    services = before.Program("services", "Windows Search", True, note="Asks for an administrator. Back after the game")
+    dialog = before.CheckDialog("A", [CHROME, services], QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    found = []
+
+    def look(shown):
+        for on in (True, False):
+            shown.boxes[1].setChecked(on)
+            found.append([bool(button.property(popups.COLORED)) for button in shown.buttons.buttons()])
+        return before.CANCEL
+    dialog.exec = lambda: look(dialog)
+    popups.ask(dialog)
+    assert found == [[True, False, False], [False, False, False]]
+
+
 def test_before_a_benchmark_every_row_says_what_happens(qapp, tmp_path):
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     dialog = before.CheckDialog("A", [CHROME, PLAN], settings, start="Start benchmark")

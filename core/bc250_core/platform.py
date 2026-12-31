@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Windows integration: the suite's folders under %LOCALAPPDATA% and %APPDATA% (suite_data(), suite_config()),
-open_path() with the file's own program, a PowerShell window for launch_in_terminal(), and Start-menu shortcuts.
+open_path() with the file's own program, a PowerShell window for launch_in_terminal(), PowerShell without one
+for launch_hidden(), and Start-menu shortcuts.
 
-launch_in_terminal() takes an optional exit file: the window writes the command's exit status there when it ends,
-so a caller that cannot wait for the detached window (the portal running an installer) can still tell when, and
-how, it finished.
+Both take an optional exit file: PowerShell writes the command's exit status there when it ends, so a caller that does
+not wait for it (the portal running an installer) can still tell when, and how, it finished.
 
 Windows allows 260 characters in a path unless long paths are switched on (an administrator's registry setting,
 off on most machines), so the suites keep what they create under PATH_BUDGET; tests/test_platform.py checks it
@@ -494,3 +494,15 @@ def launch_in_terminal(command: str, *, keep_open: bool | str = True, exit_file:
     subprocess.Popen(powershell_argv(powershell_command(command, keep_open=keep_open, exit_file=exit_file)),
                      creationflags=NEW_CONSOLE | NEW_PROCESS_GROUP, env=powershell_env(),
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def launch_hidden(command: str, *, log: Path, exit_file: PurePath | None = None) -> subprocess.Popen:
+    """Runs the PowerShell *command* without a window (owner, 31-12-2026: no terminal when an app is installed or
+    updated), on its own as launch_in_terminal() does. What it prints goes to the file *log*. Nobody can answer it: its
+    input is empty, so an installer that asks something only in a terminal does not ask."""
+    # Without $ProgressPreference first, PowerShell writes its own progress to the file, as XML
+    script = ("$ProgressPreference = 'SilentlyContinue'\n[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)\n"
+              + powershell_command(command, keep_open=False, exit_file=exit_file))
+    with open(log, "wb") as out:
+        return subprocess.Popen(powershell_argv(script), creationflags=NO_WINDOW | NEW_PROCESS_GROUP,
+                                env=powershell_env(), stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)

@@ -118,6 +118,9 @@ An app that shows a path on its screen or writes one in its log writes your fold
 `%LOCALAPPDATA%` and `%APPDATA%`. So your username is not in it. Before you share a log or a screenshot, for
 example in an issue, look it over. Remove anything you would rather keep to yourself.
 
+An app's log also has the name of each button you press and each menu entry you choose. That shows what happened just
+before a problem. It never has what you type. A host, a user, an account ID, a PIN or a place on a button stays out.
+
 ## This wiki
 
 GitHub Pages serves the wiki. So GitHub's

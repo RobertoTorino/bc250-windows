@@ -1,3 +1,15 @@
+Changelog: 31-12-2026 20:01:25
+
+Added. Three pages: Windows, Gaming and Startup.
+Added. Switches for Windows Search, Diagnostic data, Visual effects, Power saving, Virtualization, Memory integrity, Game Bar and Gaming Services.
+Added. The page Startup shows the programs that start with Windows, and the updaters of Chrome, Brave, Edge and Ubisoft Connect.
+Added. The pin of a box keeps a setting off: when it has come back, the app turns it off again after you sign in.
+Fixed. The power button's action stays after a switch to another power plan.
+
+Changelog: 31-12-2026 17:35:40
+
+Fixed. The symbols on the buttons are gone. Apply and Undo all keep the accent color, and Restart has none.
+
 Changelog: 31-12-2026 07:14:31
 
 Release 0.23.0.

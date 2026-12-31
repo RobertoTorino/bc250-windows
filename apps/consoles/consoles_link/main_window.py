@@ -23,7 +23,7 @@ from PyQt6.QtCore import QMimeData, Qt
 from PyQt6.QtGui import QCloseEvent, QGuiApplication
 from PyQt6.QtWidgets import QDialog, QTableWidgetItem, QVBoxLayout, QWidget
 
-from bc250_core import SUITE_MANUAL_URL, applog
+from bc250_core import SUITE_MANUAL_URL, applog, presses
 from bc250_core.full import design, glyphs, popups
 from bc250_core.full.pages import Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
@@ -212,6 +212,8 @@ class MainWindow(PagedWindow):
                                           "Asks one address, for networks that do not pass broadcasts")
         self.account_button = make_button(NOT_SET, "Account ID", self.open_account_menu)
         self.pin_button = make_button(NOT_SET, "PIN of the console", self.type_pin, "The 8-digit PIN the console shows")
+        for button in (self.account_button, self.pin_button):       # their words are the account and the PIN
+            presses.named(button, button.caption)
         self.register_button = make_button("Register", "", self.register,
                                            "Registers the board with the console chosen in the list")
         self.found_table = Table(("Console on the network", "Model", "Address", "State", "System", "Registered"), wide=0)

@@ -11,14 +11,26 @@ from PyQt6.QtWidgets import QApplication
 
 from settings_manager import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__
 from settings_manager import board as b
-from settings_manager.catalog import BY_KEY, SETTINGS
+from settings_manager import keepoff, startup
+from settings_manager.catalog import BY_KEY, GAMING, SETTINGS, STARTUP, WINDOWS
 from settings_manager.main_window import DONE, DONE_NOW, MainWindow
+
+
+PROGRAMS = (startup.run_setting("OneDrive", "Run", True), startup.run_setting("Steam", "Run", True),
+            startup.updater_setting(startup.UPDATERS[-1]))
 
 
 class Registry:
     def __init__(self):
-        self.values = {setting.key: setting.normal for setting in SETTINGS}
+        self.programs = PROGRAMS
+        self.values = {setting.key: setting.normal for setting in (*SETTINGS, *PROGRAMS)}
         self.tasks = set()
+
+    def find(self):
+        return self.programs
+
+    def write_entry(self, setting, on):
+        pass
 
     def there(self, setting):
         return True
@@ -55,20 +67,30 @@ class Runner(QObject):
 @pytest.fixture
 def window(qapp, tmp_path, monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setattr(keepoff, "startup_folder", lambda: tmp_path / "startup")
+    monkeypatch.setattr(keepoff.platform, "make_shortcut", lambda link, *_words, **_more: (
+        link.parent.mkdir(exist_ok=True), link.write_text("x")))
     registry = Registry()
     made = MainWindow(b.Board(tmp_path / "app", registry, lambda: 1000.0, set), Runner(registry))
     made.resize(1920, 1080)
     made.show()
+    until(lambda: made.looked)
     yield made
     made.close()
 
 
-def settle(window):
-    """Until the thread that writes the user's own values is done."""
-    until = time.monotonic() + 5
-    while window.changes and time.monotonic() < until:
+def until(true):
+    """Until a thread of the window is done."""
+    late = time.monotonic() + 5
+    while not true() and time.monotonic() < late:
         QApplication.processEvents()
-    assert not window.changes
+        time.sleep(0.005)
+    assert true()
+
+
+def settle(window):
+    """Until the user's own values are written."""
+    until(lambda: not window.changes)
 
 
 def box(window, key):
@@ -86,7 +108,7 @@ def test_icons_are_beside_the_package():
 
 def test_the_window_opens_with_every_setting_on(window):
     assert window.windowTitle() == APP_NAME and window.columns == 4
-    assert [one.words() for one in window.boxes] == ["On"] * len(SETTINGS)
+    assert [one.words() for one in window.boxes] == ["On"] * (len(SETTINGS) + len(PROGRAMS))
     assert not window.apply_button.isEnabled() and not window.undo_button.isEnabled()
 
 
@@ -167,9 +189,9 @@ def test_restart_is_there_while_a_change_waits_and_asks_first(window, monkeypatc
     assert restarts == [1] and not window.isVisible()
 
 
-def test_each_button_shows_its_highest_kind(window):
-    assert [button.mark for button in (window.apply_button, window.undo_button, window.restart_button)] == [
-        "board", "board", "risk"]
+def test_the_buttons_that_change_the_board_are_colored(window):
+    assert [button.colored for button in (window.apply_button, window.undo_button, window.restart_button)] == [
+        True, True, False]
 
 
 def test_the_question_has_yes_no_and_cancel(qapp):
@@ -190,7 +212,7 @@ def test_every_text_fits_its_box(window):
     from PyQt6.QtCore import QRect, Qt
     from PyQt6.QtGui import QFont, QFontMetrics
     from settings_manager import box as look
-    for setting in BY_KEY.values():
+    for setting in (*BY_KEY.values(), *PROGRAMS, *map(startup.updater_setting, startup.UPDATERS)):
         font = QFont(window.boxes[0].font())
         font.setPixelSize(look.LOSS_FONT)
         font.setWeight(QFont.Weight.Medium)
@@ -200,8 +222,10 @@ def test_every_text_fits_its_box(window):
 
 
 def test_every_box_and_button_fits_a_full_hd_screen(window):
-    QApplication.processEvents()
-    assert window.scroll.verticalScrollBar().maximum() == 0
+    for page in (WINDOWS, GAMING, STARTUP):
+        window.open_page(page)
+        QApplication.processEvents()
+        assert window.scroll.verticalScrollBar().maximum() == 0, page
 
 
 def test_game_bars_recording_goes_off_without_an_administrator(window):
@@ -221,3 +245,113 @@ def test_the_power_button_alone_needs_no_restart(window):
     settle(window)
     assert window.said == DONE_NOW and box(window, "powerbutton").words() == "Off"
     assert not window.restart_button.isEnabled()
+
+
+def names(window):
+    return [one.setting.name for one in window.boxes if one.isVisible()]
+
+
+def test_three_pages_show_their_own_boxes(window):
+    assert [button.text() for button in window.page_buttons] == [WINDOWS, GAMING, STARTUP]
+    assert len(names(window)) == 8 and "Windows Search" in names(window)
+    window.step_page(1)
+    assert len(names(window)) == 7 and "Memory integrity" in names(window)
+    window.page_buttons[2].click()
+    assert names(window) == ["OneDrive", "Steam", "Ubisoft Connect updates"]
+    window.step_page(1)
+    assert window.page == WINDOWS and window.page_buttons[0].lit and not window.page_buttons[2].lit
+
+
+def test_apply_takes_the_switches_of_every_page(window):
+    box(window, "search").click()
+    window.step_page(1)
+    box(window, "gamebar").click()
+    assert window.apply_button.caption == "2 changes, then a restart"
+    window.apply()
+    window.runner.yes()
+    settle(window)
+    assert window.board.registry.values["search"] == 4 and window.board.registry.values["gamebar"] == 0
+
+
+def test_refresh_finds_what_starts_with_windows_now(window):
+    window.open_page(STARTUP)
+    window.board.registry.programs = PROGRAMS[1:]
+    window.refresh_button.click()
+    until(lambda: window.looked)
+    assert names(window) == ["Steam", "Ubisoft Connect updates"]
+    window.board.registry.programs = ()
+    window.refresh()
+    until(lambda: window.looked)
+    assert names(window) == [] and window.message.text() == "No other program starts with Windows."
+    window.step_page(1)
+    assert not window.message.text() and window.focusWidget() is not None
+
+
+def test_the_pin_keeps_a_setting_off(window):
+    one = box(window, "gamebar")
+    window.open_page(GAMING)
+    one.pinned.emit()
+    assert not one.kept and "Turn it off first" in window.said
+    one.click()
+    window.apply()
+    settle(window)
+    one.setFocus()
+    window.pad_button("view")
+    assert one.kept and window.board.kept == {"gamebar"} and "stays off" in window.said
+    until(keepoff.shortcut().is_file)
+    assert not window.apply_button.isEnabled()          # a pin is no change of Windows
+    window.undo()
+    settle(window)
+    assert not one.kept
+    until(lambda: not keepoff.shortcut().is_file())
+
+
+def test_a_click_on_the_pin_is_no_click_on_the_switch(window):
+    from PyQt6.QtCore import QPoint, Qt
+    from PyQt6.QtTest import QTest
+    one, asked = box(window, "ai"), []
+    one.pinned.connect(lambda: asked.append(1))
+    QTest.mouseClick(one, Qt.MouseButton.LeftButton, pos=one.pin_place().center().toPoint())
+    assert asked == [1] and one.isChecked()
+    QTest.mouseClick(one, Qt.MouseButton.LeftButton, pos=QPoint(60, one.height() - 40))
+    assert asked == [1] and not one.isChecked()
+    QTest.keyClick(one, Qt.Key.Key_P)
+    assert asked == [1, 1]
+
+
+def test_a_part_that_windows_has_no_copy_of_comes_from_the_store(window, monkeypatch):
+    from settings_manager import main_window
+    opened = []
+    monkeypatch.setattr(main_window, "open_path", lambda target: opened.append(target) or True)
+    values = window.board.registry.values
+    values["gamebarapp"] = 0
+    window.refresh()
+    until(lambda: window.looked)
+    box(window, "gamebarapp").click()
+    monkeypatch.setattr(window.board.registry, "write", lambda _setting, _value: (_ for _ in ()).throw(OSError(1, "no copy")))
+    window.apply()
+    settle(window)
+    assert opened == ["ms-windows-store://pdp/?ProductId=9NZKPSTSNW4P"]
+    assert window.said.endswith("Install Game Bar from the Microsoft Store, which is open now.")
+
+
+def test_the_pins_hover_text_has_the_suites_look(window, qapp):
+    """It was Qt's own small one (owner, 31-12-2026)."""
+    from PyQt6.QtCore import QEvent, QPoint
+    from PyQt6.QtGui import QHelpEvent
+    from PyQt6.QtTest import QTest
+    from bc250_core.widgets import RoundedToolTip
+    from settings_manager.box import PIN_TIP
+    tip = RoundedToolTip.install(qapp)
+    try:
+        one = box(window, "ai")
+        pin = one.pin_place().center().toPoint()
+        QTest.mouseMove(one, pin)
+        QApplication.processEvents()
+        QApplication.sendEvent(one, QHelpEvent(QEvent.Type.ToolTip, pin, one.mapToGlobal(pin)))
+        assert tip.popup.isVisible() and tip.label.text() == PIN_TIP
+        QTest.mouseMove(one, QPoint(40, 40))
+        QApplication.processEvents()
+        assert not tip.popup.isVisible() and one.toolTip() == ""
+    finally:
+        RoundedToolTip.uninstall()

@@ -59,6 +59,8 @@ Every app with its icon and its category.
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | Sustainable |
 | ![](../assets/apps/bootloader.webp){ .app-icon } [EFI Bootloader](bootloader.md) | Sustainable |
 | ![](../assets/apps/cores.webp){ .app-icon } [Win Core Unlock](cores.md) | Sustainable |
+| ![](../assets/apps/compute.webp){ .app-icon } [Win CU Unlock](compute.md) | Sustainable |
+| ![](../assets/apps/vram.webp){ .app-icon } [Win Memory Manager](vram.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Graphics |
 | ![](../assets/apps/benchmark.webp){ .app-icon } [Win Game Benchmark](benchmark.md) | Graphics |
@@ -72,3 +74,4 @@ Every app with its icon and its category.
 | ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | Management |
 | ![](../assets/apps/turing.webp){ .app-icon } [Win Screen Manager](turing.md) | Management |
 | ![](../assets/apps/webcam.webp){ .app-icon } [Win Webcam Manager](webcam.md) | Management |
+| ![](../assets/apps/cec.webp){ .app-icon } [Win CEC Manager](cec.md) | Management |

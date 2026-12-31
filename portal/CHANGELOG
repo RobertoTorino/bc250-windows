@@ -1,3 +1,40 @@
+Changelog: 01-01-2027 00:35:27
+
+Release 8.18.0. Pins win-compute-v0.1.0, win-vram-v0.1.0, win-cec-v0.1.0.
+
+Changelog: 31-12-2026 22:42:28
+
+Added. Win CEC Manager has a tile on the Management tab.
+
+Changelog: 31-12-2026 21:00:23
+
+Added. Win Memory Manager has a tile on the Sustainable tab. It is marked as an app that changes the board, with what it changes and how to undo it.
+
+Changelog: 31-12-2026 20:43:12
+
+Added. Win CU Unlock has a tile on the Sustainable tab.
+
+Changelog: 31-12-2026 18:12:56
+
+Added. The line at the top shows the CPU's temperature too, from the board's GPU driver. It needs no administrator.
+
+Changelog: 31-12-2026 17:56:34
+
+Added. The portal's log has every button you press and every menu entry you choose.
+
+Changelog: 31-12-2026 17:35:40
+
+Added. The icon of an app that asks for an administrator has a shield. An app that changes the board keeps its triangle.
+
+Changelog: 31-12-2026 16:39:33
+
+Fixed. No terminal opens anymore when the portal installs, updates or removes an app, or updates itself.
+Fixed. When an installer fails, the portal shows the last lines it printed. After an update of the portal that failed, the portal starts again and says so.
+
+Changelog: 31-12-2026 11:19:25
+
+Added. Win GPU Driver is marked as an app that changes the board, with what it changes and how to undo it.
+
 Changelog: 31-12-2026 07:14:32
 
 Release 8.17.0. Pins win-check-v0.26.0, win-quickfix-v0.26.0, win-xenia-v1.10.0, win-shadps4-v1.16.0, win-pcsx2-v1.10.0, win-ppsspp-v1.9.0, win-rpcs3-v1.9.0, win-vita3k-v1.10.0, win-sftp-v0.25.0, win-password-v0.25.0, win-quiz-v0.26.0, win-datstation-v0.26.0, win-ssd-v0.25.0, win-overlay-v0.25.0, win-controller-v0.25.0, win-turing-v0.25.0, win-bios-v0.25.0, win-upscaler-v0.25.0, win-clb-v0.26.0, win-bootloader-v0.18.0, win-consoles-v0.26.0, win-kytyps5-v1.9.0, win-webcam-v0.25.0, win-cores-v0.25.0, win-driver-v0.24.0, win-benchmark-v0.24.0, win-loader-v0.22.0, win-settings-v0.23.0, win-logwatch-v0.9.0, win-garbage-v0.2.0.

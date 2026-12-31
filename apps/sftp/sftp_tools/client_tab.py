@@ -340,7 +340,7 @@ class SftpClientTab(QWidget):
             try:
                 if closable is not None:
                     closable.close()
-            except Exception:
+            except Exception:                   # silent: the connection is gone already
                 pass
         self._sftp = None
         self._ssh = None

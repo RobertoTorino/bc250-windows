@@ -28,11 +28,11 @@ def test_on_and_off(tmp_path):
 
 
 def test_the_program_it_starts():
-    """The installed portal's own program; from a checkout, run.ps1 in a hidden PowerShell window."""
+    """The installed portal's own program; from a checkout, core's checkout_start()."""
     assert autostart.target(frozen=True) == (Path(sys.executable), "")
     program, arguments = autostart.target(frozen=False)
-    assert program.name.lower() == "powershell.exe"
-    assert "-WindowStyle Hidden -File" in arguments and arguments.endswith(str(ROOT / "run.ps1"))
+    assert program.name.lower() == "pythonw.exe"            # no terminal
+    assert "start.pyw" in arguments and arguments.endswith(str(ROOT))
 
 
 def test_windows_writes_the_shortcut(tmp_path):

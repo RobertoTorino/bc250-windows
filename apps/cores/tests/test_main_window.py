@@ -14,7 +14,7 @@ from conftest import BOOT
 from core_unlock import APP_NAME, engine, main_window, progress, resume, share
 from core_unlock.main_window import OUTPUT, RESULTS, SETTINGS, STEPS
 from core_unlock.session import ScriptSession
-from bc250_core.full import marks, popups
+from bc250_core.full import popups
 from bc250_core.sensors import Reading
 
 STOCK = [0, 1, 2, 4, 5, 6]                         # the owner's boards: the unlock adds 3 and 7
@@ -260,7 +260,7 @@ def test_the_help_shows_the_tests_own_text(qapp, online):
 def test_a_new_window_starts_at_the_scan(qapp, online, runs):
     """The scan asks install.ps1 for bc250acpi.efi's status first, for the mask, then runs the test's scan."""
     w = window()
-    assert step(w) == (1, "Scan", True) and w.step_buttons[0].mark == marks.ADMINISTRATOR
+    assert step(w) == (1, "Scan", True) and w.step_buttons[0].colored
     assert captions(w) == ["Do this now", "Later", "Later", "Later", "Later"]
     press(w)
     assert w.unlock.actions == ["status"] and runs == []
@@ -273,7 +273,7 @@ def test_a_scan_shows_the_board_and_offers_the_test(qapp, online):
     w = window()
     w.scan = dict(SCAN)
     w._render()
-    assert step(w) == (2, "Start test", True) and w.step_buttons[1].mark == marks.RISK
+    assert step(w) == (2, "Start test", True) and not w.step_buttons[1].colored
     assert captions(w)[:2] == ["Done", "Do this now"] and "take about 30 minutes" in line(w)
     assert cores(w) == ["On", "On", "On", "Off", "On", "On", "On", "Off"]
 
@@ -507,7 +507,7 @@ def test_healthy_cores_can_be_installed(qapp, results, online, asked, notes):
     online[:] = ALL
     results(phase="bisect", runs=control() + new_cores())
     w = window(asked)
-    assert step(w) == (5, "Install", True) and w.step_buttons[4].mark == marks.BOARD
+    assert step(w) == (5, "Install", True) and w.step_buttons[4].colored
     assert captions(w)[3] == "12 of 12 passed" and cores(w)[3] == cores(w)[7] == "Healthy"
     w.job = "test"
     w._on_finished(0)

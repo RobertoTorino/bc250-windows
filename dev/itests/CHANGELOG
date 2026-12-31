@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 16:39:33
+
+Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.
+
 Changelog: 19-12-2026 00:28:17
 
 Fixed. A path in a message shows no user name anymore. The user's folders are written as Windows writes them for anyone, such as %USERPROFILE%.

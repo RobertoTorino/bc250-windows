@@ -352,8 +352,8 @@ class ClickableIconLabel(QLabel):
                                 if not candidate.isNull():
                                     image = candidate
                                     break
-            except Exception:
-                pass
+            except Exception as error:
+                applog.once(f"The picture of a package could not be read: {type(error).__name__}: {error}")
 
         if image.isNull():
             MessageBox.information(

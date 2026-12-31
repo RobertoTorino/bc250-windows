@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 16:39:33
+
+Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.
+
 Changelog: 31-12-2026 05:55:00
 
 Fixed. Flight Recorder has no tile here anymore. It is the page Recorder of Logwatch Manager now.

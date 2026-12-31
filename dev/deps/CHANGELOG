@@ -1,3 +1,19 @@
+Changelog: 31-12-2026 22:42:28
+
+Fixed. The catalog has Win CEC Manager.
+
+Changelog: 31-12-2026 21:00:23
+
+Fixed. The catalog has Win Memory Manager.
+
+Changelog: 31-12-2026 20:43:12
+
+Fixed. The catalog has Win CU Unlock.
+
+Changelog: 31-12-2026 16:39:33
+
+Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.
+
 Changelog: 31-12-2026 03:21:12
 
 Fixed. The catalog has Win Garbage Remover.

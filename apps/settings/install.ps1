@@ -12,9 +12,11 @@
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-settings: the log.
 #  * %APPDATA%\bc250-windows-suite\win-settings.ini: the settings.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
+#  * Win Settings Manager keep off.lnk in your Startup folder: the app itself makes it while a setting has a pin.
+#    --uninstall removes it.
 # Nothing goes in the registry.
-# BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
-# tests (tools/installer-tests/settings.ps1).
+# BC250_DESKTOP_DIR, BC250_STARTUP_DIR and BC250_ELEVATED stand in for the Desktop and Startup folders and the
+# administrator check in the installer tests (tools/installer-tests/settings.ps1).
 $ErrorActionPreference = 'Stop'
 
 $AppId = 'win-settings'
@@ -29,6 +31,8 @@ $MenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$SuiteN
 $MenuEntry = Join-Path $MenuDir "$AppName.lnk"
 if ($env:BC250_DESKTOP_DIR) { $DesktopDir = $env:BC250_DESKTOP_DIR } else { $DesktopDir = [Environment]::GetFolderPath('Desktop') }
 $DesktopIcon = Join-Path $DesktopDir "$AppName.lnk"
+$StartupDir = if ($env:BC250_STARTUP_DIR) { $env:BC250_STARTUP_DIR } else { [Environment]::GetFolderPath('Startup') }
+$KeepLink = Join-Path $StartupDir "$AppName keep off.lnk"                # the app makes it while a setting has a pin
 $Src = $PSScriptRoot
 
 function Info($text) { Write-Host '==> ' -ForegroundColor Magenta -NoNewline; Write-Host $text }
@@ -145,7 +149,7 @@ if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
 if (Elevated) { Die "Run this as your own user, not as administrator: the app and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
-    $left = @($AppDir, $MenuEntry, $DesktopIcon)
+    $left = @($AppDir, $MenuEntry, $DesktopIcon, $KeepLink)
     if ($Purge) { $left += @($Settings, $AppHome) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
         Info "$AppName is not installed: nothing to remove."
@@ -154,6 +158,7 @@ if ($Uninstall) {
     Info 'Removing the Start-menu entry, the Desktop shortcut and the app'
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
+    Remove-IfThere $KeepLink
     Remove-IfEmpty $MenuDir
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {

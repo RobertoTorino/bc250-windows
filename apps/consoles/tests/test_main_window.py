@@ -9,6 +9,7 @@ import pytest
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QDialog
 
+from bc250_core import presses
 from bc250_core.full import popups
 
 from consoles_link import APP_NAME, jobs, psn, steam_settings
@@ -682,3 +683,9 @@ def test_no_word_is_cut_off(qapp, config_dir):
                     assert QFontMetrics(font).horizontalAdvance(text) <= button.width() - 2 * round(12 * w.scale), text
     finally:
         w.close()
+
+
+def test_the_log_names_the_account_and_the_pin_and_never_what_they_are(window):
+    for button, name in ((window.account_button, "Account ID"), (window.pin_button, "PIN of the console")):
+        button.setText("1234 5678")
+        assert presses.name_of(button) == name

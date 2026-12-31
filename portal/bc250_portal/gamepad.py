@@ -218,8 +218,8 @@ class PygameSource:
         try:
             self.controller.quit()
             self.pygame.display.quit()
-        except Exception:  # noqa: BLE001  (closing never fails the portal)
-            pass
+        except Exception as exc:  # noqa: BLE001  (closing never fails the portal)
+            applog.once(f"The controllers were not let go: {exc}")
 
 
 class Gamepad(QObject):

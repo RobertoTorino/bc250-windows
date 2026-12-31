@@ -12,6 +12,7 @@ from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QAbstractButton, QDialog, QFileDialog
 
+from bc250_core import presses
 from bc250_core.sensors import Reading
 from turing_screen import autostart, main_window, render, screen, weather
 from turing_screen.link import State
@@ -245,7 +246,7 @@ def test_autostart_and_quit(make, tmp_path, shortcuts):
     window.start_button.click()
     link_path, target, arguments = shortcuts.made[0]
     assert link_path == tmp_path / "Startup" / "Win Screen Manager.lnk" and link_path.is_file()
-    assert target.name.lower() == "powershell.exe" and arguments.endswith(f"run.ps1 {autostart.MINIMIZED_FLAG}")
+    assert target.name.lower() == "pythonw.exe" and arguments.endswith(f" {autostart.MINIMIZED_FLAG}")
     window2, _ = make()
     assert window2.start_button.text() == "On" and framed(window2.start_button)
     window2.start_button.click()
@@ -540,3 +541,9 @@ def test_save_picture_and_report(make, tmp_path, monkeypatch):
     assert "could not be written" in window.said
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: ("", ""))       # canceled
     window.save_report()
+
+
+def test_the_log_never_has_the_place(make):
+    window, *_ = make()
+    window.place_button.setText("Amsterdam")
+    assert presses.name_of(window.place_button) == "Place"

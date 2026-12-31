@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
 from bc250_core import applog, dualsense
 from bc250_core.appinfo import SUITE_MANUAL_URL
-from bc250_core.full import glyphs, marks, popups
+from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import launch_in_terminal, open_path, private
@@ -135,8 +135,8 @@ class FrameRatePage(QuickfixPage):
         super().__init__("perflog", PERFLOG_INFO)
         self.folder, self.reader, self.run, self.ask = folder, read, run, ask or self._ask
         self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
-        self.on_button = ActionButton("Turn on", "Performance Log Users", "Adds your account to the group", (marks.BOARD,))
-        self.off_button = ActionButton("Turn off", "Performance Log Users", "Removes your account from the group")
+        self.on_button = ActionButton("Turn on", "Performance Log Users", "Adds your account to the group", colored=True)
+        self.off_button = ActionButton("Turn off", "Performance Log Users", "Removes your account from the group", colored=True)
         self.on_button.clicked.connect(lambda _checked=False: self.turn(True))
         self.off_button.clicked.connect(lambda _checked=False: self.turn(False))
         self.contents = rows(list(self.boxes.values()), [self.on_button, self.off_button])
@@ -204,8 +204,8 @@ class RescuePage(QuickfixPage):
         self.switch, self.running, self.find, self.trouble = {True: on, False: off}, running, find, trouble
         self.armed = armed or (lambda: rescue.link().is_file())
         self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
-        self.on_button = ActionButton("Turn on", "Rescue", "Starts Rescue, now and after every sign-in", (marks.BOARD,))
-        self.off_button = ActionButton("Turn off", "Rescue", "Stops Rescue, and it no longer starts by itself")
+        self.on_button = ActionButton("Turn on", "Rescue", "Starts Rescue, now and after every sign-in", colored=True)
+        self.off_button = ActionButton("Turn off", "Rescue", "Stops Rescue, and it no longer starts by itself", colored=True)
         self.on_button.clicked.connect(lambda _checked=False: self.turn(True))
         self.off_button.clicked.connect(lambda _checked=False: self.turn(False))
         self.contents = rows(list(self.boxes.values()), [self.on_button, self.off_button])

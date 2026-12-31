@@ -141,6 +141,30 @@ def test_launch_in_terminal_on_windows_opens_powershell(windows, monkeypatch):
     assert "PSMODULEPATH" not in {name.upper() for name in kw["env"]}
 
 
+def test_launch_hidden_shows_no_window(windows, monkeypatch, tmp_path):
+    started = []
+    monkeypatch.setattr(platform.subprocess, "Popen", lambda argv, **kw: started.append((argv, kw)))
+    platform.launch_hidden("Write-Output hi", log=tmp_path / "log", exit_file=PureWindowsPath("C:/t/status"))
+    argv, kw = started[0]
+    script = base64.b64decode(argv[-1]).decode("utf-16-le")
+    assert script.endswith(platform.powershell_command("Write-Output hi", keep_open=False,
+                                                       exit_file=PureWindowsPath("C:/t/status")))
+    assert kw["creationflags"] == platform.NO_WINDOW | platform.NEW_PROCESS_GROUP
+    assert kw["stdin"] == subprocess.DEVNULL and kw["stdout"].name == str(tmp_path / "log")
+
+
+@pytest.mark.skipif(shutil.which("powershell") is None, reason="Windows PowerShell")
+def test_a_hidden_command_writes_its_lines_and_cannot_ask(tmp_path):
+    """What an installer asks for its input, in a PowerShell of its own as the portal starts it: nobody can answer."""
+    child = tmp_path / "child.ps1"
+    child.write_text("Write-Host 'caf\u00e9'; Write-Host ([Console]::IsInputRedirected); exit 4\n", encoding="utf-8-sig")
+    log, exit_file = tmp_path / "log", tmp_path / "status"
+    process = platform.launch_hidden(f"powershell -NoProfile -ExecutionPolicy Bypass -File '{child}'", log=log,
+                                     exit_file=exit_file)
+    assert process.wait(60) == 4 and exit_file.read_text().strip() == "4"
+    assert log.read_text(encoding="utf-8").split() == ["caf\u00e9", "True"]
+
+
 def test_a_shortcut_is_windows(monkeypatch, tmp_path):
     monkeypatch.setattr(platform, "WINDOWS", False)
     with pytest.raises(RuntimeError, match="Windows'"):

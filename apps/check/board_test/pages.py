@@ -153,6 +153,9 @@ class TestsPage(QWidget):
             self.stack.addWidget(page.contents)
         self.follow()
 
+    def buttons(self) -> list[TestButton]:
+        return [button for page in self.categories.values() for button in page.buttons.values()]
+
     def button(self, test_id: str) -> TestButton:
         return next(page.buttons[test_id] for page in self.categories.values() if test_id in page.buttons)
 

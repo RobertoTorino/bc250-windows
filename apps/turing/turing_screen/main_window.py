@@ -25,7 +25,7 @@ from PyQt6.QtCore import QEvent, QRect, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QColorDialog, QDialog, QFileDialog, QGridLayout, QPlainTextEdit, QSizePolicy, QWidget
 
-from bc250_core import applog, window_title
+from bc250_core import applog, presses, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import design, glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, ValueBox
@@ -314,6 +314,7 @@ class MainWindow(PagedWindow):
         self.now_box, self.sky_box = ValueBox("Now"), SkyBox("Sky")
         self.wind_box, self.humidity_box = ValueBox("Wind"), ValueBox("Humidity")
         self.place_button = self._button(self.search_place, "Search for a city or town")
+        presses.named(self.place_button, "Place")       # the log never has the place itself
         self.forget_button = self._button(lambda: self.set_place(None), "Forgets the place. Then the app sends "
                                           "nothing.")
         self.weather_text = self._text()

@@ -37,7 +37,7 @@ from PyQt6.QtWidgets import (
 
 from bc250_core import applog
 from bc250_core.appinfo import SUITE_MANUAL_URL
-from bc250_core.full import glyphs, marks, popups
+from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import private
@@ -105,7 +105,7 @@ class Do(NamedTuple):
 
     name: str
     slot: Callable[[], None]
-    kind: str                           # of marks.py
+    colored: bool = False               # it changes the board or asks for an administrator
     caption: str = NOW
 
 
@@ -223,11 +223,11 @@ class MainWindow(PagedWindow):
             button.clicked.connect(lambda _checked=False, number=number: self._press(number))
         self.stay_button = ActionButton("Stay at 6", "Ends the test", "Keep the stock cores. Nothing is installed.")
         self.status_button = ActionButton("Status", "Reads the board", "Reads what bc250acpi.efi did at this start. It "
-                                          "changes nothing.", (marks.ADMINISTRATOR,))
+                                          "changes nothing.", colored=True)
         self.uninstall_button = ActionButton("Uninstall", "Back to 6 cores", "Deletes cores.on. The stock cores come "
-                                             "back after the next full power off.", (marks.BOARD,))
+                                             "back after the next full power off.", colored=True)
         self.over_button = ActionButton("Start over", "Deletes the results", "Asks first. Then deletes the test's results "
-                                        "and logs.", (marks.RISK,))
+                                        "and logs.")
         self.share_button = ActionButton("Share", "One file", "Shares the results as one file.")
         self.load_button = ActionButton("Load", "A saved file", "Loads a results file shared from this board before.")
         self.report_button = ActionButton("Report", "On the Desktop", "Writes the results so far to a text file on your "
@@ -484,38 +484,38 @@ class MainWindow(PagedWindow):
 
     def _next(self) -> Do | None:
         """What the current step's button does now; None when there is nothing to choose there."""
-        risk, p = marks.RISK, self.p
+        p = self.p
         if self.countdown:
             name = "Restart now" if self.countdown_action == "restart" else "Go on now"
-            return Do(name, self._countdown_now, risk, name)
+            return Do(name, self._countdown_now, "", name)
         if self.busy:
             return None
-        go_on = (Do("Restart", self._restart_and_go_on, risk, "Restart, then go on") if self._restart_needed() else
-                 Do("Go on", self._go_on, risk, "Go on"))
+        go_on = (Do("Restart", self._restart_and_go_on, False, "Restart, then go on") if self._restart_needed() else
+                 Do("Go on", self._go_on, False, "Go on"))
         if self.step == SCAN:
             if self.at == STOCK:
-                return Do("Start test", self._start_test, risk)
-            return Do("Scan again" if self.scan else "Scan", self._scan, marks.ADMINISTRATOR,
+                return Do("Start test", self._start_test)
+            return Do("Scan again" if self.scan else "Scan", self._scan, True,
                       "Scan again" if self.scan else NOW)
         if self.step == STOCK:
             return None if p.control == "failed" else go_on
         if self.step == UNLOCK:
             if p.phase == "unlock-pending" and self._unlock_boot():
-                return Do("Restart", self._restart_after_unlock, risk, "Restart")
-            return Do("Unlock", self._unlock, risk)
+                return Do("Restart", self._restart_after_unlock, False, "Restart")
+            return Do("Unlock", self._unlock, True)
         if self.step == NEW:
             if not self.unlocked:                   # a full power off undid the unlock in the middle of the test
-                return Do("Unlock", self._unlock_again, risk, "Unlock again")
+                return Do("Unlock", self._unlock_again, True, "Unlock again")
             if self._switch_left():
-                return Do("Switch off", self._switch_off, marks.BOARD, "Switch cores.on off")
-            return Do("Start", self._start_cores, risk) if p.phase == "unlock-pending" else go_on
+                return Do("Switch off", self._switch_off, True, "Switch cores.on off")
+            return Do("Start", self._start_cores) if p.phase == "unlock-pending" else go_on
         if self._stock():
             return None
         if self.installed:
             if len(self.online) < ALL_CORES and self.wizard.get("install_boot", "") == progress.boot_id():
-                return Do("Restart", self._restart_only, risk, "Restart")
+                return Do("Restart", self._restart_only, False, "Restart")
             return None
-        return Do("Install", self._install, marks.BOARD) if gate_check(progress.state_dir()).accepted else None
+        return Do("Install", self._install, True) if gate_check(progress.state_dir()).accepted else None
 
     # --------------------------------------------------------------- render
     def _render(self) -> None:
@@ -527,7 +527,7 @@ class MainWindow(PagedWindow):
         for number, button in enumerate(self.step_buttons):
             current = number == self.at and not self._finished()
             chosen = self.do if current else None
-            button.mark = marks.highest((chosen.kind,)) if chosen else ""
+            button.set_colored(chosen is not None and chosen.colored)
             button.setEnabled(chosen is not None)
             button.show_state(*(self._now(number) if current else self._summary(number)))
             button.setToolTip(WHAT[number])

@@ -17,13 +17,13 @@ from pathlib import Path
 from PyQt6.QtCore import QRect, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtSvg import QSvgRenderer
-from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QBoxLayout, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-                             QSizePolicy, QStackedWidget, QTableWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QBoxLayout, QFrame, QGridLayout, QHBoxLayout, QHeaderView,
+                             QLabel, QSizePolicy, QStackedWidget, QTableWidget, QVBoxLayout, QWidget)
 
 from ..appinfo import AppInfo
 from ..theme import muted, ring
 from ..widgets import Terminal, accent, current_theme, fixed_family
-from . import design, marks
+from . import design
 from .view import PageButton, _Focusable, _painter, _tint, surface
 from .window import FullWindow
 
@@ -83,14 +83,15 @@ class ValueBox(QWidget):
 
 
 class ActionButton(_Focusable, QAbstractButton):
-    """What the app does: a word over what it works on. Muted while it can do nothing. *kinds* are those of marks.py: such
-    a button is filled in the accent color while it can do something, with the symbol of its highest kind."""
+    """What the app does: a word over what it works on. Muted while it can do nothing. *colored*: it changes
+    the board or asks for an administrator, and is filled in the accent color while it can do something (owner,
+    31-12-2026)."""
 
     moved = pyqtSignal(str)
 
-    def __init__(self, word: str, caption: str, tooltip: str = "", kinds: Sequence[str] = ()) -> None:
+    def __init__(self, word: str, caption: str, tooltip: str = "", colored: bool = False) -> None:
         super().__init__()
-        self.caption, self.mark = caption, marks.highest(kinds)
+        self.caption, self.colored = caption, colored
         self.setText(word)
         self.setToolTip(tooltip)
         self.setAccessibleName(f"{word}, {caption}")
@@ -99,26 +100,26 @@ class ActionButton(_Focusable, QAbstractButton):
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.set_scale(1.0)
 
+    def set_colored(self, on: bool) -> None:
+        if on != self.colored:
+            self.colored = on
+            self.update()
+
     def set_scale(self, scale: float) -> None:
         self.scale = scale
         self.setFixedHeight(round(design.ACTION_H * scale))
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
         theme, s, painter = current_theme(), self.scale, _painter(self)
-        over, marked = self.isEnabled() and self.underMouse(), self.isEnabled() and bool(self.mark)
-        place, lit = QRectF(self.rect()).adjusted(3, 3, -3, -3), self.hasFocus() or marked
+        over, colored = self.isEnabled() and self.underMouse(), self.isEnabled() and self.colored
+        place, lit = QRectF(self.rect()).adjusted(3, 3, -3, -3), self.hasFocus() or colored
         painter.setPen(QPen(QColor(accent() if lit else ring(theme)), 4 if self.hasFocus() else 2))
-        painter.setBrush(_tint(80 if marked and over else 50) if lit else surface(self, over))
+        painter.setBrush(_tint(80 if colored and over else 50) if lit else surface(self, over))
         painter.drawRoundedRect(place, design.SYMBOL_RADIUS * s, design.SYMBOL_RADIUS * s)
-        edge = round((design.MARK_LEFT + design.MARK_PX + 6 if marked else 12) * s)
+        edge = round(12 * s)
         _two_lines(painter, self.rect().adjusted(edge, 0, -edge, 0), self.font(),
                    (self.text(), round(design.ACTION_FONT * s), theme.text if self.isEnabled() else muted(theme)),
-                   (self.caption, round(design.ACTION_CAPTION * s), theme.text if marked else muted(theme)), round(2 * s))
-        if marked:
-            px = design.MARK_PX * s
-            marks.paint(painter, self.mark, QRectF(place.left() + design.MARK_LEFT * s,
-                                                   place.bottom() - design.MARK_BOTTOM * s - px, px, px),
-                        accent(), design.MARK_LINE * s)
+                   (self.caption, round(design.ACTION_CAPTION * s), theme.text if colored else muted(theme)), round(2 * s))
 
 
 class StateButton(ActionButton):
@@ -126,9 +127,9 @@ class StateButton(ActionButton):
 
     HIGH = design.ACTION_H
 
-    def __init__(self, word: str, caption: str, tooltip: str = "", kinds: Sequence[str] = ()) -> None:
+    def __init__(self, word: str, caption: str, tooltip: str = "", colored: bool = False) -> None:
         self.color: str | None = None
-        super().__init__(word, caption, tooltip, kinds)
+        super().__init__(word, caption, tooltip, colored)
 
     def set_scale(self, scale: float) -> None:
         self.scale = scale
@@ -271,15 +272,15 @@ class PagedWindow(FullWindow):
 
     def __init__(self, info: AppInfo, wiki: str, footer: str = "", legend: str = "", logo: Path | None = None,
                  batteries: bool = False) -> None:
-        """*footer*: a few words in the accent at the bottom right, such as whose work the app runs on. With a *logo*,
-        an SVG file, they stand before it in the text's color."""
+        """*footer*: a few words in the header, after the title and a divider, such as whose work the app runs on. A
+        *logo*, an SVG file, stands after them (owner, 31-12-2026)."""
         super().__init__(info, wiki, legend or LEGEND, batteries)
         self.own_legend = bool(legend)
         self.pages: list[Page] = []
         self.page = 0
         self.page_buttons: list[PageButton] = []
         self.stack = QStackedWidget()
-        self.footer, self.logo = QLabel(footer), Logo(logo)
+        self.footer, self.logo, self.divider = QLabel(footer), Logo(logo), QFrame()
 
     def set_pages(self, *pages: Page) -> None:
         self.pages = list(pages)
@@ -294,12 +295,11 @@ class PagedWindow(FullWindow):
             for widget in (*page.contents.findChildren(ActionButton), *page.contents.findChildren(Table)):
                 widget.moved.connect(self.moved)
         self.build([symbol for page in pages for symbol in page.symbols], self.stack, self.page_buttons)
-        # The footer shares the keys' line: as much room at its left keeps the keys in the middle.
-        self.whole.removeWidget(self.keys)
-        self.bottom, self.balance = QHBoxLayout(), QWidget()
-        for widget, stretch in ((self.balance, 0), (self.keys, 1), (self.footer, 0), (self.logo, 0)):
-            self.bottom.addWidget(widget, stretch)
-        self.whole.addLayout(self.bottom)
+        self.maker = QHBoxLayout()                      # whose work the app runs on, after the title
+        for widget in (self.divider, self.footer, self.logo):
+            self.maker.addWidget(widget)
+            widget.setVisible(bool(self.footer.text()))
+        self.header.insertLayout(1, self.maker)
         self.open_page(0)
 
     def open_page(self, number: int) -> None:
@@ -337,14 +337,14 @@ class PagedWindow(FullWindow):
                     layout.setSpacing(px(design.GAP))
             if page.contents.layout() is not None:
                 page.contents.layout().setContentsMargins(0, px(design.PAGE_TOP), 0, 0)
-        drawn = self.logo.renderer.isValid()
-        size, color = (design.LOGO_FONT, current_theme().text) if drawn else (design.FOOTER_FONT, accent())
-        self.footer.setStyleSheet(f"font-size:{px(size)}px; font-weight:700; color:{color}; "
-                                  f"padding-right:{px(8) if drawn else 0}px;")
-        self.footer.ensurePolished()
-        self.bottom.setSpacing(0)
-        self.logo.set_height(px(design.LOGO_H) if drawn else 0)
-        self.balance.setFixedWidth((self.footer.sizeHint().width() if self.footer.text() else 0) + self.logo.width() * drawn)
+        self.footer.setStyleSheet(f"font-size:{px(design.LOGO_FONT)}px; font-weight:700; padding-right:{px(8)}px;")
+        self.divider.setStyleSheet(f"background:{current_theme().text};")
+        self.divider.setFixedSize(max(1, px(design.DIVIDER_W)), px(design.DIVIDER_H))
+        self.logo.set_height(px(design.LOGO_H))
+        self.maker.setSpacing(0)
+        if self.footer.text():
+            self.maker.setContentsMargins(px(design.DIVIDER_GAP), 0, 0, 0)
+            self.footer.setContentsMargins(px(design.DIVIDER_GAP), 0, 0, 0)
 
     def open(self) -> None:
         super().open()

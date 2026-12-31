@@ -1,0 +1,3 @@
+Changelog: 31-12-2026 21:00:23
+
+Added. Win Memory Manager shows the VRAM split: how much of the board's 16 GB the GPU keeps for itself, and how much of both parts is in use. Change asks for a split of 4, 6, 8 or 10 GB, and Undo puts the last one back. The program of EFI Bootloader writes it into the board's CMOS at the next start, also when the board starts through bc250-sbl.efi with Secure Boot on.

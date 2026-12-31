@@ -45,7 +45,7 @@ def parse_filelist(filelist: Path) -> Dict[str, Tuple[str, str]]:
                 inode = line.split("Inode:", 1)[1].split(" ", 1)[0]
                 ftype = line.split("Type:", 1)[1].split(" ", 1)[0]
                 result[f"inode={inode};type={ftype};name={name}"] = (inode, ftype)
-            except Exception:
+            except IndexError:                          # not a line of a file
                 continue
     return result
 

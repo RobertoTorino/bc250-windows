@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 16:39:33
+
+Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.
+
 Changelog: 31-12-2026 08:21:26
 
 Fixed. The text is larger, so it can be read on a TV: the apps, the issues, the notes, the pills and the window for a new issue. The windows open larger too.

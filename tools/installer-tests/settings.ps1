@@ -2,7 +2,7 @@
 # Exercise apps/settings/install.ps1: install from a release folder, an update without the Desktop shortcut, the
 # refusals (administrator, --purge alone, an unknown option, the checkout without a built program), uninstall
 # (settings and log kept) and --purge. The user's folders are a temp folder's: LOCALAPPDATA, APPDATA and the
-# Desktop (BC250_DESKTOP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
+# Desktop (BC250_DESKTOP_DIR) and the Startup folder (BC250_STARTUP_DIR); BC250_ELEVATED stands in for the administrator check, since CI's runner is one. Also a
 # program running from the folder, which is refused with nothing changed, and an install by hand from a download
 # (the download removed on a yes).
 #
@@ -22,6 +22,7 @@ function Check($label, [scriptblock]$test) {
 $env:LOCALAPPDATA = Join-Path $T 'local'
 $env:APPDATA = Join-Path $T 'roaming'
 $env:BC250_DESKTOP_DIR = Join-Path $T 'desktop'
+$env:BC250_STARTUP_DIR = Join-Path $T 'startup'
 $env:BC250_ELEVATED = '0'
 $AppId = 'win-settings'
 $Exe = 'Win-Settings-Manager.exe'
@@ -30,6 +31,7 @@ $A = Join-Path $AppHome 'app'
 $Ini = Join-Path $env:APPDATA "bc250-windows-suite\$AppId.ini"
 $MenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\BC250 Windows Suite'
 $Menu = Join-Path $MenuDir 'Win Settings Manager.lnk'
+$Keep = Join-Path $env:BC250_STARTUP_DIR 'Win Settings Manager keep off.lnk'
 $Desk = Join-Path $env:BC250_DESKTOP_DIR 'Win Settings Manager.lnk'
 
 # The release folder: the built one, or a stand-in with the same layout (a program\ with the exe and _internal\).
@@ -67,6 +69,8 @@ Check 'exit 0' { $rc -eq 0 }
 Check 'the old program replaced, nothing left over' { -not (Test-Path (Join-Path $A 'stale.txt')) -and -not (Test-Path "$A.new") }
 Check 'Desktop shortcut removed, Start-menu entry kept' { -not (Test-Path $Desk) -and (Test-Path $Menu) }
 
+Check 'no shortcut in the Startup folder: the app makes it for a pin' { -not (Test-Path $Keep) }
+
 Write-Host '== 2b. a program running from the folder is not replaced'
 Copy-Item -LiteralPath (Join-Path $env:WINDIR 'System32\PING.EXE') -Destination (Join-Path $A 'running.exe')
 $running = Start-Process (Join-Path $A 'running.exe') -ArgumentList '-n', '60', '127.0.0.1' -WindowStyle Hidden -PassThru
@@ -96,10 +100,13 @@ Check 'the installed app untouched' { Test-Path (Join-Path $A $Exe) }
 Write-Host '== 4. uninstall keeps the settings and the log'
 New-Item -ItemType Directory -Force -Path $AppHome, (Split-Path -Parent $Ini) | Out-Null
 Set-Content -LiteralPath $Ini, (Join-Path $AppHome "$AppId.log") -Value 'x' -Encoding ascii
+New-Item -ItemType Directory -Force -Path $env:BC250_STARTUP_DIR | Out-Null
+Set-Content -LiteralPath $Keep -Value 'x' -Encoding ascii        # as the app leaves it
 $rc = Run 'log4' @('--uninstall')
 Check 'exit 0' { $rc -eq 0 }
 Check 'app gone' { -not (Test-Path $A) }
 Check 'Start-menu entry and its folder gone' { -not (Test-Path $Menu) -and -not (Test-Path $MenuDir) }
+Check 'the shortcut of keep off gone' { -not (Test-Path $Keep) }
 Check 'settings and log kept' { (Test-Path $Ini) -and (Test-Path (Join-Path $AppHome "$AppId.log")) }
 
 Write-Host '== 5. reinstall, then uninstall --purge'

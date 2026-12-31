@@ -103,10 +103,12 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | check | Read-only checks of the whole board, always installed. |
 | bootloader | Frequency steps and idle states for the CPU, and a log of the last 16 starts. |
 | cores | Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick. |
+| compute | See which Compute Units of your GPU are on, and which one is the bad one. |
+| vram | See how much of the 16 GB your GPU keeps for itself, and change it. |
 | ssd | The health and the hours of your NVMe drives. |
 | overlay | Live CPU, GPU, memory and temperatures, always on top. |
 | upscaler | HelixSR upscaling in your games. |
-| driver | See whether your GPU runs the suite's own driver, and practice restore points and backups. |
+| driver | See whether your GPU runs the suite's own driver, set its clock, CUs and fan, and practice restore points and backups. |
 | benchmark | Bazzite or Windows? It runs a game's own benchmark six times by itself, then compares both boards frame by frame. |
 | bios | Every BIOS setting, hidden menus included, read-only. |
 | settings | Turns off the parts of Windows a game does not need, and puts them back with Undo all. |
@@ -114,6 +116,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | garbage | Crash dumps, old caches and the Recycle Bin, gone once you say so. |
 | quickfix | Small fixes for one job each, always installed. |
 | controller | Battery and firmware updates for the DualSense and DualSense Edge. |
+| cec | Turn your TV on and off, switch it to the board and set its volume, without the remote. |
 | turing | Live system values on a small USB screen, in your own theme. |
 | webcam | The PS5 HD Camera as a webcam. |
 | sftp | Files between the board and another computer over SFTP. |

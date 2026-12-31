@@ -18,6 +18,8 @@ from ..theme import header_font, muted, ring
 from ..widgets import MetricBox, Popups, RoundSymbol, accent, current_theme, set_popups
 from . import design, glyphs
 
+COLORED = "colored"                     # the property of a dialog's button in the accent color
+
 _scale = 1.0
 
 
@@ -165,6 +167,13 @@ class _Look(QObject):
         return True
 
 
+def color(button: QPushButton, on: bool) -> None:
+    """The accent color of a button that changes the board or asks for an administrator, as an ActionButton has it."""
+    button.setProperty(COLORED, on)
+    button.style().unpolish(button)
+    button.style().polish(button)
+
+
 def dress(dialog: QDialog) -> None:
     """*dialog* in the view's look: no title bar but its title in it, and everything in it at the popups' size."""
     theme, font = current_theme(), px(design.POPUP_FONT)
@@ -174,6 +183,8 @@ def dress(dialog: QDialog) -> None:
         f"QPushButton {{ {edge} border-radius:{px(design.SYMBOL_RADIUS)}px; font-weight:700; padding:0 {px(28)}px; "
         f"min-width:{px(design.POPUP_BUTTON_W)}px; min-height:{px(design.POPUP_ROW)}px; }}"
         f"QPushButton:hover, QPushButton:focus {{ border-color:{accent()}; background:{_lit()}; }}"
+        f"QPushButton[{COLORED}=\"true\"] {{ border-color:{accent()}; background:{_lit()}; }}"
+        f"QPushButton[{COLORED}=\"true\"]:focus {{ border-width:4px; min-height:{px(design.POPUP_ROW) - 4}px; }}"
         f"QPushButton:disabled {{ color:{muted(theme)}; }}"
         f"QLineEdit, QAbstractSpinBox {{ {edge} border-radius:{px(8)}px; padding:{px(8)}px {px(12)}px; }}"
         f"QLineEdit:focus, QAbstractSpinBox:focus {{ border-color:{accent()}; }}"

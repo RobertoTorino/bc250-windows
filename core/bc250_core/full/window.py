@@ -66,7 +66,7 @@ class FullWindow(QWidget):
         for button in self.symbols:
             button.moved.connect(self.moved)
         self.battery_row.setSpacing(0)
-        header = QHBoxLayout()
+        header = self.header = QHBoxLayout()
         header.addWidget(self.title)
         header.addStretch(1)
         header.addLayout(self.battery_row)

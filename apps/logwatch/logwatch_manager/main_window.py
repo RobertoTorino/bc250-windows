@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QVBoxLayout, Q
 
 from bc250_core import applog, elevated, sharing
 from bc250_core.appinfo import SUITE_MANUAL_URL
-from bc250_core.full import glyphs, marks, popups
+from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Page, PagedWindow, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.keep import human
@@ -101,8 +101,8 @@ class MainWindow(PagedWindow):
         self.disk_box, self.weeks_box = ValueBox("On disk"), ValueBox("Retention")
         self.level_boxes = {level: ValueBox(LEVELS[level]) for level in (CRITICAL, ERROR, WARNING)}
         self.logging_box = ValueBox("Logging: Full")
-        self.on_button = ActionButton("Turn on", SERVICE, "", (marks.BOARD,))
-        self.off_button = ActionButton("Turn off", SERVICE, "", (marks.BOARD,))
+        self.on_button = ActionButton("Turn on", SERVICE, "", colored=True)
+        self.off_button = ActionButton("Turn off", SERVICE, "", colored=True)
         self.dashboard_button = ActionButton("Show dashboard", "Overlay")
         for button, action in ((self.on_button, self.turn_on), (self.off_button, self.turn_off),
                                (self.dashboard_button, self.toggle_dashboard)):

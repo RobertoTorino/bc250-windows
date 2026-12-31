@@ -49,6 +49,7 @@ class AppEntry:
     small_sha256: str = ""                      # of <tag>-small.zip, the release without the shared files; "": none
     required: bool = False
     changes_board: bool = False
+    administrator: bool = False                 # one of its buttons asks Windows for an administrator: a shield on its tile
     # board_change: for an app that changes the board, what it touches, what stays after a reboot or a power off,
     # what it never touches (the BIOS, the firmware) and how it is undone, in a few plain sentences: the tile's
     # tooltip shows it under "Changes the board", and the app's wiki chapter opens with the same text in a box
@@ -149,6 +150,7 @@ def _entry(key: str, raw: dict) -> AppEntry:
         raise ManifestError(f"[{table}.{key}] launch must be a list of [label, command] pairs")
     entry = AppEntry(key=key, name=raw["name"], summary=raw["summary"], tag=raw["tag"], sha256=sha,
                      small_sha256=small, required=bool(raw.get("required", False)), changes_board=bool(raw.get("changes_board", False)),
+                     administrator=bool(raw.get("administrator", False)),
                      board_change=" ".join(board_change.split()), category=category,
                      install=_strings(key, "install", raw.get("install")),
                      uninstall=_strings(key, "uninstall", raw.get("uninstall")),

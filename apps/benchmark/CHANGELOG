@@ -1,3 +1,11 @@
+Changelog: 31-12-2026 20:01:25
+
+Fixed. The wiki names Win Settings Manager for the hypervisor, Windows Search and Game Bar, in place of commands.
+
+Changelog: 31-12-2026 17:35:40
+
+Added. Start benchmark has the accent color while a checked row needs an administrator. Play has it when Windows asks right away.
+
 Changelog: 31-12-2026 07:14:30
 
 Release 0.24.0.

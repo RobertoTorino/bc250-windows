@@ -4,22 +4,24 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4584 test functions (4584 cases counting the parametrized ones) in 43 test folders, and 43 installer tests.
+4707 test functions (4707 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
-| [apps/benchmark](#appsbenchmark) | 19 | 204 |  |
+| [apps/benchmark](#appsbenchmark) | 19 | 205 |  |
 | [apps/bios](#appsbios) | 7 | 63 |  |
 | [apps/bootloader](#appsbootloader) | 3 | 49 |  |
-| [apps/check](#appscheck) | 22 | 239 |  |
+| [apps/cec](#appscec) | 4 | 22 |  |
+| [apps/check](#appscheck) | 22 | 240 |  |
 | [apps/clb](#appsclb) | 13 | 99 |  |
-| [apps/consoles](#appsconsoles) | 25 | 239 |  |
+| [apps/compute](#appscompute) | 2 | 16 |  |
+| [apps/consoles](#appsconsoles) | 25 | 240 |  |
 | [apps/controller](#appscontroller) | 13 | 168 |  |
 | [apps/cores](#appscores) | 11 | 138 |  |
 | [apps/datstation](#appsdatstation) | 6 | 32 |  |
-| [apps/driver](#appsdriver) | 5 | 28 |  |
+| [apps/driver](#appsdriver) | 8 | 49 |  |
 | [apps/garbage](#appsgarbage) | 2 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 68 |  |
 | [apps/loader](#appsloader) | 4 | 48 |  |
@@ -31,16 +33,17 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/quickfix](#appsquickfix) | 7 | 48 |  |
 | [apps/quiz](#appsquiz) | 5 | 36 |  |
 | [apps/rpcs3](#appsrpcs3) | 12 | 118 |  |
-| [apps/settings](#appssettings) | 3 | 37 |  |
-| [apps/sftp](#appssftp) | 12 | 114 |  |
+| [apps/settings](#appssettings) | 3 | 63 |  |
+| [apps/sftp](#appssftp) | 12 | 115 |  |
 | [apps/shadps4](#appsshadps4) | 17 | 161 |  |
 | [apps/ssd](#appsssd) | 5 | 46 |  |
-| [apps/turing](#appsturing) | 8 | 87 |  |
+| [apps/turing](#appsturing) | 8 | 88 |  |
 | [apps/upscaler](#appsupscaler) | 8 | 81 |  |
 | [apps/vita3k](#appsvita3k) | 11 | 90 |  |
+| [apps/vram](#appsvram) | 3 | 18 |  |
 | [apps/webcam](#appswebcam) | 11 | 108 |  |
 | [apps/xenia](#appsxenia) | 9 | 84 |  |
-| [core](#core) | 51 | 477 |  |
+| [core](#core) | 52 | 484 |  |
 | [dev/dash](#devdash) | 6 | 58 |  |
 | [dev/deps](#devdeps) | 6 | 128 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
@@ -51,9 +54,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 45 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 20 |  |
 | [dev/website](#devwebsite) | 2 | 51 |  |
-| [portal](#portal) | 23 | 291 |  |
-| [tools](#tools) | 57 | 367 |  |
-| **All** | | **4584** | **0 s** |
+| [portal](#portal) | 23 | 296 |  |
+| [tools](#tools) | 58 | 370 |  |
+| **All** | | **4707** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -66,8 +69,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `benchmark.ps1` | Exercise apps/benchmark/install.ps1. |
 | `bios.ps1` | Exercise apps/bios/install.ps1. |
 | `bootloader.ps1` | Exercise apps/bootloader/install.ps1. |
+| `cec.ps1` | Exercise apps/cec/install.ps1. |
 | `check.ps1` | Exercise apps/check/install.ps1. |
 | `clb.ps1` | Exercise apps/clb/install.ps1. |
+| `compute.ps1` | Exercise apps/compute/install.ps1. |
 | `consoles.ps1` | Exercise apps/consoles/install.ps1. |
 | `controller.ps1` | Exercise apps/controller/install.ps1. |
 | `cores.ps1` | Exercise apps/cores/install.ps1. |
@@ -103,13 +108,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `turing.ps1` | Exercise apps/turing/install.ps1. |
 | `upscaler.ps1` | Exercise apps/upscaler/install.ps1. |
 | `vita3k.ps1` | Exercise apps/vita3k/install.ps1. |
+| `vram.ps1` | Exercise apps/vram/install.ps1. |
 | `webcam.ps1` | Exercise apps/webcam/install.ps1. |
 | `website.ps1` | Exercise dev\website\install.ps1, Nexus Website for Windows. |
 | `xenia.ps1` | Exercise apps/xenia/install.ps1. |
 
 ## apps/benchmark
 
-204 tests in 19 files.
+205 tests in 19 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -262,6 +268,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_row_left_out_once_is_checked_again_the_next_time` |  |  | After one test without them, the updaters stayed on for the next series, and nothing said so (20-12-2026). |
 | `test_main_window.py` | `test_a_step_that_windows_refused_stops_the_series` |  |  | A step that windows refused stops the series. |
 | `test_main_window.py` | `test_a_change_of_defender_stops_the_series_before_the_game` |  |  | A change of defender stops the series before the game. |
+| `test_main_window.py` | `test_play_is_colored_when_windows_asks_right_away` |  |  | Play is colored when windows asks right away. |
 | `test_measures.py` | `test_the_gpus_power_is_the_graphics_part_and_its_temperature_the_smus` |  |  | The gpus power is the graphics part and its temperature the smus. |
 | `test_measures.py` | `test_a_reading_has_every_column` |  |  | A reading has every column. |
 | `test_measures.py` | `test_the_drivers_tool_is_asked_for_the_gpu_every_5_seconds_and_the_temperatures_every_10` |  |  | The drivers tool is asked for the gpu every 5 seconds and the temperatures every 10. |
@@ -444,9 +451,38 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_declined_prompt_changes_nothing` |  |  | A declined prompt changes nothing. |
 | `test_main_window.py` | `test_every_question_ends_with_the_administrator_line` |  |  | A dialog asks one question: the question first, one fact per line, the prompt last. |
 
+## apps/cec
+
+22 tests in 4 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_bus.py` | `test_each_word_sends_its_messages` |  |  | Each word sends its messages. |
+| `test_bus.py` | `test_the_tv_says_whether_it_is_on` |  |  | The tv says whether it is on. |
+| `test_bus.py` | `test_the_mask_always_has_the_bit_the_cable_wants` |  |  | The mask always has the bit the cable wants. |
+| `test_bus.py` | `test_what_is_wrong_is_said` |  |  | What is wrong is said. |
+| `test_bus.py` | `test_a_tv_that_takes_the_question_but_says_nothing` |  |  | A tv that takes the question but says nothing. |
+| `test_bus.py` | `test_a_word_it_does_not_know_goes_nowhere` |  |  | A word it does not know goes nowhere. |
+| `test_bus.py` | `test_what_the_tv_asks_is_answered` |  |  | What the tv asks is answered. |
+| `test_bus.py` | `test_who_is_shown_is_answered_only_while_it_is_this_board` |  |  | Who is shown is answered only while it is this board. |
+| `test_driver.py` | `test_a_request_has_the_drivers_layout` |  |  | A request has the drivers layout. |
+| `test_driver.py` | `test_an_answer_is_read_back` |  |  | An answer is read back. |
+| `test_helper.py` | `test_the_window_talks_to_the_helper_and_closing_ends_it` |  |  | The window talks to the helper and closing ends it. |
+| `test_helper.py` | `test_no_driver_is_said_and_the_helper_stays` |  |  | No driver is said and the helper stays. |
+| `test_helper.py` | `test_a_no_at_windows_question_is_told` |  |  | A no at windows question is told. |
+| `test_helper.py` | `test_only_a_pipe_of_the_window_is_opened` |  |  | Only a pipe of the window is opened. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_the_window_opens` |  |  | The window opens. |
+| `test_main_window.py` | `test_each_button_says_its_word` |  |  | Each button says its word. |
+| `test_main_window.py` | `test_after_a_change_of_power_the_tv_is_asked_again` |  |  | After a change of power the tv is asked again. |
+| `test_main_window.py` | `test_what_went_wrong_is_shown_until_it_works` |  |  | What went wrong is shown until it works. |
+| `test_main_window.py` | `test_without_the_drivers_command_the_buttons_are_off` |  |  | Without the drivers command the buttons are off. |
+| `test_main_window.py` | `test_the_input_is_named` |  |  | The input is named. |
+
 ## apps/check
 
-239 tests in 22 files.
+240 tests in 22 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -605,6 +641,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_blocked_engine_runs_nothing` |  |  | A blocked engine runs nothing. |
 | `test_main_window.py` | `test_closing_during_a_run_asks` |  |  | Closing during a run asks. |
 | `test_main_window.py` | `test_every_page_fits` |  |  | No row of a page goes under the line at the bottom. |
+| `test_main_window.py` | `test_what_starts_a_run_is_colored_while_windows_asks_for_an_administrator` |  |  | What starts a run is colored while windows asks for an administrator. |
 | `test_privacy.py` | `test_names_are_masked_as_whole_words` |  |  | Names are masked as whole words. |
 | `test_privacy.py` | `test_folders_are_written_for_anyone` |  |  | Folders are written for anyone. |
 | `test_privacy.py` | `test_machine_values_and_patterns` |  |  | Machine values and patterns. |
@@ -796,9 +833,32 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_xbox.py` | `test_cloud_titles_and_their_names_in_batches` |  |  | Cloud titles and their names in batches. |
 | `test_xbox.py` | `test_catalogue_products_as_a_list_too` |  |  | Catalogue products as a list too. |
 
+## apps/compute
+
+16 tests in 2 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_an_unlocked_board` |  |  | An unlocked board. |
+| `test_main_window.py` | `test_a_stock_board_shows_its_24` |  |  | A stock board shows its 24. |
+| `test_main_window.py` | `test_an_unlocked_board_needs_no_file` |  |  | It showed only dashes until a file was chosen (owner, 31-12-2026). |
+| `test_main_window.py` | `test_a_stock_board_without_a_file_only_has_the_number` |  |  | A stock board without a file only has the number. |
+| `test_main_window.py` | `test_another_unlock_than_in_the_file` |  |  | Another unlock than in the file. |
+| `test_main_window.py` | `test_no_driver_and_no_answer` |  |  | No driver and no answer. |
+| `test_main_window.py` | `test_choosing_a_file` |  |  | Choosing a file. |
+| `test_main_window.py` | `test_a_damaged_copy_is_said` |  |  | A damaged copy is said. |
+| `test_results.py` | `test_what_the_file_says` |  |  | What the file says. |
+| `test_results.py` | `test_masks_that_did_not_pass_together_are_no_unlock` |  |  | Masks that did not pass together are no unlock. |
+| `test_results.py` | `test_a_changed_file_is_not_used` |  |  | A changed file is not used. |
+| `test_results.py` | `test_other_files_are_not_used` |  |  | Other files are not used. |
+| `test_results.py` | `test_what_the_driver_says` |  |  | What the driver says. |
+| `test_results.py` | `test_the_app_changes_nothing_on_the_board` |  |  | One program, with two words that only read, and one file in the app's own folder. |
+
 ## apps/consoles
 
-239 tests in 25 files.
+240 tests in 25 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -907,6 +967,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_window_is_cores_full_screen_template` |  |  | Three pages, the menu with the app's own settings, and A on a registered console streams it. |
 | `test_main_window.py` | `test_the_focus_comes_back_after_a_job` |  |  | The focus comes back after a job. |
 | `test_main_window.py` | `test_no_word_is_cut_off` |  |  | At the smallest size a TV has, every button shows its words whole. |
+| `test_main_window.py` | `test_the_log_names_the_account_and_the_pin_and_never_what_they_are` |  |  | The log names the account and the pin and never what they are. |
 | `test_native.py` | `test_gkcrypt` |  |  | Gkcrypt. |
 | `test_native.py` | `test_ecdh` |  |  | Ecdh. |
 | `test_native.py` | `test_ecdh_both_sides_agree_and_bad_keys` |  |  | Ecdh both sides agree and bad keys. |
@@ -1355,7 +1416,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_results.py` | `test_the_file_is_made_in_the_apps_own_folder` |  |  | The file is made in the apps own folder. |
 | `test_results.py` | `test_share_window` |  |  | Share window. |
 | `test_resume.py` | `test_arm_and_disarm` |  |  | Arm and disarm. |
-| `test_resume.py` | `test_the_shortcut_starts_the_same_app` |  |  | A release starts its own program; a checkout starts its run.ps1 in a hidden PowerShell window. |
+| `test_resume.py` | `test_the_shortcut_starts_the_same_app` |  |  | A release starts its own program; a checkout starts through core's checkout_start(). |
 | `test_resume.py` | `test_restart_says_when_windows_refused` |  |  | Restart says when windows refused. |
 | `test_session.py` | `test_a_session` |  |  | A session. |
 | `test_session.py` | `test_stop_ends_the_test_through_its_stop_file` |  |  | Stop ends the test through its stop file. |
@@ -1403,7 +1464,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/driver
 
-28 tests in 5 files.
+49 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1415,6 +1476,16 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_app_log.py` | `test_a_practice_says_that_it_is_one` |  |  | Nobody may read an install in the log that never was one. |
 | `test_driver.py` | `test_the_right_driver_is_told_apart` |  |  | The right driver is told apart. |
 | `test_driver.py` | `test_this_pc_answers` |  |  | This pc answers. |
+| `test_driver_settings.py` | `test_the_settings_that_are_only_shown` |  |  | The settings that are only shown. |
+| `test_driver_settings.py` | `test_the_words_of_the_board` |  |  | The words of the board. |
+| `test_driver_settings.py` | `test_only_cus_this_board_ran_with` |  |  | Only cus this board ran with. |
+| `test_driver_settings.py` | `test_what_the_app_does_not_offer` |  |  | What the app does not offer. |
+| `test_driver_settings.py` | `test_a_change_and_its_undo` |  |  | A change and its undo. |
+| `test_driver_settings.py` | `test_what_runs_is_written_down_once_per_start` |  |  | What runs is written down once per start. |
+| `test_driver_settings.py` | `test_a_driver_that_says_no_keeps_what_was_set` |  |  | A driver that says no keeps what was set. |
+| `test_driver_settings.py` | `test_nothing_changes_without_an_answer_or_a_record` |  |  | Nothing changes without an answer or a record. |
+| `test_driver_settings.py` | `test_every_exit_code_has_words` |  |  | Every exit code has words. |
+| `test_driver_settings.py` | `test_the_elevated_copy_opens_no_window` |  |  | The elevated copy opens no window. |
 | `test_elevated_copy.py` | `test_the_elevated_copy_opens_no_window` |  |  | The elevated copy opens no window. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
@@ -1428,6 +1499,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_no_does_nothing` |  |  | A no does nothing. |
 | `test_main_window.py` | `test_the_way_back_is_practice_too` |  |  | The way back is practice too. |
 | `test_mock.py` | `test_nothing_in_the_app_can_change_the_board` |  |  | The owner, 15 December 2026: the app never does a real install by accident. |
+| `test_mock.py` | `test_the_settings_touch_three_settings_and_the_apps_own_key` |  |  | One program, the driver's tool, with "state" before every word. |
 | `test_mock.py` | `test_the_mock_imports_nothing_of_windows` |  |  | The mock imports nothing of windows. |
 | `test_mock.py` | `test_an_install_and_a_removal` |  |  | An install and a removal. |
 | `test_mock.py` | `test_a_repair_has_three_parts_with_a_restart_between_them` |  |  | A repair has three parts with a restart between them. |
@@ -1435,6 +1507,16 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_mock.py` | `test_every_step_of_the_way_back_says_it_is_a_mock` |  |  | Every step of the way back says it is a mock. |
 | `test_mock.py` | `test_going_back_needs_a_restore_point_and_restoring_a_backup` |  |  | Going back needs a restore point and restoring a backup. |
 | `test_mock.py` | `test_the_limit_holds_the_second_restore_point_until_it_is_off` |  |  | The limit holds the second restore point until it is off. |
+| `test_settings_page.py` | `test_the_settings_are_read_when_the_page_opens` |  |  | The settings are read when the page opens. |
+| `test_settings_page.py` | `test_the_lowest_row_only_shows` |  |  | The lowest row only shows. |
+| `test_settings_page.py` | `test_a_change_waits_for_the_restart_and_undo_takes_it_back` |  |  | A change waits for the restart and undo takes it back. |
+| `test_settings_page.py` | `test_two_changes_and_the_value_that_is_set_already` |  |  | Two changes and the value that is set already. |
+| `test_settings_page.py` | `test_a_no_changes_nothing` |  |  | A no changes nothing. |
+| `test_settings_page.py` | `test_what_went_wrong_is_said` |  |  | What went wrong is said. |
+| `test_settings_page.py` | `test_no_buttons_without_the_driver_or_an_answer` |  |  | No buttons without the driver or an answer. |
+| `test_settings_page.py` | `test_a_board_that_ran_24_cus_only` |  |  | A board that ran 24 cus only. |
+| `test_wiki_settings.py` | `test_the_number_in_the_text_is_right` |  |  | The number in the text is right. |
+| `test_wiki_settings.py` | `test_the_wiki_has_the_settings_of_this_boards_driver` |  |  | The wiki has the settings of this boards driver. |
 
 ## apps/garbage
 
@@ -2297,7 +2379,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/settings
 
-37 tests in 3 files.
+63 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2323,6 +2405,25 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_board.py` | `test_the_power_button_counts_at_once` |  |  | A value of the power plan needs no restart: the box says Off at once, and Undo all puts Sleep back. |
 | `test_board.py` | `test_game_bars_recording_needs_no_restart_and_no_administrator` |  |  | Windows turned it on again after a new GPU driver, and a benchmark ran with it (23-12-2026). |
 | `test_board.py` | `test_the_power_button_is_read_off_this_pc` |  |  | The real power plan, read only: one of the five actions Windows has. |
+| `test_board.py` | `test_a_program_goes_off_as_task_manager_does_it` |  |  | The odd first byte is off, and the program's own entry stays. |
+| `test_board.py` | `test_an_updater_is_the_administrators_and_its_entry_the_users` |  |  | An updater is the administrators and its entry the users. |
+| `test_board.py` | `test_the_parts_of_an_updater_go_off_and_come_back_as_they_were` |  |  | Google's tasks are for an administrator's eyes only, so its copy keeps a note of each part. |
+| `test_board.py` | `test_one_part_that_windows_refuses_does_not_hold_back_the_others` |  |  | One part that windows refuses does not hold back the others. |
+| `test_board.py` | `test_the_tasks_of_windows_are_read` |  |  | The tasks of windows are read. |
+| `test_board.py` | `test_each_updater_takes_only_its_own_parts` |  |  | Each updater takes only its own parts. |
+| `test_board.py` | `test_an_entry_has_a_name_for_the_user` |  |  | An entry has a name for the user. |
+| `test_board.py` | `test_our_own_programs_and_windows_security_are_never_listed` |  |  | Our own programs and windows security are never listed. |
+| `test_board.py` | `test_the_hypervisor_is_read_from_the_note_and_else_from_windows` |  |  | The hypervisor is read from the note and else from windows. |
+| `test_board.py` | `test_the_plan_that_the_user_had_comes_back` |  |  | The plan that the user had comes back. |
+| `test_board.py` | `test_this_pcs_power_plan_and_hypervisor_are_read` |  |  | This pcs power plan and hypervisor are read. |
+| `test_board.py` | `test_memory_integrity_that_windows_never_turned_on_is_off` |  |  | Memory integrity that windows never turned on is off. |
+| `test_board.py` | `test_the_links_of_a_package_are_made_and_go_away` |  |  | The links of a package are made and go away. |
+| `test_board.py` | `test_the_data_tasks_are_paths_of_windows` |  |  | The data tasks are paths of windows. |
+| `test_board.py` | `test_what_came_back_goes_off_again` |  |  | Game Bar's recording came back after a new GPU driver (Windows on BC-250, 23-12-2026). |
+| `test_board.py` | `test_without_an_administrator_the_users_own_still_goes_off` |  |  | Without an administrator the users own still goes off. |
+| `test_board.py` | `test_a_setting_that_the_user_turns_on_loses_its_pin` |  |  | A setting that the user turns on loses its pin. |
+| `test_board.py` | `test_no_pin_no_wait` |  |  | No pin no wait. |
+| `test_board.py` | `test_the_shortcut_is_there_only_with_a_pin` |  |  | The shortcut is there only with a pin. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_window_opens_with_every_setting_on` |  |  | The window opens with every setting on. |
@@ -2332,16 +2433,23 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_users_own_setting_needs_no_administrator` |  |  | The users own setting needs no administrator. |
 | `test_main_window.py` | `test_what_windows_refuses_is_said` |  |  | What windows refuses is said. |
 | `test_main_window.py` | `test_restart_is_there_while_a_change_waits_and_asks_first` |  |  | Restart is there while a change waits and asks first. |
-| `test_main_window.py` | `test_each_button_shows_its_highest_kind` |  |  | Each button shows its highest kind. |
+| `test_main_window.py` | `test_the_buttons_that_change_the_board_are_colored` |  |  | The buttons that change the board are colored. |
 | `test_main_window.py` | `test_the_question_has_yes_no_and_cancel` |  |  | The question has yes no and cancel. |
 | `test_main_window.py` | `test_every_text_fits_its_box` |  |  | Every text fits its box. |
 | `test_main_window.py` | `test_every_box_and_button_fits_a_full_hd_screen` |  |  | Every box and button fits a full hd screen. |
 | `test_main_window.py` | `test_game_bars_recording_goes_off_without_an_administrator` |  |  | Game bars recording goes off without an administrator. |
 | `test_main_window.py` | `test_the_power_button_alone_needs_no_restart` |  |  | The power button alone needs no restart. |
+| `test_main_window.py` | `test_three_pages_show_their_own_boxes` |  |  | Three pages show their own boxes. |
+| `test_main_window.py` | `test_apply_takes_the_switches_of_every_page` |  |  | Apply takes the switches of every page. |
+| `test_main_window.py` | `test_refresh_finds_what_starts_with_windows_now` |  |  | Refresh finds what starts with windows now. |
+| `test_main_window.py` | `test_the_pin_keeps_a_setting_off` |  |  | The pin keeps a setting off. |
+| `test_main_window.py` | `test_a_click_on_the_pin_is_no_click_on_the_switch` |  |  | A click on the pin is no click on the switch. |
+| `test_main_window.py` | `test_a_part_that_windows_has_no_copy_of_comes_from_the_store` |  |  | A part that windows has no copy of comes from the store. |
+| `test_main_window.py` | `test_the_pins_hover_text_has_the_suites_look` |  |  | It was Qt's own small one (owner, 31-12-2026). |
 
 ## apps/sftp
 
-114 tests in 12 files.
+115 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2431,6 +2539,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_focus_passing_the_folder_line_reads_nothing` |  |  | The focus passing the folder line reads nothing. |
 | `test_main_window.py` | `test_the_transfers_page_shows_one_list_at_a_time` |  |  | The transfers page shows one list at a time. |
 | `test_main_window.py` | `test_nothing_is_drawn_each_second_while_the_transfers_page_is_not_looked_at` |  |  | Nothing is drawn each second while the transfers page is not looked at. |
+| `test_main_window.py` | `test_the_log_names_a_detail_and_never_what_it_is` |  |  | The log names a detail and never what it is. |
 | `test_profiles.py` | `test_profile_store_persists_connection_details_without_credentials` |  |  | Profile store persists connection details without credentials. |
 | `test_profiles.py` | `test_saving_a_profile_replaces_the_existing_profile` |  |  | Saving a profile replaces the existing profile. |
 | `test_profiles.py` | `test_profile_store_deletes_selected_profile` |  |  | Profile store deletes selected profile. |
@@ -2683,7 +2792,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/turing
 
-87 tests in 8 files.
+88 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2691,7 +2800,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_app_log.py` | `test_the_settings` |  |  | The settings. |
 | `test_app_log.py` | `test_the_weather_without_its_place` |  |  | The weather without its place. |
 | `test_autostart.py` | `test_on_and_off` |  |  | On and off. |
-| `test_autostart.py` | `test_the_program_it_starts` |  |  | The release's own program; from the checkout, run.ps1 in a hidden PowerShell window. |
+| `test_autostart.py` | `test_the_program_it_starts` |  |  | The release's own program; from the checkout, core's checkout_start(). |
 | `test_autostart.py` | `test_windows_writes_the_shortcut` |  |  | Windows writes the shortcut. |
 | `test_frames.py` | `test_everything_without_a_previous_frame` |  |  | Everything without a previous frame. |
 | `test_frames.py` | `test_nothing_when_equal` |  |  | Nothing when equal. |
@@ -2737,6 +2846,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_own_colours` |  |  | Own colours. |
 | `test_main_window.py` | `test_clock` |  |  | Clock. |
 | `test_main_window.py` | `test_save_picture_and_report` |  |  | Save picture and report. |
+| `test_main_window.py` | `test_the_log_never_has_the_place` |  |  | The log never has the place. |
 | `test_render.py` | `test_tiles_in_the_screens_order` |  |  | Tiles in the screens order. |
 | `test_render.py` | `test_every_tile_with_missing_values` |  |  | Every tile with missing values. |
 | `test_render.py` | `test_the_clock_and_the_fan_of_the_boards_driver` |  |  | The clock and the fan of the boards driver. |
@@ -2960,6 +3070,31 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_userdata.py` | `test_the_last_line_of_vita3ks_log` |  |  | What a run without Vita3K's window ended with: Vita3K.exe has no console, so its log tells. |
 | `test_userdata.py` | `test_a_games_own_file_vita3k_could_not_read_is_left_alone` |  |  | Vita3K deletes a file of its own it cannot read; the app changes nothing in it and says so. |
 
+## apps/vram
+
+18 tests in 3 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_board.py` | `test_the_split_is_what_the_driver_has_rounded_up` |  |  | The split is what the driver has rounded up. |
+| `test_board.py` | `test_a_reading` |  |  | A reading. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_the_window_opens` |  |  | The window opens. |
+| `test_main_window.py` | `test_a_change_waits_for_the_restart_and_undo_puts_it_back` |  |  | A change waits for the restart and undo puts it back. |
+| `test_main_window.py` | `test_a_request_that_waits_can_be_taken_away` |  |  | A request that waits can be taken away. |
+| `test_main_window.py` | `test_a_restart_without_the_split_is_said` |  |  | A restart without the split is said. |
+| `test_main_window.py` | `test_a_no_changes_nothing` |  |  | A no changes nothing. |
+| `test_main_window.py` | `test_without_the_bootloader_the_split_only_shows` |  |  | Without the bootloader the split only shows. |
+| `test_main_window.py` | `test_a_board_that_does_not_say_its_split` |  |  | A board that does not say its split. |
+| `test_main_window.py` | `test_every_choice_is_a_split_the_program_writes` |  |  | Every choice is a split the program writes. |
+| `test_request.py` | `test_the_request_is_one_file_with_the_split` |  |  | The request is one file with the split. |
+| `test_request.py` | `test_a_split_the_board_does_not_have_is_refused` |  |  | A split the board does not have is refused. |
+| `test_request.py` | `test_nothing_is_asked_when_the_program_did_not_run` |  |  | Nothing is asked when the program did not run. |
+| `test_request.py` | `test_nothing_is_asked_of_a_program_that_does_not_know_the_file` |  |  | Nothing is asked of a program that does not know the file. |
+| `test_request.py` | `test_a_partition_that_does_not_open_is_said` |  |  | A partition that does not open is said. |
+| `test_request.py` | `test_the_elevated_copy_opens_no_window` |  |  | The elevated copy opens no window. |
+
 ## apps/webcam
 
 108 tests in 11 files.
@@ -3168,7 +3303,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-477 tests in 51 files.
+484 tests in 52 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3204,6 +3339,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_applog.py` | `test_a_run_as_administrator_is_in_the_log` |  |  | A run as administrator is in the log. |
 | `test_applog.py` | `test_a_name_comes_from_the_apps_info` |  |  | A name comes from the apps info. |
 | `test_before.py` | `test_before_a_game` |  |  | Before a game. |
+| `test_before.py` | `test_the_first_button_is_colored_while_a_checked_row_needs_an_administrator` |  |  | The first button is colored while a checked row needs an administrator. |
 | `test_before.py` | `test_before_a_benchmark_every_row_says_what_happens` |  |  | Before a benchmark every row says what happens. |
 | `test_before.py` | `test_many_rows_scroll_and_the_one_with_the_focus_is_in_sight` |  |  | Many rows scroll and the one with the focus is in sight. |
 | `test_before.py` | `test_no_button_is_too_narrow_for_its_words` |  |  | No button is too narrow for its words. |
@@ -3233,6 +3369,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_card.py` | `test_card_has_the_symbols_in_the_title_row_and_no_pill_there` |  |  | Card has the symbols in the title row and no pill there. |
 | `test_card.py` | `test_card_rows_hold_five_even_places_and_give_the_width` |  |  | Card rows hold five even places and give the width. |
 | `test_card.py` | `test_card_takes_a_symbol_for_its_state` |  |  | A card whose state is a symbol has no words beside its name (owner, 08-12-2026). |
+| `test_colored.py` | `test_a_colored_button_has_the_accent_only_while_it_can_do_something` |  |  | A colored button has the accent only while it can do something. |
+| `test_colored.py` | `test_a_colored_symbol_too` |  |  | A colored symbol too. |
 | `test_console.py` | `test_the_terminal_hides_and_comes_back` |  |  | The terminal hides and comes back. |
 | `test_console.py` | `test_a_console_window_of_its_own_hides_too` |  |  | A console window of its own hides too. |
 | `test_console.py` | `test_nothing_happens_without_a_terminal_on_screen` |  |  | Nothing happens without a terminal on screen. |
@@ -3371,9 +3509,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_log_page.py` | `test_the_apps_log_first_then_the_emulators` |  |  | The apps log first then the emulators. |
 | `test_log_page.py` | `test_clear_empties_the_log_shown` |  |  | Clear empties the log shown. |
 | `test_log_page.py` | `test_without_an_emulator_log_yet` |  |  | Without an emulator log yet. |
-| `test_marks.py` | `test_the_highest_kind_is_shown` |  |  | The highest kind is shown. |
-| `test_marks.py` | `test_the_symbol_is_in_the_lower_left_corner_while_the_button_can_do_something` |  |  | The symbol is in the lower left corner while the button can do something. |
-| `test_marks.py` | `test_the_symbols_differ_and_another_button_has_none` |  |  | The symbols differ and another button has none. |
 | `test_nexus.py` | `test_amsterdam_time_is_cet_in_winter_and_cest_in_summer` |  |  | Amsterdam time is cet in winter and cest in summer. |
 | `test_nexus.py` | `test_the_stamp_names_the_commit_and_its_time` |  |  | The stamp names the commit and its time. |
 | `test_nexus.py` | `test_the_header_shows_the_stamp_without_a_version` |  |  | The header shows the stamp without a version. |
@@ -3431,6 +3566,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_platform.py` | `test_powershell_gets_no_module_path_of_ours` |  |  | Powershell gets no module path of ours. |
 | `test_platform.py` | `test_windows_powershell_keeps_its_own_modules` |  |  | Started from the Microsoft Store's PowerShell 7, Python had that PowerShell's modules in PSModulePath, and Windows PowerShell loaded its Utility: Get-FileHash was missing. |
 | `test_platform.py` | `test_launch_in_terminal_on_windows_opens_powershell` |  |  | Launch in terminal on windows opens powershell. |
+| `test_platform.py` | `test_launch_hidden_shows_no_window` |  |  | Launch hidden shows no window. |
+| `test_platform.py` | `test_a_hidden_command_writes_its_lines_and_cannot_ask` |  |  | What an installer asks for its input, in a PowerShell of its own as the portal starts it: nobody can answer. |
 | `test_platform.py` | `test_a_shortcut_is_windows` |  |  | A shortcut is windows. |
 | `test_platform.py` | `test_powershell_reports_the_status` |  |  | The last program's exit code, 1 for PowerShell's own error, in the exit file (a quote in its path too). |
 | `test_platform.py` | `test_make_shortcut_writes_a_link` |  |  | Make shortcut writes a link. |
@@ -3447,7 +3584,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_play.py` | `test_an_emulator_that_does_not_close_is_ended` |  |  | An emulator that does not close is ended. |
 | `test_play.py` | `test_an_unplugged_pad_lets_go_of_the_buttons` |  |  | An unplugged pad lets go of the buttons. |
 | `test_play.py` | `test_without_a_controller_reader_the_game_still_runs` |  |  | Without a controller reader the game still runs. |
-| `test_play.py` | `test_the_launcher_of_a_release_and_of_the_checkout` |  |  | A release's shortcut starts the app's own program with --play; from the checkout, its run.ps1 in a hidden PowerShell window (Steam cannot set PYTHONPATH). |
+| `test_play.py` | `test_the_launcher_of_a_release_and_of_the_checkout` |  |  | A release's shortcut starts the app's own program with --play; from the checkout, the venv's pythonw with tools\start.pyw (no terminal), which waits: Steam takes the game for ended otherwise. |
 | `test_play.py` | `test_close_windows_closes_a_real_window` |  |  | WM_CLOSE to the windows of a process and its children: a Tk window (as an emulator's) closes as on Alt+F4. |
 | `test_play.py` | `test_an_emulator_that_asks_before_it_quits_is_answered` |  |  | shadPS4 asks "Are you sure you want to quit?" after a close (the owner's Ally, 30-10-2026): a second later, while it still runs, Enter answers it, once; it then ends as on its own Quit. |
 | `test_play.py` | `test_only_the_main_window_is_closed` |  |  | Steam's overlay has windows in the game's process: a close goes to the main window alone, not to a tool window beside it (as the overlay's). |
@@ -3461,6 +3598,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_play.py` | `test_without_a_controller_reader_the_log_says_the_controllers_were_not_read` |  |  | Without a controller reader the log says the controllers were not read. |
 | `test_powerplan.py` | `test_the_real_plan_is_read` |  |  | The real plan is read. |
 | `test_powerplan.py` | `test_off_windows_there_is_none` |  |  | Off windows there is none. |
+| `test_presses.py` | `test_a_press_is_written_once_and_before_what_it_does` |  |  | A press is written once and before what it does. |
+| `test_presses.py` | `test_each_kind_of_button_has_a_name` |  |  | Each kind of button has a name. |
+| `test_presses.py` | `test_a_menus_entry_is_written_once_also_from_a_menu_in_it` |  |  | A menus entry is written once also from a menu in it. |
+| `test_presses.py` | `test_somebodys_data_stays_out` |  |  | Somebodys data stays out. |
+| `test_presses.py` | `test_the_log_keeps_no_widget_alive` |  |  | The log keeps no widget alive. |
 | `test_processes.py` | `test_find_gives_only_the_programs_processes` |  |  | Find gives only the programs processes. |
 | `test_processes.py` | `test_find_gives_nothing_when_windows_gives_no_list` |  |  | Find gives nothing when windows gives no list. |
 | `test_processes.py` | `test_tree_lists_children_before_their_parents` |  |  | Tree lists children before their parents. |
@@ -4322,12 +4464,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-291 tests in 23 files.
+296 tests in 23 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_autostart.py` | `test_on_and_off` |  |  | On and off. |
-| `test_autostart.py` | `test_the_program_it_starts` |  |  | The installed portal's own program; from a checkout, run.ps1 in a hidden PowerShell window. |
+| `test_autostart.py` | `test_the_program_it_starts` |  |  | The installed portal's own program; from a checkout, core's checkout_start(). |
 | `test_autostart.py` | `test_windows_writes_the_shortcut` |  |  | Windows writes the shortcut. |
 | `test_autostart.py` | `test_the_pill_writes_and_removes_the_shortcut` |  |  | The pill writes and removes the shortcut. |
 | `test_autostart.py` | `test_the_pill_goes_back_when_windows_refuses` |  |  | The pill goes back when windows refuses. |
@@ -4447,6 +4589,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_manifest.py` | `test_shipped_manifest_keeps_what_the_uninstall_reads_on_one_line` |  |  | install.ps1 --uninstall reads name, tag, required, detect and uninstall of each [apps.<key>] line by line (PowerShell has no TOML reader): each must be one line, a string, true or false, or an array of strings. |
 | `test_manifest.py` | `test_shipped_manifest_install_scripts_exist` |  |  | Shipped manifest install scripts exist. |
 | `test_manifest.py` | `test_board_changing_apps_are_marked` |  |  | Board changing apps are marked. |
+| `test_manifest.py` | `test_apps_that_ask_for_an_administrator_are_marked` |  |  | The shield on the tile (owner, 31-12-2026), read from the code, so that no app is forgotten. |
 | `test_music.py` | `test_the_portal_ships_its_own_track` |  |  | The portal ships its own track. |
 | `test_music.py` | `test_a_track_of_your_own_is_a_copy_in_the_state_folder` |  |  | The user's track is copied into the portal's state folder, in place of the one before; without one the portal plays its own. |
 | `test_music.py` | `test_the_player_stays_silent_without_a_track` |  |  | The real player: no track, or one that is gone, makes no player and no error; pause and stop before play too. |
@@ -4496,6 +4639,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_status.py` | `test_what_the_system_does_not_report_is_left_out` |  |  | What the system does not report is left out. |
 | `test_status.py` | `test_the_engine_counters_have_no_rate_at_the_first_read` |  |  | The engine counters have no rate at the first read. |
 | `test_status.py` | `test_the_readers_of_windows_answer_in_their_form` |  |  | GetSystemTimes and the temperatures, read from this machine: a value in its form, or None. |
+| `test_status.py` | `test_the_cpus_temperature_comes_from_the_driver_now_and_then` |  |  | Issue 152: read on a thread, at most every CPU_EVERY seconds, and an old value is not shown. |
 | `test_status.py` | `test_the_clock_as_the_settings_set_it` |  |  | The Settings page's clock (owner, 05-11-2026): 12 or 24 hours, the seconds, the board's zone, CET or UTC. |
 | `test_status.py` | `test_the_loads_without_the_clock` |  |  | The window samples the loads every 2 s and draws the clock every second: loads() is the line's first part. |
 | `test_sysinfo.py` | `test_the_owners_board` |  |  | The owners board. |
@@ -4550,11 +4694,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_install_success_records_tag` |  |  | Install success records tag. |
 | `test_window.py` | `test_failed_install_warns_and_records_nothing` |  |  | Failed install warns and records nothing. |
 | `test_window.py` | `test_uninstall_forgets_release` |  |  | Uninstall forgets release. |
-| `test_window.py` | `test_closed_terminal_can_be_abandoned` |  |  | Closed terminal can be abandoned. |
+| `test_window.py` | `test_an_installer_that_does_not_end_can_be_abandoned` |  |  | An installer that does not end can be abandoned. |
 | `test_window.py` | `test_ps_line_quotes_the_folder_and_checks_each_command` |  |  | Ps line quotes the folder and checks each command. |
 | `test_window.py` | `test_orange_dot_and_count_for_updates` |  |  | Orange dot and count for updates. |
 | `test_window.py` | `test_the_installed_line_counts_installed_of_listed` |  |  | Installed apps: installed / listed, a withdrawn app not counted (owner, 21-10-2026). |
-| `test_window.py` | `test_install_all_updates_one_after_the_other` |  |  | Install all updates: one question for every app the notice names (owner, 21-10-2026), with the board warning when one changes the board; then each in its own terminal, the next only when the one before ended (an installer still running holds the batch); one message at the end names those that failed. |
+| `test_window.py` | `test_install_all_updates_one_after_the_other` |  |  | Install all updates: one question for every app the notice names (owner, 21-10-2026), with the board warning when one changes the board; then one after the other, the next only when the one before ended (an installer still running holds the batch); one message at the end names those that failed. |
 | `test_window.py` | `test_stop_waiting_ends_the_batch` |  |  | Stop waiting ends the batch. |
 | `test_window.py` | `test_install_all_apps_is_a_symbol_that_fills_the_open_category` |  |  | Install all apps (owner, 26-10-2026; in the header since the tabs went, 01-11-2026, a big symbol since 05-11-2026, the number of apps of the open category not installed yet in its tooltip). |
 | `test_window.py` | `test_no_updates_no_batch` |  |  | No updates no batch. |
@@ -4585,8 +4729,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_dashboard_that_cannot_be_opened_says_so` |  |  | The dashboard that cannot be opened says so. |
 | `test_window.py` | `test_no_category_without_its_apps` |  |  | No category without its apps. |
 | `test_window.py` | `test_portal_offer_names_the_app_updates` |  |  | Portal offer names the app updates. |
-| `test_window.py` | `test_y_downloads_checks_and_installs_the_portal_then_restarts` |  |  | Y (or the banner) while a newer portal is out (owner, 04-11-2026, as the Windows Portable Suite's portal): its zip downloaded and checked, unpacked with the zip beside it (install.ps1 records the build), then the portal closes and a PowerShell window runs its install.ps1 and starts the new portal. |
+| `test_window.py` | `test_y_downloads_checks_and_installs_the_portal_then_restarts` |  |  | Y (or the banner) while a newer portal is out (owner, 04-11-2026, as the Windows Portable Suite's portal): its zip downloaded and checked, unpacked with the zip beside it (install.ps1 records the build), then the portal closes and PowerShell without a window runs its install.ps1 and starts the new portal. |
 | `test_window.py` | `test_the_restart_line_runs_the_installer_after_the_portal_has_ended` |  |  | The restart line runs the installer after the portal has ended. |
+| `test_window.py` | `test_the_portal_starts_again_after_its_update_also_when_that_failed` |  |  | The real PowerShell with a stand-in installer and portal: no window can say that it failed, so the file does. |
+| `test_window.py` | `test_the_portal_says_once_that_its_update_failed` |  |  | The portal says once that its update failed. |
+| `test_window.py` | `test_a_failed_install_shows_its_last_lines` |  |  | The installer has no window (owner, 31-12-2026), so the message has what it printed last. |
 | `test_window.py` | `test_a_portal_update_that_fails_says_so` |  |  | A portal update that fails says so. |
 | `test_window.py` | `test_first_start_asks_about_app_icons` |  |  | First start asks about app icons. |
 | `test_window.py` | `test_keeping_the_icons` |  |  | Keeping the icons. |
@@ -4620,7 +4767,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-367 tests in 57 files.
+370 tests in 58 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4631,6 +4778,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_app_logs.py` | `test_every_app_is_looked_at` |  |  | Every app is looked at. |
 | `test_app_logs.py` | `test_it_starts_through_core` |  |  | It starts through core. |
 | `test_app_logs.py` | `test_an_app_with_accounts_or_hosts_keeps_its_messages_out` |  |  | Their messages can hold an account, a code, a host or a user: core does not write those by itself. |
+| `test_app_logs.py` | `test_no_error_is_dropped_without_a_word` |  |  | Owner, 31-12-2026: a real fault hid behind an except for everything. |
 | `test_app_logs.py` | `test_it_writes_its_log` |  |  | It writes its log. |
 | `test_app_tour.py` | `test_an_app_is_found_by_its_key_or_its_folder` |  |  | apps.toml lists the released apps; an app it does not list yet is found by its folder under apps/. |
 | `test_app_tour.py` | `test_the_program_is_the_apps_one_package_or_the_one_asked_for` |  |  | The program is the apps one package or the one asked for. |
@@ -4793,7 +4941,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_installer_tests.py` | `test_every_installer_test_is_for_something_that_exists` |  |  | Every installer test is for something that exists. |
 | `test_installer_tests.py` | `test_ci_runs_every_installer_test` |  |  | CI's installers job runs the tools/installer-tests/*.ps1 its plan job names (tools/ci_matrix.py plan): every one it finds on a full run (stage 2, 04-11-2026: a new app's test runs without an edit to the workflow); no script is named in the workflow, except portal.ps1 on the portal's built zip. |
 | `test_issue_templates.py` | `test_the_bug_reports_apps_are_the_manifests` |  |  | The bug reports apps are the manifests. |
-| `test_large_popups.py` | `test_no_small_menu_or_message` |  |  | No small menu or message. |
+| `test_large_popups.py` | `test_no_small_menu_message_or_hover_text` |  |  | No small menu message or hover text. |
 | `test_large_popups.py` | `test_every_window_has_the_large_hover_text` |  |  | A FullWindow sets it itself. |
 | `test_layout.py` | `test_packages_sit_at_the_app_root` |  |  | apps/<name>/<package>/__main__.py, never apps/<name>/<folder>/<package>/__main__.py. |
 | `test_layout.py` | `test_every_app_has_a_package_and_images_at_its_root` |  |  | Every app has a package and images at its root. |
@@ -4916,6 +5064,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_stage_app.py` | `test_uses_core_stays_out_of_the_skipped_folders` |  |  | cargo's target is not walked: its folders come and go during a build, and one that was gone failed the walk. |
 | `test_stage_app.py` | `test_an_app_that_checks_its_engine_gets_its_checksum` |  |  | Win Board Test runs its engine as administrator: the release records the engine's SHA-256 as staged, and the app refuses an engine without it (apps/check/board_test/integrity.py). |
 | `test_stage_app.py` | `test_an_app_that_does_not_check_gets_no_checksum` |  |  | An app that does not check gets no checksum. |
+| `test_start.py` | `test_it_starts_the_app_with_core_and_its_options` |  |  | It starts the app with core and its options. |
+| `test_start.py` | `test_no_shortcut_starts_powershell` |  |  | A hidden PowerShell window shows its terminal for a moment. |
 | `test_suite_release.py` | `test_a_tag_pushed_by_hand_is_that_release_published_at_once` |  |  | A tag pushed by hand is that release published at once. |
 | `test_suite_release.py` | `test_a_nexus_release_brings_the_unreleased_pins_and_a_draft_portal` |  |  | A nexus release brings the unreleased pins and a draft portal. |
 | `test_suite_release.py` | `test_a_run_started_again_pins_the_apps_a_run_before_released_but_never_pinned` |  |  | A run started again pins the apps a run before released but never pinned. |

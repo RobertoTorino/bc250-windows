@@ -142,6 +142,7 @@ frame. The line at the bottom says what to do now, or which round runs.
 The last row has four actions. An action you can't use now is gray:
 
 - **Stay at 6** ends the test. Nothing is installed.
+- A button in the accent color changes the board or asks for an administrator.
 - **Status** says what `bc250acpi.efi` did at this start. Windows asks for an administrator's approval.
 - **Uninstall** goes back to 6 cores, after the next full power off.
 - **Start over** deletes the results after a question, so you can test again.

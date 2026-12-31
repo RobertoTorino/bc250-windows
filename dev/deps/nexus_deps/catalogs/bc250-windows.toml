@@ -152,6 +152,18 @@ launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-logwatch\\app\\Logwatch-M
 name = "Win Garbage Remover"
 launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-garbage\\app\\Win-Garbage-Remover.exe"]
 
+[app.compute]
+name = "Win CU Unlock"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-cu-unlock\\app\\Win-CU-Unlock.exe"]
+
+[app.vram]
+name = "Win Memory Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-memory-manager\\app\\Win-Memory-Manager.exe"]
+
+[app.cec]
+name = "Win CEC Manager"
+launchers = ["%LOCALAPPDATA%\\bc250-windows-suite\\win-cec-manager\\app\\Win-CEC-Manager.exe"]
+
 [[tool]]
 name = "Steam"
 description = "Valve's game client. It is found in the folder its own registry key names, else where it installs itself."
@@ -200,7 +212,7 @@ usage = "Runs a command in a PowerShell window when an app asks for one."
 [[tool.source]]
 owner = "portal"
 need = "required"
-usage = "Runs the apps' installers in a PowerShell window, and reads the system information."
+usage = "Runs the apps' installers without a window, and reads the system information."
 
 [[tool.source]]
 owner = "bootloader"
@@ -634,6 +646,18 @@ specifier = ">=6.11,<7"
 owner = "garbage"
 specifier = ">=6.11,<7"
 
+[[dependency.source]]
+owner = "compute"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "vram"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "cec"
+specifier = ">=6.11,<7"
+
 [[dependency]]
 name = "pygame-ce"
 description = "A community-maintained game library for Python, built on SDL. The portal reads a game controller with it (the pad's buttons under SDL's common names), to move around Suite Big Picture Mode, and a game manager reads it for the controller state in its window and, in its play mode, for the buttons that close a game; none of them opens a window or plays sound with it."
@@ -752,6 +776,18 @@ specifier = ">=2.5,<3"
 
 [[dependency.source]]
 owner = "garbage"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "compute"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "vram"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "cec"
 specifier = ">=2.5,<3"
 
 [[dependency]]

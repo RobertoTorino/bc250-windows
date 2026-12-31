@@ -74,7 +74,7 @@ class _Focusable:
 
 class _Symbol(_Focusable):
     """The glyph, silver, and muted while it can do nothing; a frame in the accent with the focus or under the mouse.
-    What it turned on shows as a glyph in the accent."""
+    What it turned on shows as a glyph in the accent, and so does one that asks for an administrator."""
 
     lit = False
 

@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import QApplication, QTableWidgetItem
 
 from bc250_core import applog
 from bc250_core.appinfo import SUITE_MANUAL_URL
-from bc250_core.full import glyphs, marks, popups
+from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, Table, ValueBox, rows
 from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.theme import STATE_COLORS
@@ -93,12 +93,12 @@ class MainWindow(PagedWindow):
 
         self.fix_box, self.entry_box = ValueBox("ACPI fix"), ValueBox("Boot entry")
         self.steps_box, self.idle_box = ValueBox("Frequency steps"), ValueBox("Idle states")
-        self.test_button = ActionButton("Test", "Next start only", "Use the fix for the next start only.", (marks.BOARD,))
-        self.keep_button = ActionButton("Keep", "Every start", "", (marks.BOARD,))
-        self.remove_button = ActionButton("Remove", "Undo", "", (marks.BOARD,))
+        self.test_button = ActionButton("Test", "Next start only", "Use the fix for the next start only.", colored=True)
+        self.keep_button = ActionButton("Keep", "Every start", "", colored=True)
+        self.remove_button = ActionButton("Remove", "Undo", "", colored=True)
         self.status_button = ActionButton("Status", "Reads the board", "Read the boot entries, the files on the EFI "
                                           "partition, this start's status and the start log. It changes nothing.",
-                                          (marks.ADMINISTRATOR,))
+                                          colored=True)
         self.buttons = {"test": self.test_button, "persist": self.keep_button, "remove": self.remove_button,
                         "status": self.status_button}
         for action, button in self.buttons.items():

@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 17:56:34
+
+Fixed. A picture or a piece of sound of the stream that is skipped, and a controller that cannot be opened, are in the log.
+
 Changelog: 31-12-2026 07:14:30
 
 Release 0.26.0.

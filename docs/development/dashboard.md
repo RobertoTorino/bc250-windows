@@ -48,7 +48,7 @@ answer within 5 seconds.
 ### The other development apps
 
 Each development app has its own `install.ps1`, with the same options. It adds a Start-menu entry and a
-Desktop shortcut that start the app's `run.ps1` in the checkout. It first makes the checkout's venv when there is none
+Desktop shortcut that start the app in the checkout. They run `tools/start.pyw`, so no terminal shows. The installer first makes the checkout's venv when there is none
 (`tools\dev-venv.ps1`), which downloads about 750 MB once. When that fails, it installs nothing. Nexus Release Tool, for example:
 
 ```powershell

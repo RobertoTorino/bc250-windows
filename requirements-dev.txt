@@ -8,7 +8,9 @@
 -r apps/bootloader/requirements-dev.txt
 -r apps/benchmark/requirements-dev.txt
 -r apps/bios/requirements-dev.txt
+-r apps/cec/requirements-dev.txt
 -r apps/check/requirements-dev.txt
+-r apps/compute/requirements-dev.txt
 -r apps/consoles/requirements-dev.txt
 -r apps/cores/requirements-dev.txt
 -r apps/driver/requirements-dev.txt
@@ -33,6 +35,7 @@
 -r apps/upscaler/requirements-dev.txt
 -r apps/vita3k/requirements-dev.txt
 -r apps/shadps4/requirements-dev.txt
+-r apps/vram/requirements-dev.txt
 -r apps/webcam/requirements-dev.txt
 -r apps/xenia/requirements-dev.txt
 -r dev/dash/requirements-dev.txt

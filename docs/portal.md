@@ -119,6 +119,8 @@ keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has t
   Hover over the tile to read its popup. The popup says what the app touches and what stays after a restart or a power
   off. It also says what the app never touches and how you undo the change. It is the same text that opens the app's
   chapter of this wiki.
+- **An orange shield** at the lower left marks an app with a button that asks Windows for an administrator. An app that
+  also changes the board has only the triangle.
 - **An orange dot** at the lower right means that an update is available.
 - **A symbol** at the lower right shows what runs on the app. It takes the dot's place until that is done:
     - an arrow into a tray while the app installs
@@ -130,7 +132,7 @@ keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has t
 - **App not available** has a gray icon without a mark. It means that this app's release was withdrawn because of a
   problem. The problem may be privacy, security or another reason. Hover over the tile to read which. You cannot
   install or open the app. When it is installed, the portal says so at start. Then the portal removes the app with the
-  app's own uninstaller in a PowerShell window. If that fails, Uninstall stays in its menu, so you can try again.
+  app's own uninstaller. If that fails, Uninstall stays in its menu, so you can try again.
 - **Installing…**, **Removing…** or **Downloading…** shows in the popup while that runs on the app. A
   download counts its megabytes as they come in, as in **Downloading… 40 MB**.
 
@@ -161,7 +163,7 @@ work as the arrow keys do.
 **Exiting.** The **✕** symbol in the top right corner closes the portal. B and Escape do so too, when no menu,
 question or Settings page is open. The portal closes at once, without a question. Only while a download or an
 install runs, it first asks *Exit the portal?* It also says what exiting does to the job. A
-download stops. An installer finishes in its PowerShell window, but the portal does not record it. **Stay** has the focus
+download stops. An installer finishes, but the portal does not record it. **Stay** has the focus
 there. To exit, move to **Exit** with the arrow keys, the d-pad or the joystick, and press Enter or A. B or Escape
 keeps the portal open.
 
@@ -248,10 +250,9 @@ that install, the Development tab's tile opens it too.
 
 - `apps/` may also contain standalone tools with a `.standalone` marker. They do not appear in `apps.toml`, and the
   portal does not install or open them.
-- Install, update and uninstall run **the app's own installer** in a PowerShell window over the portal. The
-  installer prints what it does and never asks for a password. The portal watches for the result and refreshes. A
-  PowerShell window whose installer ended well closes by itself. One that failed stays open with what happened until you
-  press Enter.
+- Install, update and uninstall run **the app's own installer**. No terminal opens. The installer never asks for a
+  password. The portal watches for the result and refreshes. When an installer fails, the portal shows the last lines
+  it printed. The portal's log has them too.
 - Apps that change how the board runs are marked with an orange triangle. The portal warns before it installs or
   opens them. The tile's popup says what each one changes and how you undo it.
 - Each portal release pins one tested release of every app in
@@ -278,9 +279,9 @@ that install, the Development tab's tile opens it too.
   update, press Y or click the banner. With the focus on the banner, Enter or A clicks it too.
   The portal downloads the release and checks it against the release's `SHA256SUMS`. The banner says
   **DOWNLOADING THE UPDATE…** meanwhile. Then the portal closes, because Windows does not replace a running program.
-  A PowerShell window runs the release's `install.ps1`. When the installer has ended well, the window starts the new
-  portal. The installed apps it updates then show the orange dot. When the installer fails, the window stays open with
-  what happened. Start the portal again from the Start menu, and Y tries again. While an app installs, the portal
+  The release's `install.ps1` runs without a terminal, so for a few seconds nothing of the portal shows. Then the new
+  portal starts. The installed apps it updates then show the orange dot. When the installer fails, the portal starts
+  again and says what happened. Y tries again. While an app installs, the portal
   update waits for it.
 
     The portal also offers a release built again under its own version. The tooltip then says **a new build of this
@@ -309,21 +310,18 @@ that install, the Development tab's tile opens it too.
 
     Nothing is read while the portal is minimized. The GPU's load is Windows' own, as Task Manager shows it. It
     counts the busiest part of the GPU, with every program's share added up. The GPU's temperature comes from its
-    driver. Windows gives a program without administrator rights no CPU temperature, so the CPU part has none. A
-    value the board does not report is left out of the line.
+    driver. The CPU's temperature comes from the board's own GPU driver, every six seconds. With another driver the CPU
+    part has no temperature. A value the board does not report is left out of the line.
 
 - **Install all updates**, a symbol at the top, is active when the notice names any app. An orange badge on it says how
   many, and its tooltip says what it does. Click it to install them all, updates and reinstalls, one after the
-  other. The portal asks once, with the list. It warns when one of them changes the board. Each app's installer runs
-  in its own PowerShell window, as a single install does. The next one waits until the one before has ended. While the batch runs, the badge shows which one of how many it is at, for
+  other. The portal asks once, with the list. It warns when one of them changes the board. The next one waits until the one before has ended. While the batch runs, the badge shows which one of how many it is at, for
   example **2/5**. When one install fails, the others go on. At the end, the portal names those that failed,
-  and Install in their tiles' menus tries again. If a PowerShell window was closed while the portal waits for it,
-  **Refresh**
+  and Install in their tiles' menus tries again. When an installer does not end, **Refresh**
   can stop waiting. That stops the rest of the batch too.
 - **Install all apps**, a symbol at the top, is active when the open category has apps that are not installed yet.
   Its tooltip says how many. Click it to install them one after the other, the same way as **Install all updates**.
-  You get one question with the list and the board warning. Each installer runs in its own PowerShell window, and
-  the badge
+  You get one question with the list and the board warning. The badge
   shows which one of how many. The symbol is grayed out once every app of the category is installed. So a portal
   installed for the first time fills a category with one click. On the Development tab it is always grayed out,
   since that tab holds no apps.
@@ -561,6 +559,7 @@ administrator. Each app's own `install.ps1 --uninstall` does the same when the a
 The portal's log is `%LOCALAPPDATA%\bc250-windows-suite\bc250-windows-suite\bc250-windows-suite.log`. It has a line for:
 
 - each install, update, reinstall and uninstall, with how it ended
+- each button you press and each menu entry you choose
 - each app, shortcut and forecast you open
 - each setting you change on the Settings page
 - an error the portal goes around, such as a controller that does not open

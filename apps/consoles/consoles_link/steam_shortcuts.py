@@ -26,13 +26,12 @@ FLAG = "--stream"
 
 
 def launcher(frozen: bool | None = None, program: str | None = None) -> tuple[str, list[str]]:
-    """(the program the entry starts, its arguments before --stream): the app's own program in a release, its
-    run.ps1 in a hidden PowerShell window from the checkout."""
+    """(the program the entry starts, its arguments before --stream): the app's own program in a release, core's
+    checkout_start() from the checkout."""
     frozen = getattr(sys, "frozen", False) if frozen is None else frozen
     if frozen:
         return program or sys.executable, []
-    return play.POWERSHELL, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File",
-                             str(ROOT / "run.ps1")]
+    return play.checkout_start(ROOT, wait=True)
 
 
 def shortcut_name(console: RegisteredConsole) -> str:

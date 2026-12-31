@@ -1,3 +1,11 @@
+Changelog: 31-12-2026 17:56:34
+
+Added. A pressed button is in the log by its name, never with the account ID or the PIN.
+
+Changelog: 31-12-2026 16:39:33
+
+Fixed. Started from the checkout by a shortcut, the app shows no terminal anymore.
+
 Changelog: 31-12-2026 07:14:30
 
 Release 0.26.0.

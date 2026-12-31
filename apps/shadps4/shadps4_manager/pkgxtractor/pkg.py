@@ -383,7 +383,7 @@ class PKG:
     def __del__(self) -> None:  # pragma: no cover - best effort
         try:
             self.close()
-        except Exception:
+        except Exception:                               # silent: Python ends, or the file is closed already
             pass
 
     # -- properties -----------------------------------------------------------
@@ -854,7 +854,7 @@ class PKG:
             ]
             Path(output_path).write_text("\n".join(lines), encoding="utf-8")
             return True
-        except Exception:
+        except Exception:                               # silent: the command that asked for the list says so
             return False
 
     def can_extract_file(self, index: int) -> tuple[bool, str]:

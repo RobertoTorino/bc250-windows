@@ -9,10 +9,9 @@ them while it is minimized). The load is the change since the sample before, so 
 
 CPU load: GetSystemTimes, as Task Manager's. GPU load: the performance counter Utilization Percentage of each GPU
 Engine, by its English name, summed per engine over the processes, the busiest engine counted, as Task Manager's. GPU
-temperature: the graphics driver's performance data (D3DKMT), the warmest hardware adapter's. CPU temperature:
-Windows gives a program without administrator rights no CPU sensor, so cpu_temperature() reads none until the board's
-hardware monitor is reached. What the board does not report is left out of the line, never
-shown as a guess."""
+temperature: the graphics driver's performance data (D3DKMT), the warmest hardware adapter's. CPU temperature: the
+board's GPU driver, through its tool (core's sensors.py), which needs no administrator. What the board does not report
+is left out of the line, never shown as a guess."""
 
 from __future__ import annotations
 
@@ -20,9 +19,13 @@ import ctypes
 import datetime
 import re
 import sys
+import threading
+import time
 import zoneinfo
 from collections.abc import Callable
 from dataclasses import dataclass
+
+from bc250_core.sensors import DriverTool, driver_values
 
 # D3DKMT: KMTQAITYPE_ADAPTERTYPE and _ADAPTERPERFDATA; the adapter type's SoftwareDevice bit (Microsoft Basic Render)
 ADAPTER_TYPE, ADAPTER_PERFDATA = 15, 62
@@ -33,6 +36,7 @@ PDH_FMT_DOUBLE = 0x00000200
 PDH_MORE_DATA = 0x800007D2
 # An instance is "pid_<pid>_luid_<luid>_phys_<n>_eng_<n>_engtype_<type>": the engine is all but the process
 ENGINE = re.compile(r"luid_(\w+?)_phys_(\d+)_eng_(\d+)")
+CPU_EVERY = 6.0         # seconds between two reads of the CPU's temperature: each starts the driver's tool
 
 
 class _Luid(ctypes.Structure):
@@ -114,10 +118,30 @@ def gpu_temperature() -> float | None:
     return warmest
 
 
-def cpu_temperature() -> float | None:
-    """The CPU's temperature in °C; None, since Windows has no CPU sensor for a program without administrator
-    rights."""
-    return None
+class CpuTemperature:
+    """The CPU's temperature in °C, called at every sample. The driver's tool is asked at most every CPU_EVERY seconds,
+    on a thread, so its answer never holds up the window: a call gives the last value. None before the first answer,
+    when the last one is old (the portal was minimized) and without the driver."""
+
+    def __init__(self, tool: DriverTool | None = None, clock: Callable[[], float] = time.monotonic):
+        self.tool = tool or DriverTool()
+        self.clock = clock
+        self._value: float | None = None
+        self._read_at = self._asked_at = float("-inf")
+        self.thread: threading.Thread | None = None
+
+    def _ask(self) -> None:
+        self._value = driver_values(self.tool.lines("telemetry", "1", "1"), []).cpu_temp
+        self._read_at = self.clock()
+
+    def __call__(self) -> float | None:
+        now = self.clock()
+        busy = self.thread is not None and self.thread.is_alive()
+        if not busy and now - self._asked_at >= CPU_EVERY - 0.1 and self.tool.cli.is_file():
+            self._asked_at = now
+            self.thread = threading.Thread(target=self._ask, name="cpu-temperature", daemon=True)
+            self.thread.start()
+        return self._value if now - self._read_at < 2 * CPU_EVERY else None
 
 
 class EngineCounters:
@@ -218,8 +242,9 @@ class Status:
     def __init__(self, times: Callable[[], tuple[int, int] | None] = system_times,
                  engines: Callable[[], dict[str, float]] | None = None,
                  temperature: Callable[[], float | None] = gpu_temperature,
-                 cpu_temperature: Callable[[], float | None] = cpu_temperature):
-        self.times, self.temperature, self.cpu_temperature = times, temperature, cpu_temperature
+                 cpu_temperature: Callable[[], float | None] | None = None):
+        self.times, self.temperature = times, temperature
+        self.cpu_temperature = cpu_temperature or CpuTemperature()
         self.engines = engines or EngineCounters().read
         self._cpu_prev: tuple[int, int] | None = None
 

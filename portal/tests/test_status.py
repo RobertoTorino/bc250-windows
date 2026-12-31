@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import datetime
+import subprocess
+import threading
 import zoneinfo
 
+from bc250_core.sensors import DriverTool
 from bc250_portal import status
 
 AMSTERDAM = zoneinfo.ZoneInfo("Europe/Amsterdam")
@@ -68,7 +71,42 @@ def test_the_readers_of_windows_answer_in_their_form():
     assert 0 <= busy <= total
     temperature = status.gpu_temperature()
     assert temperature is None or 0 < temperature < 150
-    assert status.cpu_temperature() is None
+
+
+def test_the_cpus_temperature_comes_from_the_driver_now_and_then(tmp_path):
+    """Issue 152: read on a thread, at most every CPU_EVERY seconds, and an old value is not shown."""
+    cli, asked, now, said = tmp_path / "bc250kmd_cli.exe", [], [100.0], ["fan fan=2 rpm=1156 tsi_c=45.0 valid=1"]
+
+    answers = threading.Event()
+
+    def run(command, **_):
+        answers.wait(5)
+        asked.append(command[1:])
+        return subprocess.CompletedProcess(command, 0, said[0], "")
+
+    def after(seconds: float) -> float | None:
+        now[0] += seconds
+        read()
+        if read.thread:
+            read.thread.join(5)
+        return read()
+
+    read = status.CpuTemperature(DriverTool(cli, run), lambda: now[0])
+    assert after(0) is None and not asked                   # no driver: its tool is not there
+    cli.touch()
+    assert read() is None                                   # the window does not wait for the first answer
+    answers.set()
+    assert after(0) == 45.0
+    said[0] = "fan fan=2 tsi_c=51.5 valid=1"
+    assert after(2) == 45.0 and asked == [["telemetry", "1", "1"]]
+    assert after(4) == 51.5 and len(asked) == 2
+    now[0] += 60                                            # it was minimized
+    answers.clear()
+    assert read() is None
+    answers.set()
+    read.thread.join(5)
+    said[0] = "fan fan=2 tsi_c=51.5 valid=0"                # the driver says its reading is not right
+    assert after(6) is None
 
 
 def test_the_clock_as_the_settings_set_it():

@@ -1,3 +1,12 @@
+Changelog: 31-12-2026 17:35:40
+
+Added. Record and Stop have the accent color, because Windows asks for an administrator. The buttons on the Settings page have no symbol anymore.
+
+Changelog: 31-12-2026 11:19:25
+
+Added. The page Settings changes the driver's GPU clock speed, the Compute Units and the fan speed. The box Driver settings says Restart needed when a change waits for one. The page also shows the GPU's clock at rest, its power limit, its overclocking and the CPU's highest temperature. The wiki lists the settings of the driver. A change counts after the next restart of Windows, and Undo puts back what was set before the last change. The app is marked as one that changes the board.
+The header shows Powered by and the Nagi logo after the app's name, instead of the bottom right.
+
 Changelog: 31-12-2026 07:14:30
 
 Release 0.24.0.

@@ -58,6 +58,7 @@ def test_not_a_member_offers_turn_on_only(qapp, tmp_path):
     page = _page(tmp_path, Group())
     assert _shown(page) == {"Performance Log Users": "Not a member", "This sign-in": "—", "Added by": "—"}
     assert page.on_button.isEnabled() and not page.off_button.isEnabled()
+    assert page.on_button.colored and page.off_button.colored
 
 
 def test_turn_on_adds_the_user_and_asks_for_a_new_sign_in(qapp, tmp_path):

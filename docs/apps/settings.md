@@ -5,18 +5,29 @@
 # Win Settings Manager
 
 !!! warning "Changes the board"
-    The app writes the switches that you changed when you choose Apply. Widgets is a package of Windows, which the app
-    removes for your account. Windows keeps its own copy of it on the disk. The Windows AI Components, Location and the
-    Compatibility inventory are services, and the app disables them. The Phone link is a value of your own Windows
-    account. Windows starts its program all the same, so a task of the app, BC250 settings phone, ends that program
-    after you sign in. The power button's action is a value of the active power plan, which the app sets with powercfg.
-    Game Bar's recording is a value of your own Windows account. All but Widgets and Game Bar's recording need an
-    administrator's approval. The power button's change counts at once, Game Bar's from the next game you start, and the
-    others after a restart of Windows. Every change stays across restarts and power offs. Nothing is written to the BIOS or the
-    firmware. Before a change the app keeps how the setting was. Undo all puts every setting back and removes the task.
-    Uninstalling the app does not put them back, so choose Undo all first.
+    The app writes the switches that you changed when you choose Apply. Widgets and Game Bar are packages of
+    Windows, which the app removes for your account. Gaming Services is a package too, and it goes for every account
+    with its two services. Windows may keep no copy of Game Bar and Gaming Services, and they then come back from
+    the Microsoft Store. The Windows AI Components, Location, the Compatibility inventory, Windows Search and
+    Diagnostic data are services, and the app disables them. With Diagnostic data go 16 tasks of Windows that
+    collect data. The Phone link is a value of your own Windows account. Windows starts its program all the same, so
+    a task of the app, BC250 settings phone, ends that program after you sign in. Virtualization is one of Windows'
+    start options, which the app sets with bcdedit. Memory integrity is a value of the registry. Without it Windows
+    checks its drivers less. Power saving is the active power plan, and the power button's action is a value of the
+    power plans. The app sets both with powercfg. Visual effects and Game Bar's recording are values of your own
+    Windows account. For Game Bar the app also gives three of its links a command that does nothing. A program that
+    starts with Windows goes off as in Task Manager. For the updaters of Chrome, Brave, Edge and Ubisoft Connect,
+    the app disables their services and tasks. A browser without its updater gets no security fixes by itself. A pin
+    adds a shortcut to your Startup folder. It starts the app once after you sign in, without a window, to turn off
+    what came back. Widgets, Visual effects, Power saving, Game Bar, its recording and your own startup programs
+    need no administrator. The others need an administrator's approval. The changes of services, Virtualization and
+    Memory integrity count after a restart of Windows. Every change stays across restarts and power offs. Nothing is
+    written to the BIOS or the firmware. Before a change the app keeps how the setting was. Undo all puts every
+    setting back and removes the task and the links. Uninstalling the app does not put them back, so choose Undo all
+    first.
 
-Turns off parts of Windows that a game does not need, and puts them back. Windows then has less to do while you play.
+Turns off what can slow down a game, and puts it back: parts of Windows, and programs that start with it. Windows then has
+less to do while you play.
 
 ## Install
 
@@ -36,7 +47,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | Option | What it does |
 |---|---|
 | `--no-desktop-shortcut` | Adds the Start-menu entry only |
-| `--uninstall` | Removes the app and keeps the settings and the log |
+| `--uninstall` | Removes the app and its shortcut in the Startup folder, and keeps the settings and the log |
 | `--uninstall --purge` | Also removes the settings, the log and how each setting was |
 
 ## Files
@@ -45,21 +56,53 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-settings\app\` | The program, `Win-Settings-Manager.exe` |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-settings\win-settings.log` | The log |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-settings\before.json` | How each setting was before the app turned it off |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-settings\before.json` | How each setting was before the app turned it off, and which ones have a pin |
+| `Win Settings Manager keep off.lnk` in your Startup folder | Starts the look after you sign in. It is there only while a setting has a pin |
+| `HKLM\SOFTWARE\bc250-windows-suite\win-settings` | What only an administrator can read: how Virtualization is set, and which tasks and services the app turned off |
 | `%APPDATA%\bc250-windows-suite\win-settings.ini` | The window's own settings |
+
+## The pages
+
+| Page | What is on it |
+|---|---|
+| **Windows** | Parts of Windows that work in the background |
+| **Gaming** | What touches a game itself, such as Game Bar and the power plan |
+| **Startup** | What starts with Windows on this PC. It shows only what is there |
+
+**Startup** never lists Windows Security or the suite's own programs.
 
 ## Turn a setting off
 
 1. Set the switches. Nothing changes yet. A box that differs from the PC says **Goes off with Apply** or
    **Comes back with Apply**.
-2. Choose **Apply**. Windows asks for an administrator once.
+2. Choose **Apply**. It takes the switches of all three pages. Windows asks for an administrator once.
 3. Choose **Restart**. It asks first: **Yes** restarts Windows now, **No** closes the app so that you can restart later,
    and **Cancel** goes back. Until the restart the box says **Off after a restart**.
 
-**Sleep on the power button** and **Game Bar recording** need no restart. Their boxes say **Off** right after Apply.
+These need no restart, and their boxes say **Off** right after Apply:
+
+- **Visual effects**, **Sleep on the power button** and **Power saving**
+- **Game Bar** and **Game Bar recording**, which counts from the next game you start
+- everything on the page **Startup**. A program that runs already keeps running until you close it or sign out
 
 After the restart the app looks whether the program or service is really gone. When it is not, the box says
 **Off, but it still runs**.
+
+## Keep a setting off
+
+Some settings come back by themselves. On Windows on BC-250, Game Bar's recording was on again after a new GPU driver.
+Ubisoft Connect turns its updates on again when you open it.
+
+The pin at the bottom right of a box keeps that setting off. Turn the setting off first, then choose the pin. It is
+orange while it counts.
+
+1. After you sign in, the app waits 45 seconds and looks once at the settings with a pin.
+2. When one is on again, the app turns it off. Then the app closes, so nothing keeps running.
+3. For a setting that needs an administrator, Windows asks. That happens only when it really came back.
+
+A service that came back stops at the next restart. The log says what the app turned off again.
+
+Choose the pin again to stop this. Turning the setting on with **Apply** or **Undo all** removes its pin too.
 
 ## Undo
 
@@ -67,6 +110,9 @@ After the restart the app looks whether the program or service is really gone. W
 turn its switch on and choose **Apply**. Restart Windows after either.
 
 A setting that you turned off yourself, outside this app, stays off with **Undo all**.
+
+Windows may have no copy of **Game Bar** and **Gaming Services** to put back. The app then opens their page in the
+Microsoft Store, where you install them again.
 
 ## The settings
 
@@ -77,8 +123,28 @@ A setting that you turned off yourself, outside this app, stays off with **Undo 
 | **Windows AI Components** | The service `WSAIFabricSvc` is disabled | The AI features that run on the PC itself, such as Recall and Click to Do |
 | **Location** | The service `lfsvc` is disabled | Apps do not know where you are. The automatic time zone and Find my device stop too |
 | **Compatibility inventory** | The service `InventorySvc` is disabled | Windows makes no list of your programs to check them against its next version |
-| **Sleep on the power button** | The power button's action in the active power plan becomes Shut down, with `powercfg`. Undo all puts back the action it had | The power button no longer puts the PC to sleep. It shuts Windows down |
+| **Windows Search** | The service `WSearch` is disabled | Finding files takes longer. Windows no longer searches inside files |
+| **Diagnostic data** | The service `DiagTrack` is disabled, with 16 tasks of Windows that collect data | Windows sends Microsoft less about this PC, reports of failed updates included |
+| **Visual effects** | `EnableTransparency` becomes 0, in `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` | The taskbar and the Start menu are not see-through |
+| **Sleep on the power button** | The power button's action in the power plans becomes Shut down, with `powercfg`. Undo all puts back the action it had | The power button no longer puts the PC to sleep. It shuts Windows down |
+| **Power saving** | The active power plan becomes High performance, with `powercfg` | The PC uses more power, also when it does nothing |
+| **Virtualization** | Windows starts without its hypervisor, with `bcdedit /set hypervisorlaunchtype off` | WSL, virtual machines, Windows Sandbox and Memory integrity |
+| **Memory integrity** | `Enabled` becomes 0, in `HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity` | Windows protects its core less against bad drivers |
+| **Game Bar** | The package `Microsoft.XboxGamingOverlay` is removed for your account. The links `ms-gamebar`, `ms-gamebarservices` and `ms-gamingoverlay` get a command that does nothing, so Windows does not ask for a program | Game Bar, with its widgets and its recording |
 | **Game Bar recording** | `GameDVR_Enabled` becomes 0, in `HKCU\System\GameConfigStore` | Game Bar no longer records your games or keeps clips of them |
+| **Gaming Services** | The package `Microsoft.GamingServices` is removed for every account | Games from the XBOX app and Game Pass do not install or start |
+
+The page **Startup** shows what it finds:
+
+| Box | What it changes | What stops working |
+|---|---|---|
+| A program, such as **Steam** or **OneDrive** | Its value in `StartupApproved`, as Task Manager writes it. The program's own entry stays | It does not start with Windows. You open it yourself |
+| An app of the Microsoft Store | Its `State` in your own part of the registry, as the Windows settings write it | The same |
+| **Chrome updates**, **Brave updates**, **Edge updates** | The updater's services and tasks are disabled, and its entry goes off | The browser gets no updates and security fixes by itself. Update it yourself |
+| **Ubisoft Connect updates** | The task `Ubisoft Connect Background Update` is disabled | Ubisoft Connect updates only when you open it |
+
+Google's tasks are visible to an administrator only. So **Chrome updates** says **On** until this app has turned it off,
+even when the services are off already.
 
 Microsoft also has a policy that turns Widgets off. Windows guards that policy on a PC such as this one, so the app does
 not use it.
@@ -88,12 +154,14 @@ on BC-250, Cyberpunk 2077 did not run faster without it. The board used 0.8 GB m
 
 The BC-250 cannot sleep. Its firmware has no sleep state, so a power button set to Sleep does nothing there. Windows'
 settings page offers Shut down for the power button. The sleep button gets no such choice, and the app leaves it alone.
-The setting belongs to the active power plan. After a switch to another plan, the box shows that plan's action.
+The app sets it in Windows' own power plans and in the active one, so it stays after a switch to another plan.
 
 A large update of Windows can turn a setting on again. The app then shows it as **On**. A new GPU driver did that with
 Game Bar's recording on Windows on BC-250. [Win Game Benchmark](benchmark.md) looks at it before every series.
 
 ## The controller
+
+On a keyboard, **P** sets or removes the pin.
 
 | Button | What it does |
 |---|---|
@@ -101,5 +169,7 @@ Game Bar's recording on Windows on BC-250. [Win Game Benchmark](benchmark.md) lo
 | A | Turns the switch on or off |
 | X | Apply |
 | Y | Undo all |
+| View | Sets or removes the pin of the box |
+| LB and RB | The page before or after |
 | ☰ | The menu, with **Full screen** and **The wiki** |
 | B | Closes the window |

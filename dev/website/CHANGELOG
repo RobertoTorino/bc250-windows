@@ -1,3 +1,23 @@
+Changelog: 31-12-2026 22:42:28
+
+Added. The article has a line for Win CEC Manager.
+
+Changelog: 31-12-2026 21:00:23
+
+Added. The article has a line for Win Memory Manager.
+
+Changelog: 31-12-2026 20:43:12
+
+Added. The article has a line for Win CU Unlock.
+
+Changelog: 31-12-2026 16:39:33
+
+Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.
+
+Changelog: 31-12-2026 11:20:23
+
+Added. The line of Win GPU Driver says that it sets the clock, the CUs and the fan.
+
 Changelog: 31-12-2026 05:55:00
 
 Fixed. The article's line for Logwatch Manager names the minutes before a freeze, its new page Recorder.

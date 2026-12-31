@@ -116,6 +116,7 @@ class MainWindow(PagedWindow):
             Page("History", self._read_symbols("Read the history again", self.history_page.reload), self.history_page),
             Page("Games", self._read_symbols("Read the sessions again", self.ingame.reload), self.ingame))
         self.prefs.changed.connect(self._on_setting_changed)
+        self._color_starts()
 
         r = self.runner
         r.run_started.connect(self._on_run_started)
@@ -146,6 +147,13 @@ class MainWindow(PagedWindow):
         self.history_page.noted.connect(self.show_hint)
         self.ingame.said.connect(self.say)
         self.ingame.noted.connect(self.show_hint)
+
+    def _color_starts(self) -> None:
+        """The accent color on everything that starts a run, while a run asks Windows for an administrator."""
+        for play in self.plays:
+            play.set_lit(self.runner.elevate)
+        for button in [*self.overview.starts.values(), *self.tests.buttons()]:
+            button.set_colored(self.runner.elevate)
 
     def _run_symbols(self, tooltip: str, action: Callable[[], None]) -> list[QWidget]:
         play, stop = SymbolButton(glyphs.play, tooltip), SymbolButton(glyphs.stop, "Stop the run before its next test")
@@ -256,6 +264,7 @@ class MainWindow(PagedWindow):
                 self.history_page.reload()
         elif key == "privacy/run_as_admin":
             self.runner.set_elevate(self._admin_allowed and self.prefs.run_as_admin)
+            self._color_starts()
 
     def clean_up_logs(self) -> None:
         if self.runner.busy:

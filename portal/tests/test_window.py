@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The portal window with the terminal, downloads and dialogs replaced by fakes."""
+"""The portal window with the installers, downloads and dialogs replaced by fakes."""
 
 from __future__ import annotations
 
 import json
+import shutil
 import sys
-
 from dataclasses import replace
 from html import escape
 from pathlib import Path, PureWindowsPath
+from types import SimpleNamespace
 
 import pytest
 from PyQt6.QtCore import QEventLoop, QTimer
@@ -18,6 +19,7 @@ from bc250_core.full.popups import MessageBox
 from bc250_portal import main_window as mw
 from bc250_portal.manifest import load
 from bc250_portal.sources import Records, Sources
+from bc250_core import platform
 from bc250_core.platform import expand
 from bc250_core.updates import ReleaseInfo
 from conftest import SAMPLE, install_program
@@ -42,7 +44,7 @@ class FakeSources(Sources):
 @pytest.fixture
 def launched(monkeypatch):
     calls = []
-    monkeypatch.setattr(mw, "launch_in_terminal", lambda line, **kw: calls.append((line, kw.get("exit_file"))))
+    monkeypatch.setattr(mw, "launch_hidden", lambda line, **kw: calls.append((line, kw.get("exit_file"))))
     return calls
 
 
@@ -302,7 +304,7 @@ def test_uninstall_forgets_release(window, launched, monkeypatch, home):
     assert not window.sources.folder(entry).exists()
 
 
-def test_closed_terminal_can_be_abandoned(window, launched, monkeypatch):
+def test_an_installer_that_does_not_end_can_be_abandoned(window, launched, monkeypatch):
     window.install(window.entries[0])
     assert wait_for(lambda: launched)
     monkeypatch.setattr(MessageBox, "question", lambda *a, **k: YES)
@@ -361,7 +363,7 @@ def test_the_installed_line_counts_installed_of_listed(qapp, home, settings_dir,
 
 def test_install_all_updates_one_after_the_other(window, launched, monkeypatch, home):
     """Install all updates: one question for every app the notice names (owner, 21-10-2026), with the board warning
-    when one changes the board; then each in its own terminal, the next only when the one before ended (an installer
+    when one changes the board; then one after the other, the next only when the one before ended (an installer
     still running holds the batch); one message at the end names those that failed."""
     for key in ("gpu", "upscaler", "acpi"):
         install_program(key)
@@ -417,7 +419,7 @@ def test_stop_waiting_ends_the_batch(window, launched, monkeypatch, home):
     monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), YES)[1])
     window.install_all()
     assert wait_for(lambda: launched)
-    window._on_refresh()                                     # its terminal was closed
+    window._on_refresh()                                     # its installer hangs
     assert "The rest of the batch (1) is not installed then." in asked[-1]
     assert window.batch is None and window.pending is None and len(launched) == 1
     assert window.updates_button.badge == "2" and window.updates_button.isEnabled()
@@ -927,10 +929,9 @@ def test_y_downloads_checks_and_installs_the_portal_then_restarts(qapp, home, se
                                                                   monkeypatch):
     """Y (or the banner) while a newer portal is out (owner, 04-11-2026, as the Windows Portable Suite's portal):
     its zip downloaded and checked, unpacked with the zip beside it (install.ps1 records the build), then the portal
-    closes and a PowerShell window runs its install.ps1 and starts the new portal. Windows does not replace a running
+    closes and PowerShell without a window runs its install.ps1 and starts the new portal. Windows does not replace a running
     program."""
     import hashlib
-    import shutil
     from bc250_portal.portal_update import PortalUpdate
     tag = "portal-v99.0.0"
     archive = _portal_zip(tmp_path, tag)
@@ -957,23 +958,74 @@ def test_y_downloads_checks_and_installs_the_portal_then_restarts(qapp, home, se
     folder = w.portal_work() / tag
     assert (folder / "install.ps1").is_file() and (w.portal_work() / f"{tag}.zip").is_file()
     line, _exit_file = launched[-1]
-    assert line == mw.restart_line(folder, exe)
+    assert line == mw.restart_line(folder, exe, w.update_failed)
     assert not w.isVisible() and quit_asked == [True] and not w.portal_stage
 
 
 def test_the_restart_line_runs_the_installer_after_the_portal_has_ended(tmp_path):
-    folder = tmp_path / "it's here"
-    line = mw.restart_line(folder, r"C:\Users\x\Windows-Suite.exe")
-    steps = line.split("; ")
-    assert steps[0] == f"Wait-Process -Id {mw.os.getpid()} -ErrorAction SilentlyContinue"
-    assert steps[1] == f"Set-Location -LiteralPath '{str(folder).replace(chr(39), chr(39) * 2)}'"
-    assert steps[3] == "powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"
-    assert steps[-1] == r"Start-Process -FilePath 'C:\Users\x\Windows-Suite.exe'"
-    assert "Start-Process" not in mw.restart_line(folder, "")                 # from a checkout: nothing to start
+    folder, exe = tmp_path / "it's here", r"C:\Users\x\Windows-Suite.exe"
+    line = mw.restart_line(folder, exe, tmp_path / "failed")
+    order = [f"Wait-Process -Id {mw.os.getpid()} -ErrorAction SilentlyContinue",
+             f"Set-Location -LiteralPath '{str(folder).replace(chr(39), chr(39) * 2)}'",
+             "powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1", "Set-Content -LiteralPath",
+             f"Start-Process -FilePath '{exe}'"]
+    assert [line.index(step) for step in order] == sorted(line.index(step) for step in order)
+    assert "Start-Process" not in mw.restart_line(folder, "", tmp_path / "failed")    # from a checkout: nothing to start
+
+
+@pytest.mark.skipif(shutil.which("powershell") is None, reason="Windows PowerShell")
+@pytest.mark.parametrize("code", [0, 3])
+def test_the_portal_starts_again_after_its_update_also_when_that_failed(tmp_path, monkeypatch, code):
+    """The real PowerShell with a stand-in installer and portal: no window can say that it failed, so the file does."""
+    folder, failed, log = tmp_path / "it's here", tmp_path / "failed", tmp_path / "update.log"
+    folder.mkdir()
+    (folder / "install.ps1").write_text(f"Write-Host 'installing \u00e9'\nexit {code}\n", encoding="utf-8-sig")
+    portal, started = tmp_path / "portal.cmd", tmp_path / "started"
+    portal.write_text(f'@echo started> "{started}"\n')
+    monkeypatch.setattr(mw.os, "getpid", lambda: 999_999_999)                 # the portal has ended
+    process = platform.launch_hidden(mw.restart_line(folder, str(portal), failed), log=log)
+    assert process.wait(60) == bool(code) and wait_for(started.is_file, 10000)
+    assert failed.is_file() == bool(code) and "installing \u00e9" in mw.last_lines(log)
+    assert ("exit status 3" in mw.last_lines(log)) == bool(code)
+
+
+def test_the_portal_says_once_that_its_update_failed(window, monkeypatch):
+    shown = []
+    monkeypatch.setattr(MessageBox, "critical", lambda *a, **k: shown.append(f"{a[1]}\n\n{a[2]}"))
+    window.say_failed_update()
+    assert shown == []
+    window.update_failed.write_text("failed")
+    window.update_log.write_text("==> Installing\n\nERROR: the disk is full\n")
+    window.say_failed_update()
+    window.say_failed_update()
+    assert shown == ["The portal's update failed\n\n==> Installing\nERROR: the disk is full\n\nPress Y to try again."]
+
+
+def test_a_failed_install_shows_its_last_lines(window, monkeypatch, tmp_path):
+    """The installer has no window (owner, 31-12-2026), so the message has what it printed last. One that was ended
+    from outside leaves no exit file: the portal does not wait for it."""
+    shown = []
+    monkeypatch.setattr(MessageBox, "warning", lambda *a, **k: shown.append(a[2]))
+    running = SimpleNamespace(code=None, poll=lambda: running.code)
+
+    def pend():
+        log = tmp_path / "x.log"
+        log.write_text("\n".join(f"line {n}" for n in range(20)))
+        window.pending = mw.Pending(window.entries[0], "install", tmp_path / "x.exit", "tag", log, running)
+        window._check_pending()
+    pend()
+    assert window.pending is not None and shown == []                         # it still runs
+    (tmp_path / "x.exit").write_text("1\n")
+    running.code = 1
+    window._check_pending()
+    assert shown[0].startswith("line 12\n") and shown[0].endswith("line 19\n\nIt ended with exit status 1.")
+    assert list(tmp_path.glob("x.*")) == []                                   # nothing stays behind
+    running.code = 5
+    pend()
+    assert window.pending is None and shown[1].endswith("It ended with exit status 5.")
 
 
 def test_a_portal_update_that_fails_says_so(qapp, home, settings_dir, tmp_path, launched, monkeypatch):
-    import shutil
     from bc250_portal.portal_update import PortalUpdate
     tag = "portal-v99.0.0"
     archive = _portal_zip(tmp_path, tag)
@@ -995,7 +1047,7 @@ def test_a_portal_update_that_fails_says_so(qapp, home, settings_dir, tmp_path, 
 
     def no_window(line, **kw):
         raise OSError("no PowerShell")
-    monkeypatch.setattr(mw, "launch_in_terminal", no_window)
+    monkeypatch.setattr(mw, "launch_hidden", no_window)
     w.portal_update_action()
     assert wait_for(lambda: len(errors) == 2)
     assert "could not be started" in errors[1] and "install.ps1" in errors[1]

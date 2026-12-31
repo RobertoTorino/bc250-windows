@@ -12,7 +12,7 @@ from pathlib import Path
 
 from bc250_core import applog, platform
 from bc250_core.hourly import startup_folder
-from bc250_core.play import POWERSHELL
+from bc250_core.play import checkout_start
 
 from . import APP_NAME, ROOT, cpu
 
@@ -24,13 +24,13 @@ def entry_path(folder: Path | None = None) -> Path:
 
 
 def target(frozen: bool | None = None) -> tuple[Path, str]:
-    """(the program the shortcut starts, its arguments): the app's own program in a release, its run.ps1 in a hidden
-    PowerShell window from the checkout."""
+    """(the program the shortcut starts, its arguments): the app's own program in a release, core's
+    checkout_start() from the checkout."""
     frozen = getattr(sys, "frozen", False) if frozen is None else frozen
     if frozen:
         return Path(sys.executable), RESUME_FLAG
-    return Path(POWERSHELL), subprocess.list2cmdline(["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle",
-                                                      "Hidden", "-File", str(ROOT / "run.ps1"), RESUME_FLAG])
+    program, arguments = checkout_start(ROOT)
+    return Path(program), subprocess.list2cmdline([*arguments, RESUME_FLAG])
 
 
 def armed(folder: Path | None = None) -> bool:

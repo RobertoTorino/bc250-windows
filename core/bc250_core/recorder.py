@@ -124,7 +124,8 @@ class Recorder:
         if self.banner is not None:
             try:
                 self.banner.tick(now)
-            except Exception:  # noqa: BLE001  (a notice never stops the game)
+            except Exception as error:  # noqa: BLE001  (a notice never stops the game)
+                applog.once(f"The recorder's notice stopped: {type(error).__name__}: {error}")
                 self.banner = None
 
     def tell(self, ok: bool, text: str, title_ok: str, title_failed: str) -> None:
@@ -210,6 +211,6 @@ class Recorder:
         if self.banner is not None:
             try:
                 self.banner.hide()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as error:  # noqa: BLE001  (closing never fails the recorder)
+                applog.once(f"The recorder's notice did not close: {type(error).__name__}: {error}")
             self.banner = None

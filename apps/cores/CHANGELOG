@@ -1,3 +1,11 @@
+Changelog: 31-12-2026 17:35:40
+
+Fixed. The symbols on the buttons are gone. A button that changes the board or asks for an administrator has the accent color.
+
+Changelog: 31-12-2026 16:39:33
+
+Fixed. Started from the checkout by a shortcut, the app shows no terminal anymore.
+
 Changelog: 31-12-2026 07:14:30
 
 Release 0.25.0.

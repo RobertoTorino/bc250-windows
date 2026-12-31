@@ -11,7 +11,7 @@ from pathlib import Path
 
 from bc250_core import platform
 from bc250_core.hourly import startup_folder
-from bc250_core.play import POWERSHELL
+from bc250_core.play import checkout_start
 
 from . import APP_NAME, ROOT
 
@@ -21,13 +21,13 @@ def shortcut(folder: Path | None = None) -> Path:
 
 
 def target(frozen: bool | None = None) -> tuple[Path, str]:
-    """(the program the shortcut starts, its arguments): the installed portal's own program, run.ps1 in a hidden
-    PowerShell window from a checkout."""
+    """(the program the shortcut starts, its arguments): the installed portal's own program, core's
+    checkout_start() from a checkout."""
     frozen = getattr(sys, "frozen", False) if frozen is None else frozen
     if frozen:
         return Path(sys.executable), ""
-    return Path(POWERSHELL), subprocess.list2cmdline(["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle",
-                                                      "Hidden", "-File", str(ROOT / "run.ps1")])
+    program, arguments = checkout_start(ROOT)
+    return Path(program), subprocess.list2cmdline(arguments)
 
 
 def enabled(folder: Path | None = None) -> bool:

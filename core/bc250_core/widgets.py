@@ -9,11 +9,12 @@ from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QFontDatabase, QFontInfo, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFrame, QHBoxLayout,
+    QAbstractButton, QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFrame, QHBoxLayout,
     QHeaderView, QLabel, QMenu, QPlainTextEdit, QPushButton, QScrollBar, QSizePolicy, QSlider, QTabBar, QToolButton,
     QToolTip, QVBoxLayout, QWidget,
 )
 
+from . import presses
 from .text import plain_tooltip, window_title
 from .theme import outline as theme_outline
 from .theme import ring
@@ -192,6 +193,7 @@ class Pill(MetricBox):
     """A header pill that is a button, as the apps' status boxes look: the value in large type, what it is under
     it; the accent edge under the mouse or the keyboard focus. A click, Enter or Space emits clicked."""
 
+    pressed = pyqtSignal()                  # just before clicked, as a button's
     clicked = pyqtSignal()
 
     def __init__(self, value: str, caption: str, tooltip: str = "", colour: str = GREY):
@@ -212,16 +214,17 @@ class Pill(MetricBox):
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
-            self.clicked.emit()
+            self.click()
         super().mouseReleaseEvent(event)
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
-            self.clicked.emit()
+            self.click()
             return
         super().keyPressEvent(event)
 
     def click(self) -> None:
+        self.pressed.emit()
         self.clicked.emit()
 
 
@@ -250,7 +253,7 @@ class ActionPill(Pill):
 
     def click(self) -> None:
         if self.isEnabled():
-            self.clicked.emit()
+            super().click()
 
 
 def same_width(boxes: list[MetricBox]) -> None:
@@ -783,9 +786,12 @@ class WheelGuard(QObject):
 
     _instance: WheelGuard | None = None
     _GUARDED = (QComboBox, QAbstractSpinBox, QSlider)
+    _PRESSED = (QAbstractButton, QMenu, Pill)
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # noqa: N802 (Qt override)
         if not isinstance(obj, self._GUARDED) or isinstance(obj, QScrollBar):
+            if isinstance(obj, self._PRESSED) and event.type() == QEvent.Type.Polish:
+                presses.follow(obj)             # in the log from its first look on
             return False
         if event.type() == QEvent.Type.Polish and obj.focusPolicy() == Qt.FocusPolicy.WheelFocus:
             obj.setFocusPolicy(Qt.FocusPolicy.StrongFocus)      # a wheel turn does not give it the focus

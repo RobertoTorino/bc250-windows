@@ -164,3 +164,18 @@ tile = "portal/images/apps/logwatch.webp"
 category = "system"
 icons = ["apps/garbage/images/win-garbage"]
 tile = "portal/images/apps/garbage.webp"
+
+[compute]
+category = "sustainable"
+icons = ["apps/compute/images/win-cu-unlock"]
+tile = "portal/images/apps/compute.webp"
+
+[vram]
+category = "sustainable"
+icons = ["apps/vram/images/win-memory-manager"]
+tile = "portal/images/apps/vram.webp"
+
+[cec]
+category = "management"
+icons = ["apps/cec/images/win-cec-manager"]
+tile = "portal/images/apps/cec.webp"

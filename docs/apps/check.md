@@ -72,6 +72,9 @@ are in their category as well. Each one asks first, and shows its options in tha
 every other test when **Also when Play runs all tests** is checked. **Save as baseline** of test 42 holds for one run. The other
 options are kept.
 
+A button in the accent color means that Windows asks for an administrator. Everything that starts a run has it: these
+four, **Play** and each test on the Tests page. It goes when you turn off **Run the tests as administrator** in Settings.
+
 **Reports** on the Overview shows the report of every earlier run, colored as the output.
 
 ### The boxes

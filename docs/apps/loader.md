@@ -52,7 +52,7 @@ because it may hold work you did not save.
 
 | Button | What it does |
 |---|---|
-| Close and play | Closes the checked programs, then starts the game. The app remembers what you checked. |
+| Close and play | Closes the checked programs, then starts the game. The app remembers what you checked. It has the accent color while a checked row needs an administrator. |
 | Just play | Starts the game and closes nothing |
 | Cancel | Starts nothing |
 

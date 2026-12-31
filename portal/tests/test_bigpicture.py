@@ -292,6 +292,11 @@ def test_every_mark_is_drawn_in_the_icons_lower_corners(made):
         for board in (False, True):
             tile.set_look("Board Test", blank, marker, board)
             assert seen() == (board, bool(marker)), (marker, board)
+    tile.set_look("Board Test", blank, "", False, True)
+    shield = tile.grab().toImage()
+    assert seen() == (True, False) and shield != image
+    tile.set_look("Board Test", blank, "", True, True)          # one symbol: the triangle is the heavier one
+    assert tile.grab().toImage() == image
 
 
 def test_the_view_is_the_window_with_the_suites_name(made):
@@ -807,7 +812,7 @@ def test_a_tile_that_is_not_installed_offers_to_install_it(made, monkeypatch):
     answers = iter([MessageBox.Button.No, MessageBox.Button.Yes])
     monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), next(answers))[1])
     window.big.tiles["overlay"].click()
-    assert asked[0].startswith(f"Install {overlay.name}?") and "terminal" in asked[0] and started == []
+    assert asked[0].startswith(f"Install {overlay.name}?") and started == []
     window.big.tiles["overlay"].click()
     assert started == [("overlay", "install")]
     # An app that changes the board: its board warning is the question.

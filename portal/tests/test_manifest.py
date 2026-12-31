@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from bc250_portal import MANIFEST
@@ -216,6 +218,18 @@ def test_board_changing_apps_are_marked():
     assert {"compute", "cores", "acpi", "gpu"} <= marked
     assert "check" not in marked
     assert all(e.board_change for e in load(MANIFEST) if e.changes_board)
+
+
+def test_apps_that_ask_for_an_administrator_are_marked():
+    """The shield on the tile (owner, 31-12-2026), read from the code, so that no app is forgotten."""
+    asks = re.compile(r'"runas"|-Verb RunAs|\belevated\.(Runner|ElevatedProcess)|\bpauses\.', re.IGNORECASE)
+    for entry in load(MANIFEST):
+        code = [path.read_text(encoding="utf-8") for path in (SUITE / "apps" / entry.key).glob("*/*.py")
+                if path.parent.name != "tests"]
+        found = any(asks.search(text) for text in code)
+        marked = entry.administrator or entry.changes_board or any(q.changes_board for q in entry.quickfixes)
+        assert not found or marked, entry.key
+        assert found or not entry.administrator, entry.key
 
 
 CHECKOUT = """

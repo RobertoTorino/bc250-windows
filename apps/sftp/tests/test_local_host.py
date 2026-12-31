@@ -99,7 +99,7 @@ def test_the_tab_shows_the_local_state_and_its_button(qapp, monkeypatch) -> None
     tab = server_tab.ServerManagerTab(ConnectionPage(default_profile_store()))
 
     tab._show_local(LocalSshd(installed=True, active=True, enabled=True, firewall_open=True))
-    assert tab.local_button.text() == "Stop here" and tab.local_button.isEnabled()
+    assert tab.local_button.text() == "Stop here" and tab.local_button.isEnabled() and tab.local_button.colored
     assert tab.local_box.value == "Runs" and tab.local_box.toolTip() == "sshd is running, starts with Windows."
 
     tab._show_local(LocalSshd(installed=False, active=False, enabled=False, firewall_open=None))

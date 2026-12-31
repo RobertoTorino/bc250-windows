@@ -82,12 +82,12 @@ after a minute, the app asks Ubisoft Connect once more.
 Play first looks at the settings of Windows and of the GPU driver. When one is not right, it names it and starts nothing.
 **Start anyway** is for a test of that setting. `steps.log` then keeps which ones were not right.
 
-| Setting | What it should be | How to set it, in a terminal as administrator |
+| Setting | What it should be | How to set it |
 |---|---|---|
-| Hibernation | Off | `powercfg /hibernate off` |
-| The Windows hypervisor | Off. WSL and virtual machines do not work without it | `bcdedit /set hypervisorlaunchtype off`, then restart |
-| Windows Search | Off | `sc.exe config WSearch start= disabled` and `sc.exe stop WSearch` |
-| Game Bar | Closed | In the Windows settings, under **Gaming** |
+| Hibernation | Off | `powercfg /hibernate off`, in a terminal as administrator |
+| The Windows hypervisor | Off. WSL and virtual machines do not work without it | In [Win Settings Manager](settings.md), with **Virtualization**, then restart |
+| Windows Search | Off | In [Win Settings Manager](settings.md), with **Windows Search**, then restart |
+| Game Bar | Closed | In [Win Settings Manager](settings.md), with **Game Bar** |
 | Game Bar's recording | Off | In [Win Settings Manager](settings.md), with **Game Bar recording** |
 | DS4Windows | Closed | Exit it from its icon beside the clock |
 | The GPU driver's game logs | Off | In [Win GPU Driver](driver.md) |
@@ -104,8 +104,7 @@ halves of the GPU run in step, so 38 CUs calculate as fast as 36.
 Only an administrator sees Defender's exclusions. The app reads them with the question for the services, so you get no
 second question. When they changed, the series stops before the game starts. Play again to go on with the change.
 
-To undo the first three, use `powercfg /hibernate on`, `bcdedit /set hypervisorlaunchtype auto` and
-`sc.exe config WSearch start= delayed-auto`. The app changes none of these settings itself. After the last run, it looks
+To undo the first one, use `powercfg /hibernate on`. Win Settings Manager puts back its own. The app changes none of these settings itself. After the last run, it looks
 again and writes to `steps.log` what changed.
 
 Play then looks at what takes something from the game. It asks what to do about it:
@@ -122,7 +121,7 @@ Play then looks at what takes something from the game. It asks what to do about 
 | The updaters of Brave, Edge, Google and OneDrive | They do not start during the series. The same question of Windows covers them. |
 | Windows Update, in the same row | Its services `UsoSvc` and `wuauserv` stop and cannot start during the series. Windows can turn them on again by itself, so the app stops them again every 10 seconds. Until the series ends, Windows finds no updates, and Windows Defender may get no new definitions. |
 
-**Start benchmark** does the checked rows. Uncheck a row to leave it as it is for this one series. The next time, every
+**Start benchmark** does the checked rows. It has the accent color while one of them needs an administrator. Uncheck a row to leave it as it is for this one series. The next time, every
 row is checked again, except WSL and large programs that may have unsaved work. The series does not start when Windows
 refuses one of the checked steps. After the series, the app puts back the power plan, the transparency effects, the services and the updaters. When the app or the
 board stopped halfway, it does that at its next start. The updaters and Windows Update also come back when Windows starts. WSL and the closed programs stay closed.

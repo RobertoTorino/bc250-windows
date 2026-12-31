@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QEasingCurve, QEvent, QPointF, QRect, QRectF, QSize, Qt, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import (
-    QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF, QRadialGradient,
+    QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF, QRadialGradient,
 )
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
     QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
 
+from bc250_core import presses
 from bc250_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, muted, outline
 from bc250_core.full import popups
 from bc250_core.widgets import InfoButton, Pill, accent, current_theme
@@ -380,14 +381,17 @@ class BigTile(QAbstractButton):
         # At the icon's lower right. "update": an orange dot; "reinstall": the circular arrow in a circle; what runs on
         # the app, a key of RUNS: its symbol.
         self.marker = ""
+        self.shield = False                 # there, for an app that only asks for an administrator: a shield
         self.board = False                  # an orange triangle at the icon's lower left: the app changes the board
         self.setFixedSize(self.sizeHint())
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setMouseTracking(True)
 
-    def set_look(self, name: str, pixmap: QPixmap, marker: str = "", board: bool = False) -> None:
-        self.name, self.pixmap, self.marker, self.board = name, pixmap, marker, board
+    def set_look(self, name: str, pixmap: QPixmap, marker: str = "", board: bool = False,
+                 shield: bool = False) -> None:
+        self.name, self.pixmap, self.marker, self.board, self.shield = name, pixmap, marker, board, shield
+        presses.named(self, name)
         self.update()
 
     def _picture(self, side: int) -> QPixmap:
@@ -457,6 +461,24 @@ class BigTile(QAbstractButton):
         painter.drawEllipse(QPointF(middle, box.top() + side * 0.845), half, half)
         painter.restore()
 
+    @staticmethod
+    def _shield(painter: QPainter, box: QRectF) -> None:
+        """A shield with a check mark in *box*, in the triangle's colors (owner, 31-12-2026)."""
+        def at(across: float, down: float) -> QPointF:
+            return QPointF(box.left() + box.width() * across, box.top() + box.height() * down)
+        shield = QPainterPath(at(0.5, 0))
+        shield.lineTo(at(0.95, 0.15))
+        shield.lineTo(at(0.95, 0.5))
+        shield.quadTo(at(0.9, 0.84), at(0.5, 1))
+        shield.quadTo(at(0.1, 0.84), at(0.05, 0.5))
+        shield.lineTo(at(0.05, 0.15))
+        shield.closeSubpath()
+        painter.drawPath(shield)
+        painter.save()
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPolyline(QPolygonF([at(0.31, 0.5), at(0.45, 0.65), at(0.7, 0.35)]))
+        painter.restore()
+
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
         s = self.scale
         width = self.width()
@@ -485,6 +507,8 @@ class BigTile(QAbstractButton):
             painter.drawPolygon(QPolygonF([QPointF(left + mark / 2, top), QPointF(left + mark, top + mark),
                                            QPointF(left, top + mark)]))
             self._exclamation(painter, QRectF(left, top, mark, mark))
+        elif self.shield:
+            self._shield(painter, QRectF(icon.left() + 2, at_right.top(), mark, mark))
         if self.marker == "update":
             painter.drawEllipse(QRectF(at_right))
         elif self.marker in RUNS:               # drawn larger and scaled down: sharp on a 4K TV
@@ -650,6 +674,7 @@ class NoticeButton(QToolButton):
         super().__init__()
         self.colour = colour
         self.setAutoRaise(True)
+        presses.named(self, "Updates found")        # its own words are a number
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.set_scale(1.0)
@@ -977,7 +1002,8 @@ class BigPicture(Backdrop):
             entry = state.entry
             pixmap = self.art(entry.category, key, state.installed and not entry.withdrawn)
             tile.set_look(state.title, pixmap, state.mark(),
-                          entry.changes_board and not entry.withdrawn)      # gray says enough of one not available
+                          entry.changes_board and not entry.withdrawn,
+                          entry.administrator and not entry.withdrawn)      # gray says enough of one not available
             tile.setToolTip(state.tip())
 
     def set_dashboard(self, found: bool, tooltip: str) -> None:

@@ -1,3 +1,21 @@
+Changelog: 31-12-2026 17:56:34
+
+Added. Every button that is pressed and every menu entry that is chosen is in the app's log, before what it does. What you type never is.
+Fixed. Errors of the controllers, the play mode and the recording keys that were skipped without a word are in the log.
+
+Changelog: 31-12-2026 17:35:40
+
+Fixed. A button that changes the board or asks for an administrator has the accent color and no symbol anymore. The app's icon in the portal has the symbol.
+
+Changelog: 31-12-2026 16:39:33
+
+Added. platform.launch_hidden() runs a PowerShell command without a window, and writes what it prints to a file.
+Fixed. A game or an app started from the checkout by a shortcut shows no terminal anymore.
+
+Changelog: 31-12-2026 11:19:25
+
+Added. A window of the full-screen template shows whose work the app runs on in its header, after the title and a divider. It stood at the bottom right.
+
 Changelog: 31-12-2026 07:14:32
 
 Version 1.22.0.

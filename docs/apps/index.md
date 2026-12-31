@@ -16,13 +16,15 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/overlay.webp){ .app-icon } [Win System Overlay](overlay.md) | A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk. |
 | ![](../assets/apps/bootloader.webp){ .app-icon } [EFI Bootloader](bootloader.md) | Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts. |
 | ![](../assets/apps/cores.webp){ .app-icon } [Win Core Unlock](cores.md) | Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock. |
+| ![](../assets/apps/compute.webp){ .app-icon } [Win CU Unlock](compute.md) | Shows which Compute Units of the GPU are on and which are bad, from the results of BC-250 CU Unlock. |
+| ![](../assets/apps/vram.webp){ .app-icon } [Win Memory Manager](vram.md) | Shows how the board divides its memory between the GPU and Windows, and changes that split. |
 
 **Graphics**: graphics features for games.
 
 | App | What it does |
 |---|---|
 | ![](../assets/apps/upscaler.webp){ .app-icon } [Win Upscaler Manager](upscaler.md) | Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games. |
-| ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Shows whether the GPU runs the suite's driver, turns the driver's logs on and off, and practices its install and the way back. |
+| ![](../assets/apps/driver.webp){ .app-icon } [Win GPU Driver](driver.md) | Shows whether the GPU runs the suite's driver, changes its GPU clock, CUs and fan, turns its logs on and off, and practices its install. |
 | ![](../assets/apps/benchmark.webp){ .app-icon } [Win Game Benchmark](benchmark.md) | Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's. |
 
 **System**: handy tools around the board.
@@ -44,6 +46,7 @@ list them. What the icons stand for is in [App categories](categories.md).
 | ![](../assets/apps/controller.webp){ .app-icon } [Win Controller Manager](controller.md) | The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup. |
 | ![](../assets/apps/turing.webp){ .app-icon } [Win Screen Manager](turing.md) | CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"), with the time, the date and the weather, in your own theme and colors. |
 | ![](../assets/apps/webcam.webp){ .app-icon } [Win Webcam Manager](webcam.md) | The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture. |
+| ![](../assets/apps/cec.webp){ .app-icon } [Win CEC Manager](cec.md) | Turn the TV on and off, switch it to the board and set its volume, over HDMI-CEC. |
 
 **Gaming**: apps for playing.
 

@@ -1,3 +1,11 @@
+Changelog: 31-12-2026 17:56:34
+
+Fixed. A damaged setting for sizes and a date that cannot be shown are in the log. A pressed button is there by its name, never with the host or the user.
+
+Changelog: 31-12-2026 17:35:40
+
+Added. Start here and Stop here have the accent color, because they change the board.
+
 Changelog: 31-12-2026 07:14:31
 
 Release 0.25.0.

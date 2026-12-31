@@ -69,6 +69,7 @@ class ServerManagerTab(QWidget):
         self.load_config_button = make_button("Load", "The host's settings", self.load_config)
         self.save_config_button = make_button("Save", "Checks them first", self.save_config)
         self.local_button = make_button("Start here", "Asks Windows first", self.toggle_local_service)
+        self.local_button.set_colored(True)                 # sshd starts with Windows, and the firewall opens
         self.config_editor = Editor("Connect, then press Load. The host's /etc/ssh/sshd_config opens here, to read or "
                                     "to change.")
         lay_out(self, [self.host_box, self.local_box],

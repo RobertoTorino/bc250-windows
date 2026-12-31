@@ -43,13 +43,12 @@ PAGE_W, PAGE_H, PAGE_FONT = 190, 64, 28                 # the button that opens 
 # A page's own parts (pages.py): the boxes with a value, the buttons of two lines, and the line at the bottom right
 VALUE_H, VALUE_FONT, CAPTION_FONT = 170, 44, 22
 ACTION_H, ACTION_FONT, ACTION_CAPTION = 112, 30, 20
-MARK_PX, MARK_LEFT, MARK_BOTTOM, MARK_LINE = 34, 14, 12, 3      # a button's symbol (marks.py) and its place in the corner
 OUTPUT_FONT = 22
 PAGE_TOP = 20
-FOOTER_FONT = 30
 CHECK_H, CHECK_BOX, CHECK_GAP = 70, 34, 8               # a row that is checked or not, its box and the gap between two
 CHECK_FONT, CHECK_SMALL = 26, 21
-LOGO_H, LOGO_FONT = 72, 26                              # with a logo: its height, and the words before it
+LOGO_H, LOGO_FONT = 72, 26                              # in the header: a logo's height, and the words before it
+DIVIDER_W, DIVIDER_H, DIVIDER_GAP = 3, 46, 30           # the line between the title and those words, and the room beside it
 
 # What opens over the view, to be read from the couch (owner, 19-12-2026)
 POPUP_FONT, POPUP_TITLE, POPUP_CAPTION = 30, 42, 22

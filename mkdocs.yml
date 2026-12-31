@@ -69,6 +69,8 @@ nav:
           - EFI Bootloader: apps/bootloader.md
           - Win Board Test: apps/check.md
           - Win Core Unlock: apps/cores.md
+          - Win CU Unlock: apps/compute.md
+          - Win Memory Manager: apps/vram.md
           - Win SSD Check: apps/ssd.md
           - Win System Overlay: apps/overlay.md
       - Graphics:
@@ -82,6 +84,7 @@ nav:
           - Win Quickfix: apps/quickfix.md
           - Win Settings Manager: apps/settings.md
       - Management:
+          - Win CEC Manager: apps/cec.md
           - Win Controller Manager: apps/controller.md
           - Win Password Manager: apps/password.md
           - Win Screen Manager: apps/turing.md

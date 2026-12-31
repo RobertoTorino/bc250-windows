@@ -169,18 +169,19 @@ def test_without_a_controller_reader_the_game_still_runs():
 
 
 def test_the_launcher_of_a_release_and_of_the_checkout(tmp_path):
-    """A release's shortcut starts the app's own program with --play; from the checkout, its run.ps1 in a hidden
-    PowerShell window (Steam cannot set PYTHONPATH). played() tells a shortcut made so from one made before."""
+    """A release's shortcut starts the app's own program with --play; from the checkout, the
+    venv's pythonw with tools\\start.pyw (no terminal), which waits: Steam takes the game for ended otherwise. played() tells a shortcut made so from one made before."""
     exe, before = play.launcher(tmp_path, frozen=True, program=r"C:\Apps\shadPS4-Manager.exe")
     assert (exe, before) == (r"C:\Apps\shadPS4-Manager.exe", ["--play"])
     exe, before = play.launcher(tmp_path, frozen=False)
-    assert exe == play.POWERSHELL and before[-3:] == ["-File", str(tmp_path / "run.ps1"), "--play"]
-    assert "-WindowStyle" in before and before[before.index("-WindowStyle") + 1] == "Hidden"
+    assert Path(exe).name == "pythonw.exe" and before[-3:] == ["--wait", str(tmp_path), "--play"]
+    root = Path(__file__).resolve().parents[2]
+    assert play.checkout_start(root / "apps" / "x")[1] == [str(root / "tools" / "start.pyw"), str(root / "apps" / "x")]
     options = play.launch_options(before, '-f true -g "C:\\Games\\eboot.bin"')
     assert options.endswith(' --play -f true -g "C:\\Games\\eboot.bin"')
     assert play.played(f'"{exe}"', options, tmp_path)
     assert not play.played('"C:\\emu\\shadPS4.exe"', '-f true -g "C:\\Games\\eboot.bin"', tmp_path)
-    assert play.programs("shadPS4-Manager") == {"shadps4-manager.exe", "powershell.exe"}
+    assert play.programs("shadPS4-Manager") == {"shadps4-manager.exe", "pythonw.exe", "powershell.exe"}
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' windows")

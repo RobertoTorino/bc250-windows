@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Which driver the GPU runs: the one real part of the app. It reads three values of Windows' registry and the
+"""Which driver the GPU runs. It reads three values of Windows' registry and the
 driver's INF file, without an administrator, and writes nothing.
 
 The right driver is a build of bc250-windows-driver named in BUILDS. An INF file's SHA-256 is the one in that build's

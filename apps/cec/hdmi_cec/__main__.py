@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Entry point: python -m hdmi_cec"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from bc250_core import __version__ as CORE_VERSION, instance
+from bc250_core.app import create_app, exec_app
+from bc250_core.full.keys import Keys
+from bc250_core.gaming import THEME
+
+from . import APP_NAME, INFO, __version__
+from .helper import serve
+from .main_window import MainWindow
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="hdmi_cec", description=f"{APP_NAME} {__version__}")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
+    parser.add_argument("--helper", metavar="PIPE", help="talk to the TV for the window that made this pipe; the window "
+                        "starts this as administrator")
+    args, qt_args = parser.parse_known_args()
+    if args.helper is not None:
+        return serve(args.helper)
+
+    app = create_app(INFO, qt_args, theme=THEME)
+    keys = Keys(app)                        # Escape and a controller's B close the window
+    if instance.already_running(INFO.app_id):       # a second launch brings the open window to the front
+        return 0
+    window = MainWindow()
+    window.moved.connect(keys.move)         # the arrow keys move the focus as the d-pad does
+    window.open()
+    window.refresh()                        # Windows asks for permission here, once
+    server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
+    return exec_app(app)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

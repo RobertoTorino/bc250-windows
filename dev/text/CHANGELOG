@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 16:39:33
+
+Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.
+
 Changelog: 26-12-2026 19:55:34
 
 Fixed. Set up the speech engine also brings Microsoft's Visual C++ runtime, in the engine's own folder. On a fresh Windows the engine did not start without it. When it is missing, the window shows Set up the speech engine again.

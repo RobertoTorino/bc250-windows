@@ -20,6 +20,8 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from bc250_core import applog
+
 from . import channels, inputs
 
 INPUT_MS = 16
@@ -129,8 +131,8 @@ class Peer:
         if self.thread.is_alive():
             try:
                 self._call(self._close(), timeout=5)
-            except Exception:  # noqa: BLE001  (closing never fails the app)
-                pass
+            except Exception as error:  # noqa: BLE001  (closing never fails the app)
+                applog.once(f"The stream's connection did not close: {type(error).__name__}")       # never an address
             self.loop.call_soon_threadsafe(self.loop.stop)
             self.thread.join(5)
         if not self.loop.is_running():

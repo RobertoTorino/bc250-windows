@@ -1,3 +1,27 @@
+Changelog: 31-12-2026 22:42:28
+
+Added. Win CEC Manager (apps/cec) is an app of the portal. It controls the TV over HDMI-CEC, and has its own chapter in the wiki.
+
+Changelog: 31-12-2026 21:00:23
+
+Added. Win Memory Manager (apps/vram) is an app of the portal. It shows and changes the VRAM split, and has its own chapter in the wiki.
+
+Changelog: 31-12-2026 20:43:12
+
+Added. Win CU Unlock (apps/compute) is an app of the portal. It shows which Compute Units of the GPU are on, and has its own chapter in the wiki.
+
+Changelog: 31-12-2026 18:48:28
+
+Fixed. `CLAUDE.md` lost ten rules on code and design, and is numbered again.
+
+Changelog: 31-12-2026 16:39:33
+
+Fixed. A shortcut to the checkout starts its app without a terminal. tools/start.pyw starts it, where a hidden PowerShell window showed for a moment.
+
+Changelog: 31-12-2026 10:25:07
+
+Fixed. CLAUDE.md no longer says that what another suite can use goes under To copy in Nexus Improvements. The owner removed that rule.
+
 Changelog: 31-12-2026 06:26:44
 
 Fixed. tools/move_pin.py cannot hang on gpg anymore when it checks FFmpeg's signature. It starts no gpg-agent, and stops after 60 seconds without an answer.

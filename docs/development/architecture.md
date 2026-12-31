@@ -142,6 +142,7 @@ nothing for these lines:
 - Qt's own warnings
 - a crash of Python itself, which the app's next start puts in the log
 - the messages a window shows, through `say()` and core's `MessageBox`
+- each button that is pressed and each entry of a menu that is chosen, before what it does
 - the answer to a question, with the question
 - each run as administrator, with its exit code
 - each change on core's settings page
@@ -170,9 +171,17 @@ seconds is written once.
 
 A log never holds a password, a key, an account name or a typed search. An app whose messages can name one sets
 `private_messages=True` in its `AppInfo`. Its messages and questions are then not written. The app writes its own lines
-without the private part. An app that also wants to show an uncaught error gives a function to
+without the private part.
+
+The words on a pressed button are in the log. When those words are somebody's data, such as a host or a place, the app
+gives the button another name: `presses.named(button, "Host")`.
+
+An `except` that catches every error writes what it caught. When that says nothing new, its comment starts with
+`silent:` and the reason. The test below fails on one that has neither.
+
+An app that also wants to show an uncaught error gives a function to
 `applog.on_error()`. It never sets `sys.excepthook` itself. `tools/tests/test_app_logs.py` starts every app and fails when
-the start, the end or an uncaught error is missing.
+the start, the end, a pressed button or an uncaught error is missing.
 
 ## The window
 
@@ -234,8 +243,8 @@ CPU 4% 44°C | GPU 1% 46°C | VRAM 1.2 of 8.0 GB | RAM 10.4 GB free | the time
 - **`StateButton`** is an `ActionButton` with a frame in the color of its state, and a caption that names it.
 - **`Output`** shows what a step prints.
 - **`Table`** shows rows to read. The arrow keys and a controller go through them, and leave the table at its edges.
-- **The footer** is a few words in amber at the bottom right, for whose work the app runs on. With an SVG file as
-  `logo`, the words stand before that logo in the color of the text.
+- **The footer** is a few words in the header, for whose work the app runs on. They stand after the title and a
+  divider. An SVG file as `logo` stands after the words.
 - **The sizes** are in `full/design.py`. They follow the window's height, so an app sets none of its own.
 - **The colors** are `THEME` of core's `gaming.py`, CU Unlock's black with the suite's amber.
 
@@ -541,7 +550,7 @@ Each module of a package has one job. So the logic can be tested without a windo
 | `__main__.py` | Start-up only: arguments, `create_app()`, single instance, the window, `exec_app()`. |
 | `main_window.py` | The window: layout, signals, and turning results into text and states. Little logic of its own. |
 | Logic modules | Reading the board, parsing, deciding and building command lines, as in `emulator.py`, `games.py`, `userdata.py` and `shadnet.py`. They hold no Qt, so they are tested on their own. |
-| Core's `processes` and `platform` | The places that start and end programs. `processes.start()` starts a program, and `processes.find()` and `end()` find and end one. `platform.launch_in_terminal()` runs a PowerShell command in a window of its own. |
+| Core's `processes` and `platform` | The places that start and end programs. `processes.start()` starts a program, and `processes.find()` and `end()` find and end one. `platform.launch_in_terminal()` runs a PowerShell command in a window of its own, and `platform.launch_hidden()` runs one without a window. |
 
 - **The outside world comes in as parameters.** A window or function takes its folders, its downloads and the
   programs it starts as arguments. The real ones are the defaults:
@@ -635,7 +644,7 @@ check. The tests of `tools/check-release.ps1` set both too.
   one on a full run. [Nexus Installer Tests](dashboard.md#installer-tests) lists the scripts in that folder by
   itself.
 - **A development app's installer test** is `tools/installer-tests/<folder>.ps1` too. It installs the Start-menu
-  entry and Desktop shortcut that start the app's `run.ps1`, tries the refusals and uninstalls.
+  entry and Desktop shortcut that start the app, tries the refusals and uninstalls.
 - **`tools/installer-tests/not-installed.ps1`** runs every installer with `--uninstall` and with
   `--uninstall --purge` when nothing is installed. Each one exits without an error and writes nothing.
 - **`tools/installer-tests/release.ps1`** tests the way from a release to an installed app, with Win Password
@@ -734,6 +743,7 @@ Some apps do not fit the template. Building one by hand is the owner's decision.
     - name
     - summary
     - `changes_board`
+    - `administrator = true`, when one of its buttons asks Windows for an administrator. Its tile then has a shield
     - `category`, which is its icon's category and the portal's tab for it
     - install
     - uninstall

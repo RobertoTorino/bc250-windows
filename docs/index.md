@@ -39,8 +39,10 @@ or restarts the board from the controller.
 
 [EFI Bootloader](apps/bootloader.md) gives the CPU its frequency steps and idle states.
 [Win Core Unlock](apps/cores.md) tells bad CPU cores apart from an unstable 8-core unlock.
+[Win CU Unlock](apps/compute.md) shows which Compute Units of the GPU are on and which are bad.
+[Win Memory Manager](apps/vram.md) shows and changes how the board divides its memory between the GPU and Windows.
 [Win Upscaler Manager](apps/upscaler.md) puts an FSR 3.1 drop-in upscaler into games.
-[Win GPU Driver](apps/driver.md) shows whether the GPU runs the suite's driver and turns its logs on and off.
+[Win GPU Driver](apps/driver.md) shows whether the GPU runs the suite's driver, changes its GPU clock, CUs and fan, and turns its logs on and off.
 </div>
 <div class="home-card" markdown>
 #### :material-toolbox-outline: Everyday
@@ -49,6 +51,7 @@ or restarts the board from the controller.
 [Win SFTP Manager](apps/sftp.md) moves files between computers over SFTP.
 [Win Controller Manager](apps/controller.md) shows the DualSense's battery and updates its firmware.
 [Win Webcam Manager](apps/webcam.md) makes the PS5 HD Camera a webcam.
+[Win CEC Manager](apps/cec.md) turns the TV on and off, switches it to the board and sets its volume.
 </div>
 <div class="home-card" markdown>
 #### :material-gamepad-variant: Emulators
@@ -81,6 +84,8 @@ guides.
 [Logwatch Manager](apps/logwatch.md) keeps the logs of the driver, Windows, the apps and the games, and searches them at once.
 
 [Win Garbage Remover](apps/garbage.md) finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes what you check.
+
+
 </div>
 </div>
 

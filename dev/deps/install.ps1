@@ -8,7 +8,7 @@
 #   powershell -ExecutionPolicy Bypass -File dev\deps\install.ps1 --uninstall              # remove them; the checkout and the settings stay
 #   powershell -ExecutionPolicy Bypass -File dev\deps\install.ps1 --uninstall --purge      # also remove the settings
 #
-# Run it as your own user, not as administrator. The shortcuts start run.ps1 in a hidden PowerShell window.
+# Run it as your own user, not as administrator. The shortcuts start tools\start.pyw, which shows no terminal.
 # A third shortcut, in the Startup folder as Windows names it, starts the hourly check (run.ps1 --hourly) at
 # sign-in; installing starts it now too, and --uninstall stops it and removes the shortcut.
 # The icon is written to %LOCALAPPDATA%\bc250-windows-suite\nexus-deps.
@@ -77,10 +77,9 @@ function Write-Icon($png, $ico) {
 function New-Shortcut($link, $extra = '') {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $link) | Out-Null
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
-    $shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $App 'run.ps1')`"$extra"
+    $shortcut.TargetPath = Join-Path $Repo '.venv-windows\Scripts\pythonw.exe'          # no terminal
+    $shortcut.Arguments = "`"$(Join-Path $Repo 'tools\start.pyw')`" `"$App`"$extra"
     $shortcut.WorkingDirectory = $App
-    $shortcut.WindowStyle = 7                                   # minimized: no console shows while it starts
     $shortcut.IconLocation = "$Icon,0"
     $shortcut.Description = "Check and fix a suite's Python packages and tools on this machine ($Repo)"
     $shortcut.Save()

@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from bc250_core import applog
+
 from .settings import AppSettings
 
 
@@ -102,5 +104,6 @@ def format_datetime(timestamp: float, settings: AppSettings) -> str:
         date_part = dt.strftime(date_format)
         time_part = dt.strftime(time_format)
         return f"{date_part} {time_part}"
-    except Exception:
+    except Exception as error:
+        applog.once(f"A date could not be shown: {type(error).__name__}: {error}")
         return ""

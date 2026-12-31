@@ -33,9 +33,9 @@ def test_the_entry_runs_the_programs_direct_start():
     assert steam_shortcuts.ours(CONSOLE)(entry)
     other = RegisteredConsole("001122334455", "PS4-Pro", "192.168.1.21", Target.PS4_10, b"k", b"r")
     assert not steam_shortcuts.ours(other)(entry)
-    # From the checkout: run.ps1 in a hidden PowerShell window
+    # From the checkout: core's checkout_start(), no terminal
     checkout = steam_shortcuts.entry(CONSOLE, LOGO_PATH, frozen=False)
-    assert checkout["Exe"].lower().endswith('powershell.exe"') and "run.ps1" in checkout["LaunchOptions"]
+    assert checkout["Exe"].lower().endswith('pythonw.exe"') and "start.pyw --wait" in checkout["LaunchOptions"]
     assert checkout["LaunchOptions"].endswith("--stream AABBCCDDEEFF") and steam_shortcuts.ours(CONSOLE)(checkout)
 
 

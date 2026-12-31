@@ -15,7 +15,11 @@ failed; WARNING something the app went around; INFO what it did.
 
 Personal data stays out of it as it stays out of everything else the suite writes: an app logs what it did, not
 passwords, keys, account details or what the user typed in a search. An app whose messages can hold such a thing says
-so with AppInfo's private_messages: they are then not written by themselves."""
+so with AppInfo's private_messages: they are then not written by themselves. What the user presses is in the log by
+itself too (presses.py).
+
+An except for every Exception writes what it caught, or says why not with "silent:" in its comment
+(tools/tests/test_app_logs.py)."""
 
 from __future__ import annotations
 
@@ -259,7 +263,8 @@ def unreadable(path: object, error: Exception) -> None:
         once(f"{path} could not be read: {getattr(error, 'strerror', None) or error}.")
 
 
-def _private_messages() -> bool:
+def keeps_messages_out() -> bool:
+    """Whether the app that runs has private_messages."""
     info = appinfo.current()
     return info is not None and info.app_id == _app and info.private_messages
 
@@ -268,7 +273,7 @@ def shown(text: str, level: int = logging.INFO) -> None:
     """A message a window shows. One that counts, or that is set at every look, is written the first time only."""
     global _shown
     text = " ".join(text.split())
-    if not text or not _app or _private_messages():
+    if not text or not _app or keeps_messages_out():
         return
     same, now = re.sub(r"\d+", "", text), time.monotonic()
     again = same == _shown[0] and now - _shown[1] < AGAIN_S
@@ -279,7 +284,7 @@ def shown(text: str, level: int = logging.INFO) -> None:
 
 def answered(question: str, answer: str) -> None:
     """A question and the button that was chosen. The facts under the question are not written: they can hold names."""
-    if not _private_messages():
+    if not keeps_messages_out():
         action(f"{' '.join(question.split())} {answer}")
 
 

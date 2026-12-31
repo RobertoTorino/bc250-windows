@@ -321,3 +321,13 @@ def test_a_change_of_defender_stops_the_series_before_the_game(window):
     window.machine.defender_problem = "Windows Defender checks its files."
     window.play_button.click()
     assert window.said == "Stopped: Windows Defender checks its files." and not window.machine.pressed
+
+
+def test_play_is_colored_when_windows_asks_right_away(window):
+    window.show_page(main_window.BENCHMARK)
+    assert not window.play_button.lit                   # the question before the benchmark comes first
+    window.set_asks(False)
+    assert window.play_button.lit
+    window.set_asks(True)
+    window.show_page(main_window.DRIVER)
+    assert window.play_button.lit

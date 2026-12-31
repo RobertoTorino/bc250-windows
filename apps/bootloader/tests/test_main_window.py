@@ -9,7 +9,6 @@ import pytest
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QApplication
 
-from bc250_core.full import marks
 from bc250_core.full.pages import PagedWindow
 from bc250_core.sensors import Reading
 
@@ -104,7 +103,7 @@ def test_the_window_is_the_suites_template_and_opening_it_asks_for_no_administra
     assert [page.name for page in window.pages] == ["ACPI fix", "Start log"]
     assert [(button.text(), button.caption) for button in window.buttons.values()] == [
         ("Test", "Next start only"), ("Keep", "Every start"), ("Remove", "Undo"), ("Status", "Reads the board")]
-    assert [button.mark for button in window.buttons.values()] == [marks.BOARD] * 3 + [marks.ADMINISTRATOR]
+    assert all(button.colored for button in window.buttons.values())
     window.pages[0].symbols[0].click()
     window.open_page(1)
     window.grab()

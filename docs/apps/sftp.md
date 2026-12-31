@@ -83,6 +83,7 @@ connects to.
   `OpenSSH-Server-In-TCP`. When the rule is missing, Start here adds it for private networks, on port 22.
 - **Stop here** stops `sshd` and sets it back to a start by hand. It leaves the firewall as it is.
 
+The button has the accent color, because it changes the board.
 Windows asks for an administrator both times. Reading the state needs none. When OpenSSH Server is not installed, the
 app says so. Add it under Optional features in Windows' Settings.
 

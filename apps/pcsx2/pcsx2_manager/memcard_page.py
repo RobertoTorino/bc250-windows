@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog,
                              QHeaderView, QInputDialog, QLabel, QLineEdit, QPushButton, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bc250_core import window_title
+from bc250_core import applog, window_title
 from bc250_core.full.popups import MessageBox
 from bc250_core.platform import private
 from bc250_core.updates import UpdateChecker, failure_text
@@ -342,7 +342,8 @@ class MemcardPage(QWidget):
             try:
                 data = memcards.save_icon(Path(path), name)
                 return key, memcard_icon.render(*data) if data else None
-            except Exception:                           # a picture never stops the window; "no picture" instead
+            except Exception as error:                  # a picture never stops the window; "no picture" instead
+                applog.once(f"The picture of a save could not be drawn: {type(error).__name__}: {error}")
                 return key, None
         if self.pictures.start(job):
             self._picture_running = key

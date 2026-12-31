@@ -29,7 +29,7 @@ from PyQt6.QtWidgets import (QColorDialog, QDialog, QFileDialog, QGridLayout, QP
 from bc250_core import applog, dualsense as controller, hid, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.dualsense import Controller, FirmwareInfo
-from bc250_core.full import glyphs, marks, popups
+from bc250_core.full import glyphs, popups
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, ValueBox
 from bc250_core.full.view import InfoSymbol, SymbolButton
 from bc250_core.platform import private
@@ -217,8 +217,8 @@ class MainWindow(PagedWindow):
         return [again, InfoSymbol(about(APP_NAME, __version__, ABOUT))]
 
     @staticmethod
-    def _button(word: str, caption: str, action: Callable[[], None], tooltip: str, kinds=()) -> ActionButton:
-        button = ActionButton(word, caption, tooltip, kinds)
+    def _button(word: str, caption: str, action: Callable[[], None], tooltip: str) -> ActionButton:
+        button = ActionButton(word, caption, tooltip)
         button.clicked.connect(lambda: action())
         return button
 
@@ -285,7 +285,7 @@ class MainWindow(PagedWindow):
     def _firmware_page(self) -> QWidget:
         self.installed_box, self.latest_box = ValueBox("Installed"), ValueBox("Latest")
         self.built_box, self.checked_box = ValueBox("Built on"), ValueBox("Checked")
-        self.update_button = self._button("Update", "", self.start_update, "", (marks.RISK,))
+        self.update_button = self._button("Update", "", self.start_update, "")
         self.check_button = self._button("Check now", "Asks the official server", self.check_latest,
                                          f"Asks {firmware.SOURCE} for the latest firmware of each controller")
         self.file_button = self._button(
@@ -308,7 +308,7 @@ class MainWindow(PagedWindow):
             button.clicked.connect(lambda _checked=False, slot=slot: self.choose_profile(slot))
         self.profile_view, self.profile_text = ControllerView(), _text()
         self.edit_button = self._button("Edit", "This profile", self.edit_profile, "")
-        self.clear_button = self._button("Clear", "Asks first", self.clear_profile, "", (marks.RISK,))
+        self.clear_button = self._button("Clear", "Asks first", self.clear_profile, "")
         self.backup_button = self._button("Back up", "All profiles, one file", self.save_backup,
                                           "Saves the profiles as the controller holds them, in a JSON file")
         page = QWidget()

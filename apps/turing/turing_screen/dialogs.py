@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QGridLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
+from bc250_core import presses
 from bc250_core.full import popups
 
 from .weather import Place
@@ -79,6 +80,7 @@ class PlaceDialog(QDialog):
             return None
         self.status.setText(f"{len(places)} found. Choose one." if len(places) > 1 else "One found. Choose it.")
         menu = popups.Menu(self, symbols=False)
+        presses.named(menu, "a place")                  # where somebody lives is not for the log
         for place in places:
             menu.add(None, place.label, lambda place=place: self.choose(place))
         menu.open_under(self.search_button)

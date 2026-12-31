@@ -160,8 +160,8 @@ class PadReader:
         try:
             self.controller.quit()
             self.pygame.display.quit()
-        except Exception:  # noqa: BLE001  (closing never fails the app)
-            pass
+        except Exception as error:  # noqa: BLE001  (closing never fails the app)
+            applog.once(f"The controllers were not let go: {type(error).__name__}: {error}")
 
 
 BackButton = PadReader          # its name before the whole controller (owner, 22-11-2026)

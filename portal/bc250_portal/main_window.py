@@ -29,10 +29,9 @@ Menu key, M, a right click or the left button of the controller's four, SDL's X)
 (Update, Reinstall), Uninstall and Shortcut to Desktop. Y updates (owner, 04-11-2026, as the Windows Portable Suite's
 portal): the portal itself while a newer one is out, else the app's update or reinstall. A right click opens the
 menu, not the update (owner, 02-12-2026). Install, update and
-uninstall run the app's own installer in a PowerShell window of its own (it prints what it
-does); the portal watches for the exit file the terminal writes and then refreshes. A terminal whose installer ended
-well closes by itself (owner, 26-10-2026); one that failed stays open with what happened until Enter is pressed. An
-app that changes the board (unlocks, governor, ACPI) gets a warning before it is installed or opened.
+uninstall run the app's own installer in PowerShell without a window (owner, 31-12-2026: no terminal), its lines in a
+file; the portal watches for the exit file PowerShell writes and then refreshes. When one failed, the message has the
+last lines. An app that changes the board (unlocks, governor, ACPI) gets a warning before it is installed or opened.
 
 Updates: an orange dot marks every tile whose installed app differs from the version this portal pins, an orange
 circular arrow every installed app the portal has no record of (installed by hand, or under an earlier name of the app: its
@@ -41,11 +40,11 @@ version is unknown, so it needs a reinstall). Apps install from the pinned relea
 choosing one goes to its tile. A category's name counts those on it, so none goes unseen on a category that is not
 open. At start the portal looks for a newer portal release on GitHub (which is how newer app versions arrive): an
 orange banner on the intro and beside the category strip says so, and Y (or a click on the banner) downloads it
-and checks it. Then the portal closes, a PowerShell window runs the release's install.ps1 and starts the new portal
-(restart_line()): Windows does not replace a running program.
+and checks it. Then the portal closes, and PowerShell without a window runs the release's install.ps1 and starts the new
+portal (restart_line()): Windows does not replace a running program. The portal that starts says when it failed.
 
-Install all updates: every app the notice names (an update or a reinstall), one after the other, each in its own
-terminal as a single install. The next one starts when the one before has ended. One question first, with the board warning when one of them
+Install all updates: every app the notice names (an update or a reinstall), one after the other, as a
+single install. The next one starts when the one before has ended. One question first, with the board warning when one of them
 changes the board; one message at the end names those that failed. Install all apps (owner, 26-10-2026) installs
 the same way every app of the open category that is not installed yet, so a portal installed for the first time
 fills a category with one click.
@@ -100,8 +99,8 @@ from PyQt6.QtWidgets import (
     QSystemTrayIcon, QTextBrowser, QTextEdit, QToolButton, QVBoxLayout, QWidget, QWidgetAction,
 )
 
-from bc250_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, applog, upstream
-from bc250_core.platform import allow_foreground, expand, launch_in_terminal, open_path, private, start_menu
+from bc250_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, applog, presses, upstream
+from bc250_core.platform import allow_foreground, expand, launch_hidden, open_path, private, start_menu
 from bc250_core.settings import open_settings
 from bc250_core.theme import BLUE, ORANGE, RED, muted, save_theme_name, theme_name
 from bc250_core.theme import PORTAL_THEMES as THEMES   # the portal's own design (owner, 05-12-2026)
@@ -215,6 +214,8 @@ class Pending:
     action: str                 # "install" | "uninstall"
     exit_file: Path
     tag: str
+    log: Path                   # what the installer prints
+    process: subprocess.Popen | None = None
 
 
 def ps_quote(text: str | PurePath) -> str:
@@ -230,20 +231,35 @@ def ps_line(folder: PurePath, commands: tuple[str, ...]) -> str:
     return "; ".join(steps)
 
 
-def restart_line(folder: PurePath, exe: str) -> str:
-    """The portal's own update, run in a PowerShell window after this portal has ended, because Windows does not
+def restart_line(folder: PurePath, exe: str, failed: PurePath) -> str:
+    """The portal's own update, run without a window after this portal has ended, because Windows does not
     replace a running program: the release's install.ps1, then the new portal (Windows Portable's portal does the
-    same). The window starts in the portal's working directory, its program folder, which a process's working
+    same). PowerShell starts in the portal's working directory, its program folder, which a process's working
     directory keeps from being replaced: Set-Location alone does not move the process, so
-    [Environment]::CurrentDirectory moves it to the release folder too. *exe* is "" from a checkout: nothing to start."""
+    [Environment]::CurrentDirectory moves it to the release folder too. *exe* is "" from a checkout: nothing to start.
+    An update that fails leaves the file *failed*, and the portal starts all the same and says so; when it is not
+    there to start, Windows shows the message."""
     steps = [f"Wait-Process -Id {os.getpid()} -ErrorAction SilentlyContinue",
              f"Set-Location -LiteralPath {ps_quote(folder)}",
              f"[Environment]::CurrentDirectory = {ps_quote(folder)}",
              "powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1",
              'if ($LASTEXITCODE -ne 0) { throw "install.ps1 ended with exit status $LASTEXITCODE" }']
-    if exe:
-        steps.append(f"Start-Process -FilePath {ps_quote(exe)}")
-    return "; ".join(steps)
+    start = (f"if (Test-Path -LiteralPath {ps_quote(exe)}) {{ Start-Process -FilePath {ps_quote(exe)} }} else " if exe else
+             "if (-not $done) ")
+    told = ps_quote(f"The portal's update failed. Run install.ps1 in {private(folder)} to try again.")
+    return (f"$done = $false; try {{ {'; '.join(steps)}; $done = $true }} catch {{ Write-Host $_; "
+            f"Set-Content -LiteralPath {ps_quote(failed)} -Value failed -Encoding Ascii; $global:LASTEXITCODE = 1 }}; "
+            f"{start}{{ [void](New-Object -ComObject WScript.Shell).Popup({told}, 0, {ps_quote(APP_NAME)}, 48) }}")
+
+
+def last_lines(log: Path, count: int = 8) -> str:
+    """The end of what an installer printed, for the message that it failed: without the empty lines and the user's
+    folders. "" when it printed nothing."""
+    try:
+        text = log.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    return private("\n".join([line.rstrip() for line in text.splitlines() if line.strip()][-count:]))
 
 
 def screens_in_use(window: QWidget | None = None) -> dict[str, sysinfo.Mode]:
@@ -341,9 +357,10 @@ class AppState:
                "Not a program: nothing to open.")
         source = entry.tag
         # An app that changes the board says on hover what it touches and how that is undone (apps.toml's
-        # board_change), in orange as the triangle on its tile.
+        # board_change), in orange as the triangle on its tile. One that only asks Windows for an administrator says that, as its shield does.
         board = (f"<p style='color:{ORANGE};'><b>Changes the board.</b> {escape(entry.board_change)}</p>"
-                 if entry.changes_board and entry.board_change else "")
+                 if entry.changes_board and entry.board_change else
+                 f"<p style='color:{ORANGE};'><b>Asks for an administrator.</b></p>" if entry.administrator else "")
         self.tooltip = (f"<p><b>{escape(entry.name)}</b></p><p>{escape(entry.summary)}</p>" + board
                         + f"<p style='color:gray;'>{escape(detail)}<br>{escape(source)}"
                         + (f"<br>{escape(how)}" if installed else "") + "</p>")
@@ -1075,8 +1092,8 @@ class MainWindow(QMainWindow):
         done = self.batch_size - len(self.batch)
         self.batch_button.set_badge(f"{done}/{self.batch_size}", BLUE)
         self.batch_button.setToolTip(
-            f"Installing {self.batch_what[:-1]} {done} of {self.batch_size}, each in its own terminal. The "
-            "next one starts when it has ended.")
+            f"Installing {self.batch_what[:-1]} {done} of {self.batch_size}. The next one starts "
+            "when it has ended.")
         self.batch_button.setEnabled(False)
 
     def shown_category(self) -> str:
@@ -1099,8 +1116,7 @@ class MainWindow(QMainWindow):
         count = len(self.missing(category))
         if count:
             tip = (f"Install all apps. Click to install {'all ' * (count > 1)}{count} app{'s' * (count != 1)} on {label} not installed "
-                   "yet, one after the other, each in its own terminal. The next one waits until the one "
-                   "before has ended.")
+                   "yet, one after the other. The next one waits until the one before has ended.")
         else:
             tip = f"Install all apps. Every app on {label} is installed."
         self.apps_button.set_badge("")
@@ -1213,8 +1229,7 @@ class MainWindow(QMainWindow):
         else:
             brings = "A new portal version pins newer app versions."
         return (f"{what}.{released} {brings}\n\nPress Y, or click here, to update. The portal downloads the update "
-                "and checks it. Then the portal closes, and its installer runs in a PowerShell window. The new portal "
-                "starts when the installer is done.")
+                "and checks it. Then the portal closes, and the new portal starts when it is installed.")
 
     def show_update_banner(self) -> None:
         """The banner beside the category strip: while a newer portal is out, UPDATE_BANNER; while it downloads, how
@@ -1229,6 +1244,25 @@ class MainWindow(QMainWindow):
 
     def portal_work(self) -> Path:
         return self.sources.work.parent / "portal-update"
+
+    @property
+    def update_log(self) -> Path:
+        """What the installer of the portal's own update prints."""
+        return self.portal_work().with_name("portal-update.log")
+
+    @property
+    def update_failed(self) -> Path:
+        """There after a portal's update that failed, until the portal has said so."""
+        return self.portal_work().with_name("portal-update.failed")
+
+    def say_failed_update(self) -> None:
+        """Once, at the start after a portal's update that failed: its installer had no window to say it in."""
+        if not self.update_failed.is_file():
+            return
+        self.update_failed.unlink(missing_ok=True)
+        lines = last_lines(self.update_log)
+        applog.result(f"The portal's update failed: {' / '.join(lines.splitlines()) or 'its installer printed nothing'}", logging.ERROR)
+        MessageBox.critical(self, "The portal's update failed", f"{lines}\n\nPress Y to try again.".strip())
 
     def portal_downloaded(self) -> str:
         """How much of the portal's zip has come in: " 40 MB", or "" before the first bytes."""
@@ -1251,8 +1285,8 @@ class MainWindow(QMainWindow):
 
     def install_portal_update(self) -> None:
         """Download the newer portal and check it as an app's release (its sha256 from the release's SHA256SUMS),
-        then close this portal and run its install.ps1 in a PowerShell window, which starts the new portal when it
-        ends well (owner, 04-11-2026: as the Windows Portable Suite's portal, no browser needed)."""
+        then close this portal and run its install.ps1 without a window, which starts the new portal when it
+        has ended (owner, 04-11-2026: as the Windows Portable Suite's portal, no browser needed)."""
         update, download = self.portal_update, self.sources.download
         if update is None or download is None:
             return
@@ -1285,7 +1319,8 @@ class MainWindow(QMainWindow):
             return
         folder = Path(result)
         try:
-            launch_in_terminal(restart_line(folder, self.exe), keep_open="on_error")
+            allow_foreground()                          # the new portal, started from the background, to the front
+            launch_hidden(restart_line(folder, self.exe, self.update_failed), log=self.update_log)
         except (RuntimeError, OSError) as exc:
             self.portal_stage = ""
             MessageBox.critical(self, "The installer could not be started", f"{exc}\n\nRun "
@@ -1326,6 +1361,7 @@ class MainWindow(QMainWindow):
             self.tray.setToolTip(f"{APP_NAME}: click to show the portal.")
             self.tray.activated.connect(self._tray_activated)
             menu = QMenu(self)                          # Windows draws the tray's menu itself
+            presses.follow(menu)
             menu.addAction("Show the portal", self.show_from_tray)
             menu.addAction("Exit", self._exit_from_tray)
             self.tray.setContextMenu(menu)
@@ -1989,6 +2025,7 @@ class MainWindow(QMainWindow):
             self.sounds.play(audio.WELCOME)
         self._sync_music()
         self.big.focus_first()
+        self.say_failed_update()
 
     def toggle_keyboard(self) -> None:
         """R3: Windows' touch keyboard shown or hidden; when it cannot be opened, the window says why."""
@@ -2023,11 +2060,11 @@ class MainWindow(QMainWindow):
     def confirm_exit(self) -> bool:
         """The exit asks nothing (owner, 12-11-2026: the question on every exit, of 05-11-2026, is gone). Only while a
         download or an install runs it asks, No the default, and says what exiting does to it: the download stops,
-        or the installer finishes in its terminal, unrecorded."""
+        or the installer finishes, unrecorded."""
         if not self.busy():
             return True
         text = ("The download stops." if self.downloading() else
-                "The installer finishes in its terminal window, but the portal does not record it.")
+                "The installer finishes, but the portal does not record it.")
         answer = MessageBox.question(self, EXIT_QUESTION, text, YES_NO, MessageBox.Button.No, yes="Exit", no="Stay")
         return answer == MessageBox.Button.Yes
 
@@ -2073,8 +2110,8 @@ class MainWindow(QMainWindow):
             self.install(entry)
             return
         answer = MessageBox.question(
-            self, f"Install {entry.name}?", "Its installer runs in a terminal window.\nThe portal refreshes when it has "
-            "ended.", YES_NO, MessageBox.Button.Yes, yes="Install", no="Cancel")
+            self, f"Install {entry.name}?", "The portal refreshes when its installer has ended.", YES_NO,
+            MessageBox.Button.Yes, yes="Install", no="Cancel")
         if answer == MessageBox.Button.Yes:
             self._start(entry, "install")
 
@@ -2264,7 +2301,7 @@ class MainWindow(QMainWindow):
                 self._withdrawal_tried.add(entry.key)
                 MessageBox.information(
                     self, f"{entry.name} is withdrawn", "Its release is not available anymore.\n\n"
-                    f"{entry.withdrawn}\n\nThe portal removes it now; its uninstaller runs in a terminal.")
+                    f"{entry.withdrawn}\n\nThe portal removes it now.")
                 self._start(entry, "uninstall")
                 return
 
@@ -2278,8 +2315,8 @@ class MainWindow(QMainWindow):
         entry = self.app_of(entry)
         if self.busy():
             return
-        answer = MessageBox.question(self, f"Uninstall {entry.name}?", "Its own uninstaller runs in a terminal.\nIt "
-                                     "keeps your settings and results, unless it asks otherwise.",
+        answer = MessageBox.question(self, f"Uninstall {entry.name}?", "Its own uninstaller removes it.\nIt "
+                                     "keeps your settings and results.",
                                      yes="Uninstall", no="Cancel")
         if answer == MessageBox.Button.Yes:
             self._start(entry, "uninstall")
@@ -2309,8 +2346,8 @@ class MainWindow(QMainWindow):
                    "undone: read their manuals first.</p>") if board else ""
         answer = MessageBox.question(
             self, f"Install these {len(entries)} {what}{f' on {where}' if where else ''}?",
-            f"{listed}{warning}<p>Each runs its installer in a terminal, one after the other. The next one waits "
-            "until the one before has ended.</p>", YES_CANCEL, MessageBox.Button.Cancel, yes="Install", rich=True)
+            f"{listed}{warning}<p>They install one after the other. The next one waits until the one before has "
+            "ended.</p>", YES_CANCEL, MessageBox.Button.Cancel, yes="Install", rich=True)
         if answer != MessageBox.Button.Yes:
             return
         self.batch, self.batch_size, self.batch_failed = entries, len(entries), []
@@ -2328,8 +2365,7 @@ class MainWindow(QMainWindow):
         self.refresh()
         if failed:
             MessageBox.warning(self, f"{len(failed)} of the {self.batch_size} {self.batch_what} did not install",
-                               "\n".join(failed) + "\n\nTheir terminal windows show what happened; "
-                                "Install in each tile's menu tries again.")
+                               "\n".join(failed) + "\n\nInstall in each tile's menu tries again.")
         self.remove_withdrawn()
 
     def _start(self, entry: AppEntry, action: str) -> None:
@@ -2370,17 +2406,20 @@ class MainWindow(QMainWindow):
             return
         folder = Path(result)
         commands = entry.install if action == "install" else entry.uninstall
-        # A fresh name; the terminal creates the file when the commands end.
+        # A fresh name; PowerShell creates the file when the commands end.
         exit_file = Path(tempfile.gettempdir()) / f"bc250-portal-{entry.key}-{uuid.uuid4().hex}.exit"
+        log = exit_file.with_suffix(".log")
         try:
-            launch_in_terminal(ps_line(folder, commands), exit_file=exit_file, keep_open="on_error")
+            allow_foreground()                          # an installer that asks Windows for an administrator
+            process = launch_hidden(ps_line(folder, commands), exit_file=exit_file, log=log)
         except (RuntimeError, OSError) as exc:
-            self.batch = None                           # no terminal for the next one either
-            MessageBox.critical(self, "No terminal for the installer", f"{exc}\n\n"
+            self.batch = None                           # no PowerShell for the next one either
+            log.unlink(missing_ok=True)
+            MessageBox.critical(self, "The installer could not be started", f"{exc}\n\n"
                                  f"Run it by hand instead, in PowerShell:\n{ps_line(folder, commands)}")
             self.refresh()
             return
-        self.pending = Pending(entry, action, exit_file, entry.tag)
+        self.pending = Pending(entry, action, exit_file, entry.tag, log, process)
         self.poll.start()
         self.refresh()
 
@@ -2389,17 +2428,25 @@ class MainWindow(QMainWindow):
         if pending is None:
             self.poll.stop()
             return
+        ended = pending.process.poll() if pending.process is not None else None
+        if pending.process is not None and ended is None:
+            return                                      # still running
         try:
             status = pending.exit_file.read_text(encoding="utf-8").strip()
         except OSError:
-            return                                      # still running (or the terminal was closed: see Refresh)
+            if ended is None:
+                return                                  # still running
+            status = str(ended or "?")                  # ended by something else: it wrote no file
         self.poll.stop()
         self.pending = None
-        pending.exit_file.unlink(missing_ok=True)
+        lines = last_lines(pending.log) if status != "0" else ""
+        for path in (pending.exit_file, pending.log):
+            self._drop(path)
         entry = pending.entry
         ok = status == "0"
         applog.result(f"{entry.name}: the {pending.action} {'is done' if ok else 'failed'}, "
-                      f"exit status {status or '?'}", logging.INFO if ok else logging.ERROR)
+                      f"exit status {status or '?'}{': ' + ' / '.join(lines.splitlines()) if lines else ''}",
+                      logging.INFO if ok else logging.ERROR)
         if ok and pending.action == "install":
             self.records.set(entry.key, pending.tag)
             self.sources.prune(entry)                   # an update: the previous release's folder goes
@@ -2411,32 +2458,42 @@ class MainWindow(QMainWindow):
             self.drop_shortcuts(entry)
         if self.batch is not None:
             if not ok:
-                self.batch_failed.append(f"{entry.name}: exit status {status or '?'}")
+                self.batch_failed.append(f"{entry.name}: exit status {status or '?'}" + (
+                    "\n" + "\n".join(lines.splitlines()[-2:]) if lines else ""))
             self._next_in_batch()
             return
         self.refresh()
         if not ok:
-            MessageBox.warning(self, f"{entry.name}: the {pending.action} failed", "It ended with exit status "
-                               f"{status or '?'}. Its terminal window shows what happened.")
+            MessageBox.warning(self, f"{entry.name}: the {pending.action} failed", f"{lines}\n\nIt ended with "
+                               f"exit status {status or '?'}.".strip())
         self.remove_withdrawn()                         # the next withdrawn app, if any
+
+    @staticmethod
+    def _drop(path: Path) -> None:
+        """An installer's exit file or log goes; one that is still written to stays, in Windows' Temp folder."""
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
     def _on_refresh(self) -> None:
         if self.pending is not None:
             rest = f" The rest of the batch ({len(self.batch)}) is not installed then." if self.batch else ""
             answer = MessageBox.question(
                 self, f"Stop waiting for the {self.pending.action}?", f"The {self.pending.action} of "
-                f"{self.pending.entry.name} has not ended in its terminal window yet. Stop waiting if that window was "
-                f"closed, for example.{rest}", yes="Stop waiting", no="Wait")
+                f"{self.pending.entry.name} has not ended yet. The portal does not record it when you stop "
+                f"waiting.{rest}", yes="Stop waiting", no="Wait")
             if answer == MessageBox.Button.Yes:
                 self.cancel_pending()
                 return
         self.refresh()
 
     def cancel_pending(self) -> None:
-        """Stop waiting for a terminal that was closed before its installer finished, and for the rest of a batch."""
+        """Stop waiting for an installer that does not end, and for the rest of a batch."""
         self.batch = None
         if self.pending is not None:
-            self.pending.exit_file.unlink(missing_ok=True)
+            for path in (self.pending.exit_file, self.pending.log):
+                self._drop(path)
             self.pending = None
             self.poll.stop()
         self.refresh()

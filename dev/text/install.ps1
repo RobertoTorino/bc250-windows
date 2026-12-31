@@ -8,7 +8,7 @@
 #   powershell -ExecutionPolicy Bypass -File dev\text\install.ps1 --uninstall              # remove them; the checkout, the settings and the speech engine stay
 #   powershell -ExecutionPolicy Bypass -File dev\text\install.ps1 --uninstall --purge      # also remove the settings and the speech engine
 #
-# Run it as your own user, not as administrator. The shortcuts start run.ps1 in a hidden PowerShell window.
+# Run it as your own user, not as administrator. The shortcuts start tools\start.pyw, which shows no terminal.
 # The icon is written to %LOCALAPPDATA%\bc250-windows-suite\nexus-text-to-speech, where the speech engine is kept too.
 # The settings are %APPDATA%\bc250-windows-suite\nexus-text-to-speech.ini. Nothing goes in the registry.
 # BC250_DESKTOP_DIR and BC250_ELEVATED stand in for the Desktop folder and the administrator check in the installer
@@ -66,10 +66,9 @@ function Write-Icon($png, $ico) {
 function New-Shortcut($link) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $link) | Out-Null
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
-    $shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $App 'run.ps1')`""
+    $shortcut.TargetPath = Join-Path $Repo '.venv-windows\Scripts\pythonw.exe'          # no terminal
+    $shortcut.Arguments = "`"$(Join-Path $Repo 'tools\start.pyw')`" `"$App`""
     $shortcut.WorkingDirectory = $App
-    $shortcut.WindowStyle = 7                                   # minimized: no console shows while it starts
     $shortcut.IconLocation = "$Icon,0"
     $shortcut.Description = "Speak a text in a natural voice and save it as a sound file ($Repo)"
     $shortcut.Save()

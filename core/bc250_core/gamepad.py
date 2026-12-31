@@ -17,6 +17,8 @@ from collections.abc import Callable
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
+from . import applog
+
 # What SDL reads when it starts, and what pygame sets itself: in the environment only while SDL starts, so a
 # program started from here (an app, Steam and its games) does not get the dummy drivers and opens its windows
 # (the owner's machine, 22-11-2026: Steam, started from an app the portal had opened, crashed on every window).
@@ -99,8 +101,8 @@ class PygameSource:
             if self.controller.is_controller(index):
                 pad = self.controller.Controller(index)
                 self.pads[pad.id] = pad
-        except Exception:  # noqa: BLE001  (a pad that cannot be opened is left alone)
-            pass
+        except Exception as error:  # noqa: BLE001  (a pad that cannot be opened is left alone)
+            applog.once(f"A controller could not be opened: {type(error).__name__}: {error}")
 
     def names(self) -> list[str]:
         """The open controllers' names, as SDL knows them."""
@@ -112,7 +114,7 @@ class PygameSource:
         for pad, name in zip(self.pads.values(), self.names()):
             try:
                 ids = usb_ids(pad.as_joystick().get_guid())
-            except Exception:  # noqa: BLE001  (the name alone)
+            except Exception:  # noqa: BLE001  (silent: the name alone)
                 ids = ""
             found.append(name + (f" ({ids})" if ids else "")
                          + (", Steam's virtual controller" if ids.startswith("28de:") else ""))
@@ -144,7 +146,7 @@ class PygameSource:
         for pad in self.pads.values():
             try:
                 pad.rumble(low, high, ms)
-            except Exception:  # noqa: BLE001  (no motors, or the pad just went)
+            except Exception:  # noqa: BLE001  (silent: no motors, or the pad just went)
                 pass
 
     def close(self) -> None:
@@ -152,8 +154,8 @@ class PygameSource:
         try:
             self.controller.quit()
             self.pygame.display.quit()
-        except Exception:  # noqa: BLE001  (closing never fails the app)
-            pass
+        except Exception as error:  # noqa: BLE001  (closing never fails the app)
+            applog.once(f"The controllers were not let go: {type(error).__name__}: {error}")
 
 
 class Gamepad(QObject):
@@ -182,7 +184,8 @@ class Gamepad(QObject):
         if self.source is None:
             try:
                 self.source = self.source_factory()
-            except Exception:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
+            except Exception as error:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
+                applog.once(f"The controllers cannot be read: {type(error).__name__}: {error}")
                 return False
         self.timer.start()
         return True
