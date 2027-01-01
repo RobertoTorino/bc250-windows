@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 22:13:47
+
+Release 9.0.0. Pins win-check-v1.0.0, win-quickfix-v1.0.0, win-xenia-v2.0.0, win-shadps4-v2.0.0, win-pcsx2-v2.0.0, win-ppsspp-v2.0.0, win-rpcs3-v2.0.0, win-vita3k-v2.0.0, win-sftp-v1.0.0, win-password-v1.0.0, win-quiz-v1.0.0, win-datstation-v1.0.0, win-ssd-v1.0.0, win-overlay-v1.0.0, win-controller-v1.0.0, win-turing-v1.0.0, win-bios-v1.0.0, win-upscaler-v1.0.0, win-clb-v1.0.0, win-bootloader-v1.0.0, win-consoles-v1.0.0, win-kytyps5-v2.0.0, win-webcam-v1.0.0, win-cores-v1.0.0, win-driver-v1.0.0, win-benchmark-v1.0.0, win-loader-v1.0.0, win-settings-v1.0.0, win-logwatch-v1.0.0, win-garbage-v1.0.0, win-compute-v1.0.0, win-vram-v1.0.0, win-cec-v1.0.0.
+
 Changelog: 01-01-2027 20:09:00
 
 Fixed. The apps' summaries and the texts that say what an app changes on the board are rewritten in short, plain

@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 22:13:46
+
+Release 1.0.0.
+
 Changelog: 01-01-2027 20:12:58
 
 Fixed. The README and the wiki say that most of the tests only read. They called the app read-only, but tests 41 to 44

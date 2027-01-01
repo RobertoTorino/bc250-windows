@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 22:13:47
+
+Version 2.0.0.
+
 Changelog: 01-01-2027 21:19:51
 
 Fixed. The layouts of the GPU driver's answers (`kmd.py`) have fields of 32 bits on every system. On Linux, where

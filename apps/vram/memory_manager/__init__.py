@@ -5,7 +5,7 @@ APP_NAME = "Win Memory Manager"
 APP_ID = "win-memory-manager"
 EXE_NAME = "Win-Memory-Manager"   # the program's file name in a release
 SUITE = "bc250-windows-suite"
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 from pathlib import Path
 
