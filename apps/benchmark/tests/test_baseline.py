@@ -3,37 +3,38 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from bc250_core import kmd_settings
 from bc250_core.platform import NO_WINDOW
 from game_benchmark import baseline
 
 KEEP = {"Screen": "1920x1080 at 60 Hz", "Display scale": "100%"}
 
 
-def snapshot(**changed: int) -> list[str]:
-    """bc250kmd_cli.exe state snapshot, with the shape read on the Windows board, 20-12-2026."""
-    absent = {"status": "absent", "value": None}
-    items = [{"name": name, "kind": "setting", "override": {"status": "ok", "value": value}} for name, value in changed.items()]
-    items += [{"name": "KeepLog", "kind": "setting", "override": absent}, {"name": "CuModeChosen", "kind": "record", "record": absent}]
-    return [json.dumps({"abi": 1, "command": "snapshot", "error": 0, "items": items})]
+def snapshot(**changed: int) -> kmd_settings.Store:
+    """The GPU driver's store as core's kmd_settings reads it: what somebody set, a record and the install's defaults."""
+    return kmd_settings.Store(kmd_settings.CATALOG, {**changed, "CuModeChosen": 40, "LastStage": 50}, {"KeepLog": 0, "DpmMaxMHz": 2000})
 
 
 @pytest.fixture
 def board(tmp_path):
     found = {**dict.fromkeys(baseline.FIXED, True), "keep": dict(KEEP)}
     tool = SimpleNamespace(answer=snapshot(DpmMaxMHz=1800))
-    tool.lines = lambda *_asked: tool.answer
+
+    def store():
+        if tool.answer is None:
+            raise FileNotFoundError(2, "no driver")
+        return tool.answer
     it = SimpleNamespace(found=found, tool=tool, speeds=[], measured=0)
 
     def speed():
         it.measured += 1
         return it.speeds.pop(0)
-    it.look = baseline.Baseline(tmp_path / "app", lambda: found, tool, speed)
+    it.look = baseline.Baseline(tmp_path / "app", lambda: found, store, speed)
     return it
 
 
@@ -80,7 +81,7 @@ def test_the_desktop_must_be_1920_x_1080_at_100(board):
 def test_no_answer_is_not_right(board):
     board.look.check()
     board.look.remember()
-    board.tool.answer = []
+    board.tool.answer = None
     assert board.look.check() == [baseline.UNREAD_DRIVER]
     board.found.clear()
     assert board.look.check() == [baseline.UNREAD]

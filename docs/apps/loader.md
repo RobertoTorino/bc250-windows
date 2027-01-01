@@ -68,8 +68,9 @@ their security updates.
 
 ## The window
 
-The window fills the screen. The line under the title shows the load, the temperatures, the memory and the time. The
-batteries of connected DualSense controllers are at the top right.
+The window fills the screen. The line under the title shows the load, the temperatures, the memory and the time. Each
+connected device with a battery has one at the top right, such as a DualSense controller, a mouse, a keyboard or a
+headset. The level is under it. Hover a battery to see the device's name.
 
 Each game is a square with its picture, eight in a row. A game without a picture shows its title. The line under the games
 names the chosen game and where it comes from. It also says when the game runs or is paused, or why it cannot start.
@@ -85,6 +86,7 @@ names the chosen game and where it comes from. It also says when the game runs o
 | Info | Says what the app does |
 | Log | Opens the log of the last games. For a PS5, PS4, PS3, PS2, PSP, PS Vita or XBOX 360 game that is the emulator log of its manager. |
 | Exit | Closes the app. It asks first when a game runs, and ends that game without saving. |
+| Portal | Brings the portal to the front, or starts it. Win Game Loader stays open. It shows only when the portal is installed. |
 | ☰ | Opens the settings: full screen or a window, the question before a game, and the wiki |
 | Minimize | Hides the window |
 | Close | Closes the app. A game that runs goes on. |
@@ -111,6 +113,24 @@ When a game starts without a controller, a notice over the game says so for 8 se
 
 A paused game looks frozen. Hold **PS** and **Options** again to go on. To end a game that is really frozen, use
 [Rescue](quickfix.md#rescue).
+
+## Record a game and take screenshots
+
+While a game runs that Win Game Loader started itself, such as a GOG game or a program you added, five keys work.
+They also work while the app's window is closed.
+
+| Key | What it does |
+|---|---|
+| Alt+F8 | Records the game to a video, with its sound, at 30 frames a second |
+| Alt+F9 | Records at 60 frames a second, which takes about twice the processor time |
+| Alt+F10 | Stops the recording and saves the video |
+| Alt+F11 | Saves a screenshot |
+| Alt+F7 | Saves ten screenshots in a row, three a second |
+
+A video goes to your **Videos** folder and a screenshot to your **Pictures** folder. A notice over the game says what
+was saved, or what went wrong. The keys need **ffmpeg**. Install it with `winget install --id Gyan.FFmpeg`.
+
+A game of an emulator has the same keys from its manager. [Recording and screenshots](recording.md) has the details.
 
 ## A GOG game
 
@@ -224,6 +244,7 @@ it did not start. [Logwatch Manager](logwatch.md) reads both logs.
 | `%LOCALAPPDATA%\bc250-windows-suite\win-loader\app\` | The program, `Win-Game-Loader.exe` |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-loader\emulator.log` | The log of the games |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-loader\win-loader.log` | The log of the app |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-loader\recording.log` | What `ffmpeg` said during the last recording |
 | `%APPDATA%\bc250-windows-suite\win-loader.ini` | The settings, with the games you added |
 
 ## Disclaimer

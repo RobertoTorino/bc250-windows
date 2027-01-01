@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The pages Tools and Rescue: a box for each tool, a group's button runs install-tools.ps1 with its option, a complete
+"""The pages Tools, Rescue and VC: a box for each tool, a group's button runs install-tools.ps1 with its option, a complete
 group cannot be installed again, the Vulkan SDK's button opens LunarG's page, and Rescue turns on and off."""
 
 from __future__ import annotations
 
 from quickfix import state
-from quickfix.pages import RescuePage, ToolsPage
+from quickfix.pages import RescuePage, ToolsPage, VirtualControllerPage
 
 
 def _page(tmp_path, launched, opened=None):
@@ -118,3 +118,46 @@ def test_a_shortcut_that_does_not_start_rescue_is_said_and_turn_on_repairs_it(qa
     assert page.hint == trouble[0] and page.on_button.isEnabled()
     page.on_button.click()
     assert "Hold PS and Create" in page.hint and not page.on_button.isEnabled()
+
+
+def test_the_virtual_controller_needs_its_driver_then_turns_on_and_off(qapp, tmp_path):
+    now = {"bus": "", "on": False, "runs": False}
+    launched: list[str] = []
+    pads: list[object] = ["edge"]
+
+    def turn(on):
+        def change():
+            now["on"], now["runs"] = on, True
+            return ""
+        return change
+    script = tmp_path / state.VIGEMBUS
+    page = VirtualControllerPage(turn(True), turn(False), lambda: now["bus"], lambda: now["on"],
+                                 lambda: now["on"] and bool(pads), lambda: now["runs"], lambda: pads, launched.append, script)
+    page.refresh()
+    assert [page.boxes[name].value for name in page.BOXES] == ["Missing", "Off", "1"]
+    assert not page.on_button.isEnabled() and not page.off_button.isEnabled() and "ViGEmBus" in page.hint
+    page.install_button.click()
+    assert launched == [f"& '{script}'"]
+    now["bus"] = "there"
+    page.refresh()
+    assert page.install_button.text() == "Installed" and not page.install_button.isEnabled()
+    page.on_button.click()
+    assert page.boxes["Virtual Controller"].value == "Plugged in" and not page.on_button.isEnabled()
+    pads.clear()
+    page.refresh()
+    assert page.boxes["Virtual Controller"].value == "Waiting" and "Connect" in page.hint
+    now["runs"] = False                                 # Rescue was turned off
+    page.refresh()
+    assert page.boxes["Virtual Controller"].value == "Stopped" and page.on_button.isEnabled()
+    page.off_button.click()
+    assert page.boxes["Virtual Controller"].value == "Off" and not page.off_button.isEnabled()
+
+
+def test_the_virtual_controller_says_what_went_wrong(qapp):
+    said: list[str] = []
+    page = VirtualControllerPage(lambda: "ViGEmBus is not installed.", lambda: "", lambda: "there", lambda: False,
+                                 lambda: False, lambda: False, list)
+    page.say = lambda text, _level: said.append(text)
+    page.refresh()
+    page.on_button.click()
+    assert said == ["ViGEmBus is not installed."]

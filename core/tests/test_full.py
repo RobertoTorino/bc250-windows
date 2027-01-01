@@ -11,7 +11,7 @@ from PyQt6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPixmap
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
 
-from bc250_core import dualsense, hid, keep, theme, widgets
+from bc250_core import dualsense, hid, keep, portal_link, theme, widgets
 from bc250_core.full import design, glyphs, keys, popups, status
 from bc250_core.full.pages import ActionButton, Output, Page, PagedWindow, StateButton, Table, ValueBox, rows
 from bc250_core.full.view import BatteryMark, CheckRow, GameBox, GameTile, InfoSymbol, SymbolButton
@@ -117,10 +117,23 @@ def test_a_dialog_darkens_its_window_only_while_it_is_open(full_size, monkeypatc
     QApplication.processEvents()
 
 
+def test_the_hover_text_lets_the_picture_through(full_size):
+    """70 % dark in the window's color (owner, 01-01-2027). An app window's own tooltip stays solid."""
+    dark = QColor(widgets.current_theme().window)
+    see_through = f"rgba({dark.red()}, {dark.green()}, {dark.blue()}, 180)"
+    assert design.TIP_ALPHA == 180 and widgets._popups.tip_background == see_through
+    tip = widgets.RoundedToolTip()
+    assert f"background:{see_through};" in tip.label.styleSheet()
+    widgets.set_popups(widgets.Popups())
+    tip.restyle()
+    assert "background:palette(window);" in tip.label.styleSheet()
+
+
 def test_what_opens_over_the_view_is_as_dark_as_the_window(full_size):
     """Black in the suite's themes, not the lists' gray (owner, 26-12-2026)."""
     window = widgets.current_theme().window
     assert widgets._popups.background == window
+    assert "background:rgba(" not in widgets._popups.style("red", "1px")         # the text of an info symbol
     parent = QWidget()
     assert f"QMenu {{ background:{window};" in popups.Menu(parent).styleSheet()
     dialog = QDialog()
@@ -211,6 +224,33 @@ def app(qapp, full_size, info, settings_dir):
     made.show()
     yield made
     made.close()
+
+
+def test_the_way_back_to_the_portal_is_in_the_title_row(qapp, full_size, info, settings_dir, monkeypatch, tmp_path):
+    """A house left of Settings (owner, 27-12-2026). It brings the portal to the front or starts it, and the app
+    stays open. An app that closed the portal for its own work says why it stays closed."""
+    opened = []
+    monkeypatch.setattr(portal_link, "program", lambda: tmp_path / "Windows-Suite.exe")
+    monkeypatch.setattr(portal_link, "open", lambda: opened.append(True) or portal_link.STARTED)
+    window = App(info)
+    window.show()
+    assert window.portal_button.isVisible() and window.portal_button.toolTip().startswith("Portal")
+    assert window.header.indexOf(window.portal_button) == window.header.indexOf(window.menu_button) - 1
+    assert window.portal_button in window.symbols
+    window.portal_button.click()
+    assert opened == [True] and window.isVisible() and window.said == ""
+    window.portal_stays_closed = lambda: "The portal stays closed during a series."
+    window.portal_button.click()
+    assert opened == [True] and window.said == "The portal stays closed during a series."
+    window.close()
+
+
+def test_without_an_installed_portal_there_is_no_way_back(qapp, full_size, info, settings_dir, monkeypatch):
+    monkeypatch.setattr(portal_link, "program", lambda: None)
+    window = App(info)
+    window.show()
+    assert not window.portal_button.isVisible()
+    window.close()
 
 
 def test_a_page_brings_its_own_symbols_contents_and_hint(app):
@@ -370,15 +410,51 @@ def test_the_batteries_of_the_connected_controllers():
             pass
 
         def latest(self, timeout_ms):
-            assert timeout_ms <= 50
+            assert timeout_ms == status.REPORT_MS
             return self.data
-    found = status.batteries(lambda: [controller for controller, _data in made], Device)
+    found = status.batteries(lambda: [controller for controller, _data in made], Device, list)
     assert found == [status.Battery("DualSense", 85, False), status.Battery("DualSense", 15, True),
                      status.Battery("DualSense", 100, False)]
 
     def none():
         raise OSError("no HID")
-    assert status.batteries(none) == []
+    assert status.batteries(none, query=list) == []
+
+
+def test_the_wait_for_a_report_is_longer_than_the_time_between_two():
+    """A DualSense Edge at rest sends a report every 60 to 90 ms over Bluetooth (read on Windows on BC-250,
+    01-01-2027). With a wait of 50 ms the read came back empty and the battery left the title row."""
+    assert status.REPORT_MS >= 2 * 90
+
+
+def test_the_batteries_of_every_device_windows_has_a_level_of():
+    """A mouse and a keyboard stand after the controllers, in Windows' order, each with its name. Windows keeps no
+    charging state. A device without a level gives none, and neither does a Windows that does not answer."""
+    controller, data = _dualsense("a", 0x08)
+
+    class Device:
+        def __init__(self, _info):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            pass
+
+        def latest(self, _timeout_ms):
+            return data
+    listed = [{"name": " Satechi M1 Mouse ", "percent": 86, "categories": ["Input.Mouse"]},
+              {"name": "Rii X9", "percent": 130, "categories": ["Input.Keyboard"]},
+              {"name": "", "percent": 7, "categories": []}, {"name": "No level"}, {"name": "Odd", "percent": "full"}]
+    assert status.batteries(lambda: [controller], Device, lambda: listed) == [
+        status.Battery("DualSense", 85, False), status.Battery("Satechi M1 Mouse", 86, False),
+        status.Battery("Rii X9", 100, False), status.Battery("Device", 7, False)]
+    assert status.batteries(list, Device, lambda: listed[:1]) == [status.Battery("Satechi M1 Mouse", 86, False)]
+
+    def silent():
+        raise OSError("no answer")
+    assert status.batteries(lambda: [controller], Device, silent) == [status.Battery("DualSense", 85, False)]
 
 
 def test_the_batteries_stand_in_the_title_row_when_the_app_asks(qapp, full_size, info, settings_dir, monkeypatch):

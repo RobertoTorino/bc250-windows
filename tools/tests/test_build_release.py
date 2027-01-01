@@ -309,12 +309,14 @@ def test_a_windows_apps_zip(windows_app, windows, tmp_path):
 
 
 def test_a_small_zip_holds_only_the_apps_own_files(tmp_path, monkeypatch):
-    """What is the app's stays in: its program, package, images, core, native module and base_library.zip. The rest is
-    named in shared.json. Too much of its own stops the build: then every update would download it."""
+    """What is the app's stays in: its program, package, images, core, native module and base_library.zip. A package's
+    RECORD stays in too, because it can differ in every build. The rest is named in shared.json. Too much of its own stops the build: then every update would download it."""
     release = tmp_path / "release"
     own = ("App.exe", "_internal/base_library.zip", "_internal/images/a.webp", "_internal/plain/sounds/a.ogg",
-           "_internal/bc250_core/fonts/a.ttf", "_internal/link_core/link_core.pyd", "_internal/engine.ps1")
-    shared = ("_internal/python312.dll", "_internal/PyQt6/Qt6/bin/Qt6Core.dll", "_internal/av.libs/x.dll")
+           "_internal/bc250_core/fonts/a.ttf", "_internal/link_core/link_core.pyd", "_internal/engine.ps1",
+           "_internal/invoke-3.0.4.dist-info/RECORD")
+    shared = ("_internal/python312.dll", "_internal/PyQt6/Qt6/bin/Qt6Core.dll", "_internal/av.libs/x.dll",
+              "_internal/invoke-3.0.4.dist-info/METADATA", "_internal/docs/RECORD")
     for name in own + shared:
         write(release / "program" / name, name)
     names = {"plain", "images", "bc250_core", "engine.ps1", "link_core"}
@@ -392,6 +394,20 @@ def test_an_apps_pinned_binaries_are_checked_and_taken_from_their_zip(tmp_path):
     with pytest.raises(SystemExit, match="without file, license, sha256, url"):
         br.binaries_of(app)
     assert br.binaries_of(tmp_path) == []                                    # an app without any
+
+
+def test_a_pinned_binary_that_is_no_zip_is_taken_as_it_is(tmp_path):
+    """Win Quickfix's ViGEmBus setup: the download is the file, and its license is in the app's folder."""
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "Setup-LICENSE.txt").write_text("BSD license", encoding="utf-8")
+    (app / "binaries.toml").write_text(
+        '[[binary]]\nname = "Setup"\nurl = "https://example.com/x/setup.exe"\n'
+        f'sha256 = "{hashlib.sha256(b"MZ setup").hexdigest()}"\nfile = "setup.exe"\nlicense = "Setup-LICENSE.txt"\n',
+        encoding="utf-8")
+    [(name, file, license_file)] = br.fetch_binaries(app, tmp_path / "out", lambda _url, dest: dest.write_bytes(b"MZ setup"))
+    assert (name, file.name, file.read_bytes()) == ("Setup", "setup.exe", b"MZ setup")
+    assert license_file.read_text(encoding="utf-8") == "BSD license"
 
 
 def test_binaries_from_a_checkout_go_where_the_app_looks(windows_app, tmp_path, monkeypatch, capsys):

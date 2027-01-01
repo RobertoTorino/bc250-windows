@@ -2,7 +2,9 @@
 """Print: a picture of what an app's window shows, in a preview first, then Save, Copy or Share, as in the Bazzite suite.
 Save writes a PNG where the user chooses. Copy puts the picture on the clipboard. Share writes the picture to a folder of
 the app first, overwritten each time, and shows it in File Explorer, whose own Share sends it on. The app draws the
-picture and opens the dialog from a camera symbol (symbols.camera)."""
+picture and opens the dialog from a camera symbol (symbols.camera). The Close symbol of the
+full-screen window's title row is at the top right, beside the title, where the dialog has no title bar, as in that
+view: a mouse has no Escape."""
 
 from __future__ import annotations
 
@@ -14,6 +16,8 @@ from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import QApplication, QDialog, QFileDialog, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from .platform import app_data, private, show_in_folder
+from .full import design, glyphs, popups
+from .full.view import SymbolButton
 from .widgets import ActionPill, hint_label, same_width
 
 PREVIEW = QSize(720, 560)       # the picture scaled down to fit in this, never up
@@ -35,7 +39,7 @@ class PictureDialog(QDialog):
         self.picture, self.name, self.folder = picture, name, folder
         self.file_name = (re.sub(r'[\\/:*?"<>|\x00-\x1f\s]+', " ", name).strip(" .") or "picture") + ".png"
         layout = QVBoxLayout(self)
-        shown = QLabel()
+        shown = self.shown = QLabel()
         shown.setAlignment(Qt.AlignmentFlag.AlignCenter)
         fits = picture.width() <= preview.width() and picture.height() <= preview.height()
         shown.setPixmap(picture if fits else picture.scaled(
@@ -52,9 +56,33 @@ class PictureDialog(QDialog):
         same_width(pills)
         for pill in pills:
             row.addWidget(pill)
+        self.close_symbol = SymbolButton(glyphs.close, "Close")
+        self.close_symbol.setParent(self)
+        self.close_symbol.clicked.connect(self.reject)
         self.note = hint_label("")              # what Save, Copy or Share did
         row.addWidget(self.note, 1)
         layout.addLayout(row)
+        self.save_pill.setFocus()               # not the Close symbol: a press too many would close the picture
+
+    def place_close(self) -> None:
+        """The Close symbol at the top right, level with the title the view puts there and at the view's size. Hidden
+        under a title bar, which has its own."""
+        self.close_symbol.set_scale(popups.px(design.SYMBOL_PX) / design.SYMBOL_PX)
+        self.close_symbol.setVisible(bool(self.windowFlags() & Qt.WindowType.FramelessWindowHint))
+        self.layout().activate()
+        edges, first = self.layout().contentsMargins(), self.layout().itemAt(0)
+        level = first.geometry().center().y() if first.widget() is not self.shown else edges.top()
+        self.close_symbol.move(self.width() - edges.right() - self.close_symbol.width(),
+                               max(edges.top() // 3, level - self.close_symbol.height() // 2))
+        self.close_symbol.raise_()
+
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().showEvent(event)
+        self.place_close()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().resizeEvent(event)
+        self.place_close()
 
     def save(self) -> None:
         pictures = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation)

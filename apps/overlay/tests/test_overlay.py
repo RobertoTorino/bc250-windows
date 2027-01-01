@@ -88,7 +88,7 @@ def test_without_amds_driver_the_rows_say_why(qapp):
     assert w.values["vram"].text() == "0.9 GB" and "does not say" in w.values["vram"].toolTip()
     assert w.values["nvme_temp"].toolTip() == "No NVMe drive reports one."
     assert "GPU Engine" in w.values["gpu"].toolTip()               # no engine counters on the first read
-    assert w.values["gpu_volt"].text() == overlay.DASH and "bc250kmd_cli.exe" in w.values["gpu_volt"].toolTip()
+    assert w.values["gpu_volt"].text() == overlay.DASH and "The board's GPU driver" in w.values["gpu_volt"].toolTip()
     assert w.values["fan"].text() == overlay.DASH and w.values["fan"].toolTip() == "No fan reports a speed."
     w.close()
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What the test reads of the processor and Windows: the core of each thread, the temperature from the driver's tool,
+"""What the test reads of the processor and Windows: the core of each thread, the temperature from the GPU driver,
 the hardware error events, the restart, and a load pinned to chosen threads. The tools' output is faked here. The
 pinned load runs a real Python child on thread 0, which every machine has."""
 
@@ -9,6 +9,7 @@ import sys
 
 import pytest
 
+from bc250_core import kmd
 from core_unlock import cpu
 
 # The real functions, taken before the conftest swaps them for fakes in every test.
@@ -37,15 +38,19 @@ def test_no_core_ids_count_as_not_read():
     assert cpu.thread_cores(broken) == []
 
 
-def test_the_temperature_comes_from_the_drivers_tool(tmp_path, monkeypatch):
-    tool = tmp_path / "bc250kmd_cli.exe"
-    monkeypatch.setattr(cpu, "CLI", tool)
-    assert CPU_TEMP(lambda argv, **k: Done("tsi_c=47.25")) == 0            # no tool installed
-    tool.write_bytes(b"")
-    calls = []
-    assert CPU_TEMP(lambda argv, **k: (calls.append(argv), Done("gfx_c=50.0 tsi_c=47.25 soc_w=40"))[1]) == 47
-    assert calls == [[str(tool), "telemetry"]]
-    assert CPU_TEMP(lambda argv, **k: Done("no reading")) == 0
+def test_the_temperature_comes_from_the_driver_itself():
+    """Issue 313: the driver's hardware monitor is asked directly, without the driver's tool."""
+    class Asked:
+        answer = kmd.Monitor(47.25, 43.0)
+
+        def monitor(self):
+            return self.answer
+    asked = Asked()
+    assert CPU_TEMP(asked) == 47
+    asked.answer = kmd.Monitor(None, None)          # no reading
+    assert CPU_TEMP(asked) == 0
+    asked.answer = None                             # no driver
+    assert CPU_TEMP(asked) == 0
 
 
 def test_whea_events_are_one_line_each():

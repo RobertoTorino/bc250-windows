@@ -14,14 +14,13 @@ import os
 import re
 import socket
 import struct
-import subprocess
 import time as clock
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from bc250_core.platform import NO_WINDOW, SUITE
-from bc250_core.sensors import DRIVER_CLI          # bc250kmd_cli.exe, the GPU driver's tool: its log command
+from bc250_core import kmd
+from bc250_core.platform import SUITE
 
 from . import findings, windows
 from .records import ERROR, INFO, KINDS, LEVELS, LONGEST, WARNING, Record, own
@@ -192,47 +191,38 @@ class WindowLines(AppLogs):
 
 
 class DriverLog:
-    """The GPU driver's own log. It is in the memory only, 8192 lines, so it is gone after a crash: the lines are read
-    through the driver's tool, which wants an administrator. A read takes about 55 ms."""
+    """The GPU driver's own log. It is in the driver's memory only, 8192 lines, so it is gone after a crash. The lines
+    are asked of the driver itself (core's kmd), without its tool, and only the ones since the last look: a look
+    takes less than a millisecond."""
 
-    _ROW = re.compile(r"^\s*(\d+)\s+(\d+\.\d+) (.*)$")
-
-    def __init__(self, memory: dict, booted: Callable[[], float], cli: Path = DRIVER_CLI, run=subprocess.run) -> None:
-        self.memory, self.booted, self.cli, self.run = memory, booted, cli, run
+    def __init__(self, memory: dict, booted: Callable[[], float], driver: kmd.Driver | None = None) -> None:
+        self.memory, self.booted, self.driver = memory, booted, driver or kmd.Driver()
 
     def poll(self, now: float) -> list[Record]:
-        if not self.cli.is_file():
-            return []
-        try:
-            done = self.run([str(self.cli), "log"], capture_output=True, text=True, errors="replace", timeout=10,
-                            creationflags=NO_WINDOW)
-        except (OSError, subprocess.SubprocessError):
-            return []
-        rows = [(int(m[1]), float(m[2]), m[3].strip()) for line in (done.stdout or "").splitlines()
-                if (m := self._ROW.match(line))]
-        if done.returncode or not rows:
-            return []
-        number, seconds, _text = rows[-1]
         booted = self.booted()
-        same = abs(self.memory.get("booted", 0) - booted) < 90 and number >= self.memory.get("last", -1)
+        same = abs(self.memory.get("booted", 0) - booted) < 90      # Windows' start is the one of the last look
+        last = self.memory.get("last", -1) if same else -1
+        log = self.driver.log(last + 1)
+        if log is not None and log.total <= last:                   # the driver was loaded again: it counts from 0 anew
+            same, last, log = False, -1, self.driver.log(0)
+        if log is None or not log.lines:
+            return []
+        seconds = log.lines[-1].seconds
         # The driver counts from its own start, a moment after Windows'. A line is never from later than now, so each
         # look brings that start closer.
         start = min(self.memory["start"], now - seconds) if same else now - seconds
         if start - booted < 130:                        # it writes at least every two minutes
             start = min(start, booted + 5)
-        first = self.memory["last"] + 1 if same else 0
-        self.memory.update(booted=booted, last=number, start=start)
+        self.memory.update(booted=booted, last=log.lines[-1].number, start=start)
         found = []
-        before = first - 1
-        for row, at, text in rows:
-            if row < first:
-                continue
-            if row > before + 1 and same:
-                found.append(Record(start + at, WARNING, "driver", findings.GPU,
-                                    f"{row - before - 1} lines of the driver were lost: it wrote faster than they were read."))
-            before = row
-            level, finding = findings.of_driver(text)
-            found.append(Record(start + at, level, "driver", findings.GPU, text, finding))
+        before = last
+        for line in log.lines:
+            if line.number > before + 1 and same:
+                found.append(Record(start + line.seconds, WARNING, "driver", findings.GPU,
+                                    f"{line.number - before - 1} lines of the driver were lost: it wrote faster than they were read."))
+            before = line.number
+            level, finding = findings.of_driver(line.text)
+            found.append(Record(start + line.seconds, level, "driver", findings.GPU, line.text, finding))
         return found
 
 

@@ -9,6 +9,7 @@ import sys
 
 import pytest
 
+from bc250_core import kmd
 from bc250_core.elevated import Declined
 from bc250_core.theme import ORANGE
 from fake_game import BOARD
@@ -97,9 +98,8 @@ class FakeTool:
                 f"frame_ms={frame:.3f} gpu_ms={1000 / FPS[scene] - CPU[scene]:.3f} cpu_ms={cpu:.3f}\n")
 
     def trace(self, _seconds: int):
-        row = ["0"] * 28
-        row[4], row[12], row[16], row[27] = "1800", "980", "67000", "120000"
-        return lambda: "\n".join(["ms,clock", *(",".join([str(at), *row[1:]]) for at in (500, 5000, 9000, 40000))])
+        found = kmd.Governor(0x000700D8, 1800, 67.0, 98.0, chip_watts=120.0, busy_avg=98.0)
+        return lambda: [(at, found) for at in (500, 5000, 9000, 40000)]
 
     def in_the_way(self, _chosen) -> str:
         return self.others
@@ -275,8 +275,9 @@ def test_a_scene_whose_runs_differ_more_needs_a_larger_change():
 
 
 def test_the_warm_up_begins_after_the_scene_has_loaded():
-    trace = "\n".join(",".join([str(at), *["0"] * 3, clock, *["0"] * 23]) for at, clock in ((3000, "500"), (6500, "500"), (8000, "1800")))
+    trace = [(at, kmd.Governor(0x000700D8, clock, None, 0.0)) for at, clock in ((3000, 500), (6500, 500), (8000, 1800))]
     assert bench.measured(trace, 5)["clock"] == 1800 and bench.measured(trace)["clock"] < 1800
+    assert "temp" not in bench.measured(trace) and bench.measured([]) == {}         # no reading is no value
 
 
 def test_textures_name_the_video_memory(qapp, tmp_path, tool):

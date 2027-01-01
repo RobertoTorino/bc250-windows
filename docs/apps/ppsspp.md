@@ -234,6 +234,9 @@ Start the game from Win Game Loader or with **Start game**. A game that PPSSPP o
 **Alt+F11** saves a picture of the game that runs in your **Pictures** folder, named as a video is. It works with or
 without a recording.
 
+**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice says so when the last
+one is saved.
+
 ### Memory cards
 
 A PSP game keeps each save as a folder on the memory stick, not on a card file. This tab lists the saves in
@@ -370,7 +373,7 @@ start. So the play mode removes the last game's log first. The file is `ppsspp.l
 
 ### Recording
 
-The play mode holds Alt+F8 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
+The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
 program holds stays with that program. The app's log then says which key does nothing. The app finds PPSSPP's window
 by PPSSPP's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264` encodes
 it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of the

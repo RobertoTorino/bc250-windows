@@ -215,7 +215,8 @@ During an attempt, the line at the bottom shows the round, the core, the load ti
 **Stop** stops the attempt. The attempt then runs again later.
 
 The clock is the one Windows reports for the thread under test. The temperature is the CPU's highest in the attempt, as
-the GPU driver's tool `bc250kmd_cli telemetry` reads it. Without that tool the line leaves it out, and the report has 0.
+the board's GPU driver reads it. The app asks the driver itself. Without the driver the line leaves it out, and the
+report has 0.
 
 When the board was switched fully off during the test, the new cores are off. Step 4 then says **Unlock again**. That
 creates `cores.on` again, and the board restarts by itself. The test goes on after the sign-in.

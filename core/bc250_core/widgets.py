@@ -55,10 +55,11 @@ class Popups(NamedTuple):
     info_padding: str = "8px 10px"
     radius: int = 6
     background: str = "palette(window)"
+    tip_background: str = ""            # a tooltip's own, where it lets the picture through; "" is background
 
-    def style(self, border: str, padding: str) -> str:
+    def style(self, border: str, padding: str, background: str = "") -> str:
         size = f" font-size:{self.font}px;" if self.font else ""
-        return (f"QLabel {{ background:{self.background}; color:palette(window-text); border:1px solid {border}; "
+        return (f"QLabel {{ background:{background or self.background}; color:palette(window-text); border:1px solid {border}; "
                 f"border-radius:{self.radius}px; padding:{padding};{size} }}")
 
 
@@ -651,7 +652,7 @@ class RoundedToolTip(QObject):
     def restyle(self) -> None:
         """The tooltip's border in the theme the widgets draw with now: again after a change of theme."""
         if not sip.isdeleted(self.popup):
-            self.label.setStyleSheet(_popups.style(outline(), _popups.tip_padding))
+            self.label.setStyleSheet(_popups.style(outline(), _popups.tip_padding, _popups.tip_background))
 
     @classmethod
     def install(cls, app: QApplication) -> RoundedToolTip:

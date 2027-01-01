@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from bc250_core import kmd
 from logwatch_manager import events, findings, sources, startlog
 from logwatch_manager.records import CRITICAL, ERROR, INFO, WARNING, Record
 
@@ -131,32 +132,50 @@ def test_a_program_that_draws_never_floods(tmp_path):
     assert len(found) == sources.DRAWN + 1 and found[-1].level == WARNING and "7 more lines" in found[-1].text
 
 
-HEAD = "log          21151 lines since this driver load, 12959 lost to the wrap; ring 8192 lines\n"
+class FakeKmd:
+    """Core's kmd.Driver: the driver's log from a line on. *lines* None is a machine without the driver."""
+
+    def __init__(self, lines):
+        self.lines, self.asked = lines, []
+
+    def log(self, first=0):
+        self.asked.append(first)
+        if self.lines is None:
+            return None
+        total = self.lines[-1][0] + 1 if self.lines else 0
+        return kmd.DriverLog(total, 0, tuple(kmd.LogLine(*row) for row in self.lines if row[0] >= first))
 
 
-def driver(tmp_path, memory, printed, code=0, booted=NOW - 1000):
-    cli = tmp_path / "bc250kmd_cli.exe"
-    cli.write_text("")
-    return sources.DriverLog(memory, lambda: booted, cli, lambda *a, **k: subprocess.CompletedProcess(a, code, printed, ""))
+def driver(memory, lines, booted=NOW - 1000):
+    return sources.DriverLog(memory, lambda: booted, FakeKmd(lines))
 
 
-def test_the_drivers_lines_come_once_and_with_their_time(tmp_path):
+def test_the_drivers_lines_come_once_and_with_their_time():
     memory = {}
-    one = HEAD + "     0      0.004 interop: registration 0x00000000\n     1    990.500 fan: telemetry board\n"
-    found = driver(tmp_path, memory, one).poll(NOW)
+    one = [(0, 0.004, "interop: registration 0x00000000"), (1, 990.5, "fan: telemetry board")]
+    found = driver(memory, one).poll(NOW)
     assert [r.text for r in found] == ["interop: registration 0x00000000", "fan: telemetry board"]
     assert abs(found[1].time - (NOW - 5)) < 6 and found[0].level == INFO
-    assert driver(tmp_path, memory, one).poll(NOW + 10) == []
-    two = one + "     5   1008.000 dpm: idle\n"
-    lost, new = driver(tmp_path, memory, two).poll(NOW + 10)
+    again = driver(memory, one)
+    assert again.poll(NOW + 10) == [] and again.driver.asked == [2]         # only what is new is asked for
+    lost, new = driver(memory, [*one, (5, 1008.0, "dpm: idle")]).poll(NOW + 10)
     assert lost.level == WARNING and "3 lines of the driver were lost" in lost.text and new.text == "dpm: idle"
-    again = driver(tmp_path, memory, one, booted=NOW + 100).poll(NOW + 1200)        # Windows started again
+    again = driver(memory, one, booted=NOW + 100).poll(NOW + 1200)          # Windows started again
     assert len(again) == 2
 
 
-def test_a_driver_that_refuses_gives_nothing(tmp_path):
-    assert driver(tmp_path, {}, "refused: caller is not an administrator", code=3).poll(NOW) == []
-    assert sources.DriverLog({}, lambda: 0, tmp_path / "none.exe").poll(NOW) == []
+def test_a_driver_loaded_again_is_read_from_its_first_line():
+    """Issue 313: the driver counts from 0 again, for example after its install, while Windows stays up."""
+    memory = {}
+    assert len(driver(memory, [(number, float(number), f"line {number}") for number in range(40)]).poll(NOW)) == 40
+    fresh = driver(memory, [(0, 0.1, "interop: registration 0x00000000"), (1, 0.2, "cursor: setting")])
+    found = fresh.poll(NOW + 20)
+    assert [r.text for r in found] == ["interop: registration 0x00000000", "cursor: setting"] and fresh.driver.asked == [40, 0]
+    assert all(r.level == INFO for r in found) and memory["last"] == 1
+
+
+def test_a_machine_without_the_driver_gives_nothing():
+    assert driver({}, None).poll(NOW) == [] and driver({}, []).poll(NOW) == []
 
 
 @pytest.mark.parametrize("line", [

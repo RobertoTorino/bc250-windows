@@ -13,6 +13,8 @@ DLSS-style neural networks. The app is a PyQt6 front-end.
 
 How to install and use it: [Win Upscaler Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/upscaler/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

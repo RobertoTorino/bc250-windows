@@ -1,3 +1,11 @@
+Changelog: 01-01-2027 15:53:01
+
+Added. The page Settings reads and writes the driver's settings through core's `kmd_settings`, without the driver's tool `bc250kmd_cli.exe`. No program is started for it anymore. On Windows on BC-250 the read gave the same as before: 1800 MHz, 38 Compute Units and the BIOS curve. A change was not tried on a board yet.
+
+Changelog: 01-01-2027 14:41:38
+
+Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.
+
 Changelog: 01-01-2027 00:42:08
 
 Release 0.25.0.

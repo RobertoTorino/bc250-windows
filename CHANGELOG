@@ -1,3 +1,23 @@
+Changelog: 01-01-2027 17:41:15
+
+Added. The wiki and the dependencies have Win Quickfix's Virtual Controller and its driver ViGEmBus. `tools/build_release.py` can carry a pinned program that is no zip, for the driver's setup.
+
+Changelog: 01-01-2027 16:07:52
+
+Added. `gpu-driver/picture-check.ps1` has the same C# as `board-test.ps1` again, which now also asks the CPU's readback. The picture check itself asks nothing new.
+
+Changelog: 01-01-2027 15:39:14
+
+Added. `gpu-driver/picture-check.ps1` reads the GPU driver's log from the driver itself, without the driver's tool `bc250kmd_cli.exe`. An installed picture check gets it with `picture-check.ps1 install`.
+
+Changelog: 01-01-2027 14:25:49
+
+Added. The main README links the suite's website at the top, and the README of the portal and of every app links it too. The main README ends with the websites of the BC-250 Bazzite and the PS5 Bazzite suites.
+
+Changelog: 01-01-2027 14:11:17
+
+Fixed. Win SFTP Manager downloaded the whole release at every update, because one file of a package is different in every build. That file stays in the small zip now, so the update is small.
+
 Changelog: 31-12-2026 22:42:28
 
 Added. Win CEC Manager (apps/cec) is an app of the portal. It controls the TV over HDMI-CEC, and has its own chapter in the wiki.

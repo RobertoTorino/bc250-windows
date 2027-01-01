@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import pytest
+from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPixmap
 from PyQt6.QtWidgets import QApplication, QFileDialog
 
@@ -21,7 +22,7 @@ def made(qapp, tmp_path):
 
 
 def test_the_preview_is_scaled_down(made):
-    assert made.layout().itemAt(0).widget().pixmap().width() == PREVIEW.width()
+    assert made.shown.pixmap().width() == PREVIEW.width()
     assert made.file_name == "Game a b.png"
 
 
@@ -61,6 +62,28 @@ def test_share_says_what_failed(made, monkeypatch):
 def test_the_share_folder_is_the_apps_own(monkeypatch, tmp_path):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     assert share_folder("my-app") == tmp_path / "bc250-windows-suite" / "my-app" / "shared-picture"
+
+
+def test_the_cross_closes_it(made):
+    """The view shows it without a title bar: with a mouse alone there was no way out (owner, 01-01-2027)."""
+    closed = []
+    made.rejected.connect(lambda: closed.append(True))
+    made.close_symbol.click()
+    assert closed == [True] and made.close_symbol.toolTip() == "Close"
+
+
+def test_the_cross_shows_where_there_is_no_title_bar(qapp, tmp_path):
+    seen = {}
+    for bare in (True, False):
+        dialog = PictureDialog(QPixmap(1000, 400), "Game", tmp_path)
+        dialog.setWindowFlag(Qt.WindowType.FramelessWindowHint, bare)
+        dialog.show()
+        seen[bare] = dialog.close_symbol.isVisible()
+        assert dialog.focusWidget() is dialog.save_pill
+        right = dialog.close_symbol.geometry().right()
+        assert dialog.width() - dialog.layout().contentsMargins().right() - 2 <= right < dialog.width()
+        dialog.close()
+    assert seen == {True: True, False: False}
 
 
 def test_the_camera_is_drawn(qapp):

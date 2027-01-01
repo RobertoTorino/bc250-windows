@@ -63,7 +63,7 @@ def test_the_window_is_the_suites_template_with_a_page_per_quickfix(made):
     window.resize(1280, 720)
     window.show()
     assert isinstance(window, PagedWindow) and window.windowTitle() == APP_NAME
-    assert [page.name for page in window.pages] == ["Tools", "Frame rate", "Rescue"] and window.page == 0
+    assert [page.name for page in window.pages] == ["Tools", "Frame rate", "Rescue", "VC"] and window.page == 0
     window.grab()
 
 

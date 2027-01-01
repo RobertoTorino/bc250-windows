@@ -11,6 +11,8 @@ Keeps the logs of the driver, Windows, the apps and the games on the disk, and s
 
 How to install and use it: [Logwatch Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/logwatch/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

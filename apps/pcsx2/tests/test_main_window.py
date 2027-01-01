@@ -538,7 +538,7 @@ def test_the_blueprint_layout(qapp, folders):
     assert window.about.width() == 28 and window.about.border() == style.SILVER
     assert [label.text() for label in window.record_keys] == [
         "Recording:", "Alt+F8 = 30 fps. Alt+F9 = 60 fps. Alt+F10 = Stop.", "Screenshot:",
-        "Alt+F11."]                                                     # under Installed version
+        "Alt+F11. Alt+F7 = 10 in a row."]                                                 # under Installed version
     assert all(label.isVisible() for label in window.record_keys)
     window.close()
 

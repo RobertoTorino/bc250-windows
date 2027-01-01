@@ -7,9 +7,11 @@
 
 # Win Quickfix
 
-Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. The portal always installs it.
+Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, end a frozen game from the controller, and give games a controller they know. The portal always installs it.
 
 How to install and use it: [Win Quickfix in the wiki](https://robertotorino.github.io/bc250-windows/apps/quickfix/).
+
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
 
 ## License
 

@@ -1,3 +1,16 @@
+Changelog: 01-01-2027 14:41:38
+
+Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.
+
+Changelog: 01-01-2027 14:03:04
+
+Added. A game that Win Game Loader starts itself can be recorded and photographed: Alt+F8 and Alt+F9 record it, Alt+F10 saves the video, Alt+F11 saves a screenshot and Alt+F7 saves ten screenshots in a row. The info window names the keys.
+
+Changelog: 01-01-2027 11:10:40
+
+Added. The battery of every connected device is at the top right of the window: a mouse and a keyboard too, not only a DualSense controller.
+Fixed. A controller's battery disappeared from the top right after a few seconds and came back later.
+
 Changelog: 01-01-2027 00:42:08
 
 Release 0.23.0.

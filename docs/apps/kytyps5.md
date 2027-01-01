@@ -177,7 +177,7 @@ says so. KytyPS5's log under **View logs** then says why. While KytyPS5 already 
 **Alt+F8** records the game that runs to a video, with its sound, at 30 frames a second. **Alt+F9** records at 60 frames a
 second, which takes about twice the processor time. **Alt+F10** stops the recording and saves the video. The keys work
 while a game runs in the [play mode](#the-play-mode), also while the app's window is closed. The other game
-managers have the same keys. F8 to F11 without Alt stay the game's own keys.
+managers have the same keys. F7 to F11 without Alt stay the game's own keys.
 
 - The video goes to your **Videos** folder, where Windows keeps it.
 - Its name is the game's title with the date and the time, such as `ASTRO BOT 07-12-2026 21.14.05.mkv`.
@@ -191,6 +191,9 @@ lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
 **Alt+F11** saves a picture of the game that runs in your **Pictures** folder, named as a video is. It works with or
 without a recording.
+
+**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice says so when the last
+one is saved.
 
 ### Memory cards
 
@@ -286,7 +289,7 @@ The play mode starts `kyty_emulator.exe` with these options:
 
 ### Recording
 
-The play mode holds Alt+F8 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
+The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
 program holds stays with that program. The app's log then says which key does nothing. The app finds KytyPS5's
 window by KytyPS5's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264`
 encodes it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of

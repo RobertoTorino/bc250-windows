@@ -15,8 +15,8 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
+from bc250_core import kmd_settings
 from bc250_core.platform import NO_WINDOW, SUITE, outside_bundle, powershell_argv, suite_data
-from bc250_core.sensors import DriverTool
 
 STATE = "last-settings.json"                            # in the app's folder: what the last series ran with
 DESKTOP, SCALE = "1920x1080", "100%"                    # as on Bazzite (owner, 21-12-2026)
@@ -90,13 +90,12 @@ def desktop(mode: str, scale: str) -> dict[str, str]:
     return wrong
 
 
-def driver(lines: list[str]) -> dict[str, str] | None:
-    """The settings of the GPU driver that somebody changed, from its tool's snapshot; None when there is none."""
+def driver(store: Callable[[], kmd_settings.Store] = kmd_settings.read) -> dict[str, str] | None:
+    """The settings of the GPU driver that somebody changed, read from the driver's own store without its tool (owner,
+    01-01-2027); None when the driver does not say."""
     try:
-        items = json.loads("".join(lines))["items"]
-        return {DRIVER + item["name"]: str(item["override"]["value"]) for item in items
-                if item["kind"] == "setting" and item["override"]["status"] == "ok"}
-    except (ValueError, KeyError, TypeError):
+        return {DRIVER + name: str(value) for name, value in sorted(store().own.items())}
+    except OSError:
         return None
 
 
@@ -125,16 +124,17 @@ def excluded(game: Path, exclusions: list[str]) -> bool:
 class Baseline:
     """Tests give functions of their own for what touches Windows."""
 
-    def __init__(self, folder: Path, ask: Callable[[], dict] = query, tool: DriverTool | None = None,
+    def __init__(self, folder: Path, ask: Callable[[], dict] = query,
+                 store: Callable[[], kmd_settings.Store] = kmd_settings.read,
                  speed: Callable[[], float | None] = vkpeak) -> None:
-        self.folder, self.file, self.ask, self.tool, self.speed = folder, folder / STATE, ask, tool or DriverTool(), speed
+        self.folder, self.file, self.ask, self.store, self.speed = folder, folder / STATE, ask, store, speed
         self.now: dict[str, str] = {}                   # what check() found last, for remember()
         self.shown: tuple[str, str] | None = None       # a change of Defender that stopped a series once
 
     def check(self, boot: str | None = None) -> list[str]:
         """A line for each setting that is not right. None means that a series can start. With *boot*, this start of
         Windows, the GPU's speed too."""
-        found, changed = self.ask(), driver(self.tool.lines("state", "snapshot"))
+        found, changed = self.ask(), driver(self.store)
         kept = found.get("keep")
         if not isinstance(kept, dict):
             return [UNREAD]

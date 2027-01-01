@@ -11,6 +11,8 @@ Plays PS Vita games with Vita3K. It installs a pinned build, and installs your P
 
 How to install and use it: [Win Vita3K Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/vita3k/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). Vita3K is a separate program (GPL-2.0). The app downloads it from its own

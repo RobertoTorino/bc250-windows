@@ -208,9 +208,9 @@ benchmark itself, without the loading before it.
 
 | Card | Values | Where they come from |
 |---|---|---|
-| GPU | Load, clock, temperature, memory | The GPU driver's tool, `bc250kmd_cli.exe`. Windows gives the memory |
-| CPU | Load, temperature | Windows gives the load, the GPU driver's tool the temperature |
-| Power | The GPU's graphics part, and the whole chip | The GPU driver's tool |
+| GPU | Load, clock, temperature, memory | The GPU driver, asked by the app itself. Windows gives the memory |
+| CPU | Load, temperature | Windows gives the load, the GPU driver the temperature |
+| Power | The GPU's graphics part, and the whole chip | The GPU driver |
 | Memory | RAM and swap of the whole board | Windows. Swap is its page file |
 | SSD | Read, write, busy, temperature | Windows, for the drive the game is on. The temperature is that of the warmest NVMe drive |
 
@@ -276,6 +276,8 @@ picture first, with three pills under it:
 | Save | Saves the picture as a PNG where you choose |
 | Copy | Puts it on the clipboard, to paste in a chat or a forum post |
 | Share | Shows it in File Explorer, to share it from there |
+
+The Close symbol at the top right, beside the title, closes the picture. Escape and B on the controller close it too.
 
 ### Logs
 

@@ -13,6 +13,10 @@ While Steam runs a game, nothing is switched off: a game does not always pick a 
 and came back. Steam names the game it runs in its registry key (HKCU\\Software\\Valve\\Steam, RunningAppID; only
 read), 0 while none runs. The wait starts over when the game ends.
 
+What the watch does goes to the app's log, and so to Logwatch Manager: that it started, each controller that came
+and whether it answered the question for its full reports, each one that left or stopped answering with the reports
+it had sent, and each one switched off. A controller is named by its model, never by its device ID.
+
 When each controller was last used goes to a small file in the app's folder, for the window's countdown. The
 controllers are named there by a hash of their device ID, which holds the Bluetooth address."""
 
@@ -115,12 +119,15 @@ class Reports:
 
     def __init__(self, info: hid.Info, open_device=hid.Device):
         self.device = open_device(info)
+        self.problem = ""                   # why the question for the full reports got no answer
         try:
             controller.read_info(self.device)       # on Bluetooth it turns on the full input reports
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as error:
+            self.problem = f"{type(error).__name__}: {error}"
         self.used = False
         self.failed = False                 # the controller left
+        self.error = ""                     # why the reading stopped
+        self.count, self.last = 0, 0.0      # the reports read, and when the last one came: for the log
         self._running = True
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
@@ -129,9 +136,12 @@ class Reports:
         while self._running:
             try:
                 data = self.device.read(inputs.READ_MS)
-            except OSError:
+            except OSError as error:
+                self.error = str(error)
                 self.failed = True
                 return
+            if data:
+                self.count, self.last = self.count + 1, time.monotonic()
             reading = inputs.parse(data) if data else None
             if reading is not None and active(reading):
                 self.used = True
@@ -141,6 +151,12 @@ class Reports:
             raise OSError("The controller left")
         used, self.used = self.used, False
         return used
+
+    def summary(self) -> str:
+        """For the log: how many reports came, and how long ago the last one."""
+        if not self.count:
+            return "It sent no report."
+        return f"It sent {self.count} reports, the last {time.monotonic() - self.last:.1f} s ago."
 
     def close(self) -> None:
         if self._running:
@@ -162,6 +178,8 @@ class Watcher:
         self.in_game = False                                    # Steam runs a game: nothing goes off
         self.watched: dict[str, tuple[object, float]] = {}      # node -> (its reports, last used)
         self.present: dict[str, controller.Controller] = {}
+        self.names: dict[str, str] = {}                         # node -> its model, for the log when it left
+        self.refused: set[str] = set()                          # could not be opened: said once in the log
         self.looked = float("-inf")
         self.state, self.saved, self.saved_at = state, None, float("-inf")
 
@@ -169,6 +187,8 @@ class Watcher:
         now = self.clock()
         limit = self.minutes() * 60
         if not limit:                       # Off: nothing is read
+            if self.watched:
+                self.log("Off when unused is Off: no controller is watched.")
             self.close()
             self._save(now)
             return
@@ -177,7 +197,10 @@ class Watcher:
             self.present = {found.node: found for found in self.find() if found.bus == "bluetooth"}
             for node in list(self.watched):
                 if node not in self.present:
-                    self.watched.pop(node)[0].close()
+                    reports = self.watched.pop(node)[0]
+                    self.log(f"{self.names.pop(node, 'A controller')} on Bluetooth left. {reports.summary()}")
+                    reports.close()
+            self.refused &= set(self.present)
             in_game = bool(self.present) and self.game()        # looked for only while a controller is there
             if in_game != self.in_game:
                 self.log("Steam runs a game. The controllers stay on." if in_game else
@@ -187,14 +210,25 @@ class Watcher:
             if node not in self.watched:
                 try:
                     self.watched[node] = (self.open_reports(found.info), now)
-                except OSError:
+                except OSError as error:
+                    if node not in self.refused:
+                        self.refused.add(node)
+                        self.log(f"{found.name} on Bluetooth came, but it could not be opened: {error}")
                     continue
+                self.refused.discard(node)
+                self.names[node] = found.name
+                problem = self.watched[node][0].problem
+                self.log(f"{found.name} on Bluetooth came and is watched."
+                         + (f" It did not answer the question for its full reports: {problem}" if problem else ""))
             reports, last = self.watched[node]
             try:
                 if reports.in_use() or self.in_game:                # a game runs: as good as in use
                     last = now
             except OSError:                 # it left between the look and the read
-                self.watched.pop(node)[0].close()
+                reports = self.watched.pop(node)[0]
+                self.log(f"{found.name} on Bluetooth stopped answering: {reports.error or 'no reason given'}. "
+                         f"{reports.summary()}")
+                reports.close()
                 self.looked = float("-inf")
                 continue
             if limit and now - last >= limit:
@@ -289,7 +323,10 @@ def run() -> int:
         hide.start(2 * MESSAGE_MS)                              # the icon is only there for the message
         return True
 
-    watcher = Watcher(minutes_setting(), log=applog.logger(INFO.app_id).info, notify=notify, state=state_path())
+    minutes, log = minutes_setting(), applog.logger(INFO.app_id).info
+    log("The idle watch started. " + (f"A controller on Bluetooth unused for {minutes()} minutes is switched off."
+                                       if minutes() else "Off when unused is Off."))
+    watcher = Watcher(minutes, log=log, notify=notify, state=state_path())
     timer = QTimer(singleShot=True)
 
     def step() -> None:
@@ -302,3 +339,4 @@ def run() -> int:
         watcher.close()
         state_path().unlink(missing_ok=True)
         lock.unlock()
+        log("The idle watch ended.")

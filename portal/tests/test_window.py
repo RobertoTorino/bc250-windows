@@ -434,6 +434,7 @@ def test_install_all_apps_is_a_symbol_that_fills_the_open_category(window, launc
     expected = [e for e in window.entries if e.category == "sustainable"]
     assert window.shown_category() == "sustainable" and window.missing("sustainable") == expected
     assert pill.badge == "" and pill.toolTip().startswith("Install all apps.") and pill.isEnabled()
+    assert pill.colour == window.updates_button.colour == mw.ORANGE       # orange with something to install
     assert f"all {len(expected)} apps on Sustainable" in pill.toolTip()
     asked = []
     monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(f"{a[1]}\n\n{a[2]}"), CANCEL)[1])

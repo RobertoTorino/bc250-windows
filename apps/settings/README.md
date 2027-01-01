@@ -11,6 +11,8 @@ Turns off parts of Windows that a game does not need, and puts them back.
 
 How to install and use it: [Win Settings Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/settings/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

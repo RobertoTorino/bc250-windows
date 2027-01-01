@@ -221,3 +221,48 @@ def test_a_tile_is_as_high_as_what_its_tab_shows(qapp):
         qapp.processEvents()
         assert len({tile.name_height() for tile in window.tiles}) == 1          # every development app on one line
     window.close()
+
+
+def _entries(menu):
+    return {action.text(): action for action in menu.actions()}
+
+
+def test_a_right_click_on_a_tile_opens_its_menu(qapp, tmp_path):
+    """Open and Shortcut to Desktop, as the portal's tile has them (owner, 01-01-2027)."""
+    started, made, asked = [], [], []
+    window = MainWindow(starter=lambda app: started.append(app.key), desktop=tmp_path,
+                        shortcut=lambda desktop, app, root: made.append((desktop, app.key, root)) or desktop / "x.lnk")
+    tiles = {tile.data.name: tile for tile in window.tiles}
+    tile = tiles["Nexus Sound Lab"]
+    tile.menu_requested.connect(lambda: asked.append(1))
+    tile.contextMenuEvent(None)
+    assert asked == [1] and tile.hasFocus() is not None
+
+    menu = _entries(window.tile_menu(tile))
+    assert list(menu) == ["Open", "Shortcut to Desktop"] and all(entry.isEnabled() for entry in menu.values())
+    menu["Open"].trigger()
+    menu["Shortcut to Desktop"].trigger()
+    assert started == ["sounds"] and made == [(tmp_path, "sounds", CHECKOUT)]
+    assert "Nexus Sound Lab has a shortcut on the Desktop" in window.output.toPlainText()
+    window.close()
+
+
+def test_a_shortcut_that_cannot_be_made_is_grayed_and_says_why(qapp, tmp_path):
+    def refused(_desktop, _app, _root):
+        raise RuntimeError("no Desktop")
+    window = MainWindow(starter=lambda app: None, desktop=tmp_path, shortcut=refused)
+    tiles = {tile.data.name: tile for tile in window.tiles}
+    tool = _entries(window.tile_menu(tiles["Convert icons"]))
+    assert tool["Open"].isEnabled() and not tool["Shortcut to Desktop"].isEnabled()
+    assert "inside the dashboard" in tool["Shortcut to Desktop"].toolTip()
+    local_app = _entries(window.tile_menu(window.local_apps[0]))                # the portal from the checkout
+    assert local_app["Open"].isEnabled() and not local_app["Shortcut to Desktop"].isEnabled()
+    assert "the portal looks after those" in local_app["Shortcut to Desktop"].toolTip()
+
+    (tmp_path / "Nexus Release Tool.lnk").write_bytes(b"L")                     # there already
+    there = _entries(window.tile_menu(tiles["Nexus Release Tool"]))["Shortcut to Desktop"]
+    assert not there.isEnabled() and there.toolTip() == "It is on the Desktop already."
+
+    _entries(window.tile_menu(tiles["Nexus TTS"]))["Shortcut to Desktop"].trigger()
+    assert "Nexus TTS: the shortcut could not be made (no Desktop)" in window.output.toPlainText()
+    window.close()

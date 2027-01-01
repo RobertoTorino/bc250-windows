@@ -11,23 +11,13 @@ from pathlib import Path
 
 import pytest
 
+from bc250_core import kmd
 from board_test import gamecfg, gamemon, steamlines
 
-# bc250kmd_cli.exe on the owner's board (09-12-2026), as a user without an administrator
-TELEMETRY = """\
-dpm version=0x000700D8 flags=0x278B temperature_c=60.8 gfx_mhz=500 busy_pct=10.0 avg_pct=2.9 src=grbm submit_pct=9.9 power_w=38.3 power_avg_w=35.2
-fan fan=2 rpm=2112 turning=1/5 answered=5/5 duty_pct=100 duty_proven=0 mode=0xE0 engine=0x60 tsi_c=60.0 board_c=41.5 age_ms=124 fresh=1 valid=1 stopped=0 reason=ok samples=17785 errors=0 retries=0 refusals=0
-vram segments=4 local_resident_mb=1005 local_limit_mb=7904 dedicated_mb=7904 aperture_resident_mb=285 aperture_limit_mb=17592186044415
-"""
-DPM = """\
-driver 0x000700D8, requested dpm, reason none, generation 27568082, ticks 584681, uptime 18205748 ms
-smu metrics: ok, 17795 tables, 1 failures, last 70 ms ago: gfx 824 mV 500 MHz 45.00 C, soc 1206 mV 45.75 C, throttler 0x0000
-17:29:51.027 dpm  500 MHz  820 mV (SMU  500 MHz VID 116)  60.8 C busy   0.0% avg   2.2% want 1000 cap 2000 max 2000
-"""
-VRAM = """\
-memory   resident 1044439040 committed 998060032 limit 8287944704
-sizes dedicated video 8287944704 dedicated system 0 shared system 4148342784 (KMTQAITYPE_GETSEGMENTSIZE)
-"""
+# The GPU driver's own answers (core's kmd), with the values of the owner's board of 09-12-2026
+GOVERNOR = kmd.Governor(0x000700D8, 500, 60.8, 10.0, 824, 1206, 38.3, 7.2, 6.7, 2.9, 2000, 45.0)
+MONITOR = kmd.Monitor(60.0, 41.5, ((2, 2112),))
+SIZES = (7904 * 1048576, 4148342784)            # the GPU's own memory and the RAM it may take, as Windows has them
 ENGINES = {"pid_1008_luid_0x00000000_0x00008428_phys_0_eng_0_engtype_3d": 40.0,
            "pid_1008_luid_0x00000000_0x00008428_phys_0_eng_1_engtype_copy": 5.0,
            "pid_2000_luid_0x00000000_0x00008428_phys_0_eng_0_engtype_3d": 30.0}
@@ -41,14 +31,19 @@ def data(tmp_path, monkeypatch):
     return tmp_path / "data"
 
 
-def tool(tmp_path: Path, outputs: dict[str, str] | None = None, code: int = 0) -> gamemon.DriverTool:
-    cli = tmp_path / "bc250kmd_cli.exe"
-    cli.write_text("", encoding="utf-8")
-    outputs = outputs if outputs is not None else {"telemetry": TELEMETRY, "dpm": DPM, "vram": VRAM}
+class FakeDriver:
+    def __init__(self, governor=GOVERNOR, monitor=MONITOR):
+        self._governor, self._monitor = governor, monitor
 
-    def run(argv, **_kw):
-        return subprocess.CompletedProcess(argv, code, outputs.get(argv[1], ""), "")
-    return gamemon.DriverTool(cli, run)
+    def governor(self):
+        return self._governor
+
+    def monitor(self):
+        return self._monitor
+
+
+def driver(governor=GOVERNOR, monitor=MONITOR, sizes=SIZES) -> gamemon.DriverReader:
+    return gamemon.DriverReader(FakeDriver(governor, monitor), lambda: sizes)
 
 
 class FakeCounters:
@@ -68,28 +63,25 @@ class FakeCpu:
 
 
 def sampler(tmp_path, times=None, clock=None) -> gamemon.Sampler:
-    values = {"cpu_base": {"_Total": 3200.0}, "cpu_performance": {"_Total": 50.0}, "gpu_engine": ENGINES}
+    values = {"cpu_base": {"_Total": 3200.0}, "cpu_performance": {"_Total": 50.0}, "gpu_engine": ENGINES,
+              "gpu_dedicated": {"a": 1005 * 1048576.0, "b": 0.0}, "gpu_shared": {"a": 285 * 1048576.0}}
     return gamemon.Sampler(FakeCounters(values), FakeCpu(), lambda: (12 * 1048576 * 1024, 16 * 1048576 * 1024),
-                           tool(tmp_path), times or (lambda pid: None), 12, clock or (lambda: 0.0))
+                           driver(), times or (lambda pid: None), 12, clock or (lambda: 0.0))
 
 
-def test_driver_tool_reads_as_test_41(tmp_path):
-    assert tool(tmp_path).read() == {
+def test_the_driver_is_read_as_test_41():
+    assert driver().read() == {
         "sclk_mhz": 500.0, "gpu_temp_c": 60.8, "gpu_power_w": 38.3, "gpu_busy_pct": 10.0, "vddgfx_mv": 824.0,
-        "vram_used_mib": 1005.0, "shared_used_mib": 285.0, "fan_rpm": 2112.0, "tsi_c": 60.0, "board_c": 41.5}
-    assert tool(tmp_path).budget() == {"vram_total_mib": 7904.0, "shared_total_mib": pytest.approx(3956.13, 0.01)}
+        "fan_rpm": 2112.0, "tsi_c": 60.0, "board_c": 41.5}
+    assert driver().budget() == {"vram_total_mib": 7904.0, "shared_total_mib": pytest.approx(3956.13, 0.01)}
 
 
-def test_driver_tool_reads_the_voltage_at_idle(tmp_path):
-    """At idle the SMU gives no clock: "gfx 824 mV no clock" (the owner's board, 15-12-2026)."""
-    idle = DPM.replace("gfx 824 mV 500 MHz", "gfx 824 mV no clock")
-    assert tool(tmp_path, {"telemetry": TELEMETRY, "dpm": idle}).read()["vddgfx_mv"] == 824.0
-
-
-def test_driver_tool_missing_or_failing(tmp_path):
-    for driver in (gamemon.DriverTool(tmp_path / "none.exe"), tool(tmp_path, code=1), tool(tmp_path, {})):
-        assert set(driver.read().values()) == {None}
-        assert driver.budget() == {}
+def test_no_driver_or_no_reading_is_none():
+    """Issue 313: the driver is asked directly. A machine without it, or a monitor without a sample, gives None."""
+    assert set(driver(None, None, None).read().values()) == {None}
+    assert driver(None, None, None).budget() == {}
+    found = driver(monitor=kmd.Monitor(None, None)).read()
+    assert (found["fan_rpm"], found["tsi_c"], found["board_c"], found["sclk_mhz"]) == (None, None, None, 500.0)
 
 
 def test_gpu_share_per_process():
@@ -107,15 +99,16 @@ def test_sample(tmp_path):
     assert (first["game_cpu_pct"], first["game_gpu_pct"], first["cpu_pct"], first["gpu_pct"]) == (None, 40.0, 25, 70)
     assert (first["cpu_mhz_avg"], first["mem_avail_mib"], first["sclk_mhz"]) == (1600, 4096.0, 500.0)
     assert "gpu_busy_pct" not in first
+    assert (first["vram_used_mib"], first["shared_used_mib"]) == (1005.0, 285.0)      # Windows' own counters
     second = s.sample([4242, 4243])     # 6 s of CPU in 10 s over 12 threads; 4243 is new and counts next time
     assert second["game_cpu_pct"] == pytest.approx(5.0)
     assert second["game_gpu_pct"] is None
 
 
 def test_gpu_load_falls_back_to_the_driver(tmp_path):
-    s = gamemon.Sampler(FakeCounters({}), FakeCpu(), lambda: None, tool(tmp_path), lambda pid: None, 12)
+    s = gamemon.Sampler(FakeCounters({}), FakeCpu(), lambda: None, driver(), lambda pid: None, 12)
     row = s.sample([])
-    assert (row["gpu_pct"], row["cpu_mhz_avg"], row["mem_avail_mib"]) == (10.0, None, None)
+    assert (row["gpu_pct"], row["cpu_mhz_avg"], row["mem_avail_mib"], row["vram_used_mib"]) == (10.0, None, None, None)
 
 
 def test_game_tree_follows_a_launcher_that_ended():

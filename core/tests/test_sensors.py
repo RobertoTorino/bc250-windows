@@ -4,7 +4,7 @@ adapters, the NVMe drives and the board's driver, each faked; a value Windows do
 
 from __future__ import annotations
 
-from bc250_core import sensors
+from bc250_core import kmd, sensors
 
 # Counter values as PDH gives them: {counter: {instance: value}}, recorded on a laptop (07-12-2026) and trimmed
 VALUES = {
@@ -37,7 +37,7 @@ DPM = [
     "08:07:37.072 dpm  500 MHz  820 mV (SMU  500 MHz VID 116)  49.6 C busy   0.0% avg   0.4% want 1000 cap 2000",
 ]
 BOARD = sensors.DriverValues(gpu_mhz=500, gpu_mv=824, gpu_temp=49.6, chip_watts=53.3, cpu_temp=48.0,
-                             fans=(sensors.Fan("Fan 2", 1166),))
+                             fans=(sensors.Fan("Fan 2", 1166),), board_temp=44.0)
 
 
 class FakeCounters:
@@ -106,7 +106,7 @@ def test_the_boards_driver_fills_what_amds_driver_does_not():
     reading = sensors.reading_from({}, None, None, (None, None, None), 45, None, [], driver=BOARD)
     assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (48.0, 49.6, 53.3)
     assert (reading.gpu_mhz, reading.gpu_mv, reading.fans) == (500, 824, (sensors.Fan("Fan 2", 1166),))
-    assert reading.fan == sensors.Fan("Fan 2", 1166)
+    assert reading.fan == sensors.Fan("Fan 2", 1166) and reading.board_temp == 44.0
     reading = sensors.reading_from({}, None, None, (72, 61, 95), 45, None, [], driver=BOARD)
     assert (reading.cpu_temp, reading.gpu_temp, reading.chip_watts) == (72, 61, 95)
 
@@ -122,7 +122,7 @@ def test_an_smu_voltage_with_a_clock():
 def test_a_fan_line_the_driver_marks_not_valid_is_no_fan():
     lines = [ln.replace("valid=1", "valid=0") if ln.startswith("fan ") else ln for ln in TELEMETRY]
     found = sensors.driver_values(lines, [])
-    assert found.fans == () and found.cpu_temp is None and found.gpu_mhz == 500
+    assert found.fans == () and found.cpu_temp is None and found.board_temp is None and found.gpu_mhz == 500
 
 
 def test_the_gpus_own_watts():
@@ -140,15 +140,38 @@ def test_the_gpus_memory_is_its_own_and_what_it_takes_of_the_ram():
     assert sensors.gpu_memory({"gpu_dedicated": {"a": 5.0}}) == 5 and sensors.gpu_memory({}) is None
 
 
-def test_the_fields_stand_in_bc250_bazzites_order():
+def test_the_fields_stand_in_bc250_bazzites_order_with_the_boards_own_last():
     import dataclasses
     assert [field.name for field in dataclasses.fields(sensors.Reading)] == [
         "cpu_load", "cpu_mhz", "cpu_temp", "gpu_load", "gpu_mhz", "chip_watts", "gpu_mv", "gpu_temp", "vram", "ram",
-        "nvme_temp", "net", "disk", "fans"]
+        "nvme_temp", "net", "disk", "fans", "board_temp"]
 
 
 def test_no_answer_from_the_driver_is_all_none():
     assert sensors.driver_values([], []) == sensors.DriverValues()
+
+
+def test_the_driver_is_asked_directly_without_its_tool():
+    """The values of core's kmd as the rows show them (owner, 01-01-2027). Without the board's driver all are None."""
+    class Asked:
+        closed = False
+
+        def governor(self):
+            return kmd.Governor(0x000700D8, 500, 46.75, 0.0, 824, 1218, 39.337, 7.182, 6.667)
+
+        def monitor(self):
+            return kmd.Monitor(46.0, 43.5, ((2, 1170),))
+
+        def close(self):
+            self.closed = True
+    asked = Asked()
+    reader = sensors.DriverReader(asked)
+    assert reader.read() == sensors.DriverValues(gpu_mhz=500, gpu_mv=824, gpu_temp=46.75, chip_watts=39.337, cpu_temp=46.0,
+                                                 fans=(sensors.Fan("Fan 2", 1170),), gpu_watts=7.182, board_temp=43.5)
+    reader.close()
+    assert asked.closed
+    Asked.governor = Asked.monitor = lambda self: None
+    assert sensors.DriverReader(Asked()).read() == sensors.DriverValues()
 
 
 def test_the_driver_tool_asks_at_the_first_read_and_then_on_its_thread(tmp_path):

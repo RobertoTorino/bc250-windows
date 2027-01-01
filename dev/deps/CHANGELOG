@@ -1,3 +1,11 @@
+Changelog: 01-01-2027 17:41:15
+
+Added. The catalog of bc250-windows has ViGEmBus, the driver of Win Quickfix's Virtual Controller.
+
+Changelog: 01-01-2027 16:32:38
+
+Added. The catalog of bc250-windows names the suite's tools folder as the place of `vulkaninfo.exe`, where Win Quickfix now puts it, and no longer the GPU driver's folder.
+
 Changelog: 31-12-2026 22:42:28
 
 Fixed. The catalog has Win CEC Manager.

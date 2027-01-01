@@ -19,13 +19,12 @@ import ctypes
 import datetime
 import re
 import sys
-import threading
 import time
 import zoneinfo
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from bc250_core.sensors import DriverTool, driver_values
+from bc250_core import kmd
 
 # D3DKMT: KMTQAITYPE_ADAPTERTYPE and _ADAPTERPERFDATA; the adapter type's SoftwareDevice bit (Microsoft Basic Render)
 ADAPTER_TYPE, ADAPTER_PERFDATA = 15, 62
@@ -36,7 +35,6 @@ PDH_FMT_DOUBLE = 0x00000200
 PDH_MORE_DATA = 0x800007D2
 # An instance is "pid_<pid>_luid_<luid>_phys_<n>_eng_<n>_engtype_<type>": the engine is all but the process
 ENGINE = re.compile(r"luid_(\w+?)_phys_(\d+)_eng_(\d+)")
-CPU_EVERY = 6.0         # seconds between two reads of the CPU's temperature: each starts the driver's tool
 
 
 class _Luid(ctypes.Structure):
@@ -119,29 +117,16 @@ def gpu_temperature() -> float | None:
 
 
 class CpuTemperature:
-    """The CPU's temperature in °C, called at every sample. The driver's tool is asked at most every CPU_EVERY seconds,
-    on a thread, so its answer never holds up the window: a call gives the last value. None before the first answer,
-    when the last one is old (the portal was minimized) and without the driver."""
+    """The CPU's temperature in °C, called at every sample. The board's GPU driver is asked directly (core's kmd), without
+    its tool: that takes 0.02 ms, so there is no thread and no pause between two reads. None without the driver and
+    when its reading is not valid or not fresh."""
 
-    def __init__(self, tool: DriverTool | None = None, clock: Callable[[], float] = time.monotonic):
-        self.tool = tool or DriverTool()
-        self.clock = clock
-        self._value: float | None = None
-        self._read_at = self._asked_at = float("-inf")
-        self.thread: threading.Thread | None = None
-
-    def _ask(self) -> None:
-        self._value = driver_values(self.tool.lines("telemetry", "1", "1"), []).cpu_temp
-        self._read_at = self.clock()
+    def __init__(self, driver: kmd.Driver | None = None):
+        self.driver = driver or kmd.Driver()
 
     def __call__(self) -> float | None:
-        now = self.clock()
-        busy = self.thread is not None and self.thread.is_alive()
-        if not busy and now - self._asked_at >= CPU_EVERY - 0.1 and self.tool.cli.is_file():
-            self._asked_at = now
-            self.thread = threading.Thread(target=self._ask, name="cpu-temperature", daemon=True)
-            self.thread.start()
-        return self._value if now - self._read_at < 2 * CPU_EVERY else None
+        found = self.driver.monitor()
+        return found.cpu_temp if found else None
 
 
 class EngineCounters:

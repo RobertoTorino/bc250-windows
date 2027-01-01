@@ -70,6 +70,16 @@ def test_a_window_without_logs(qapp, tmp_path):
     window.close()
 
 
+def test_the_portal_stays_closed_during_a_series(window):
+    """The portal is closed before a series, so the way back to it does not start it during one."""
+    assert window.portal_stays_closed() == ""
+    window.preparing = True
+    assert window.portal_stays_closed() == "The portal stays closed during a series."
+    window.preparing, window.series = False, object()
+    assert window.portal_stays_closed() == "The portal stays closed during a series."
+    window.series = None
+
+
 def test_each_page_has_its_own_symbols(window):
     window.show()
     assert [button.text() for button in window.page_buttons] == ["Benchmark", "Previous", "Runs", "Compare", "Logs", "Driver"]

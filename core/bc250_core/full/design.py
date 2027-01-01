@@ -53,6 +53,7 @@ DIVIDER_W, DIVIDER_H, DIVIDER_GAP = 3, 46, 30           # the line between the t
 # What opens over the view, to be read from the couch (owner, 19-12-2026)
 POPUP_FONT, POPUP_TITLE, POPUP_CAPTION = 30, 42, 22
 POPUP_WIDTH = 900                                       # the widest text of an info symbol or a tooltip
+TIP_ALPHA = 180                                         # of 255: a tooltip is 70 % dark (owner, 01-01-2027)
 POPUP_ROW, POPUP_GLYPH, POPUP_RADIUS, POPUP_ROW_RADIUS = 68, 40, 18, 12
 POPUP_BUTTON_W = 220
 POPUP_PICTURE = 1400, 640                               # the preview of Print

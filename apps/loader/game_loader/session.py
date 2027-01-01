@@ -2,10 +2,11 @@
 """Runs beside a game, from its start to its end: the app's own program with --session and the game. It starts the game,
 writes the log, and listens to the controllers. Holding PS and Options for a second holds the game where it is, and
 once more lets it go on, without the window (owner, 19-12-2026). A game that starts without a controller gets a notice
-over it. Without a controller library the game runs all the same.
+over it. Without a controller library the game runs all the same. It also holds core's recording keys while the game
+runs (recorder.py): a video, a screenshot and a burst of screenshots (owner, 01-01-2027).
 How the game started and ended is in the app's own log too, which the window may write at the same time.
 
-It takes almost nothing from the game: it looks at the buttons four times a second, and at the processes only when the
+It takes almost nothing from the game: it looks at the buttons and the keys four times a second, and at the processes only when the
 program it started has ended. The game goes on when this process is ended."""
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core import applog, notice, pauses, pc_games, play
+from bc250_core import applog, notice, pauses, pc_games, play, recorder
 from bc250_core.gamelog import GameLog, exit_text
 from bc250_core.pc_games import Game
 from bc250_core.platform import app_data, outside_bundle
@@ -95,15 +96,24 @@ def _pad():
         del os.environ[LIGHT]           # the game starts without it
 
 
+def _record(game: Game):
+    """The recording keys of this game. An emulator's play mode holds them itself."""
+    return None if play.FLAG in game.arguments else recorder.Recorder(APP_ID, game.title, log=applog.result)
+
+
 def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
           clock: Callable[[], float] = time.monotonic, running: Callable[[list[Game]], dict] = pc_games.running,
-          change: Callable[[Game], None] = toggle, warning=None) -> int:
-    """Until the game has ended, also when its program was a launcher that started the game and left. Its exit code."""
-    chord, look = Chord(clock), 0.0
+          change: Callable[[Game], None] = toggle, warning=None, record=None) -> int:
+    """Until the game has ended, also when its program was a launcher that started the game and left. Its exit code.
+    *record*: the recording keys (core's recorder.Recorder), looked at with the process whose window is the game's."""
+    chord, look, pid = Chord(clock), 0.0, getattr(process, "pid", 0)
     while True:
         if process.poll() is not None and clock() >= look:
-            if not running([game]):
+            alive = running([game])
+            if not alive:
                 return process.returncode
+            if record is not None:          # the launcher left: the game's own process has the window
+                pid = next((getattr(one, "pid", pid) for found in alive.values() for one in found), pid)
             look = clock() + AGAIN
         if pad is not None:
             chord.feed(pad.events())
@@ -111,6 +121,8 @@ def watch(game: Game, process, pad, sleep: Callable[[float], None] = time.sleep,
                 change(game)
         if warning is not None:
             warning.tick(clock())
+        if record is not None:
+            record.tick(pid, clock())
         sleep(POLL)
 
 
@@ -118,8 +130,10 @@ def main(text: str) -> int:
     applog.setup(APP_ID, private=True)
     game, paused = unpack(text)
     pad = _pad()
-    # An emulator's play mode says it itself
-    warning = None if play.FLAG in game.arguments else notice.NoController(pad, applog.result)
+    # An emulator's play mode says it itself, and holds the recording keys itself
+    own = play.FLAG not in game.arguments
+    warning = notice.NoController(pad, applog.result) if own else None
+    record = _record(game)
     log = GameLog(run.log_file(), game.title, program=game.program.name, title="",
                   build=" ".join(part for part in (game.source, game.build) if part))
     try:
@@ -133,12 +147,16 @@ def main(text: str) -> int:
             return 1
         applog.result(f"{game.title} started.")
         began = time.monotonic()
-        status = watch(game, process, pad, warning=warning)
+        if record is not None:
+            record.begin()
+        status = watch(game, process, pad, warning=warning, record=record)
         level, how = exit_text(status)
         applog.result(f"{game.title} ended ({how}) after {time.monotonic() - began:.0f} s.", getattr(logging, level))
         log.end(status)
         return status
     finally:
+        if record is not None:
+            record.close()
         if warning is not None:
             warning.close()
         if pad is not None:

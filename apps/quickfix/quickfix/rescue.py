@@ -9,7 +9,9 @@ It reads each DualSense and DualSense Edge, on USB or Bluetooth, beside the game
     15 s    keeps Windows' last events in a file, then restarts the board (shutdown /r /f); two rumbles first
 
 It takes almost nothing from a game: it looks at each controller four times a second and drops the reports between.
-A controller that comes later is found within a few seconds."""
+A controller that comes later is found within a few seconds.
+
+The Virtual Controller (vc.py) lives in this process too, while it is turned on. It reads every report."""
 
 from __future__ import annotations
 
@@ -28,7 +30,7 @@ from pathlib import Path
 
 from bc250_core import applog, dualsense, hid, pc_games, platform, processes, programs, sharing, steam
 
-from . import APP_ID, APP_NAME, ROOT
+from . import APP_ID, APP_NAME, ROOT, vc
 
 FLAG = "--rescue"
 HOLD = {"ps", "create"}
@@ -256,11 +258,12 @@ class Service:
 
     def __init__(self, where: Path, log=print, paths=hid.paths, find=dualsense.find, open_pad=Pad,
                  clock: Callable[[], float] = time.monotonic, end: Callable[..., int] = end_game,
-                 keep: Callable[[Path], Path] = keep_events, again: Callable[[], bool] = restart) -> None:
+                 keep: Callable[[Path], Path] = keep_events, again: Callable[[], bool] = restart,
+                 virtuals=vc.Virtuals) -> None:
         self.where, self.log, self.paths, self.find, self.open_pad = where, log, paths, find, open_pad
         self.clock, self.end, self.keep, self.again = clock, end, keep, again
         self.pads: dict[str, Pad] = {}
-        self.watch = Watch(log)
+        self.watch, self.virtuals = Watch(log), virtuals(where, log)
         self.listed: list[str] | None = None
         self.looked = float("-inf")
 
@@ -284,6 +287,7 @@ class Service:
                 self.log(f"Controller found: {found.name} on {found.connection}.")
 
     def _gone(self, node: str) -> None:
+        self.virtuals.gone(node)
         self.pads.pop(node).close()
         self.watch.see(node, False, self.clock())
         self.log("Controller gone.")
@@ -292,6 +296,7 @@ class Service:
         if self.clock() - self.looked >= SCAN:
             self.looked = self.clock()
             self._scan()
+            self.virtuals.look({node: pad.found for node, pad in self.pads.items()})
         for node, pad in list(self.pads.items()):
             try:
                 held = pad.held()
@@ -316,6 +321,7 @@ class Service:
                     self.log("Windows refused the restart.")
 
     def close(self) -> None:
+        self.virtuals.close()
         for pad in self.pads.values():
             pad.close()
         self.pads.clear()

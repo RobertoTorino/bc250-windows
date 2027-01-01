@@ -11,6 +11,8 @@ Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS and 
 
 How to install and use it: [Win PCSX2 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/pcsx2/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). PCSX2 is a separate program (GPL-3.0), downloaded from its own release.

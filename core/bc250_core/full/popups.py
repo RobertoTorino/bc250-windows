@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What opens over the full-screen window, large enough to read from the couch (owner, 19-12-2026): the menu, the text
-of an info symbol, the tooltips and the dialogs. The dialogs are core's own, dressed here, so every other app keeps
+of an info symbol, the tooltips, which let the picture through, and the dialogs. The dialogs are core's own, dressed here, so every other app keeps
 them as they are. The file manager's window to choose a file or a folder is the system's."""
 
 from __future__ import annotations
@@ -32,8 +32,10 @@ def set_scale(scale: float) -> None:
     """FullWindow's scale, for all that opens from now on."""
     global _scale
     _scale = scale
+    dark = QColor(current_theme().window)       # a tooltip lets the picture under it through (owner, 01-01-2027)
     set_popups(Popups(px(design.POPUP_FONT), px(design.POPUP_WIDTH), f"{px(12)}px {px(18)}px", f"{px(28)}px {px(34)}px",
-                      px(design.POPUP_RADIUS), current_theme().window))
+                      px(design.POPUP_RADIUS), current_theme().window,
+                      f"rgba({dark.red()}, {dark.green()}, {dark.blue()}, {design.TIP_ALPHA})"))
 
 
 def fit_screen() -> None:

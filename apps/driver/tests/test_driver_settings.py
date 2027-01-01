@@ -1,40 +1,37 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The three driver settings the app changes: what it offers, what the elevated copy writes, Undo, and a driver that says
-no. The driver's tool and the registry are made up: no test changes either."""
+no. The driver's store and the registry are made up: no test changes either."""
 
 from __future__ import annotations
 
-import json
 import sys
 
 import pytest
 
-from bc250_core import applog
+from bc250_core import applog, kmd_settings
 from gpu_driver import APP_ID, driver_settings as ds
 from gpu_driver.__main__ import main
 
-FACTORY = {"DpmIdleMHz": 500, "DpmPowerCapW": 0, "OcTier": None, "CpuTempC": None, "DpmMaxMHz": 2000, "CuDisableWgp": None, "CuMode": 24, "FanProfile": 1, "FanMode": 1}
+DEFAULTS = {"DpmIdleMHz": 500, "DpmMaxMHz": 2000, "CuMode": 24}         # of the install, as read on Windows on BC-250
 BOARD = {"DpmMaxMHz": 1800, "CuDisableWgp": 16384, "CuMode": 40, "FanProfile": None, "FanMode": 0}
 
 
 class Tool:
-    """bc250kmd_cli.exe state, with *own* as what someone set. It refuses the names in *no*."""
+    """Core's kmd_settings, with *own* as what someone set. It refuses the names in *no*."""
 
-    def __init__(self, own=None, no=()):
-        self.own, self.no, self.calls = dict(BOARD if own is None else own), set(no), []
+    def __init__(self, own=None, no=(), catalog=kmd_settings.CATALOG):
+        self.own, self.no, self.catalog, self.calls = dict(BOARD if own is None else own), set(no), catalog, []
 
-    def __call__(self, *words):
-        if words[0] == "snapshot":
-            def part(value):
-                return {"status": "absent" if value is None else "ok", "value": value}
-            items = [{"path": "", "name": name, "kind": "setting", "override": part(value),
-                      "effective": part(FACTORY[name] if value is None else value)} for name, value in self.own.items()]
-            return json.dumps({"items": [*items, {"path": "", "name": "LastStage", "kind": "record", "record": part(1)}]})
-        self.calls.append(words)
-        if words[1] in self.no:
-            raise OSError("no")
-        self.own[words[1]] = int(words[2]) if words[0] == "set" else None
-        return ""
+    def read(self):
+        data = {name: value for name, value in self.own.items() if value is not None}
+        return kmd_settings.Store(self.catalog, {**data, "LastStage": 1}, DEFAULTS if self.catalog == kmd_settings.CATALOG else {})
+
+    def write(self, values):
+        for name, value in values.items():
+            self.calls.append(("clear", name) if value is None else ("set", name, str(value)))
+            if name in self.no:
+                raise OSError("no")
+            self.own[name] = value
 
 
 class Records:
@@ -57,9 +54,9 @@ class Records:
 @pytest.mark.parametrize("shown, words", [
     ({"DpmIdleMHz": 500, "DpmPowerCapW": 0, "OcTier": None, "CpuTempC": None}, ["500 MHz", "Off", "Off", "87 °C"]),
     ({"DpmIdleMHz": 0, "DpmPowerCapW": 120, "OcTier": 1, "CpuTempC": 95}, ["Off", "120 W", "Air cooling", "95 °C"]),
-    ({}, ["—"] * 4)])
+    ({}, ["—"] * 4)])                   # a driver of another catalog, that gives none of them a value
 def test_the_settings_that_are_only_shown(shown, words):
-    tool = Tool({**BOARD, **shown})
+    tool = Tool({**BOARD, **shown}, catalog=kmd_settings.CATALOG if shown else "other")
     now = ds.read(tool)
     assert now.shown == shown and not set(ds.SHOWN) & (set(now.own) | set(now.values) | set(ds.NAMES))
     assert [ds.shown_words(name, now.shown) for name in ds.SHOWN] == words
@@ -112,20 +109,26 @@ def test_a_driver_that_says_no_keeps_what_was_set():
     assert ds.apply("fan", "quiet", tool, records) == ds.NOT_BACK           # it refuses the way back too
     tool, records = Tool(no={"DpmMaxMHz"}), Records({"CuMode": 40})
 
-    def once(*words):
-        try:
-            return tool(*words)
-        except OSError:
-            tool.no.clear()
-            raise
-    assert ds.apply("clock", "1500", once, records) == ds.NOT_SET
+    class Once:
+        read = tool.read
+
+        @staticmethod
+        def write(values):
+            try:
+                tool.write(values)
+            except OSError:
+                tool.no.clear()
+                raise
+    assert ds.apply("clock", "1500", Once, records) == ds.NOT_SET
     assert tool.own == BOARD and records.back == {"CuMode": 40}
 
 
 def test_nothing_changes_without_an_answer_or_a_record():
-    def silent(*_words):
-        return "{}"
-    assert ds.apply("clock", "1500", silent, Records()) == ds.NOT_READ
+    class Silent:
+        @staticmethod
+        def read():
+            raise OSError("no driver")
+    assert ds.apply("clock", "1500", Silent, Records()) == ds.NOT_READ
 
     class Full(Records):
         def keep_undo(self, own):

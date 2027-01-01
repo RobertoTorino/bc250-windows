@@ -12,6 +12,8 @@ suite's apps. BC-250 Board Test and BC-250 Quickfix are always installed with it
 
 How to install and use it: [Portal in the wiki](https://robertotorino.github.io/bc250-windows/portal/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

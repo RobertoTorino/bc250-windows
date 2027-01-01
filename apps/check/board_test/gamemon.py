@@ -11,8 +11,8 @@ game-logs (gamecfg.LOG_DIR):
 * the game's processes (core's processes: the game and every process under it) and their share of the CPU (their
   times from GetProcessTimes) and of the GPU (the GPU Engine counter of each of their processes)
 * the CPU's load and clock, the memory free and the GPU's load as Task Manager has them (core's sensors)
-* the GPU's clock, temperature, power and voltage, the fan, the TSI and board temperatures and the GPU's memory in
-  use, from the driver's tool bc250kmd_cli.exe (telemetry 1 100 and dpm), as test 41 reads them
+* the GPU's clock, temperature, power and voltage, the fan and the TSI and board temperatures from the board's GPU
+  driver, asked directly without its tool (core's kmd), and the GPU's memory in use from Windows' own counters
 * the frame rate from PresentMon's console program, when it is there (Win Quickfix installs it): it records the
   game's own process to a CSV of its own, and the FPS of each sample comes from the frames since the one before.
   Without PresentMon, or when it records nothing, the session is recorded without FPS and the JSON says why.
@@ -36,7 +36,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 
-from bc250_core import applog, gamelog, processes, sensors
+from bc250_core import applog, gamelog, kmd, processes, sensors
 from bc250_core.platform import NO_WINDOW, app_data, outside_bundle, private, suite_data
 from bc250_core.steam import find_steam
 
@@ -45,7 +45,6 @@ from . import APP_ID, ROOT, SUITE, gamecfg, gamecheck, steamlines
 FIELDS = ["elapsed_s", "fps", "game_cpu_pct", "game_gpu_pct", "cpu_pct", "gpu_pct", "sclk_mhz", "gpu_temp_c",
           "gpu_power_w", "vddgfx_mv", "vram_used_mib", "shared_used_mib", "fan_rpm", "tsi_c", "board_c",
           "cpu_mhz_avg", "mem_avail_mib"]
-CLI = Path(os.environ.get("ProgramFiles") or r"C:\Program Files") / "amdgpu-wddm" / "tools" / "bc250kmd_cli.exe"
 TOOLS = suite_data(SUITE) / "tools"         # where Win Quickfix puts the outside tools
 PRESENTMON = "presentmon.exe"
 PM_SESSION = "bc250-gamemon"                # PresentMon's trace session, stopped by name at the end
@@ -55,9 +54,7 @@ TOOL_TIMEOUT = 5
 LOG_FILE = "gamemon.log"
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 _PID = re.compile(r"^pid_(\d+)_")
-_KV = re.compile(r"(\w+)=(\S+)")
-_SMU_MV = re.compile(r"\bgfx (\d+) mV\b")        # "gfx 824 mV 500 MHz", or "gfx 824 mV no clock" at idle
-_SHARED = re.compile(r"shared system (\d+)")
+MIB = 1048576
 
 Run = Callable[..., subprocess.CompletedProcess]
 log = applog.logger(APP_ID)
@@ -155,63 +152,34 @@ def gpu_by_process(engines: dict[str, float]) -> dict[int, float]:
     return {pid: float(sensors.gpu_load(values) or 0) for pid, values in per_engine.items()}
 
 
-# --- The driver's tool ------------------------------------------------------------------------------------------
+# --- The board's GPU driver --------------------------------------------------------------------------------------
 
-def kv(line: str) -> dict[str, str]:
-    """The key=value pairs of one of the tool's lines."""
-    return {m[1]: m[2] for m in _KV.finditer(line)}
-
-
-def _float(values: dict[str, str], key: str) -> float | None:
-    try:
-        return float(values[key])
-    except (KeyError, ValueError):
-        return None
+def _float(value: float | None) -> float | None:
+    return None if value is None else float(value)
 
 
-class DriverTool:
-    """bc250kmd_cli.exe, the GPU driver's tool, which a user without an administrator may run: telemetry 1 100 gives
-    the dpm, fan and vram lines of test 41, dpm the SMU's own voltage of the GPU, vram the shared memory's size."""
+class DriverReader:
+    """The board's GPU driver asked directly (core's kmd), without its tool: the governor's clock, temperature, power,
+    load and the SMU's own voltage of the GPU, and the hardware monitor's fan and two temperatures, as test 41 reads
+    them. The sizes of the GPU's memory are Windows' own. Every reading is None without the board's driver."""
 
-    def __init__(self, cli: Path = CLI, run: Run = subprocess.run):
-        self.cli = cli
-        self.run = run
-
-    def lines(self, *args: str) -> list[str]:
-        if not self.cli.is_file():
-            return []
-        try:
-            done = self.run([str(self.cli), *args], capture_output=True, text=True, timeout=TOOL_TIMEOUT,
-                            check=False, creationflags=NO_WINDOW)
-        except (OSError, subprocess.SubprocessError):
-            return []
-        return (done.stdout or "").splitlines() if done.returncode == 0 else []
+    def __init__(self, driver: kmd.Driver | None = None,
+                 sizes: Callable[[], tuple[int, int] | None] = sensors.vram_sizes):
+        self.driver = driver or kmd.Driver()
+        self.sizes = sizes
 
     def read(self) -> dict[str, float | None]:
-        lines = self.lines("telemetry", "1", "100")
-        dpm = kv(next((ln for ln in reversed(lines) if ln.startswith("dpm ")), ""))
-        fan = kv(next((ln for ln in reversed(lines) if ln.startswith("fan ")), ""))
-        vram = kv(next((ln for ln in reversed(lines) if ln.startswith("vram ")), ""))
-        smu = next((m for ln in self.lines("dpm") if ln.startswith("smu metrics:") and (m := _SMU_MV.search(ln))),
-                   None)
-        return {"sclk_mhz": _float(dpm, "gfx_mhz"), "gpu_temp_c": _float(dpm, "temperature_c"),
-                "gpu_power_w": _float(dpm, "power_w"), "gpu_busy_pct": _float(dpm, "busy_pct"),
-                "vddgfx_mv": float(smu[1]) if smu else None,
-                "vram_used_mib": _float(vram, "local_resident_mb"),
-                "shared_used_mib": _float(vram, "aperture_resident_mb"),
-                "fan_rpm": _float(fan, "rpm"), "tsi_c": _float(fan, "tsi_c"), "board_c": _float(fan, "board_c")}
+        power, board = self.driver.governor(), self.driver.monitor() or kmd.Monitor(None, None)
+        clock, temperature, watts, busy, volts = ((power.mhz, power.temperature, power.chip_watts, power.busy,
+                                                   power.gpu_mv) if power else (None,) * 5)
+        return {"sclk_mhz": _float(clock), "gpu_temp_c": temperature, "gpu_power_w": watts, "gpu_busy_pct": busy,
+                "vddgfx_mv": _float(volts), "fan_rpm": _float(max((rpm for _number, rpm in board.fans), default=None)),
+                "tsi_c": board.cpu_temp, "board_c": board.board_temp}
 
     def budget(self) -> dict[str, float]:
-        """The limits a session is judged against: the VRAM's (local_limit_mb) and the shared memory's (vram's
-        sizes line), in MiB."""
-        found: dict[str, float] = {}
-        vram = kv(next((ln for ln in self.lines("telemetry", "1", "100") if ln.startswith("vram ")), ""))
-        if limit := _float(vram, "local_limit_mb"):
-            found["vram_total_mib"] = limit
-        for line in self.lines("vram"):
-            if line.startswith("sizes ") and (m := _SHARED.search(line)):
-                found["shared_total_mib"] = int(m[1]) / 1048576
-        return found
+        """The limits a session is judged against, in MiB: the GPU's own memory and the RAM it may take beside it."""
+        own, shared = self.sizes() or (0, 0)
+        return {name: size / MIB for name, size in (("vram_total_mib", own), ("shared_total_mib", shared)) if size}
 
 
 # --- The samples ------------------------------------------------------------------------------------------------
@@ -219,16 +187,16 @@ class DriverTool:
 class Sampler:
     """One sample of the board and the game's share in it. Tests pass their own readers."""
 
-    COUNTERS = ("cpu_base", "cpu_performance", "gpu_engine")
+    COUNTERS = ("cpu_base", "cpu_performance", "gpu_engine", "gpu_dedicated", "gpu_shared")
 
     def __init__(self, counters: sensors.Counters | None = None, cpu: sensors.CpuLoad | None = None,
-                 ram: Callable[[], tuple[int, int] | None] = sensors.memory, driver: DriverTool | None = None,
+                 ram: Callable[[], tuple[int, int] | None] = sensors.memory, driver: DriverReader | None = None,
                  times: Callable[[int], int | None] = process_time, cpus: int | None = None,
                  clock: Callable[[], float] = time.monotonic):
         self.counters = counters or sensors.Counters({k: sensors.COUNTERS[k] for k in self.COUNTERS})
         self.cpu = cpu or sensors.CpuLoad()
         self.ram = ram
-        self.driver = driver or DriverTool()
+        self.driver = driver or DriverReader()
         self.times = times
         self.cpus = cpus or os.cpu_count() or 1
         self.clock = clock
@@ -257,6 +225,8 @@ class Sampler:
             "cpu_mhz_avg": reading.cpu_mhz,
             "mem_avail_mib": (reading.ram[1] - reading.ram[0]) / 1048576 if reading.ram else None}
         row.update(driver)
+        for name, counter in (("vram_used_mib", "gpu_dedicated"), ("shared_used_mib", "gpu_shared")):
+            row[name] = sum(values[counter].values()) / MIB if values.get(counter) else None
         return row
 
     def close(self) -> None:

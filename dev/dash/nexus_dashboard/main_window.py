@@ -3,6 +3,7 @@
 apps of the checkout, then the suite's tours and icons) and Test local apps (the suite's portal and
 apps from the checkout, and its wiki), and what happened below. A click on an app's tile starts it with its run.ps1,
 in a process group of its own, and says where its log is; a click on a tool's tile opens its dialog on the checkout.
+A right click on a tile opens its menu: Open, and Shortcut to Desktop for a development app (shortcuts.py).
 A tile is greyed out where it does not run here: an app without its run.ps1, the tours without their scripts, the
 icons without icons/categories.toml. Test local apps came from Nexus Release Tool's Test on this board (owner, 04-11-2026: the release tool is the release, the dashboard
 the place for working on the suite)."""
@@ -14,12 +15,14 @@ import subprocess
 from pathlib import Path
 
 from PyQt6.QtCore import QEvent, Qt, QTimer, QUrl
-from PyQt6.QtGui import QDesktopServices, QPixmap
+from PyQt6.QtGui import QCursor, QDesktopServices, QPixmap
 from PyQt6.QtNetwork import QLocalSocket
 from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow,
                              QMessageBox, QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
+from bc250_core import applog
 from bc250_core.exit_keys import ExitKeys
+from bc250_core.full import glyphs, popups
 from bc250_core.instance import server_name
 from bc250_core.nexus import checkout_stamp
 from bc250_core.platform import private
@@ -27,7 +30,7 @@ from bc250_core.theme import header_font, muted
 from bc250_core.widgets import InfoButton, Terminal, current_theme
 
 from . import APP_NAME, CHECKOUT, LOGO_PATH
-from . import local
+from . import local, shortcuts
 from .bigview import (GAP, HEADER_GAP, HINT_FONT, KEYS_FONT, MARGIN, MARGIN_BOTTOM, MARGIN_TOP, OUTPUT_H, ROW_GAP,
                       TILE_W, TITLE_FONT, BigTile, SymbolButton, close_glyph, minimize_glyph, rule_style, scale_for,
                       tab_style)
@@ -54,6 +57,8 @@ ABOUT = ("<p>One place for the tools for working on the suite.</p>"
          "tools/record-tour.sh and record-app-tour.sh, in Git Bash.</li>"
          "<li><b>Convert icons</b> makes a category's icons from your images with tools/sync_icons.py.</li></ul>"
          "<p>A tile turns gray where it does not run here.</p>"
+         "<p>A right click on a tile opens its menu. <b>Open</b> does what a click does. <b>Shortcut to Desktop</b> puts "
+         "a development app's icon on the Desktop, which starts it from this checkout.</p>"
          "<p>The <b>Test local apps</b> tab starts the suite's portal and apps as they are in this "
          "checkout, so you can try them before their release. Its last icon serves the suite's wiki from the "
          "checkout.</p>")
@@ -136,11 +141,15 @@ class Tile:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, root: Path = CHECKOUT, starter=start, open_file=None, start_local=start_local):
+    def __init__(self, root: Path = CHECKOUT, starter=start, open_file=None, start_local=start_local,
+                 desktop: Path | None = None, shortcut=shortcuts.add):
         """*root*: the checkout, which is the suite; *starter* starts a dev app (checkout.start); *open_file* opens a
-        video (its own program); *start_local* starts an app or a wiki under Test local apps."""
+        video (its own program); *start_local* starts an app or a wiki under Test local apps; *desktop* is the Desktop
+        folder and *shortcut* puts a dev app's shortcut there (shortcuts.add)."""
         super().__init__()
         self.root = root
+        self.desktop = desktop
+        self.shortcut = shortcut
         self.starter = starter
         self.start_local = start_local
         self.open_file = open_file or (lambda path: QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))))
@@ -327,6 +336,9 @@ class MainWindow(QMainWindow):
             if key in TAB_KEYS:
                 self.change_tab(TAB_KEYS[key])
                 return True
+            if key == Qt.Key.Key_Menu and isinstance(watched, BigTile):
+                self.open_menu(watched)
+                return True
             if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and isinstance(watched, QAbstractButton):
                 watched.click()
                 return True
@@ -374,6 +386,7 @@ class MainWindow(QMainWindow):
         found.setToolTip(tile.off or tile.tooltip)
         found.setEnabled(not tile.off)
         found.clicked.connect(lambda _=False, t=tile: self.click(t))
+        found.menu_requested.connect(lambda f=found: self.open_menu(f))
         found.installEventFilter(self)
         return found
 
@@ -387,6 +400,7 @@ class MainWindow(QMainWindow):
                             " ".join(("python -m", target.module, *target.args)) + f" in {private(target.folder)}" +
                             (f"\nopens {target.url}" if target.url else ""))
             tile.clicked.connect(lambda _=False, t=target: self.run_local(t))
+            tile.menu_requested.connect(lambda f=tile: self.open_menu(f))
             tile.installEventFilter(self)
             found.append(tile)
         old, self.local_apps = self.local_apps, found
@@ -399,6 +413,54 @@ class MainWindow(QMainWindow):
         for tile in new:
             tile.set_scale(self.scale)
         self.reflow(force=True)
+
+    # --- a tile's menu ----------------------------------------------------------------------------------------
+    def desktop_folder(self) -> Path:
+        if self.desktop is None:
+            self.desktop = shortcuts.desktop_dir()
+        return self.desktop
+
+    def shortcut_off(self, found: BigTile) -> str:
+        """Why *found* has no shortcut to put on the Desktop now; "" when it has."""
+        data = found.data
+        if not isinstance(data, Tile):
+            # The installed app's shortcut has this name, and the portal's Icons on Desktop removes and adds those
+            return "The installed app's shortcut has this name, and the portal looks after those."
+        if data.app is None:
+            return "This tool opens inside the dashboard, so it has no program of its own to start."
+        if data.off:
+            return data.off
+        if shortcuts.link(self.desktop_folder(), data.app).is_file():
+            return "It is on the Desktop already."
+        return ""
+
+    def tile_menu(self, found: BigTile) -> popups.Menu:
+        """A tile's menu, as the portal's tile has it: Open, which does what a click does, and Shortcut to Desktop.
+        What cannot be done now is grayed out, and its tooltip says why."""
+        menu = popups.Menu(self)
+        menu.add(glyphs.play, "Open", found.click).setEnabled(found.isEnabled())
+        off = self.shortcut_off(found)
+        entry = menu.add(glyphs.add, "Shortcut to Desktop", lambda: self.add_shortcut(found.data.app))
+        entry.setEnabled(not off)
+        entry.setToolTip(off)
+        menu.setToolTipsVisible(True)
+        return menu
+
+    def open_menu(self, found: BigTile) -> None:
+        """At the mouse after a right click, in the tile's middle after the Menu key."""
+        menu = self.tile_menu(found)
+        menu.popup(QCursor.pos() if found.underMouse() else found.mapToGlobal(found.rect().center()))
+        menu.setActiveAction(menu.actions()[0])
+
+    def add_shortcut(self, app: DevApp) -> None:
+        try:
+            made = self.shortcut(self.desktop_folder(), app, self.root)
+        except (OSError, RuntimeError) as exc:
+            self.output.appendPlainText(f"{app.name}: the shortcut could not be made ({exc})")
+            return
+        applog.change(f"Shortcut to Desktop: {app.name}")
+        self.output.appendPlainText(f"{app.name} has a shortcut on the Desktop ({private(made)}). It starts the app "
+                                    f"from {private(app.folder)}.")
 
     # --- a click ----------------------------------------------------------------------------------------------
     def click(self, tile: Tile) -> None:

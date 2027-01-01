@@ -753,6 +753,8 @@ README_MD = '''<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 How to install and use it: [@APP_NAME@ in the wiki](@WIKI@apps/@NAME@/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

@@ -95,6 +95,18 @@ def test_the_notice_about_the_controller_runs_beside_the_game():
     assert told == [100.0, 100.0 + session.POLL]
 
 
+def test_the_recording_keys_are_looked_at_beside_the_game():
+    """With the process whose window is the game's: the program that was started, then what a launcher left."""
+    clock, seen = Clock(), []
+    record = type("Record", (), {"tick": lambda _self, pid, now: seen.append(pid)})()
+    process = Process(3)
+    process.pid = 41
+    left = type("Detail", (), {"pid": 77})()
+    looks = [{"game": [left]}, {}]
+    session.watch(GAME, process, None, clock.sleep, clock, lambda _games: looks.pop(0), None, None, record)
+    assert seen[:2] == [41, 41] and seen[-1] == 77 and not looks
+
+
 def test_a_launcher_that_left_is_not_the_games_end():
     clock, looks = Clock(), [{"game": [1]}, {"game": [1]}, {}]
     began = clock.now

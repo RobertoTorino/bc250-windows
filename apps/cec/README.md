@@ -11,6 +11,8 @@ Turn the TV on and off, switch it to the board and set its volume, over HDMI-CEC
 
 How to install and use it: [Win CEC Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/cec/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 17:13:24
+
+Added. A right click on a tile, or the Menu key, opens its menu: Open, and Shortcut to Desktop. The shortcut is the one a development app's own `install.ps1` makes, so it starts the app from the checkout without a terminal. The entry is gray for the tools that open inside the dashboard, for the apps under Test local apps and for a shortcut that is there already.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

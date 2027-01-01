@@ -11,6 +11,8 @@ Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, an
 
 How to install and use it: [Win RPCS3 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/rpcs3/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). RPCS3 is a separate program (GPL-2.0). The app downloads it from its own

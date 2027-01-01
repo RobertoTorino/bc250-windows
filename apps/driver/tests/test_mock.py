@@ -34,20 +34,21 @@ def test_nothing_in_the_app_can_change_the_board():
             assert not FORBIDDEN & set(names), f"{path.name}, line {node.lineno}: {names}"
 
 
-def test_the_settings_touch_three_settings_and_the_apps_own_key(monkeypatch):
-    """One program, the driver's tool, with "state" before every word. Only five names of the driver, and one key."""
+def test_the_settings_touch_three_settings_and_the_apps_own_key():
+    """Only five names of the driver go to core's writer, which knows the rule of each, and one key of the app's own.
+    The app itself starts no program for them."""
     from types import SimpleNamespace
 
+    from bc250_core import kmd_settings
     from gpu_driver import driver_settings as ds
-    ran = []
-    monkeypatch.setattr(ds, "tool", lambda: Path("bc250kmd_cli.exe"))
-    monkeypatch.setattr(ds.subprocess, "run", lambda argv, **_: ran.append(argv) or SimpleNamespace(returncode=0, stdout=""))
-    ds.write({**dict.fromkeys(ds.NAMES, 1), "Other": 1})
-    assert ran == [["bc250kmd_cli.exe", "state", "set", name, "1"] for name in ds.NAMES]
+    wrote = []
+    ds.write({**dict.fromkeys(ds.NAMES, 1), "Other": 1}, SimpleNamespace(write=wrote.append))
+    assert wrote == [dict.fromkeys(ds.NAMES, 1)]
     assert set(ds.NAMES) == {"DpmMaxMHz", "CuDisableWgp", "CuMode", "FanProfile", "FanMode"}
+    assert set(ds.NAMES + ds.SHOWN) <= set(kmd_settings.SETTINGS)
     assert ds.KEY.endswith("win-gpu-driver") and ds.RUNNING.startswith(ds.KEY)
     source = (PACKAGE / "driver_settings.py").read_text(encoding="utf-8")
-    assert source.count("subprocess.run(") == 1 and "Popen" not in source and "shell=" not in source
+    assert "subprocess" not in source and "Popen" not in source and "shell=" not in source and "bc250kmd_cli" not in source
 
 
 def test_the_mock_imports_nothing_of_windows():

@@ -1,3 +1,11 @@
+Changelog: 01-01-2027 15:22:19
+
+Added. The app reads the CPU's temperature from the board's GPU driver itself, without the driver's tool `bc250kmd_cli.exe`.
+
+Changelog: 01-01-2027 14:41:38
+
+Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.
+
 Changelog: 01-01-2027 00:42:08
 
 Release 0.26.0.

@@ -313,13 +313,15 @@ that install, the Development tab's tile opens it too.
     driver. The CPU's temperature comes from the board's own GPU driver, every six seconds. With another driver the CPU
     part has no temperature. A value the board does not report is left out of the line.
 
-- **Install all updates**, a symbol at the top, is active when the notice names any app. An orange badge on it says how
+- **Install all updates**, a symbol at the top, is active when the notice names any app. It is orange then, and gray
+  when there is nothing to update. An orange badge on it says how
   many, and its tooltip says what it does. Click it to install them all, updates and reinstalls, one after the
   other. The portal asks once, with the list. It warns when one of them changes the board. The next one waits until the one before has ended. While the batch runs, the badge shows which one of how many it is at, for
   example **2/5**. When one install fails, the others go on. At the end, the portal names those that failed,
   and Install in their tiles' menus tries again. When an installer does not end, **Refresh**
   can stop waiting. That stops the rest of the batch too.
 - **Install all apps**, a symbol at the top, is active when the open category has apps that are not installed yet.
+  It is orange then, and gray when every app of the category is installed.
   Its tooltip says how many. Click it to install them one after the other, the same way as **Install all updates**.
   You get one question with the list and the board warning. The badge
   shows which one of how many. The symbol is grayed out once every app of the category is installed. So a portal

@@ -314,7 +314,7 @@ class Screen:
     device: str                         # \\.\DISPLAY1
     name: str                           # from its EDID
     maker: str                          # the EDID's three letters
-    width: int                          # its preferred mode
+    width: int                          # its preferred mode, as its EDID states it
     height: int
     hz: float
 
@@ -326,9 +326,39 @@ def maker_code(number: int) -> str:
     return "".join(chr(64 + letter) for letter in letters) if all(1 <= letter <= 26 for letter in letters) else ""
 
 
+def edid_mode(edid: bytes) -> tuple[int, int, float]:
+    """The preferred mode an EDID states, as (width, height, Hz): its first detailed timing. (0, 0, 0.0) where it has
+    none."""
+    timing = edid[54:72]
+    clock = int.from_bytes(timing[:2], "little") * 10_000 if len(timing) == 18 else 0
+    if not clock:
+        return 0, 0, 0.0
+    width, h_blank = timing[2] | (timing[4] & 0xF0) << 4, timing[3] | (timing[4] & 0x0F) << 8
+    height, v_blank = timing[5] | (timing[7] & 0xF0) << 4, timing[6] | (timing[7] & 0x0F) << 8
+    return (width, height, clock / ((width + h_blank) * (height + v_blank))) if width and height else (0, 0, 0.0)
+
+
+def _edid(path: str) -> bytes:
+    """The EDID Windows keeps of the monitor with the device path *path*, as \\\\?\\DISPLAY#XMD0030#5&41a81d0&0&UID1#{...};
+    empty where it has none."""
+    parts = path.removeprefix("\\\\?\\").split("#")
+    if len(parts) < 3:
+        return b""
+    try:
+        import winreg
+        place = "SYSTEM\\CurrentControlSet\\Enum\\" + "\\".join(parts[:3]) + "\\Device Parameters"
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, place) as key:
+            found = winreg.QueryValueEx(key, "EDID")[0]
+    except (ImportError, OSError):
+        return b""
+    return found if isinstance(found, bytes) else b""
+
+
 def screens() -> list[Screen]:
     """The active screens with their name, maker and preferred mode. No serial number is read. OSError as
-    built_in_screens() has it."""
+    built_in_screens() has it. The preferred mode is the EDID's own, from the copy Windows keeps: Windows' own answer
+    (DisplayConfig's preferred mode) was 640x480 at 59.94 Hz for a TV whose EDID says 3840x2160 at 60 Hz, with the
+    board's GPU driver (Windows on BC-250, 01-01-2027)."""
     import ctypes
     user32 = _user32()
     paths, gdi_name = _active_paths(user32)
@@ -339,23 +369,15 @@ def screens() -> list[Screen]:
                     ("maker", ctypes.c_uint16), ("product", ctypes.c_uint16), ("connector", ctypes.c_uint32),
                     ("name", ctypes.c_wchar * 64), ("path", ctypes.c_wchar * 128)]
 
-    class Preferred(ctypes.Structure):                  # DISPLAYCONFIG_TARGET_PREFERRED_MODE, 80 bytes
-        _fields_ = [("type", ctypes.c_uint32), ("size", ctypes.c_uint32), ("adapter", ctypes.c_uint32 * 2),
-                    ("id", ctypes.c_uint32), ("width", ctypes.c_uint32), ("height", ctypes.c_uint32),
-                    ("pixel_rate", ctypes.c_uint64), ("h_sync", ctypes.c_uint32 * 2), ("v_sync", ctypes.c_uint32 * 2),
-                    ("sizes", ctypes.c_uint32 * 4), ("standard", ctypes.c_uint32), ("lines", ctypes.c_uint32)]
-
     def ask(kind: int, made, path):
         found = made(type=kind, size=ctypes.sizeof(made), id=path.target_id)
         found.adapter[:] = path.target_adapter.low, path.target_adapter.high & 0xFFFFFFFF
         return made() if user32.DisplayConfigGetDeviceInfo(ctypes.byref(found)) else found
     listed = []
     for path in paths:
-        name, mode = ask(2, TargetName, path), ask(3, Preferred, path)
-        up, down = mode.v_sync
+        name = ask(2, TargetName, path)
         maker = maker_code(name.maker) if name.flags & 4 else ""                  # edidIdsValid
-        listed.append(Screen(gdi_name(path), name.name.strip(), maker, mode.width, mode.height,
-                             up / down if down else 0.0))
+        listed.append(Screen(gdi_name(path), name.name.strip(), maker, *edid_mode(_edid(name.path))))
     return listed
 
 

@@ -254,8 +254,12 @@ def test_the_screens_names_as_windows_has_them(desktop):
     assert found and all(screen.device.startswith("\\\\.\\DISPLAY") and screen.width > 0 for screen in found)
 
 
+MI_TV = bytes(54) + bytes.fromhex("08e80030f2705a80b0588a00baa84200001e") + bytes(56)   # an EDID with its first timing alone
+
+
 def test_a_screens_name_maker_and_preferred_mode(monkeypatch):
-    """Windows' answers with the test's own values: one screen that has them, and one that gives no name or mode."""
+    """Windows' answers with the test's own values: one screen that has them, and one that gives no name or mode.
+    The mode is the EDID's, here the Mi TV's of Windows on BC-250 (its timing alone, no serial number)."""
     import ctypes
 
     class User32:
@@ -271,21 +275,28 @@ def test_a_screens_name_maker_and_preferred_mode(monkeypatch):
 
         def DisplayConfigGetDeviceInfo(self, asked):  # noqa: N802
             found = asked._obj
-            assert found.size == ctypes.sizeof(found) == {1: 84, 2: 420, 3: 80}[found.type]
+            assert found.size == ctypes.sizeof(found) == {1: 84, 2: 420}[found.type]
             if found.type == 1:
                 found.gdi = f"\\\\.\\DISPLAY{found.id + 1}"
             elif found.id == 8:
                 return 31                                       # ERROR_GEN_FAILURE
-            elif found.type == 2:
-                found.flags, found.maker, found.name = 5, 0xD94D, "BRAVIA"
             else:
-                found.width, found.height = 3840, 2160
-                found.v_sync[:] = 60000, 1000
+                found.flags, found.maker, found.name = 5, 0xD94D, "BRAVIA"
+                found.path = "\\\\?\\DISPLAY#SNY0001#5&1&0&UID7#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}"
             return 0
+    asked = []
     monkeypatch.setattr(platform, "_user32", User32)
+    monkeypatch.setattr(platform, "_edid", lambda path: asked.append(path) or (MI_TV if "SNY0001" in path else b""))
     assert platform.screens() == [platform.Screen("\\\\.\\DISPLAY1", "BRAVIA", "SNY", 3840, 2160, 60.0),
                                   platform.Screen("\\\\.\\DISPLAY2", "", "", 0, 0, 0.0)]
-    assert platform.maker_code(0) == ""
+    assert platform.maker_code(0) == "" and asked[0].startswith("\\\\?\\DISPLAY#SNY0001#")
+
+
+def test_the_preferred_mode_is_the_edids_first_timing():
+    """Windows said 640x480 at 59.94 Hz for this TV, whose EDID says 3840x2160 at 60 Hz (owner's board, 01-01-2027)."""
+    assert platform.edid_mode(MI_TV) == (3840, 2160, 60.0)
+    assert platform.edid_mode(b"") == platform.edid_mode(bytes(128)) == platform.edid_mode(MI_TV[:60]) == (0, 0, 0.0)
+    assert platform._edid("") == platform._edid("\\\\?\\DISPLAY#NONE0000#no-such-monitor#{0}") == b""
 
 
 def test_a_window_and_its_monitor_as_windows_has_them(monkeypatch):

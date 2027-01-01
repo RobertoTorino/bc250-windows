@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What the board does during a run, read by the app itself once a second (owner, 19-12-2026: the same readings as on
 Bazzite, and nothing beside the game). The GPU's come every GPU_EVERY seconds (a test of the owner's, 20-12-2026: does a
-question to the driver hold a frame up?), and a reading between has none. One answer of the board's GPU driver tool has the GPU's load, clock and temperature,
-its own power and the whole chip's. The CPU, the memory and the drive the game is on come from Windows.
+question to the driver hold a frame up?), and a reading between has none. One answer of the board's GPU driver, asked
+directly without its tool (core's kmd, 01-01-2027), has the GPU's load, clock and temperature, its own power and the
+whole chip's. The CPU, the memory and the drive the game is on come from Windows.
 
 Measured 18-12-2026: Bazzite's GPU power is the graphics part, 14 W where the whole chip took 41 to 46 W, so here it is the
-answer's gfx part. Bazzite's edge sensor is the SMU's graphics temperature, so here it is the smu metrics line's, not the
-dpm line's own sensor. The load is the driver's running average of the GPU's busy share."""
+answer's gfx part. Bazzite's edge sensor is the SMU's graphics temperature, so here it is the SMU table's, not the
+governor's own sensor. The load is the driver's running average of the GPU's busy share."""
 
 from __future__ import annotations
 
@@ -17,7 +18,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from bc250_core.sensors import Counters, CpuLoad, DriverTool, memory, nvme_temperatures
+from bc250_core import kmd
+from bc250_core.sensors import Counters, CpuLoad, memory, nvme_temperatures
 
 from . import board
 
@@ -30,16 +32,10 @@ GROUPS = (("GPU", ("GPU load", "GPU clock", "GPU temp", "GPU memory")), ("CPU", 
 READINGS, FRAMETIMES = "_readings_", "_frametimes_"      # in the name of a run's readings, and of its frame times
 GB = 1024 ** 3
 PAGE = 4096                                         # bytes in a page of Windows on this processor
-GPU_EVERY = 5                                       # s between two questions to the driver's tool, which Windows starts each time
+GPU_EVERY = 5                                       # s between two questions to the GPU driver
 TEMP_EVERY = 10                                     # s between two looks at the CPU's and the drive's temperature
 NEEDED = ("GPU power", "GPU clock", "GPU temp")     # no run counts without them; a drive may give no temperature
 Sample = tuple[float | None, ...]                   # the time, then COLUMNS' values
-_DPM = re.compile(r"\bdpm\s+(\d+) MHz")
-_LOAD = re.compile(r"\bbusy\s+[\d.]+% avg\s+([\d.]+)%")
-_CHIP = re.compile(r"\bpower\s+([\d.]+) W")
-_GFX = re.compile(r"\(gfx\s+([\d.]+) W")
-_TEMP = re.compile(r"^smu metrics:.*?\bgfx \d+ mV (?:no clock|\d+ MHz) ([\d.]+) C")
-_CPU_TEMP = re.compile(r"\btsi_c=([\d.]+)")
 
 
 def drive(place: Path) -> str:
@@ -47,12 +43,12 @@ def drive(place: Path) -> str:
     return place.drive if re.fullmatch(r"[A-Za-z]:", place.drive) else ""
 
 
-def gpu(lines: list[str]) -> tuple[float | None, float | None, float | None, float | None, float | None]:
-    """(load, MHz, °C, the GPU's watts, the chip's watts) from the driver tool's dpm answer."""
-    line = next((line for line in reversed(lines) if _DPM.search(line)), "")
-    smu = next((line for line in lines if _TEMP.search(line)), "")
-    found = (_LOAD.search(line), _DPM.search(line), _TEMP.search(smu), _GFX.search(line), _CHIP.search(line))
-    return tuple(float(match[1]) if match else None for match in found)      # type: ignore[return-value]
+def gpu(found: kmd.Governor | None) -> tuple[float | None, float | None, float | None, float | None, float | None]:
+    """(load, MHz, °C, the GPU's watts, the chip's watts) from the driver's answer; all None without one."""
+    if found is None:
+        return None, None, None, None, None
+    return (found.busy_avg, float(found.mhz) if found.mhz else None, found.smu_temp, found.gpu_watts,
+            found.chip_watts)
 
 
 class _PageFile(ctypes.Structure):                  # ENUM_PAGE_FILE_INFORMATION, in pages
@@ -84,19 +80,19 @@ def counters(letter: str) -> Counters:
 class Reader:
     """One run's readings, opened for it and closed after it. Tests pass their own sources."""
 
-    def __init__(self, tool: DriverTool, letter: str, opened: Callable[[str], Counters] = counters,
+    def __init__(self, driver: kmd.Driver, letter: str, opened: Callable[[str], Counters] = counters,
                  cpu: Callable[[], int | None] | None = None, ram: Callable[[], tuple[int, int] | None] = memory,
                  swap: Callable[[], int | None] = page_files, nvme: Callable[[], list[int]] = nvme_temperatures) -> None:
-        self.tool, self.counters = tool, opened(letter)
+        self.driver, self.counters = driver, opened(letter)
         self.cpu = cpu or CpuLoad().read                    # counts from now, not from the run before
         self.ram, self.swap, self.nvme = ram, swap, nvme
-        self.asked: float | None = None                     # when the driver's tool gave the GPU's
+        self.asked: float | None = None                     # when the driver gave the GPU's
         self.warm: tuple[float, float | None, float | None] | None = None      # the CPU's and the drive's, and when
 
     def read(self, time: float) -> Sample:
         due = self.asked is None or time - self.asked >= GPU_EVERY
         self.asked = time if due else self.asked
-        load, mhz, temp, watts, chip = gpu(self.tool.lines("dpm") if due else [])
+        load, mhz, temp, watts, chip = gpu(self.driver.governor() if due else None)
         values = self.counters.values()
         ram, swap = self.ram(), self.swap()
         cpu_temp, ssd_temp = self._temps(time)
@@ -106,12 +102,11 @@ class Reader:
                 None if idle is None else min(100.0, max(0.0, 100 - idle)), ssd_temp)
 
     def _temps(self, time: float) -> tuple[float | None, float | None]:
-        """The CPU's own sensor from the driver's fan line, and the warmest NVMe drive: each a question of its own, so not
-        every second."""
+        """The CPU's own sensor from the driver's hardware monitor, and the warmest NVMe drive: each a question of its
+        own, so not every second."""
         if self.warm is None or time - self.warm[0] >= TEMP_EVERY:
-            cpu = next((match for line in self.tool.lines("telemetry", "1", "1")
-                        if line.startswith("fan ") and (match := _CPU_TEMP.search(line))), None)
-            self.warm = time, float(cpu[1]) if cpu else None, max(self.nvme(), default=None)
+            board = self.driver.monitor()
+            self.warm = time, board.cpu_temp if board else None, max(self.nvme(), default=None)
         return self.warm[1:]
 
     def close(self) -> None:

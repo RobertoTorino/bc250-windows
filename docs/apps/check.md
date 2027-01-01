@@ -465,10 +465,9 @@ programs from elsewhere:
 | `vkcube.exe` | 60, and 41 as a light load | The Vulkan SDK |
 | `PresentMon.exe` | Games, a game's frame rate | [PresentMon releases](https://github.com/GameTechDev/PresentMon/releases) |
 | `speedtest.exe` | 44 | [Ookla Speedtest CLI](https://www.speedtest.net/apps/cli) |
-| `vulkaninfo.exe` | 47 | The GPU driver's package, in `C:\Program Files\amdgpu-wddm\tools` |
+| `vulkaninfo.exe` | 20 and 47 | [LunarG's Vulkan Runtime](https://vulkan.lunarg.com/sdk/home#windows). A GPU driver with Vulkan installs it too |
 
-Win Board Test finds a program on the `PATH` or anywhere under `%LOCALAPPDATA%\bc250-windows-suite\tools`. Test 47
-also looks in the driver's tools folder.
+Win Board Test finds a program on the `PATH` or anywhere under `%LOCALAPPDATA%\bc250-windows-suite\tools`.
 
 ## Comparing CU and core unlocks
 

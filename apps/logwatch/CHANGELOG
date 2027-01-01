@@ -1,3 +1,15 @@
+Changelog: 01-01-2027 15:39:14
+
+Added. The service reads the GPU driver's log from the driver itself, without the driver's tool `bc250kmd_cli.exe`, and asks only for the lines since its last look. A look took 55 ms and a program's start, and takes less than a millisecond now. A driver that is loaded again is read from its first line.
+
+Changelog: 01-01-2027 15:04:53
+
+Added. The background service reads the board's GPU driver itself, without the driver's tool `bc250kmd_cli.exe`.
+
+Changelog: 01-01-2027 14:41:38
+
+Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.
+
 Changelog: 01-01-2027 00:42:08
 
 Release 0.10.0.

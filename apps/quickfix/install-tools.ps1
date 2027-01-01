@@ -8,13 +8,15 @@
 #   powershell -ExecutionPolicy Bypass -File install-tools.ps1 -SpeedTest # Ookla's speedtest CLI
 #   powershell -ExecutionPolicy Bypass -File install-tools.ps1 -StressNg  # stress-ng, Win Core Unlock's load
 #   powershell -ExecutionPolicy Bypass -File install-tools.ps1 -Prime95   # Prime95, Win Core Unlock's longer burn-in
+#   powershell -ExecutionPolicy Bypass -File install-tools.ps1 -Vulkaninfo # vulkaninfo, which lists the Vulkan devices
 #   powershell -ExecutionPolicy Bypass -File install-tools.ps1 -All       # every group, no questions
 # memtest_vulkan, vkpeak and PresentMon come from their latest GitHub release, checked against the SHA-256 GitHub lists
 # for it. stress-ng is Cygwin's build: only its 12 files, from the packages Cygwin's package list (setup.ini) names,
 # each checked against the SHA-512 listed there. Prime95 is the release on mersenne.org's download page, checked
 # against the SHA-256 listed there. These two are updated when a newer release is listed: .release in their folder
-# names the downloads unpacked there.
-param([switch]$Bins, [switch]$SpeedTest, [switch]$StressNg, [switch]$Prime95, [switch]$All, [string]$ToolsDir = '')
+# names the downloads unpacked there. vulkaninfo comes from the Vulkan Runtime files of LunarG's newest release, checked
+# against the SHA-256 LunarG lists: the program and the Vulkan loader it was built with, in their own folder.
+param([switch]$Bins, [switch]$SpeedTest, [switch]$StressNg, [switch]$Prime95, [switch]$Vulkaninfo, [switch]$All, [string]$ToolsDir = '')
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -29,6 +31,9 @@ $P95Page = 'https://www.mersenne.org/download/'
 # The release this script knows, for when the download page can't be read
 $P95Known = [pscustomobject]@{ Url = 'https://download.mersenne.ca/gimps/v30/30.19/p95v3019b20.win64.zip'
   Name = 'p95v3019b20.win64.zip'; Sha = 'd9475f2ff3f4a6a701abc49a86a66126cb48abd10bda6fa87039d98fa8756bca' }
+# LunarG names its newest release here, and lists each file of a release with its SHA-256
+$LunarGLatest = 'https://vulkan.lunarg.com/sdk/latest/windows.txt'
+$LunarGFiles = 'https://sdk.lunarg.com/sdk'
 $Tar = Join-Path $env:SystemRoot 'System32\tar.exe'
 if (-not $ToolsDir) { $ToolsDir = Join-Path $env:LOCALAPPDATA 'bc250-windows-suite\tools' }
 $Headers = @{ 'User-Agent' = 'win-quickfix'; 'Accept' = 'application/vnd.github+json' }
@@ -159,8 +164,31 @@ function Install-Prime95 {
     Say "Installed $d\prime95.exe" }
   finally { Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue } }
 
-if ($All) { $Bins = $true; $SpeedTest = $true; $StressNg = $true; $Prime95 = $true }
-if (-not ($Bins -or $SpeedTest -or $StressNg -or $Prime95)) {
+# The Vulkan Runtime files of LunarG's newest release: the download's address and the SHA-256 LunarG lists for it
+function Vulkan-Runtime {
+  $agent = @{ 'User-Agent' = 'win-quickfix' }
+  $v = "$(Invoke-RestMethod $LunarGLatest -Headers $agent -TimeoutSec 30)".Trim()
+  if ($v -notmatch '^\d+(\.\d+){3}$') { throw "LunarG did not name its newest release." }
+  $n = "VulkanRT-X64-$v-Components.zip"
+  $s = Invoke-RestMethod "$LunarGFiles/sha/$v/windows/$n.json" -Headers $agent -TimeoutSec 30
+  [pscustomobject]@{ Url = "$LunarGFiles/download/$v/windows/$n"; Name = $n; Sha = $(if ("$($s.sha)" -match '^[0-9a-f]{64}$') { "$($s.sha)" } else { '' }) } }
+
+function Install-Vulkaninfo {
+  $w = Found 'vulkaninfo'; if ($w) { Say "vulkaninfo is there already: $w"; return }
+  $a = Vulkan-Runtime
+  $t = New-Temp
+  try { $z = Join-Path $t $a.Name; Get-Checked $a $z 'LunarG'; Expand-Archive $z -DestinationPath (Join-Path $t 'x')
+    $exe = @(Get-ChildItem (Join-Path $t 'x') -Recurse -Filter 'vulkaninfo.exe' | Where-Object { $_.Directory.Name -eq 'x64' })[0]
+    if (-not $exe -or -not (Test-Path (Join-Path $exe.DirectoryName 'vulkan-1.dll'))) { throw "$($a.Name) holds no x64\vulkaninfo.exe with its vulkan-1.dll." }
+    # The program, the Vulkan loader it was built with and their license. Nothing goes into Windows' own folders
+    $d = Tool-Dir 'vulkaninfo'
+    foreach ($f in 'vulkaninfo.exe', 'vulkan-1.dll') { Copy-Item (Join-Path $exe.DirectoryName $f) $d }
+    $license = Join-Path $exe.Directory.Parent.FullName 'VulkanRT-License.txt'; if (Test-Path $license) { Copy-Item $license $d }
+    Set-Release $d $a.Name; Say "Installed $d\vulkaninfo.exe" }
+  finally { Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue } }
+
+if ($All) { $Bins = $true; $SpeedTest = $true; $StressNg = $true; $Prime95 = $true; $Vulkaninfo = $true }
+if (-not ($Bins -or $SpeedTest -or $StressNg -or $Prime95 -or $Vulkaninfo)) {
   Say "Binaries: memtest_vulkan, vkpeak and PresentMon, the latest GitHub releases, into $ToolsDir"
   Write-Host '    memtest_vulkan: GPU load and a VRAM error check in test 41'
   Write-Host '    vkpeak: GPU score in test 42, GPU load in test 41 when memtest_vulkan is missing'
@@ -174,9 +202,13 @@ if (-not ($Bins -or $SpeedTest -or $StressNg -or $Prime95)) {
   $StressNg = Ask 'Install stress-ng?'
   Say "Prime95: the latest release from mersenne.org, into $ToolsDir"
   Write-Host '    Prime95: Win Core Unlock''s longer burn-in (load tool prime95). No Board Test test uses it.'
-  $Prime95 = Ask 'Install Prime95?' }
+  $Prime95 = Ask 'Install Prime95?'
+  Say "vulkaninfo: from LunarG's Vulkan Runtime files, into $ToolsDir"
+  Write-Host '    vulkaninfo: the Vulkan devices in test 20 and the feature matrix in test 47'
+  $Vulkaninfo = Ask 'Install vulkaninfo?' }
 if ($Bins) { Install-Memtest; Install-Vkpeak; Install-PresentMon }
 if ($SpeedTest) { Install-Speedtest }
 if ($StressNg) { Install-StressNg }
 if ($Prime95) { Install-Prime95 }
+if ($Vulkaninfo) { Install-Vulkaninfo }
 Say 'Done.'

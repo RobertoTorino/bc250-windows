@@ -171,7 +171,7 @@ class OverlayWindow(QWidget):
         self.values["gpu"].setToolTip("" if reading.gpu_load is not None else
                                       "No GPU load. Windows has no GPU Engine counters for the graphics driver.")
         self.values["gpu_volt"].setToolTip("" if reading.gpu_mv else
-                                           "No reading. The board's driver reports it through bc250kmd_cli.exe.")
+                                           "No reading. The board's GPU driver reports it.")
         self.values["fan"].setToolTip("\n".join(f"{f.label}: {f.rpm} RPM" for f in reading.fans)
                                       or "No fan reports a speed.")
         self.values["vram"].setToolTip("" if reading.vram is None or reading.vram[1] else
@@ -179,7 +179,7 @@ class OverlayWindow(QWidget):
         for key in AMD_ROWS:
             self.values[key].setToolTip("" if getattr(reading, "chip_watts" if key == "chip" else key) is not None
                                         else "No reading. AMD's graphics driver reports it through atiadlxx.dll, "
-                                             "the board's driver through bc250kmd_cli.exe.")
+                                             "and on the board its own GPU driver does.")
         self.values["gpu_temp"].setToolTip("" if reading.gpu_temp is not None else
                                            "No reading. The graphics driver reports no temperature.")
         self.values["nvme_temp"].setToolTip("" if reading.nvme_temp is not None else "No NVMe drive reports one.")

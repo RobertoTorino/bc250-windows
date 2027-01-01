@@ -26,7 +26,7 @@ small zip over SMALL_LIMIT stops the build: something of the packages is in it t
 An app with a native core (native/Cargo.toml, Win PS Remote Play's Rust module) is built with it. The module is
 built and installed in this Python first (tools/build_native.sh), goes in as a hidden import at the app's version,
 and FFmpeg's notice names the FFmpeg linked into it. An app's binaries.toml pins the third-party programs it carries
-(Win PS Remote Play's SDL3.dll): each download is checked against its SHA-256, the file goes beside the program's
+(Win PS Remote Play's SDL3.dll, Win Quickfix's ViGEmBus setup): each download is checked against its SHA-256, the file goes beside the program's
 modules and its license into the notices. A program of the app's own in C++ (native/<name>/CMakeLists.txt, Win Game
 Benchmark's bc250bench.exe) is built with CMake and Visual Studio's compiler, and goes there too. From a checkout,
 
@@ -306,9 +306,13 @@ def fetch_binaries(src: Path, dest: Path, download=_download) -> list[tuple[str,
             archive.unlink()
             raise SystemExit(f"{entry['url']} does not match its pin in {BINARIES} (got {got[:16]}...)")
         file, license_file = dest / entry["file"], dest / f"{Path(entry['file']).stem}-{entry['license']}"
-        with zipfile.ZipFile(archive) as zf:
-            file.write_bytes(zf.read(entry["file"]))
-            license_file.write_bytes(zf.read(entry["license"]))
+        if archive.suffix == ".zip":
+            with zipfile.ZipFile(archive) as zf:
+                file.write_bytes(zf.read(entry["file"]))
+                license_file.write_bytes(zf.read(entry["license"]))
+        else:                                   # the file itself: its license is in the app's folder
+            file.write_bytes(archive.read_bytes())
+            license_file.write_bytes((src / entry["license"]).read_bytes())
         found.append((entry["name"], file, license_file))
     return found
 
@@ -399,9 +403,13 @@ def write_zip(root: Path, top: str, dest: Path, epoch: int, without: frozenset[P
 
 def shared_of(program: Path, own: set[str]) -> list[Path]:
     """The files of a built *program* that are not the app's: everything in _internal/ but what is named in *own* (its
-    package, images, core, its native module) and base_library.zip, which PyInstaller writes anew for each program."""
+    package, images, core, its native module), base_library.zip, which PyInstaller writes anew for each program, and a
+    package's RECORD. That one can differ in every build: it has the checksum of the start programs pip makes for a
+    package, as invoke's inv.exe, and those are never the same twice. Win SFTP Manager took the whole release at every
+    update for it (ticket 171)."""
     internal = program / "_internal"
     return [path for path in sorted(internal.rglob("*")) if path.is_file()
+            and not (path.name == "RECORD" and path.parent.name.endswith(".dist-info"))
             and path.relative_to(internal).parts[0].split(".")[0] not in own
             and path.relative_to(internal).parts[0] not in own | {"base_library.zip"}]
 

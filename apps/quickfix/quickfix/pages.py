@@ -19,7 +19,7 @@ from bc250_core.platform import launch_in_terminal, open_path, private
 from bc250_core.theme import STATE_COLORS
 from bc250_core.widgets import about
 
-from . import APP_NAME, __version__, perflog, rescue, state
+from . import APP_NAME, __version__, perflog, rescue, state, vc
 from .catalog import BY_KEY
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/quickfix/"
@@ -63,7 +63,7 @@ class ToolsPage(QuickfixPage):
                  folder: Path | None = None, opener: Callable[[str], bool] = open_path) -> None:
         super().__init__("tools", TOOLS_INFO)
         self.launch, self.script, self.folder, self.opener = launch, script, folder, opener
-        self.tools = [*(tool for group in state.GROUPS for tool in group.tools), state.VULKAN_SDK, *state.BUILT_IN]
+        self.tools = [*(tool for group in state.GROUPS for tool in group.tools), state.VULKAN_SDK]
         self.boxes = {tool.command: ValueBox(tool.command) for tool in self.tools}
         self.all_button = ActionButton("Install all", "Every missing tool", "Installs every group, in a terminal")
         self.all_button.clicked.connect(lambda _checked=False: self.install("-All"))
@@ -205,7 +205,7 @@ class RescuePage(QuickfixPage):
         self.armed = armed or (lambda: rescue.link().is_file())
         self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
         self.on_button = ActionButton("Turn on", "Rescue", "Starts Rescue, now and after every sign-in", colored=True)
-        self.off_button = ActionButton("Turn off", "Rescue", "Stops Rescue, and it no longer starts by itself", colored=True)
+        self.off_button = ActionButton("Turn off", "Rescue", "Stops Rescue and the Virtual Controller, and they no longer start by themselves", colored=True)
         self.on_button.clicked.connect(lambda _checked=False: self.turn(True))
         self.off_button.clicked.connect(lambda _checked=False: self.turn(False))
         self.contents = rows(list(self.boxes.values()), [self.on_button, self.off_button])
@@ -239,4 +239,77 @@ class RescuePage(QuickfixPage):
         self.say(said, logging.ERROR)
 
 
-PAGES: dict[str, Callable[[], QuickfixPage]] = {"tools": ToolsPage, "perflog": FrameRatePage, "rescue": RescuePage}
+# --------------------------------------------------------------------------------------- Virtual Controller
+VC_INFO = ("The <b>Virtual Controller</b> lets games that don't know the DualSense use it. Windows gets a second controller "
+           "that those games do know. Your DualSense or DualSense Edge works it, and its rumble comes back to your "
+           "hands.<br><br>"
+           "It needs the driver <b>ViGEmBus</b>, which comes with this app. <b>Install</b> starts its setup. Windows asks "
+           "for an administrator.<br><br>"
+           "<b>Turn on</b> plugs it in, now and after every sign-in. It is part of Rescue's program, so Rescue is turned "
+           "on with it. <b>Turn off</b> unplugs it, and Rescue goes on.")
+VC_HINT = "Games get a controller they know, and your DualSense works it."
+
+
+class VirtualControllerPage(QuickfixPage):
+    BOXES = ("ViGEmBus", "Virtual Controller", "Controllers")
+
+    def __init__(self, on: Callable[[], str] = vc.turn_on, off: Callable[[], str] = vc.turn_off,
+                 bus: Callable[[], str] = vc.bus_path, wanted: Callable[[], bool] = vc.wanted,
+                 plugged: Callable[[], bool] = vc.plugged, running: Callable[[], bool] = rescue.running,
+                 find: Callable[[], list] = dualsense.find, launch: Callable[[str], None] = launch_in_terminal,
+                 script: Path | None = None) -> None:
+        super().__init__("vc", VC_INFO)
+        self.switch, self.bus, self.wanted, self.plugged = {True: on, False: off}, bus, wanted, plugged
+        self.running, self.find, self.launch, self.script = running, find, launch, script
+        self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
+        self.on_button = ActionButton("Turn on", "Virtual Controller", "Plugs it in, now and after every sign-in", colored=True)
+        self.off_button = ActionButton("Turn off", "Virtual Controller", "Unplugs it. Rescue goes on", colored=True)
+        self.install_button = ActionButton("Install", "ViGEmBus", "Installs the driver that comes with this app, in a terminal")
+        self.on_button.clicked.connect(lambda _checked=False: self.turn(True))
+        self.off_button.clicked.connect(lambda _checked=False: self.turn(False))
+        self.install_button.clicked.connect(lambda _checked=False: self.install())
+        self.contents = rows(list(self.boxes.values()), [self.on_button, self.off_button, self.install_button])
+
+    def refresh(self) -> None:
+        there, wanted, plugged, found = bool(self.bus()), self.wanted(), self.plugged(), self.find()
+        runs, script = self.running(), self.script or state.script(name=state.VIGEMBUS)
+        driver, virtual, pads = (self.boxes[caption] for caption in self.BOXES)
+        driver.set_value("Installed" if there else "Missing", "The driver that plugs in the Virtual Controller",
+                         OK if there else WARN)
+        virtual.set_value("Plugged in" if plugged else "Off" if not wanted else "Waiting" if runs and not found
+                          else "Stopped",
+                          "Games can use it" if plugged else "Games see your controller only" if not wanted
+                          else "For a controller" if runs and not found else "It is turned on, but it is not plugged in",
+                          OK if plugged else WARN if wanted else None)
+        pads.set_value(str(len(found)), "DualSense and DualSense Edge, on USB or Bluetooth", OK if found else None)
+        self.on_button.setEnabled(there and not (wanted and runs and (plugged or not found)))
+        self.off_button.setEnabled(wanted or plugged)
+        self.install_button.setText("Installed" if there else "Install")
+        self.install_button.setEnabled(script is not None and not there)
+        self.hint = ("Install ViGEmBus first. Windows asks for an administrator." if not there
+                     else "Connect a controller to use it." if wanted and runs and not found else VC_HINT)
+
+    def turn(self, on: bool) -> None:
+        applog.action(f"Turn the Virtual Controller {'on' if on else 'off'}")
+        try:
+            said = self.switch[on]()
+        except (OSError, RuntimeError) as error:
+            said = str(error)
+        if not said:
+            applog.change(f"Virtual Controller: {'on' if on else 'off'}")
+        self.refresh()
+        self.say(said, logging.ERROR)
+
+    def install(self) -> None:
+        script = self.script or state.script(name=state.VIGEMBUS)
+        if script is None:
+            return
+        applog.action("Install ViGEmBus in a terminal")
+        try:
+            self.launch(f"& '{str(script).replace(chr(39), chr(39) * 2)}'")
+        except (OSError, RuntimeError) as exc:
+            self.say(str(exc), logging.ERROR)
+
+
+PAGES: dict[str, Callable[[], QuickfixPage]] = {"tools": ToolsPage, "perflog": FrameRatePage, "rescue": RescuePage,
+                                               "vc": VirtualControllerPage}

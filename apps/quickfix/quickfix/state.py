@@ -13,6 +13,7 @@ from pathlib import Path
 
 SUITE = "bc250-windows-suite"
 SCRIPT = "install-tools.ps1"
+VIGEMBUS = "install-vigembus.ps1"        # the Virtual Controller's driver
 
 
 @dataclass(frozen=True)
@@ -46,12 +47,13 @@ GROUPS: tuple[Group, ...] = (
     Group("-Prime95", "Prime95", "The latest release from mersenne.org, checked against the SHA-256 listed there.", (
         Tool("prime95", "Prime95", "no test: Win Core Unlock's longer burn-in (load tool prime95)"),
     )),
+    Group("-Vulkaninfo", "vulkaninfo", "From LunarG's Vulkan Runtime files, checked against the SHA-256 LunarG lists.", (
+        Tool("vulkaninfo", "vulkaninfo", "20 (Vulkan devices), 47 (Vulkan feature matrix)"),
+    )),
 )
 # Not installed here: vkcube comes with LunarG's Vulkan SDK, which has an installer and a license of its own.
 VULKAN_SDK = Tool("vkcube", "Vulkan SDK", "60 (VKCube), 41 (light GPU load, the last resort)")
 VULKAN_SDK_URL = "https://vulkan.lunarg.com/sdk/home#windows"
-# Comes with the GPU driver's package, in its tools folder.
-BUILT_IN = (Tool("vulkaninfo", "GPU driver", "47 (Vulkan feature matrix)"),)
 
 
 def tools_dir(local: Path | None = None) -> Path:
@@ -59,15 +61,9 @@ def tools_dir(local: Path | None = None) -> Path:
     return (local or Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))) / SUITE / "tools"
 
 
-def driver_tools(program_files: Path | None = None) -> Path:
-    """The GPU driver's tools folder, where test 47 also looks for vulkaninfo."""
-    return (program_files or Path(os.environ.get("ProgramFiles", r"C:\Program Files"))) / "amdgpu-wddm" / "tools"
-
-
-def find_tool(command: str, folder: Path | None = None, path: str | None = None,
-              program_files: Path | None = None) -> str:
-    """Where the tests would find *command*: PATH, then anywhere under the tools folder (Find-Tool); vulkaninfo also in
-    the driver's tools folder. "" when it is not there."""
+def find_tool(command: str, folder: Path | None = None, path: str | None = None) -> str:
+    """Where the tests would find *command*: PATH, then anywhere under the tools folder (Find-Tool). "" when it is not
+    there."""
     found = shutil.which(f"{command}.exe", path=path if path is not None else os.environ.get("PATH", ""))
     if found:
         return found
@@ -76,22 +72,18 @@ def find_tool(command: str, folder: Path | None = None, path: str | None = None,
         for candidate in sorted(folder.rglob(f"{command}.exe")):
             if candidate.is_file():
                 return str(candidate)
-    if command == "vulkaninfo":
-        candidate = driver_tools(program_files) / "vulkaninfo.exe"
-        if candidate.is_file():
-            return str(candidate)
     return ""
 
 
-def script(beside: Path | None = None) -> Path | None:
-    """install-tools.ps1: beside the program in a release (PyInstaller's folder), else in the app's folder."""
+def script(beside: Path | None = None, name: str = SCRIPT) -> Path | None:
+    """The script *name*: beside the program in a release (PyInstaller's folder), else in the app's folder."""
     if beside:
         folders = [beside]
     else:
         folders = [Path(sys._MEIPASS)] if hasattr(sys, "_MEIPASS") else []
         folders.append(Path(__file__).resolve().parent.parent)
     for folder in folders:
-        candidate = folder / SCRIPT
+        candidate = folder / name
         if candidate.is_file():
             return candidate
     return None

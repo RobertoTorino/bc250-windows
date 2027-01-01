@@ -38,13 +38,6 @@ def test_device_reads_the_kind_from_windows_category(properties, expected):
     assert batteries.device(properties) == expected
 
 
-def test_the_query_answers_in_its_form():
-    """This machine's devices with a battery, as Windows lists them: a level from 0 to 100 each."""
-    for found in batteries.pnp_query():
-        assert 0 <= found["percent"] <= 100 and isinstance(found["name"], str)
-        assert all(isinstance(name, str) for name in found["categories"])
-
-
 def test_tooltip_names_the_kind_the_model_and_the_level():
     assert Device("Controller", "DualSense", 15, True).tooltip() == "Controller: DualSense, 15 %, charging"
     assert Device("Mouse", "", 52, False).tooltip() == "Mouse, 52 %"

@@ -11,6 +11,8 @@ Finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes 
 
 How to install and use it: [Win Garbage Remover in the wiki](https://robertotorino.github.io/bc250-windows/apps/garbage/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

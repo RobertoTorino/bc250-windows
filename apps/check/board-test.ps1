@@ -42,7 +42,6 @@ for ($i = 0; $i -lt $Rest.Count; $i++) { $a = $Rest[$i]
 if ($Interval -lt 1) { '-Interval must be a whole number of at least 1 second.'; exit 1 }
 if ($SaveBaseline -and $Bench -le 0) { '-SaveBaseline only works together with -Bench.'; exit 1 }
 if ($DiskWrite -lt 0 -or $DiskWrite -gt 256) { '-DiskWrite must be a whole number of GiB between 1 and 256.'; exit 1 }
-$Cli = Join-Path $env:ProgramFiles 'amdgpu-wddm\tools\bc250kmd_cli.exe'
 $Guid = '{bc250acf-1f1e-4c0d-9a51-0b0c250acf01}'
 $script:Err = $false; $script:Warn = $false; $script:Tests = [ordered]@{}
 
@@ -68,10 +67,9 @@ function Event-Text { param($e) $t = ("$($e.Message)" -replace '\s+', ' ').Trim(
 function Is-Admin { (New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
 # A program's output as lines of text. What it writes to its error stream is output too, not a failure of the test.
 function Run-Tool { param([string]$Exe, [string[]]$a) $ErrorActionPreference = 'Continue'; @(& $Exe @a 2>&1 | ForEach-Object { "$_" }) }
-function Run-Cli { param([string[]]$a) if (Test-Path $Cli) { Run-Tool $Cli $a } else { @() } }
-# The CPU temperature from the driver's cpu readback, which needs an administrator. While the driver is busy it
-# refuses the readback and prints its older value with the line "NOT read on the last message": $null then
-function Read-CpuTemp { param([string[]]$Lines = @(Run-Cli @('cpu', 'readback')))
+# The CPU temperature from the driver's CPU readback (Read-Cpu), which needs an administrator. While the driver is busy
+# it gives its older value, with the line "NOT read on the last message": $null then
+function Read-CpuTemp { param([string[]]$Lines = @(Read-Cpu))
   if (@($Lines | Where-Object { $_ -match 'NOT read on the last message' }).Count) { return $null }
   $v = @($Lines | Where-Object { $_ -match '^cpu: \d+ mV.*, ([\d.]+) C\s*$' })[0]
   if ($v -and $v -match ', ([\d.]+) C\s*$') { [double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture) } }
@@ -81,34 +79,273 @@ function Get-Events { param([string]$Provider, [int[]]$Id, [int]$Days = 14, [int
   @(Get-WinEvent -FilterHashtable $f -MaxEvents $Max -ErrorAction SilentlyContinue)
 }
 # ---- the board's hardware monitor -------------------------------------------------------------------------------
-# The tests read the sensors, clocks and power only through these functions. Today they ask upstream's driver tool;
-# a kernel driver of our own can take its place here later without a change to the tests.
-# The key=value pairs of a tool line, as a hashtable
-function Get-Kv { param([string]$Line) $h = @{}; foreach ($m in [regex]::Matches($Line, '(\w+)=(\S+)')) { $h[$m.Groups[1].Value] = $m.Groups[2].Value }; $h }
-# One reading: Dpm (the GPU clock governor), Fan (the hardware monitor) and Vram, each a hashtable; $null without the tool
+# The tests read the sensors, clocks and power only through these functions. They ask the board's GPU driver itself
+# (owner, 01-01-2027: no reading starts the driver's tool): one call of Windows, D3DKMTEscape, with the driver's own
+# layout of each answer. The layouts are upstream's driver/kmd/bc250kmd_escape.h at the commit bc250-windows-driver pins,
+# the same as core's kmd.py: $KmdDpm and $KmdHwmon hold kmd.py's fields with their offsets, and a test compares them.
+# Both reads are open to every user and touch no hardware: the driver answers from a copy it keeps.
+$KmdSource = @'
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class Bc250Kmd {
+  [StructLayout(LayoutKind.Sequential)] struct Adapter { public uint Handle; public uint LuidLow; public int LuidHigh; public uint Sources; public int Precise; }
+  [StructLayout(LayoutKind.Sequential)] struct Enum2 { public uint Count; public IntPtr Adapters; }
+  [StructLayout(LayoutKind.Sequential)] struct Query { public uint Handle; public int Type; public IntPtr Data; public uint Size; }
+  [StructLayout(LayoutKind.Sequential)] struct Escape { public uint Adapter; public uint Device; public int Type; public uint Flags; public IntPtr Data; public uint Size; public uint Context; }
+  [DllImport("gdi32.dll")] static extern int D3DKMTEnumAdapters2(ref Enum2 found);
+  [DllImport("gdi32.dll")] static extern int D3DKMTQueryAdapterInfo(ref Query query);
+  [DllImport("gdi32.dll")] static extern int D3DKMTEscape(ref Escape call);
+  [DllImport("gdi32.dll")] static extern int D3DKMTCloseAdapter(ref uint handle);
+  [DllImport("gdi32.dll")] static extern int D3DKMTQueryStatistics(IntPtr data);
+  // The driver's log question (command 12), as core's kmd.Log has it: its size, where the first line wanted goes, where
+  // the count of lines and the next line to ask for come back, where the lines begin, a line's size and its text
+  const int LogSize = 10812, LogFirst = 24, LogReturned = 40, LogNext = 44, LogLines = 60, LogLine = 168, LogText = 8;
+  // The CPU question (command 29), as core's kmd.Cpu has it: its size, where the operation goes, where the driver's
+  // generation comes back and where a readback hands it in again
+  const int CpuSize = 296, CpuOp = 24, CpuGeneration = 272, CpuExpected = 280;
+  static uint board; static uint luidLow; static int luidHigh;
+  // What Windows' graphics adapter says to a question of *type*, in *size* bytes; null when it refuses
+  static byte[] Info(uint handle, int type, int size) {
+    IntPtr data = Marshal.AllocHGlobal(size);
+    try {
+      for (int i = 0; i < size; i++) Marshal.WriteByte(data, i, 0);
+      Query query = new Query(); query.Handle = handle; query.Type = type; query.Data = data; query.Size = (uint)size;
+      if (D3DKMTQueryAdapterInfo(ref query) != 0) return null;
+      byte[] found = new byte[size]; Marshal.Copy(data, found, 0, size); return found;
+    } finally { Marshal.FreeHGlobal(data); }
+  }
+  // The BC-250's own GPU (PCI 1002:13FE), opened once and kept; 0 on another machine. No other driver is ever asked
+  static uint Board() {
+    if (board != 0) return board;
+    Enum2 found = new Enum2();
+    if (D3DKMTEnumAdapters2(ref found) != 0 || found.Count == 0) return 0;
+    int each = Marshal.SizeOf(typeof(Adapter));
+    found.Adapters = Marshal.AllocHGlobal(each * (int)found.Count);
+    try {
+      if (D3DKMTEnumAdapters2(ref found) != 0) return 0;
+      for (int i = 0; i < found.Count; i++) {
+        uint handle = (uint)Marshal.ReadInt32(found.Adapters, i * each);
+        byte[] ids = Info(handle, 31, 28);      // KMTQAITYPE_PHYSICALADAPTERDEVICEIDS: the vendor at 4, the device at 8
+        if (board == 0 && ids != null && BitConverter.ToUInt32(ids, 4) == 0x1002 && BitConverter.ToUInt32(ids, 8) == 0x13FE) {
+          board = handle; luidLow = (uint)Marshal.ReadInt32(found.Adapters, i * each + 4); luidHigh = Marshal.ReadInt32(found.Adapters, i * each + 8);
+        } else D3DKMTCloseAdapter(ref handle);
+      }
+    } finally { Marshal.FreeHGlobal(found.Adapters); }
+    return board;
+  }
+  // A read sent to the driver, which fills *data* with its answer; false without the board's driver or when it refuses.
+  // 0x30353242 is the driver's magic and *command* its question. Flag 8 is NoAdapterSynchronization, the flag a read
+  // takes that the driver answers from a copy it keeps
+  static bool Send(byte[] data, uint command) { return Send(data, command, 8); }
+  static bool Send(byte[] data, uint command, uint flags) {
+    uint handle = Board(); if (handle == 0) return false;
+    BitConverter.GetBytes(0x30353242u).CopyTo(data, 0); BitConverter.GetBytes(command).CopyTo(data, 4);
+    GCHandle pin = GCHandle.Alloc(data, GCHandleType.Pinned);
+    try {
+      Escape call = new Escape(); call.Adapter = handle; call.Flags = flags; call.Data = pin.AddrOfPinnedObject(); call.Size = (uint)data.Length;
+      if (D3DKMTEscape(ref call) != 0) { D3DKMTCloseAdapter(ref board); board = 0; return false; }
+    } finally { pin.Free(); }
+    return BitConverter.ToUInt32(data, 8) == 0;
+  }
+  // The driver's answer to a read *command* in its layout of *abi*, *size* bytes; null without the board's driver
+  public static byte[] Ask(uint command, uint abi, int size) {
+    byte[] data = new byte[size]; BitConverter.GetBytes(abi).CopyTo(data, 20);
+    return Send(data, command) ? data : null;
+  }
+  // The CPU's own readback (command 29, operation 1): the driver asks the chip for its voltage, its temperature and the
+  // clock of each core, and sets nothing. It takes flag 1, HardwareAccess, and an administrator, and the generation a
+  // plain read gave first. null without the board's driver or when it refuses
+  public static byte[] Cpu() {
+    byte[] before = Ask(29, 1, CpuSize); if (before == null) return null;
+    byte[] data = new byte[CpuSize]; BitConverter.GetBytes(1u).CopyTo(data, 20); BitConverter.GetBytes(1u).CopyTo(data, CpuOp);
+    Array.Copy(before, CpuGeneration, data, CpuExpected, 8);
+    return Send(data, 29, 1) ? data : null;
+  }
+  // The driver's own log, a line each as the driver's tool printed it: the line's number, its seconds since the driver
+  // was loaded, its text. The driver gives 64 lines at a time. Empty without the board's driver
+  public static string[] Log() {
+    List<string> found = new List<string>(); uint first = 0;
+    for (int page = 0; page < 1024; page++) {
+      byte[] data = new byte[LogSize]; BitConverter.GetBytes(first).CopyTo(data, LogFirst);
+      if (!Send(data, 12)) break;
+      int returned = (int)Math.Min(BitConverter.ToUInt32(data, LogReturned), 64u); if (returned == 0) break;
+      for (int i = 0; i < returned; i++) {
+        int at = LogLines + LogLine * i, text = at + LogText, end = Array.IndexOf(data, (byte)0, text, LogLine - LogText);
+        if (end < 0) end = at + LogLine;
+        found.Add(String.Format(CultureInfo.InvariantCulture, "{0,6} {1,10:0.000} {2}", BitConverter.ToUInt32(data, at),
+                                BitConverter.ToUInt32(data, at + 4) / 1000.0, Encoding.UTF8.GetString(data, text, end - text).TrimEnd()));
+      }
+      first = BitConverter.ToUInt32(data, LogNext);
+    }
+    return found.ToArray();
+  }
+  // The GPU's own memory, the system's memory kept for it and the RAM it may take beside it, in bytes, as Windows has
+  // them (KMTQAITYPE_GETSEGMENTSIZE); null without the board
+  public static ulong[] Sizes() {
+    uint handle = Board(); if (handle == 0) return null;
+    byte[] found = Info(handle, 3, 24); if (found == null) return null;
+    return new ulong[] { BitConverter.ToUInt64(found, 0), BitConverter.ToUInt64(found, 8), BitConverter.ToUInt64(found, 16) };
+  }
+  // What the GPU holds now of its own memory and of the RAM, in bytes: Windows' own statistics of each memory segment,
+  // added up. D3DKMT_QUERYSTATISTICS has the type at 0 (0 the adapter, 3 a segment), the adapter's LUID at 4, the answer
+  // at 24 and the segment's number at 800. A segment's answer has its resident bytes at 40 and the mark of the RAM at 64
+  // (read on Windows on BC-250 beside the driver tool's own numbers, 01-01-2027)
+  public static ulong[] Memory() {
+    if (Board() == 0) return null;
+    IntPtr data = Marshal.AllocHGlobal(1024);
+    try {
+      ulong[] found = new ulong[2]; int segments = 0;
+      for (int segment = -1; segment < segments; segment++) {
+        for (int i = 0; i < 1024; i += 4) Marshal.WriteInt32(data, i, 0);
+        Marshal.WriteInt32(data, 0, segment < 0 ? 0 : 3); Marshal.WriteInt32(data, 4, (int)luidLow); Marshal.WriteInt32(data, 8, luidHigh);
+        if (segment >= 0) Marshal.WriteInt32(data, 800, segment);
+        if (D3DKMTQueryStatistics(data) != 0) return null;
+        if (segment < 0) segments = Math.Min(Marshal.ReadInt32(data, 24), 32);
+        else found[Marshal.ReadInt32(data, 64) != 0 ? 1 : 0] += (ulong)Marshal.ReadInt64(data, 40);
+      }
+      return found;
+    } finally { Marshal.FreeHGlobal(data); }
+  }
+}
+'@
+$KmdDpm = @{ version = 12; flags = 28; max_mhz = 48; cap_mhz = 52; target_mhz = 56; current_mhz = 64; current_mv = 68; temperature_mc = 80; busy = 84; busy_avg = 88; socket_mw = 208; socket_avg_mw = 212; gfx_mw = 216; soc_mw = 220; gfx_mv = 224; soc_mv = 228; soc_temperature_cc = 240; throttler = 244 }
+$KmdHwmon = @{ flags = 28; fan_mask = 48; rpm = 60; duty = 92; temperature_mc = 124; source = 140; reason = 192; rpm_valid = 200 }
+$KmdCurve = @{ flags = 28; first_mhz = 56; step_mhz = 60; points = 64; active_mv = 112 }
+$KmdCpu = @{ flags = 28; voltage_mv = 100; gpu_voltage_mv = 104; cap_c = 108; features = 112; core_mhz = 116; pstate_mhz = 148; temperature_mc = 212 }
+$script:KmdOff = $false
+# The C# above, compiled once in this run; $false where it cannot be (then no test has a reading)
+function Load-Kmd { if ('Bc250Kmd' -as [type]) { return $true }; if ($script:KmdOff) { return $false }
+  try { Add-Type -TypeDefinition $KmdSource -ErrorAction Stop; $true } catch { $script:KmdOff = $true; $false } }
+# The driver's answer to a read, as bytes; nothing without the board's driver
+function Ask-Kmd { param([int]$Command, [int]$Abi, [int]$Size) if (Load-Kmd) { $b = [Bc250Kmd]::Ask($Command, $Abi, $Size); if ($b) { , $b } } }
+function Kmd-U { param([byte[]]$b, [int]$o) [int64][BitConverter]::ToUInt32($b, $o) }
+# A number as the driver's tool wrote it: a point, also where Windows writes a comma
+function Kmd-N { param([double]$v, [string]$f = '0.0') $v.ToString($f, [Globalization.CultureInfo]::InvariantCulture) }
+# One answer of the driver's clock governor, by the names the tool's lines had; $null without the board's driver.
+# Flag 128 says the temperature is this tick's, flag 8192 that the SMU's table (power, rails) is fresh
+function Read-Governor {
+  $b = Ask-Kmd 23 3 248; if (-not $b) { return $null }
+  $f = Kmd-U $b $KmdDpm.flags
+  $h = @{ version = Kmd-U $b $KmdDpm.version; gfx_mhz = "$(Kmd-U $b $KmdDpm.current_mhz)"; mv = "$(Kmd-U $b $KmdDpm.current_mv)"
+          max_mhz = "$(Kmd-U $b $KmdDpm.max_mhz)"; cap_mhz = "$(Kmd-U $b $KmdDpm.cap_mhz)"; target_mhz = "$(Kmd-U $b $KmdDpm.target_mhz)"
+          busy_pct = Kmd-N ((Kmd-U $b $KmdDpm.busy) / 10); avg_pct = Kmd-N ((Kmd-U $b $KmdDpm.busy_avg) / 10) }
+  if ($f -band 128) { $h.temperature_c = Kmd-N ([BitConverter]::ToInt32($b, $KmdDpm.temperature_mc) / 1000) }
+  if ($f -band 8192) {
+    $h.power_w = Kmd-N ((Kmd-U $b $KmdDpm.socket_mw) / 1000); $h.power_avg_w = Kmd-N ((Kmd-U $b $KmdDpm.socket_avg_mw) / 1000)
+    $h.gfx_w = Kmd-N ((Kmd-U $b $KmdDpm.gfx_mw) / 1000); $h.soc_w = Kmd-N ((Kmd-U $b $KmdDpm.soc_mw) / 1000)
+    $h.gfx_mv = "$(Kmd-U $b $KmdDpm.gfx_mv)"; $h.soc_mv = "$(Kmd-U $b $KmdDpm.soc_mv)"
+    $h.soc_c = Kmd-N ((Kmd-U $b $KmdDpm.soc_temperature_cc) / 100) '0.00'; $h.throttler = Kmd-U $b $KmdDpm.throttler }
+  $h }
+# The hardware monitor's answer: the fastest fan with its duty, the CPU's own sensor (source 0x46) and the warmer of
+# the board's two thermistors (sources 8 and 9). Flags 1 and 4 together say the sample is valid and fresh
+function Read-Fan {
+  $h = @{ valid = '0'; reason = 'no answer' }; $b = Ask-Kmd 27 1 216; if (-not $b) { return $h }
+  $r = Kmd-U $b $KmdHwmon.reason; $h.reason = $(if ($r) { "$r" } else { 'ok' })
+  if (((Kmd-U $b $KmdHwmon.flags) -band 5) -ne 5) { return $h }
+  $h.valid = '1'; $present = (Kmd-U $b $KmdHwmon.fan_mask) -band (Kmd-U $b $KmdHwmon.rpm_valid); $best = -1; $rpm = 0
+  for ($i = 0; $i -lt 8; $i++) { $v = Kmd-U $b ($KmdHwmon.rpm + 4 * $i); if (($present -band (1 -shl $i)) -and $v -gt $rpm) { $best = $i; $rpm = $v } }
+  $h.rpm = "$rpm"; if ($best -ge 0) { $h.fan = "$($best + 1)"; $h.duty_pct = "$([int]((Kmd-U $b ($KmdHwmon.duty + 4 * $best)) / 10))" }
+  for ($i = 0; $i -lt 4; $i++) { $s = Kmd-U $b ($KmdHwmon.source + 4 * $i); $c = [BitConverter]::ToInt32($b, $KmdHwmon.temperature_mc + 4 * $i) / 1000
+    if ($s -eq 0x46) { $h.tsi_c = Kmd-N $c } elseif (($s -eq 8 -or $s -eq 9) -and ($null -eq $h.board_c -or $c -gt [double]$h.board_c)) { $h.board_c = Kmd-N $c } }
+  $h }
+# The driver's own log, a line each as the tool printed it; nothing without the board's driver
+function Read-DriverLog { if (Load-Kmd) { [Bc250Kmd]::Log() } }
+# The sizes of the GPU's memory in bytes, as Windows has them: Video is its own, Shared the RAM it may take beside it
+function Read-Sizes { if (Load-Kmd) { $s = [Bc250Kmd]::Sizes(); if ($s) { [pscustomobject]@{ Video = [int64]$s[0]; Shared = [int64]$s[2] } } } }
+# The GPU's memory in whole MiB, by the names the tool's vram line had: in use of its own and of the RAM, and its own size
+function Read-Vram {
+  $h = @{}; if (-not (Load-Kmd)) { return $h }
+  $u = [Bc250Kmd]::Memory(); if ($u) { $h.local_resident_mb = "$([int64][math]::Floor($u[0] / 1MB))"; $h.aperture_resident_mb = "$([int64][math]::Floor($u[1] / 1MB))" }
+  $s = Read-Sizes; if ($s) { $h.local_limit_mb = "$([int64][math]::Floor($s.Video / 1MB))" }
+  $h }
+# One reading: Dpm (the GPU clock governor, $Count answers $Ms apart), Fan (the hardware monitor) and Vram, each a
+# hashtable; $null without the board's driver
 function Read-Monitor { param([int]$Count = 1, [int]$Ms = 500)
-  if (-not (Test-Path $Cli)) { return $null }
-  $l = @(Run-Cli @('telemetry', "$Count", "$Ms"))
-  [pscustomobject]@{ Dpm = @($l | Where-Object { $_ -match '^dpm ' } | ForEach-Object { Get-Kv $_ }); Fan = Get-Kv (@($l | Where-Object { $_ -match '^fan ' })[-1])
-                     Vram = Get-Kv (@($l | Where-Object { $_ -match '^vram ' })[-1]) } }
-# A value of the driver's state, as a number; $null when it is not set
+  $d = @(); for ($i = 0; $i -lt $Count; $i++) { if ($i) { Start-Sleep -Milliseconds $Ms }; $g = Read-Governor; if ($g) { $d += $g } }
+  $f = Read-Fan
+  if (-not $d.Count -and $f.valid -ne '1') { return $null }
+  [pscustomobject]@{ Dpm = $d; Fan = $f; Vram = Read-Vram } }
+# A value of the driver's state, as a number; $null when nothing says. Read from the driver's own store in the registry,
+# without its tool: what somebody set or the driver wrote down, else the default of this install (core's kmd_settings.py)
+$KmdState = 'HKLM:\SYSTEM\CurrentControlSet\Services\bc250kmd\SharedState\StateV2'
+$KmdDefaults = 'HKLM:\SYSTEM\CurrentControlSet\Services\bc250kmd\Parameters\DefaultsV2'
+function Has-State { Test-Path -LiteralPath $KmdState }
 function Read-State { param([string]$Name)
-  try { $v = ((Run-Cli @('state', 'get', $Name)) -join '' | ConvertFrom-Json).result.value; if ($null -ne $v) { [int64]$v } } catch { $null } }
-# The governor's own reading (bc250kmd_cli dpm): the clock and its voltage, the SMU's GPU and SoC rails and the power
-# split, as numbers; $null without the tool or the line
+  try {
+    $root = Get-ItemProperty -LiteralPath $KmdState -ErrorAction Stop
+    if ($root.Active -notmatch '^[0-9a-f]{32}$') { return $null }
+    $v = (Get-ItemProperty -LiteralPath "$KmdState\Generations\$($root.Active)\Data" -ErrorAction Stop).$Name
+    if ($null -eq $v) { $v = (Get-ItemProperty -LiteralPath $KmdDefaults -ErrorAction Stop).$Name }
+    if ($null -ne $v) { ([int64]$v) -band 4294967295 } } catch { $null } }
+# The governor's own reading: the clock and its voltage, the SMU's GPU and SoC rails and the power split, as numbers;
+# $null without the board's driver. The rails and the power are there only while the SMU's table is fresh
 function Read-Dpm {
-  $l = @(Run-Cli @('dpm')); $r = @{}
-  $smu = @($l | Where-Object { $_ -match '^smu metrics: ' })[0]
-  if ($smu -match 'gfx (\d+) mV (\d+) MHz ([\d.]+) C, soc (\d+) mV ([\d.]+) C') { $r.GfxMv = [int]$Matches[1]; $r.SocMv = [int]$Matches[4]; $r.SocC = [double]$Matches[5] }
-  $d = @($l | Where-Object { $_ -match ' dpm\s+\d+ MHz' })[-1]
-  if ($d -match 'dpm\s+(\d+) MHz\s+(\d+) mV') { $r.Mhz = [int]$Matches[1]; $r.Mv = [int]$Matches[2] }
-  if ($d -match 'power\s+([\d.]+) W avg\s+([\d.]+) W \(gfx\s+([\d.]+) W soc\s+([\d.]+) W\)') { $r.PowerW = [double]$Matches[1]; $r.PowerAvgW = [double]$Matches[2]; $r.GfxW = [double]$Matches[3]; $r.SocW = [double]$Matches[4] }
-  if ($r.Count) { [pscustomobject]$r } }
-# The governor's clock steps with the voltage of each (bc250kmd_cli dpm curve): "MHz at mV", lowest first
+  $g = Read-Governor; if (-not $g) { return $null }
+  $r = @{ Mhz = [int]$g.gfx_mhz; Mv = [int]$g.mv }
+  if ($null -ne $g.power_w) { $r.GfxMv = [int]$g.gfx_mv; $r.SocMv = [int]$g.soc_mv; $r.SocC = [double]$g.soc_c
+    $r.PowerW = [double]$g.power_w; $r.PowerAvgW = [double]$g.power_avg_w; $r.GfxW = [double]$g.gfx_w; $r.SocW = [double]$g.soc_w }
+  [pscustomobject]$r }
 # Appends one line and flushes it to the disk, so the line survives a lockup
 function Add-Synced { param([string]$Path, [string]$Line)
   $f = [IO.File]::Open($Path, 'Append', 'Write', 'Read'); try { $b = [Text.Encoding]::ASCII.GetBytes("$Line`r`n"); $f.Write($b, 0, $b.Length); $f.Flush($true) } finally { $f.Close() } }
-function Read-Steps { @(Run-Cli @('dpm', 'curve') | Where-Object { $_ -match '^\s+(\d+)\s+\d+\s+\d+\s+(\d+)\s' } | ForEach-Object { $_ -match '^\s+(\d+)\s+\d+\s+\d+\s+(\d+)\s' | Out-Null; "$($Matches[1]) at $($Matches[2])" }) }
+# The governor's clock steps with the voltage it applies at each: "MHz at mV", lowest first. Asked of the driver itself
+# (command 28). Flag 1 says the governor's state was read
+function Read-Steps {
+  $b = Ask-Kmd 28 1 360; if (-not $b -or -not ((Kmd-U $b $KmdCurve.flags) -band 1)) { return @() }
+  $n = [Math]::Min((Kmd-U $b $KmdCurve.points), 11); $first = Kmd-U $b $KmdCurve.first_mhz; $step = Kmd-U $b $KmdCurve.step_mhz
+  @(for ($i = 0; $i -lt $n; $i++) { "$($first + $i * $step) at $(Kmd-U $b ($KmdCurve.active_mv + 4 * $i))" }) }
+# The CPU's readback, as the lines the driver's tool printed: the voltage, the firmware's cap and the temperature, then
+# the clock of each core and of each P-state. Flag 4096 says the temperature was read on this message. Needs an
+# administrator; empty when the driver refuses
+function Read-Cpu {
+  if (-not (Load-Kmd)) { return @() }; $b = [Bc250Kmd]::Cpu(); if (-not $b) { return @() }
+  $t = [Math]::Truncate([BitConverter]::ToInt32($b, $KmdCpu.temperature_mc) / 100) / 10
+  $l = @(("cpu: {0} mV (GPU {1} mV), firmware cap {2} C, features 0x{3:X8}, {4} C" -f (Kmd-U $b $KmdCpu.voltage_mv), (Kmd-U $b $KmdCpu.gpu_voltage_mv), (Kmd-U $b $KmdCpu.cap_c), (Kmd-U $b $KmdCpu.features), (Kmd-N $t)))
+  $cores = @(0..7 | ForEach-Object { Kmd-U $b ($KmdCpu.core_mhz + 4 * $_) }); $states = @(0..7 | ForEach-Object { Kmd-U $b ($KmdCpu.pstate_mhz + 4 * $_) })
+  $l += "cpu: cores $($cores -join ' ') MHz; P-states $($states -join ' ') MHz"
+  if (-not ((Kmd-U $b $KmdCpu.flags) -band 4096)) { $l += 'cpu: the temperature above was NOT read on the last message, so it is older than the rest' }
+  $l }
+# The driver's own account of its last start and stop, as the driver's tool printed it. The driver writes it in its store
+# in the registry, so it is read there. The stage names are upstream's (enum BC250_STAGE). Empty without such a store
+$KmdStages = @{ 0 = 'nothing written yet'; 10 = 'DriverEntry'; 20 = 'add device'; 30 = 'start: entered'; 31 = 'start: guard passed'; 32 = 'start: device info'; 33 = 'start: post display acquired'; 34 = 'start: framebuffer mapped'; 35 = 'start: register gate handled'; 39 = 'start: done'; 50 = 'first CommitVidPn'; 60 = 'first present'; 61 = 'first present done'; 70 = 'stop: entered'; 79 = 'stop: done'; 90 = 'refused by the guard'; 91 = 'start failed' }
+function Kmd-D { param($v) ([int64]$v) -band 4294967295 }
+function Kmd-Text { param($v) if ($null -ne $v -and "$v" -ne '') { "$v" } else { '-' } }
+function Stage-Name { param($n) $s = $KmdStages[[int](Kmd-D $n)]; if ($s) { $s } else { 'unknown stage' } }
+function Read-Stages {
+  try { $root = Get-ItemProperty -LiteralPath $KmdState -ErrorAction Stop; if ($root.Active -notmatch '^[0-9a-f]{32}$') { return @() }
+    $at = "$KmdState\Generations\$($root.Active)\Data"; $d = Get-ItemProperty -LiteralPath $at -ErrorAction Stop } catch { return @() }
+  $l = @($(if ($null -ne $d.LastStage) { "LastStage    $(Kmd-D $d.LastStage) $(Stage-Name $d.LastStage)" } else { 'LastStage    -  (the driver has not written one yet)' }))
+  $l += "StageHistory $(Kmd-Text $d.StageHistory)"
+  $s = Get-ItemProperty -LiteralPath "$at\StartRecord" -ErrorAction SilentlyContinue
+  if ($s -and $s.Result) {
+    $l += ("StartRecord  {0}, step {1} / {2}, status 0x{3:X8}{4}" -f $s.Result, (Kmd-Text $s.Step), (Kmd-Text $s.SubStep), (Kmd-D $s.Status), $(if ((Kmd-D $s.Status) -eq 0) { ' STATUS_SUCCESS' } else { '' }))
+    $l += ("             stage {0} {1}, at {2}, UnconfirmedStarts {3}, written by 0x{4:X8}" -f (Kmd-D $s.Stage), (Stage-Name $s.Stage), (Kmd-Text $s.TimeUtc), (Kmd-D $s.UnconfirmedStarts), (Kmd-D $s.Version))
+    if ($s.Result -eq 'failed' -or $s.Result -eq 'guard') {
+      if ($s.Detail) { $l += "             detail $($s.Detail)" }
+      foreach ($x in @($s.Log)) { if ($x) { $l += "  log        $x" } } }
+    elseif ($s.Result -eq 'started') { $l += '             the last start reached a started device: this is not a reason for anything' }
+    else { $l += '             the last start neither failed nor finished: see LastStage and StageHistory above' }
+  } else { $l += 'StartRecord  -  (no start has written one)' }
+  $p = Get-ItemProperty -LiteralPath "$at\StopRecord" -ErrorAction SilentlyContinue
+  if ($p -and $p.Result) {
+    $l += ("StopRecord   {0}, step {1} / {2}, status 0x{3:X8} (no reason: StopDevice carries none)" -f $p.Result, (Kmd-Text $p.Step), (Kmd-Text $p.SubStep), (Kmd-D $p.Status))
+    $l += ("             stage {0} {1}, start stage {2} {3}, health flags {4}" -f (Kmd-D $p.Stage), (Stage-Name $p.Stage), (Kmd-D $p.StartStage), (Stage-Name $p.StartStage), (Kmd-D $p.HealthFlags))
+    $l += ("             generation {0}, epoch {1}, at {2}, finished {3}, {4} log line(s), ABI 0x{5:X8}" -f (Kmd-Text $p.Generation), (Kmd-Text $p.Epoch), (Kmd-Text $p.TimeUtc), (Kmd-Text $p.StopTimeUtc), (Kmd-D $p.LogLines), (Kmd-D $p.Version))
+    # This start of Windows has its number where the driver takes it: KUSER_SHARED_DATA.BootId, at 0x7FFE02C4 in every program
+    $now = 0; try { $now = Kmd-D ([Runtime.InteropServices.Marshal]::ReadInt32([IntPtr]0x7FFE02C4)) } catch { }
+    if ($null -ne $p.BootId -and $now) { $boot = Kmd-D $p.BootId
+      $l += "             BootId $boot against this boot ${now}: " + $(if ($boot -eq $now) { 'this boot' } elseif ($boot -lt $now) { 'AN EARLIER BOOT, so this record is not about this boot''s start' } else { 'a later number than this boot''s, so the BootId cannot place this record' }) }
+    elseif ($null -ne $p.BootId) { $l += "             BootId $(Kmd-D $p.BootId), and this boot's number cannot be read, so the record cannot be placed" }
+    else { $l += '             no BootId in the record, so only its time can place it' }
+    if ($p.Detail) { $l += "             detail $($p.Detail)" }
+    foreach ($x in @($p.Log)) { if ($x) { $l += "  stop log   $x" } }
+  } else { $l += 'StopRecord   -  (none: no unconfirmed start of this boot was stopped, or the last start failed and its reason is the start record above)' }
+  if ($null -ne $d.UnconfirmedStarts) { $u = Kmd-D $d.UnconfirmedStarts; $l += "starts       $u unconfirmed" + $(if ($u -ge 2) { '  (the driver''s guard refuses to start)' } else { '' }) }
+  else { $l += 'starts       -' }
+  $l }
 # An outside tool's full path: on PATH, else anywhere under the suite's tools folder
 $Tools = Join-Path $env:LOCALAPPDATA 'bc250-windows-suite\tools'
 function Find-Tool { param([string]$Name)
@@ -567,25 +804,26 @@ Test '17' 'GPU Driver Test' 'The graphics driver of the BC-250 (on Bazzite: amdg
   if ($ev.Count) { Warn "$($ev.Count) error or warning event(s) of the graphics driver in the System log of the last 14 days (newest 20):"
     $ev | ForEach-Object { Info ("{0:yyyy-MM-dd HH:mm} {1} {2}: {3}" -f $_.TimeCreated, $_.ProviderName, $_.Id, (Event-Text $_)) } }
   else { Ok 'No errors or warnings of the graphics driver in the System log of the last 14 days.' }
-  if (Test-Path $Cli) {
-    Run-Cli @('stages') | ForEach-Object { Info "stages: $_" }
-  } else { Info 'The driver tool bc250kmd_cli.exe is not installed: no account of the driver itself.' }
+  $stages = @(Read-Stages)
+  if ($stages.Count) { $stages | ForEach-Object { Info "stages: $_" } }
+  else { Info 'The board''s GPU driver has no settings in the registry: no account of the driver itself.' }
 }
 
 Test '18' 'GPU Governor Test (SMU / Oberon)' 'The driver''s own clock governor (DPM). Without it the GPU runs at a fixed clock' {
-  if (-not (Test-Path $Cli)) { Fail 'The driver tool bc250kmd_cli.exe is not installed: the clock governor cannot be read.'; return }
+  if (-not (Has-State)) { Fail 'The board''s GPU driver has no settings in the registry: the clock governor cannot be read.'; return }
   # As the driver's own installer checks it: DpmMode 1 asks for the governor, DpmLastMode 1 says this start ran it
   $mode = Read-State 'DpmMode'; $last = Read-State 'DpmLastMode'; $why = Read-State 'DpmLastReason'
   Info ("DpmMode {0}, DpmLastMode {1}, DpmLastReason {2}" -f $mode, $last, $why)
   if ($mode -eq 1 -and $last -eq 1) { Ok 'The driver''s clock governor (DPM) runs this start.' }
   elseif ($mode -eq 1) { Fail "The clock governor is on, but this start runs the GPU at a fixed clock (reason $why)." }
   else { Fail "The clock governor is off (DpmMode $mode): the GPU runs at a fixed clock." }
-  Run-Cli @('dpm') | Select-Object -First 4 | ForEach-Object { Info "dpm: $_" }
+  $g = Read-Governor
+  if ($g) { Info ("dpm: driver 0x{0:X8}, {1} MHz at {2} mV now, target {3} MHz, thermal cap {4} MHz, highest {5} MHz" -f $g.version, $g.gfx_mhz, $g.mv, $g.target_mhz, $g.cap_mhz, $g.max_mhz) }
 }
 
 Test '19' 'GPU Frequency Scaling Test' 'Check that the GPU clock follows the load' {
   $m = Read-Monitor 5 400
-  if (-not $m -or -not $m.Dpm.Count) { Fail 'The GPU clock cannot be read: the driver tool is missing or did not answer.'; return }
+  if (-not $m -or -not $m.Dpm.Count) { Fail 'The GPU clock cannot be read: the board''s GPU driver did not answer.'; return }
   $c = @($m.Dpm | ForEach-Object { [int]$_.gfx_mhz }); $max = Read-State 'DpmMaxMHz'
   Info ("GPU clock in 5 readings: {0} MHz, the governor's ceiling {1} MHz" -f (($c | Sort-Object -Unique) -join ', '), $(if ($max) { $max } else { '?' }))
   $steps = @(Read-Steps); if ($steps.Count) { Info ("Clock steps (MHz at mV): " + ($steps -join ', ')) }
@@ -600,9 +838,9 @@ Test '20' 'Vulkan Test' 'The Vulkan device programs get' {
   $gl = $(if ($key) { @((Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Class\$key" -Name OpenGLDriverName -ErrorAction SilentlyContinue).OpenGLDriverName)[0] })
   if ($gl -and (Test-Path $gl)) { Info ("OpenGL driver: {0}, version {1}" -f (Split-Path $gl -Leaf), (Get-Item $gl).VersionInfo.FileVersion) }
   else { Info 'The GPU driver registers no OpenGL driver. OpenGL programs run on Microsoft''s software renderer.' }
-  # vulkaninfo on the PATH, under the tools folder, or in the GPU driver's own tools folder
-  $vi = Find-Tool vulkaninfo; if (-not $vi -and (Test-Path (Join-Path (Split-Path $Cli) 'vulkaninfo.exe'))) { $vi = Join-Path (Split-Path $Cli) 'vulkaninfo.exe' }
-  if (-not $vi) { Info 'vulkaninfo is not installed, so the Vulkan devices are not listed.'; Hint 'The GPU driver''s package has it in its tools folder.'; return }
+  # vulkaninfo on the PATH or under the tools folder: it comes with the Vulkan Runtime, and Win Quickfix installs it
+  $vi = Find-Tool vulkaninfo
+  if (-not $vi) { Info 'vulkaninfo is not installed, so the Vulkan devices are not listed.'; Hint 'Win Quickfix installs it.'; return }
   $names = @(Run-Tool $vi @('--summary') | Where-Object { $_ -match '^\s*deviceName\s*=\s*(.+)$' } | ForEach-Object { ($_ -split '=', 2)[1].Trim() })
   if (-not $names.Count) { Warn 'vulkaninfo reported no Vulkan device.'; return }
   $names | ForEach-Object { Info "Vulkan device: $_" }
@@ -612,12 +850,12 @@ Test '20' 'Vulkan Test' 'The Vulkan device programs get' {
 }
 
 Test '21' 'Compute Unit (CU) Count Test' 'The BC-250 ships with 24 of 40 RDNA2 CUs active. The 40CU unlock re-enables the rest' {
-  if (-not (Test-Path $Cli)) { Warn 'The driver tool bc250kmd_cli.exe is not installed: the CU count cannot be read.'; return }
+  if (-not (Has-State)) { Warn 'The board''s GPU driver has no settings in the registry: the CU count cannot be read.'; return }
   # notes/cu-unlock.md: CuModeLastApplied is the CU mode this start applied; the driver's log has the CUs it counted
   # and the WGP mask (SPI) of each shader array. The log needs an administrator's rights.
   $cu = Read-State 'CuModeLastApplied'; $src = 'the CU mode the driver applied (CuModeLastApplied)'
   if (Is-Admin) {
-    $log = @(Run-Cli @('log') | Where-Object { $_ -match 'cumode: ' })
+    $log = @(Read-DriverLog | Where-Object { $_ -match 'cumode: ' })
     $a = @($log | Where-Object { $_ -match 'applied (\d+) CUs \((\d+) counted\)' })[-1]
     if ($a -and $a -match 'applied (\d+) CUs \((\d+) counted\)') { $mode = $cu; $cu = [int]$Matches[2]; $src = 'the CUs the driver counted at its start'
       if ($null -ne $mode -and $mode -ne $cu) { Info "The driver counted $cu CUs at its start, while the CU mode it applied is $mode (CuModeLastApplied)." } }
@@ -641,14 +879,14 @@ Test '21' 'Compute Unit (CU) Count Test' 'The BC-250 ships with 24 of 40 RDNA2 C
 
 Test '22' 'Hardware Sensors Test' 'The board''s hardware monitor: fans and temperatures' {
   $m = Read-Monitor
-  if (-not $m) { Warn 'The driver tool bc250kmd_cli.exe is not installed: the board sensors cannot be read.'; return }
+  if (-not $m) { Warn 'The board''s GPU driver did not answer: the board sensors cannot be read.'; return }
   $f = $m.Fan
   if ($f.valid -eq '1') { Ok 'The board''s hardware monitor answers.' } else { Warn "The board's hardware monitor gives no valid reading (reason $($f.reason))." }
   Info ("Hardware monitor: fan {0} rpm at {1} %, TSI {2} C, board {3} C" -f $f.rpm, $f.duty_pct, $f.tsi_c, $f.board_c)
   $d = Read-Dpm
   if ($d -and $null -ne $d.PowerW) { Info ("Power, as the clock governor reads it: {0} W now, {1} W on average (graphics {2} W, SoC {3} W)" -f $d.PowerW, $d.PowerAvgW, $d.GfxW, $d.SocW) }
   if ($d -and $null -ne $d.GfxMv) { Info ("GPU voltage: {0} mV, SoC voltage {1} mV, SoC temperature {2} C" -f $d.GfxMv, $d.SocMv, $d.SocC) }
-  $g = $(if ($m.Dpm.Count) { [double]$m.Dpm[-1].temperature_c } else { $null })
+  $g = $(if ($m.Dpm.Count -and $null -ne $m.Dpm[-1].temperature_c) { [double]$m.Dpm[-1].temperature_c } else { $null })
   if ($null -ne $g) { Info "GPU temperature: $g C"
     if ($g -ge 95) { Fail "GPU is at $g C. Check cooling and lower the governor ceiling." } elseif ($g -ge 85) { Warn "GPU is at $g C, at or above the governor throttle point." } }
   if ([int]$f.rpm -gt 0) { Ok "Highest fan reading is $($f.rpm) RPM." } else { Fail 'No fan is reporting any RPM. Verify cooling before applying load.' }
@@ -724,14 +962,13 @@ Test '26' 'CPU Power Management Test' 'Frequency steps and idle states. Both nee
 }
 
 Test '46' 'CPU Voltage Test' 'The CPU voltage, temperature and the clock of each core, as the driver reads them' {
-  if (-not (Test-Path $Cli)) { Info 'The driver tool bc250kmd_cli.exe is not installed: the CPU voltage cannot be read.'; return }
   # The SoC's other rails, as the SMU reports them; the same limit as the Bazzite engine's hwmon rails
   $d = Read-Dpm
   if ($d -and $null -ne $d.GfxMv) {
     foreach ($r in @(@('GPU (vddgfx)', $d.GfxMv), @('SoC (vddnb)', $d.SocMv))) {
       if ($r[1] -gt 1450) { Warn "The $($r[0]) rail reads $($r[1]) mV, above 1.45 V." } else { Info "The $($r[0]) rail reads $($r[1]) mV." } } }
   if (-not (Is-Admin)) { Warn 'Not run as administrator: the CPU voltage cannot be read.'; return }
-  $l = @(Run-Cli @('cpu', 'readback') | Where-Object { $_ -match '^cpu: ' })
+  $l = @(Read-Cpu)
   $v = @($l | Where-Object { $_ -match '^cpu: (\d+) mV' })[0]
   if (-not $v) { Warn 'The driver did not report the CPU voltage.'; return }
   $l | Where-Object { $_ -match ' mV|cores |P-states' } | ForEach-Object { Info $_ }
@@ -819,16 +1056,16 @@ Test '33' 'Update and Patch Test' 'Check for available updates (read-only, nothi
 # The folder for a test's own files: beside the report
 function Out-Dir { if ($script:LogFile) { Split-Path $script:LogFile } else { $env:TEMP } }
 # The driver's DPM ceiling in MHz, from the "cap ... max ..." of its dpm line
-function Dpm-Max { $l = @(Run-Cli @('dpm') | Where-Object { $_ -match ' max (\d+) ' })[0]; if ($l -and $l -match ' max (\d+) ') { [int]$Matches[1] } }
+function Dpm-Max { $g = Read-Governor; if ($g -and [int]$g.max_mhz) { [int]$g.max_mhz } }
 
 Test '41' 'Combined CPU + GPU Stress and Telemetry Test' 'Loads CPU and GPU while it samples clocks, temperatures, power and fans' {
   if ($Stress -le 0) { Info (Howto 'Skipped. Run again with -Stress (or -Stress <seconds>) to load the board and sample clocks, temperatures, power and fans while it is under load.' 'Skipped. Start test 41 (Stability and thermals page) to load the board and sample clocks, temperatures, power and fans while it is under load.'); return }
-  if (-not (Test-Path $Cli)) { Warn 'The driver tool bc250kmd_cli.exe is not installed, so the board cannot be sampled under load.'; return }
+  if (-not (Read-Governor)) { Warn 'The board''s GPU driver did not answer, so the board cannot be sampled under load.'; return }
   Info "Loading CPU and GPU for $Stress s while sampling telemetry every $Interval s"
   Note 'This is a deliberate attempt to reproduce an under-load lockup.'
   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'; $csv = Join-Path (Out-Dir) "bc250-stress-$stamp.csv"; $glog = Join-Path (Out-Dir) "bc250-gpuload-$stamp.log"
   $m0 = Read-Monitor; $vtot = [int]$m0.Vram.local_limit_mb
-  $sh = @(Run-Cli @('vram') | Where-Object { $_ -match 'shared system (\d+)' })[0]; $stot = $(if ($sh -and $sh -match 'shared system (\d+)') { [int]([int64]$Matches[1] / 1MB) } else { 0 })
+  $sh = Read-Sizes; $stot = $(if ($sh) { [int]($sh.Shared / 1MB) } else { 0 })
   $n = [Environment]::ProcessorCount; $gw = 'none'; $p = $null; $again = $null; $wd = $null; $rows = @(); $abort = ''; $start = Get-Date
   $empty = Join-Path $env:TEMP "bc250-empty-$PID.txt"; Set-Content $empty '' -Encoding ascii
   # A GPU tool, as on Bazzite: the compute tools first, because they keep the GPU busy back to back
@@ -904,7 +1141,7 @@ Test '41' 'Combined CPU + GPU Stress and Telemetry Test' 'Loads CPU and GPU whil
     if ($gmax -ge 85) { Warn "The GPU reached $gmax C under load. Check airflow and the heatsink mount." }
     if ($fmax -eq 0) { Fail 'No fan reported any RPM during the whole run.' }
     $top = Dpm-Max
-    if (-not @($rows | Where-Object { $_.Read }).Count) { Warn 'The driver tool gave no GPU readings during the run, so the GPU''s load could not be measured.'; Hint 'Run bc250kmd_cli.exe telemetry to see what the driver reports.' }
+    if (-not @($rows | Where-Object { $_.Read }).Count) { Warn 'The GPU driver gave no GPU readings during the run, so the GPU''s load could not be measured.'; Hint 'Run test 22 to see what the driver reports.' }
     elseif ($bavg -lt 50) { Warn "The GPU averaged only $bavg% busy, so it was never meaningfully loaded."
       if ($gw -notlike 'none*') { Hint "Check that $gw was working (output in $(Private-Path $glog))." }
       if ($gw -notin 'memtest_vulkan', 'vkpeak') { Hint "Put memtest_vulkan.exe (github.com/GpuZelenograd/memtest_vulkan) on PATH or under $(Private-Path $Tools), and the test prefers it automatically. It also checks the VRAM for errors." }
@@ -1217,14 +1454,13 @@ Test '36' 'Kernel Panic, Lockup and Crash Dump Test' 'Stop errors (blue screens)
 Test '37' 'Unified Memory and VRAM Pressure Test' 'The BC-250 shares one 16GB GDDR6 pool between CPU and GPU, so exhaustion freezes the box' {
   $m = Read-Monitor
   if ($m -and $m.Vram.local_limit_mb) { Info ("VRAM {0} MiB used of {1} MiB" -f $m.Vram.local_resident_mb, $m.Vram.local_limit_mb) }
-  $vr = @(Run-Cli @('vram')); $sz = @($vr | Where-Object { $_ -match '^sizes ' })[0]
+  $sz = Read-Sizes; $sh = $null
   # The aperture is the system RAM the GPU maps, Windows' counterpart of GTT
-  $ap = @($vr | Where-Object { $_ -match '^aperture resident (\d+)' })[0]; $sh = $null
-  if ($sz -and $sz -match 'dedicated video (\d+).*shared system (\d+)') { $split = [int64]$Matches[1] / 1MB; $sh = [int64]$Matches[2] / 1MB
-    if ($ap -and $ap -match '^aperture resident (\d+)') { Info ("Shared {0:N0} MiB used of {1:N0} MiB" -f ([int64]$Matches[1] / 1MB), $sh) }
+  if ($sz) { $split = $sz.Video / 1MB; $sh = $sz.Shared / 1MB
+    if ($m -and $null -ne $m.Vram.aperture_resident_mb) { Info ("Shared {0:N0} MiB used of {1:N0} MiB" -f ([int64]$m.Vram.aperture_resident_mb), $sh) }
     Info ("VRAM split is {0:N0} MiB. The GPU can borrow up to {1:N0} MiB of system RAM on top (shared)." -f $split, $sh)
     if ($split -le 1024) { Info 'This is a small (dynamic-friendly) split, which maximizes regular RAM.' } }
-  elseif (-not $m) { Info 'The driver tool bc250kmd_cli.exe is not installed: the VRAM cannot be read.' }
+  elseif (-not $m) { Info 'The board''s GPU driver did not answer: the VRAM cannot be read.' }
   # Windows' counterpart of an out-of-memory kill: the Resource Exhaustion Detector closes programs when memory runs out
   $oom = Get-Events 'Microsoft-Windows-Resource-Exhaustion-Detector' @(2004) 30
   if ($oom) { Fail "Windows ran out of memory $(@($oom).Count) time(s) in the last 30 days (Resource-Exhaustion-Detector 2004), newest $($oom[0].TimeCreated)."; Hint 'Cap in-game texture and resolution settings.' }
@@ -1268,9 +1504,9 @@ Test '40' 'Power Delivery and Throttling Test' 'Brownouts and an over-aggressive
     $top = Dpm-Max
     if ($top -and $max -gt $top) { Warn "The governor's ceiling of $max MHz is above the driver's maximum of $top MHz." }
     elseif ($top) { Ok "The governor's ceiling ($max MHz) is within the driver's maximum of $top MHz." }
-  } elseif (Test-Path $Cli) { Info 'The governor''s ceiling is not set.' }
-  $smu = @(Run-Cli @('dpm') | Where-Object { $_ -match 'throttler 0x([0-9A-Fa-f]+)' })[0]
-  if ($smu -and $smu -match 'throttler 0x([0-9A-Fa-f]+)') { if ([Convert]::ToInt32($Matches[1], 16)) { Warn "The SMU reports throttling now (throttler 0x$($Matches[1]))." } else { Info 'The SMU reports no throttling now.' } }
+  } elseif (Has-State) { Info 'The governor''s ceiling is not set.' }
+  $g = Read-Governor
+  if ($g -and $null -ne $g.throttler) { if ($g.throttler) { Warn ("The SMU reports throttling now (throttler 0x{0:X4})." -f $g.throttler) } else { Info 'The SMU reports no throttling now.' } }
   # Windows logs a firmware limit on the processor's speed as Kernel-Processor-Power 37
   $t = Get-Events 'Microsoft-Windows-Kernel-Processor-Power' @(37) 7
   if ($t) { Warn "The firmware limited the processor's speed $(@($t).Count) time(s) in the last 7 days, newest $($t[0].TimeCreated):"
@@ -1280,12 +1516,12 @@ Test '40' 'Power Delivery and Throttling Test' 'Brownouts and an over-aggressive
 Test '47' 'Vulkan Futureproof Matrix Test' 'Hard evidence of what this GPU can and cannot run: API level, ray tracing, mesh shaders, VRAM' {
   # The VRAM is judged at the end, also when vulkaninfo or a hardware device is missing
   $vram = {
-    $sz = @(Run-Cli @('vram') | Where-Object { $_ -match '^sizes ' })[0]
+    $sz = Read-Sizes
     # The size is shown to one decimal and judged rounded: this board reports 7.7 GiB of dedicated video memory
-    if ($sz -and $sz -match 'dedicated video (\d+)') { $gb = [int64]$Matches[1] / 1GB; $g = [Math]::Round($gb); Info ("VRAM carveout: {0:N1} GiB, plus shared system memory." -f $gb)
+    if ($sz) { $gb = $sz.Video / 1GB; $g = [Math]::Round($gb); Info ("VRAM carveout: {0:N1} GiB, plus shared system memory." -f $gb)
       if ($g -lt 8) { Note 'Modern AAA titles recommend 8 GiB+ of VRAM. On this unified-memory board the carveout is adjustable.' } else { Ok "The $g GiB carveout meets the common 8 GiB recommendation of current AAA titles." } } }
-  $vi = Find-Tool vulkaninfo; if (-not $vi -and (Test-Path (Join-Path (Split-Path $Cli) 'vulkaninfo.exe'))) { $vi = Join-Path (Split-Path $Cli) 'vulkaninfo.exe' }
-  if (-not $vi) { Warn 'vulkaninfo is not installed, and the feature matrix needs it.'; Hint 'The GPU driver''s package has it in its tools folder.'; & $vram; return }
+  $vi = Find-Tool vulkaninfo
+  if (-not $vi) { Warn 'vulkaninfo is not installed, and the feature matrix needs it.'; Hint 'Win Quickfix installs it.'; & $vram; return }
   # The block of the first GPU that is not a software renderer
   $all = @(Run-Tool $vi @()); $blk = @(); $cur = @()
   foreach ($l in $all) { if ($l -match '^GPU\d+:') { if ($cur.Count) { $blk += , $cur }; $cur = @() }; if ($l -match '^GPU\d+:' -or $cur.Count) { $cur += $l } }

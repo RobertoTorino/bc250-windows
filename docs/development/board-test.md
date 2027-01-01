@@ -112,16 +112,24 @@ stress-ng or Prime95. [Win Quickfix](../apps/quickfix.md#quickfix) says where th
 
 | Tool | Used by | Without it |
 |---|---|---|
-| `bc250kmd_cli.exe` | Tests 18, 19, 21, 22, 37, 40, 41, 42 and 46 | Those tests say the driver's tool is missing |
 | `memtest_vulkan.exe` or `vkpeak.exe` | Test 41, the GPU load | vkcube, which is much lighter, or a stress run on the CPU only with a warning |
 | `vkpeak.exe` | Test 42, the GPU score | No GPU score, with a warning |
 | `speedtest.exe` or `speedtest-cli.exe` | Test 44 | Test 44 warns and is skipped |
 | `vkcube.exe` | Test 60 | Test 60 says vkcube is missing |
-| `vulkaninfo.exe` | Test 47 | Test 47 warns |
+| `vulkaninfo.exe` | Tests 20 and 47 | Test 20 lists no Vulkan devices, test 47 warns |
 | `PresentMon.exe` | Games, a game's frame rate | The session is recorded without a frame rate |
 
-`bc250kmd_cli.exe` and `vulkaninfo.exe` come with the GPU driver, in `C:\Program Files\amdgpu-wddm\tools`. vkcube
-comes with LunarG's Vulkan SDK.
+`vulkaninfo.exe` comes with the Vulkan Runtime, which a GPU driver with Vulkan installs. Win Quickfix installs it too. vkcube
+comes with LunarG's Vulkan SDK. No test starts the driver's own tool, `bc250kmd_cli.exe`, or looks in the driver's folder.
+
+The driver's settings and what it wrote down need no tool: the clock limit, the CU mode it applied and its account of
+its last start and stop (test 17). The script reads them from the driver's own store in the registry. The clock steps
+(test 19) and the CPU's voltage (tests 41 and 46) are asked of the driver itself. The CPU's voltage needs an
+administrator: the driver asks the chip for it, and sets nothing.
+
+The readings themselves need no tool: the GPU's clock, temperature, power and voltage, the fan, the board's
+temperatures, the GPU's memory and the driver's log. `board-test.ps1` asks the board's GPU driver for them itself, as core's `kmd` does,
+and Windows for the memory. The test `test_script_driver.py` keeps the script's offsets equal to core's.
 
 The engine does the rest itself, in place of `stress-ng` and `fio` on Bazzite:
 
@@ -146,7 +154,7 @@ TV gets no signal. A refresh rate switch and a restart of the GPU device do not 
 does.
 
 The script `gpu-driver/picture-check.ps1` adds a scheduled task, "bc250 picture check". It runs as SYSTEM 45 seconds
-after each start and reads the driver's log.
+after each start and reads the driver's log. It asks the GPU driver itself, without the driver's tool.
 
 | The driver's log | What the task does |
 |---|---|

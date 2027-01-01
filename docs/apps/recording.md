@@ -4,7 +4,7 @@
 
 # Recording and screenshots
 
-The game managers record the game that runs to a video, with its sound. They also save a screenshot of it. Four keys
+The game managers record the game that runs to a video, with its sound. They also save a screenshot of it. Five keys
 do it, also while the app's window is closed. An open app window takes memory that the game needs. Close it before
 you play.
 
@@ -18,7 +18,10 @@ The keys are the same for every manager:
 - Win Xenia Manager
 - Win KytyPS5 Manager
 
-A key goes to the manager that started the game. **Recording** and **Screenshot** under the installed version in each
+[Win Game Loader](loader.md) holds the same keys for a game that it starts itself, such as a GOG game or a program you
+added.
+
+A key goes to the app that started the game. **Recording** and **Screenshot** under the installed version in each
 manager name the keys.
 
 ## What you need
@@ -51,7 +54,8 @@ Keep these things in mind:
 
 Start the game from Steam or with **Start game** in its manager. [Win Game Loader](loader.md)
 starts PS5, PS4, PS3, PS2, PSP, PS Vita and XBOX 360 games too. In Win shadPS4 Manager the button is **Start**. All of these use the manager's
-play mode, which holds the keys. A game that the emulator opened from its own window cannot be recorded.
+play mode, which holds the keys. A game that the emulator opened from its own window cannot be recorded. For a GOG
+game or a program you added, Win Game Loader holds the keys itself.
 
 ## Take a screenshot
 
@@ -63,11 +67,17 @@ such as `Halo 3 01-12-2026 01.41.07.png`.
 
 The picture shows the inside of the game's window, at the window's size. The mouse pointer is never in it.
 
+### A burst
+
+**Alt+F7** saves ten pictures in a row, three a second. Their names are a screenshot's with 01 to 10 after it, such as
+`Halo 3 01-12-2026 01.41.07 01.png`. Nothing is shown over the game while the burst runs, so no notice is in the
+pictures. A notice says how many pictures were saved when the last one is there. One burst runs at a time.
+
 ## The keys and other programs
 
 The keys are held only while a game runs. They are free again when the game ends.
 
-F8 to F11 without Alt stay the game's and the emulator's own keys.
+F7 to F11 without Alt stay the game's and the emulator's own keys.
 
 A key that another program holds already stays with that program. The manager's log then says which key does
 nothing. The keys cannot be changed.
@@ -75,7 +85,7 @@ nothing. The keys cannot be changed.
 ## How it works
 
 The play mode starts every game of a manager, from its Steam shortcut and from the manager itself. While the game runs,
-it holds Alt+F8 to Alt+F11 with Windows' `RegisterHotKey`. That needs no administrator.
+it holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`. That needs no administrator.
 
 The manager finds the emulator's window by the emulator's process, never by a name. It takes the largest window of
 the emulator, on any monitor.
@@ -103,7 +113,8 @@ the video's place.
 Another program or Windows can also end `ffmpeg` during a recording. The notice then says that the recording was cut off
 and names the video. The manager repairs that video in the same way.
 
-A screenshot is one frame that `ffmpeg` reads from the same place, saved as a PNG file.
+A screenshot is one frame that `ffmpeg` reads from the same place, saved as a PNG file. A burst is one `ffmpeg` that
+saves ten frames, three a second. It runs beside the game, so the game does not wait for it.
 
 Without `gdigrab`, `ffmpeg` cannot record. The notice then says to install a full build of `ffmpeg`.
 

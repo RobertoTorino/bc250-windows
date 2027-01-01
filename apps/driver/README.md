@@ -13,6 +13,8 @@ changes nothing on the board.
 
 How to install and use it: [Win GPU Driver in the wiki](https://robertotorino.github.io/bc250-windows/apps/driver/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

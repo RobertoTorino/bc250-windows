@@ -30,7 +30,21 @@ def test_the_groups_are_the_installers():
     assert "[switch]$All" in switches
     assert "if ($Bins) { Install-Memtest; Install-Vkpeak; Install-PresentMon }" in script and "if ($SpeedTest) { Install-Speedtest }" in script
     assert "if ($StressNg) { Install-StressNg }" in script and "if ($Prime95) { Install-Prime95 }" in script
-    assert "if ($All) { $Bins = $true; $SpeedTest = $true; $StressNg = $true; $Prime95 = $true }" in script
+    assert "if ($Vulkaninfo) { Install-Vulkaninfo }" in script
+    assert "if ($All) { $Bins = $true; $SpeedTest = $true; $StressNg = $true; $Prime95 = $true; $Vulkaninfo = $true }" in script
+
+
+def test_vulkaninfo_comes_from_lunarg_and_is_checked():
+    """LunarG's own SHA-256 is compared before the download is unpacked. The program goes with its loader into a
+    folder of its own under the suite's tools, where the engine looks, and nowhere in Windows' folders."""
+    script = (ROOT / state.SCRIPT).read_text(encoding="utf-8")
+    body = script[script.index("function Install-Vulkaninfo"):script.index("if ($All)")]
+    assert body.index("Get-Checked $a $z 'LunarG'") < body.index("Expand-Archive")
+    assert "Tool-Dir 'vulkaninfo'" in body and "'vulkaninfo.exe', 'vulkan-1.dll'" in body and "System32" not in body
+    assert "https://vulkan.lunarg.com/sdk/latest/windows.txt" in script and "https://sdk.lunarg.com/sdk" in script
+    assert '"$LunarGFiles/sha/$v/windows/$n.json"' in script and '"$LunarGFiles/download/$v/windows/$n"' in script
+    engine = (SUITE / "apps" / "check" / "board-test.ps1").read_text(encoding="utf-8")
+    assert engine.count("$vi = Find-Tool vulkaninfo\n") == 2 and "amdgpu-wddm" not in engine
 
 
 def test_the_installer_checks_the_downloads_and_stays_in_its_folder():

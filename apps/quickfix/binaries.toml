@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The third-party program the release carries beside the app's own, pinned to one tested download and checked against its
+# SHA-256 (tools/build_release.py: it goes beside the program's modules, in _internal, and its license into
+# THIRD-PARTY-NOTICES.txt). From a checkout,
+#   python tools/build_release.py --binaries quickfix
+# fetches it to %LOCALAPPDATA%\bc250-windows-suite\build\win-quickfix\, where install-vigembus.ps1 looks then.
+#
+# Fields: name (the notice's title), url, sha256 (of the download), file (the download itself, as it is no zip) and
+# license (the file with its license text, in this folder).
+
+[[binary]]
+name = "ViGEmBus 1.22.0 (BSD-3-Clause)"  # the driver of the Virtual Controller: its maker's setup, unchanged
+url = "https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe"
+sha256 = "89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a"
+file = "ViGEmBus_1.22.0_x64_x86_arm64.exe"
+license = "ViGEmBus-LICENSE.txt"

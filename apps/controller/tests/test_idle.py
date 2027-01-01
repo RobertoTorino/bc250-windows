@@ -9,12 +9,22 @@ from controller import idle, inputs
 ADDRESS = "A0B1C2D3E4F5"
 
 
+CAME = "DualSense Edge on Bluetooth came and is watched."
+
+
 class FakeReports:
+    problem = error = ""
+
     def __init__(self, info):
         self.info, self.used, self.closed = info, [], False
 
     def in_use(self):
+        if self.error:
+            raise OSError(self.error)
         return self.used.pop(0) if self.used else False
+
+    def summary(self):
+        return "It sent 12 reports, the last 0.1 s ago."
 
     def close(self):
         self.closed = True
@@ -68,7 +78,8 @@ def test_a_controller_on_bluetooth_is_switched_off_after_the_minutes_unused(tmp_
     assert asked == []
     clock.now += 60
     w.step()
-    assert asked == [ADDRESS] and logged == ["DualSense Edge on Bluetooth unused for 10 minutes: switched off."]
+    assert asked == [ADDRESS]
+    assert logged == [CAME, "DualSense Edge on Bluetooth unused for 10 minutes: switched off."]
     assert w.notified == [("DualSense Edge switched off",
                            "Not used for 10 minutes. Press the PS button to switch it on again.")]
 
@@ -103,7 +114,7 @@ def test_a_failed_switch_off_is_logged_and_tried_again_after_another_wait(tmp_pa
     w.step()
     clock.now += 60
     w.step()
-    assert len(asked) == 1 and "not switched off, Bluetooth did not let go" in logged[0]
+    assert len(asked) == 1 and "not switched off, Bluetooth did not let go" in logged[1]
     [(summary, body)] = w.notified
     assert summary == "DualSense Edge not switched off" and "Hold the PS button for 10 seconds" in body
     clock.now += 30 * 60
@@ -117,17 +128,58 @@ def test_without_its_address_nothing_is_asked_of_bluetooth(tmp_path):
     w.step()
     clock.now += 10 * 60
     w.step()
-    assert asked == [] and "Windows did not give its Bluetooth address." in logged[0]
+    assert asked == [] and "Windows did not give its Bluetooth address." in logged[1]
 
 
 def test_a_controller_that_leaves_is_let_go(tmp_path):
     plug(tmp_path / "sys", bus="bluetooth")
-    w, opened, _asked, _logged, clock = watcher(tmp_path)
+    w, opened, _asked, logged, clock = watcher(tmp_path)
     w.step()
     unplug(tmp_path / "sys")
     clock.now += idle.LOOK
     w.step()
     assert opened[0].closed and w.watched == {}
+    assert logged == [CAME, "DualSense Edge on Bluetooth left. It sent 12 reports, the last 0.1 s ago."]
+
+
+def test_the_log_says_what_the_watch_does_with_a_controller(tmp_path):
+    """Each controller that came, whether it answered the question for its full reports, and one that stopped
+    answering while Windows still lists it: the watch opens it again. One that cannot be opened is said once."""
+    plug(tmp_path / "sys", bus="bluetooth")
+    w, opened, _asked, logged, clock = watcher(tmp_path)
+    w.step()
+    opened[0].error = "The controller did not answer"
+    w.step()
+    assert opened[0].closed and logged == [CAME, "DualSense Edge on Bluetooth stopped answering: The controller did "
+                                                 "not answer. It sent 12 reports, the last 0.1 s ago."]
+    opening = w.open_reports
+
+    def silent(info):
+        reports = opening(info)
+        reports.problem = "OSError: no answer"
+        return reports
+
+    def refused(info):
+        raise OSError("Windows did not open the controller")
+    w.open_reports = refused
+    w.step()
+    clock.now += idle.LOOK
+    w.step()
+    assert logged[2:] == ["DualSense Edge on Bluetooth came, but it could not be opened: Windows did not open the "
+                          "controller"]                           # said once, tried at every step
+    w.open_reports = silent
+    w.step()
+    assert logged[3:] == [CAME + " It did not answer the question for its full reports: OSError: no answer"]
+
+
+def test_off_is_said_once_in_the_log(tmp_path):
+    plug(tmp_path / "sys", bus="bluetooth")
+    w, _opened, _asked, logged, _clock = watcher(tmp_path)
+    w.step()
+    w.minutes = lambda: 0
+    w.step()
+    w.step()
+    assert logged == [CAME, "Off when unused is Off: no controller is watched."]
 
 
 class SlowDevice:
@@ -175,6 +227,8 @@ def test_reports_tell_use_from_rest(tmp_path):
     device.inputs += [at_rest, pressed, at_rest]
     wait_for(lambda: reports.used)
     assert reports.in_use() and not reports.in_use()       # nothing new came
+    wait_for(lambda: reports.count == 4)
+    assert reports.problem == "" and reports.summary().startswith("It sent 4 reports, the last 0.")
     device.gone = True
     wait_for(lambda: reports.failed)
     try:
@@ -183,6 +237,7 @@ def test_reports_tell_use_from_rest(tmp_path):
         pass
     else:
         raise AssertionError("a controller that left is not reported")
+    assert reports.error == "gone"
     reports.close()
     assert device.closed
 
@@ -234,7 +289,7 @@ def test_while_steam_runs_a_game_the_controllers_stay_on(tmp_path):
     clock.now += 9 * 60
     game[0] = True
     w.step()
-    assert logged == ["Steam runs a game. The controllers stay on."]
+    assert logged == [CAME, "Steam runs a game. The controllers stay on."]
     clock.now += 60 * 60
     w.step()
     assert asked == []                                                      # an hour unused in the game: on

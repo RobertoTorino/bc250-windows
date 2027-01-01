@@ -273,6 +273,9 @@ recorded.
 **Alt+F11** saves a picture of the game that runs in your **Pictures** folder, named as a video is. It works with or
 without a recording.
 
+**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice says so when the last
+one is saved.
+
 ### RPCS3's settings
 
 **RPCS3 settings**, under the games, opens RPCS3's own window. You set RPCS3 there:
@@ -472,7 +475,7 @@ This RPCS3 build looks for a controller that comes back by its name and its seri
 
 ### Recording
 
-The play mode holds Alt+F8 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
+The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
 program holds stays with that program. The app's log then says which key does nothing. The app finds RPCS3's window
 by RPCS3's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264` encodes
 it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of the

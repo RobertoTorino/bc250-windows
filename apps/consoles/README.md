@@ -12,6 +12,8 @@ network and wakes them from rest mode. It registers the board with them. Then it
 
 How to install and use it: [Win PS Remote Play in the wiki](https://robertotorino.github.io/bc250-windows/apps/consoles/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 AGPL-3.0, see [LICENSE](LICENSE). The protocol code is ported from [chiaki-ng](https://github.com/streetpea/chiaki-ng)

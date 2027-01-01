@@ -19,7 +19,8 @@ pace with the picture.
 The recording runs in the program that started it (the play mode), so it ends with the game: stop() asks ffmpeg to
 close the file ("q" on its input) and ends it when that takes too long. The file is Matroska (.mkv), which stays
 playable when ffmpeg is cut off. A video cut off has no length in it, so repair() copies it into a file with one.
-screenshot() saves one picture of the same place with one ffmpeg frame. Standard library only; the Windows calls
+screenshot() saves one picture of the same place with one ffmpeg frame. Burst saves several in a row with one ffmpeg
+that runs beside the game (owner, 01-01-2027, as the burst of his D-Hub). Standard library only; the Windows calls
 through ctypes."""
 
 from __future__ import annotations
@@ -47,6 +48,8 @@ PICTURE = ("crop=trunc(iw/2)*2:trunc(ih/2)*2,scale=out_color_matrix=bt709:out_ra
 SOUND_BITRATE = "160k"
 EXTENSION = ".mkv"
 PICTURE_EXTENSION = ".png"              # a screenshot: nothing of the picture is lost
+BURST = 10                              # screenshots in a burst
+BURST_FPS = 3                           # and how many of them a second
 GRABBER = "gdigrab"                     # ffmpeg's input that reads the screen with the processor
 TIMEOUT = 10                            # s, for one ffmpeg question and for a screenshot
 STOP_WAIT = 10                          # s ffmpeg gets to close the file
@@ -181,6 +184,58 @@ def screenshot(region: Region, path: Path, which: Callable[[str], str | None] = 
         raise RecordingError(str(error)) from error
     if done.returncode != 0 or not saved(path):
         raise RecordingError(last_said(done.stderr or "") or "ffmpeg saved no picture.")
+
+
+def burst_pattern(path: Path) -> str:
+    """ffmpeg's pattern for the pictures of a burst named after *path*: "Halo 3 01-12-2026 01.41.07 %02d.png". A
+    percent sign of the name stays one."""
+    return str(path.with_suffix("")).replace("%", "%%") + " %02d" + path.suffix
+
+
+def burst_command(ffmpeg: str, region: Region, pattern: str, count: int = BURST, fps: int = BURST_FPS) -> list[str]:
+    """The line for *count* pictures of *region*, *fps* a second, numbered from 01 into *pattern*: one ffmpeg for all
+    of them, without the mouse pointer."""
+    return [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n", *_grab(region, fps),
+            "-frames:v", str(count), "-start_number", "1", pattern]
+
+
+class Burst:
+    """*count* pictures of *region* in a row, named as *path* with 01 to *count* after it. One ffmpeg takes them beside
+    the game, so nothing waits for it. start() raises RecordingError; pictures() are those it saved."""
+
+    def __init__(self, region: Region, path: Path, count: int = BURST, fps: int = BURST_FPS,
+                 which: Callable[[str], str | None] = shutil.which, run: Run = subprocess.run,
+                 popen: Callable[..., subprocess.Popen] = subprocess.Popen):
+        self.region, self.path, self.count, self.fps = region, path, count, fps
+        self.which, self.run, self.popen = which, run, popen
+        self.process: subprocess.Popen | None = None
+
+    def start(self) -> None:
+        ffmpeg = grabber(self.which, self.run)
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.process = self.popen(
+                burst_command(ffmpeg, self.region, burst_pattern(self.path), self.count, self.fps),
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
+        except OSError as error:
+            raise RecordingError(str(error)) from error
+
+    def running(self) -> bool:
+        return self.process is not None and self.process.poll() is None
+
+    def stop(self) -> None:
+        """Ends a burst that still runs. The pictures it took stay."""
+        if self.process is not None and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(TIMEOUT)
+            except (OSError, subprocess.SubprocessError):
+                pass
+
+    def pictures(self) -> list[Path]:
+        stem = str(self.path.with_suffix(""))
+        return [picture for number in range(1, self.count + 1)
+                if saved(picture := Path(f"{stem} {number:02d}{self.path.suffix}"))]
 
 
 def repair(ffmpeg: str, path: Path, run: Run = subprocess.run) -> bool:

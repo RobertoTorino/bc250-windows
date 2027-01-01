@@ -10,6 +10,10 @@
 These tools are for the AMD BC-250 running Windows 11. The **[portal](portal)** installs, opens, updates and removes
 the suite's apps.
 
+> [!TIP]
+> **[Visit the BC250 Windows Suite website](https://robertotorino.github.io/bc250-windows-suite/).** It shows every app,
+> the Portal Tour and the download on one page.
+
 **Beta:** The suite is in active development. Features and layout may still change between releases.
 
 ## The apps
@@ -35,7 +39,7 @@ This list follows the portal's categories.
 **System**: handy tools around the board.
 
 - <img src="portal/images/apps/bios.webp" width="20" height="20" alt=""/> **[Win BIOS Reader](apps/bios)**: The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only.
-- <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[Win Quickfix](apps/quickfix)**: Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed.
+- <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[Win Quickfix](apps/quickfix)**: Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, end a frozen game from the controller, and give games a controller they know. Always installed.
 - <img src="portal/images/apps/settings.webp" width="20" height="20" alt=""/> **[Win Settings Manager](apps/settings)**: Turns off parts of Windows that a game does not need, and puts them back.
 - <img src="portal/images/apps/logwatch.webp" width="20" height="20" alt=""/> **[Logwatch Manager](apps/logwatch)**: Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once.
 - <img src="portal/images/apps/garbage.webp" width="20" height="20" alt=""/> **[Win Garbage Remover](apps/garbage)**: Finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes what you check.
@@ -120,3 +124,8 @@ DirectMesh, Nagi and amdgpu-wddm, belong to their respective owners.
 
 These names are used solely to identify the products, platforms and software with which the suite's applications are
 compatible. All other product names, trademarks and company names remain the property of their respective owners.
+
+## Suites for other hardware and operating systems
+
+- BC-250 Bazzite: [BC250 Bazzite Suite](https://robertotorino.github.io/bc250-bazzite-suite/)
+- PS5 Bazzite: [PS5 Bazzite Suite](https://robertotorino.github.io/ps5-bazzite-suite/)

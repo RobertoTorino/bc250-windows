@@ -479,10 +479,22 @@ usage = "Test 44, Internet Speed."
 anchor = "tests-that-load-the-board"
 
 [[tool]]
+name = "ViGEmBus"
+description = "The driver that plugs in the Virtual Controller, by Nefarius Software Solutions (BSD-3-Clause). Its maker retired it, so its last release stays the newest. The maker's setup comes with Win Quickfix."
+executables = ["ViGEmBus.sys"]
+locations = ["%SystemRoot%/System32/drivers/ViGEmBus.sys"]
+
+[[tool.source]]
+owner = "quickfix"
+need = "optional"
+usage = "The Virtual Controller."
+anchor = "virtual-controller"
+
+[[tool]]
 name = "vulkaninfo"
-description = "Lists the Vulkan devices and their features. It comes with the Vulkan Runtime that a GPU driver installs, and with the GPU driver's package in its tools folder."
+description = "Lists the Vulkan devices and their features. It comes with the Vulkan Runtime that a GPU driver installs. Win Quickfix puts it from LunarG's Vulkan Runtime files in the suite's tools folder."
 executables = ["vulkaninfo.exe"]
-locations = ["%ProgramFiles%/amdgpu-wddm/tools/vulkaninfo.exe"]
+locations = ["%LOCALAPPDATA%/bc250-windows-suite/tools/vulkaninfo/vulkaninfo.exe"]
 
 [[tool.source]]
 owner = "check"

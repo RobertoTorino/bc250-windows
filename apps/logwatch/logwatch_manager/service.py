@@ -56,8 +56,8 @@ def make_recorder(log: logging.Logger, notify=lambda: None) -> Recorder:
     drawing = everyone / "amdgpu-wddm" / "logs" / "games"
 
     def sensors():
-        from bc250_core.sensors import DriverTool, Sensors
-        return Sensors(driver=DriverTool(interval=5))           # the driver's tool costs 75 ms: not each second
+        from bc250_core.sensors import Sensors
+        return Sensors()                    # the board's driver is asked directly (core's kmd), without its tool
 
     def more():
         from bc250_core.sensors import Counters

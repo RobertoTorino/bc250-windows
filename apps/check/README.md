@@ -11,6 +11,8 @@ Read-only diagnostics of the board. Always installed.
 
 How to install and use it: [Win Board Test in the wiki](https://robertotorino.github.io/bc250-windows/apps/check/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

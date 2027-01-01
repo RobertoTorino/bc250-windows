@@ -23,9 +23,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from bc250_core import applog, processes
+from bc250_core import applog, kmd, processes
 from bc250_core.platform import NO_WINDOW
-from bc250_core.sensors import DRIVER_CLI
 
 from . import ROOT, board, frames, history, well_known
 from .warm_up_logs import WarmUpLogs
@@ -51,7 +50,9 @@ OTHERS = {"Steam": (re.compile(r"steam(webhelper)?\.exe"), "steamservice.exe", "
 OURS = "scenes"                         # our own six, beside the keys of well_known.TESTS
 ALL = (OURS, well_known.GEEKBENCH, well_known.STEEL)      # in this order: 3DMark leaves a service behind, which slows our scenes
 MOVES = {"budget_mb"}                   # what the probe says differently from one moment to the next
-MEASURED = {"clock": (4, 1), "load": (12, 10), "temp": (16, 1000), "power": (27, 1000)}     # the trace's column, and its unit
+MEASURED = {"clock": "mhz", "load": "busy_avg", "temp": "temperature", "power": "chip_watts"}     # the governor's value of each
+TRACE_EVERY = 0.5                       # s between two questions to the GPU driver during a scene
+Trace = list[tuple[int, kmd.Governor]]  # the ms since the trace began, and the governor's answer then
 
 
 @dataclass(frozen=True)
@@ -172,12 +173,14 @@ def left_over(folder: Path) -> str:
     return next((scene.name for scene in SCENES if scene.key == found.get("scene")), "a scene")
 
 
-def measured(trace: str, load: int = 0) -> dict[str, float]:
-    """The means of the driver tool's dpm trace, without the scene's *load* and the warm-up."""
-    rows = [row.split(",") for row in trace.splitlines() if row[:1].isdigit()]
+def measured(trace: Trace, load: int = 0) -> dict[str, float]:
+    """The means of the GPU driver's answers during a scene, without the scene's *load* and the warm-up. A value the
+    driver had no reading of is left out."""
     start = load + WARM_UP
-    rows = [row for row in rows if len(row) > 27 and start * 1000 < int(row[0]) < (start + SECONDS) * 1000]
-    return {name: statistics.fmean(int(row[column]) / unit for row in rows) for name, (column, unit) in MEASURED.items()} if rows else {}
+    rows = [found for at, found in trace if start * 1000 < at < (start + SECONDS) * 1000]
+    values = {name: [value for found in rows if (value := getattr(found, field)) is not None]
+              for name, field in MEASURED.items()}
+    return {name: statistics.fmean(found) for name, found in values.items() if found}
 
 
 def slowest(times: list[float]) -> list[list[float]]:
@@ -202,7 +205,7 @@ def starts_itself(service: str) -> bool:
 
 
 class Tool:
-    """bc250bench.exe and the driver's own tool. Tests use one of their own."""
+    """bc250bench.exe and the GPU driver's readings. Tests use one of their own."""
 
     def __init__(self) -> None:
         self.running: subprocess.Popen | None = None
@@ -227,20 +230,27 @@ class Tool:
                              f"{PROGRAM} ended with {self.running.returncode}.")
         return said
 
-    def trace(self, seconds: int) -> Callable[[], str]:
-        """The driver's tool writes the clock, the temperature and the power down for so long; the answer gives them."""
-        try:
-            started = subprocess.Popen([str(DRIVER_CLI), "dpm", "trace", str(seconds), "500"], stdout=subprocess.PIPE,
-                                       stderr=subprocess.DEVNULL, text=True, creationflags=NO_WINDOW)
-        except OSError:
-            return lambda: ""
+    def trace(self, seconds: int) -> Callable[[], Trace]:
+        """The clock, the load, the temperature and the power, asked of the GPU driver itself every TRACE_EVERY seconds for
+        so long, on a thread; the answer ends it and gives them."""
+        found: Trace = []
+        stop = threading.Event()
 
-        def end() -> str:
-            try:
-                return started.communicate(timeout=10)[0]
-            except subprocess.TimeoutExpired:
-                started.kill()
-                return started.communicate()[0]
+        def sample() -> None:
+            driver, began = kmd.Driver(), time.monotonic()
+            while (at := time.monotonic() - began) < seconds:
+                if (now := driver.governor()) is not None:
+                    found.append((round(at * 1000), now))
+                if stop.wait(TRACE_EVERY):
+                    break
+            driver.close()
+        thread = threading.Thread(target=sample, name="driver-trace", daemon=True)
+        thread.start()
+
+        def end() -> Trace:
+            stop.set()
+            thread.join(10)
+            return list(found)
         return end
 
     def in_the_way(self, chosen: Iterable[str]) -> str:

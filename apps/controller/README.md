@@ -13,6 +13,8 @@ Edge's four profiles, creates and edits them, and keeps a backup. It needs no ad
 
 How to install and use it: [Win Controller Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/controller/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). The update protocol is ported from

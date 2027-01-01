@@ -11,6 +11,8 @@ Starts your PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other W
 
 How to install and use it: [Win Game Loader in the wiki](https://robertotorino.github.io/bc250-windows/apps/loader/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

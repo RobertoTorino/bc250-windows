@@ -350,7 +350,7 @@ launch = [["Open", "%LOCALAPPDATA%\\bc250-windows-suite\\win-webcam\\app\\Win-We
 
 [apps.quickfix]
 name = "Win Quickfix"
-summary = "Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed."
+summary = "Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, end a frozen game from the controller, and give games a controller they know. Always installed."
 tag = "win-quickfix-v0.27.0"
 sha256 = "eba38c6d3b1099d48bfce761cbd879d5ec21ac29037016b968b4bcc031ef50d6"
 small_sha256 = "c65dc7b24a05940e8b89a9e7d81689e7496ff0d0b4bc3332c96468c46c6d6da1"
@@ -394,6 +394,20 @@ DualSense and DualSense Edge controllers, now and after every sign-in. Holding P
 after 5 seconds and restarts the board after 15 seconds. What is not saved is then lost. The program stays across
 restarts and power offs. Nothing is written to the registry, the BIOS or the firmware. Turn off stops the program and
 removes the shortcut.
+"""
+
+[[apps.quickfix.quickfixes]]
+key = "vc"
+name = "Virtual Controller"
+summary = "Lets games that don't know the DualSense use it, with its rumble."
+launch = "%LOCALAPPDATA%\\bc250-windows-suite\\win-quickfix\\app\\Win-Quickfix.exe vc"
+changes_board = true
+board_change = """
+Turn on adds a shortcut to your Startup folder and starts Rescue's small program as your own user. The program gives
+Windows a second controller, now and after every sign-in, and your DualSense or DualSense Edge works it. Rescue is
+turned on with it. Install adds the driver ViGEmBus to Windows, after an administrator's approval. All of it stays
+across restarts and power offs. Nothing is written to the BIOS or the firmware. Turn off unplugs the second controller.
+Windows' Installed apps removes the driver.
 """
 
 [apps.cores]

@@ -1,3 +1,23 @@
+Changelog: 01-01-2027 15:53:01
+
+Added. The check before a series reads the GPU driver's changed settings through core's `kmd_settings`, without the driver's tool `bc250kmd_cli.exe`. The app starts that tool for nothing anymore.
+
+Changelog: 01-01-2027 15:22:19
+
+Added. The app reads the GPU's load, clock, temperature and power, the CPU's temperature and the GPU's clock limit from the board's GPU driver itself, without the driver's tool `bc250kmd_cli.exe`. The driver test asks the driver twice a second during a scene, on a thread of the app.
+
+Changelog: 01-01-2027 14:41:15
+
+Added. The house symbol in the title row brings the portal to the front or starts it. During a series it leaves the portal closed and says so.
+
+Changelog: 01-01-2027 13:06:53
+
+Fixed. The picture that the camera symbol opens could only be closed with Escape or B. It has the Close symbol at its top right now.
+
+Changelog: 01-01-2027 12:56:56
+
+Added. The installer's test checks that `--purge` removes the picture that Share of Print wrote.
+
 Changelog: 01-01-2027 00:42:07
 
 Release 0.25.0.

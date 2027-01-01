@@ -1,3 +1,11 @@
+Changelog: 01-01-2027 14:41:38
+
+Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.
+
+Changelog: 01-01-2027 11:55:38
+
+Added. The idle watch says in the app's log when it started, when a controller came, and when one left or stopped answering, with the number of reports it had sent. It also says when a controller could not be opened or did not answer the question for its full reports. It was silent about all of this.
+
 Changelog: 01-01-2027 00:42:08
 
 Release 0.26.0.

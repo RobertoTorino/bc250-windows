@@ -132,8 +132,25 @@ class NoGameLog:
 
 
 def quiet_session(monkeypatch, tmp_path) -> None:
-    """The session without a controller and without the log of the games."""
+    """The session without a controller, without the recording keys and without the log of the games."""
     monkeypatch.setattr(session, "_pad", lambda: None)
+    monkeypatch.setattr(session, "_record", lambda _game: None)
     monkeypatch.setattr(session, "GameLog", NoGameLog)
     monkeypatch.setattr(session, "app_data", lambda _app: tmp_path / "data")
     monkeypatch.setattr(session.run, "log_file", lambda *_: tmp_path / "emulator.log")
+
+
+def test_the_session_holds_the_recording_keys_while_the_game_runs(log, monkeypatch, tmp_path):
+    """Begun once the game started, looked at by watch(), let go at the end. A game of an emulator gets none: its
+    manager's play mode holds the keys."""
+    quiet_session(monkeypatch, tmp_path)
+    did = []
+    record = type("Record", (), {"begin": lambda _self: did.append("begin"), "close": lambda _self: did.append("close")})()
+    monkeypatch.setattr(session, "_record", lambda _game: record)
+    monkeypatch.setattr(session, "_start", lambda _game: None)
+    monkeypatch.setattr(session, "watch", lambda *_, **more: did.append(more["record"]) or 0)
+    assert session.main(session.pack(Game("gog:1", GAME, "GOG", tmp_path / "game.exe"))) == 0
+    assert did == ["begin", record, "close"]
+    monkeypatch.undo()
+    assert session._record(Game("ps4:1", GAME, "PS4", tmp_path / "m.exe", [session.play.FLAG])) is None
+    assert session._record(Game("gog:1", GAME, "GOG", tmp_path / "game.exe")).title == GAME

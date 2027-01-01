@@ -104,10 +104,14 @@ Check 'settings and log kept' { (Test-Path $Ini) -and (Test-Path (Join-Path $App
 
 Write-Host '== 5. reinstall, then uninstall --purge'
 $rc = Run 'log5' @()
+$Shared = Join-Path $AppHome 'shared-picture'         # where Print's Share writes its picture (core's share_folder())
+New-Item -ItemType Directory -Force -Path $Shared | Out-Null
+Set-Content -LiteralPath (Join-Path $Shared 'Game on Windows.png') -Value 'x' -Encoding ascii
 if ($rc -eq 0) { $rc = Run 'log5b' @('--uninstall', '--purge') }
 Check 'exit 0' { $rc -eq 0 }
 Check 'Desktop shortcut removed' { -not (Test-Path $Desk) }
 Check 'settings and log removed' { -not (Test-Path $Ini) -and -not (Test-Path $AppHome) }
+Check 'shared picture removed' { -not (Test-Path $Shared) }
 Check 'the empty suite folders removed' { -not (Test-Path (Join-Path $env:LOCALAPPDATA 'bc250-windows-suite')) -and -not (Test-Path (Join-Path $env:APPDATA 'bc250-windows-suite')) }
 
 Write-Host '== 6. installed by hand from a download: the download removed on a yes, kept on a no'

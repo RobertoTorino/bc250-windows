@@ -268,9 +268,14 @@ class MainWindow(PagedWindow):
 The window is light, because a game needs the board. Nothing is animated. It reads the board only while it has the
 focus. An app that has to watch something behind a game says so in `watching()`.
 
+The title row has a house symbol, left of Settings. It brings the portal to the front, or starts it when it is closed
+(`portal_link`). The app stays open. Without an installed portal the symbol does not show. An app that closed the
+portal for its own work says why it stays closed in `portal_stays_closed()`, as Win Game Benchmark does during a series.
+
 The app starts it with `create_app(INFO, args, theme=THEME)`, `Keys(app)` of `full/keys.py` and `window.open()`.
 
-Menus and questions come from `full/popups.py`, at a size to read from the couch. `Menu` is a menu with symbols,
+Menus and questions come from `full/popups.py`, at a size to read from the couch. A hover text is 70 % dark there, so the
+picture under it shows through (`TIP_ALPHA` in `full/design.py`). `Menu` is a menu with symbols,
 `confirm()` asks one question, and `ask()` shows a dialog of core's.
 
 `MessageBox` has the calls of Qt's QMessageBox,
@@ -614,7 +619,8 @@ It installs:
 - **The app** under `%LOCALAPPDATA%\bc250-windows-suite\<app-id>\app\`. It is one program, `<App-Name>.exe`, built
   with PyInstaller. It carries the Python, Qt and `bc250_core` it was tested with, so the app needs no venv.
   An app has a second zip, `<tag>-small.zip`, without the files that come from Python, Qt and the other packages. Its
-  `shared.json` names them with their checksums. The portal's `Sources` finds them in the installed programs and links
+  `shared.json` names them with their checksums. A package's `RECORD` stays in the small zip, because it can differ in
+  every build. The portal's `Sources` finds them in the installed programs and links
   them into the release folder. The installer then moves the program out of that folder. A copy would make each file
   double again.
 - **A Start-menu entry** in the BC250 Windows Suite folder, and a Desktop shortcut. Both point at the program by

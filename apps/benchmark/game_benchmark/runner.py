@@ -28,9 +28,9 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from bc250_core import applog, gamelog, processes, programs
+from bc250_core import applog, gamelog, kmd, processes, programs
 from bc250_core.platform import NO_WINDOW, allow_foreground, app_data, open_path, outside_bundle
-from bc250_core.sensors import DriverTool, memory
+from bc250_core.sensors import memory
 
 from . import APP_ID, board, frames, games, hand, history, keys, measures, recorder, screen
 from .baseline import Baseline
@@ -116,18 +116,18 @@ class Machine:
 
     def __init__(self, home: Path) -> None:
         self.home, self.keys = home, keys.Keys()
-        self.tool = DriverTool()                    # only its lines(), so it starts no thread
+        self.driver = kmd.Driver()                  # the GPU's readings, asked of the driver itself
         self.reader: measures.Reader | None = None
         self.game: tuple[str, list[int]] = "", []   # the program cpu_time() found last, and its processes
         self.ready = Ready(app_data(APP_ID))
-        self.baseline = Baseline(app_data(APP_ID), tool=self.tool)
+        self.baseline = Baseline(app_data(APP_ID))
         self.recorder = recorder.Recorder(app_data(APP_ID))
 
     def missing(self) -> list[str]:
         return keys.missing()
 
     def board(self) -> dict[str, str]:
-        return board.read()
+        return board.read(driver=self.driver)
 
     def background(self) -> list[str]:
         """What runs beside the game, for steps.log: Windows' services too, which the app never stops."""
@@ -273,7 +273,7 @@ class Machine:
     def start_reading(self, profile: Profile) -> None:
         self.stop_reading()
         place = games.place(self.home, profile)
-        self.reader = measures.Reader(self.tool, measures.drive(place) if place else "")
+        self.reader = measures.Reader(self.driver, measures.drive(place) if place else "")
 
     def reading(self) -> measures.Sample:
         return self.reader.read(time.time())

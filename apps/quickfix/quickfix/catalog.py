@@ -27,6 +27,9 @@ QUICKFIXES: tuple[Quickfix, ...] = (
     Quickfix("rescue", "Rescue", "Rescue",
              "Hold PS and Create on the controller to end a frozen game or restart the board.",
              changes_board=True),
+    Quickfix("vc", "Virtual Controller", "VC",
+             "Lets games that don't know the DualSense use it, with its rumble.",
+             changes_board=True),
 )
 
 BY_KEY = {quickfix.key: quickfix for quickfix in QUICKFIXES}

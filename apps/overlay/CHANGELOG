@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 15:24:15
+
+Added. The overlay reads the board's GPU driver itself, without the driver's tool `bc250kmd_cli.exe`. The hover text of a row without a reading no longer names that tool.
+
 Changelog: 01-01-2027 00:42:08
 
 Release 0.26.0.

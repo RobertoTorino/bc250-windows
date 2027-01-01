@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The View logs tab of a game manager (owner, 26-11-2026): the app's own log or the emulator's, chosen with two
 radio buttons above it. The emulator's log is emulator.log beside the app's log (applog.EMULATOR_LOG), which the
-manager has the emulator write itself (Xenia's --log_file). The hint under the buttons names the
-file shown, and Clear logs empties the one shown, with the older ones kept beside it."""
+manager has the emulator write itself (Xenia's --log_file). The hint under the buttons names the file shown, and
+Clear logs empties the one shown, with the older ones kept beside it."""
 
 from __future__ import annotations
 
@@ -18,17 +18,13 @@ from .widgets import Terminal, hint_label
 
 class LogPage(QWidget):
     """*app_name*'s log (*log_path*) or *emulator*'s (emulator.log beside it). *app_hint*: what the app's log holds,
-    before the sentence that names its file; *emulator_tail*: what ends the sentence that names the emulator's; *emulator_log*: the emulator's own log
-    file, where it writes one elsewhere.
-    output is the terminal both are shown in."""
+    before the sentence that names its file. output is the terminal both are shown in."""
 
-    def __init__(self, app_name: str, emulator: str, log_path: Path, app_hint: str,
-                 emulator_tail: str = ", which turns over at 1 MB.", emulator_log: Path | None = None):
+    def __init__(self, app_name: str, emulator: str, log_path: Path, app_hint: str):
         super().__init__()
         self.emulator = emulator
-        self.emulator_tail = emulator_tail      # what ends the hint after the emulator's log file
         self.log_path = log_path
-        self.emulator_log = emulator_log or log_path.with_name(applog.EMULATOR_LOG)
+        self.emulator_log = log_path.with_name(applog.EMULATOR_LOG)
         self.app_hint = app_hint
         self.app_button = QRadioButton(app_name)
         self.app_button.setToolTip(f"What {app_name} said and did")
@@ -62,7 +58,7 @@ class LogPage(QWidget):
         """The chosen log read again from its file, newest last, with the hint that names it."""
         if self.showing_emulator():
             self.hint.setText(f"What {escape(self.emulator)} printed while the last games ran, newest last. The same "
-                              f"lines are in {escape(private(self.emulator_log))}{escape(self.emulator_tail)}")
+                              f"lines are in {escape(private(self.emulator_log))}, which turns over at 1 MB.")
             self.output.setPlaceholderText(f"What {self.emulator} printed appears here after a game ran.")
         else:
             self.hint.setText(f"{self.app_hint} The same lines are in {escape(private(self.log_path))}, which turns "

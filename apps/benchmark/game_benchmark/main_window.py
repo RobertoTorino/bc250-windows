@@ -235,6 +235,10 @@ class MainWindow(FullWindow):
         """The controller's LB and RB."""
         self.show_page((self.page + step) % len(PAGES))
 
+    def portal_stays_closed(self) -> str:
+        """The portal is closed for a series, so it is not opened during one."""
+        return "The portal stays closed during a series." if self.series is not None or self.preparing else ""
+
     def pad_button(self, name: str) -> None:
         super().pad_button(name)
         if name == "y" and (self.series is not None or self.bench is not None):         # never Discard, which the same symbol does without a series

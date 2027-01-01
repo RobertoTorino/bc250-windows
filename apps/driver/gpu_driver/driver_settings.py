@@ -2,8 +2,9 @@
 """The driver's own settings the app can change: the GPU clock limit, the CUs and the fan (owner, 31-12-2026). The driver
 reads them when it starts, so a change counts after the next restart of Windows.
 
-The driver's own tool, bc250kmd_cli.exe, reads and writes them. Reading needs no administrator. Writing does, so the
-window starts a second copy of the app for it (core's elevated.py), and that copy runs apply(). It writes down first
+Core's kmd_settings.py reads and writes them in the driver's own store, without the driver's tool (owner, 01-01-2027).
+Reading needs no administrator. Writing does, so the window starts a second copy of the app for it (core's
+elevated.py), and that copy runs apply(). It writes down first
 what was set, for Undo, and what this start of Windows runs with. Both are in HKLM, where only an administrator writes:
 the elevated copy trusts what it finds there.
 
@@ -12,15 +13,11 @@ never chooses CUs itself."""
 
 from __future__ import annotations
 
-import json
 import logging
-import subprocess
 import sys
-from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
 
-from bc250_core import applog
+from bc250_core import applog, kmd_settings
 
 CLOCK, CUS, FAN, UNDO = "clock", "cus", "fan", "undo"
 NAMES = ("DpmMaxMHz", "CuDisableWgp", "CuMode", "FanProfile", "FanMode")    # in the order they are written
@@ -35,7 +32,6 @@ PROFILES = {"standard": 1, "quiet": 2, "performance": 3}                    # Fa
 STOCK_CUS, ALL_CUS = 24, 40                 # the two values of CuMode. CuDisableWgp has a bit for each two CUs that stay off
 KEY = r"SOFTWARE\bc250-windows-suite\win-gpu-driver"                        # HKLM
 RUNNING = KEY + r"\Running"                 # volatile: Windows forgets it at a restart, as the driver starts again
-TOOL_SECONDS = 20
 DONE, BAD_REQUEST, NOT_READ, NOT_KEPT, NOT_SET, NOT_BACK = 0, 2, 3, 4, 5, 6 # the elevated copy's exit codes
 WORDS = {BAD_REQUEST: "The app was asked for a value it does not know.",
          NOT_READ: "The driver did not say what is set now.",
@@ -73,7 +69,7 @@ def words(what: str, values: dict[str, int | None]) -> str:
 
 
 def shown_words(name: str, shown: dict[str, int | None]) -> str:
-    """The value of one of SHOWN. A dash when this driver does not have the setting."""
+    """The value of one of SHOWN. A dash when this driver does not have the setting (another catalog than core's)."""
     if name not in shown:
         return "—"
     value = shown[name]
@@ -109,47 +105,17 @@ def waiting(now: Settings, running: dict[str, int | None]) -> list[str]:
             if running and words(what, now.values) != words(what, running)]
 
 
-# --- The driver's tool ---------------------------------------------------------------------------------------
+# --- The driver's store --------------------------------------------------------------------------------------
 
-def tool() -> Path:
-    """From the registry and not from the environment, which any program of the user can change."""
-    import winreg
-    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion", 0,
-                        winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as key:
-        return Path(winreg.QueryValueEx(key, "ProgramFilesDir")[0]) / "amdgpu-wddm" / "tools" / "bc250kmd_cli.exe"
-
-
-def run(*arguments: str) -> str:
-    """What the tool prints. OSError when it is not there, hangs or says no."""
-    try:
-        done = subprocess.run([str(tool()), "state", *arguments], capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=TOOL_SECONDS, stdin=subprocess.DEVNULL,
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except subprocess.TimeoutExpired as error:
-        raise OSError(f"the driver's tool gave no answer in {TOOL_SECONDS} seconds") from error
-    if done.returncode:
-        raise OSError(f"the driver's tool ended with code {done.returncode}")
-    return done.stdout
+def read(store=kmd_settings) -> Settings:
+    """What is set now, in one read. OSError when the driver does not say. Tests give a store of their own."""
+    found = store.read()
+    return Settings({name: found.own.get(name) for name in NAMES}, {name: found.value(name) for name in NAMES},
+                    {name: found.value(name) for name in SHOWN if found.has(name)})
 
 
-def read(ask: Callable[..., str] = run) -> Settings:
-    """What is set now, in one call. OSError when the driver does not say."""
-    try:
-        items = {item["name"]: item for item in json.loads(ask("snapshot"))["items"]
-                 if item["name"] in NAMES + SHOWN and not item["path"] and item["kind"] == "setting"}
-        parts = [{name: items[name][part]["value"] if items[name][part]["status"] == "ok" else None for name in NAMES}
-                 for part in ("override", "effective")]
-        shown = {name: items[name]["effective"]["value"] if items[name]["effective"]["status"] == "ok" else None
-                 for name in SHOWN if name in items}
-    except (ValueError, KeyError, TypeError) as error:
-        raise OSError("the driver's tool gave an answer the app does not know") from error
-    return Settings(*parts, shown)
-
-
-def write(values: dict[str, int | None], ask: Callable[..., str] = run) -> None:
-    for name in NAMES:
-        if name in values:
-            ask("clear", name) if values[name] is None else ask("set", name, str(values[name]))
+def write(values: dict[str, int | None], store=kmd_settings) -> None:
+    store.write({name: values[name] for name in NAMES if name in values})
 
 
 # --- What the app writes down --------------------------------------------------------------------------------
@@ -226,11 +192,11 @@ def _failed(what: str, error: OSError) -> None:
     applog.result(f"{what}: {error.strerror or error}.", logging.ERROR)
 
 
-def apply(what: str, value: str = "", ask: Callable[..., str] = run, records: Records | None = None) -> int:
+def apply(what: str, value: str = "", store=kmd_settings, records: Records | None = None) -> int:
     """What the elevated copy does: one setting, or Undo of the last one. Returns the exit code."""
     records = records or Records()
     try:
-        now = read(ask)
+        now = read(store)
     except OSError as error:
         _failed("The driver's settings could not be read", error)
         return NOT_READ
@@ -248,8 +214,8 @@ def apply(what: str, value: str = "", ask: Callable[..., str] = run, records: Re
         _failed("Windows did not keep what was set before", error)
         return NOT_KEPT
     try:
-        write(wanted, ask)
-        own = read(ask).own
+        write(wanted, store)
+        own = read(store).own
         if any(own[name] != wanted[name] for name in wanted):
             raise OSError("the driver holds another value")
         if what == UNDO:
@@ -257,7 +223,7 @@ def apply(what: str, value: str = "", ask: Callable[..., str] = run, records: Re
     except OSError as error:
         _failed("The driver did not take the setting", error)
         try:
-            write(before, ask)
+            write(before, store)
             records.keep_undo(old_undo)
         except OSError as again:
             _failed("What was set before could not be put back", again)

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PyQt6.QtCore import QPointF, QRect, QRectF, QSize, Qt
+from PyQt6.QtCore import QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QFontMetrics, QIcon, QImage, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QAbstractButton
 
@@ -155,7 +155,10 @@ class SymbolButton(QAbstractButton):
 class BigTile(QAbstractButton):
     """One tile, as the portal's: a large icon, the name under it and a short line under that (a local app's
     version). An app that changes the board has an orange ! on its icon. Disabled, the icon is gray and the name
-    muted. *data* is what a click works on (a Tile or a local.Launch)."""
+    muted. *data* is what a click works on (a Tile or a local.Launch). A right click asks for its menu, as the
+    portal's tile does."""
+
+    menu_requested = pyqtSignal()
 
     def __init__(self, name: str, icon: QPixmap, data, status: str = "", badge: bool = False):
         super().__init__()
@@ -205,6 +208,10 @@ class BigTile(QAbstractButton):
         s = self.scale
         return (round(ICON_TOP * s) + round(ICON_PX * s) + round(NAME_GAP * s) + self.name_height()
                 + (round(STATE_H * s) if self.status else 0) + round(TILE_BOTTOM * s))
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        self.setFocus()
+        self.menu_requested.emit()
 
     def enterEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().enterEvent(event)

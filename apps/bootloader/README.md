@@ -12,6 +12,8 @@ installs a small program that runs before Windows starts. Nothing is written to 
 
 How to install and use it: [EFI Bootloader in the wiki](https://robertotorino.github.io/bc250-windows/apps/bootloader/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

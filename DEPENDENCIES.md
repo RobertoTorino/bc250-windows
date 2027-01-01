@@ -213,6 +213,7 @@ An app's Python and the packages in its own environment come with the app and ar
 | BC-250 Quickfix | `modprobe` | no | Windows loads a kernel driver as a service (`sc.exe`) | no | Windows 11 |
 | BC-250 Quickfix | `insmod` | no | Windows loads a kernel driver as a service (`sc.exe`) | no | Windows 11 |
 | BC-250 Quickfix | `sysctl` | no | None. Windows has no `vm.max_map_count` | no | Not needed |
+| Win Quickfix | None. The Virtual Controller is on Windows only | no | ViGEmBus (`ViGEmBus.sys`). Its maker's setup comes with the app | no | Our code |
 | BC-250 Quickfix | `systemd-tmpfiles` | no | None. Windows' event log is on the disk already | no | Not needed |
 | BC-250 Password Manager | None | no | None | no | Not needed |
 | BC-250 KytyPS5 Manager | `pkexec` | yes | Windows' administrator prompt, one per action | yes | Windows Portable |

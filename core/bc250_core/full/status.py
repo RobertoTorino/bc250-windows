@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The line under the title, from core's sensors, and the batteries of the connected controllers."""
+"""The line under the title, from core's sensors, and the batteries of the connected devices."""
 
 from __future__ import annotations
 
@@ -7,12 +7,15 @@ import datetime
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from .. import batteries as windows_batteries
 from .. import dualsense, hid
 from ..sensors import Reading
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 GB = 1024 ** 3
-REPORT_MS = 50                          # a controller in use sends a report every few ms: the window waits no longer
+# How long the window waits for a controller's report. A DualSense Edge at rest sends one every 60 to 90 ms over
+# Bluetooth (read on Windows on BC-250, 01-01-2027), and a read that comes back empty takes its battery away.
+REPORT_MS = 250
 
 
 def clock(now: datetime.datetime | None = None) -> str:
@@ -62,11 +65,28 @@ def battery(found: dualsense.Controller, opened: Callable[[hid.Info], hid.Device
     return Battery(found.name, level.capacity, level.status == "Charging")
 
 
+def device(properties: dict) -> Battery | None:
+    """A device's battery from what Windows has of it (core's batteries.pnp_query); None for one without a level.
+    Windows keeps no charging state."""
+    try:
+        percent = int(properties["percent"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return Battery(str(properties.get("name") or "").strip() or "Device", max(0, min(100, percent)), False)
+
+
 def batteries(find: Callable[[], list[dualsense.Controller]] = dualsense.find,
-              opened: Callable[[hid.Info], hid.Device] = hid.Device) -> list[Battery]:
-    """The batteries of the connected DualSense controllers. Another controller gives none here."""
+              opened: Callable[[hid.Info], hid.Device] = hid.Device,
+              query: Callable[[], list[dict]] | None = None) -> list[Battery]:
+    """The batteries of every connected device: the DualSense controllers first, each from its own report, then what
+    Windows has a level of, such as a mouse or a keyboard, in Windows' order. Windows has none of a DualSense."""
     try:
         listed = find()
     except (OSError, AttributeError):       # not on Windows
-        return []
-    return [one for controller in listed if (one := battery(controller, opened))]
+        listed = []
+    try:
+        others = (query or windows_batteries.pnp_query)()
+    except (OSError, AttributeError):       # Windows did not answer
+        others = []
+    return ([one for controller in listed if (one := battery(controller, opened))]
+            + [one for properties in others if (one := device(properties))])

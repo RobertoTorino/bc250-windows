@@ -28,7 +28,7 @@ hide:
 
 [Win Board Test](apps/check.md) checks the board, read-only, and is always installed.
 [Win Quickfix](apps/quickfix.md) installs the optional tools Board Test's tests use. Its Rescue ends a frozen game
-or restarts the board from the controller.
+or restarts the board from the controller. Its Virtual Controller lets games use your DualSense.
 [Win BIOS Reader](apps/bios.md) shows the BIOS settings, hidden menus included.
 [Win SSD Check](apps/ssd.md) shows the health of the NVMe drives.
 [Win System Overlay](apps/overlay.md) shows CPU, GPU, memory and temperatures in a window that stays on top.

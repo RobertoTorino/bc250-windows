@@ -100,6 +100,12 @@ The keyboard and a controller work the dashboard as they work the portal. The li
 | Enter | A | Open the tile with the focus |
 | Page Up and Page Down, or Q and E | LB and RB | Open the other tab |
 | Esc | B | Close the dashboard |
+| Menu key, or a right click | | Open the tile's menu |
+
+A tile's menu has two entries. **Open** does what a click does. **Shortcut to Desktop** puts a development app's icon
+on the Desktop. It is the shortcut that the app's own `install.ps1` makes: it starts the app from the checkout, without
+a terminal. The entry is gray for a tool that opens inside the dashboard, for an app under **Test local apps** and
+for a shortcut that is on the Desktop already. Its tooltip says why.
 
 The first tiles are the development apps of the checkout. A tile leaves out Nexus and for Windows, because its icon
 says Nexus already. Nexus Website for Windows shows as Website. A click starts the app with its `run.ps1`. The app

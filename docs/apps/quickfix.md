@@ -14,6 +14,7 @@ own. The app is one window with a page for each quickfix. A tile opens it on its
 | [Quickfix](#quickfix) | Shows which optional tools Board Test's tests use, which are there, and installs them. | No |
 | [Logging](#logging) | Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate. | Yes |
 | [Rescue](#rescue) | Ends a frozen game or restarts the board when you hold PS and Create on the controller. | Yes |
+| [Virtual Controller](#virtual-controller) | Lets games that don't know the DualSense use it, with its rumble. | Yes |
 
 ## Install
 
@@ -44,19 +45,21 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The app's log: the missing tools, what is installed, turned on or off, and why that failed |
 | `%APPDATA%\bc250-windows-suite\win-quickfix.ini` | The settings |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Logging added, for its Turn off |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue.log` | What Rescue did |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue.log` | What Rescue and the Virtual Controller did |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\virtual-controller.on` | There while the Virtual Controller is turned on |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue-<date>_<time>.txt` | Windows' last events before a restart by Rescue |
 | `Win Quickfix Rescue` in your Startup folder | Starts Rescue after every sign-in. Turn on adds it, and Turn off removes it. Installing or updating the app lets it start the installed app |
 
 ## The window
 
-The window fills the screen and works with a controller, a keyboard and a mouse. It has three pages:
+The window fills the screen and works with a controller, a keyboard and a mouse. It has four pages:
 
 | Page | Quickfix |
 |---|---|
 | **Tools** | [Quickfix](#quickfix) |
 | **Frame rate** | [Logging](#logging) |
 | **Rescue** | [Rescue](#rescue) |
+| **VC** | [Virtual Controller](#virtual-controller) |
 
 The buttons at the right open a page. **LB** and **RB** on the controller do too. The refresh symbol reads the page again.
 The page also reads again when you come back to the window. The **i** says what the page does.
@@ -76,7 +79,6 @@ and where it is. The page looks where the tests look:
 
 - on the `PATH`
 - anywhere under `%LOCALAPPDATA%\bc250-windows-suite\tools`
-- for `vulkaninfo.exe`, also in the GPU driver's tools folder
 
 Each group has a button. **Install** runs `install-tools.ps1` for that group in a terminal. The
 script comes with Win Quickfix. It puts each tool in a folder of its own there, and skips what is there already. It
@@ -89,8 +91,8 @@ all** installs every group.
 | Speed test | `speedtest.exe` of Ookla | Ookla's CLI. Running it accepts Ookla's license and privacy terms |
 | stress-ng | `stress-ng.exe` | Cygwin's build, only its 12 files, checked against the SHA-512 Cygwin lists |
 | Prime95 | `prime95.exe` | The latest release from mersenne.org, checked against the SHA-256 listed there |
+| vulkaninfo | `vulkaninfo.exe` | LunarG's Vulkan Runtime files, checked against the SHA-256 LunarG lists. The program comes with the Vulkan loader it was built with |
 | Vulkan SDK | `vkcube.exe` | LunarG's Vulkan SDK. **Open page** opens LunarG's download page |
-| With the driver | `vulkaninfo.exe` | The GPU driver's package |
 
 The Vulkan SDK has an installer and a license of its own, so Win Quickfix does not install it.
 [Win Board Test](check.md#tests-that-load-the-board) lists the tests that use each tool.
@@ -181,4 +183,66 @@ When the shortcut in your Startup folder cannot start, the page says why. It als
 another copy of the app. **Turn on** then writes the shortcut again. Installing or updating Win Quickfix does it too.
 
 **Turn on** needs no administrator. The program has no window. It looks at the buttons four times a second, so it takes
-almost nothing from a game.
+almost nothing from a game. The [Virtual Controller](#virtual-controller) is part of the same program. **Turn off** stops
+both.
+
+## Virtual Controller
+
+!!! warning "Changes the board"
+    Turn on adds a shortcut to your Startup folder and starts Rescue's small program as your own user. The program gives
+    Windows a second controller, now and after every sign-in, and your DualSense or DualSense Edge works it. Rescue is
+    turned on with it. Install adds the driver ViGEmBus to Windows, after an administrator's approval. All of it stays
+    across restarts and power offs. Nothing is written to the BIOS or the firmware. Turn off unplugs the second controller.
+    Windows' Installed apps removes the driver.
+
+The **Virtual Controller** lets games that don't know the DualSense use it. Windows gets a second controller that those
+games do know. Your DualSense or DualSense Edge works it, on USB or Bluetooth. A game's rumble comes back to your hands.
+
+### Turn it on
+
+1. Open the page **VC**. When **ViGEmBus** says **Missing**, click **Install**.
+2. A terminal checks the driver's setup, which comes with the app, and starts it. Windows asks for an administrator.
+3. Go back to the window. **ViGEmBus** now says **Installed**.
+4. Click **Turn on**. **Virtual Controller** says **Plugged in** when a controller is connected.
+
+It is part of [Rescue](#rescue)'s program, so **Turn on** turns on Rescue too. Holding **PS** and **Create** then ends a
+game. **Turn off** unplugs the Virtual Controller, and Rescue goes on. Rescue's own **Turn off** stops both.
+
+The page shows three boxes:
+
+- **ViGEmBus** shows whether Windows has the driver and its device.
+- **Virtual Controller** shows **Plugged in**, **Waiting**, **Stopped** or **Off**. It waits when no controller is connected.
+- **Controllers** shows how many controllers it can read now.
+
+### The buttons
+
+| On your controller | For the game |
+|---|---|
+| Cross, Circle, Square, Triangle | A, B, X, Y |
+| L1, R1 | LB, RB |
+| L2, R2 | LT, RT, with their whole range |
+| L3, R3 | The left and the right stick's click |
+| Create, Options | Back, Start |
+| PS | Guide |
+| The sticks and the d-pad | The same |
+
+The touchpad and the Mute button do nothing in a game this way. The motion sensors and the adaptive triggers don't
+either. The back buttons of the DualSense Edge do what the controller's own profile gives them.
+
+### Good to know
+
+- Your own controller stays visible to Windows. A game that knows the DualSense can see both controllers. Turn the
+  Virtual Controller off for such a game.
+- The program reads every report of the controller while the Virtual Controller is on. That takes more of the CPU than
+  Rescue alone.
+- `rescue.log` says when the Virtual Controller is plugged in and when a program asks for a rumble.
+
+### ViGEmBus
+
+ViGEmBus is a driver by Nefarius Software Solutions, under the BSD 3-Clause license. Its maker retired it, so it gets no
+more updates. The maker's own setup comes with Win Quickfix, unchanged, so **Install** downloads nothing. Its license is in
+`THIRD-PARTY-NOTICES.txt`. `install-vigembus.ps1` compares the setup with a known SHA-256 and checks the maker's signature
+before it starts it.
+
+To remove it, turn the Virtual Controller off. Then open **Installed apps** in the Settings of Windows and remove **ViGEm
+Bus Driver**.

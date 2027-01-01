@@ -27,11 +27,11 @@ The counters are Windows' performance counters. The overlay reads them by their 
 Windows language.
 
 AMD's graphics driver reports the chip power and the CPU temperature through its library `atiadlxx.dll`. On the
-BC-250, the board's GPU driver reports them through its tool `bc250kmd_cli.exe`. The overlay asks the tool once a
-second. Without either, these rows show "—", and hovering one says why. The GPU temperature then comes from the
+BC-250, the board's GPU driver reports them. The overlay asks the driver itself once a second, without the
+driver's tool `bc250kmd_cli.exe`. Without either, these rows show "—", and hovering one says why. The GPU temperature then comes from the
 graphics driver, as Task Manager reads it.
 
-The GPU's clock and voltage and the fan come from the same tool. On another computer the GPU row shows the load
+The GPU's clock and voltage and the fan come from the same driver. On another computer the GPU row shows the load
 only, and the rows GPU volt and Fan show "—".
 
 Windows has no source of the board's rails or voltage regulators for a user without administrator rights.

@@ -811,9 +811,11 @@ class MainWindow(QMainWindow):
                                            "as the system reports them.")
         self.sysinfo_button.clicked.connect(self.show_sysinfo)
         self.sysinfo_window: SysInfoDialog | None = None
-        self.apps_button = SymbolButton(glyphs.install_apps)                 # the counts in the tooltips (owner,
-        self.apps_button.clicked.connect(self.install_missing)               # 01-11-2026)
-        self.updates_button = SymbolButton(glyphs.install_updates)
+        # The counts in the tooltips (owner, 01-11-2026). Orange with something to install, gray with nothing (owner,
+        # 01-01-2027): a symbol that is off is muted whatever its color.
+        self.apps_button = SymbolButton(glyphs.install_apps, "", ORANGE)
+        self.apps_button.clicked.connect(self.install_missing)
+        self.updates_button = SymbolButton(glyphs.install_updates, "", ORANGE)
         self.updates_button.clicked.connect(self.install_all)
         self.settings_button = SymbolButton(glyphs.menu, "Settings: Desktop icons, sound, music, theme, wallpaper, particles, "
                                             "clock, weather, touchpad and start at login. The ☰ button on the controller "

@@ -11,6 +11,8 @@ Plays PS5 games with the KytyPS5 emulator. It installs a pinned build and finds 
 
 How to install and use it: [Win KytyPS5 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/kytyps5/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

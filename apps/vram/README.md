@@ -11,6 +11,8 @@ Shows how the board divides its memory between the GPU and Windows, and changes 
 
 How to install and use it: [Win Memory Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/vram/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

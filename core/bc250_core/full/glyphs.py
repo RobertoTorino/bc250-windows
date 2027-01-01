@@ -124,6 +124,12 @@ def minimize(p: QPainter, _color: QColor) -> None:
     _line(p, (16, 32), (48, 32))
 
 
+def home(p: QPainter, _color: QColor) -> None:
+    """A house: back to the portal, the suite's front door."""
+    _line(p, (9, 31), (32, 10), (55, 31))
+    _line(p, (16, 27), (16, 53), (48, 53), (48, 27))
+
+
 def close(p: QPainter, _color: QColor) -> None:
     _line(p, (16, 16), (48, 48))
     _line(p, (48, 16), (16, 48))

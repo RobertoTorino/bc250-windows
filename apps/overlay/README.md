@@ -12,6 +12,8 @@ screen, temperatures, network and disk. It only reads them, and it needs no admi
 
 How to install and use it: [Win System Overlay in the wiki](https://robertotorino.github.io/bc250-windows/apps/overlay/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

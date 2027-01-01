@@ -482,7 +482,7 @@ def test_the_suites_catalog_lists_windows_programs():
     assert set(tools) == {"Steam", "Brave Browser", "PowerShell", "Explorer", "Touch keyboard", "Snipping Tool",
                           "Visual C++ runtime", "tar", "FFmpeg", "bcdedit", "mountvol", "stress-ng", "Prime95",
                           "Speech engine", "memtest_vulkan", "vkpeak", "vkcube", "PresentMon", "Ookla speedtest",
-                          "vulkaninfo", "bc250kmd_cli"}
+                          "ViGEmBus", "vulkaninfo", "bc250kmd_cli"}
     assert tool_need(tools["stress-ng"], {"cores"}) == tool_need(tools["Prime95"], {"cores"}) == "optional"
     assert tool_need(tools["Visual C++ runtime"], {"shadps4"}) == "required"
     assert tool_need(tools["bcdedit"], {"bootloader"}) == tool_need(tools["mountvol"], {"bootloader"}) == "required"

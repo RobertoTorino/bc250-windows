@@ -44,11 +44,10 @@ STOCK, UNLOCKED = 24, 40
 MASKS = "0x1f,0x1f,0x0f,0x1f"
 
 
-def answer(mode: int | None, off: int = 0x4000) -> str:
-    """What bc250kmd_cli.exe prints."""
-    record = {"status": "absent" if mode is None else "ok", "value": mode}
-    return json.dumps({"items": [{"path": "", "name": "CuModeLastApplied", "kind": "record", "record": record},
-                                 {"path": "", "name": "CuDisableWgp", "kind": "setting", "effective": {"status": "ok", "value": off}}]})
+def answer(mode: int | None, off: int = 0x4000):
+    """The GPU driver's store, as core's kmd_settings reads it."""
+    from bc250_core import kmd_settings
+    return kmd_settings.Store(kmd_settings.CATALOG, {"CuDisableWgp": off, **({} if mode is None else {"CuModeLastApplied": mode})})
 
 
 @pytest.fixture

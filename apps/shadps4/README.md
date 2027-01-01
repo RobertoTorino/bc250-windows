@@ -11,6 +11,8 @@ Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds
 
 How to install and use it: [Win shadPS4 Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/shadps4/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

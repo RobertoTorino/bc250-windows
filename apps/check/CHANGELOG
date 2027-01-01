@@ -1,3 +1,35 @@
+Changelog: 01-01-2027 16:32:15
+
+Added. Tests 20 and 47 look for `vulkaninfo.exe` on the PATH and under the suite's tools folder only, no longer in the GPU driver's folder. A missing one is installed by Win Quickfix.
+
+Changelog: 01-01-2027 16:07:52
+
+Added. `board-test.ps1` starts the driver's tool `bc250kmd_cli.exe` for nothing anymore. The clock steps (test 19) and the CPU's voltage (tests 41 and 46) are asked of the GPU driver itself, and the driver's account of its last start and stop (test 17) is read from its store in the registry. On Windows on BC-250 tests 17, 19, 46 and 47 ran without errors, and the account was the same as the tool's, line for line, but for three words.
+
+Changelog: 01-01-2027 15:59:29
+
+Fixed. Tests 18 and 21 of `board-test.ps1` stopped when the driver's tool was not installed, though they read nothing from it anymore. They now stop only when the GPU driver has no settings in the registry.
+
+Changelog: 01-01-2027 15:53:01
+
+Added. `board-test.ps1` reads the driver's settings and records from the driver's own store in the registry, without the driver's tool. Tests 18, 21, 40 and 42 need the tool no more. It is left for the driver's stages, the clock steps and the CPU's voltage.
+
+Changelog: 01-01-2027 15:39:14
+
+Added. Test 21 reads the GPU driver's log from the driver itself, without the driver's tool `bc250kmd_cli.exe`.
+
+Changelog: 01-01-2027 15:32:36
+
+Added. The test script `board-test.ps1` asks the board's GPU driver itself for every reading, without the driver's tool `bc250kmd_cli.exe`: tests 18, 19, 22, 37, 40, 41, 42, 46 and 47. Test 22 and test 46 now also show the GPU's voltage at idle. The tool is still used for the driver's state, its log, the clock steps and the CPU's voltage.
+
+Changelog: 01-01-2027 15:22:19
+
+Added. The game monitor reads the GPU's clock, temperature, power and voltage, the fan and the two board temperatures from the board's GPU driver itself, without the driver's tool `bc250kmd_cli.exe`. The GPU's memory in use comes from Windows' own counters. The test script `board-test.ps1` still uses the tool.
+
+Changelog: 01-01-2027 14:41:38
+
+Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.
+
 Changelog: 01-01-2027 00:42:07
 
 Release 0.27.0.

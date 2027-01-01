@@ -11,6 +11,8 @@ Plays PSP games with PPSSPP. It installs a pinned release and finds your games.
 
 How to install and use it: [Win PPSSPP Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/ppsspp/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). PPSSPP is a separate program (GPL-2.0-or-later). The app downloads it

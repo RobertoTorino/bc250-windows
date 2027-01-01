@@ -4,7 +4,7 @@
   * each thread's physical core: the core ID the processor itself reports (CPUID leaf 0x8000001E, EBX bits 7..0),
     read on that thread. On this board, unlocked, threads 6 and 7 are core 3 and threads 14 and 15 are core 7.
   * this start's number: Windows' BootId, a counter it raises at every start
-  * the temperature: the TSI temperature of the driver's hardware monitor (bc250kmd_cli telemetry), as Board Test
+  * the temperature: the TSI temperature of the driver's hardware monitor, asked of the driver itself (core's kmd)
   * a thread's clock: CallNtPowerInformation's current MHz
   * how busy the system is: GetSystemTimes over one second, as threads at full load
   * the hardware error events: the WHEA-Logger's events in the System log, through wevtutil
@@ -19,15 +19,15 @@ from __future__ import annotations
 
 import ctypes
 import os
-import re
 import subprocess
 import sys
 import time
 from ctypes import wintypes
 from pathlib import Path
 
+from bc250_core import kmd
+
 CORE_COUNT = 8                                  # the SoC's physical cores, 2 threads each
-CLI = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "amdgpu-wddm" / "tools" / "bc250kmd_cli.exe"
 BOOT_KEY = r"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters"
 WHEA = "Microsoft-Windows-WHEA-Logger"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -116,19 +116,18 @@ def boot_id() -> str:
 
 # --- Temperature, clock, load ----------------------------------------------------------------------------------------
 
-_TSI = re.compile(r"\btsi_c=([\d.]+)")
+_DRIVER: list[kmd.Driver] = []          # the board's GPU driver, opened at the first question
 
 
-def cpu_temp(run=subprocess.run) -> int:
-    """The TSI temperature of the driver's hardware monitor, °C; 0 without the driver's tool or a reading."""
-    if not CLI.is_file():
-        return 0
-    try:
-        out = run([str(CLI), "telemetry"], capture_output=True, text=True, timeout=10, creationflags=NO_WINDOW).stdout
-    except (OSError, subprocess.SubprocessError):
-        return 0
-    found = _TSI.search(out or "")
-    return int(float(found[1])) if found else 0
+def cpu_temp(driver: kmd.Driver | None = None) -> int:
+    """The TSI temperature of the driver's hardware monitor, °C, asked of the driver itself; 0 without the driver or
+    a reading."""
+    if driver is None:
+        if not _DRIVER:
+            _DRIVER.append(kmd.Driver())
+        driver = _DRIVER[0]
+    found = driver.monitor()
+    return int(found.cpu_temp) if found and found.cpu_temp else 0
 
 
 class _PowerInfo(ctypes.Structure):

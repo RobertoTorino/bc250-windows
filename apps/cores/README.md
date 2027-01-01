@@ -13,6 +13,8 @@ on its own. A map shows each core's verdict. After a good test, Install keeps al
 
 How to install and use it: [Win Core Unlock in the wiki](https://robertotorino.github.io/bc250-windows/apps/cores/).
 
+The suite's website: [BC250 Windows Suite](https://robertotorino.github.io/bc250-windows-suite/).
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

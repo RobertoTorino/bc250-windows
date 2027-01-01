@@ -132,7 +132,8 @@ such a list the button for the CUs is off.
 Undo goes one change back, and also works after a restart. It counts after the next restart too. A lower clock limit makes
 games slower and the board cooler. Fewer CUs do the same. On **BIOS curve** the driver leaves the fan alone.
 
-The page works with the BC-250 driver only. The app changes the settings with the driver's own tool, `bc250kmd_cli.exe`.
+The page works with the BC-250 driver only. The app reads and writes the settings in the driver's own store in the registry,
+without the driver's tool `bc250kmd_cli.exe`. A value the driver would not take is never written.
 
 ## All settings of the driver
 

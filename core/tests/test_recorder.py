@@ -70,10 +70,10 @@ def _recorder(tmp_path, keys=None, region=REGION, **kwargs):
 
 
 def test_the_keys_and_the_lines_the_window_shows():
-    assert list(recorder.KEYS) == ["Alt+F8", "Alt+F9", "Alt+F10", "Alt+F11"]
-    assert list(recorder.KEYS.values()) == [0x77, 0x78, 0x79, 0x7A]        # VK_F8 to VK_F11
+    assert list(recorder.KEYS) == ["Alt+F8", "Alt+F9", "Alt+F10", "Alt+F11", "Alt+F7"]
+    assert list(recorder.KEYS.values()) == [0x77, 0x78, 0x79, 0x7A, 0x76]  # VK_F8 to VK_F11, then VK_F7
     assert recorder.RECORD_KEYS == "Alt+F8 = 30 fps. Alt+F9 = 60 fps. Alt+F10 = Stop."
-    assert recorder.SHOT_KEYS == "Alt+F11."
+    assert recorder.SHOT_KEYS == "Alt+F11. Alt+F7 = 10 in a row."
 
 
 def test_f8_records_and_f10_saves(tmp_path):
@@ -110,6 +110,67 @@ def test_f11_saves_a_screenshot(tmp_path):
     taken.tick(1, 0.0)
     shots = list((tmp_path / "Pictures").glob("Halo 3 *.png"))
     assert len(shots) == 1 and said[-1][:2] == (True, "Screenshot saved")
+
+
+class FakeBurst:
+    def __init__(self, region, path, fails=False, saves=recording.BURST):
+        self.region, self.path, self.fails, self.saves = region, path, fails, saves
+        self.on = self.stopped = False
+
+    def start(self):
+        if self.fails:
+            raise recording.RecordingError("ffmpeg is not installed.")
+        self.on = True
+
+    def running(self):
+        return self.on
+
+    def stop(self):
+        self.on, self.stopped = False, True
+
+    def pictures(self):
+        return [self.path.with_name(f"{self.path.stem} {n:02d}.png") for n in range(1, self.saves + 1)]
+
+
+def test_f7_saves_a_burst_and_says_it_when_it_is_done(tmp_path):
+    """Nothing is said over the game while the burst runs: the notice would be in its pictures."""
+    taken, keys, said, lines, _made = _recorder(tmp_path)
+    bursts = []
+    taken.burst = lambda region, path: bursts.append(FakeBurst(region, path)) or bursts[-1]
+    taken.begin()
+    keys.queue = ["Alt+F7"]
+    taken.tick(1, 0.0)
+    assert bursts[0].region == REGION and bursts[0].path.parent == tmp_path / "Pictures" and not said
+    assert lines[-1] == "Recording: A burst of 10 screenshots of Halo 3 started."
+    keys.queue = ["Alt+F7"]                                                         # one at a time
+    taken.tick(1, 0.1)
+    assert said[-1] == (False, "Screenshots", "A burst of screenshots already runs.") and len(bursts) == 1
+    bursts[0].on = False
+    taken.tick(1, 3.5)
+    assert said[-1][:2] == (True, "Screenshots saved") and said[-1][2].startswith("10 screenshots were saved")
+    assert taken.bursting is None
+
+
+def test_a_burst_that_saved_nothing_and_one_the_game_ended(tmp_path):
+    taken, keys, said, lines, _made = _recorder(tmp_path)
+    taken.burst = lambda region, path: FakeBurst(region, path, fails=True)
+    taken.begin()
+    keys.queue = ["Alt+F7"]
+    taken.tick(1, 0.0)
+    assert said[-1][:2] == (False, "Screenshots") and "ffmpeg is not installed" in said[-1][2]
+    empty = FakeBurst(REGION, tmp_path / "x.png", saves=0)
+    taken.burst = lambda region, path: empty
+    keys.queue = ["Alt+F7"]
+    taken.tick(1, 1.0)
+    empty.on = False
+    taken.tick(1, 5.0)
+    assert said[-1] == (False, "Screenshots", "The screenshots were not saved. ffmpeg saved no picture.")
+    cut = FakeBurst(REGION, tmp_path / "y.png", saves=4)
+    taken.burst = lambda region, path: cut
+    keys.queue = ["Alt+F7"]
+    taken.tick(1, 6.0)
+    taken.close()
+    assert cut.stopped and lines[-1] == "Recording: the game ended. 4 screenshots of the burst were saved."
 
 
 def test_no_window_no_recording(tmp_path):
@@ -195,11 +256,11 @@ def test_keys_another_program_holds_are_refused():
             self.unregistered.append(number)
     user32 = User32()
     keys = recorder.Keys(user32)
-    assert [r[2] for r in user32.registered] == [0x77, 0x78, 0x79, 0x7A]
+    assert [r[2] for r in user32.registered] == [0x77, 0x78, 0x79, 0x7A, 0x76]
     assert all(r[1] == recorder.MOD_ALT | recorder.MOD_NOREPEAT for r in user32.registered)   # always with Alt
-    assert keys.refused == ["Alt+F11"] and sorted(keys.held.values()) == ["Alt+F10", "Alt+F8", "Alt+F9"]
+    assert keys.refused == ["Alt+F11"] and sorted(keys.held.values()) == ["Alt+F10", "Alt+F7", "Alt+F8", "Alt+F9"]
     keys.close()
-    assert sorted(user32.unregistered) == [1, 2, 3] and not keys.held
+    assert sorted(user32.unregistered) == [1, 2, 3, 5] and not keys.held
 
 
 def test_the_recording_log_sits_beside_the_apps_log(tmp_path, monkeypatch):

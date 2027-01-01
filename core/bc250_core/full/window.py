@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: the title with the batteries and the window's symbols, what the board does now, the big symbols, the app's
+"""The window: the title with the batteries, the way back to the portal and the window's symbols, what the board does now, the big symbols, the app's
 own part, and the lines with a message and the keys.
 
 It is light on the board, because a game needs all of it. Nothing is animated. One timer reads the board, and it stops
@@ -13,10 +13,10 @@ from collections.abc import Callable, Sequence
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
 
-from .. import applog
+from .. import applog, portal_link
 from ..appinfo import AppInfo
 from ..platform import open_path
-from ..sensors import DriverTool, Sensors
+from ..sensors import Sensors
 from ..settings import open_settings
 from ..theme import header_font, muted
 from ..widgets import accent, current_theme
@@ -35,7 +35,7 @@ class FullWindow(QWidget):
     FULL_WIDTH = 0                      # px the app's own part needs at full size; 0: only the height sets the scale
 
     def __init__(self, info: AppInfo, wiki: str, legend: str = "", batteries: bool = False) -> None:
-        """Without a *legend* there is no line of keys. With *batteries* those of the controllers show in the title row."""
+        """Without a *legend* there is no line of keys. With *batteries* those of the connected devices show in the title row."""
         super().__init__()
         self.setWindowTitle(info.name)
         self.wiki, self.batteries = wiki, batteries
@@ -47,6 +47,8 @@ class FullWindow(QWidget):
         self.said, self.hint = "", ""
         self.title, self.status = QLabel(info.name), QLabel()
         self.message, self.keys = QLabel(), QLabel(legend)
+        # Back to the portal (owner, 27-12-2026). Hidden without an installed portal.
+        self.portal_button = SymbolButton(glyphs.home, "Portal: back to the portal")
         self.menu_button = SymbolButton(glyphs.menu, "Settings")
         self.minimize_button = SymbolButton(glyphs.minimize, "Minimize")
         self.close_button = SymbolButton(glyphs.close, "Close")
@@ -59,8 +61,9 @@ class FullWindow(QWidget):
 
     def build(self, row: Sequence[QWidget], contents: QWidget, right: Sequence[QWidget] = ()) -> None:
         """The symbols of *row*, with *right* at the end of their line, and the app's own part under them."""
-        self.symbols = [*row, *right, self.menu_button, self.minimize_button, self.close_button]
-        for button, action in ((self.menu_button, self.open_menu), (self.minimize_button, self.showMinimized),
+        self.symbols = [*row, *right, self.portal_button, self.menu_button, self.minimize_button, self.close_button]
+        for button, action in ((self.portal_button, self.open_portal),
+                               (self.menu_button, self.open_menu), (self.minimize_button, self.showMinimized),
                                (self.close_button, self.close)):
             button.clicked.connect(lambda _checked=False, action=action: action())
         for button in self.symbols:
@@ -70,8 +73,9 @@ class FullWindow(QWidget):
         header.addWidget(self.title)
         header.addStretch(1)
         header.addLayout(self.battery_row)
-        for button in (self.menu_button, self.minimize_button, self.close_button):
+        for button in (self.portal_button, self.menu_button, self.minimize_button, self.close_button):
             header.addWidget(button)
+        self.portal_button.setVisible(portal_link.program() is not None)
         for button in row:
             self.symbol_row.addWidget(button)
         self.symbol_row.addStretch(1)
@@ -120,6 +124,11 @@ class FullWindow(QWidget):
     def fill_menu(self, menu: popups.Menu) -> None:
         """The app's own settings in the menu."""
 
+    def portal_stays_closed(self) -> str:
+        """Why the portal may not open now, "" when it may. An app that closed the portal for its own work says
+        so here (Win Game Benchmark, during a series)."""
+        return ""
+
     def pad_button(self, name: str) -> None:
         """The controller's buttons that core leaves to the app (keys.py)."""
         if name == "start":
@@ -163,6 +172,23 @@ class FullWindow(QWidget):
         self.settings.setValue(FULL_KEY, on)
         self.settings.sync()
         self.open()
+
+    def open_portal(self) -> None:
+        """The portal to the front, started when it is closed. This window stays open."""
+        applog.action("Portal")
+        why = self.portal_stays_closed()
+        if why:
+            self.say(why)
+            return
+        try:
+            how = portal_link.open()
+        except OSError as error:
+            self.say(f"The portal did not start: {error}", logging.ERROR)
+            return
+        if how:
+            applog.result("The portal came to the front." if how == portal_link.SHOWN else "The portal was started.")
+        else:
+            self.say("The portal is not installed.", logging.WARNING)
 
     def open_menu(self) -> None:
         menu = popups.Menu(self)
@@ -239,7 +265,7 @@ class FullWindow(QWidget):
             self.battery_row.addWidget(BatteryMark(battery, self.scale or 1.0))
 
     def open_sensors(self) -> Sensors:
-        return Sensors(driver=DriverTool(interval=EVERY / 1000))
+        return Sensors()
 
     def close_sensors(self) -> None:
         if self.sensors is not None:

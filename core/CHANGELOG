@@ -1,3 +1,60 @@
+Changelog: 01-01-2027 16:07:52
+
+Added. `kmd` has the layouts of two more answers of the GPU driver, the clock steps (`Curve`) and the CPU's readback (`Cpu`). Only `board-test.ps1` asks them, and its test compares its places with these layouts.
+
+Changelog: 01-01-2027 15:53:01
+
+Added. `kmd_settings` reads and writes the GPU driver's settings in the driver's own store in the registry, without the driver's tool `bc250kmd_cli.exe`. A read took 0.5 ms on Windows on BC-250, against 26 ms for the tool, and all 124 settings and 29 records were the same as the tool's. A write follows the driver's own steps and refuses a value the driver would not take. A write was not tried on a board yet.
+
+Changelog: 01-01-2027 15:39:14
+
+Added. `kmd.Driver.log()` reads the GPU driver's own log from a line on, without the driver's tool `bc250kmd_cli.exe`. The whole log of 4436 lines took 11.5 ms on Windows on BC-250, and was the same as the tool's.
+
+Changelog: 01-01-2027 15:22:19
+
+Added. `kmd`'s governor also gives the load's average, the highest clock and the SMU's graphics temperature. `sensors.vram_sizes()` gives the GPU's own memory and the RAM it may take beside it.
+
+Changelog: 01-01-2027 15:04:53
+
+Added. The apps ask the board's GPU driver for its values themselves, without the driver's tool `bc250kmd_cli.exe`: the GPU's clock, voltage, temperature and power, the fan, and the CPU's and the board's temperature. A read takes 0.02 ms and starts no program; the tool took 19 ms, once a second. `kmd` is new, and `Sensors` uses `DriverReader` by default.
+
+Changelog: 01-01-2027 14:41:15
+
+Added. A window of the new design has a house symbol in its title row, left of Settings. It brings the portal to the front, or starts it when it is closed. The app stays open. Without an installed portal the symbol does not show.
+
+Changelog: 01-01-2027 14:32:40
+
+Added. The hover text of the new design lets the picture under it through: it is 70 % dark, not solid black.
+
+Changelog: 01-01-2027 14:18:22
+
+Breaking. `LogPage` no longer takes `emulator_tail` and `emulator_log`. No app passed them.
+
+Changelog: 01-01-2027 14:03:04
+
+Added. `recording.Burst` saves ten pictures of a game in a row, three a second, with one ffmpeg that runs beside the game. `recorder.Recorder` starts it on Alt+F7 and says how many were saved when it is done.
+
+Changelog: 01-01-2027 13:42:32
+
+Fixed. The docstring of `batteries` records that Windows gives no charging state for a Bluetooth device, as tried on the board with a mouse on its charging cable.
+
+Changelog: 01-01-2027 13:36:41
+
+Fixed. A game log named 640x480 at 59.94 Hz as the preferred mode of a TV whose own is 3840x2160 at 60 Hz. The preferred mode of a screen is read from its EDID now, not asked of Windows.
+
+Changelog: 01-01-2027 13:24:30
+
+Added. Core's sensors read the board's temperature from the GPU driver's fan line, as `board_temp`. The driver gives nothing of the VRM, which the docstring of `sensors.py` records as a limit.
+
+Changelog: 01-01-2027 13:06:53
+
+Fixed. Print had no way out with a mouse alone: the full-screen view shows it without a title bar. The Close symbol of the title row is at its top right now.
+
+Changelog: 01-01-2027 11:10:40
+
+Added. The full-screen window's title row shows the battery of every connected device that Windows has a level of, such as a mouse or a keyboard, after the DualSense controllers. The reading of Windows' levels is in core's `batteries` now, for the portal too.
+Fixed. A controller's battery left the title row and came back later. The window waited 50 ms for the controller's report, and a DualSense Edge sends one every 60 to 90 ms over Bluetooth. It waits up to 250 ms now.
+
 Changelog: 01-01-2027 00:42:09
 
 Version 1.23.0.

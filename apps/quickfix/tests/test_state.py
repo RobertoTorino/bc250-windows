@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Where Quickfix looks for a tool, as the engine's Find-Tool does: PATH, then anywhere under the tools folder;
-vulkaninfo also in the GPU driver's tools folder."""
+"""Where Quickfix looks for a tool, as the engine's Find-Tool does: PATH, then anywhere under the tools folder."""
 
 from __future__ import annotations
 
@@ -29,10 +28,14 @@ def test_a_tool_in_a_subfolder_of_the_tools_folder(tmp_path):
     assert state.find_tool("memtest_vulkan", tmp_path / "tools", path="") == ""
 
 
-def test_vulkaninfo_also_in_the_drivers_folder(tmp_path):
-    exe = _exe(tmp_path / "pf" / "amdgpu-wddm" / "tools" / "vulkaninfo.exe")
-    assert state.find_tool("vulkaninfo", tmp_path / "tools", path="", program_files=tmp_path / "pf") == str(exe)
-    assert state.find_tool("vkcube", tmp_path / "tools", path="", program_files=tmp_path / "pf") == ""
+def test_vulkaninfo_is_a_tool_as_the_others(tmp_path, monkeypatch):
+    """The GPU driver does not ship it anymore (owner, 01-01-2027): its tools folder is not looked in."""
+    monkeypatch.setenv("ProgramFiles", str(tmp_path / "pf"))
+    _exe(tmp_path / "pf" / "amdgpu-wddm" / "tools" / "vulkaninfo.exe")
+    assert state.find_tool("vulkaninfo", tmp_path / "tools", path="") == ""
+    exe = _exe(tmp_path / "tools" / "vulkaninfo" / "vulkaninfo.exe")
+    assert state.find_tool("vulkaninfo", tmp_path / "tools", path="") == str(exe)
+    assert [group.option for group in state.GROUPS if any(tool.command == "vulkaninfo" for tool in group.tools)] == ["-Vulkaninfo"]
 
 
 def test_the_script_beside_the_package_and_in_a_given_folder(tmp_path):

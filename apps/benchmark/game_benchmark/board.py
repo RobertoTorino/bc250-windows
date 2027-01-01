@@ -2,18 +2,16 @@
 """What the board runs with, read before every run of a series: a run counts only on the board the series started on.
 Everything is read without an administrator: the processor and the GPU from Windows' own management data, the memory
 split from the GPU driver's settings, the CPU's limit from the power plan, and a waiting restart from Windows Update. The
-GPU's clock limit comes from the GPU driver's tool. Neither shows how many CUs run, so the CUs are not read."""
+GPU's clock limit comes from the GPU driver itself (core's kmd). Neither shows how many CUs run, so the CUs are not read."""
 
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 from collections.abc import Callable
 
-from bc250_core import powerplan
+from bc250_core import kmd, powerplan
 from bc250_core.platform import NO_WINDOW, powershell_argv
-from bc250_core.sensors import DriverTool
 
 NONE = "—"
 # One PowerShell call for all of it: the processor, the GPU, the power plan's name and a restart Windows Update waits for
@@ -32,7 +30,6 @@ $waiting = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpd
   driver=$gpu.DriverVersion; memory=$memory; plan=$plan; build="$($os.CurrentBuild).$($os.UBR)";
   version=$os.DisplayVersion; waiting=$waiting; file=$file} | ConvertTo-Json -Compress
 """
-_MAX = re.compile(r"\bdpm\s+\d+ MHz.*\bcap \d+ max (\d+)\b")
 
 
 def query(run=subprocess.run) -> dict:
@@ -77,19 +74,23 @@ def memory_split(found: dict) -> str:
     return f"{value // 2**20} MB" if value else NONE
 
 
-def gpu_clock(lines: list[str]) -> str:
-    """The highest clock the GPU driver goes to, from its tool's dpm answer."""
-    found = next((match for line in lines if (match := _MAX.search(line))), None)
-    return f"{found[1]} MHz" if found else NONE
+def gpu_clock(found: kmd.Governor | None) -> str:
+    """The highest clock the GPU driver goes to, from its governor's answer."""
+    return f"{found.max_mhz} MHz" if found and found.max_mhz else NONE
 
 
-def read(run=subprocess.run, tool: DriverTool | None = None, limit: Callable[[], int | None] = cpu_limit) -> dict[str, str]:
-    """The board's values, by their names in the window."""
+def read(run=subprocess.run, driver: kmd.Driver | None = None, limit: Callable[[], int | None] = cpu_limit) -> dict[str, str]:
+    """The board's values, by their names in the window. Without a *driver* of the caller's, one is opened for this
+    read alone."""
     found = query(run)
+    own = driver or kmd.Driver()
+    governor = own.governor()
+    if driver is None:
+        own.close()
     waiting = found.get("waiting")
     return {
         "Cores": cpu(found),
-        "GPU clock limit": gpu_clock((tool or DriverTool()).lines("dpm")),
+        "GPU clock limit": gpu_clock(governor),
         "Memory split": memory_split(found),
         "CPU clock limit": cpu_clock(found, limit()),
         "Windows": f"{found['version']} build {found['build']}" if found.get("build") and found.get("version") else NONE,

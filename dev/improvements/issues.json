@@ -237,11 +237,13 @@
     {
      "id": 112,
      "text": "Build Win CEC Manager once the GPU driver has HDMI-CEC, after a test of it on a real TV.",
+     "done": "01-01-2027",
      "note": "In the old list as later, after everything else (owner, 08-12-2026). Named again in the notes on 21-12-2026.\n\nWhy: BC-250 CEC Manager cannot be copied. It sends its messages with `cec-ctl` through Linux's `/dev/cec0`. On 21-12-2026 the driver's developer answered that HDMI-CEC over the DisplayPort AUX channel is merged and comes in 39v10, with a command for programs (`BC250_ESCAPE_RUN_CEC`). They ask for a test on a real TV once 39v10 is out. The owner posted the CEC question to the developer on 21-12-2026. Driver 39v10 is not released yet. The older leads are not tried: libCEC with a USB CEC adapter, and Windows Portable's `tools/cec_probe.py`.\n\nFrom the code, 22-12-2026: there is no `apps/cec`. `portal/tests/fixtures/apps.toml` names a Win CEC Manager, but only as a test's sample. `apps/check/CHANGELOG` says Board Test's tests 51 and 52, for a CEC adapter and libCEC Tray, were removed because the TV is CEC Manager's work. bc250-windows-driver has no CEC code of its own.\n\nNeeds the board: driver 39v10 and a TV on it.\n\nSource: COMPARISON.md row T3-3, ACTIONS.md row 51, BENCHMARK-NOTES.md lines 793 and 813.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 154,
      "text": "List the Saira font of the website and the results page in the Deps catalog and the license lists.",
+     "done": "01-01-2027",
      "note": "Its catalog names no font either.\n\nFrom BENCHMARK-NOTES.md, 21-12-2026: when the new results page goes in, the font goes in the Deps catalog and the license lists.\n\nWhy: the results page and the website use the font Saira, under the SIL Open Font License.\n\nFrom the code, 22-12-2026: the font and its license are in `dev/website/nexus_website/fonts` (`Saira.woff2`, `Saira-LICENSE.txt`). `article.py` sends both to the website. The results page holds the font inside the page. `dev/deps/nexus_deps/catalogs/bc250-windows.toml` does not name Saira. It names no font at all, and its head says it lists only what the portal and its apps use. The README and `tools/licenses` do not name Saira either. `tools/build_release.py` lists only the fonts in core's folder in an app's notices.\n\nTo decide first: whether a font of the website belongs in that catalog.\n\nSource: BENCHMARK-NOTES.md line 760.\n\n**Copy from:** not built yet.\n\nBazzite has its own: issue 258 of bc250-bazzite."
     },
     {
@@ -259,11 +261,13 @@
     {
      "id": 155,
      "text": "A Windows version of BC-250 ACE Queues: async compute for games through the RADV of the GPU driver.",
+     "done": "01-01-2027",
      "note": "BC-250 ACE Queues of bc250-bazzite has no Windows version. The owner, 8 December 2026: later, after everything else.\n\nWhy it cannot be copied: it builds a patched Mesa in a `podman` container, and installs it with `/usr/local`, `/etc/environment.d` and systemd. Its patch (`mesa/gfx1013-ace-queue.patch`) and its test (`acetest/ace-test.c`, plain Vulkan) are not tied to Linux.\n\nFirst steps by the old action list: read the queue families with `vulkaninfo` on the board, then look at upstream's `ac_gpu_info.c` and the compute ring of `bc250kmd`. Whether the Windows driver's RADV offers a compute queue is not known.\n\nFrom the code, 22-12-2026: `apps/` of bc250-windows has no app for it. bc250-windows-driver builds only `bc250kmd.sys`. The user-mode files of the driver, RADV among them, come unchanged from upstream (`docs/index.md` of the driver project). Upstream's license keeps a patched build out of the suite's repository. Win Board Test's test 47 runs `vulkaninfo` and looks for extensions, not for queue families (`apps/check/board-test.ps1`).\n\nNeeds the board: the `vulkaninfo` reading on Windows on BC-250.\n\nSource: COMPARISON.md row T3-1, ACTIONS.md row 48.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 156,
      "text": "A Windows version of BC-250 Mesh Shaders: mesh shaders for games through the RADV of the GPU driver.",
+     "done": "01-01-2027",
      "note": "BC-250 Mesh Shaders of bc250-bazzite has no Windows version.\n\nWhy it cannot be copied: it builds a patched Mesa in a `podman` container, and installs it under `/usr/local` with a wrapper for a game's launch options. Its patch (`mesa/bc250-directmesh-mesa-26.2.1.patch`) and its test (`meshtest/mesh-test.c`, plain Vulkan) are not tied to Linux.\n\nFirst steps by the old action list: read on the board with `vulkaninfo` whether the driver's RADV offers `VK_EXT_mesh_shader`, then look at a build of it with the DirectMesh patch. The old list records a reading of 9 December 2026 with Win Board Test's test 47, on Windows on BC-250 with the driver of that day: that RADV did not offer `VK_EXT_mesh_shader`. Not read again with the driver builds since.\n\nFrom the code, 22-12-2026: `apps/` of bc250-windows has no app for it. Win Board Test's test 47 reads mesh shaders (`docs/apps/check.md`). bc250-windows-driver builds only `bc250kmd.sys`. The user-mode files of the driver, RADV among them, come unchanged from upstream. Upstream's license keeps a patched build out of the suite's repository.\n\nNeeds the board: test 47 on Windows on BC-250 with the driver that runs now.\n\nSource: COMPARISON.md row T3-8, ACTIONS.md row 54.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
@@ -275,46 +279,55 @@
     {
      "id": 157,
      "text": "Find what Windows offers to set the Ethernet port's LEDs, for a Windows version of BC-250 LED Manager.",
+     "done": "01-01-2027",
      "note": "The owner's view of 9 December 2026: the items on COMPARISON's dropped list were judged too quickly. Quickfix was wrong there, and test 52 had a Windows counterpart after all. Most notes say only that the Bazzite way is Linux's, not that Windows has no way.\n\nThe other rows of the dropped list were looked at again by 10 December 2026. BC-250 LED Manager (T4-1) is the one still open.\n\nWhat to do: find what Windows offers for the same purpose, from Windows' own documentation and from tries on the board. Move the row only with a source for its Windows way.\n\nFrom the code, 22-12-2026: `COMPARISON.md` still has T4-1 under No, with the note that the app writes the network chip's LED registers through the Linux kernel, and that no Windows interface for them is known. `apps/` has no app for it.\n\nSource: COMPARISON.md row T4-1, ACTIONS.md row 56.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 164,
      "text": "Try the portal's own update on the board: download, close, install.ps1 in a PowerShell window, the new portal started.",
+     "done": "01-01-2027",
      "note": "From the old action list of 16-12-2026, where it stands as open.\n\nWhy: the update was written again on 2 December 2026. Windows does not replace a running program, so the portal closes for its own update. The tests check `restart_line()`. The run itself needs a release zip.\n\nFrom the code, 22-12-2026: the portal has releases up to 0.14.1, so there is a release zip to update to. `portal/CHANGELOG` has no entry that says its own update was tried on the board. The portal's tests on the board's own desktop belong to this row too.\n\nNeeds the board: an older portal installed on Windows on BC-250, then its update from the portal's window.\n\nSource: ACTIONS.md row 36.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 161,
      "text": "Try the portal's Windows parts at the board's own desktop: touch keyboard, app to the front, touchpad pointer, installer window and the shortcuts.",
+     "done": "01-01-2027",
      "note": "From the old action list of 16-12-2026, where both rows stand as open.\n\nWhy: the portal is the door to every app. Its KDE parts were replaced on 3 December 2026 (`keyboard.py`, `pointer.py`, the installer's command line, the launch command). An SSH session has no desktop, so these cannot be tried over the network.\n\nWhat to try on Windows on BC-250:\n\n- R3 opens Windows' touch keyboard.\n- An app that is open already comes to the front.\n- The touchpad of the controller moves the mouse pointer.\n- An app's installer runs in its PowerShell window.\n- Windows' list of screens (`core/tests/test_platform.py`) and the portal's window itself.\n- The ten shortcuts: Explorer, the default browser, the four Settings pages, and Steam and Brave Browser when the board has them.\n\nFrom the code, 22-12-2026: the parts are there, in `portal/bc250_portal/keyboard.py` and `pointer.py`. `portal/CHANGELOG` has no entry that says they were tried on the board.\n\nNeeds the board: the owner at the board, or a task in the logged-on session.\n\nSource: ACTIONS.md rows 25 and 37.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a.\n\nFrom the check of issue 178, 22-12-2026: bc250-bazzite lets R3 open the keyboard while a terminal of the portal runs (`terminal_open()`). bc250-windows returns at once, so see whether an installer in the PowerShell window ever waits for typed text.\n\nFrom the check of issue 178, 22-12-2026: `start_shortcut()` does not call `allow_foreground()`, where bc250-bazzite brings a running program's window to the front. Press Steam, YouTube and a Settings symbol while each already runs behind the portal."
     },
     {
      "id": 160,
      "text": "Try core's Windows parts on the board: recording, processes, builds and the settings folders.",
+     "done": "01-01-2027",
      "note": "From the old action list of 16-12-2026, where it stands as open.\n\nWhy: core writes only into the suite's folders on Windows. `platform.app_data()` is for an app's log and pictures, `suite_config()` for the theme, and the settings are `.ini` files, never the registry.\n\nFrom the code, 22-12-2026: `core/bc250_core` has `recording.py`, `recorder.py`, `processes.py` and `builds.py`, each with tests. `core/CHANGELOG` has no entry that says one of them was tried on the board. Rescue uses `processes` (`apps/quickfix/quickfix/rescue.py`).\n\nNeeds the board: a recording and a screenshot of a game, the list of builds in a game manager, and a look at where the settings land.\n\nSource: ACTIONS.md row 24.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 202,
      "text": "Repair a video that was cut off from outside, and name the saved video in the message.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: when ffmpeg is ended from outside, the shell copies the video into a file with its length. A notification says Recording cut off, with the name of the video. It is in `core/bc250_core/recording.py`.\n\nbc250-windows: `Recording.stop()` repairs only when it had to end ffmpeg itself. When ffmpeg is gone by itself, `Recorder._ended_by_itself()` in `recorder.py` does not call `repair()`. Its message does not name the video.\n\nIn `_ended_by_itself()`, call `recording.repair()` when the video was saved, and add the file name of the video to the message. Do not repair when ffmpeg ended with 0 or 255, which is a closed file by the rule of bc250-bazzite. Add a test for a recording that ended by itself.\n\nNeeds the board: read on Windows on BC-250 which exit codes an ffmpeg ended from outside has.\n\n30-12-2026: Built: a recording that something else ended is repaired and the notice names the video. Not yet tried with a real recording."
     },
     {
      "id": 186,
      "text": "Show the batteries of connected devices in the title row of the full-screen window.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `core/bc250_core/full/status.py` reads the batteries from UPower. `full/view.py` draws a `BatteryMark` for each, and `full/window.py` shows them in the title row. They are read once a minute.\n\nbc250-windows: `FullWindow` reads no battery and draws none.\n\nTake `BatteryMark`, its sizes and the battery row from bc250-bazzite. The reader must be a Windows one, since UPower is Linux. Core's `dualsense.py` reads the battery of a DualSense through `hid.py`. The sources name no reader for other devices. The test needs a Windows form.\n\nNeeds the board: try with a connected controller on Windows on BC-250 which reader gives its battery.\n\nChanges what a person sees: show a picture first.\n\n30-12-2026: Core has it for DualSense controllers, Win Game Loader shows it. Not yet seen with a real controller. Over Bluetooth a level appears only after another program asked the controller for full reports."
     },
     {
      "id": 190,
      "text": "Print: a window with a picture of what an app shows, with Save, Copy and Share.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `core/bc250_core/picture_dialog.py` has `PictureDialog`, with Save, Copy and Share. Share goes to a KDE Connect phone, an email or the file manager. `symbols.py` has the drawing `camera` that opens it. BC-250 Game Benchmark opens it. Issue 133 of bc250-bazzite names the files.\n\nbc250-windows: core has no `picture_dialog.py` and no `camera`. `full/popups.py` still has `picture_size()` and `full/design.py` still has `POPUP_PICTURE`, which were made for it.\n\nAdd `picture_dialog.py` and `camera()` to the core of bc250-windows. Save and Copy are Qt only. The folder of the shared picture becomes `platform.app_data(app_id)`. The folder of Share uses `platform.show_in_folder()`. The phone and the email of Share use Linux tools, and the sources name nothing in their place. Leave them out or ask the owner. `benchmark.sh` of bc250-bazzite checks that `--purge` removes the shared picture. `benchmark.ps1` gets that check with it.\n\nNeeds the board: try Save, Copy and the folder of Share on Windows on BC-250.\n\nChanges what a person sees: show a picture first.\n\n30-12-2026: Built in core, and Win Game Benchmark opens it with the camera symbol. Not yet seen on the screen. A phone and email, as on Bazzite, are not in it."
     },
     {
      "id": 203,
      "text": "Find what on Windows makes ffmpeg the first to go when memory runs out during a recording.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: ffmpeg is marked with `oom_score_adj` 1000 for a recording and for a screenshot, so the kernel ends it before the game. It is in `core/bc250_core/recording.py`.\n\nbc250-windows: `recording.py` has no such step. The sources name no Windows call that does the same.\n\nIf nothing protects the game, record it as a limit of Windows in the docstring of `recording.py`.\n\nNeeds the board: try on Windows on BC-250 whether a lower priority or a memory limit for ffmpeg protects the game."
     },
     {
      "id": 204,
      "text": "Core's sensors read the GPU's power, the GPU's memory and the page files, and Win Game Benchmark takes them from core.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `core/bc250_core/sensors.py` has `gpu_watts()`, `gpu_memory()` and `swap()`. BC-250 Game Benchmark calls them. `Sensors` has one method per value.\n\nbc250-windows: Win Game Benchmark reads the same values itself, in `apps/benchmark/game_benchmark/measures.py`. It reads the watts of the graphics part from the driver tool's dpm line, the GPU's Dedicated Usage counter and the page files. `Sensors` in core has `read()` only. Issue 169 of bc250-windows asks for the GPU's shared memory and the size of the page file.\n\nAdd `gpu_watts`, `swap()` and `gpu_memory()` to `sensors.py` of bc250-windows, and let `measures.py` take them from core. `gpu_memory()` of bc250-bazzite adds what the GPU takes of the RAM. The Windows counter for that part is Shared Usage, which `dev/flight/nexus_flight_recorder/sources.py` already reads.\n\nNeeds the board: try the numbers on Windows on BC-250.\n\n30-12-2026: Core has gpu_watts(), gpu_memory() and swap(). Win Game Benchmark keeps its own, since core counts shared memory too and the number would no longer compare with the baseline."
     },
     {
@@ -326,37 +339,44 @@
     {
      "id": 206,
      "text": "Find whether the Windows driver gives the VRM's voltages, currents and temperature, and read them in core.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `core/bc250_core/sensors.py` has `Rail`, `cpu_rail`, `gpu_rail` and `vin_mv` from the `bc250_vrm` module, and `vrm_temp` from the Super I/O.\n\nbc250-windows: `sensors.py` has none of them. The recorded answers of the driver tool hold no rail line. They hold `soc 1224 mV` and `board_c=44.0`, which `sensors.py` does not read.\n\nIf the driver gives them, add `Rail`, `cpu_rail`, `gpu_rail`, `vin_mv` and `vrm_temp` to `Reading` and `DriverValues`. If not, record it as a limit of the Windows driver. `board_c` may be a board temperature and is worth reading either way.\n\nNeeds the board: ask on Windows on BC-250 whether `bc250kmd_cli.exe` or the driver gives the values of the rails and the 12 V input."
     },
     {
      "id": 207,
      "text": "Try on the board whether Steam signs in when it is started again with -silent.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `start_command()` in `core/bc250_core/steam.py` starts Steam again with `-silent`, in the background.\n\nbc250-windows: `start_command()` starts `steam.exe` without `-silent`, so the window of Steam opens. Its comment gives a result of 29-10-2026 from the owner's Ally, which is another board. No result on Windows on BC-250 is named.\n\nIf Steam signs in, use `-silent` as bc250-bazzite does. If not, keep it and name the result on Windows on BC-250 in the comment.\n\nNeeds the board: start Steam with `steam.exe -silent` on Windows on BC-250 and see whether it signs in."
     },
     {
      "id": 209,
      "text": "The game log names each monitor with its maker and preferred mode, and each controller with its USB IDs.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `core/bc250_core/gamelog.sh` writes a line per display with the name and maker from its EDID and its preferred mode. It writes each controller with its vendor and product, and names Steam's virtual controller.\n\nbc250-windows: `monitors()` in `core/bc250_core/gamelog.py` writes the name of the graphics card, the resolution and a whole rate. The controller line has the name SDL gives, without USB IDs.\n\nAdd the name, maker and preferred mode of the monitor. `platform.built_in_screens()` already asks Windows per screen, which is the place to try. The serial number stays unread. Add the vendor and product to each controller, and name Steam's virtual controller for vendor `28de`. `core/bc250_core/hid.py` gives the IDs of every HID device.\n\nNeeds the board: try on Windows on BC-250 which monitor name Windows gives for the TV. Try with a controller whether the names SDL gives match the HID devices.\n\n30-12-2026: Built. Not yet seen in a real game log."
-    },
-    {
-     "id": 211,
-     "text": "At login the portal's intro waits for the sound, after a try on the board shows it is needed.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the autostart entry starts the portal with `--login`. The intro waits on its dark first frame and loops `silence.wav` until the sound of the desktop is ready. The code is in `audio.py`, `autostart.py`, `bigpicture.py`, `main_window.py` and `__main__.py` of `portal/bc250_portal`. `tools/make_portal_sounds.py` writes `silence.wav`. Issue 243 of bc250-bazzite names the files.\n\nbc250-windows: the Startup shortcut passes no argument. `start_up()` takes none and plays the sound of the intro at once. `Intro.begin()` starts the animation at once. `audio.py` has no `wake()` and no `sleep()`, and no `silence.wav` is written.\n\nTake `WAKE`, the three `LOGIN_` values, `wake()` and `sleep()` into `audio.py`. Add `--login` and `autostart.refresh()` to `__main__.py`, and `start_up(login)` to `main_window.py`. Give `Intro` its `started` signal, `begin(wait)` and `start()`. `autostart.target()` returns `--login` as the argument of the shortcut. A shortcut cannot be edited as text, so `refresh()` writes it again. Add `silence()` to `tools/make_portal_sounds.py`. Add `sleep()` to the fake `Output` in `portal/tests/test_music.py`, and the login tests of bc250-bazzite.\n\nNeeds the board: see on Windows on BC-250 whether the intro is silent when the portal starts at sign-in."
     },
     {
      "id": 216,
      "text": "Read on the board what Windows reports for a device with a battery: its kind and whether it charges.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `portal/bc250_portal/batteries.py` sets the charging bolt from the state UPower gives. It knows 16 kinds of device for the first word of the tooltip.\n\nbc250-windows: `pnp_query()` never gives a charging state, so the bolt never shows. `KINDS` has 6 kinds by the category Windows gives. Only `Input.Mouse` was read from a device. Every other device is a Device.\n\nWith a reading for the charging state, `pnp_query()` adds it to each device. The sources name none. With the categories, `KINDS` gets the kinds it lacks.\n\nNeeds the board: read on Windows on BC-250 the category of a controller, a headset and a phone with a battery. Look there for the charging state of a Bluetooth device."
     },
     {
      "id": 221,
      "text": "Sys info shows the monitor's own resolution at a fractional display scale.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `listed_mode()` in `portal/bc250_portal/sysinfo.py` replaces the size Qt gives by the output's own listed mode, when one is within a pixel or two. The size Qt gives times a fractional scale is off by a pixel.\n\nbc250-windows: `displays()` shows what Qt gave. `screens_in_use()` is the same in both suites, so the same rounding reaches bc250-windows. The test there passes whole numbers in.\n\nRead the modes each monitor lists, or its resolution in real pixels, in `QUERY`. The sources name no Windows reading for it. Then take `listed_mode()` and use it in `displays()`.\n\nNeeds the board: see on Windows on BC-250 at 175 % whether the wrong size appears at all.\n\n30-12-2026: Built, tested with stand-ins. To be seen on the TV at a fractional scale."
     },
     {
      "id": 119,
      "text": "Find why Windows on BC-250 sometimes does not start after a restart or a press on the power button.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 20-12-2026, and named again on 22-12-2026.\n\nSeen on Windows on BC-250, by the owner's reports and the logs read then:\n- 11-12-2026: after a restart through the Start menu the TV got no HDMI signal, and the SSD and Ethernet lights stayed off. Only a hard reset helped. Windows logged a clean shutdown.\n- 20-12-2026 at 05:48: a restart hung with no picture, no network and the SSD idle, until a full power down.\n- 22-12-2026: after Finish of the driver install and a restart from the install menu, the TV said No signal and the board did not answer the network. Only holding the power button helped. Windows had closed cleanly, with no crash dump.\n- 22-12-2026: a press on the power button after hibernation did not start the board, and the drive light stayed off.\n\nThe start log of `bc250acpi.efi` has no record of the hung restarts of 20-12-2026 and 22-12-2026. So the board hung after Windows had closed and before the BIOS started our EFI program. Ruled out for the restart of 20-12-2026: our EFI program, Windows loading and the start of the graphics driver. For the start after hibernation the driver is not ruled out and not proven. The cause is not known. Five restarts in a row on 20-12-2026 all went well.\n\nFrom the code, 22-12-2026: `bc250acpi.efi` keeps a start log of the last 16 starts. Status in EFI Bootloader lists the restarts that hung before the program, from Windows' Kernel-Power 109 and the start log (`apps/bootloader/efi_bootloader/board/install.ps1`, `apps/acpi/CHANGELOG`). Nothing of ours runs at the point of the hang. Nothing more is built to find the cause.\n\nTicket 11 is about the board's own timer. That is a way out of such a hang, not its cause. The report for the driver's developer has a ticket of its own.\n\nNot known: whether it also happens after a full shutdown.\n\nNeeds the board: the fault comes by itself.\n\nSource: ACTIONS.md row 71, BENCHMARK-NOTES.md lines 164 to 174, and the chat of 22-12-2026.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 159,
+     "text": "Find why the Windows service Appinfo uses a full processor thread while the owner is logged on at the board.",
+     "done": "01-01-2027",
+     "note": "From the old action list of 16-12-2026, where it stands as open.\n\nWhy: it keeps the board from idling and spoils every power reading. It was seen only while the owner was logged on at the board. With nobody logged on the service is stopped. It was first seen after the driver's uninstall on 1 December 2026. The old list says that the prompts for administrator rights were set to never ask then (`ConsentPromptBehaviorAdmin` 0).\n\nAppinfo is Application Information: it starts programs with administrator rights.\n\nFrom the code, 22-12-2026: nothing in the suite names the service or looks at it.\n\nNeeds the board: log on at Windows on BC-250, see whether it still happens, then see which program keeps asking the service.\n\nSource: ACTIONS.md row 18.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 219,
@@ -371,19 +391,193 @@
      "note": "Found by the check of issue 178, 22-12-2026.\n\nSys info of bc250-bazzite, in `portal/bc250_portal/sysinfo.py`, shows rows that bc250-windows lacks:\n\n- CPU: Microcode, and Clock now from the fastest core\n- GPU: Shared memory, Clock levels, VBIOS and PCIe link\n- Display: an output that is not connected, and the preferred mode of the monitor\n- Audio: the codec of each card\n- Network: Wi-Fi or wired, the driver, an adapter without a link, and the Bluetooth controllers\n- USB: the speed\n- Input: every input device with its bus, so controllers too\n\nbc250-windows: `QUERY` in `sysinfo.py` does not ask for these values. The sources give no reason.\n\nEach row needs a property in `QUERY` and a row in its section. The sources name no CIM class for any of them. A row that Windows has no value for stays out.\n\nNeeds the board: look up each value and try it on Windows on BC-250.\n\nChanges what a person sees: show a picture first.\n\nDone 30-12-2026. Read on Windows on BC-250: clock, microcode, VRAM, VBIOS, PCIe link, network driver, USB speed and more."
     },
     {
-     "id": 159,
-     "text": "Find why the Windows service Appinfo uses a full processor thread while the owner is logged on at the board.",
-     "note": "From the old action list of 16-12-2026, where it stands as open.\n\nWhy: it keeps the board from idling and spoils every power reading. It was seen only while the owner was logged on at the board. With nobody logged on the service is stopped. It was first seen after the driver's uninstall on 1 December 2026. The old list says that the prompts for administrator rights were set to never ask then (`ConsentPromptBehaviorAdmin` 0).\n\nAppinfo is Application Information: it starts programs with administrator rights.\n\nFrom the code, 22-12-2026: nothing in the suite names the service or looks at it.\n\nNeeds the board: log on at Windows on BC-250, see whether it still happens, then see which program keeps asking the service.\n\nSource: ACTIONS.md row 18.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
-    },
-    {
      "id": 130,
      "text": "Look at D-Hub, the owner's app for screenshots and game recording, as a replacement for Game Bar's own.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 20-12-2026. The owner calls D-Hub \"almost perfect\". For Windows only.\n\nWhy: Game Bar is off on Windows on BC-250, so its screenshots and recording are gone with it.\n\nFrom the code, 22-12-2026: nothing in the suite names D-Hub. Core records a game for the emulator managers with ffmpeg and hotkeys (`core/bc250_core/recording.py`, `recorder.py`).\n\nSource: BENCHMARK-NOTES.md line 531."
     },
     {
      "id": 171,
      "text": "One shared Python and Qt for the suite's apps, in place of a copy in each app.",
+     "done": "01-01-2027",
      "note": "From BENCHMARK-NOTES.md, 21-12-2026, as a separate, later improvement.\n\nWhy: an app of Windows on BC-250 is 39 to 95 MB, because each has its own Python and Qt. An app of Bazzite on BC-250 is about 0.9 MB. The size makes a slow download felt: on 21-12-2026 one app of 38 to 50 MB took 10 to 40 s to download on Windows on BC-250.\n\nFrom the code, 22-12-2026: `tools/build_release.py` builds each program with PyInstaller as a folder of its own, with Python and Qt in it. `docs/install.md` says Python and Qt come with the portal's program.\n\nTicket 21 of this suite is the other half: a slow download goes on through another server.\n\nBuilt and released on 28-12-2026 (portal 8.7.0), in another way than one shared folder. Each program keeps a folder of its own, and the files that are the same in several programs are hard links to one file.\n\n- `tools/build_release.py` makes `<tag>-small.zip` beside `<tag>.zip`, without the files of Python, Qt and the other packages. `shared.json` names them with their checksums.\n- `portal/bc250_portal/sources.py` downloads the small zip, finds the other files in the installed programs, checks and links them. One missing or different: the whole release.\n- Every `install.ps1` moves the program out of the portal's release folder.\n- Measured on Windows on BC-250 with the 29 apps: the small zips are 3.3 to 6.8 MB, 114 MB together. Putting one together from the installed files takes about 0.25 s.\n\nThe first start after an update, measured on Windows on BC-250 in 4 rounds: Win Game Loader from 2.7 to 1.2 s, Win shadPS4 Manager from 3.4 to 1.4 s. A later start is about 0.9 s both ways. The first start after a restart of Windows is not measured.\n\nThe first release with it, 28-12-2026: 27 updates in 85 s with 157 MB downloaded. Before: 142 s and 1.3 GB. No update failed. 26 of the 27 came in small.\n\nStill open: Win SFTP Manager took the whole release, because 1 shared file was not on the board. It is probably `cryptography`'s `RECORD`, which differs in the other apps. The build of a small zip can leave such a file in."
+    },
+    {
+     "id": 227,
+     "text": "Decide what check-release.ps1 does when the installed suite cannot be saved whole before a test.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `save_own()` in `tools/check-release.sh` gives up when a required app or the portal cannot be saved. The script says that the installed portal cannot be saved and the tested one stays. It goes on without a save.\n\nbc250-windows: `Save-Own` in `tools/check-release.ps1` always saves the program folder. It saves the release of a required app only when the portal kept it in `releases\\`. When it did not, nothing is said, and that app stays the tested one after the test.\n\nQuestion: a partial save without a word, or no save with the message? No save: `Save-Own` removes the save and prints the line when the release of a required app is not kept. Partial save: nothing changes."
+    },
+    {
+     "id": 187,
+     "text": "Decide whether the sheen on the boxes of the full-screen window is one of Windows' own colors.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `PageButton` and `GameBox` in `core/bc250_core/full/view.py` are filled flat, with `theme.alt`, and with `theme.button` under the mouse.\n\nbc250-windows: `surface()` in `full/view.py` fills them with a gradient from `theme.button` to `theme.button_low`, lighter under the mouse. `full/pages.py` uses it too. `core/CHANGELOG` of 19-12-2026 says the boxes have the black of CU Unlock.\n\nQuestion: does the sheen belong to Windows' own colors? Yes: nothing changes in bc250-windows. No: `PageButton` and `GameBox` go back to the flat fill, and `ValueBox` and `ActionButton` in `pages.py` follow.\n\nChanges what a person sees: show a picture first."
+    },
+    {
+     "id": 200,
+     "text": "Decide whether the recording keys on Bazzite get Alt too, as on Windows.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the keys are F8, F9, F10 and F11, in `core/bc250_core/recorder.py` and `record_keys.sh`.\n\nbc250-windows: the keys are Alt+F8, Alt+F9, Alt+F10 and Alt+F11 since 07-12-2026, so a game keeps its own F-keys. The lines that the window of an app shows follow.\n\nQuestion: do the keys on Bazzite on BC-250 get Alt too? Yes: change the keys in `recorder.py` of bc250-bazzite, and the keys and Qt numbers in `record_keys.sh`. No: Alt stays Windows' own. Nothing changes in bc250-windows either way."
+    },
+    {
+     "id": 201,
+     "text": "Decide whether the recording keys on Windows must work for a game started from the emulator's own window.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the keys work for a game however it was started. Each manager reads the emulator's own command line. The tooltip says the keys also work while the window is closed.\n\nbc250-windows: the keys exist only while the play mode runs the game, in `core/bc250_core/recorder.py`. A game started from the emulator's own window has no keys. `RegisterHotKey` needs a running process, and the play mode is the only one the sources name.\n\nQuestion: should bc250-windows hold the keys outside the play mode? Yes: a process that stays is needed, and the sources name none. No: record it as a limit of Windows and keep the tooltip."
+    },
+    {
+     "id": 222,
+     "text": "Decide whether apps that the portal installs get a Desktop shortcut on Windows, as on Bazzite.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the entry of an app in `portal/apps.toml` installs with the Desktop icon. `portal/install.sh` gives Board Test and Quickfix one unless the user passed `--no-desktop-shortcut`.\n\nbc250-windows: all 28 install commands in `portal/apps.toml` carry `--no-desktop-shortcut`. `portal/install.ps1` always passes it to the two required apps. `tools/new_app.py` writes it for a new app. The sources give no reason.\n\nQuestion: do apps that the portal installs get a Desktop shortcut on Windows? Yes: drop the option from `apps.toml` and `new_app.py`, and pass it in `install.ps1` only when the user chose it. No: it stays, as Windows' own."
+    },
+    {
+     "id": 188,
+     "text": "Decide whether the close symbol's tooltip in the full-screen window keeps the words on a running game.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the tooltip is \"Close: a game that runs goes on\", in `core/bc250_core/full/window.py`.\n\nbc250-windows: the tooltip is \"Close\". The window became the template of every new app there on 19-12-2026. No entry names the text.\n\nQuestion: does the window of an app without a game keep the words on the game? Yes: bc250-windows takes the text of bc250-bazzite. No: the short text stays in bc250-windows."
+    },
+    {
+     "id": 189,
+     "text": "Decide whether core keeps three arguments that no app passes, in LogPage and in processes.start().",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `LogPage` and `processes.start()` do not have these arguments.\n\nbc250-windows: `LogPage` in `core/bc250_core/log_page.py` also takes `emulator_tail` and `emulator_log`. None of the seven game managers passes either. `processes.start()` also takes `cwd`. Its only caller outside the tests, `programs.close()`, does not pass it. The docstring of `log_page.py` is wrapped badly.\n\nQuestion: is a caller planned for any of the three? No: take them out, so both are the same as in bc250-bazzite. Yes for `cwd`: copy it to bc250-bazzite. In both cases wrap the docstring at the width of the file."
+    },
+    {
+     "id": 215,
+     "text": "Decide whether the tools still handle a suite without apps, a category without an app and an app outside the portal's list.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-windows handles cases that bc250-bazzite does not. Its `portal/apps.toml` has 28 apps now. No page says Coming soon, and no app carries a `.standalone` marker.\n\n- `parse()` in `portal/bc250_portal/manifest.py` accepts a manifest without apps. bc250-bazzite raises an error.\n- `load_units()` of Nexus Release Tool reads `apps` only when the folder exists, in `dev/nrt/nexus_release_tool/plan.py`.\n- `tools/design_icons.py` and `tools/sync_icons.py` give a category without an app its row and its icon.\n- `tools/new_app.py` adds the first app of a category and of the suite. bc250-bazzite stops with an error.\n- `tools/move_requirement.py` reads the name of an app from the catalog of Nexus Dependencies when `apps.toml` does not list it.\n- `tools/tests/test_issue_templates.py` and `tools/tests/test_wiki_apps.py` accept an app with a `.standalone` marker.\n\nQuestion: must the tools still handle these cases? Yes: they stay, and bc250-bazzite takes them over. No: bc250-windows takes `parse()` of bc250-bazzite and removes the rest, with the tests of the empty cases."
+    },
+    {
+     "id": 218,
+     "text": "Decide whether the line under each category's title names what the Windows tabs hold.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `SHORT_HINTS` in `portal/bc250_portal/bigpicture.py` names the apps on each tab, such as \"Upscaling, async compute and mesh shaders.\" for Graphics.\n\nbc250-windows: four lines are general: \"Graphics features for games.\", \"Tools around the board.\", \"What goes with the board.\" and \"Apps for playing games.\"\n\nQuestion: do the four lines name what the Windows tabs hold? Yes: write new lines. The apps on the tabs differ, so the texts of bc250-bazzite cannot be copied. No: the general lines stay."
+    },
+    {
+     "id": 238,
+     "text": "Decide whether the home page of bc250-bazzite's wiki also gets one fixed controller picture.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `tools/mkdocs/hooks.py` puts another controller beside the board on the home page of the wiki at every portal release. It reads `controllers.toml` and counts the releases in `portal/CHANGELOG`. Three tests cover it.\n\nbc250-windows: the home page always shows the brushed titanium controller, by the decision of the owner of 15-12-2026. `hooks.py` no longer picks one, and `controllers.toml` is gone. One test covers it.\n\nQuestion: is the fixed controller the Windows wiki's own? Yes: nothing changes. No: bc250-bazzite takes it over, with the test."
+    },
+    {
+     "id": 239,
+     "text": "Decide in which form a pinned emulator build keeps its day and size, for both suites.",
+     "done": "01-01-2027",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `tools/move_pin.py` sets the day in `tested()` of four managers and writes `SIZE_MB` for two. The `emulator.py` files of its apps have that form.\n\nbc250-windows: every `newest_*()` writes a `PUBLISHED` constant and `SIZE` in bytes. Two of them write `PUBLISHED` with the full time, the others the day.\n\nQuestion: which form stays? The Windows form: `move_pin.py` stays, and bc250-bazzite follows later. The Bazzite form: bc250-windows takes `DAY`, `Newest.day`, `_megabytes()` and the third argument of `rewrite()` back. The check of each game manager decides the form of its `emulator.py`."
+    },
+    {
+     "id": 262,
+     "text": "Link the website in the READMEs.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 22-12-2026.\n\nFrom the code, 22-12-2026: bc250-bazzite's README links its website at the top. bc250-windows' README links only the wiki. The address is `WEBSITE_URL` in `portal/bc250_portal/main_window.py`: https://robertotorino.github.io/bc250-windows-suite/.\n\nPut the link at the top of the main README, as in bc250-bazzite, and in the READMEs of the portal and the apps. A test checks that each of them has it, so a new app gets it too. Check that the website is online first: issue 153."
+    },
+    {
+     "id": 264,
+     "text": "The portal cleans up after an app that is no longer in the suite.",
+     "done": "01-01-2027",
+     "note": "Look there first whether the portal leaves the same behind.\n\nAsked for by the owner, 22-12-2026.\n\nSeen on Windows on BC-250, 22-12-2026, after the update to Portal 1.1.0: Win Persistent ACPI is gone from the board, and EFI Bootloader took its place. The portal still has `acpi` with `win-acpi-v0.7.0` in its `installed.json`, and keeps that release in its `releases` folder, 100 MB. It does no harm, but nothing ever removes it.\n\nTo do, when the portal opens or after an update of itself:\n\n1. Take a key that the suite's list of apps does not have out of `installed.json`.\n2. Delete that app's folder in `releases`, and only there.\n3. When the app itself is still installed, do not touch it. Say so, and offer to uninstall it with its own uninstaller. The release folder stays until then, because the uninstaller is in it.\n4. Write in the log what was removed.\n5. A test with an app that is gone, one that is still installed, and one that the list has.\n\n**Copy from:** not built yet.\n\nBazzite has its own: issue 302 of bc250-bazzite and issue 113 of ps5-bazzite."
+    },
+    {
+     "id": 274,
+     "text": "Split the category Gaming in two: Emulators and Gaming.",
+     "done": "01-01-2027",
+     "note": "**For:** bc250-bazzite, which has the same twelve apps in Gaming. Look in ps5-bazzite first which of them it has.\n\nAsked for by the owner, 23-12-2026.\n\n**Emulators**, a new category with the seven game managers: Xenia, shadPS4, PCSX2, PPSSPP, RPCS3, Vita3K and KytyPS5. It keeps the icon that Gaming has now. That icon is renamed from gaming to emulators, in all its sizes.\n\n**Gaming**, with five apps: PS Remote Play, XB Remote Play, DatStation, PlayStation Quiz and Game Loader. It gets the new icon from the owner: a blue controller with circuit lines, `new-gaming-1024.png`, 1024 x 1024 with a transparent background. It is in the Downloads folder of the Bazzite computer.\n\nTo do:\n\n- `icons/emulators/` with the present icons under their new name, and `icons/gaming/` with the new one. `tools/sync_icons.py` makes the sizes and writes the copies.\n- The category of the seven managers in `icons/categories.toml` and `portal/apps.toml`.\n- The new category's name, place and two texts in the portal: `manifest.py`, `main_window.py` and `bigpicture.py`. The texts of Gaming no longer name the emulators.\n- The list of categories in `tools/new_app.py`, the wiki page `docs/apps/categories.md` and the website, where they name the categories.\n- The tests that know the five categories.\n\nA sixth category changes the look of the portal: a picture first. The place of Emulators among the tabs is for the owner to decide then.\n\n**Copy from:** `icons/emulators/`, `icons/gaming/`\n\nBazzite has its own: issue 303 of bc250-bazzite and issue 114 of ps5-bazzite."
+    },
+    {
+     "id": 275,
+     "text": "Check the build laptop for unwanted processes and bloatware, and make a Windows portal for it.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 23-12-2026. This is about the laptop that builds the driver, not about a board or an app of the suite.\n\nWhy: builds and the virtual machines run on it, and every program in the background takes processor time and memory from them.\n\nTo do:\n\n- List what runs in the background: processes, services, start-up programs, planned tasks and Store apps. Note the processor time and memory of each.\n- Mark what the builds, WSL, SSH and the laptop's own hardware need. That stays.\n- Give the owner the list with a proposal for each program: keep, turn off or uninstall. Nothing goes without the owner's go.\n- Make a restore point first. Write down what changed and how to undo it.\n- Measure again afterward: free memory and processor load at rest.\n\n**A Windows portal for ordinary PCs.** Added by the owner, 23-12-2026: a portal that is not based on the BC-250, more like the one in the repository windows-portable for the ROG XBOX Ally X.\n\nWhat is there, read on GitHub, 23-12-2026: Windows Portable Suite has its own portal and 17 apps, and the text says it is made for a handheld: full screen, a small screen, a controller and touch. That suite is paused for the moment. Its apps do not need a BC-250.\n\nTo do for the portal:\n\n- Start from the portal and the core of windows-portable, not from bc250-windows. Compare the two first: windows-portable may lack later improvements.\n- Fit it to a laptop or desktop: mouse and keyboard first, larger screens.\n- List which apps make sense on an ordinary PC. The check for unwanted processes and bloatware above is a candidate for a new app, so the laptop is not cleaned by hand.\n- Nothing in it asks for a BC-250, its driver or its settings.\n\nTo decide by the owner:\n\n1. The name of the portal, and a repository of its own or a part of windows-portable.\n2. The apps it starts with.\n3. The design: the present one of bc250-windows or that of windows-portable. A picture first."
+    },
+    {
+     "id": 305,
+     "text": "Make the popups on hover transparent in the new design.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: the hover text is large text on solid black, dressed in core's `core/bc250_core/full/popups.py`. So it changes in one place for the portal and the apps with the new design. Win BIOS Reader keeps its own look.\n\nFirst a picture for the owner: how much shows through, with the text still easy to read from the couch over a bright game picture."
+    },
+    {
+     "id": 306,
+     "text": "The portal's symbols for Install all apps and Install all updates are orange when something is available, and gray when nothing is.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: both symbols are gray already when there is nothing to do. With something to do they have the color of the theme's text. The updates also have an orange badge with their number. So the orange symbol is what is new. It is in `show_counts()` and `_show_apps_button()` of `portal/bc250_portal/main_window.py`. SymbolButton takes a color.\n\nInstall all apps counts only the apps of the category that is open, so its color changes with the category.\n\nFirst a picture for the owner. The portal video is recorded again after it."
+    },
+    {
+     "id": 308,
+     "text": "Every app gets a link back to the main portal.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: no app has one. It belongs in core, so every app has it at once: in the header of the full-screen window, and in the other windows' own header. It brings an open portal to the front, and starts the portal when it is closed. The app stays open (owner, 27-12-2026).\n\nWithout an installed portal the link does not show. Win Game Benchmark closes the portal before a series, so the link must not start it during one.\n\nFirst a picture for the owner."
+    },
+    {
+     "id": 265,
+     "text": "Give the hover text, the right-click menu and the warnings the large text of the new design.",
+     "done": "26-12-2026",
+     "note": "Reported by the owner, 22-12-2026, on Windows on BC-250, while going through the apps. Three places still have the old design with tiny, unreadable text:\n\n1. The text that pops up when the mouse is on something.\n2. The menu of a right click.\n3. The warning notices.\n\nFrom the code, 22-12-2026: core has the large text already, in `core/bc250_core/full/popups.py`: 30 px for the text and the menus, 42 px for a title. Only a window of the new design turns it on. The portal never does: its hover text has core's small default (`Popups` in `core/bc250_core/widgets.py`, the app's own font), its menus are plain `QMenu` and its notices plain `QMessageBox` (`portal/bc250_portal/main_window.py`). An app that does not have the new design yet has the same small text. Issue 18 is closed since 26-12-2026, so these still have it: Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager and Win KytyPS5 Manager. In the new design, the Extract PKG window of Win shadPS4 Manager and the question during a stream in Win XB Remote Play still use a plain `QMessageBox`.\n\nTo do: the portal uses core's large hover text, `popups.Menu` and `popups.confirm`. A test fails for the portal, and for each app with the new design, when it opens a plain `QMenu` or `QMessageBox`.\n\nIt is a design change, so a picture comes first.\n\nBuilt 26-12-2026, after the owner approved the picture and asked for a dark background. The background is the window's own black, in every app that uses core's popups. The button names the action, such as Install. A long hover text and a long question go wider, so nothing is cut off.\n\nThese keep their size: the portal's own windows for Sys info, a place, the changelog and the wallpaper, the small input windows of the game managers, the menu of the portal's icon beside the clock, and Win BIOS Reader. Not tried on the TV yet."
+    },
+    {
+     "id": 309,
+     "text": "A new symbol in the portal's header opens the terminal.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: the header has no such symbol. It needs a new drawing in the symbols, a button beside Files, and a start of Windows Terminal in the user's home folder, with the user's own rights and not as administrator.\n\nFirst a picture for the owner. DESIGN.md, the wiki's Portal page and the portal video change with it."
+    },
+    {
+     "id": 312,
+     "text": "GitHub searches the code for security bugs with CodeQL.",
+     "done": "01-01-2027",
+     "note": "**For:** bc250-bazzite, ps5-bazzite and bc250-windows-driver.\n\nAsked by the owner, 27-12-2026, with one condition: it has to be free. GitHub asks nothing for code scanning and for its standard runners in a public repository. The job does not run in a private one, and a test fails when a job uses another runner.\n\nTried on the Bazzite computer with the released code, 27-12-2026: 10 findings in bc250-bazzite and 10 in bc250-windows, 5 of each in tests, and none in bc250-windows-driver. The first run on GitHub comes after the push.\n\n30-12-2026: the setup was replaced. It now reads the Rust code and the workflows too, compiles the C code, and knows what comes from outside into the programs. Copy the new one.\n\nChange for each suite: the languages, the C code to compile, `paths-ignore`, the names in the extensions and the chapter in Development. bc250-windows-driver has no Nexus Improvements of its own.\n\n**Copy from:** `.github/workflows/codeql.yml`, the folder `.github/codeql`, `tools/tests/test_free_runners.py` and The search for security bugs in `docs/development/index.md`.\n\nDone in bc250-bazzite and ps5-bazzite. Left: bc250-windows-driver."
+    },
+    {
+     "id": 311,
+     "text": "Use PSWloader as the start for Windows on PS5.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 27-12-2026. For when Windows on PS5 begins, not now.\n\nhttps://github.com/mr-Native/PSWloader starts Windows 11 on a PS5. By its own page, 27-12-2026: PS5 Fat and Slim with system software 10.00 to 13.60, PS5 Pro with 11.00 to 13.60, tested on a PS5 Fat with 13.60. Windows 11 Home does not work with it. Nothing of this was checked on our PS5.\n\nIts folder `gpu` has the PS5 patches for the driver of D-Ogi/amdgpu-wddm, which bc250-windows-driver is based on too: among them 40 CUs, HDMI audio and high refresh rates.\n\nFirst step then: compare the PS5's system software with that list, and those patches with ours. The driver patches are under PolyForm Noncommercial 1.0.0. The license of the rest is still to be read."
+    },
+    {
+     "id": 295,
+     "text": "Core still has Steam parts for the game managers that nothing uses anymore.",
+     "done": "26-12-2026",
+     "note": "Found on 26-12-2026, when Steam went out of Win KytyPS5 Manager, the last game manager with it.\n\n- The window for a game that is gone, `core/bc250_core/gone.py`, still says to press **Update Steam**. No manager has that button now. Win shadPS4 Manager, Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager and Win KytyPS5 Manager show that window.\n- `core/bc250_core/renamed.py` has no app that uses it. Its tests are the only users. `covers.py` was the same and is gone since 26-12-2026.\n- `symbols.console` in `core/bc250_core/symbols.py` has no app that draws it since Win PS Remote Play got its new window, 26-12-2026.\n\nTo do: correct the text, and take `renamed.py` and that symbol out with their tests. It is a change to core, so every app gets it with its next release.\n\nDone 26-12-2026. The message says to open Win Game Loader and choose Refresh. The module and the symbol are out, with their tests. bc250-bazzite and ps5-bazzite keep theirs while their game managers put games in Steam."
+    },
+    {
+     "id": 313,
+     "text": "Find a replacement for `bc250kmd_cli.exe`, the tool of the GPU driver that the suite reads the board with.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 27-12-2026: the suite should not depend on the driver developer's tool.\n\nWhat uses it, in the code of 27-12-2026:\n- `core/bc250_core/sensors.py`: the GPU's readings, once a second, for System Overlay and every app that shows them.\n- Logwatch Manager: the driver's log.\n- Win Board Test: the clock, the voltages, the temperatures, the number of CUs and the memory (`board-test.ps1` and `gamemon.py`).\n- Win Core Unlock: the temperature.\n- `gpu-driver/picture-check.ps1`: the driver's log.\n- Nexus Dependencies: checks that the tool is there.\n\nTo find out first, value by value:\n1. Which ones Windows gives by itself, without the driver's tool.\n2. Which ones only the driver knows. For those, whether a small program or library of our own can ask the driver, built together with bc250-windows-driver.\n3. What that costs. The driver's own interface can change with every release, so a replacement can bring more work than the tool. The load on the CPU stays as low as it is now.\n\nThen one place in core for all of it, so that no app calls the tool by itself. That part is useful with the tool too.\n\nOutcome: a table with each value, its new source and what was measured on Windows on BC-250. The owner decides after that."
+    },
+    {
+     "id": 314,
+     "text": "Investigate response times of apps.",
+     "done": "01-01-2027",
+     "note": "Asked for by the owner, 28-12-2026, for the portal: \"Investigate response times of apps\". The owner finds that the apps on Windows on BC-250 respond much slower than their Bazzite variants. That is an impression so far. The first numbers of Windows are below, those of Bazzite are still to come.\n\nTo collect, the same way on Windows on BC-250 (bc250-windows) and on Bazzite on BC-250 (bc250-bazzite):\n\n- The portal: from its start until its window can be used, a change of tab, and opening Settings and Sys info.\n- Each app: from the click on its tile until its window can be used. The first start after a restart of the board and a later start are two numbers.\n- In an app: from a click or a press on the controller until the window shows the result, and a change of page.\n- The processor load and the memory during each of these.\n\nRules for the measurement:\n\n- Installed releases on both boards, not the checkout.\n- Each number several times, with the middle value and the spread.\n- Nothing else runs: no game, benchmark, download or test.\n- The two boards are two different computers. Their settings, SSD and driver stand beside the numbers.\n\nThe result: one table per app with the two boards beside each other, the slowest first. Then find the cause of the slowest ones, and only after that decide what to change.\n\nCan be of use: the new line form of the logs has milliseconds, so an app can log its own start until its window shows.\n\nSee also issue 171 (one shared Python and Qt), 170 (the controller readers), 159 (the service Appinfo) and 129 (Windows Defender).\n\nMeasured on Windows on BC-250, 28-12-2026, with the installed releases (portal 8.6.0). Not measured yet: the same on Bazzite on BC-250, so how much slower Windows is remains open.\n\n**27 updates in one go:** 142 s in all, 4.1 to 8.1 s for one app (middle value 4.9 s). No update failed.\n\n- Download: about 54 s for 1.3 GB, about 48 MB for one app. The network cable is 1 Gbps.\n- Unpacking: about 27 s.\n- Installing, with a terminal that opens and closes for each app: about 62 s.\n- The disk was busy 9% of the time and the processor 13%.\n- Windows Defender used 120 s of processor time, about 45% of all that was used. The portal used 50 s and PowerShell 32 s. What Defender adds in seconds is not measured.\n\nFor comparison: an app of Bazzite on BC-250 is a download of about 0.9 MB for most apps, and all apps share one Python and Qt.\n\n**Start of an app,** from the click until the log says that the window opened. Most are one measurement, so no middle value or spread yet:\n\n| Start | Win shadPS4 Manager | The same app in a folder Defender skips |\n|---|---|---|\n| The first after the update, or after the copy was made | 4.6 s | 2.5 s |\n| The first after a restart of Windows | 1.9 s | 0.8 s |\n| A later start | 0.60, 0.62 and 0.64 s | 0.58 and 0.59 s |\n\n- Defender makes no difference for a later start.\n- The first starts do not prove how much Defender adds. After the update, one app was opened from the portal and the other from a folder. After the restart, the installed app was opened first, which helps the second one.\n- Win Game Loader, first start after its update: about 3 s, estimated from its log.\n\n**A lead in the portal:** it starts a program on the thread of its window (`open_app` in `portal/bc250_portal/main_window.py`). Between the lines \"Open\" and \"started\" were 0.8 s for Win Game Loader and 0.5 s for Win shadPS4 Manager. The portal probably does not respond during that time.\n\n**Shared files:** 30 programs were compared by checksum. About 45 MB of the 48 MB of most apps is the same in other apps. Without those files most downloads are about 3 MB. This is the base for issue 171.\n\n**The same 27 updates with the small downloads,** Windows on BC-250, 28-12-2026, from portal 8.7.0: 85 s in all, 2.7 to 6.6 s for one app (middle value 2.8 s), 157 MB downloaded. The disk was busy 3% of the time and the processor 11%. Windows Defender used 37 s of processor time, PowerShell 20 s, the portal 18 s and the terminal 17 s. What is left is mostly the installer of each app, about 2 s, with a terminal that opens and closes."
+    },
+    {
+     "id": 322,
+     "text": "The license and the disclaimer have new texts, with the same terms in every suite.",
+     "done": "01-01-2027",
+     "note": "**For:** bc250-bazzite, ps5-bazzite, windows-portable and bc250-windows-driver.\n\nAsked for by the owner, 29-12-2026. The owner wrote the texts. Take them word for word and change only what is listed under Change per project.\n\n**The terms, the same everywhere:** licensed under, affiliated with, endorsed by, trademarks, respective owners, non-commercial project. XBOX is always in capitals: that is the official name. A controller keeps the name that it gives itself, such as \"Xbox Wireless Controller\".\n\n**1. License of the suite** (README, the wiki's home page and the website's Home)\n\nThe suite is licensed under GPL-3.0-or-later (LICENSE). Each application retains its own individual license.\n\n**2. More on the license** (README and the wiki's home page)\n\nThe icons were generated using AI tools and subsequently refined by hand in Photoshop. The music used in the video tours was also generated using AI tools.\n\nThe portal's welcome sound was produced using Nexus Remix Studio, with a voice generated through Nexus TTS. All other sounds were created without AI assistance.\n\nThe portal's intro sound is generated entirely through arithmetic operations in its own code (`tools/make_portal_sounds.py`). The portal's controller-action sound and the music for Win PlayStation Quiz were manually created in Audacity.\n\nAll assets are distributed under the license applicable to their respective folders, in the same manner as the accompanying code.\n\n**3. Disclaimer of the suite** (README, wiki, every chapter that writes it out, and the website's Home)\n\nThe BC250 Windows Suite is an independent community project and is not affiliated with, endorsed by, or sponsored by AMD, ASRock, Sony, Microsoft, NVIDIA, Valve, or the developers of the emulators and other software supported by its applications.\n\nBC-250, FSR and FidelityFX are trademarks or product names associated with AMD. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are trademarks or product names of Sony. XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are trademarks or product names of Microsoft. NVIDIA and DLSS are trademarks or product names of NVIDIA. Steam, Steam Deck and Big Picture are trademarks or product names of Valve.\n\nThe names of the emulators (shadPS4, KytyPS5, RPCS3, PPSSPP, PCSX2, Vita3K and Xenia), as well as HelixSR, OptiScaler, DirectMesh, Nagi and amdgpu-wddm, belong to their respective owners.\n\nThese names are used solely to identify the products, platforms and software with which the suite's applications are compatible. All other product names, trademarks and company names remain the property of their respective owners.\n\n**4. License of the website** (Home, under This website and its design)\n\nThis website and its design are part of the BC250 Windows Suite and are distributed under the same license: GPL-3.0-or-later.\n\nThis license also applies to the website's pages, visual design and result visualizations, including elements such as rings and peaks. These components may be reused in accordance with the terms of the license, provided that the BC250 Windows Suite is credited as the source.\n\nThe Saira font and Nagi logo remain subject to their respective licenses.\n\n**5. Disclaimer of the website** (Home, only where 3DMark or Geekbench results are shown)\n\nDisclaimer: All measurements are independently conducted on a single board. This is a non-commercial project and is not affiliated with, endorsed by, or sponsored by the developers of 3DMark or Geekbench.\n\n**6. The lines at the bottom of the other website pages**\n\nAn independent community project, not affiliated with or endorsed by AMD, Microsoft, or the developers of the games.\nNagi logo © 2026 D-Ogi. Used with permission.\nSee the full license and disclaimer.\n\n**Change per project**\n\n- The project's own name, and the companies, emulators and programs that its own disclaimer names now.\n- bc250-bazzite and ps5-bazzite: keep the Bazzite / Universal Blue project in the disclaimer. Leave the Nagi logo out.\n- bc250-bazzite: keep the lines on the MIT license of BC-250 Persistent ACPI and the AGPL-3.0 license of BC-250 PS Remote Play.\n- Text 2 only names sounds, music and icons that the project has.\n- Texts 4 to 6 are only for a project with a website.\n- Check the license of each project in its own LICENSE file first.\n\nThe README of each app in bc250-bazzite and ps5-bazzite writes the disclaimer out too.\n\nBuilt 29-12-2026 in the checkout of bc250-windows, not released.\n\n**Copy from:** `tools/mkdocs/disclaimer.py`, `tools/tests/test_disclaimer.py`, `README.md` and `docs/index.md` (License, Disclaimer), `dev/website/nexus_website/copy.md` (Website license, Website disclaimer), `dev/website/nexus_website/article.py` (`site_foot` and the footer of Home), `dev/website/tests/test_article.py`\n\nLeft here: bc250-windows-driver. The Bazzite suites have issue 307 of bc250-bazzite and issue 118 of ps5-bazzite."
+    },
+    {
+     "id": 327,
+     "text": "Carry the controller reader (pygame-ce) in the 14 apps that miss it.",
+     "done": "01-01-2027",
+     "note": "Found 29-12-2026 on Windows on BC-250, when Logwatch Manager wrote in its log that the controller does not work the app.\n\nWhy: `__main__.py` gives the controller to the window, but `requirements.txt` has PyQt6 alone, so the release has no pygame-ce. The app then has Escape alone. On Bazzite every app gets pygame-ce from the shared venv. On Windows each program carries its own packages, and the template of `tools/new_app.py` was not changed for that.\n\nDone in the checkout, 29-12-2026: the template of `tools/new_app.py`, a test in `tools/tests/test_layout.py` that compares the two for each app, and `pygame-ce` in Logwatch Manager and the 14 others: bios, bootloader, check, cores, datstation, password, quickfix, quiz, settings, sftp, ssd, turing, upscaler and webcam. The owner used Logwatch Manager with a controller: it works.\n\nTo do: a release of the 14, and a try of each with a controller."
+    },
+    {
+     "id": 126,
+     "text": "A backup app for the board's working Windows setup: on a schedule and on demand before a change, without the games.",
+     "note": "Asked for by the owner, 09-12-2026 and 10-12-2026. On 19-12-2026 the owner added: keep the games out of the backup, they are extremely large and pointless to back up.\n\nWhy: Windows on BC-250 got a new install on 09-12-2026 after a corrupted installation. Three Windows installs so far, two of them forced, cost too much time (owner, 10-12-2026). On 21-12-2026 a backup failed for too little space on the backup drive.\n\nThe owner's plan of 10-12-2026: a development app, \"Nexus Backup for Windows\", in Nexus Dashboard. It offers six actions: schedule a backup, create one, restore from one, remove one, check one, and open one to show its files. The wiki explains every file and folder on the backup drive, written together with the app.\n\nFrom the code, 22-12-2026: there is no such app in `dev/`. Win GPU Driver only practices a backup, as a mock (`apps/driver/gpu_driver/recovery.py`). The real steps wait in `apps/driver/later/recovery-later.ps1`, which no app runs. The install menu of bc250-windows-driver starts one full backup by hand (`install.ps1`, `Start-Backup`). It takes all of C:, so the games are in it. Nothing runs on a schedule. Nothing restores, removes, checks or opens a backup.\n\nNot tried on the board.\n\nSource: ACTIONS.md row 62.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 139,
+     "text": "A Bluetooth pairing app that pairs a controller by itself and says every status, such as connected to another board.",
+     "note": "Asked for by the owner, 20-12-2026.\n\nWhy: pairing by hand (remove, add, connect again) cost far too many tries. The app must do it by itself, for every controller. It must say when a controller is already connected to another board, and why a connection can't be made. On 20-12-2026 Bazzite on BC-250 took the controller while it was being paired with Windows on BC-250. Windows went on saying \"connected\" without getting any data. So the app must look at the data, not at that word.\n\nBC-250 Bluetooth Manager cannot be copied: it is made for BlueZ, Plasma and systemd. Pairing before sign-in is dropped (owner, 08-12-2026). Leads, not tried: Windows' interfaces `Windows.Devices.Enumeration`, `Windows.Devices.Bluetooth` and `Windows.Devices.Radios`.\n\nFrom the code, 22-12-2026: no app pairs. `apps/controller/controller/bluetooth.py` only ends a controller's connection. Win Controller Manager's texts send the user to the Bluetooth settings of Windows. core's `hid.py` reads a controller's reports, which shows whether data comes.\n\nNot tried on the board.\n\nSource: COMPARISON.md row T3-2, ACTIONS.md row 50, BENCHMARK-NOTES.md line 692.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
+    },
+    {
+     "id": 211,
+     "text": "At login the portal's intro waits for the sound, after a try on the board shows it is needed.",
+     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the autostart entry starts the portal with `--login`. The intro waits on its dark first frame and loops `silence.wav` until the sound of the desktop is ready. The code is in `audio.py`, `autostart.py`, `bigpicture.py`, `main_window.py` and `__main__.py` of `portal/bc250_portal`. `tools/make_portal_sounds.py` writes `silence.wav`. Issue 243 of bc250-bazzite names the files.\n\nbc250-windows: the Startup shortcut passes no argument. `start_up()` takes none and plays the sound of the intro at once. `Intro.begin()` starts the animation at once. `audio.py` has no `wake()` and no `sleep()`, and no `silence.wav` is written.\n\nTake `WAKE`, the three `LOGIN_` values, `wake()` and `sleep()` into `audio.py`. Add `--login` and `autostart.refresh()` to `__main__.py`, and `start_up(login)` to `main_window.py`. Give `Intro` its `started` signal, `begin(wait)` and `start()`. `autostart.target()` returns `--login` as the argument of the shortcut. A shortcut cannot be edited as text, so `refresh()` writes it again. Add `silence()` to `tools/make_portal_sounds.py`. Add `sleep()` to the fake `Output` in `portal/tests/test_music.py`, and the login tests of bc250-bazzite.\n\nNeeds the board: see on Windows on BC-250 whether the intro is silent when the portal starts at sign-in."
     },
     {
      "id": 166,
@@ -396,156 +590,9 @@
      "note": "From the old action list of 16-12-2026, where it stands as later.\n\nWhy: they are written as a record of the process, not for the person who uses the suite.\n\nFrom the code, 22-12-2026: the wiki in `docs/` has no page made from them. `docs/apps/bootloader.md`, `docs/apps/cores.md` and `docs/development/index.md` name bc250-acpi-efi. The root CHANGELOG of 12-12-2026 says that `notes/gpu-driver-install.md` moved to bc250-windows-driver, so first read in the repository which notes are left.\n\nSource: ACTIONS.md row 17.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
-     "id": 187,
-     "text": "Decide whether the sheen on the boxes of the full-screen window is one of Windows' own colors.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `PageButton` and `GameBox` in `core/bc250_core/full/view.py` are filled flat, with `theme.alt`, and with `theme.button` under the mouse.\n\nbc250-windows: `surface()` in `full/view.py` fills them with a gradient from `theme.button` to `theme.button_low`, lighter under the mouse. `full/pages.py` uses it too. `core/CHANGELOG` of 19-12-2026 says the boxes have the black of CU Unlock.\n\nQuestion: does the sheen belong to Windows' own colors? Yes: nothing changes in bc250-windows. No: `PageButton` and `GameBox` go back to the flat fill, and `ValueBox` and `ActionButton` in `pages.py` follow.\n\nChanges what a person sees: show a picture first."
-    },
-    {
-     "id": 200,
-     "text": "Decide whether the recording keys on Bazzite get Alt too, as on Windows.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the keys are F8, F9, F10 and F11, in `core/bc250_core/recorder.py` and `record_keys.sh`.\n\nbc250-windows: the keys are Alt+F8, Alt+F9, Alt+F10 and Alt+F11 since 07-12-2026, so a game keeps its own F-keys. The lines that the window of an app shows follow.\n\nQuestion: do the keys on Bazzite on BC-250 get Alt too? Yes: change the keys in `recorder.py` of bc250-bazzite, and the keys and Qt numbers in `record_keys.sh`. No: Alt stays Windows' own. Nothing changes in bc250-windows either way."
-    },
-    {
-     "id": 201,
-     "text": "Decide whether the recording keys on Windows must work for a game started from the emulator's own window.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the keys work for a game however it was started. Each manager reads the emulator's own command line. The tooltip says the keys also work while the window is closed.\n\nbc250-windows: the keys exist only while the play mode runs the game, in `core/bc250_core/recorder.py`. A game started from the emulator's own window has no keys. `RegisterHotKey` needs a running process, and the play mode is the only one the sources name.\n\nQuestion: should bc250-windows hold the keys outside the play mode? Yes: a process that stays is needed, and the sources name none. No: record it as a limit of Windows and keep the tooltip."
-    },
-    {
-     "id": 222,
-     "text": "Decide whether apps that the portal installs get a Desktop shortcut on Windows, as on Bazzite.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the entry of an app in `portal/apps.toml` installs with the Desktop icon. `portal/install.sh` gives Board Test and Quickfix one unless the user passed `--no-desktop-shortcut`.\n\nbc250-windows: all 28 install commands in `portal/apps.toml` carry `--no-desktop-shortcut`. `portal/install.ps1` always passes it to the two required apps. `tools/new_app.py` writes it for a new app. The sources give no reason.\n\nQuestion: do apps that the portal installs get a Desktop shortcut on Windows? Yes: drop the option from `apps.toml` and `new_app.py`, and pass it in `install.ps1` only when the user chose it. No: it stays, as Windows' own."
-    },
-    {
-     "id": 227,
-     "text": "Decide what check-release.ps1 does when the installed suite cannot be saved whole before a test.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `save_own()` in `tools/check-release.sh` gives up when a required app or the portal cannot be saved. The script says that the installed portal cannot be saved and the tested one stays. It goes on without a save.\n\nbc250-windows: `Save-Own` in `tools/check-release.ps1` always saves the program folder. It saves the release of a required app only when the portal kept it in `releases\\`. When it did not, nothing is said, and that app stays the tested one after the test.\n\nQuestion: a partial save without a word, or no save with the message? No save: `Save-Own` removes the save and prints the line when the release of a required app is not kept. Partial save: nothing changes."
-    },
-    {
-     "id": 188,
-     "text": "Decide whether the close symbol's tooltip in the full-screen window keeps the words on a running game.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: the tooltip is \"Close: a game that runs goes on\", in `core/bc250_core/full/window.py`.\n\nbc250-windows: the tooltip is \"Close\". The window became the template of every new app there on 19-12-2026. No entry names the text.\n\nQuestion: does the window of an app without a game keep the words on the game? Yes: bc250-windows takes the text of bc250-bazzite. No: the short text stays in bc250-windows."
-    },
-    {
-     "id": 189,
-     "text": "Decide whether core keeps three arguments that no app passes, in LogPage and in processes.start().",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `LogPage` and `processes.start()` do not have these arguments.\n\nbc250-windows: `LogPage` in `core/bc250_core/log_page.py` also takes `emulator_tail` and `emulator_log`. None of the seven game managers passes either. `processes.start()` also takes `cwd`. Its only caller outside the tests, `programs.close()`, does not pass it. The docstring of `log_page.py` is wrapped badly.\n\nQuestion: is a caller planned for any of the three? No: take them out, so both are the same as in bc250-bazzite. Yes for `cwd`: copy it to bc250-bazzite. In both cases wrap the docstring at the width of the file."
-    },
-    {
-     "id": 215,
-     "text": "Decide whether the tools still handle a suite without apps, a category without an app and an app outside the portal's list.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-windows handles cases that bc250-bazzite does not. Its `portal/apps.toml` has 28 apps now. No page says Coming soon, and no app carries a `.standalone` marker.\n\n- `parse()` in `portal/bc250_portal/manifest.py` accepts a manifest without apps. bc250-bazzite raises an error.\n- `load_units()` of Nexus Release Tool reads `apps` only when the folder exists, in `dev/nrt/nexus_release_tool/plan.py`.\n- `tools/design_icons.py` and `tools/sync_icons.py` give a category without an app its row and its icon.\n- `tools/new_app.py` adds the first app of a category and of the suite. bc250-bazzite stops with an error.\n- `tools/move_requirement.py` reads the name of an app from the catalog of Nexus Dependencies when `apps.toml` does not list it.\n- `tools/tests/test_issue_templates.py` and `tools/tests/test_wiki_apps.py` accept an app with a `.standalone` marker.\n\nQuestion: must the tools still handle these cases? Yes: they stay, and bc250-bazzite takes them over. No: bc250-windows takes `parse()` of bc250-bazzite and removes the rest, with the tests of the empty cases."
-    },
-    {
-     "id": 218,
-     "text": "Decide whether the line under each category's title names what the Windows tabs hold.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `SHORT_HINTS` in `portal/bc250_portal/bigpicture.py` names the apps on each tab, such as \"Upscaling, async compute and mesh shaders.\" for Graphics.\n\nbc250-windows: four lines are general: \"Graphics features for games.\", \"Tools around the board.\", \"What goes with the board.\" and \"Apps for playing games.\"\n\nQuestion: do the four lines name what the Windows tabs hold? Yes: write new lines. The apps on the tabs differ, so the texts of bc250-bazzite cannot be copied. No: the general lines stay."
-    },
-    {
-     "id": 238,
-     "text": "Decide whether the home page of bc250-bazzite's wiki also gets one fixed controller picture.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `tools/mkdocs/hooks.py` puts another controller beside the board on the home page of the wiki at every portal release. It reads `controllers.toml` and counts the releases in `portal/CHANGELOG`. Three tests cover it.\n\nbc250-windows: the home page always shows the brushed titanium controller, by the decision of the owner of 15-12-2026. `hooks.py` no longer picks one, and `controllers.toml` is gone. One test covers it.\n\nQuestion: is the fixed controller the Windows wiki's own? Yes: nothing changes. No: bc250-bazzite takes it over, with the test."
-    },
-    {
-     "id": 239,
-     "text": "Decide in which form a pinned emulator build keeps its day and size, for both suites.",
-     "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `tools/move_pin.py` sets the day in `tested()` of four managers and writes `SIZE_MB` for two. The `emulator.py` files of its apps have that form.\n\nbc250-windows: every `newest_*()` writes a `PUBLISHED` constant and `SIZE` in bytes. Two of them write `PUBLISHED` with the full time, the others the day.\n\nQuestion: which form stays? The Windows form: `move_pin.py` stays, and bc250-bazzite follows later. The Bazzite form: bc250-windows takes `DAY`, `Newest.day`, `_megabytes()` and the third argument of `rewrite()` back. The check of each game manager decides the form of its `emulator.py`."
-    },
-    {
-     "id": 262,
-     "text": "Link the website in the READMEs.",
-     "note": "Asked for by the owner, 22-12-2026.\n\nFrom the code, 22-12-2026: bc250-bazzite's README links its website at the top. bc250-windows' README links only the wiki. The address is `WEBSITE_URL` in `portal/bc250_portal/main_window.py`: https://robertotorino.github.io/bc250-windows-suite/.\n\nPut the link at the top of the main README, as in bc250-bazzite, and in the READMEs of the portal and the apps. A test checks that each of them has it, so a new app gets it too. Check that the website is online first: issue 153."
-    },
-    {
-     "id": 264,
-     "text": "The portal cleans up after an app that is no longer in the suite.",
-     "note": "Look there first whether the portal leaves the same behind.\n\nAsked for by the owner, 22-12-2026.\n\nSeen on Windows on BC-250, 22-12-2026, after the update to Portal 1.1.0: Win Persistent ACPI is gone from the board, and EFI Bootloader took its place. The portal still has `acpi` with `win-acpi-v0.7.0` in its `installed.json`, and keeps that release in its `releases` folder, 100 MB. It does no harm, but nothing ever removes it.\n\nTo do, when the portal opens or after an update of itself:\n\n1. Take a key that the suite's list of apps does not have out of `installed.json`.\n2. Delete that app's folder in `releases`, and only there.\n3. When the app itself is still installed, do not touch it. Say so, and offer to uninstall it with its own uninstaller. The release folder stays until then, because the uninstaller is in it.\n4. Write in the log what was removed.\n5. A test with an app that is gone, one that is still installed, and one that the list has.\n\n**Copy from:** not built yet.\n\nBazzite has its own: issue 302 of bc250-bazzite and issue 113 of ps5-bazzite."
-    },
-    {
-     "id": 274,
-     "text": "Split the category Gaming in two: Emulators and Gaming.",
-     "note": "**For:** bc250-bazzite, which has the same twelve apps in Gaming. Look in ps5-bazzite first which of them it has.\n\nAsked for by the owner, 23-12-2026.\n\n**Emulators**, a new category with the seven game managers: Xenia, shadPS4, PCSX2, PPSSPP, RPCS3, Vita3K and KytyPS5. It keeps the icon that Gaming has now. That icon is renamed from gaming to emulators, in all its sizes.\n\n**Gaming**, with five apps: PS Remote Play, XB Remote Play, DatStation, PlayStation Quiz and Game Loader. It gets the new icon from the owner: a blue controller with circuit lines, `new-gaming-1024.png`, 1024 x 1024 with a transparent background. It is in the Downloads folder of the Bazzite computer.\n\nTo do:\n\n- `icons/emulators/` with the present icons under their new name, and `icons/gaming/` with the new one. `tools/sync_icons.py` makes the sizes and writes the copies.\n- The category of the seven managers in `icons/categories.toml` and `portal/apps.toml`.\n- The new category's name, place and two texts in the portal: `manifest.py`, `main_window.py` and `bigpicture.py`. The texts of Gaming no longer name the emulators.\n- The list of categories in `tools/new_app.py`, the wiki page `docs/apps/categories.md` and the website, where they name the categories.\n- The tests that know the five categories.\n\nA sixth category changes the look of the portal: a picture first. The place of Emulators among the tabs is for the owner to decide then.\n\n**Copy from:** `icons/emulators/`, `icons/gaming/`\n\nBazzite has its own: issue 303 of bc250-bazzite and issue 114 of ps5-bazzite."
-    },
-    {
-     "id": 275,
-     "text": "Check the build laptop for unwanted processes and bloatware, and make a Windows portal for it.",
-     "note": "Asked for by the owner, 23-12-2026. This is about the laptop that builds the driver, not about a board or an app of the suite.\n\nWhy: builds and the virtual machines run on it, and every program in the background takes processor time and memory from them.\n\nTo do:\n\n- List what runs in the background: processes, services, start-up programs, planned tasks and Store apps. Note the processor time and memory of each.\n- Mark what the builds, WSL, SSH and the laptop's own hardware need. That stays.\n- Give the owner the list with a proposal for each program: keep, turn off or uninstall. Nothing goes without the owner's go.\n- Make a restore point first. Write down what changed and how to undo it.\n- Measure again afterward: free memory and processor load at rest.\n\n**A Windows portal for ordinary PCs.** Added by the owner, 23-12-2026: a portal that is not based on the BC-250, more like the one in the repository windows-portable for the ROG XBOX Ally X.\n\nWhat is there, read on GitHub, 23-12-2026: Windows Portable Suite has its own portal and 17 apps, and the text says it is made for a handheld: full screen, a small screen, a controller and touch. That suite is paused for the moment. Its apps do not need a BC-250.\n\nTo do for the portal:\n\n- Start from the portal and the core of windows-portable, not from bc250-windows. Compare the two first: windows-portable may lack later improvements.\n- Fit it to a laptop or desktop: mouse and keyboard first, larger screens.\n- List which apps make sense on an ordinary PC. The check for unwanted processes and bloatware above is a candidate for a new app, so the laptop is not cleaned by hand.\n- Nothing in it asks for a BC-250, its driver or its settings.\n\nTo decide by the owner:\n\n1. The name of the portal, and a repository of its own or a part of windows-portable.\n2. The apps it starts with.\n3. The design: the present one of bc250-windows or that of windows-portable. A picture first."
-    },
-    {
-     "id": 265,
-     "text": "Give the hover text, the right-click menu and the warnings the large text of the new design.",
-     "done": "26-12-2026",
-     "note": "Reported by the owner, 22-12-2026, on Windows on BC-250, while going through the apps. Three places still have the old design with tiny, unreadable text:\n\n1. The text that pops up when the mouse is on something.\n2. The menu of a right click.\n3. The warning notices.\n\nFrom the code, 22-12-2026: core has the large text already, in `core/bc250_core/full/popups.py`: 30 px for the text and the menus, 42 px for a title. Only a window of the new design turns it on. The portal never does: its hover text has core's small default (`Popups` in `core/bc250_core/widgets.py`, the app's own font), its menus are plain `QMenu` and its notices plain `QMessageBox` (`portal/bc250_portal/main_window.py`). An app that does not have the new design yet has the same small text. Issue 18 is closed since 26-12-2026, so these still have it: Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager and Win KytyPS5 Manager. In the new design, the Extract PKG window of Win shadPS4 Manager and the question during a stream in Win XB Remote Play still use a plain `QMessageBox`.\n\nTo do: the portal uses core's large hover text, `popups.Menu` and `popups.confirm`. A test fails for the portal, and for each app with the new design, when it opens a plain `QMenu` or `QMessageBox`.\n\nIt is a design change, so a picture comes first.\n\nBuilt 26-12-2026, after the owner approved the picture and asked for a dark background. The background is the window's own black, in every app that uses core's popups. The button names the action, such as Install. A long hover text and a long question go wider, so nothing is cut off.\n\nThese keep their size: the portal's own windows for Sys info, a place, the changelog and the wallpaper, the small input windows of the game managers, the menu of the portal's icon beside the clock, and Win BIOS Reader. Not tried on the TV yet."
-    },
-    {
      "id": 278,
      "text": "A service that remembers what is on the board: every entry with its date, a flag, and its own remove.",
      "note": "Idea of the owner, 24-12-2026.\n\nWhy: on 24-12-2026 the owner cleaned Windows on BC-250 before a reset. Windows' own lists gave too many unknowns:\n\n- Installed apps in Settings did not show Microsoft Teams, although it was installed for the user.\n- Control Panel shows programs only. Store apps are in another list, and some are under System components.\n- Installed apps showed 35 programs. The registry held 70 entries: the rest are hidden parts.\n- 50 Store apps could be removed. One was also installed for another account, so its files stayed.\n- No list says what an entry is for, when it came or who installed it.\n\nWhat it is:\n\n- A service that keeps the state of the board. A fresh install is the default: everything on it then is written down.\n- It shows everything that is on the board: programs, their hidden parts and Store apps, for every account.\n- Everything new is added with its date and time.\n- Each entry has a flag: **System**, **Essential**, **Custom**, **Bloat/Test**, **Admin only**, **Removable** or **Remove**. More flags may follow.\n- **Removable** lists what can be removed. **Remove** removes the entry from the system.\n\nIt looks like a second list of programs. It is not: it knows what each entry is, when it came and whether it can go.\n\n**Open:**\n\n- The exact list of flags, and what Admin only means.\n- Whether an entry can have more than one flag.\n- Where it shows: an app of its own, or a page of an app that is there.\n- A picture first, before anything is built.\n\n**Goes with:** issue 275, the check of the build laptop for bloatware, and Nexus Garbage Remover for Windows. Also the owner's idea of the same day: remove the bloat with our own program, then make an image of the lean system as the backup.\n\nA removal is a change to the system. So our own program makes it, and it writes down what it removed and how to put it back."
-    },
-    {
-     "id": 305,
-     "text": "Make the popups on hover transparent in the new design.",
-     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: the hover text is large text on solid black, dressed in core's `core/bc250_core/full/popups.py`. So it changes in one place for the portal and the apps with the new design. Win BIOS Reader keeps its own look.\n\nFirst a picture for the owner: how much shows through, with the text still easy to read from the couch over a bright game picture."
-    },
-    {
-     "id": 306,
-     "text": "The portal's symbols for Install all apps and Install all updates are orange when something is available, and gray when nothing is.",
-     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: both symbols are gray already when there is nothing to do. With something to do they have the color of the theme's text. The updates also have an orange badge with their number. So the orange symbol is what is new. It is in `show_counts()` and `_show_apps_button()` of `portal/bc250_portal/main_window.py`. SymbolButton takes a color.\n\nInstall all apps counts only the apps of the category that is open, so its color changes with the category.\n\nFirst a picture for the owner. The portal video is recorded again after it."
-    },
-    {
-     "id": 295,
-     "text": "Core still has Steam parts for the game managers that nothing uses anymore.",
-     "done": "26-12-2026",
-     "note": "Found on 26-12-2026, when Steam went out of Win KytyPS5 Manager, the last game manager with it.\n\n- The window for a game that is gone, `core/bc250_core/gone.py`, still says to press **Update Steam**. No manager has that button now. Win shadPS4 Manager, Win Xenia Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager and Win KytyPS5 Manager show that window.\n- `core/bc250_core/renamed.py` has no app that uses it. Its tests are the only users. `covers.py` was the same and is gone since 26-12-2026.\n- `symbols.console` in `core/bc250_core/symbols.py` has no app that draws it since Win PS Remote Play got its new window, 26-12-2026.\n\nTo do: correct the text, and take `renamed.py` and that symbol out with their tests. It is a change to core, so every app gets it with its next release.\n\nDone 26-12-2026. The message says to open Win Game Loader and choose Refresh. The module and the symbol are out, with their tests. bc250-bazzite and ps5-bazzite keep theirs while their game managers put games in Steam."
-    },
-    {
-     "id": 308,
-     "text": "Every app gets a link back to the main portal.",
-     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: no app has one. It belongs in core, so every app has it at once: in the header of the full-screen window, and in the other windows' own header. It brings an open portal to the front, and starts the portal when it is closed. The app stays open (owner, 27-12-2026).\n\nWithout an installed portal the link does not show. Win Game Benchmark closes the portal before a series, so the link must not start it during one.\n\nFirst a picture for the owner."
-    },
-    {
-     "id": 309,
-     "text": "A new symbol in the portal's header opens the terminal.",
-     "note": "Asked for by the owner, 27-12-2026.\n\nFrom the code, 27-12-2026: the header has no such symbol. It needs a new drawing in the symbols, a button beside Files, and a start of Windows Terminal in the user's home folder, with the user's own rights and not as administrator.\n\nFirst a picture for the owner. DESIGN.md, the wiki's Portal page and the portal video change with it."
-    },
-    {
-     "id": 311,
-     "text": "Use PSWloader as the start for Windows on PS5.",
-     "note": "Asked for by the owner, 27-12-2026. For when Windows on PS5 begins, not now.\n\nhttps://github.com/mr-Native/PSWloader starts Windows 11 on a PS5. By its own page, 27-12-2026: PS5 Fat and Slim with system software 10.00 to 13.60, PS5 Pro with 11.00 to 13.60, tested on a PS5 Fat with 13.60. Windows 11 Home does not work with it. Nothing of this was checked on our PS5.\n\nIts folder `gpu` has the PS5 patches for the driver of D-Ogi/amdgpu-wddm, which bc250-windows-driver is based on too: among them 40 CUs, HDMI audio and high refresh rates.\n\nFirst step then: compare the PS5's system software with that list, and those patches with ours. The driver patches are under PolyForm Noncommercial 1.0.0. The license of the rest is still to be read."
-    },
-    {
-     "id": 312,
-     "text": "GitHub searches the code for security bugs with CodeQL.",
-     "note": "**For:** bc250-bazzite, ps5-bazzite and bc250-windows-driver.\n\nAsked by the owner, 27-12-2026, with one condition: it has to be free. GitHub asks nothing for code scanning and for its standard runners in a public repository. The job does not run in a private one, and a test fails when a job uses another runner.\n\nTried on the Bazzite computer with the released code, 27-12-2026: 10 findings in bc250-bazzite and 10 in bc250-windows, 5 of each in tests, and none in bc250-windows-driver. The first run on GitHub comes after the push.\n\n30-12-2026: the setup was replaced. It now reads the Rust code and the workflows too, compiles the C code, and knows what comes from outside into the programs. Copy the new one.\n\nChange for each suite: the languages, the C code to compile, `paths-ignore`, the names in the extensions and the chapter in Development. bc250-windows-driver has no Nexus Improvements of its own.\n\n**Copy from:** `.github/workflows/codeql.yml`, the folder `.github/codeql`, `tools/tests/test_free_runners.py` and The search for security bugs in `docs/development/index.md`.\n\nDone in bc250-bazzite and ps5-bazzite. Left: bc250-windows-driver."
-    },
-    {
-     "id": 313,
-     "text": "Find a replacement for `bc250kmd_cli.exe`, the tool of the GPU driver that the suite reads the board with.",
-     "note": "Asked for by the owner, 27-12-2026: the suite should not depend on the driver developer's tool.\n\nWhat uses it, in the code of 27-12-2026:\n- `core/bc250_core/sensors.py`: the GPU's readings, once a second, for System Overlay and every app that shows them.\n- Logwatch Manager: the driver's log.\n- Win Board Test: the clock, the voltages, the temperatures, the number of CUs and the memory (`board-test.ps1` and `gamemon.py`).\n- Win Core Unlock: the temperature.\n- `gpu-driver/picture-check.ps1`: the driver's log.\n- Nexus Dependencies: checks that the tool is there.\n\nTo find out first, value by value:\n1. Which ones Windows gives by itself, without the driver's tool.\n2. Which ones only the driver knows. For those, whether a small program or library of our own can ask the driver, built together with bc250-windows-driver.\n3. What that costs. The driver's own interface can change with every release, so a replacement can bring more work than the tool. The load on the CPU stays as low as it is now.\n\nThen one place in core for all of it, so that no app calls the tool by itself. That part is useful with the tool too.\n\nOutcome: a table with each value, its new source and what was measured on Windows on BC-250. The owner decides after that."
-    },
-    {
-     "id": 314,
-     "text": "Investigate response times of apps.",
-     "note": "Asked for by the owner, 28-12-2026, for the portal: \"Investigate response times of apps\". The owner finds that the apps on Windows on BC-250 respond much slower than their Bazzite variants. That is an impression so far. The first numbers of Windows are below, those of Bazzite are still to come.\n\nTo collect, the same way on Windows on BC-250 (bc250-windows) and on Bazzite on BC-250 (bc250-bazzite):\n\n- The portal: from its start until its window can be used, a change of tab, and opening Settings and Sys info.\n- Each app: from the click on its tile until its window can be used. The first start after a restart of the board and a later start are two numbers.\n- In an app: from a click or a press on the controller until the window shows the result, and a change of page.\n- The processor load and the memory during each of these.\n\nRules for the measurement:\n\n- Installed releases on both boards, not the checkout.\n- Each number several times, with the middle value and the spread.\n- Nothing else runs: no game, benchmark, download or test.\n- The two boards are two different computers. Their settings, SSD and driver stand beside the numbers.\n\nThe result: one table per app with the two boards beside each other, the slowest first. Then find the cause of the slowest ones, and only after that decide what to change.\n\nCan be of use: the new line form of the logs has milliseconds, so an app can log its own start until its window shows.\n\nSee also issue 171 (one shared Python and Qt), 170 (the controller readers), 159 (the service Appinfo) and 129 (Windows Defender).\n\nMeasured on Windows on BC-250, 28-12-2026, with the installed releases (portal 8.6.0). Not measured yet: the same on Bazzite on BC-250, so how much slower Windows is remains open.\n\n**27 updates in one go:** 142 s in all, 4.1 to 8.1 s for one app (middle value 4.9 s). No update failed.\n\n- Download: about 54 s for 1.3 GB, about 48 MB for one app. The network cable is 1 Gbps.\n- Unpacking: about 27 s.\n- Installing, with a terminal that opens and closes for each app: about 62 s.\n- The disk was busy 9% of the time and the processor 13%.\n- Windows Defender used 120 s of processor time, about 45% of all that was used. The portal used 50 s and PowerShell 32 s. What Defender adds in seconds is not measured.\n\nFor comparison: an app of Bazzite on BC-250 is a download of about 0.9 MB for most apps, and all apps share one Python and Qt.\n\n**Start of an app,** from the click until the log says that the window opened. Most are one measurement, so no middle value or spread yet:\n\n| Start | Win shadPS4 Manager | The same app in a folder Defender skips |\n|---|---|---|\n| The first after the update, or after the copy was made | 4.6 s | 2.5 s |\n| The first after a restart of Windows | 1.9 s | 0.8 s |\n| A later start | 0.60, 0.62 and 0.64 s | 0.58 and 0.59 s |\n\n- Defender makes no difference for a later start.\n- The first starts do not prove how much Defender adds. After the update, one app was opened from the portal and the other from a folder. After the restart, the installed app was opened first, which helps the second one.\n- Win Game Loader, first start after its update: about 3 s, estimated from its log.\n\n**A lead in the portal:** it starts a program on the thread of its window (`open_app` in `portal/bc250_portal/main_window.py`). Between the lines \"Open\" and \"started\" were 0.8 s for Win Game Loader and 0.5 s for Win shadPS4 Manager. The portal probably does not respond during that time.\n\n**Shared files:** 30 programs were compared by checksum. About 45 MB of the 48 MB of most apps is the same in other apps. Without those files most downloads are about 3 MB. This is the base for issue 171.\n\n**The same 27 updates with the small downloads,** Windows on BC-250, 28-12-2026, from portal 8.7.0: 85 s in all, 2.7 to 6.6 s for one app (middle value 2.8 s), 157 MB downloaded. The disk was busy 3% of the time and the processor 11%. Windows Defender used 37 s of processor time, PowerShell 20 s, the portal 18 s and the terminal 17 s. What is left is mostly the installer of each app, about 2 s, with a terminal that opens and closes."
-    },
-    {
-     "id": 322,
-     "text": "The license and the disclaimer have new texts, with the same terms in every suite.",
-     "note": "**For:** bc250-bazzite, ps5-bazzite, windows-portable and bc250-windows-driver.\n\nAsked for by the owner, 29-12-2026. The owner wrote the texts. Take them word for word and change only what is listed under Change per project.\n\n**The terms, the same everywhere:** licensed under, affiliated with, endorsed by, trademarks, respective owners, non-commercial project. XBOX is always in capitals: that is the official name. A controller keeps the name that it gives itself, such as \"Xbox Wireless Controller\".\n\n**1. License of the suite** (README, the wiki's home page and the website's Home)\n\nThe suite is licensed under GPL-3.0-or-later (LICENSE). Each application retains its own individual license.\n\n**2. More on the license** (README and the wiki's home page)\n\nThe icons were generated using AI tools and subsequently refined by hand in Photoshop. The music used in the video tours was also generated using AI tools.\n\nThe portal's welcome sound was produced using Nexus Remix Studio, with a voice generated through Nexus TTS. All other sounds were created without AI assistance.\n\nThe portal's intro sound is generated entirely through arithmetic operations in its own code (`tools/make_portal_sounds.py`). The portal's controller-action sound and the music for Win PlayStation Quiz were manually created in Audacity.\n\nAll assets are distributed under the license applicable to their respective folders, in the same manner as the accompanying code.\n\n**3. Disclaimer of the suite** (README, wiki, every chapter that writes it out, and the website's Home)\n\nThe BC250 Windows Suite is an independent community project and is not affiliated with, endorsed by, or sponsored by AMD, ASRock, Sony, Microsoft, NVIDIA, Valve, or the developers of the emulators and other software supported by its applications.\n\nBC-250, FSR and FidelityFX are trademarks or product names associated with AMD. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are trademarks or product names of Sony. XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass, DirectX and Windows are trademarks or product names of Microsoft. NVIDIA and DLSS are trademarks or product names of NVIDIA. Steam, Steam Deck and Big Picture are trademarks or product names of Valve.\n\nThe names of the emulators (shadPS4, KytyPS5, RPCS3, PPSSPP, PCSX2, Vita3K and Xenia), as well as HelixSR, OptiScaler, DirectMesh, Nagi and amdgpu-wddm, belong to their respective owners.\n\nThese names are used solely to identify the products, platforms and software with which the suite's applications are compatible. All other product names, trademarks and company names remain the property of their respective owners.\n\n**4. License of the website** (Home, under This website and its design)\n\nThis website and its design are part of the BC250 Windows Suite and are distributed under the same license: GPL-3.0-or-later.\n\nThis license also applies to the website's pages, visual design and result visualizations, including elements such as rings and peaks. These components may be reused in accordance with the terms of the license, provided that the BC250 Windows Suite is credited as the source.\n\nThe Saira font and Nagi logo remain subject to their respective licenses.\n\n**5. Disclaimer of the website** (Home, only where 3DMark or Geekbench results are shown)\n\nDisclaimer: All measurements are independently conducted on a single board. This is a non-commercial project and is not affiliated with, endorsed by, or sponsored by the developers of 3DMark or Geekbench.\n\n**6. The lines at the bottom of the other website pages**\n\nAn independent community project, not affiliated with or endorsed by AMD, Microsoft, or the developers of the games.\nNagi logo © 2026 D-Ogi. Used with permission.\nSee the full license and disclaimer.\n\n**Change per project**\n\n- The project's own name, and the companies, emulators and programs that its own disclaimer names now.\n- bc250-bazzite and ps5-bazzite: keep the Bazzite / Universal Blue project in the disclaimer. Leave the Nagi logo out.\n- bc250-bazzite: keep the lines on the MIT license of BC-250 Persistent ACPI and the AGPL-3.0 license of BC-250 PS Remote Play.\n- Text 2 only names sounds, music and icons that the project has.\n- Texts 4 to 6 are only for a project with a website.\n- Check the license of each project in its own LICENSE file first.\n\nThe README of each app in bc250-bazzite and ps5-bazzite writes the disclaimer out too.\n\nBuilt 29-12-2026 in the checkout of bc250-windows, not released.\n\n**Copy from:** `tools/mkdocs/disclaimer.py`, `tools/tests/test_disclaimer.py`, `README.md` and `docs/index.md` (License, Disclaimer), `dev/website/nexus_website/copy.md` (Website license, Website disclaimer), `dev/website/nexus_website/article.py` (`site_foot` and the footer of Home), `dev/website/tests/test_article.py`\n\nLeft here: bc250-windows-driver. The Bazzite suites have issue 307 of bc250-bazzite and issue 118 of ps5-bazzite."
-    },
-    {
-     "id": 327,
-     "text": "Carry the controller reader (pygame-ce) in the 14 apps that miss it.",
-     "note": "Found 29-12-2026 on Windows on BC-250, when Logwatch Manager wrote in its log that the controller does not work the app.\n\nWhy: `__main__.py` gives the controller to the window, but `requirements.txt` has PyQt6 alone, so the release has no pygame-ce. The app then has Escape alone. On Bazzite every app gets pygame-ce from the shared venv. On Windows each program carries its own packages, and the template of `tools/new_app.py` was not changed for that.\n\nDone in the checkout, 29-12-2026: the template of `tools/new_app.py`, a test in `tools/tests/test_layout.py` that compares the two for each app, and `pygame-ce` in Logwatch Manager and the 14 others: bios, bootloader, check, cores, datstation, password, quickfix, quiz, settings, sftp, ssd, turing, upscaler and webcam. The owner used Logwatch Manager with a controller: it works.\n\nTo do: a release of the 14, and a try of each with a controller."
-    },
-    {
-     "id": 126,
-     "text": "A backup app for the board's working Windows setup: on a schedule and on demand before a change, without the games.",
-     "note": "Asked for by the owner, 09-12-2026 and 10-12-2026. On 19-12-2026 the owner added: keep the games out of the backup, they are extremely large and pointless to back up.\n\nWhy: Windows on BC-250 got a new install on 09-12-2026 after a corrupted installation. Three Windows installs so far, two of them forced, cost too much time (owner, 10-12-2026). On 21-12-2026 a backup failed for too little space on the backup drive.\n\nThe owner's plan of 10-12-2026: a development app, \"Nexus Backup for Windows\", in Nexus Dashboard. It offers six actions: schedule a backup, create one, restore from one, remove one, check one, and open one to show its files. The wiki explains every file and folder on the backup drive, written together with the app.\n\nFrom the code, 22-12-2026: there is no such app in `dev/`. Win GPU Driver only practices a backup, as a mock (`apps/driver/gpu_driver/recovery.py`). The real steps wait in `apps/driver/later/recovery-later.ps1`, which no app runs. The install menu of bc250-windows-driver starts one full backup by hand (`install.ps1`, `Start-Backup`). It takes all of C:, so the games are in it. Nothing runs on a schedule. Nothing restores, removes, checks or opens a backup.\n\nNot tried on the board.\n\nSource: ACTIONS.md row 62.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
-    },
-    {
-     "id": 139,
-     "text": "A Bluetooth pairing app that pairs a controller by itself and says every status, such as connected to another board.",
-     "note": "Asked for by the owner, 20-12-2026.\n\nWhy: pairing by hand (remove, add, connect again) cost far too many tries. The app must do it by itself, for every controller. It must say when a controller is already connected to another board, and why a connection can't be made. On 20-12-2026 Bazzite on BC-250 took the controller while it was being paired with Windows on BC-250. Windows went on saying \"connected\" without getting any data. So the app must look at the data, not at that word.\n\nBC-250 Bluetooth Manager cannot be copied: it is made for BlueZ, Plasma and systemd. Pairing before sign-in is dropped (owner, 08-12-2026). Leads, not tried: Windows' interfaces `Windows.Devices.Enumeration`, `Windows.Devices.Bluetooth` and `Windows.Devices.Radios`.\n\nFrom the code, 22-12-2026: no app pairs. `apps/controller/controller/bluetooth.py` only ends a controller's connection. Win Controller Manager's texts send the user to the Bluetooth settings of Windows. core's `hid.py` reads a controller's reports, which shows whether data comes.\n\nNot tried on the board.\n\nSource: COMPARISON.md row T3-2, ACTIONS.md row 50, BENCHMARK-NOTES.md line 692.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 338,
@@ -628,6 +675,7 @@
     {
      "id": 347,
      "text": "Move the RPCS3 pin to a build from after 09-12-2026, and try it with a real game.",
+     "done": "01-01-2027",
      "note": "From the handover of windows-portable, 27-12-2026. Checked at RPCS3 on GitHub, 31-12-2026.\n\nThe pin is build 20684, published 03-12-2026, the same in bc250-windows, bc250-bazzite and ps5-bazzite.\n\nRPCS3's change #20173 of 29-11-2026 brought two faults.\n\n- By report #20197, games fill the graphics memory until they crash, from build 20671 on. It was closed on 09-12-2026.\n- By report #20187, Gran Turismo 5 and Gran Turismo 6 crash with the shader mode Async + Interpreter. With Async alone they do not. A second user saw it with build 20683. Change #20198 of 05-12-2026 repairs it.\n\n**Not seen on any of our boards.**\n\nTo do: press **Move pin** for RPCS3 in Nexus Dependencies, then try the new build with a real PS3 game before the app is released. The newest build on 31-12-2026 is 0.0.44-20816. Do the same in the two Bazzite suites, each tried on its own board."
     },
     {
@@ -717,6 +765,7 @@
     {
      "id": 175,
      "text": "Run the SSD speed test on both BC-250 boards with no game running, and compare the results.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 18-12-2026, for the benchmark.\n\nWhy: the two boards have different SSDs, by the notes of 18-12-2026: a Samsung 970 EVO Plus 2 TB in the Bazzite board and a Samsung PM9A1 1 TB in the Windows board. The makers' figures differ, so a measurement on each board has to say what the drives do there.\n\nFrom the code, 22-12-2026: the test is there. Win SSD Check measures a drive's read and write speed in MB/s with **Test** (`apps/ssd/ssd_check/speedtest.py`), and BC-250 SSD Check on Bazzite has the same file. No result of such a run on the two boards is in the notes.\n\nNeeds the board: one run on Windows on BC-250 and one on Bazzite on BC-250, each with no game running.\n\n**Copy from:** not built yet.\n\nBazzite has its own: issue 262 of bc250-bazzite."
     }
    ]
@@ -735,6 +784,7 @@
     {
      "id": 136,
      "text": "Check on the board that Win System Overlay shows the right GPU load while a game runs.",
+     "done": "01-01-2027",
      "note": "Why: Fix GPU Metrics on Bazzite on BC-250 changes a setting of the Linux GPU governor, which Windows does not have. COMPARISON.md: on Windows the driver's `bc250kmd_cli dpm` gives the GPU's busy share, and Win System Overlay reads its GPU load from Windows' GPU Engine counters. On Windows on BC-250 it read 0% at idle, as the driver did (10-12-2026). Not tried under load.\n\nFrom the code, 22-12-2026: `apps/overlay/system_overlay/overlay.py` reads the GPU Engine counters and says \"No GPU load\" when Windows has none for the driver. No quickfix for it exists.\n\nNeeds the board: the overlay's GPU load beside the driver's own figure during a game.\n\nSource: COMPARISON.md row T3-12.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     }
    ]
@@ -779,16 +829,19 @@
     {
      "id": 122,
      "text": "Read the BIOS settings of Windows on BC-250 with Win BIOS Reader, to be sure the stock BIOS is unchanged.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 22-12-2026: the BIOS is stock P5.00 and never touched, \"but if we can we should check the settings to be sure\".\n\nWhy: the question came up about the memory split. On 22-12-2026 only the BIOS version and date and the memory Windows sees were read on Windows on BC-250, not the settings.\n\nFrom the code, 22-12-2026: Win BIOS Reader shows each setting with its value and its default after Read values, and says whether the BIOS is stock or modded (`docs/apps/bios.md`). It only reads.\n\nNeeds the board.\n\nSource: the chat of 22-12-2026."
     },
     {
      "id": 172,
      "text": "Compare all BIOS settings of both BC-250 boards.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 18-12-2026, for the benchmark: the owner had it put on the improvements table.\n\nWhy: the two boards are compared in the benchmark, so their BIOS settings should be known to be equal. Win BIOS Reader reads them on Windows on BC-250, BC-250 BIOS Reader on Bazzite on BC-250.\n\nFrom the code, 22-12-2026: Win BIOS Reader shows the settings in the layout of the BIOS setup. It compares a dump with the stock release of the BIOS. Nothing in it writes the settings of a board to a file, or puts two boards side by side.\n\nNeeds the board: a reading on each of the two boards.\n\n**Copy from:** not built yet.\n\nBazzite has its own: issue 259 of bc250-bazzite."
     },
     {
      "id": 267,
      "text": "Win BIOS Reader opens as a full-screen window.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 22-12-2026: the design is fine and stays the look of a real BIOS page, but the window must fill the screen.\n\nFrom the code, 22-12-2026: `apps/bios/bios_reader/main_window.py` opens the window at 1100 x 720. BC-250 BIOS Reader in bc250-bazzite does the same.\n\nTo do: open it full screen as the other apps do, and let the text grow with the screen, so it is readable from the couch. Then list it for bc250-bazzite to copy."
     }
    ]
@@ -839,16 +892,19 @@
     {
      "id": 144,
      "text": "Try EFI Bootloader's window on the board once: Status, Test, a restart, Status, Keep and Remove.",
+     "done": "01-01-2027",
      "note": "Why: the app was written from `board/install.ps1` and first ran on a PC that is no BC-250, with stand-ins for the script.\n\nFrom the code, 22-12-2026: the four actions, the elevated copy and the reading of the status are built and have tests (`apps/bootloader/efi_bootloader/main_window.py`, `engine.py`, `elevated.py`). The notes record the script itself on Windows on BC-250: `persist` with version 0.2.2 on 11-12-2026 and `status` on 20-12-2026. No source records the window's Test, Keep and Remove there. Nor what the window reads there: the script's status as the window parses it, the tables' names in the registry (`SSD1\\BC250_\\BC250PM_`), the GPU's PCI name, and the script's output through the elevated copy.\n\nNeeds the board.\n\nSource: ACTIONS.md row 49.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 114,
      "text": "Find why Windows shows 3200 MHz on an idle board with 8 cores.",
+     "done": "01-01-2027",
      "note": "In the old list of 16-12-2026.\n\nWhy: with 6 cores the counter Processor Frequency fell to 800 MHz at idle. With 8 cores all 20 samples read 3200 MHz, 8 minutes after a start, at a load of 0.1% with nobody logged on. The time in C2 stayed above 99% and the meter read about 69 W. It was one look, not compared with 6 cores under the same conditions.\n\nFrom the code, 22-12-2026: `docs/apps/bootloader.md` says the fix gives 8 frequency steps, from 800 MHz to 3.2 GHz. No test in `apps/check/board-test.ps1` reads the counter Processor Frequency at idle. `core/bc250_core/sensors.py` reads that counter for Win System Overlay.\n\nSince 20-12-2026 the notes name the power plan High performance, with the lowest processor state at 100%, as the baseline of Windows on BC-250. Read the plan on the board before the look.\n\nNeeds the board: the same look with 6 and with 8 cores.\n\nSource: ACTIONS.md row 22.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 113,
      "text": "Measure the idle power of the board with the GPU driver and without the ACPI fix.",
+     "done": "01-01-2027",
      "note": "In the old list of 16-12-2026.\n\nWhy: the table in `notes/gpu-driver-install.md` of bc250-windows-driver does not say how the GPU driver and the ACPI fix add up.\n\nFrom the code, 22-12-2026: `docs/apps/bootloader.md` says the fix did not lower the idle power at the wall on the board it was measured on. It does not say whether the GPU driver ran then. `notes/gpu-driver-install.md` is not in the copy of bc250-windows-driver that was read.\n\nNeeds the board: a power meter at the wall.\n\nSource: ACTIONS.md row 4.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
@@ -860,6 +916,7 @@
     {
      "id": 143,
      "text": "A private repository for the board dumps and ACPI tables that the tests of bc250acpi.efi read.",
+     "done": "01-01-2027",
      "note": "Why: they must not be in a public repository. The tests read them from `test/board/`. The row waits for the owner.\n\nFrom the code, 22-12-2026: bc250-windows has no `test/board` folder. The files belong to bc250-acpi-efi, which is not in this copy, so where they are now is not checked.\n\nSource: ACTIONS.md row 16.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     }
    ]
@@ -878,6 +935,7 @@
     {
      "id": 145,
      "text": "Try Win PS Remote Play on the board with a PS4 or PS5: search, register, Wake, both tests, a stream, Add to Steam.",
+     "done": "01-01-2027",
      "note": "Why: the app was ported on 08-12-2026 from BC-250 PS Remote Play. ACTIONS.md: the native core was built on Windows on BC-250 on 10-12-2026 and the app's tests passed there. No stream ran on Windows.\n\nFrom the code, 22-12-2026: the app is released (`apps/consoles/CHANGELOG`, `portal/apps.toml`). `tools/build_release.py` builds the native core into a release. The CHANGELOG names no try with a console.\n\nNeeds the board: Windows on BC-250 with a PS4 or PS5 on its network. Search, register, Wake, Test session, Test stream, Stream with a DualSense, Add to Steam and the controller test.\n\nSource: ACTIONS.md row 52.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     }
    ]
@@ -895,7 +953,8 @@
     },
     {
      "id": 1,
-     "text": "Fix design flaws."
+     "text": "Fix design flaws.",
+     "done": "01-01-2027"
     },
     {
      "id": 194,
@@ -918,6 +977,7 @@
     {
      "id": 330,
      "text": "The Reports window lists the files a report names, with a button for the graph.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 27, 29-12-2026.\n\nbc250-bazzite: the logs window has the list Files mentioned in this run: the script's report, the CSV of a stress test and the log of the GPU load tool. A click shows the file. A CSV has the buttons Show graph and Open CSV.\n\nbc250-windows: the Reports window shows the report only.\n\nChanges what a person sees: show a picture first."
     }
    ]
@@ -936,6 +996,7 @@
     {
      "id": 165,
      "text": "Try Win KytyPS5 Manager on the board with one PS5 game.",
+     "done": "01-01-2027",
      "note": "From the old action list of 16-12-2026, where it stands as open.\n\nWhy: the app is built for the Windows build of KytyPS5 (`KytyPS5-<date>-<commit>-Windows-x64.zip` of KytyPS5/KytyPS5), and that build has not run on Windows on BC-250. KytyPS5-Native, which BC-250 KytyPS5 Manager uses, is Linux only: its native GPU part talks to Linux's amdgpu and KFD drivers.\n\nFrom the code, 22-12-2026: `apps/kytyps5/CHANGELOG` of 08-12-2026 says \"Not tried on a board yet\". No later entry says otherwise. The board check and the GPU helper of BC-250 KytyPS5 Manager are not in the Windows app.\n\nNeeds the board: Windows on BC-250 and a PS5 game of the owner's.\n\nSource: ACTIONS.md row 53.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     }
    ]
@@ -954,6 +1015,7 @@
     {
      "id": 116,
      "text": "Try Win Webcam Manager on the board with the PS5 HD Camera, in Reduced and in Full bandwidth.",
+     "done": "01-01-2027",
      "note": "In the old list of 16-12-2026.\n\nWhy: the app was built on 08-12-2026 from Windows Portable's USB HD Cam and BC-250 Webcam Manager. Its tests use a fake camera, and no step ran against a real one. Reduced bandwidth is the default because the Bazzite app measured that the BC-250's USB controller refuses Full. That is not measured on Windows on BC-250.\n\nTo read: which driver Windows gives the bootloader (`05a9:0580`), whether Allow access and the firmware load work, and whether the camera comes back as a USB video camera (`05a9:058c`) with a picture. Also whether removing the WinUSB driver in Device Manager undoes Allow access.\n\nFrom the code, 22-12-2026: `apps/webcam/CHANGELOG` of 08-12-2026 says \"Not tried with a camera yet\". No later entry names a try.\n\nNeeds the board: the camera (CFI-ZEY1).\n\nSource: ACTIONS.md row 55.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
@@ -983,16 +1045,19 @@
     },
     {
      "id": 2,
-     "text": "Right click on Pill has no menu."
+     "text": "Right click on Pill has no menu.",
+     "done": "01-01-2027"
     },
     {
      "id": 162,
      "text": "Try Nexus Dashboard on Windows: its installer, the Start menu entry, Nexus Sound Lab and Convert icons.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 1 December 2026. On the old action list of 16-12-2026 it stands as open.\n\nThe steps: `dev\\dash\\install.ps1`, then the dashboard from the Start menu, then a click on Nexus Sound Lab and on Convert icons.\n\nFrom the code, 22-12-2026: every development app has a `run.ps1`, an `install.ps1` and an installer test in `tools/installer-tests`. Ticket 2 of this suite names a fault seen in the dashboard's window, so it has been opened. Whether these steps were tried is not written down.\n\nSource: ACTIONS.md row 27.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 352,
      "text": "Right click on a development app gives a menu, with \"Icon on Desktop\" in it.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 31-12-2026: a right click on a development app on Windows on BC-250 gives no options at all, so also no \"Icon on Desktop\".\n\nFrom the code, 31-12-2026: `dev/dash/nexus_dashboard/main_window.py` has no menu for a right click on a tile. The apps in the portal have one, with Shortcut to Desktop (`tile_menu()` in `portal/bc250_portal/main_window.py`)."
     }
    ]
@@ -1068,6 +1133,7 @@
     {
      "id": 301,
      "text": "Check in the other suites that Nexus Dependencies lists every system file the emulators and the speech engine need.",
+     "done": "01-01-2027",
      "note": "**For:** Windows on PS5 when it is started, and Windows on ROG XBOX Ally X when it goes on. bc250-bazzite and ps5-bazzite need nothing as far as checked, see below.\n\nAsked for by the owner, 27-12-2026, for later.\n\nWhy: on Windows on BC-250, 26-12-2026, the speech engine did not start after the reset, because Microsoft's Visual C++ runtime was missing. The catalog of Nexus Dependencies named the runtime for five emulators, but not for the speech engine and KytyPS5. The catalog is filled in by hand.\n\nThe two Windows suites need all of it:\n\n1. The Visual C++ runtime in the catalog, for shadPS4, Xenia, PCSX2, RPCS3, Vita3K and KytyPS5.\n2. The message in each manager when the runtime is missing.\n3. The speech engine's own copy of the runtime, through `msvc-runtime` in its requirements.\n4. The test that compares the managers with the catalog.\n\nThe two Bazzite suites do not need the runtime: it is a part of Windows programs, and their emulators and speech engine are Linux programs. **Checked on 27-12-2026, on Bazzite on BC-250:** the pinned builds of Xenia, PCSX2, PPSSPP, RPCS3, Vita3K and KytyPS5 of both Bazzite suites, and the speech engine. No library they are linked to is missing: each comes with the program or with Bazzite. Nexus Dependencies found all 107 tools of bc250-bazzite's catalog. So nothing has to be added there.\n\nNot checked: shadPS4, because GitHub deleted the pinned builds of both suites, and the PS5 itself. Its image is made from the same Bazzite (`ghcr.io/ublue-os/bazzite:stable`).\n\n**Copy from:** `dev/deps/nexus_deps/catalogs/bc250-windows.toml`, `dev/deps/tests/test_dependencies.py`, `dev/text/engine-requirements.txt`, `dev/text/textspeech/engine.py`, `dev/text/textspeech/engine_setup.py`, `apps/kytyps5/kytyps5_manager/emulator.py` and `main_window.py`, with their tests"
     }
    ]
@@ -1138,6 +1204,7 @@
     {
      "id": 229,
      "text": "Settle how run.ps1 --list finds a Python, check --list in the installer test, and decide on tools\\nrt.ps1.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `dev/nrt/run.sh --list` runs `plan.py` with the system `python3`, before it looks for a venv. The installer test `nrt.sh` checks that. `tools/nrt.sh` is a short starter for Nexus Release Tool. The help of `run.sh` names `install.sh`.\n\nbc250-windows: `dev/nrt/run.ps1` stops with \"No Windows venv\" before `--list`. `tools/installer-tests/nrt.ps1` does not run `--list`, because `run.ps1` refuses `PYTHON=python`. There is no `tools\\nrt.ps1` since 07-12-2026. `dev\\nrt\\run.ps1` and `dev\\nrt\\install.ps1` do what it did. The help of `run.ps1` does not name `install.ps1`.\n\nFind out whether a system Python can be counted on in Windows, such as the `py` launcher. If yes, `run.ps1` handles `--list` before the venv check, and `nrt.ps1` checks it. If not, it is a Windows reason. Add the help line for `install.ps1` either way. Question for the owner: does bc250-windows get `tools\\nrt.ps1`, or does the choice of 07-12-2026 stay?"
     },
     {
@@ -1155,16 +1222,19 @@
     {
      "id": 246,
      "text": "Try whether Stop can interrupt a command gently on Windows before it ends the whole tree.",
+     "done": "01-01-2027",
      "note": "Found by the check of issue 178, 22-12-2026.\n\nbc250-bazzite: `stop()` in `dev/nrt/nexus_release_tool/command_line.py` sends `SIGINT` to the process group of the command, as Ctrl+C would. It kills the command after 3 s if it has not ended.\n\nbc250-windows: `stop()` ends the job object at once, or runs `taskkill /T /F`. A command gets no chance to clean up. No entry says a Ctrl+C step was tried.\n\nIf an interrupt works, bc250-windows gets the two steps back. If not, the difference is a Windows reason.\n\nNeeds the board: try on Windows on BC-250 whether Git Bash passes an interrupt on to the command. The end of the job follows after 3 s."
     },
     {
      "id": 261,
      "text": "A release on Windows is as fast as in bc250-bazzite, and the release's time stops when the release is done.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 22-12-2026: the same logic as bc250-bazzite. The Windows version takes much longer, and its time keeps running when it should stop.\n\n**The time it takes.** Measured on GitHub, 22-12-2026, the last five releases that passed (the Release workflow alone):\n\n| | bc250-windows | bc250-bazzite |\n|---|---|---|\n| Release | 358 to 434 s | 106 to 274 s |\n| CI, last five that passed | 246 to 361 s | 88 to 157 s |\n| Slowest jobs of the newest release | consoles 206 s, portal 202 s | plan 39 s, portal 35 s |\n\nSo the time is in GitHub's jobs. The newest release ran 30 jobs on Windows and 5 on Bazzite. A Windows app is built into a program with its own Python and Qt, a Bazzite app is not. Look at:\n\n1. Whether every app has to be released when only core changed.\n2. What the slowest jobs spend their time on, and what a cache can keep.\n3. One shared Python and Qt for all apps: issue 171.\n\n**The time that keeps running.** The rules of the clock are the same code in both suites: `clock_step()` in `dev/nrt/nexus_release_tool/flow.py`. So the cause is not found yet. A lead, not checked: the clock ends only when no step is left and GitHub runs nothing more, and between two looks at GitHub it counts on. The tool looks every 5 s while a build runs, and every 5 minutes otherwise.\n\nNeeded from the owner before a fix: at which step the time should have stopped, and what the window showed then. No fix on a guessed cause."
     },
     {
      "id": 263,
      "text": "Nexus Release Tool opens its window at once and reads the checkout after that, and the pills in its header keep a fixed width.",
+     "done": "01-01-2027",
      "note": "Measure it there first: git starts faster on Linux.\n\nAsked for by the owner, 22-12-2026: opening it on Windows takes too long, and the pills in the header change size all the time, which makes you dizzy.\n\n## Opening\n\n**Measured on Windows on BC-250, 22-12-2026,** once, without a screen and without GitHub:\n\n| | Time |\n|---|---|\n| PowerShell, for `run.ps1` | 0.3 s |\n| Loading the code | 0.3 to 0.4 s |\n| Building the window | 3.3 s |\n\n**The cause:** the window only shows when `reload()` in `main_window.py` is done. That runs 45 commands one after the other, together 3.1 s of the 3.3 s. Most are git. Several run two or three times with the same answer, such as `git status`, `git rev-parse HEAD` and the list of tags. The two slowest are Python programs: the check of the website (0.6 s) and one of the suite's tools (0.2 s).\n\nTo do:\n\n1. Show the window first, and read the checkout in a thread. The steps say that they are being read until then, and no button works on old facts.\n2. Ask git each question once per read.\n3. Run the two Python checks after the rest, or in the same process.\n4. A test that counts the commands of one read, so it does not grow back.\n\nThe same read runs at Refresh and after a command that changed something, so those get faster too.\n\n## The pills in the header\n\nFrom the code, 22-12-2026: `same_width()` in `core/bc250_core/widgets.py` makes all eight pills as wide as the widest text, and does it again whenever a value changes. The release's time counts every second and the captions change with every look at GitHub. So one longer or shorter text moves the whole row. The code is the same in bc250-bazzite.\n\nTo do:\n\n1. Each pill gets a fixed width, made once from the longest text it can show. It does not change while the window is open.\n2. A text that is too long still ends in an ellipsis, with the whole text on hover.\n3. The figures of the time are all equally wide, so the text in the pill stands still too.\n4. A test puts short and long values in the pills and checks that no width changes.\n5. `same_width()` is used by other development apps too: Improvements, Website, Text Check, Remix Studio, Flight Recorder and Garbage Remover. Look whether their rows move as well, and correct it in core for all.\n\nChanges what a person sees: show a picture first.\n\n**Copy from:** not built yet.\n\nBazzite has its own: issue 326 of bc250-bazzite and issue 135 of ps5-bazzite."
     },
     {
@@ -1176,6 +1246,7 @@
     {
      "id": 344,
      "text": "Find why Nexus Release Tool writes its start line twice in the log at most starts.",
+     "done": "01-01-2027",
      "note": "Seen in the log of Nexus Release Tool on Windows on BC-250, from 28-12-2026 to 31-12-2026. The two lines are about 0.2 s apart. The last time was 31-12-2026 08:24:14. Not every start has it. The cause is not known."
     },
     {
@@ -1272,6 +1343,7 @@
     {
      "id": 3,
      "text": "Maybe integrate it into the suite in a future iteration, under Gaming or Graphics.",
+     "done": "01-01-2027",
      "note": "Use its window and screen logic where an app needs it."
     }
    ]
@@ -1295,21 +1367,25 @@
     {
      "id": 148,
      "text": "A quickfix that makes the board ready for a game test, from the steps of the owner's game-test-prep.ps1.",
+     "done": "01-01-2027",
      "note": "Asked for by the owner, 18-12-2026: integrate the script from the Windows desktop in the app, or make a quickfix of it. Then: a quickfix in Windows and a blocker in the app, so the test won't start when it is off.\n\nFrom the code, 22-12-2026: the app's part is built. Win Game Benchmark does the script's steps in its question at Play and puts them back after the series (`apps/benchmark/game_benchmark/ready.py`: programs, WSL, the power plan, transparency, Widgets, services and updaters). `baseline.py` names what is not right and does not start. Missing: the quickfix. `apps/quickfix/quickfix/catalog.py` has three quickfixes: Quickfix, Performance Log Users and Rescue.\n\nTo decide: whether the quickfix is still wanted, now that the app does the steps itself.\n\nSource: BENCHMARK-NOTES.md line 534."
     },
     {
      "id": 85,
      "text": "Decide whether Windows gets a counterpart of MangoHud Config: a frame rate over the game and its FPS log.",
+     "done": "01-01-2027",
      "note": "Why: BC-250 Quickfix on Bazzite has MangoHud Config, which edits MangoHud's config and its FPS log. MangoHud is a Linux program, so it cannot be copied.\n\nFrom the code, 22-12-2026: Win Quickfix installs PresentMon under Binaries (`apps/quickfix/quickfix/state.py`) and has Performance Log Users for it (`perflog.py`). Win Board Test's Game details records a game's frame rate with it (`docs/apps/check.md`). The code and the wiki of Win System Overlay name no frame rate (`apps/overlay/system_overlay/overlay.py`, `docs/apps/overlay.md`). No app shows a frame rate over a game or sets where its log goes.\n\nTo decide first: whether the owner wants this on Windows at all. COMPARISON.md lists it under \"No, but there are alternatives\".\n\nSource: COMPARISON.md row T3-11.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 138,
      "text": "Decide whether Windows on BC-250 needs a quickfix for the memory dump after a stop error, in place of Persistent Journal.",
+     "done": "01-01-2027",
      "note": "Why: Persistent Journal on Bazzite keeps the system journal on the disk. Windows' event log is on the disk already. The lead in COMPARISON.md: Microsoft documents a memory dump after a stop error, set in `CrashControl`. Read on Windows on BC-250 on 10-12-2026: `CrashDumpEnabled` 3, a small dump. A freeze that ends with a reset writes no dump.\n\nFrom the code, 22-12-2026: no app reads or sets `CrashControl`. `apps/quickfix/quickfix/catalog.py` has no quickfix for it.\n\nNot tried on the board.\n\nSource: COMPARISON.md row T3-14.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     },
     {
      "id": 140,
      "text": "Try a file over Bluetooth between a phone and the board, and decide whether Windows needs a quickfix for it.",
+     "done": "01-01-2027",
      "note": "Why: Bluetooth ERTM On on Bazzite sets an argument of the Linux kernel, for files over Bluetooth. Windows has its own file transfer, `fsquirt.exe`, which Microsoft documents. COMPARISON.md: not tried with a phone.\n\nFrom the code, 22-12-2026: Win Core Unlock's share window starts `fsquirt.exe` for Send via Bluetooth (`apps/cores/core_unlock/share.py`). No quickfix for it exists.\n\nNeeds the board: a phone and Windows on BC-250, one file each way.\n\nSource: COMPARISON.md row T3-15.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     }
    ]
@@ -1334,16 +1410,19 @@
     {
      "id": 150,
      "text": "Try Turn off and Turn on once in Rescue's window on the board.",
+     "done": "01-01-2027",
      "note": "From the handover of 20-12-2026: after this, Rescue is finished.\n\nFrom the code, 22-12-2026: the window's pills call `rescue.turn_on` and `rescue.turn_off` (`apps/quickfix/quickfix/windows.py`). Turn on writes the Startup shortcut and starts the service. Turn off removes the shortcut and stops the service.\n\nNeeds the board: Turn off, see that the service stopped and the shortcut is gone, then Turn on.\n\nSource: BENCHMARK-NOTES.md line 698."
     },
     {
      "id": 149,
      "text": "Test Rescue over Bluetooth with the DualSense Edge: found in rescue.log, then PS and Create for 5 s and 15 s.",
+     "done": "01-01-2027",
      "note": "From the handover of 20-12-2026: not started.\n\nWhy: Rescue was tried over USB only, on Windows on BC-250. There 5 s ended Cyberpunk 2077 and 15 s restarted the board, twice. On 20-12-2026 the same controller was claimed by both boards: Bazzite on BC-250 had it, and \"connected\" on Windows on BC-250 was stale. Rescue found it over Bluetooth once, at 16:07:54. The button test was not done.\n\nFrom the code, 22-12-2026: `apps/quickfix/quickfix/rescue.py` reads a DualSense and a DualSense Edge on USB or Bluetooth. On Bluetooth `read_info` turns on the full input reports.\n\nNeeds the board: free the controller on Bazzite on BC-250 first, pair it with Windows on BC-250, check in `rescue.log` that Rescue finds it, then the two holds.\n\nSource: BENCHMARK-NOTES.md lines 696 and 697."
     },
     {
      "id": 11,
      "text": "Restart the board by itself when Windows hangs, with the board's own timer.",
+     "done": "01-01-2027",
      "note": "Second step of Rescue. The controller service needs a running Windows, so it does not help when Windows itself hangs.\n\nNot known yet: whether the timer Bazzite uses is there for Windows too. First a test that counts for one start only."
     },
     {
@@ -1368,6 +1447,7 @@
     {
      "id": 141,
      "text": "Run Win Core Unlock's five steps once on the board, and check that a warm restart without cores.on keeps the 8 cores.",
+     "done": "01-01-2027",
      "note": "Decided by the owner, 10-12-2026: Win Core Unlock is a 1:1 port of BC-250 Core Unlock, and only what can't be built on Windows differs.\n\nFrom the code, 22-12-2026: the port is built and released (`apps/cores`, CHANGELOG of 10-12-2026). It has the scan, the test of the cores with stress-ng or Prime95, the map, the five steps and Install. The `bc250acpi.efi` it uses reads the core mask also without `cores.on`, and `engine.py` takes it from the status line.\n\nNeeds the board: ACTIONS.md records that the window's Status ran on Windows on BC-250 on 10-12-2026. It names as left: a full test, and a warm restart without `cores.on` that keeps the 8 cores.\n\nSource: ACTIONS.md row 12.\n\nThe lists `ACTIONS.md`, `ACTION-LIST.md` and `COMPARISON.md` retired on 22-12-2026. Their last versions are in Git commit c385d6a."
     }
    ]

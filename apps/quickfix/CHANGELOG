@@ -1,3 +1,15 @@
+Changelog: 01-01-2027 17:41:15
+
+Added. Virtual Controller, a quickfix of its own on the page VC. It gives games a controller they know, which your DualSense or DualSense Edge works, with a game's rumble. It runs in Rescue's program and needs the driver ViGEmBus. Its maker's setup comes with the app, and Install downloads nothing.
+
+Changelog: 01-01-2027 16:32:15
+
+Added. Quickfix installs `vulkaninfo.exe` itself, in a group of its own: from the Vulkan Runtime files of LunarG's newest release, checked against the SHA-256 LunarG lists. The page no longer looks in the GPU driver's tools folder, because the driver stops shipping the program.
+
+Changelog: 01-01-2027 14:41:38
+
+Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.
+
 Changelog: 01-01-2027 00:42:08
 
 Release 0.27.0.

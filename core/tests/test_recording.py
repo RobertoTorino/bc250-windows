@@ -268,3 +268,39 @@ def test_what_ffmpeg_said_last(tmp_path):
     taken = recording.Recording(Region(0, 0, 1, 1), tmp_path / "a.mkv", log)
     assert taken.said() == "Could not find window"
     assert recording.Recording(Region(0, 0, 1, 1), tmp_path / "a.mkv", tmp_path / "none.log").said() == ""
+
+
+def test_a_burst_is_one_ffmpeg_for_all_its_pictures(tmp_path):
+    """Ten pictures, three a second, numbered from 01; a percent sign of the game's title stays one."""
+    path = tmp_path / "Pictures" / "100% Game 01-01-2027 14.00.00.png"
+    pattern = recording.burst_pattern(path)
+    assert pattern.endswith("100%% Game 01-01-2027 14.00.00 %02d.png")
+    line = recording.burst_command("ffmpeg", recording.Region(0, 0, 1920, 1080), pattern)
+    assert line[line.index("-framerate") + 1] == "3" and line[line.index("-frames:v") + 1] == "10"
+    assert line[-3:] == ["-start_number", "1", pattern] and "-draw_mouse" in line and "-update" not in line
+    started = []
+
+    class Process:
+        def __init__(self, command, **_options):
+            started.append(command)
+            self.code = None
+
+        def poll(self):
+            return self.code
+
+        def terminate(self):
+            self.code = 1
+
+        def wait(self, _timeout):
+            return self.code
+
+    def run(command, **_options):
+        return type("Done", (), {"stdout": " D  gdigrab   GDI API Windows frame grabber", "returncode": 0})()
+    burst = recording.Burst(recording.Region(0, 0, 1920, 1080), path, which=lambda name: "ffmpeg", run=run, popen=Process)
+    assert not burst.running() and burst.pictures() == []
+    burst.start()
+    assert burst.running() and started[0] == line and path.parent.is_dir()
+    for number in (1, 2, 4):
+        (path.parent / f"100% Game 01-01-2027 14.00.00 {number:02d}.png").write_bytes(b"png")
+    burst.stop()
+    assert not burst.running() and [picture.name[-6:] for picture in burst.pictures()] == ["01.png", "02.png", "04.png"]

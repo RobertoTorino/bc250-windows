@@ -15,7 +15,7 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QFileDialog, QFrame, QGridLayout, QInputDialog, QScrollArea, QWidget
 
-from bc250_core import applog, pauses, pc_games, programs, window_title
+from bc250_core import applog, pauses, pc_games, programs, recorder, window_title
 from bc250_core.appinfo import SUITE_MANUAL_URL
 from bc250_core.full import before, design, glyphs, popups
 from bc250_core.full.view import GameTile, InfoSymbol, SymbolButton
@@ -37,7 +37,9 @@ ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the 
          "installs. An XBOX 360 game plays with Xenia, which Win Xenia Manager installs.<br>"
          "GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.<br>"
          "A game that needs Steam or the Epic Games Launcher opens it, or does not start.<br>"
-         "You can close this window while you play."
+         "You can close this window while you play.<br>"
+         f"<b>Record a game</b>: {recorder.RECORD_KEYS}<br><b>Screenshot</b>: {recorder.SHOT_KEYS}<br>"
+         "A video goes to your Videos folder and a screenshot to your Pictures folder. ffmpeg must be installed."
          f'<br><a href="{WIKI}">The wiki</a> has the details.')
 LEGEND = "A / Enter  Play or pause    Y  Stop    PS + Options  Pause in the game    ☰  Settings    B / Esc  Close"
 LOST = "What it did not save is lost."
