@@ -46,7 +46,8 @@ CPU_READBACK = 1                        # BC250_CPU_OP_READBACK: the driver asks
 CPU_TEMPERATURE = 4096                  # BC250_CPU_FLAG_TEMP_VALID: the temperature was read on this message
 HARDWARE = 0x1                          # D3DDDI_ESCAPEFLAGS.HardwareAccess: what the readback takes, and an administrator
 
-_U, _L, _Q = ctypes.c_ulong, ctypes.c_long, ctypes.c_ulonglong
+# Windows' ULONG and LONG are 32 bits. ctypes' c_ulong is 64 on Linux, where the wiki's job imports this module
+_U, _L, _Q = ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint64
 _HEAD = [("magic", _U), ("command", _U), ("status", _U), ("version", _U), ("nt_status", _U), ("abi", _U), ("op", _U),
          ("flags", _U)]
 

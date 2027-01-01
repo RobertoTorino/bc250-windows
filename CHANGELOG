@@ -1,3 +1,9 @@
+Changelog: 01-01-2027 21:19:51
+
+Fixed. CI's tools job passes again. The test of `portal_tour.py --wiki-only` starts no browser for the website's
+picture, which failed on a computer that has one. The tools' tests have a `conftest.py`, which imports QtWebSockets
+before a widget exists, as `test_qt_imports.py` asks.
+
 Changelog: 01-01-2027 20:44:02
 
 Added. The Portal Tour shows the suite's website: a click on the globe opens its front page, which scrolls down. The tour

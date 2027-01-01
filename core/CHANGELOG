@@ -1,3 +1,9 @@
+Changelog: 01-01-2027 21:19:51
+
+Fixed. The layouts of the GPU driver's answers (`kmd.py`) have fields of 32 bits on every system. On Linux, where
+CI builds the wiki, they were 64 bits wide, so the module's size check stopped the picture of the portal for the Home
+page. Nothing changes on Windows.
+
 Changelog: 01-01-2027 19:25:30
 
 Fixed. When GitHub's answer is not a release, the check for updates says so. Before this, it said that there was no
