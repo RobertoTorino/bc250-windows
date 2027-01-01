@@ -447,10 +447,10 @@ def test_start_game_starts_the_chosen_game_directly(qapp, folders):
     assert start == 1 and tabs.tabText(start) == "Start game" and "without Steam" in tabs.tabToolTip(start)
     window.table.clearSelection()
     tabs.tabBarClicked.emit(start)                                           # no game chosen
-    assert window.running.text() == "Choose a game under Your games first: Start game starts the chosen one."
+    assert window.running.text() == "Choose a game under Your games first. Start game starts the chosen one."
     window.table.selectRow(0)
     window.on_start_game()
-    assert window.running.text() == "Install Xenia first: Start game starts the game in it."
+    assert window.running.text() == "Install Xenia first. Start game starts the game in it."
     _install(folders["home"])
     window.refresh()
     window.table.selectRow(0)
@@ -643,7 +643,8 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     assert window.running.text() == "something else"                            # said once
     window.clean_pill.clicked.emit()
     assert closed == [] and window.shortcuts == 3                               # asked first, and the answer was no
-    assert asked[0].startswith("The app takes 3 shortcuts out of Steam.") and "Steam closes for it" in asked[0]
+    assert asked[0].startswith("Take 3 shortcuts of this app out of Steam?")
+    assert "Steam closes for the change" in asked[0]
     answer[0] = MessageBox.Button.Yes
     window.clean_pill.clicked.emit()
     _wait(window, qapp)

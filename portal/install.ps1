@@ -37,6 +37,7 @@ $AppDir = Join-Path $PortalHome 'app'
 $RecordsFile = Join-Path $PortalHome 'installed.json'
 $SettingsDir = Join-Path $env:APPDATA $Suite
 $Settings = Join-Path $SettingsDir "$Suite-portal.ini"
+$LogDir = Join-Path $SuiteHome $Suite
 $Releases = Join-Path $PortalHome 'releases'
 $Upstream = Join-Path $SuiteHome 'upstream'
 $MenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$AppName"
@@ -163,7 +164,7 @@ function Install-Required($folder) {
     $key = $Matches['key']
     Info "Installing $tag"
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $folder 'install.ps1') --no-desktop-shortcut
-    if ($LASTEXITCODE -ne 0) { Die "$tag could not be installed: its installer stopped (exit code $LASTEXITCODE)." }
+    if ($LASTEXITCODE -ne 0) { Die "$tag could not be installed. Its installer stopped with exit code $LASTEXITCODE." }
     $releases = Join-Path $PortalHome 'releases'
     $kept = Join-Path $releases $tag
     New-Item -ItemType Directory -Force -Path $releases | Out-Null
@@ -328,7 +329,7 @@ function Uninstall-OtherApps($manifest) {
     $list = @(Get-OtherApps $manifest)
     $chosen = @()
     if ($All -and $list.Count) {
-        if (-not (Test-Terminal)) { Die '--all needs a terminal to confirm. Nothing was uninstalled.' }
+        if (-not (Test-Terminal)) { Die '--all needs a terminal to confirm. Nothing was removed.' }
         Info ("WARNING: --all removes the whole suite from this computer: " + (($list | ForEach-Object { $_.Name }) -join ', ') +
               ', with the portal, Board Test and Quickfix.')
         if ($Purge) { Info 'WARNING: --purge removes their settings, history and results as well.' }
@@ -338,7 +339,7 @@ function Uninstall-OtherApps($manifest) {
         }
         $chosen = @($list | ForEach-Object { $_.Key })
     } elseif ($list.Count -and (Test-Terminal)) {
-        Info 'Other suite apps are installed. For each: y = uninstall it, s = skip it (keep it), c = cancel.'
+        Info 'Other suite apps are installed. For each one, type y to remove it, s to skip and keep it, or c to cancel.'
         foreach ($app in $list) {
             while ($true) {
                 $answer = Read-Answer "Uninstall $($app.Name)? [y/s/c]" 'c'
@@ -355,15 +356,15 @@ function Uninstall-OtherApps($manifest) {
             $failed += $app.Name
             continue
         }
-        Info "Uninstalling $($app.Name)"
+        Info "Removing $($app.Name)"
         if (Invoke-Uninstaller $app ($All -and $Purge)) {
             Remove-AppRecord $app.Key $app.Folder
         } else {
-            Info "The uninstall of $($app.Name) failed. See above."
+            Info "$($app.Name) could not be removed. See above."
             $failed += $app.Name
         }
     }
-    if ($failed.Count) { Info ("Not uninstalled: " + ($failed -join ', ')) }
+    if ($failed.Count) { Info ("Not removed: " + ($failed -join ', ')) }
     if ($Purge -and $chosen.Count -and -not $All) {
         Info 'Their own settings stay. --purge applies to the portal, Board Test and Quickfix. With --all, it applies to every app.'
     }
@@ -379,9 +380,9 @@ function Uninstall-Required($manifest) {
         $folder = @($records[$key], $app.tag) | Where-Object { $_ } | ForEach-Object { Join-Path $Releases $_ } |
             Where-Object { Test-Path -LiteralPath (Join-Path $_ 'install.ps1') } | Select-Object -First 1
         if (-not $folder) { Info "No uninstaller found for $($app.name). Remove it with its own install.ps1 --uninstall."; continue }
-        Info "Uninstalling $($app.name)"
+        Info "Removing $($app.name)"
         $entry = [pscustomobject]@{ Key = $key; Name = $app.name; Folder = $folder; Commands = @($app.uninstall) }
-        if (-not (Invoke-Uninstaller $entry $Purge)) { Info "The uninstall of $($app.name) failed. See above." }
+        if (-not (Invoke-Uninstaller $entry $Purge)) { Info "$($app.name) could not be removed. See above." }
     }
 }
 
@@ -433,7 +434,7 @@ if ($Uninstall) {
     $manifest = Read-Manifest
     # Nothing of the portal, of Board Test, of Quickfix or of another suite app: nothing to uninstall
     $left = @($MenuEntry, $DesktopIcon, $StartupEntry, $AppDir)
-    if ($Purge) { $left += @($Settings, $PortalHome) }
+    if ($Purge) { $left += @($Settings, $PortalHome, $LogDir) }
     $required = @($manifest.Values | Where-Object { $_.required -and (Test-Present $_.detect) })
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ }) -and -not $required.Count -and -not @(Get-OtherApps $manifest).Count) {
         Info "$AppName is not installed: nothing to remove."
@@ -441,7 +442,7 @@ if ($Uninstall) {
     }
     $running = Get-Process -ErrorAction SilentlyContinue |
         Where-Object { ([string]$_.Path).StartsWith("$AppDir\", [StringComparison]::OrdinalIgnoreCase) }
-    if ($running) { Die "Close $AppName first. Nothing was uninstalled." }
+    if ($running) { Die "Close $AppName first. Nothing was removed." }
     Uninstall-OtherApps $manifest
     Uninstall-Required $manifest
     # The other suite apps that stay (skipped, failed, or not asked about without a terminal), read while the
@@ -454,12 +455,13 @@ if ($Uninstall) {
     Remove-IfThere $StartupEntry
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
-        Info "Removing the portal's settings and state"
+        Info "Removing the portal's settings, what it remembers and its log"
         Remove-IfThere $Settings
         Remove-IfThere $PortalHome
+        Remove-IfThere $LogDir
         Remove-IfEmpty $SettingsDir
     } else {
-        Info "Keeping your settings in $Settings"
+        Info "Keeping your settings in $Settings, any wallpaper and music track of yours in $PortalHome, and the log in $LogDir"
     }
     if (-not $stay.Count -and (Test-Path -LiteralPath $Upstream)) {
         Info "Removing the suite's cache of upstream versions"

@@ -65,9 +65,9 @@ STATES = {"searching": "No screen found.\n\nPlug a Turzx USB screen in. The app 
 OPEN_METEO = ("The weather comes from Open-Meteo, free and without an account. It gets the name you search for and the "
               "place's coordinates, and nothing else about you.")
 ABOUT = ("Shows the values of this PC on a small Turzx USB screen.<br><br>"
-         "The screen follows while the app runs. A minimized window is enough.<br><br>"
+         "The app updates the screen as long as it runs, also with its window minimized.<br><br>"
          "<b>The camera</b> saves what the screen shows as a picture. <b>The arrow</b> saves every value as a text "
-         "file, also the values that are not on the screen.<br><br>"
+         "file. It includes the values that are not on the screen.<br><br>"
          "The weather comes from <a href='https://open-meteo.com/'>Open-Meteo</a>.<br><br>"
          f"<a href='{WIKI_URL}'>Win Screen Manager in the wiki</a><br><br>License: GPL-3.0-or-later.")
 
@@ -450,7 +450,7 @@ class MainWindow(PagedWindow):
             autostart.set_enabled(not autostart.enabled(self.startup), self.startup)
             applog.change(f"Start with Windows: {'on' if autostart.enabled(self.startup) else 'off'}")
         except (OSError, RuntimeError) as exc:
-            self.say(f"The shortcut could not be changed: {exc}", logging.ERROR)
+            self.say(f"The app could not change the shortcut: {exc}", logging.ERROR)
         self._show_screen_choices()
 
     def switch_off_on_quit(self) -> None:
@@ -498,7 +498,8 @@ class MainWindow(PagedWindow):
             return
         self.logged = now
         port = f" on {state.found.port}" if state.found else ""
-        applog.result({"connected": f"The screen is connected{port}: {self.model.name}", "searching": "No screen is found.",
+        applog.result({"connected": f"The screen is connected{port}: {self.model.name}",
+                       "searching": "No screen found.",
                        "resetting": f"The screen{port} starts again."}.get(state.kind, f"The screen{port}: {state.message}"),
                       logging.ERROR if state.kind == "error" else logging.INFO)
 
@@ -669,8 +670,8 @@ class MainWindow(PagedWindow):
         local, zone = time.localtime(), self.choices.get("zone")
         _show(self.hours_button, HOURS.get(self.choices.get("hours"), HOURS[24]), "Clock")
         _show(self.zone_button, render.offset(local) if zone == "offset" else ZONES.get(zone, ZONES[""]), "Time zone")
-        self.zone_button.setToolTip(f"The time is Windows', in its time zone ({local.tm_zone}, {render.offset(local)} "
-                                    "now). Summer and winter time follow by themselves.")
+        self.zone_button.setToolTip(f"The time is Windows', in its time zone. Now that is {local.tm_zone}, "
+                                    f"{render.offset(local)}. Summer and winter time follow by themselves.")
         _show(self.date_button, self._date(self.choices.get("date")), "Date")
 
     # ------------------------------------------------------------------ the Weather page
@@ -731,7 +732,7 @@ class MainWindow(PagedWindow):
                                  f"{kept}.")
         else:
             if self.weather is None or self.weather_unavailable:
-                applog.result("The weather is read.")
+                applog.result("The app has the weather now.")
             self.weather, self.weather_unavailable = result, False
             self.weather_said = (f"Asked at {now}. The app asks again every {minutes} minutes, only while the Weather "
                                  "tile is shown.")

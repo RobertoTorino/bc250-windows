@@ -7,7 +7,11 @@
 
 # Win Webcam Manager
 
-The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.
+Win Webcam Manager makes the PS5 HD Camera (CFI-ZEY1) a webcam on Windows. It does three things:
+
+- gives the camera its driver, once for each USB port
+- loads the camera's firmware
+- shows the camera's picture
 
 How to install and use it: [Win Webcam Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/webcam/).
 

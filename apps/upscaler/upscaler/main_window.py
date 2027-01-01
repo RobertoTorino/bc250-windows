@@ -60,11 +60,12 @@ Line = Sequence[tuple[str, str | None]]         # a row of a table: the text and
 
 def about_text(payload_dir: Path, deployments_file: Path, work_dir: Path, helix_data: Path) -> str:
     """The info symbol's: what the app does and where its files are, the user's folders by their names."""
-    return (f"Puts <a href='{HELIXSR_URL}'>HelixSR</a> into games, and keeps track of where it put it.<br><br>"
-            "<b>FSR 3.1 DLL</b>: HelixSR takes the place of the game's own FSR 3.1 DLL. That is for games with FSR "
-            "3.1. The app keeps the game's DLL beside it.<br><br>"
-            "<b>HelixSR Scaler</b>: for games with only DLSS, XeSS or FSR 2. Insert opens its menu in the game. It "
-            "needs the network that Get HelixSR builds from NVIDIA's DLSS file. That network stays on this PC.<br><br>"
+    return (f"Puts <a href='{HELIXSR_URL}'>HelixSR</a> into games. Keeps track of where it put HelixSR.<br><br>"
+            "<b>FSR 3.1 DLL</b>: this way is for games with FSR 3.1. HelixSR takes the place of the game's own FSR "
+            "3.1 DLL. The app keeps the game's DLL beside it.<br><br>"
+            "<b>HelixSR Scaler</b>: this way is for games with only DLSS, XeSS or FSR 2. Insert opens its menu in the "
+            "game. It needs the network that Get HelixSR builds from NVIDIA's DLSS file. That network stays on this "
+            "PC.<br><br>"
             f"<b>HelixSR</b>: {private(payload_dir)}<br><b>The list of games</b>: {private(deployments_file)}<br>"
             f"<b>Downloads</b>: {private(work_dir)}<br><b>Python and the shader compiler</b>: {private(helix_data)}"
             f"<br><br><a href='{WIKI_URL}'>{APP_NAME} in the wiki</a><br><br>License: GPL-3.0-or-later.")
@@ -217,7 +218,7 @@ class MainWindow(PagedWindow):
 
     def _games_page(self) -> QWidget:
         self.run_button = self._button("Run", "With HelixSR", self.run_game)
-        self.install_button = self._button("Install", "Asks first, keeps the game's file", self.install)
+        self.install_button = self._button("Install", "Keeps the game's own file", self.install)
         self.way_button = self._button(WAYS[MODE_REPLACE], "Where HelixSR goes in", self.open_ways)
         self.other_button = self._button("Another folder", "A game from another store", self.choose_folder,
                                          "The folder of a game that is not in Steam. The app remembers the last one.")
@@ -442,8 +443,8 @@ class MainWindow(PagedWindow):
         _enable(self.install_button, why or ("HelixSR is in this game already." if self._in_place(game) else ""),
                 "Puts HelixSR into the game. Remove, on the Installed page, puts the game's own file back.")
         _enable(self.run_button, why or ("" if self.app_ids.get(game) else "Not a Steam game. Start it yourself."),
-                "Puts HelixSR in where it is missing or older, then starts the game through Steam. A double click does "
-                "the same.")
+                "Puts HelixSR in where it is missing or older. Then it starts the game through Steam. A double click "
+                "does the same.")
         way = MODE_REPLACE if game is None else self.way(game)
         _show(self.way_button, WAYS[MODE_SCALER if way == MODE_SCALER else MODE_REPLACE], "Where HelixSR goes in")
         self.way_button.setEnabled(game is not None and self.scans[game] is not None)
@@ -603,9 +604,9 @@ class MainWindow(PagedWindow):
         self.installed.show_lines([dep.path for dep in deps], lines)
         older = len(self._older())
         _show(self.update_button, "Update", _several(older, "older game") if older else "No older games")
-        _enable(self.update_button, "" if older else "Every game has the HelixSR that is on this PC.",
+        _enable(self.update_button, "" if older else "There is nothing to update now.",
                 "Puts the HelixSR on this PC into every game with an older one, or with its own DLL back")
-        for button, tooltip in ((self.remove_button, "Takes HelixSR out and puts the game's own file back"),
+        for button, tooltip in ((self.remove_button, "Takes HelixSR out of the game and puts the game's own file back"),
                                 (self.open_button, "The folder HelixSR is in"),
                                 (self.forget_button, "Takes the game off this list. For a game that is gone already.")):
             _enable(button, "" if deps else "HelixSR is in no game yet.", tooltip)
@@ -627,7 +628,7 @@ class MainWindow(PagedWindow):
         for dep in deps:
             game = self.game_of(dep.location)
             if game is not None and backend.game_running(game):
-                skipped.append(f"{dep.game}: it is running, close it first")
+                skipped.append(f"{dep.game} is running. Close it first.")
                 continue
             try:
                 if dep.mode == MODE_SCALER:
@@ -659,8 +660,8 @@ class MainWindow(PagedWindow):
     def remove(self, locations: Sequence[Path], mode: str) -> None:
         name = self._name(locations[0])
         where = "<br>".join(private(path) for path in locations)
-        facts = ("HelixSR's files go, and the game's own DLL gets its name back:" if mode == MODE_REPLACE else
-                 "HelixSR Scaler goes, and the game's own files come back:") + f"<br>{where}"
+        facts = ("The app deletes HelixSR's files. The game's own DLL gets its name back:" if mode == MODE_REPLACE else
+                 "The app removes HelixSR Scaler. The game's own files come back:") + f"<br>{where}"
         if not self.confirm(self, f"Take HelixSR out of {name}?", facts, "Remove"):
             return
         try:
@@ -683,7 +684,7 @@ class MainWindow(PagedWindow):
     def open_chosen(self) -> None:
         dep = self.chosen()
         if dep is not None and not open_path(dep.folder):
-            self.say(f"{private(dep.folder)} could not be opened.", logging.ERROR)
+            self.say(f"The app could not open {private(dep.folder)}.", logging.ERROR)
 
     def forget_chosen(self) -> None:
         dep = self.chosen()
@@ -714,8 +715,8 @@ class MainWindow(PagedWindow):
         else:
             _show(self.get_button, "Get HelixSR", "Downloads and builds")
         self.get_button.setToolTip("Stops the download or the build" if running else "Downloads the latest release and "
-                                   "what the build needs, builds the network, and keeps the result as HelixSR on this "
-                                   "PC")
+                                   "what the build needs. Then it builds the network and keeps the result as HelixSR "
+                                   "on this PC")
         looking = self.finder is not None
         _show(self.dlss_button, "Your own file" if self.dlss else "From NVIDIA",
               "Looking in Steam…" if looking else "The DLSS file for the build")
@@ -738,7 +739,7 @@ class MainWindow(PagedWindow):
         name = f"HelixSR {payload.version}".strip()
         newer = status is not None and status.update_available
         if latest is not None and latest.error:
-            first = f"The latest release could not be looked up: {latest.error}"
+            first = f"The app could not look up the latest release: {latest.error}"
         elif not payload.ready:
             first = "HelixSR is not on this PC yet."
         elif newer:
@@ -751,12 +752,12 @@ class MainWindow(PagedWindow):
         if status is not None and status.unsupported:
             parts.append(f"HelixSR {status.unsupported} is out too. This app does not support it yet.")
         if payload.ready and not payload.scaler and not newer:
-            parts.append("Games with FSR 3.1 can use HelixSR now. HelixSR Scaler, for the other games, still needs its "
-                         "network.")
+            parts.append("Games with FSR 3.1 can use HelixSR now. The other games use HelixSR Scaler, which still "
+                         "needs its network.")
         if not payload.ready or not payload.scaler or newer:
             size = f"{latest.asset_size / 1e6:.0f} MB" if latest is not None and latest.asset_size else "the release"
-            parts.append(f"Get HelixSR downloads {size} from GitHub and what the build needs, checks every file, and "
-                         "builds the network. That takes some minutes." +
+            parts.append(f"Get HelixSR downloads {size} from GitHub, and also what the build needs. It checks every "
+                         "file and builds the network. That takes some minutes." +
                          (" Then the app offers to update your games." if self.store.items else ""))
         return "\n\n".join(parts)
 
@@ -899,7 +900,8 @@ class MainWindow(PagedWindow):
             self.dlss = Path(paths[0])
             self.say(f"Found in {self._name(self.dlss)}.")
         else:
-            self.say("No game in Steam has the DLSS 310.7.0 file the build needs. It comes from NVIDIA.")
+            self.say("No game in Steam has the DLSS 310.7.0 file the build needs. "
+                     "Your choice of DLSS file stays the same.")
         self._show_setup()
 
     # ------------------------------------------------------------------ download and build
@@ -989,7 +991,7 @@ class MainWindow(PagedWindow):
     def open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         if not open_path(folder):                       # Windows opens a folder in Explorer
-            self.say(f"{private(folder)} could not be opened.", logging.ERROR)
+            self.say(f"The app could not open {private(folder)}.", logging.ERROR)
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if self.worker is not None and self.worker.isRunning():

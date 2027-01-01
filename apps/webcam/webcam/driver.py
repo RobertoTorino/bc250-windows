@@ -101,12 +101,14 @@ def _check(ok, what: str) -> None:
 
 def _winusb_model(api, devs, data) -> _DriverInfo | None:
     params = _InstallParams(cbSize=ctypes.sizeof(_InstallParams))
-    _check(api.SetupDiGetDeviceInstallParamsW(devs, ctypes.byref(data), ctypes.byref(params)), "Reading the device")
+    _check(api.SetupDiGetDeviceInstallParamsW(devs, ctypes.byref(data), ctypes.byref(params)),
+           "Reading the device failed")
     params.Flags |= DI_ENUMSINGLEINF
     params.FlagsEx |= DI_FLAGSEX_ALLOWEXCLUDEDDRVS
     params.DriverPath = str(Path(INF.replace("%SystemRoot%", _windows())))
-    _check(api.SetupDiSetDeviceInstallParamsW(devs, ctypes.byref(data), ctypes.byref(params)), "Pointing at winusb.inf")
-    _check(api.SetupDiBuildDriverInfoList(devs, ctypes.byref(data), SPDIT_CLASSDRIVER), "Listing winusb.inf")
+    _check(api.SetupDiSetDeviceInstallParamsW(devs, ctypes.byref(data), ctypes.byref(params)),
+           "Pointing at winusb.inf failed")
+    _check(api.SetupDiBuildDriverInfoList(devs, ctypes.byref(data), SPDIT_CLASSDRIVER), "Listing winusb.inf failed")
     index = 0
     while True:
         model = _DriverInfo(cbSize=ctypes.sizeof(_DriverInfo))
@@ -134,21 +136,21 @@ def bind(instance: str) -> None:
         raise DriverError(f"Not the camera's bootloader: {instance}")
     api, newdev = _setup()
     devs = api.SetupDiCreateDeviceInfoList(None, None)
-    _check(devs and devs != ctypes.c_void_p(-1).value, "Starting the setup")
+    _check(devs and devs != ctypes.c_void_p(-1).value, "Starting the setup failed")
     try:
         data = _DevInfoData(cbSize=ctypes.sizeof(_DevInfoData))
-        _check(api.SetupDiOpenDeviceInfoW(devs, instance, None, 0, ctypes.byref(data)), "Finding the camera")
+        _check(api.SetupDiOpenDeviceInfoW(devs, instance, None, 0, ctypes.byref(data)), "Finding the camera failed")
         if not any(data.ClassGuid):         # it never had a driver: the USB devices' class first
             text = ctypes.create_unicode_buffer(USB_DEVICE_CLASS)
             _check(api.SetupDiSetDeviceRegistryPropertyW(devs, ctypes.byref(data), SPDRP_CLASSGUID, text,
-                                                         ctypes.sizeof(text)), "Giving the camera its class")
+                                                         ctypes.sizeof(text)), "Giving the camera its class failed")
         model = _winusb_model(api, devs, data)
         if model is None:
             raise DriverError("winusb.inf has no WinUsb Device model on this Windows")
-        _check(api.SetupDiSetSelectedDriverW(devs, ctypes.byref(data), ctypes.byref(model)), "Selecting WinUSB")
+        _check(api.SetupDiSetSelectedDriverW(devs, ctypes.byref(data), ctypes.byref(model)), "Selecting WinUSB failed")
         reboot = w.BOOL()
         _check(newdev.DiInstallDevice(None, devs, ctypes.byref(data), ctypes.byref(model), 0, ctypes.byref(reboot)),
-               "Installing WinUSB")
+               "Installing WinUSB failed")
     finally:
         api.SetupDiDestroyDeviceInfoList(devs)
 
@@ -193,11 +195,11 @@ def ask(instance: str, run: Callable[[list[str]], int] = _run_elevated) -> str:
     try:
         code = run(elevated_command(instance))
     except OSError as error:
-        return f"Windows did not start the driver's install: {error}."
+        return f"Windows did not start installing the driver: {str(error).rstrip('.')}."
     if code == BOUND:
         return ""
     if code == ERROR_CANCELLED:
-        return "Windows' prompt was declined: the camera still has no driver."
+        return "Windows' prompt was declined. The camera still has no driver."
     if code == NOT_A_BOOT_LOADER:
-        return "That is not the camera's bootloader any more: look for the camera again."
+        return "That is not the camera's bootloader anymore. Look for the camera again."
     return f"Windows did not install the driver (code {code}). The app's log says why."

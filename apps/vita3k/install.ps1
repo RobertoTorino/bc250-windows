@@ -164,7 +164,7 @@ if ($Uninstall) {
     # Each build's portable folder is a junction to $Vita3kDir: Remove-Item takes the link and leaves that folder.
     try { Remove-IfThere $EmulatorDir } catch { Die "$EmulatorDir could not be removed: close Vita3K first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings, the covers and the log'
+        Info 'Removing the settings, the covers and the logs'
         Remove-IfThere $Settings
         if (Test-Path -LiteralPath $AppHome) {
             Get-ChildItem -LiteralPath $AppHome -Force | Where-Object { $_.FullName -ne $Vita3kDir } |
@@ -174,7 +174,7 @@ if ($Uninstall) {
         Remove-IfEmpty $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
-        Info "Keeping your settings in $Settings and the log in $AppHome"
+        Info "Keeping your settings in $Settings, and the covers and the logs in $AppHome"
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)

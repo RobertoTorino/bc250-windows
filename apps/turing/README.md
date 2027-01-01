@@ -10,7 +10,7 @@
 Win Screen Manager shows your PC's live system values on **Windows**. It draws them on a **Turzx USB IPS screen**,
 such as the Turing Smart Screen 3.5" or a UsbMonitor screen of the same family. It shows the CPU, GPU, memory,
 temperatures, network and disk. It can add the time, the date and the weather. You choose one of six themes or your
-own colors. It saves what the screen shows as a picture, and every value as a report. It needs no administrator
+own colors. It can save what the screen shows as a picture, and every value as a text file. It needs no administrator
 rights.
 
 How to install and use it: [Win Screen Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/turing/).

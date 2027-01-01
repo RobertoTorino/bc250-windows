@@ -19,7 +19,7 @@ from .main_window import MainWindow
 def main() -> int:
     parser = argparse.ArgumentParser(prog="turing_screen", description=f"{APP_NAME} {__version__}")
     parser.add_argument(MINIMIZED_FLAG, action="store_true",
-                        help="start with the window minimized (as at login): the screen is updated all the same")
+                        help="start with the window minimized, as at sign-in. The app still updates the screen")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     args, qt_args = parser.parse_known_args()
 

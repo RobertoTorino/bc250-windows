@@ -23,7 +23,7 @@ class TextDialog(QDialog):
         self.setWindowTitle("Text at the top")
         self.line = QLineEdit(text)
         self.line.setMaxLength(TITLE_CHARS)
-        self.line.setPlaceholderText("Nothing: only the time")
+        self.line.setPlaceholderText("Empty shows only the time")
         self.line.textChanged.connect(tried)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)

@@ -7,7 +7,8 @@
 
 # Win SSD Check
 
-The health, power cycles and power-on hours of the NVMe drives, on **Windows**, without administrator rights.
+Win SSD Check shows the health, the power cycles and the power-on hours of your NVMe drives, on **Windows**. It needs
+no administrator rights.
 
 How to install and use it: [Win SSD Check in the wiki](https://robertotorino.github.io/bc250-windows/apps/ssd/).
 

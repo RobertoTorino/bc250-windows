@@ -377,3 +377,4 @@ bcdedit
 powercfg
 Cygwin
 Nefarius
+Brăila

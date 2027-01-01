@@ -269,4 +269,4 @@ class Preview(QObject):
 
     def _error(self, _error, text: str) -> None:
         self.stop()
-        self.failed.emit(f"The camera stopped: {text or 'it is gone'}.")
+        self.failed.emit(f"The camera stopped: {text.rstrip('.') or 'it is gone'}.")

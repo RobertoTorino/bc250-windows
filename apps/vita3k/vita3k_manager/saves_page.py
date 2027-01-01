@@ -26,7 +26,7 @@ from . import saves, style
 from .saves import Save, SaveError
 
 PICTURE = 96                            # the save's picture at this width at most (icon0.png, when a save has one)
-RUNNING = "Vita3K is running. Close it before you change a save, because it would write its own copy over the change."
+RUNNING = "Vita3K is running. Close it before you change a save, or it writes its own copy over the change."
 GAME, SAVE, FOLDER, SIZE, SAVED = range(5)
 
 
@@ -87,10 +87,10 @@ class SavesPage(QWidget):
         self.import_button = style.primary_button("Import…", "Put the saves from a .zip in Vita3K's save folder")
         self.import_button.clicked.connect(self.on_import)
         self.export_button = QPushButton("Export…")
-        self.export_button.setToolTip("Save the selected saves as one .zip, to keep or to share")
+        self.export_button.setToolTip("Write the selected saves to one .zip, to keep or to share")
         self.export_button.clicked.connect(self.on_export)
         self.delete_button = QPushButton("Delete…")
-        self.delete_button.setToolTip("Delete the selected saves from Vita3K's save folder, after it asks")
+        self.delete_button.setToolTip("Delete the selected saves from Vita3K's save folder. The app asks first")
         self.delete_button.clicked.connect(self.on_delete)
         self.space = QLabel()
         buttons = QHBoxLayout()
@@ -121,8 +121,8 @@ class SavesPage(QWidget):
         self.saves = saves.find_saves(self.vita_fs())
         titles = self.titles()
         self.hint.setText("A PS Vita game keeps its save as a folder on Vita3K's storage: "
-                          f"{escape(private(saves.save_folder(self.vita_fs())))}. Nothing is changed while Vita3K "
-                          "runs.")
+                          f"{escape(private(saves.save_folder(self.vita_fs())))}. The app changes nothing while "
+                          "Vita3K runs.")
         self.table.blockSignals(True)
         self.table.setRowCount(len(self.saves))
         for row, save in enumerate(self.saves):
@@ -216,10 +216,10 @@ class SavesPage(QWidget):
             self._say(str(error), ok=False)
             return
         there = [name for name in names if (saves.save_folder(self.vita_fs()) / name).exists()]
-        if there and not self._ask("Import saves", f"{len(there)} save(s) in {file.name} are on the disk "
-                                                   "already:\n\n" + "\n".join(f"  {name}" for name in there[:10])
+        if there and not self._ask("Import saves", f"Replace {len(there)} save(s) in Vita3K's save folder?\n\n"
+                                                   + "\n".join(f"  {name}" for name in there[:10])
                                                    + ("\n  …" if len(there) > 10 else "")
-                                                   + "\n\nReplace them with the ones in the file?"):
+                                                   + f"\n\nThe ones in {file.name} take their place."):
             self._say("Nothing was imported.")
             return
         self._do(lambda: saves.import_saves(self.vita_fs(), file))

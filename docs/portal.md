@@ -6,8 +6,8 @@
 
 The portal is the BC250 Windows Suite's front door. It is one fullscreen view that installs, opens, updates and
 removes the suite's apps. It suits a TV and a controller as much as a desk, as Steam's Big Picture does for Steam. It
-works with the keyboard, the mouse or a controller alike. The [Portal Tour](portal-tour.md) shows it in a video
-of about six minutes.
+works with the keyboard, the mouse or a controller. The [Portal Tour](portal-tour.md) shows it in a video of about six
+minutes.
 
 The portal opens with a short animated intro of about three seconds, with its own sound. The intro shows the suite's
 icon and its name, **BC250 WINDOWS SUITE**, before the view appears. To skip it, press any key, click, or press any
@@ -22,9 +22,9 @@ none.
 - A line that says in a few words what the open category is for.
 - **☰ Settings** at the top right, then **– Minimize** and **✕ Exit** in the corner. **– Minimize** hides the
   portal in the system tray. **✕ Exit** closes the portal.
-- A battery for each connected device with one, left of **☰ Settings**. It shows a controller, a mouse, a keyboard
-  or a headset. The level is under it, and the fill turns orange at 20 % or less. A yellow bolt means the device is
-  charging. Windows does not report whether a device is charging, so the bolt does not show. Hover a
+- A battery for each connected device with one, left of **☰ Settings**. Examples are a controller, a mouse, a
+  keyboard and a headset. The level is under it, and the fill turns orange at 20 % or less. A yellow bolt means the
+  device is charging. Windows does not report whether a device is charging, so the bolt does not show. Hover over a
   battery to see the device's name. Without such a device, no battery shows.
 
 Under them is the status, one line:
@@ -37,9 +37,9 @@ At the right end of that line stands **Powered by** with the logo of Nagi, the g
 BC-250. In the light theme Silver, the logo has a dark ground. In a window too narrow for both, only the status shows.
 
 Under the status is a row of nineteen big symbols. It starts with **Wiki**, **Portal Tour** and **Website** and ends
-with **Changelog**. These four are described below. Four act on the apps:
+with **Changelog**. You can read about these four below. Four act on the apps:
 
-- **Refresh**, two circling arrows, looks again at which apps are installed
+- **Refresh**, two circling arrows, checks again which apps you have
 - **Sys info**, a chip
 - **Install all apps**, a grid of apps with an arrow down
 - **Install all updates**, a circular arrow around an arrow down
@@ -58,16 +58,21 @@ Eleven are shortcuts to what is outside the suite:
 - **Screen**, a screen on its foot
 - **Screenshot**, a camera
 
-Each one is described below. Hover over a symbol to see what it does. The symbol with the focus has a silver frame,
-as a tile does. A symbol that has nothing to do is grayed out. On a screen 1280 pixels wide, the portal draws the
+The sections below describe each one. Hover over a symbol to see what it does. The symbol with the focus has a silver
+frame, as a tile does. A symbol that has nothing to do is gray. On a screen 1280 pixels wide, the portal draws the
 symbols smaller when the row would not fit otherwise. A thin white line runs under the row.
 
 The line at the bottom says what the keys and the controller's buttons do.
 
 **Beside the name** are two white boxes:
 
-- **i**: the portal's version with the date and time of its release, the core's version, that the suite is in
-  active development, and where the apps install from
+- **i** opens the facts about the portal:
+
+    - its version, with the date and time of its release
+    - the version of the core
+    - that the suite is in active development
+    - where the apps install from
+
 - The number of installed apps, for example **12/27 installed**
 
 **In the row of symbols**, four open something to read or watch:
@@ -80,16 +85,17 @@ The line at the bottom says what the keys and the controller's buttons do.
 - **Changelog**, an orange clock, is the last symbol. It opens the changelog window.
 
 The changelog window lists what changed in the portal and in each installed app. It shows the entries that start
-with Added, Fixed or Breaking. The portal comes first, then the apps, the one with the newest change first. An app
+with Added, Fixed or Breaking. The portal comes first. The apps follow, the one with the newest change first. An app
 shows its changes when the portal installed it from a release.
 
-**Board Test** and **Quickfix** are always installed with the portal. Every other app is optional. Below the header
-is a strip with a name for each [category](apps/categories.md): Sustainable, Graphics, System, Management and
-Gaming. The Development tab comes last. The open category's name has a white frame with 4 rounded corners. Each app is a large tile under its
-category. The tiles run left to right in
-the order of `apps.toml`, as many to a row as the screen fits. Board Test is always the first tile on Sustainable,
-and the quickfixes come first on System. The tile with the focus has a silver frame. Move the focus with the arrow
-keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has these parts:
+**Board Test** and **Quickfix** always come with the portal. Every other app is optional. Below the header is a strip
+with a name for each [category](apps/categories.md). The categories are Sustainable, Graphics, System, Management and
+Gaming. The Development tab comes last. The open category's name has a white frame with 4 rounded corners.
+
+Each app is a large tile under its category. The tiles run left to right in the order of `apps.toml`, as many to a
+row as the screen fits. Board Test is always the first tile on Sustainable, and the quickfixes come first on System.
+The tile with the focus has a silver frame. Move the focus with the arrow keys, the d-pad or the joystick, or point at
+a tile with the mouse. A tile has these parts:
 
 - **The icon** is its category's. The portal draws it from a 512 px picture, so it stays sharp on a 4K screen. The
   icon is gray while the app is not installed. Hover over the tile to see what the app does, its state and the
@@ -97,22 +103,24 @@ keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has t
 - **The name** shows without the suite's "BC-250" prefix.
 - **Press the tile** to open the app. Click it, press Enter, or press A on the controller. An app with more than one
   window asks which one. Pressing a tile that is not installed offers to install it. An app that is open already
-  comes to the front instead, without the board warning again. This also works for an app behind the portal or
-  minimized.
+  comes to the front instead. This also works for an app behind the portal or minimized. When the portal itself opened
+  the app, it does not show the board warning again.
 - **Update** installs the tile's update or reinstall at once. Press Y on the controller, or U on the keyboard. An
   app that changes the board asks first. While a newer portal is out, Y updates the portal instead, as
   **Updates** below describes.
-- **The tile's menu** holds every action. It is black, as the window is. Right-click the tile, or press the Menu key or M. On the controller, press
-  the left button of the four. That is X on an XBOX controller and Square on a PlayStation one. The menu has **Open**, or the app's
-  two windows. It has **Install**, an arrow into a tray. That entry reads **Update**, in orange, when an update is
-  waiting. It reads **Reinstall** for an installed app, in orange with a circular arrow when its version is unknown.
-  Then comes **Uninstall**, a bin. Last comes **Shortcut to Desktop**, which puts this one app's icon on the
-  Desktop. What you cannot do now is grayed out, such as a shortcut that is on the Desktop already. Board Test and
-  the quickfixes have no Uninstall. The portal's own uninstall removes them.
-- **A quickfix** is a tile of its own on System, such as Quickfix, Logging and Rescue.
-  An app of quickfixes is an app of small quickfixes, each for one job. Pressing a quickfix's tile
-  opens the app on that quickfix's page. A quickfix that changes the board has the orange triangle and asks first. Reinstall
-  in its menu reinstalls the whole app, since every quickfix's tile shows the app's state.
+- **The tile's menu** holds every action. It is black, as the window is. Right-click the tile, or press the Menu key
+  or M. On the controller, press the left button of the four. That is X on an XBOX controller and Square on a
+  PlayStation one. What you cannot do now is gray, such as a shortcut that is on the Desktop already. The menu has
+  these entries:
+    - **Open**, or the names of the app's two windows
+    - **Install**, an arrow into a tray. It reads **Update**, in orange, when an update is waiting. It reads
+      **Reinstall** for an installed app. Reinstall is orange with a circular arrow when the app's version is unknown.
+    - **Uninstall**, a bin. Board Test and the quickfixes do not have it. The portal's own uninstall removes them.
+    - **Shortcut to Desktop**, which puts this one app's icon on the Desktop
+- **A quickfix** is a tile of its own on System, such as Quickfix, Logging and Rescue. Several small quickfixes, each
+  for one job, make up one app. Pressing a quickfix's tile opens the app on that quickfix's page. A quickfix that
+  changes the board has the orange triangle and asks first. Reinstall in its menu reinstalls the whole app, since
+  every quickfix's tile shows the app's state.
 - **The marks** in the icon's lower corners are all orange. A tile has no text for them. Hover over the tile to read
   what its mark means.
 - **An orange triangle** with an exclamation mark, at the lower left, marks an app that changes how the board runs.
@@ -126,15 +134,15 @@ keys, the d-pad or the joystick, or point at a tile with the mouse. A tile has t
     - an arrow into a tray while the app installs
     - an arrow down in a circular arrow while it updates
     - a bin while it is removed
-- **An orange circular arrow** at the lower right means that you should reinstall the app. The app is installed,
-  but not by this portal. It was installed by hand, or under an earlier name of the app. So the portal does not know
-  its version. Reinstall in its menu installs the version this portal pins.
+- **An orange circular arrow** at the lower right means that you should reinstall the app. This portal did not install
+  it. You installed it by hand, or under an earlier name of the app. So the portal does not know its version.
+  Reinstall in its menu installs the version this portal pins.
 - **App not available** has a gray icon without a mark. It means that this app's release was withdrawn because of a
   problem. The problem may be privacy, security or another reason. Hover over the tile to read which. You cannot
   install or open the app. When it is installed, the portal says so at start. Then the portal removes the app with the
   app's own uninstaller. If that fails, Uninstall stays in its menu, so you can try again.
-- **Installing…**, **Removing…** or **Downloading…** shows in the popup while that runs on the app. A
-  download counts its megabytes as they come in, as in **Downloading… 40 MB**.
+- **Installing…**, **Removing…** or **Downloading…** shows in the popup while that runs on the app. A download counts
+  its megabytes as they come in, as in **Downloading… 40 MB**.
 
 **The Development tab** is the last one in the strip. Its line under the title reads **Dashboard for development
 only.** It holds one tile, **Development Board**, with the Nexus icon. The tile is not an app. It has no menu, no
@@ -142,9 +150,9 @@ Update and no state. Press it to open [Nexus Dashboard for Windows](development/
 dashboard's Start-menu entry, which `dev\dash\install.ps1` writes. Without it, the icon is gray. Then a press says to
 run `dev\dash\install.ps1` in a checkout of the suite.
 
-**The categories.** The line under the title says what the open category is for. [The apps](apps/index.md) lists the
-apps by category. To change the category, click a name in the strip. You can also press LB or RB on the controller,
-or Page Up and Page Down on the keyboard. The portal always opens on the first one, Sustainable.
+**The categories.** The line under the title says what the open category is for. The page [The apps](apps/index.md)
+has every app, by category. To change the category, click a name in the strip. You can also press LB or RB on the
+controller, or Page Up and Page Down on the keyboard. The portal always opens on the first one, Sustainable.
 
 | Keyboard | Controller | Mouse | Does |
 |---|---|---|---|
@@ -157,15 +165,14 @@ or Page Up and Page Down on the keyboard. The portal always opens on the first o
 | K | R3 (the right joystick pressed) | | Show or hide Windows' touch keyboard. R3 also works in a question or the file dialog |
 | Escape | B | Click ✕ | Close a menu or a question. On the Settings page, go back to the apps. Else, exit the portal |
 
-**The TV remote.** Your TV's remote moves the focus in the portal too, over HDMI, with no setup. Its arrows
-work as the arrow keys do.
+**The TV remote.** Your TV's remote moves the focus in the portal too, over HDMI, with no setup. Its arrows work as
+the arrow keys do.
 
 **Exiting.** The **✕** symbol in the top right corner closes the portal. B and Escape do so too, when no menu,
-question or Settings page is open. The portal closes at once, without a question. Only while a download or an
-install runs, it first asks *Exit the portal?* It also says what exiting does to the job. A
-download stops. An installer finishes, but the portal does not record it. **Stay** has the focus
-there. To exit, move to **Exit** with the arrow keys, the d-pad or the joystick, and press Enter or A. B or Escape
-keeps the portal open.
+question or Settings page is open. The portal closes at once, without a question. Only while a download or an install
+runs, it first asks *Exit the portal?* It also says what exiting does to the job. A download stops. An installer
+finishes, but the portal does not record it. **Stay** has the focus there. To exit, move to **Exit** with the arrow
+keys, the d-pad or the joystick, and press Enter or A. B or Escape keeps the portal open.
 
 Win Game Benchmark may ask the portal to close before a series. The portal then closes as **✕** does, without a
 question. While a download or an install runs, it stays open.
@@ -180,9 +187,9 @@ Windows starts the keyboard. When Windows cannot open it, the portal says why. T
 setting of Windows.
 
 The portal reads the controller with [pygame-ce](https://pypi.org/project/pygame-ce/), which comes with the portal's
-program. It takes any controller that SDL knows, such as XBOX, PlayStation and most others. The
-portal listens to the controller only while its own window has the focus, so a game's input never moves it. Without
-a controller, the keyboard and the mouse work as always.
+program. It takes any controller that SDL knows, such as XBOX, PlayStation and most others. The portal listens to the
+controller only while its own window has the focus, so a game's input never moves it. Without a controller, the
+keyboard and the mouse work as always.
 
 **The touchpad as the mouse.** On a DualShock 4, a DualSense or a DualSense Edge, the touchpad moves the mouse
 pointer. Steam does the same for the Steam Controller. Slide a finger to move the pointer, and press the pad to
@@ -201,7 +208,7 @@ touchpad works from then on too. The controller keeps this until you turn it off
 controller in that state. Then turn the controller off and on again. Without Particles II, the portal changes
 nothing, and the touchpad needs the USB cable.
 
-**Handhelds.** The view is made for a TV at 1080 p or 4K as much as for a handheld. Examples are the Steam Deck at
+**Handhelds.** The view suits a handheld as much as a TV at 1080 p or 4K. Examples of handhelds are the Steam Deck at
 1280 x 800 and the ROG XBOX Ally X. The Ally X has 1920 x 1080, shown at 1280 x 720 with the desktop's scaling. Below
 1000 px of height, the portal draws the icons, the type, the header and its symbols smaller, down to about two
 thirds. Then the header, two rows of icons and the line of keys fit on the screen. You can also swipe a page with a
@@ -216,10 +223,10 @@ gives the d-pad the arrow keys, A Enter and B Escape. LB, RB, R3, the back butto
 nothing in the portal. You can get every button in two ways:
 
 - **Start the portal from Steam.** In Steam, choose **Games**, **Add a Non-Steam Game to My Library**, and pick
-  **BC250 Windows Suite**. You can also browse to
-  `%LOCALAPPDATA%\bc250-windows-suite\portal\app\Windows-Suite.exe`. Started from Steam, the portal
-  reads the controller as an XBOX controller, with the buttons in the table above. Steam's controller settings for
-  that entry can give any button or key you like to the back buttons, the touchpads and the other extras.
+  **BC250 Windows Suite**. You can also browse to `%LOCALAPPDATA%\bc250-windows-suite\portal\app\Windows-Suite.exe`.
+  Started from Steam, the portal reads the controller as an XBOX controller, with the buttons in the table above.
+  Steam's controller settings for that entry can give any button or key you like to the back buttons, the touchpads
+  and the other extras.
 - **Give the buttons keys in the desktop layout.** In Steam, open **Settings**, **Controller**, **Desktop Layout**
   (Edit). Then set the keys of the table's keyboard column:
 
@@ -253,52 +260,52 @@ that install, the Development tab's tile opens it too.
 - Install, update and uninstall run **the app's own installer**. No terminal opens. The installer never asks for a
   password. The portal watches for the result and refreshes. When an installer fails, the portal shows the last lines
   it printed. The portal's log has them too.
-- Apps that change how the board runs are marked with an orange triangle. The portal warns before it installs or
-  opens them. The tile's popup says what each one changes and how you undo it.
-- Each portal release pins one tested release of every app in
+- An orange triangle marks each app that changes how the board runs. The portal warns before it installs or
+  opens such an app. The tile's popup says what each one changes and how you undo it.
+- Each portal release pins one tested release of each app in
   [`apps.toml`](https://github.com/RobertoTorino/bc250-windows/blob/main/portal/apps.toml). The portal downloads
   exactly those zips from the suite's GitHub releases. It checks each one against the SHA-256 pinned there. Until
   one is pinned, it checks against the release's `SHA256SUMS`. Then it unpacks the zip, and it never writes
   outside its folder.
 - **Small downloads:** the apps use the same Python and Qt, and the portal has them too. So the portal downloads only
-  an app's own files, about 4 MB. It takes the shared files from the programs that are installed, and checks each one
-  against the checksum in the release. When one is missing or different, it downloads the whole release, about 40 to
-  50 MB.
+  an app's own files, about 4 MB. It takes the shared files from the programs of the suite that are installed, and
+  checks each one against the checksum in the release. When one is missing or different, it downloads the whole
+  release, about 40 to 50 MB.
 - **Shared files take their room once.** Windows shows them in the folder of every app, as hard links to one file on the
   disk. When you remove an app, the other apps keep them.
-- **Updates:** an orange dot marks every app whose installed version differs from the one this portal pins. Update in its
-  menu installs the pinned version. The orange notice beside the name counts
-  these apps and the apps that need a reinstall, for example **● 2 updates, 1 reinstall**. Press it to list each one
-  with its category and versions. Choose one to go to its tile. A category with such an app shows their number in orange
-  after its name. So you see them also when their category is not open. To install an update, press Y on its tile.
-  You can also choose **Update** in its menu.
+- **Updates:** an orange dot marks every app whose installed version differs from the one this portal pins. Update in
+  its menu installs the pinned version. The orange notice beside the name counts these apps and the apps that need a
+  reinstall, for example **● 2 updates, 1 reinstall**. Press it to list each one with its category and versions.
+  Choose one to go to its tile. A category with such an app shows their number in orange after its name. So you see
+  them also when their category is not open. To install an update, press Y on its tile. You can also choose **Update**
+  in its menu.
 - **Portal updates:** newer app versions come with a newer portal release. At start, the portal looks for one on
   GitHub. When there is one, an orange **PORTAL UPDATE AVAILABLE** shows under the name on the intro. An orange
   **UPDATE AVAILABLE, PRESS Y TO UPDATE** shows beside the category strip. Its tooltip says what the release brings,
-  with each app's old and new version. An example is **Portal 0.9.1: updates ACE Queues and Memory Manager**. To
-  update, press Y or click the banner. With the focus on the banner, Enter or A clicks it too.
-  The portal downloads the release and checks it against the release's `SHA256SUMS`. The banner says
-  **DOWNLOADING THE UPDATE…** meanwhile. Then the portal closes, because Windows does not replace a running program.
-  The release's `install.ps1` runs without a terminal, so for a few seconds nothing of the portal shows. Then the new
-  portal starts. The installed apps it updates then show the orange dot. When the installer fails, the portal starts
-  again and says what happened. Y tries again. While an app installs, the portal
-  update waits for it.
+  with each app's old and new version. An example is **Portal 0.9.1: updates ACE Queues and Memory Manager**. To update,
+  press Y or click the banner. With the focus on the banner, Enter or A clicks it too. The portal downloads the
+  release and checks it against the release's `SHA256SUMS`. The banner says **DOWNLOADING THE UPDATE…** meanwhile.
+  Then the portal closes, because Windows does not replace a running program. The release's `install.ps1` runs without
+  a terminal, so for a few seconds nothing of the portal shows. Then the new portal starts. The installed apps it
+  updates then show the orange dot. When the installer fails, the portal starts again and says what happened. Y tries
+  again. While an app installs, the portal does not update. It says so, and you press Y again when the installer has
+  finished.
 
     The portal also offers a release built again under its own version. The tooltip then says **a new build of this
-    version**. The installer keeps the checksum of the zip it installed from, in `build.sha256` beside the program.
-    It does so when the zip is next to the unpacked folder, as the install steps and the portal's own update leave
-    it. The portal compares that checksum with the newest release's. A portal started from a checkout is not offered
-    the release of its own version. It is still offered a newer version. The unpacked release stays in
-    `%LOCALAPPDATA%\bc250-windows-suite\portal\portal-update\` until the next one. Its zip and `SHA256SUMS` are
-    removed once it is installed.
+    version**. The installer keeps the checksum of the zip it installed from, in `build.sha256` beside the program. It
+    does so when the zip is next to the unpacked folder, as the install steps and the portal's own update leave it.
+    The portal compares that checksum with the newest release's. A portal started from a checkout is not offered the
+    release of its own version. It is still offered a newer version. The unpacked release stays in
+    `%LOCALAPPDATA%\bc250-windows-suite\portal\portal-update\` until the next one. The installer removes its zip and
+    `SHA256SUMS` once the portal is installed.
 
-- **Outside the suite:** a tile has the orange dot too when a program outside the suite has a newer release. Its
-  popup names the program. Each is a program that an installed app installs in its newest version, so the app can install it now.
-  The portal shows what the app found the last time it looked, so open the app now and then. When you come back to
-  the portal, the tile follows. The tile leaves out the programs an app pins, such as shadPS4 and Xenia. A newer one
-  of those comes with a new version of the app, as an update above.
-- **Installed apps**, in the white box beside the **i**, says how many of the portal's apps are installed, for
-  example **12/27 installed**. An app that is not available anymore is not counted.
+- **Outside the suite:** a tile has the orange dot too when a program outside the suite has a newer release. Its popup
+  names the program. Each is a program that one of your apps installs in its newest version, so the app can install it
+  now. The portal shows what the app found the last time it looked, so open the app now and then. When you come back
+  to the portal, the tile follows. The tile leaves out the programs an app pins, such as shadPS4 and Xenia. A newer
+  one of those comes with a new version of the app, as an update above.
+- **Installed apps**, in the white box beside the **i**, says how many of the portal's apps you have, for
+  example **12/27 installed**. The number leaves out an app that is not available anymore.
 - **The status**, the line over the symbols, has three parts:
 
     - The first part shows the weather's symbol, the place, the temperature and the sky. It needs a place chosen
@@ -308,25 +315,23 @@ that install, the Development tab's tile opens it too.
     - The third part shows the day, the date (month/day/year) and the time with its time zone. The portal reads
       them every second. **Clock** on the Settings page sets how the time reads.
 
-    Nothing is read while the portal is minimized. The GPU's load is Windows' own, as Task Manager shows it. It
+    The portal reads nothing while it is minimized. The GPU's load is Windows' own, as Task Manager shows it. It
     counts the busiest part of the GPU, with every program's share added up. The GPU's temperature comes from its
-    driver. The CPU's temperature comes from the board's own GPU driver, every six seconds. With another driver the CPU
-    part has no temperature. A value the board does not report is left out of the line.
+    driver. The CPU's temperature comes from the board's own GPU driver. With another driver, the CPU part has no
+    temperature. The line leaves out a value the board does not report.
 
 - **Install all updates**, a symbol at the top, is active when the notice names any app. It is orange then, and gray
-  when there is nothing to update. An orange badge on it says how
-  many, and its tooltip says what it does. Click it to install them all, updates and reinstalls, one after the
-  other. The portal asks once, with the list. It warns when one of them changes the board. The next one waits until the one before has ended. While the batch runs, the badge shows which one of how many it is at, for
-  example **2/5**. When one install fails, the others go on. At the end, the portal names those that failed,
-  and Install in their tiles' menus tries again. When an installer does not end, **Refresh**
-  can stop waiting. That stops the rest of the batch too.
-- **Install all apps**, a symbol at the top, is active when the open category has apps that are not installed yet.
-  It is orange then, and gray when every app of the category is installed.
-  Its tooltip says how many. Click it to install them one after the other, the same way as **Install all updates**.
-  You get one question with the list and the board warning. The badge
-  shows which one of how many. The symbol is grayed out once every app of the category is installed. So a portal
-  installed for the first time fills a category with one click. On the Development tab it is always grayed out,
-  since that tab holds no apps.
+  when there is nothing to update. An orange badge on it says how many, and its tooltip says what it does. Click it to
+  install them all, updates and reinstalls, one after the other. The portal asks once, with the list. It warns when one
+  of them changes the board. The next one waits until the one before has ended. While the batch runs, the badge shows
+  which one of how many it is at, for example **2/5**. When one install fails, the others go on. At the end, the
+  portal names those that failed, and Install in their tiles' menus tries again. When an installer does not end,
+  **Refresh** can stop waiting. That stops the rest of the batch too.
+- **Install all apps**, a symbol at the top, is active when the open category has apps you do not have yet. It is
+  orange then, and gray when you have every app of the category. Its tooltip says how many. Click it to install them
+  one after the other, the same way as **Install all updates**. You get one question with the list and the board
+  warning. The badge shows which one of how many. So you can fill a category with one click after you install the portal
+  for the first time. On the Development tab it is always gray, since that tab holds no apps.
 - **Files**, a symbol at the top, opens Explorer on your home folder.
 - **Steam**, a symbol at the top, opens Steam. Without Steam, the portal says so and opens nothing.
 - **Discord**, a symbol at the top, opens Discord in a maximized window of Brave Browser. Brave Browser must be
@@ -348,16 +353,17 @@ that install, the Development tab's tile opens it too.
   the portal says so and opens nothing.
 
 - **✕ Exit**, the symbol in the top right corner, closes the portal, as B and Escape do. See **Exiting** above.
-- **– Minimize**, left of **✕ Exit**, hides the portal in the system tray, next to the clock on the taskbar.
-  The portal's icon shows there while it is hidden. Click that icon to bring the portal back. Starting the
-  portal again from the menu or the Desktop brings it back too. Right-click the icon for **Show the portal**
-  and **Exit**. While the portal is hidden, its music waits. It reads no status, batteries or weather until it
-  comes back. On a desktop without a system tray, the portal goes to the taskbar instead.
+- **– Minimize**, left of **✕ Exit**, hides the portal in the system tray, next to the clock on the taskbar. The
+  portal's icon shows there while it is hidden. Click that icon to bring the portal back. Starting the portal again
+  from the menu or the Desktop brings it back too. Right-click the icon for **Show the portal** and **Exit**. While
+  the portal is hidden, its music waits. It reads no status, batteries or weather until it comes back. On a desktop
+  without a system tray, the portal goes to the taskbar instead.
 - **☰ Settings** is the symbol at the top right. The ☰ button on the controller opens the page too. That button is
   Start, or Options on a PlayStation controller. The Settings page takes the place of the category strip and the
   tiles, under the same header. It holds the twelve settings below, as pills in rows of five. Hold the pointer over a
-  pill to read what it does. On a small screen, the page scrolls and follows the focus. Move between the settings
-  with the arrow keys, the d-pad or the joystick. Press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
+  pill to read what it does. On a small screen, the page scrolls and follows the focus. Move between the settings with
+  the arrow keys, the d-pad or the joystick. Press A or Enter to change one. Press B, Escape or ☰ again to go back to
+  the apps.
 - **Icons on Desktop**, on the Settings page, says Yes or No. Click it to switch. When it is on, every installed app
   has an icon on the Desktop. When it is off, only the portal's icon is there, and you start the apps from the
   portal. The apps stay in the Start menu either way. The first time the portal starts with app icons on the
@@ -430,16 +436,15 @@ that install, the Development tab's tile opens it too.
     icons stand out. Move it down to see more of the picture. The window changes while you move the slider, and the
     portal remembers it.
 
-    The portal keeps a copy of your picture in `%LOCALAPPDATA%\bc250-windows-suite\portal\`, so you may move
-    or delete the original. It saves that copy as WebP at quality 85 when it can, and as the file itself when it
-    can't. A WebP picture is copied as it is. The portal's `--purge` removes the copy. It leaves your wallpaper
-    folder alone.
+    The portal keeps a copy of your picture in `%LOCALAPPDATA%\bc250-windows-suite\portal\`, so you may move or delete
+    the original. It saves that copy as WebP at quality 85 when it can, and as the file itself when it can't. It
+    copies a WebP picture as it is. The portal's `--purge` removes the copy. It leaves your wallpaper folder alone.
 
 - **Particles**, on the Settings page, says Yes or No. Click it to switch. With Particles on, small orange
   particles fall behind the portal's main view. Each one glows and pulls a tail of smoke. They move 20 times a
   second, only while the portal has the focus. A game takes the focus, so they stand still while you play. The
-  portal remembers the choice. The pill is No and grayed out in another theme than Gunmetal. It is also grayed out
-  while a wallpaper shows. Your choice comes back with Gunmetal and without a wallpaper.
+  portal remembers the choice. In another theme than Gunmetal, the pill says No and is gray. It is also gray while a
+  wallpaper shows. Your choice comes back with Gunmetal and without a wallpaper.
 
 - **Particles II**, on the Settings page, says Yes or No. Click it to switch. With Particles II on, glowing orange
   particles in different sizes drift behind the portal's main view. They follow the controller as you move it:
@@ -476,14 +481,13 @@ that install, the Development tab's tile opens it too.
     3. Press **Search**.
     4. Pick the right place from the list, then press **Use this place**.
 
-    The status then starts with the weather, before the loads. It shows a symbol, the place's
-    name, the temperature and the sky. The symbol is a sun or moon, clouds, fog, rain, snow or thunder. Hover over
-    the weather to see the wind and the humidity too. Click the weather to open the forecast for the place at
-    [Yr](https://www.yr.no/en) in Brave Browser. Brave Browser must be installed.
-    Without it, the portal says so. The portal gets the weather again every 30 minutes while it is
-    not minimized. **Update the weather now** asks at once. When Open-Meteo cannot be reached, the last weather
-    stays, and its tooltip says why. **No weather** removes it, and nothing goes to Open-Meteo anymore. Until you
-    choose a place, the portal sends nothing. See [Privacy](privacy.md).
+    The status then starts with the weather, before the loads. It shows a symbol, the place's name, the temperature
+    and the sky. The symbol is a sun or moon, clouds, fog, rain, snow or thunder. Hover over the weather to see the
+    wind and the humidity too. Click the weather to open the forecast for the place at [Yr](https://www.yr.no/en) in
+    Brave Browser. Brave Browser must be installed. Without it, the portal says so. The portal gets the weather again
+    every 30 minutes while it is not minimized. **Update the weather now** asks at once. When the portal cannot reach
+    Open-Meteo, the last weather stays, and its tooltip says why. **No weather** removes it, and nothing goes to
+    Open-Meteo anymore. Until you choose a place, the portal sends nothing. See [Privacy](privacy.md).
 
 - **Touchpad**, on the Settings page, shows the speed. It sets how fast the touchpad of a DualShock 4 or a DualSense
   moves the mouse pointer. Click it for the next speed. The steps are 50, 75, 100, 125 and 150 %, then 50 again. At
@@ -513,9 +517,9 @@ that install, the Development tab's tile opens it too.
       moment
     - the OS, with its version
 
-    The portal asks Windows for it all each time the window opens, which takes a few seconds. What a system does not
-    report is left out. **Copy** puts it all on the clipboard as text, for an issue or a forum post. It holds nothing
-    personal. It has no host or user name, no serial numbers, and no MAC or IP addresses.
+    The portal asks Windows for it all each time the window opens, which takes a few seconds. The window leaves out
+    what a system does not report. **Copy** puts it all on the clipboard as text, for an issue or a forum post. It
+    holds nothing personal. It has no host name or username, no serial numbers, and no MAC or IP addresses.
 
 ## Install
 
@@ -535,23 +539,27 @@ What it installs:
 | `BC250 Windows Suite.lnk`, while **Start at login** is on | Your Startup folder | Windows starts what is there when you sign in. The uninstaller removes it |
 
 To uninstall, run the release's `install.ps1 --uninstall`. [Install](install.md) says where it is. Close the portal
-first. This removes the portal, its shortcuts, Board Test and Quickfix. It keeps the settings and the wallpaper. Add
-`--purge` to remove those too. First it asks about each other suite app that is installed:
+first. This removes the portal, its shortcuts, Board Test and Quickfix. It keeps the settings, the wallpaper, the
+music track and the log. Add `--purge` to remove those too. First it asks about each other suite app that is installed:
 
 - `y` uninstalls it
 - `s` skips it, so it stays installed
 - `c` cancels the whole uninstall before anything is removed
 
 The list has every app this portal lists. It also has the apps an earlier portal installed that this one no longer
-lists, such as an app dropped from the suite. Each one is removed with its own uninstaller, from the release the
-portal kept for it. An app installed without the portal has no such release, so the list leaves it out. Those apps
-keep their own settings, also with `--purge`. Of what the portal remembers, only the records of the apps you kept
-stay, with the release each one's uninstaller needs. The wallpaper and the music track stay beside them. The
-download of the portal's last update goes. With no other suite app left, the apps' shared cache of upstream
-versions goes too. To remove the whole suite at once, use `--uninstall --all`. It first shows a warning that names
-every app it will remove. Then it asks one question instead of one per app. With `--purge`, the apps' own
-settings, history and results go as well. Without a console window to answer in, `--uninstall` asks nothing and
-the other apps stay, and the installer names them. `--uninstall --all` then removes nothing.
+lists, such as an app dropped from the suite. Its own uninstaller removes each one, from the release the portal kept
+for it. An app installed without the portal has no such release. When you choose `y` for it, the uninstaller says so
+and the app stays. Remove it with its own `install.ps1 --uninstall`. The list leaves out an app without such a release
+that this portal no longer lists. The apps you remove keep their own settings, also with `--purge`.
+
+Without `--purge`, the portal keeps only part of what it remembers. The records of the apps you kept stay, with the
+release each one's uninstaller needs. The wallpaper and the music track stay beside them. The download of the portal's last update goes. With no
+other suite app left, the apps' shared cache of upstream versions goes too.
+
+To remove the whole suite at once, use `--uninstall --all`. It first shows a warning that names every app it will
+remove. Then it asks one question instead of one per app. With `--purge`, the apps' own settings, history and results
+go as well. Without a console window to answer in, `--uninstall` asks nothing. The other apps stay, and the installer
+names them. `--uninstall --all` then removes nothing when there are other apps.
 
 When nothing of the suite is installed, the uninstaller says so and removes nothing. It does not ask for an
 administrator. Each app's own `install.ps1 --uninstall` does the same when the app is not installed.
@@ -578,12 +586,12 @@ Uninstalling an app removes the app. Two things stay on purpose:
 
 An app keeps its settings in `%APPDATA%\bc250-windows-suite\<app>.ini`. It keeps its log and results in
 `%LOCALAPPDATA%\bc250-windows-suite\<app>`. Each app's `install.ps1 --uninstall --purge` removes them. The portal's
-`--purge` does so for the portal.
+`--purge` removes the portal's settings, what it remembers and its log.
 
 ## Development
 
-Run the portal straight from the checkout with `run.ps1`. It uses the development venv from
-[Set up and test](development/index.md#set-up-and-test):
+Run the portal straight from the checkout with `run.ps1`. It uses the development venv from [Set up and
+test](development/index.md#set-up-and-test):
 
 ```powershell
 portal\run.ps1             # from the repository's root
@@ -610,8 +618,8 @@ describes its fields. CI checks these rules with
   it pins. An app patch release needs at least a portal patch release. An app minor release needs at least a portal
   minor release, and so on. An added, removed or withdrawn app needs at least a minor portal release.
 - **Withdrawn releases.** `withdrawn = "<reason>"` in an app's entry withdraws its pinned release, as
-  [Withdrawing a release](#withdrawing-a-release) describes. It is not for the required apps, Board Test and
-  Quickfix, which are always installed.
+  [Withdrawing a release](#withdrawing-a-release) describes. It is not for Board Test and Quickfix, the required apps,
+  which the portal always has.
 - **Required apps.** `required = true` marks an app that the portal installs with itself and lists without
   Uninstall. These are Board Test, with the key `check`, and Win Quickfix. Board Test is always the first tile. A
   portal release bundles the pinned release of each one.
@@ -639,14 +647,14 @@ To release one app by hand and pin it in the portal, follow these steps:
    builds `<tag>.zip` and `SHA256SUMS` with
    [`tools/build_release.py`](https://github.com/RobertoTorino/bc250-windows/blob/main/tools/build_release.py).
    The zip holds the app's program, `install.ps1`, `LICENSE`, the third-party notices and the app's wiki chapter.
-   It is built on Windows only.
+   The tool builds it on Windows only.
 3. Run `.venv-windows/Scripts/python.exe tools/pin_app.py <tag>`. It sets the tag and checksum in `apps.toml`.
 4. Bump `portal/VERSION` as `tools/check_manifest.py` asks. List the app release in the portal CHANGELOG.
-5. Test the pinned app releases together on a BC-250, as
-   [Testing a portal release before its tag](#testing-a-portal-release-before-its-tag) describes. Then commit steps 3
-   and 4, push, and tag with `tools/tag-release.sh win-portal-v<x.y.z>`. That release is a zip with the portal's
-   program `Windows-Suite.exe` and `install.ps1`. `tools/build_release.py` builds it on Windows only, because
-   PyInstaller builds for the system it runs on.
+5. Test the pinned app releases together on a BC-250, as [Testing a portal release before its
+   tag](#testing-a-portal-release-before-its-tag) describes. Then commit steps 3 and 4, push, and tag with
+   `tools/tag-release.sh win-portal-v<x.y.z>`. That release is a zip with the portal's program `Windows-Suite.exe` and
+   `install.ps1`. `tools/build_release.py` builds it on Windows only, because PyInstaller builds for the system it
+   runs on.
 6. Once `release.yml` has published it, it is GitHub's **Latest** release. Users download the portal there, as
    [The releases on GitHub](development/releases.md#the-releases-on-github) describes.
 
@@ -678,13 +686,14 @@ For a release by hand, follow these steps before the portal tag:
 
 1. Bump the portal (step 4) and commit. You do not need to push for this test.
 2. Run `tools\check-release.ps1 local`. It starts the portal from this checkout, through `portal\run.ps1`. That is
-   this portal version, with its new pins in `apps.toml`. It installs the apps from their pinned releases. It
-   refuses a download unless its checksum matches the pin. A checkout has no built program, so the installed portal
-   stays in its place. When the portal closes, the test cleans up as a release's test does. The board's own install comes
-   back, with its Board Test and Quickfix. On a board without the suite, the apps the test installed go, with
-   what the portal remembered. `--keep` keeps what it installed.
-3. The apps whose pin changed show an orange dot and an orange **Update** in their menu. Update them, then open each one and
-   check that it starts and works. Afterward, the orange dots and the update count in the header are gone.
+   this portal version, with its new pins in `apps.toml`. It installs the apps from their pinned releases. It refuses
+   a download unless its checksum matches the pin. A checkout has no built program, so the installed portal stays in
+   its place. When the portal closes, the test cleans up as a release's test does. The board's own install comes back,
+   with its Board Test and Quickfix. On a board without the suite, the apps the test installed go, with what the
+   portal remembered. `--keep` keeps what it installed.
+3. The apps whose pin changed show an orange dot and an orange **Update** in their menu. Update them, then open each
+   one and check that it starts and works. Afterward, the header has no update count and the tiles have no orange
+   dots.
 4. When all is good, tag the portal (step 5). When something is wrong, fix the app and release a new patch version
    of it (steps 1 to 4). Nothing has reached users yet.
 
@@ -709,27 +718,27 @@ published release has none.
 A test cleans up after itself. On a board without the suite, the test marks what it installs as a test's. It
 removes that again when the portal closes. That covers the portal and the apps installed during the test. A
 board that had the suite installed gets it back. The test saves the installed portal and puts it back when the
-tested portal closes. The board's Board Test and Quickfix are installed again then, from the releases the test saved.
+tested portal closes. It then installs the board's Board Test and Quickfix again, from the releases it saved.
 `--keep` keeps what a test installed. Installing by hand afterward makes it the board's own.
 
 ```powershell
 tools\check-release.ps1 status            # what of the suite is installed, and whether a test put it there
 tools\check-release.ps1 restore           # put back the install a test went over, when the test did not
 tools\check-release.ps1 remove            # remove every app, the portal, Board Test and Quickfix; settings stay
-tools\check-release.ps1 remove --purge    # their settings, history and results too: nothing of the suite is left
+tools\check-release.ps1 remove --purge    # their settings, history and results too
 ```
 
 `remove` runs each part's own installer to remove it. The portal's installer then asks nothing. With everything
 removed, the apps' shared cache of upstream versions goes too, also when no portal was installed. `remove --purge`
 also removes the shared settings, such as the theme. Nexus Release Tool's **Remove suite** tab runs it in a
-PowerShell window. With its box **Also remove settings, history and results** ticked, it runs `remove --purge`.
+PowerShell window. With its box **Also remove settings, history and results** checked, it runs `remove --purge`.
 
 ### Withdrawing a release
 
-You withdraw a release that must not be used anymore with Nexus Release Tool.
-[Withdrawing a release](development/releases.md#withdrawing-a-release) has the steps. On a BC-250, **Test
-withdrawal** starts the portal from the checkout (`check-release.ps1 local`). The portal says that the app is not
-available anymore and removes it. Then it shows **App not available** on its tile.
+When nobody should use a release anymore, you withdraw it with Nexus Release Tool. [Withdrawing a
+release](development/releases.md#withdrawing-a-release) has the steps. On a BC-250, **Test withdrawal** starts the
+portal from the checkout (`check-release.ps1 local`). The portal says that the app is not available anymore and
+removes it. Then it shows **App not available** on its tile.
 
 ### Checking a release
 

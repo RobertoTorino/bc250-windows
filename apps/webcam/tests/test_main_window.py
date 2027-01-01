@@ -330,7 +330,7 @@ def test_allow_access_declined(make, qapp):
     settle(qapp, window)
     assert window.world.allowed == []                   # the app's own question: nothing asked of Windows
     window.world.yes = True
-    window.world.allow_answer = "Windows' prompt was declined: the camera still has no driver."
+    window.world.allow_answer = "Windows' prompt was declined. The camera still has no driver."
     window.allow_button.click()
     settle(qapp, window)
     assert window.world.warnings == [window.world.allow_answer] and window.allow_button.isEnabled()

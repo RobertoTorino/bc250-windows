@@ -1,3 +1,16 @@
+Changelog: 01-01-2027 18:41:06
+
+Fixed. The text of the app's window, its installer, its README and its wiki chapter is rewritten in short, plain
+sentences. No label is renamed. Corrected: the installer and the wiki did not say that --purge also removes the log, and
+that an uninstall without it keeps the log. The window and the wiki said that a drive needs a drive letter for
+the speed test, but a folder it is mounted in also does, and the wiki said the same of Free space. The
+tooltip of Free space said that no volume has a drive letter or folder, but it also shows when Windows cannot read one.
+Without a health log, the tooltip of Health said that the drive reports no value the app knows, but it is Windows that
+did not give the log. The wiki said that the test file goes to the first drive letter or folder, but the app tries the
+deepest folder first. It said that the drive you see always has an amber frame, but it has none when it is the only
+drive. It said that the app keeps no values of the drives, but the log names each drive's model and health and the
+measured speeds. Nothing the app does has changed. No test changed.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

@@ -227,7 +227,7 @@ def download(url: str, dest: Path, sha256: str = "", progress: Progress | None =
         _pause(RETRY_PAUSE, cancelled)
     if sha256 and digest.hexdigest() != sha256.lower():
         part.unlink(missing_ok=True)
-        raise HelixError(("{0}: checksum mismatch, the download is not the file HelixSR expects. "
+        raise HelixError(("{0}: The checksum is wrong. The download is not the file HelixSR expects. "
                           "Nothing was kept.").format(name))
     part.replace(dest)
     return dest
@@ -325,7 +325,7 @@ def find_release_dir(extracted: Path) -> Path:
     for child in sorted(p for p in extracted.iterdir() if p.is_dir()):
         if (child / SETUP_SCRIPT).is_file():
             return child
-    raise HelixError("No {0} in {1}: not a HelixSR release.".format(SETUP_SCRIPT, extracted))
+    raise HelixError("No {0} in {1}. This is not a HelixSR release.".format(SETUP_SCRIPT, extracted))
 
 
 def extract_zip(archive: Path, dest: Path) -> Path:
@@ -380,21 +380,21 @@ def unpack_dxc(archive: Path, helix_data: Path) -> None:
     """bin/x64/* of Microsoft's zip (which stores Windows paths) to <data>/dxc, as helixsr-setup.ps1 does."""
     prefix = "bin/x64/"
     if not _unpack(archive, helix_data / "dxc", lambda name: name[len(prefix):] if name.startswith(prefix) else ""):
-        raise HelixError("the shader compiler archive has no bin/x64 folder")
+        raise HelixError("The shader compiler archive has no bin/x64 folder")
 
 
 def unpack_python(archive: Path, helix_data: Path) -> None:
     """python.org's embeddable package to <data>/python, as helixsr-setup.ps1 unpacks it."""
     _unpack(archive, helix_data / "python")
     if not portable_python_present(helix_data):
-        raise HelixError("the embeddable Python archive did not produce python\\python.exe")
+        raise HelixError("The embeddable Python archive did not produce python\\python.exe")
 
 
 def unpack_numpy(archive: Path, helix_data: Path) -> None:
     """numpy's wheel (a zip) into <data>/python, beside the embeddable Python, as helixsr-setup.ps1 unpacks it."""
     _unpack(archive, helix_data / "python")
     if not numpy_present(helix_data):
-        raise HelixError("the numpy wheel did not produce python\\numpy")
+        raise HelixError("The numpy wheel did not produce python\\numpy")
 
 
 def needed_pins(pins: dict[str, Pin], helix_data: Path, dlss_file: Path | None) -> list[Pin]:
@@ -542,7 +542,7 @@ class SetupWorker(QThread):
         self._say("Extracted to {0}".format(release_dir))
         if not is_hlx(release_dir / HLX_DIR / HLX_DLL):
             raise HelixError("The release has no HLX FSR 4 ({0}/{1}).".format(HLX_DIR, HLX_DLL))
-        self._say("HLX FSR 4 comes built in the release. Now HLX DLSS's network, for HelixSR Scaler.")
+        self._say("HLX FSR 4 comes built in the release. HLX DLSS's network, for HelixSR Scaler, is next.")
         try:
             self._prerequisites_and_build(release, release_dir)
         except Aborted:
@@ -561,7 +561,7 @@ class SetupWorker(QThread):
         needed = needed_pins(pins, req.helix_data, req.dlss_file)
         unparsed = [k for k in ("dlss", "dxc", "python", "numpy") if k not in pins]
         if unparsed:
-            self._say("Could not read the pinned source(s) for {0} from the setup scripts.".format(", ".join(unparsed)))
+            self._say("Could not read the pinned downloads for {0} from the setup scripts.".format(", ".join(unparsed)))
         downloads: dict[str, Path] = {}
         if needed:
             self.stage.emit("Downloading {0} in parallel".format(", ".join(p.label for p in needed)))
@@ -605,7 +605,7 @@ class SetupWorker(QThread):
         if self._cancelled():
             raise Aborted("cancelled")
         if code != 0:
-            raise HelixError("{0} exited with code {1}. See the output above.".format(BUILDER, code))
+            raise HelixError("{0} exited with code {1}. See the output on the Setup page.".format(BUILDER, code))
 
     def _stream(self, command: list[str], cwd: Path, env: dict[str, str], name: str) -> int:
         """Runs *command* with its output in the log, with no console window."""

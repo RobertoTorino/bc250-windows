@@ -63,7 +63,7 @@ def test_a_ps4_cameras_firmware_is_refused(monkeypatch):
 
 
 def test_a_missing_file_says_so(tmp_path):
-    with pytest.raises(firmware.FirmwareError, match="could not be read"):
+    with pytest.raises(firmware.FirmwareError, match="could not read the file"):
         firmware.take(tmp_path / "gone.bin", tmp_path)
 
 

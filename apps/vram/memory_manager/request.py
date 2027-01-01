@@ -124,6 +124,6 @@ def apply(value: str, says: Callable[[], str] = status, partition=efi_partition)
                 raise
     except (OSError, subprocess.SubprocessError) as error:
         print(error, file=sys.stderr)
-        applog.result(f"The VRAM split could not be asked for: {getattr(error, 'strerror', None) or error}.", logging.ERROR)
+        applog.result(f"The app could not ask for the VRAM split: {getattr(error, 'strerror', None) or error}.", logging.ERROR)
         return NOT_WRITTEN
     return DONE

@@ -23,7 +23,7 @@ from bc250_core.widgets import hint_label
 from . import saves, style
 from .saves import Save, SaveError
 
-RUNNING = "Xenia is running. Close it before you change a save, because it would write its own copy over the change."
+RUNNING = "Xenia is running. Close it before you change a save, or it writes its own copy over the change."
 GAME, SAVE, FOLDER, SIZE, SAVED = range(5)
 
 
@@ -60,10 +60,10 @@ class SavesPage(QWidget):
                                                              "folder")
         self.import_button.clicked.connect(self.on_import)
         self.export_button = QPushButton("Export…")
-        self.export_button.setToolTip("Save the selected saves as one .zip, to keep or to share")
+        self.export_button.setToolTip("Write the selected saves to one .zip, to keep or to share")
         self.export_button.clicked.connect(self.on_export)
         self.delete_button = QPushButton("Delete…")
-        self.delete_button.setToolTip("Delete the selected saved games from Xenia's content folder, after it asks")
+        self.delete_button.setToolTip("Delete the selected saved games from Xenia's content folder. The app asks first")
         self.delete_button.clicked.connect(self.on_delete)
         self.space = QLabel()
         buttons = QHBoxLayout()
@@ -94,10 +94,10 @@ class SavesPage(QWidget):
         self.saves = saves.find_saves(self.home)
         titles = self.titles()
         place = saves.save_folder(self.home)
-        self.hint.setText("An XBOX 360 game keeps each saved game as a folder in Xenia's content folder, under a "
-                          f"profile: {escape(private(place or saves.content_folder(self.home)))}. Nothing is changed "
-                          "while Xenia runs." + ("" if place else " Xenia has no profile yet: start it once to make "
-                                                                  "one."))
+        self.hint.setText("An XBOX 360 game keeps each saved game as a folder, under a profile in Xenia's content "
+                          f"folder. That is {escape(private(place or saves.content_folder(self.home)))}. The app "
+                          "changes nothing while Xenia runs." + ("" if place else " Xenia has no profile yet. Open "
+                                                                 "Xenia settings and make one."))
         self.table.blockSignals(True)
         self.table.setRowCount(len(self.saves))
         for row, save in enumerate(self.saves):
@@ -173,10 +173,10 @@ class SavesPage(QWidget):
             return
         place = saves.save_folder(self.home)
         there = [name for name in names if (place is not None and place.joinpath(*name.split('/')).exists())]
-        if there and not self._ask("Import saves", f"{len(there)} save(s) in {file.name} are on the disk "
-                                                   "already:\n\n" + "\n".join(f"  {name}" for name in there[:10])
+        if there and not self._ask("Import saves", f"Replace {len(there)} save(s) on the disk?\n\n"
+                                                   + "\n".join(f"  {name}" for name in there[:10])
                                                    + ("\n  …" if len(there) > 10 else "")
-                                                   + "\n\nReplace them with the ones in the file?"):
+                                                   + f"\n\nThe ones in {file.name} take their place."):
             self._say("Nothing was imported.")
             return
         self._do(lambda: saves.import_saves(self.home, file))

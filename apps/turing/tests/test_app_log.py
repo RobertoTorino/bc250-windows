@@ -41,7 +41,7 @@ def test_the_screen_comes_and_goes(log, make):  # noqa: F811
     for _ in range(3):
         link.state_changed.emit(State("error", FOUND, message="Access is denied"))
     assert log() == [
-        line("RESULT", "No screen is found."),
+        line("RESULT", "No screen found."),
         line("RESULT", f"The screen is connected on COM3: {screen.TURING_35.name}"),
         line("RESULT", "The screen on COM3: Access is denied", "ERROR")]
 
@@ -64,7 +64,7 @@ def test_the_settings(log, make, monkeypatch):  # noqa: F811
         line("CHANGE", "Brightness: 70 %"), line("ACTION", "Turn the screen off"),
         line("CHANGE", "Start with Windows: on"), line("CHANGE", "Text at the top: changed"),
         line("CHANGE", "Theme: Console"), line("CHANGE", "Clock: 12-hour"),
-        line("RESULT", "The shortcut could not be changed: Access is denied", "ERROR")]
+        line("RESULT", "The app could not change the shortcut: Access is denied", "ERROR")]
     assert "Robin" not in "".join(lines)
 
 
@@ -77,5 +77,5 @@ def test_the_weather_without_its_place(log, make, qapp):  # noqa: F811
     window.update_weather()
     assert wait_until(qapp, lambda: window.weather is not None)
     lines = log()
-    assert line("RESULT", "The weather: Open-Meteo cannot be reached. Check the network.", "WARNING") in lines
-    assert lines[-1] == line("RESULT", "The weather is read.") and "Berlin" not in "".join(lines)
+    assert line("RESULT", "The weather: The app cannot reach Open-Meteo. Check the network.", "WARNING") in lines
+    assert lines[-1] == line("RESULT", "The app has the weather now.") and "Berlin" not in "".join(lines)

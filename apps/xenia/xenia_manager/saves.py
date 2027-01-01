@@ -170,7 +170,7 @@ def zip_saves(file: Path) -> list[str]:
     except (OSError, zipfile.BadZipFile) as error:
         raise SaveError(f"{file.name} could not be read as a .zip: {error}") from error
     if not found:
-        raise SaveError(f"{file.name} holds no XBOX 360 save: no <game's code>/{SAVED_GAME}/<save> folder is in it.")
+        raise SaveError(f"{file.name} holds no XBOX 360 save. No <game's code>/{SAVED_GAME}/<save> folder is in it.")
     return sorted(found)
 
 

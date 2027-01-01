@@ -7,7 +7,8 @@
 
 # Win Vita3K Manager
 
-Plays PS Vita games with Vita3K. It installs a pinned build, and installs your PS Vita firmware and games through it.
+Win Vita3K Manager plays PS Vita games with Vita3K. It installs a pinned build of Vita3K. It also installs your PS Vita
+firmware and games through Vita3K.
 
 How to install and use it: [Win Vita3K Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/vita3k/).
 

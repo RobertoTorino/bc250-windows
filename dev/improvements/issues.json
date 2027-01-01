@@ -1,0 +1,317 @@
+{
+ "next": 1,
+ "apps": [
+  {
+   "number": 0,
+   "name": "BC250 Windows Suite",
+   "description": "The suite's portal. In one window, it installs, opens, updates and removes the suite's apps.",
+   "issues": []
+  },
+  {
+   "number": 1,
+   "name": "Win shadPS4 Manager",
+   "description": "Plays PS4 games with the shadPS4 emulator. It installs the newest nightly, finds your games and unpacks them from .pkg files.",
+   "issues": []
+  },
+  {
+   "number": 2,
+   "name": "Win Xenia Manager",
+   "description": "Plays XBOX 360 games with Xenia Canary. It installs a pinned build and finds your games.",
+   "issues": []
+  },
+  {
+   "number": 3,
+   "name": "Win PCSX2 Manager",
+   "description": "Plays PS2 games with PCSX2. It installs a pinned build, takes your PS2 BIOS and finds your games.",
+   "issues": []
+  },
+  {
+   "number": 4,
+   "name": "Win PPSSPP Manager",
+   "description": "Plays PSP games with PPSSPP. It installs a pinned release and finds your games.",
+   "issues": []
+  },
+  {
+   "number": 5,
+   "name": "Win RPCS3 Manager",
+   "description": "Plays PS3 games with RPCS3. It installs a pinned build and your PS3 firmware, and finds your games.",
+   "issues": []
+  },
+  {
+   "number": 6,
+   "name": "Win Vita3K Manager",
+   "description": "Plays PS Vita games with Vita3K. It installs a pinned build, and installs your PS Vita firmware and games through it.",
+   "issues": []
+  },
+  {
+   "number": 7,
+   "name": "Win SFTP Manager",
+   "description": "Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host.",
+   "issues": []
+  },
+  {
+   "number": 8,
+   "name": "Win Password Manager",
+   "description": "Makes a random password of 8 or 15 characters, with a capital letter, a small letter, a number and a special character. It keeps the password nowhere.",
+   "issues": []
+  },
+  {
+   "number": 9,
+   "name": "Win PlayStation Quiz",
+   "description": "Play a PlayStation quiz against the clock, and keep your scores and trophies.",
+   "issues": []
+  },
+  {
+   "number": 10,
+   "name": "Win DatStation",
+   "description": "PlayStation console history, system versions, region codes, user guides and news.",
+   "issues": []
+  },
+  {
+   "number": 11,
+   "name": "Win SSD Check",
+   "description": "The health, power cycles and power-on hours of the NVMe drives.",
+   "issues": []
+  },
+  {
+   "number": 12,
+   "name": "Win System Overlay",
+   "description": "A small always-on-top window with the live system values: CPU, GPU, memory, temperatures, network and disk.",
+   "issues": []
+  },
+  {
+   "number": 13,
+   "name": "Win Controller Manager",
+   "description": "The DualSense and DualSense Edge. It shows the battery and installs firmware updates from the official server over USB. It also handles the Edge's profiles, with a backup.",
+   "issues": []
+  },
+  {
+   "number": 14,
+   "name": "Win Screen Manager",
+   "description": "CPU, GPU, memory and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5\"), with the time, the date and the weather, in your own theme and colors.",
+   "issues": []
+  },
+  {
+   "number": 15,
+   "name": "Win BIOS Reader",
+   "description": "The BIOS settings as the setup screen shows them, hidden menus included. Stock or modded BIOS. Read-only.",
+   "issues": []
+  },
+  {
+   "number": 16,
+   "name": "Win Upscaler Manager",
+   "description": "Deploy HelixSR into games. HelixSR is an FSR 3.1 drop-in upscaler with DLSS-style networks.",
+   "issues": []
+  },
+  {
+   "number": 17,
+   "name": "Win XB Remote Play",
+   "description": "Stream your XBOX (Remote Play) or games from XBOX Cloud Gaming to the board, signed in with your Microsoft account.",
+   "issues": []
+  },
+  {
+   "number": 18,
+   "name": "EFI Bootloader",
+   "description": "Gives the CPU its frequency steps and idle states, and keeps a log of the last 16 starts.",
+   "issues": []
+  },
+  {
+   "number": 19,
+   "name": "Win PS Remote Play",
+   "description": "Stream your PS4 or PS5 (Remote Play) to the board over your home network, with the board's controllers.",
+   "issues": []
+  },
+  {
+   "number": 20,
+   "name": "Win Board Test",
+   "description": "Read-only diagnostics of the board. Always installed.",
+   "issues": []
+  },
+  {
+   "number": 21,
+   "name": "Win KytyPS5 Manager",
+   "description": "Plays PS5 games with the KytyPS5 emulator. It installs a pinned build and finds your games.",
+   "issues": []
+  },
+  {
+   "number": 22,
+   "name": "Win Webcam Manager",
+   "description": "The PS5 HD Camera (CFI-ZEY1) as a webcam. It gives the camera its driver once, loads its firmware and shows its picture.",
+   "issues": []
+  },
+  {
+   "number": 23,
+   "name": "Nexus Dashboard for Windows",
+   "description": "One door to the tools for working on the suite. Its tiles start the development apps of the checkout.",
+   "issues": []
+  },
+  {
+   "number": 24,
+   "name": "Nexus Dashboard for Windows: Portal video tour",
+   "description": "Records the portal's video tour from the checkout. It runs about four minutes, with a voice and music, at 1080p or 4K.",
+   "issues": []
+  },
+  {
+   "number": 25,
+   "name": "Nexus Dashboard for Windows: Apps video tour",
+   "description": "Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K.",
+   "issues": []
+  },
+  {
+   "number": 26,
+   "name": "Nexus Dashboard for Windows: Convert icons",
+   "description": "Makes a category's icons from new images, and their copies in the suite's apps.",
+   "issues": []
+  },
+  {
+   "number": 27,
+   "name": "Nexus Dashboard for Windows: Close issues",
+   "description": "Shows the open issues on GitHub and closes the ones you check.",
+   "issues": []
+  },
+  {
+   "number": 28,
+   "name": "Nexus Dependencies for Windows",
+   "description": "Shows the Python packages and external tools of the suite's apps installed on this machine, which apps use them, and what is missing or needs an update.",
+   "issues": []
+  },
+  {
+   "number": 29,
+   "name": "Nexus Flight Recorder for Windows (now in Logwatch Manager)",
+   "description": "Writes down what this machine does, one line per second, so the minutes before a fault are there afterward.",
+   "issues": []
+  },
+  {
+   "number": 30,
+   "name": "Win Garbage Remover",
+   "description": "Finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes what you check.",
+   "issues": []
+  },
+  {
+   "number": 31,
+   "name": "Nexus Improvements for Windows",
+   "description": "Keeps the issues of every app of the suite: the open ones, the done ones and the ones another suite still needs.",
+   "issues": []
+  },
+  {
+   "number": 32,
+   "name": "Nexus Installer Tests",
+   "description": "Runs the suite's installer tests one at a time, with their live output and each one's result.",
+   "issues": []
+  },
+  {
+   "number": 33,
+   "name": "Nexus Release Tool",
+   "description": "The suite's release front end. It writes the versions, CHANGELOG entries, pins and portal bump of a release.",
+   "issues": []
+  },
+  {
+   "number": 34,
+   "name": "Nexus Sound Lab",
+   "description": "Makes and tries short sound effects for the suite's windows.",
+   "issues": []
+  },
+  {
+   "number": 35,
+   "name": "Nexus Remix Studio",
+   "description": "Mixes a voice with a synthesized background and saves the result as a sound file.",
+   "issues": []
+  },
+  {
+   "number": 36,
+   "name": "Nexus TTS",
+   "description": "Speaks an English text in a natural voice and saves the speech as a sound file.",
+   "issues": []
+  },
+  {
+   "number": 37,
+   "name": "Nexus Text Check for Windows",
+   "description": "Shows what the suite's text check finds, with the files worst first and their problems per check.",
+   "issues": []
+  },
+  {
+   "number": 38,
+   "name": "Nexus Website for Windows",
+   "description": "Writes an article that presents the portal and every app in it.",
+   "issues": []
+  },
+  {
+   "number": 39,
+   "name": "Nexus Dashboard for Windows: Test local apps",
+   "description": "Starts the portal and the apps from the checkout, so you can try them before their release.",
+   "issues": []
+  },
+  {
+   "number": 40,
+   "name": "window-manager",
+   "description": "Sets the windows of games and emulators: size, monitor, borderless full screen and display settings per game. A separate app, not in the suite yet.",
+   "issues": []
+  },
+  {
+   "number": 41,
+   "name": "Win Quickfix",
+   "description": "Small quickfixes for one job each. They install Board Test's optional tools, give PresentMon its access, and end a frozen game from the controller. Always installed.",
+   "issues": []
+  },
+  {
+   "number": 42,
+   "name": "Win Quickfix: Quickfix",
+   "description": "Shows the optional tools Board Test's tests use and which of them are there. It installs the missing ones.",
+   "issues": []
+  },
+  {
+   "number": 43,
+   "name": "Win Quickfix: Logging",
+   "description": "Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate.",
+   "issues": []
+  },
+  {
+   "number": 47,
+   "name": "Win Quickfix: Rescue",
+   "description": "Hold PS and Create on the controller to end a frozen game or restart the board.",
+   "issues": []
+  },
+  {
+   "number": 44,
+   "name": "Win Core Unlock",
+   "description": "Tells bad CPU cores apart from an unstable core unlock, before you keep the 8-core unlock.",
+   "issues": []
+  },
+  {
+   "number": 45,
+   "name": "Win GPU Driver",
+   "description": "Shows whether the GPU runs the suite's driver, and practices its install, restore points, backups and restarts.",
+   "issues": []
+  },
+  {
+   "number": 46,
+   "name": "Win Game Benchmark",
+   "description": "Runs a game's own benchmark five times on Windows and compares its frame rate with Bazzite's.",
+   "issues": []
+  },
+  {
+   "number": 48,
+   "name": "Win Game Loader",
+   "description": "Starts your PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games directly, without Steam or GOG Galaxy open.",
+   "issues": []
+  },
+  {
+   "number": 49,
+   "name": "Win Settings Manager",
+   "description": "Turns off parts of Windows that a game does not need, and puts them back.",
+   "issues": []
+  },
+  {
+   "number": 50,
+   "name": "bc250-windows-driver",
+   "description": "The owner's build of the Windows graphics driver for the BC-250: its patches, build script, install menu and wiki. A separate project, not in the suite.",
+   "issues": []
+  },
+  {
+   "number": 51,
+   "name": "Logwatch Manager",
+   "description": "Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once.",
+   "issues": []
+  }
+ ]
+}

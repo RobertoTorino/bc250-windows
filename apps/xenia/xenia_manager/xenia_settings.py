@@ -85,11 +85,11 @@ LICENSES = (("0", "None"), ("1", "Full version"), ("-1", "All licenses"))
 
 SETTINGS: tuple[Setting, ...] = (
     Setting("gpu", PICTURE, "Graphics", "GPU", ("gpu",), "any", CHOICE, GRAPHICS,
-            "How Xenia draws. Automatic picks Direct3D 12. Vulkan is the other way, for a game that shows errors."),
+            "What Xenia draws with. Automatic picks Direct3D 12. Vulkan is the other choice, for a game that shows errors."),
     Setting("scale", PICTURE, "Resolution scale", "GPU", ("draw_resolution_scale_x", "draw_resolution_scale_y"), "1",
             NUMBER, SCALES,
-            "The size Xenia draws the picture at, a multiple of the game's own (mostly 1280 × 720). A higher one "
-            "asks much more of the GPU, and breaks some games."),
+            "How large Xenia draws the picture, as a multiple of the game's own size. That size is usually "
+            "1280 × 720. A higher scale asks much more of the GPU, and breaks some games."),
     Setting("letterbox", PICTURE, "Keep the picture's shape", "Display", ("present_letterbox",), TRUE, SWITCH,
             tip="Bars beside or above the picture where the screen's shape differs. Off, Xenia stretches the "
                 "picture to fill the screen. A game's own Screen setting under Your games comes first."),
@@ -109,7 +109,7 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("achievements", CONSOLE, "Achievement messages", "UI", ("show_achievement_notification",), FALSE,
             SWITCH, tip="A message in the game when you win an achievement."),
     Setting("guide", CONSOLE, "Guide button to the game", "HID", ("guide_button",), TRUE, SWITCH,
-            tip="The controller's guide button, the XBOX 360's guide, reaches the game. Off, Steam keeps it."),
+            tip="The controller's guide button reaches the game as the XBOX 360's guide. Off, Steam keeps it."),
 )
 GROUPS = (PICTURE, SPEED, SOUND, CONSOLE)
 LETTERBOX = next(setting for setting in SETTINGS if setting.key == "letterbox")

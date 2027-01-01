@@ -51,9 +51,9 @@ def problem(path: Path) -> str:
         return f"{path.name} could not be read as a picture."
     width, height = size.width(), size.height()
     if width < MIN_WIDTH or height < MIN_HEIGHT:
-        return f"{path.name} is {width} x {height} pixels: smaller than {MIN_WIDTH} x {MIN_HEIGHT}."
+        return f"{path.name} is {width} x {height} pixels. That is smaller than {MIN_WIDTH} x {MIN_HEIGHT}."
     if abs(width / height - RATIO) > RATIO * RATIO_TOLERANCE:
-        return f"{path.name} is {width} x {height} pixels: not 16:9."
+        return f"{path.name} is {width} x {height} pixels. That is not 16:9."
     return ""
 
 

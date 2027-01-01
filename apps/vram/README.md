@@ -7,7 +7,7 @@
 
 # Win Memory Manager
 
-Shows how the board divides its memory between the GPU and Windows, and changes that split.
+Win Memory Manager shows how the board divides its memory between the GPU and Windows. It can also change that split.
 
 How to install and use it: [Win Memory Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/vram/).
 

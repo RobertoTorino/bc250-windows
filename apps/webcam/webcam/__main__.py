@@ -22,7 +22,7 @@ def bind(instance_id: str) -> int:
     try:
         driver.bind(instance_id)
     except driver.DriverError as error:
-        log.error(f"WinUSB was not installed on the camera's bootloader: {error}")
+        log.error(f"WinUSB was not installed on the camera's bootloader. {error}")
         return driver.FAILED
     log.info("WinUSB installed on the camera's bootloader.")
     return driver.BOUND

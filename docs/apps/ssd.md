@@ -4,26 +4,26 @@
 
 # Win SSD Check
 
-Win SSD Check shows how an NVMe drive is doing, on **Windows**. You see these values:
+Win SSD Check shows you how your NVMe drives are doing, on **Windows**. For each drive you see these things:
 
 - its **health**
 - its **free space**
 - its **power cycles**
 - its **power-on hours**
-- the drive's specs
+- its specs
 - whether the board lets it run at its full speed
 
-SSD Check only reads the drive. The speed test writes a test file and deletes it. Nothing on the drive changes, and
-the app needs no administrator rights.
+SSD Check only reads the drive, except in the speed test. That test writes a file and then deletes it. Nothing else
+on the drive changes. The app needs no administrator rights.
 
 | Value | What it shows | From the drive's health log |
 |---|---|---|
 | Health | how much of its rated life the drive has left, in percent | 100 minus "percentage used" |
 | Power cycles | how often the drive was turned on | "power cycles" |
-| Power-on hours | how long it has run in all. Hover it to see the years. | "power-on hours" |
+| Power-on hours | how long the drive has run in all. Hover over it to see the years. | "power-on hours" |
 
-SSD Check reads NVMe drives only. Windows gives a SATA drive's values to an administrator only. A SATA drive or a
-drive on USB is not listed.
+SSD Check reads NVMe drives only. Windows gives a SATA drive's values to an administrator only. The app does not list
+a SATA drive or a drive on USB.
 
 ## Install
 
@@ -45,57 +45,62 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # 
 powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings
 ```
 
+`--uninstall` also keeps the app's log. `--purge` removes the log too.
+
 It installs:
 
-- `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check\app`: the program, `Win-SSD-Check.exe`.
-- A Start-menu entry named Win SSD Check, in the BC250 Windows Suite folder, and a Desktop shortcut.
+- the program `Win-SSD-Check.exe`, in `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check\app`
+- a Start-menu entry named Win SSD Check, in the BC250 Windows Suite folder
+- a Desktop shortcut
 
 Install it again to update.
 
 ## Using it
 
-The window fills the screen, on a TV too. Work it with a mouse, a keyboard or a controller. It has two pages. Three
-symbols stand at the left of both pages:
+The window fills the screen, on a TV too. Work it with a mouse, a keyboard or a controller. It has two pages,
+**Drive** and **Speed**. Three symbols stand at the left of both pages:
 
-- **Refresh** reads the drives again. The app reads them when it opens and when you choose this, never by itself.
-- **The camera** saves the window with the values it shows now as a PNG. The file goes in your Pictures folder, in a
-  folder named Win SSD Check. The file's name holds the date and time, for example
-  `Pictures\Win SSD Check\Win SSD Check 2026-11-05 18-04-09.png`. Explorer opens on the folder with the new file
-  selected. The serial is never in the picture.
+- **Refresh**, two arrows in a circle, reads the drives again. The app reads them when it opens and when you
+  choose this. It never reads them by itself.
+- **The camera** saves a picture of the window, with the values it shows now. The picture is a PNG. It goes in your
+  Pictures folder, in a folder named Win SSD Check. Its name holds the date and time, for example
+  `Pictures\Win SSD Check\Win SSD Check 2026-11-05 18-04-09.png`. Explorer then opens the folder with the new file
+  selected. The serial number is never in the picture.
 - **i** says what the values mean.
 
 ### Drive
 
 | Box | What it shows |
 |---|---|
-| Health | the drive's health, see above. An orange frame means the drive reports a problem, or its rated life is used up. |
-| Free space | the space left on the drive's mounted volumes. Each volume counts once, also when it has a drive letter and a folder. Hover it to see the total size and how many volumes it counts. A drive without a drive letter shows a dash. |
+| Health | how much of its rated life the drive has left. An orange frame means the drive reports a problem, or its rated life is used up. |
+| Free space | the space left on the drive's volumes that have a drive letter or a folder. A volume that has both counts once. Hover over the box to see the total size and the number of volumes. A drive without a drive letter or a folder shows a dash. |
 | Size | the drive's size, in decimal units, as on its label |
-| Power-on hours | how long it has run in all |
+| Power-on hours | how long the drive has run in all |
 | Power-on days | the power-on hours in full days. A day not yet complete does not count, so 4,025 hours are 167 days. |
 | Power cycles | how often the drive was turned on |
 | Host reads | how much data the computer has read from the drive in all |
 | Host writes | how much data the computer has written to the drive in all |
 | Firmware | the version of the drive's firmware |
-| In Windows | the disk's number, as Disk Management gives it. Hover it for the name Windows gives the disk. |
+| In Windows | the disk's number, as Disk Management gives it. Hover over it for the name Windows gives the disk. |
 
 The buttons under the boxes:
 
-- **Drive 1**, **Drive 2** and so on choose the drive, with its model under the number. The drive you see has an amber
-  frame. With more than three drives there is one button, which goes to the next drive.
+- **Drive 1**, **Drive 2** and so on choose the drive. Each button shows the drive's model under the number. With more
+  than one drive, the drive you see has an amber frame. With more than three drives there is one button for all of
+  them. It goes to the next drive.
 - **Show serial** opens the drive's serial number in a small window. **Copy** copies it.
-- **Firmware page** opens the maker's firmware page, see below.
+- **Firmware page** opens the maker's firmware page. See [Firmware updates](#firmware-updates).
 
 The text at the bottom says what the drive reports, and when SSD Check read it:
 
 | Text | Meaning |
 |---|---|
 | No problems reported by the drive | the drive flags nothing |
-| The drive reports a problem | the drive itself flags the problem that follows, from the list below this table. Back up what you want to keep. |
+| The drive reports a problem | the drive itself flags the problem that the text names. The list below this table has them all. Back up what you want to keep. |
 | The drive's rated life is used up | the health is 0 %. Many drives keep working long after that, but make sure your backup is current. |
-| Partly read | Windows did not give the drive's health log this time. The other values still show. **Refresh** tries again. |
+| Partly read | Windows did not give the drive's health log this time. The values from that log show a dash. The other values still show. **Refresh** tries again. |
 | No NVMe drive found | Windows lists no NVMe drive |
-| The drives could not be read | Windows did not list the disks. The text says what it answered. |
+| The drives could not be read | Windows did not list the disks. The text says what Windows answered. |
 
 A drive can flag these problems:
 
@@ -114,30 +119,32 @@ Windows answers these questions for any user, without administrator rights:
 - Identify Controller, with the NVMe version
 - the PCIe link of the drive's controller and of the port it sits in
 
-SSD Check reads them each time it opens and on each refresh. An NVMe drive reports these values in the same way on
-every make. Windows' own reliability counters hold the same values, but they need administrator rights.
+SSD Check asks for them each time it opens and on each refresh. NVMe drives of every make report these values in
+the same way. Windows' own reliability counters hold the same values, but they need administrator rights.
 
 **Host reads** and **Host writes** come from the drive's own counters, in units of 512,000 bytes.
 
 ### Speed: the drive, the board and the measurement
 
 The **Speed** page answers whether the drive can run at its full speed in this board. The text at the bottom gives the
-answer in words.
+answer in words. These are the boxes:
 
 - **Interface** is NVMe with its version.
-- **Link now** is the PCIe generation and lanes the drive runs at now. Hover it to see what the drive could do.
+- **Link now** is the PCIe generation and the number of lanes the drive uses now. Hover over it to see what the drive
+  can do.
+- **Board link** is the fastest link the board's PCIe port offers. **Board at most** is about how many MB/s that link
+  carries. An orange frame around **Board link** means the port carries less than the drive can do. The board then
+  holds the drive back.
 
-- **Board link** is the most the board's PCIe port carries. **Board at most** is about how many MB/s that is. An orange
-  frame means the port carries less than the drive can do, so the board holds the drive back. Windows reports the
-  link of some ports only. Where it reports none, both boxes show a dash. **Link now** then still shows whether the
-  drive runs below its own fastest link.
+    Windows reports the link of some ports only. Where it reports none, both boxes show a dash. The tooltip of
+    **Link now** then still shows whether the drive runs below its own fastest link.
 
-    On the BC-250, the M.2 slot is a PCIe 2.0 x2 port. It carries at most about 1,000 MB/s. So the board holds a
-    PCIe 3.0 or 4.0 drive back there.
+    On the BC-250, the M.2 slot is a PCIe 2.0 x2 port. It carries at most about 1,000 MB/s. So the board holds
+    back a PCIe 3.0 or 4.0 drive there.
 
-- **Rated read** and **Rated write** are what the maker says the drive reads and writes, in MB/s. No drive reports it. So SSD Check
-  keeps a list from the makers' data sheets. It holds the NVMe drives of PCIe 3.0 and later. Where the maker rates
-  the capacities apart, the list gives each one its own speeds:
+- **Rated read** and **Rated write** are the speeds the maker gives for the drive, in MB/s. No drive reports them.
+  So SSD Check keeps a list from the makers' data sheets. The list holds these NVMe drives of PCIe 3.0 and later.
+  Where the maker gives each capacity its own speeds, the list does too:
 
     | Maker | Drive | Capacities |
     | --- | --- | --- |
@@ -164,8 +171,8 @@ answer in words.
     |  | P510 | 1TB |
     | SK hynix | Gold P31, Platinum P41 | 500GB, 1TB, 2TB |
 
-    A drive that is not in the list shows **Unknown**. The text at the bottom then says what its fastest link carries. A few
-    drives are left out on purpose, because their maker's rated speeds are not clear:
+    A drive that is not in the list shows **Unknown**. The text at the bottom then says what its fastest link
+    carries. The list leaves out a few drives on purpose, because their rated speeds are not clear:
 
     - the Crucial E100, because only shops give speeds
     - the Crucial P310 4TB and the P510 2TB
@@ -173,27 +180,31 @@ answer in words.
 
     Two brands always show Unknown:
 
-    - **Netac:** every Netac NVMe drive tells the system only its capacity ("Netac NVMe SSD 1TB"), never which
-      model it is. A 1TB Netac can be anything from a PCIe 3.0 NV3000 (3,100 MB/s read) to a PCIe 5.0 NV150HK
-      (13,000 MB/s). So SSD Check cannot know its rated speed. Netac's product pages list them per model.
-    - **CUSU:** its drives do tell their model ("CUSU CV3500Q 1TB"). But CUSU publishes no specifications, and
-      the speeds sellers list are not the maker's.
+    - **Netac:** every Netac NVMe drive tells the system only its capacity, never its model. It calls
+      itself, for example, "Netac NVMe SSD 1TB". A 1TB Netac can be anything from a PCIe 3.0 NV3000 (3,100 MB/s
+      read) to a PCIe 5.0 NV150HK (13,000 MB/s). So SSD Check cannot know its rated speed. Netac's product pages
+      list the speeds per model.
+    - **CUSU:** its drives do tell their model, such as "CUSU CV3500Q 1TB". But CUSU publishes no specifications.
+      The speeds that sellers list are not the maker's.
 
-- **Measured read** and **Measured write** are what the drive does in this board. Choose **Measure speed**, with no
-  game running. SSD Check writes a test
-  file of about 1 GB to the drive, reads it back and deletes it. This takes a few seconds. On a slow drive it writes
-  for at most ten seconds. The file goes in the app's own folder when that is on the drive
-  (`%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check`). Otherwise, it goes on the drive's first drive letter or folder
-  you can write to. SSD Check cannot measure a drive without a drive letter. The test needs about 2 GB of free space.
-  It writes random data and bypasses Windows' file cache, so the numbers are the drive's.
+- **Measured read** and **Measured write** are the speeds the drive reaches in this board. Close your game first, then
+  choose **Measure speed**. SSD Check writes a test file of about 1 GB to the drive, reads it back and deletes it. This
+  takes a few seconds. On a slow drive it writes for at most ten seconds.
 
-When the board holds the drive back, the measured speeds stay under what the board link carries. The maker's rated
-speed does not change that.
+    The test needs about 2 GB of free space. It writes random data and bypasses Windows' file cache, so the numbers
+    are the drive's.
+
+    The app's own folder is `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check`. The test file goes there when that
+    folder is on the drive. Otherwise, it goes to a folder or a drive letter of the drive that you can write to. SSD
+    Check cannot measure a drive that has neither.
+
+When the board holds the drive back, the measured speeds stay under what the board link carries. A higher rated speed
+does not change that.
 
 ### Firmware updates
 
-Windows has no catalog of drive firmware. **Firmware page** names the drive's maker, and opens the maker's
-firmware page in your browser. Then compare the newest firmware there with the **Firmware** box.
+Windows has no catalog of drive firmware. **Firmware page** names the drive's maker. It opens the maker's firmware page
+in your browser. Compare the newest firmware there with the **Firmware** box.
 
 | Maker | Page |
 |---|---|
@@ -202,9 +213,9 @@ firmware page in your browser. Then compare the newest firmware there with the *
 
 For another maker the button says **Search the web**. It searches for the drive's model and its firmware.
 
-SSD Check never installs firmware. The maker's tool does that. Back up first.
+SSD Check never installs firmware. The maker's tool does that. Back up your files first.
 
-The serial number shows only when you choose **Show serial**, and is never written to a log.
+The serial number shows only when you choose **Show serial**. The app never writes it to a log.
 
 ## From a terminal
 
@@ -217,21 +228,23 @@ The window opens once. A second launch brings the open window to the front.
 
 ## Files
 
-- `%APPDATA%\bc250-windows-suite\win-ssd-check.ini`: the settings. The app keeps no values of the drives.
+- `%APPDATA%\bc250-windows-suite\win-ssd-check.ini`: the settings. They hold no values of the drives.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check`: the speed test's file while the test runs.
-- `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check\win-ssd-check.log`: the app's log. It never has a serial number.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-ssd-check\win-ssd-check.log`: the app's log. It names each drive's model and
+  health, and the speeds you measured. It never has a serial number.
 - `Pictures\Win SSD Check`: the screenshots you save.
 
 ## Privacy
 
-The app collects no personal data and sends none. It makes no network requests. **Firmware page** opens a
-maker's page or a web search for the drive's model in your browser. The serial number never leaves the app, unless you copy it.
+The app collects no personal data and sends none. It makes no network requests. **Firmware page** opens the
+maker's page in your browser, or a web search for the drive's model. The serial number never leaves the app, unless you
+copy it.
 
 ## When something does not work
 
-- **"No NVMe drive found":** the computer has no NVMe drive, or its drives are SATA or on USB. SSD Check reads NVMe
-  drives only.
-- **"Partly read":** Windows did not give the health log. The text at the bottom says what Windows answered.
+- **"No NVMe drive found":** Windows lists no NVMe drive. Your drives may be SATA or on USB. SSD Check reads NVMe drives
+  only.
+- **"Partly read":** Windows did not give the drive's health log. The text at the bottom says what Windows answered.
   **Refresh** tries again.
 - **Board link shows a dash:** Windows reports no link for the port the drive sits in.
 - **Measure speed is gray:** the drive has no drive letter or folder you can write to.
@@ -245,8 +258,8 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
 - `install.ps1`, `run.ps1`, `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore`
 
 `disks.py` asks Windows, through kernel32 and cfgmgr32. `smart.py` turns its answers into drives. The tests give
-`smart.py` recorded answers instead, so they run on any computer. The answers of a Samsung SSD 9100 PRO are in
-`tests/recorded.py`, with its serial replaced. The window is tested offscreen.
+`smart.py` recorded answers instead, so they run on any computer. The recorded answers of a Samsung SSD 9100 PRO are in
+`tests/recorded.py`, with its serial replaced. The tests of the window run offscreen.
 
 ```powershell
 .venv-windows\Scripts\python.exe -m pytest apps\ssd\tests     # this app's tests only
@@ -258,10 +271,9 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
   folders.
 - It opens each disk with no access rights. Windows then answers questions about the disk, but nothing can read or
   write the disk through it.
-- The app needs PyQt6 (`PyQt6>=6.11,<7`), and pygame-ce (`pygame-ce>=2.5,<3`) to read a controller. Each is pinned to
-  a major version. The release's program carries both, and the `bc250_core` it was tested with.
-  [Nexus Dependencies](../development/dashboard.md#deps) lists the versions and their known vulnerabilities, from a
-  checkout.
+- The app needs PyQt6 (`PyQt6>=6.11,<7`). It needs pygame-ce (`pygame-ce>=2.5,<3`) to read a controller. Each one stays
+  within a major version. The release's program carries both, and the `bc250_core` it was tested with. From a
+  checkout, [Nexus Dependencies](../development/dashboard.md#deps) lists the versions and their known vulnerabilities.
 - A release comes with `SHA256SUMS`. Check the download before you install it, as the suite's
   [security page](../SECURITY.md) describes.
 

@@ -599,7 +599,7 @@ def test_the_header_has_big_symbols_under_the_title_and_the_status(made):
 
 
 def test_a_symbols_badge_and_its_disabled_look(made):
-    """The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text."""
+    """The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in its own color."""
     window, _ = made()
     symbol = window.updates_button
     symbol.set_badge("3/7", bigpicture.BLUE)
@@ -609,7 +609,7 @@ def test_a_symbols_badge_and_its_disabled_look(made):
     symbol.setEnabled(True)
     symbol.grab()
     theme = bigpicture.current_theme()
-    assert set(symbol._icons) == {bigpicture.muted(theme), theme.text}
+    assert set(symbol._icons) == {bigpicture.muted(theme), bigpicture.ORANGE}
 
 
 def test_the_symbols_and_the_pills_work_as_before(made):

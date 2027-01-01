@@ -62,7 +62,7 @@ def test_a_newer_build_is_left_alone(game, payload):
 def test_game_scan_states_and_targets(game, payload, tmp_path):
     empty = tmp_path / "NoFsr"
     empty.mkdir()
-    assert backend.scan_game(empty, payload).state() == ("neutral", "No AMD FSR 3.1 DLL: HelixSR cannot be used")
+    assert backend.scan_game(empty, payload).state() == ("neutral", "No AMD FSR 3.1 DLL. This game needs HelixSR Scaler.")
     target = dll_of(game)
     generic = target.with_name(backend.FIDELITYFX_DLL)
     generic.write_bytes(FAKE_GAME_DLL)

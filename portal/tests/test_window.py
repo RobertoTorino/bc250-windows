@@ -462,6 +462,11 @@ def test_install_all_apps_is_a_symbol_that_fills_the_open_category(window, launc
     assert pill.toolTip() == "Install all apps. Every app on Sustainable is installed."
     window.big.bar.setCurrentIndex(window.big.categories.index("graphics"))
     assert pill.isEnabled() and "on Graphics" in pill.toolTip()
+    monkeypatch.setattr(window, "shown_category", lambda: "development")        # a tab without apps
+    window._show_apps_button()
+    assert not pill.isEnabled() and "There are no apps on " in pill.toolTip()
+    monkeypatch.undo()
+    monkeypatch.setattr(mw, "is_installed", lambda entry: entry.key in done)
     window.big.bar.setCurrentIndex(0)
     pill.click()
     assert window.batch is None and len(launched) == len(expected)         # disabled: nothing happens

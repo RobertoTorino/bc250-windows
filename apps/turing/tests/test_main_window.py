@@ -81,7 +81,7 @@ class FakeOpenMeteo:
     def __call__(self, url: str, params: dict) -> dict:
         self.requests.append((url, params))
         if self.fail:
-            raise weather.WeatherError("Open-Meteo cannot be reached. Check the network.")
+            raise weather.WeatherError("The app cannot reach Open-Meteo. Check the network.")
         if url == weather.GEOCODE_URL:
             return {"results": [{"name": "Berlin", "admin1": "State of Berlin", "country": "Germany",
                                  "latitude": 52.52, "longitude": 13.41}]}
@@ -462,7 +462,7 @@ def test_weather_failure_keeps_the_last(make, qapp):
     fetch = FakeOpenMeteo(fail=True)
     window, _ = make(fetch=fetch)
     window.set_place(BERLIN)
-    assert wait_until(qapp, lambda: "cannot be reached" in window.weather_text.toPlainText())
+    assert wait_until(qapp, lambda: "cannot reach Open-Meteo" in window.weather_text.toPlainText())
     assert window.weather is None and window.weather_unavailable
 
 

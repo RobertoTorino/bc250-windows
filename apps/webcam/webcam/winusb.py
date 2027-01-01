@@ -50,7 +50,7 @@ class Device:
         self.kernel, self.usb = apis or _apis()
         paths = devices.interfaces(instance, devices.GUID_DEVINTERFACE_USB_DEVICE)
         if not paths:
-            raise OSError(None, "The camera is gone, or Windows has not set it up yet.", None, 2)
+            raise OSError(None, "The camera is gone, or Windows has not set it up yet", None, 2)
         self.file = self.kernel.CreateFileW(paths[0], GENERIC_READ | GENERIC_WRITE, 0x3, None, 3,
                                             FILE_FLAG_OVERLAPPED, None)
         if not self.file or self.file == devices.INVALID_HANDLE:

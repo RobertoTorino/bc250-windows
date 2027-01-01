@@ -229,6 +229,9 @@ Remove-Item Env:PYTHON
 Check 'Installer Tests is installed from the checkout' { $rc -eq 0 -and (Test-Path $ITests) }
 $rc = Answer 'log5a' "y`nc" @('--uninstall')
 Check 'cancel: exit 1, says so, nothing removed' { $rc -eq 1 -and (Log 'log5a') -match 'Canceled: nothing was uninstalled\.' -and -not (Test-Path $Uninstalled) -and (Test-Path (Join-Path $A $Exe)) }
+$PortalLog = Join-Path $SuiteHome 'bc250-windows-suite'
+New-Item -ItemType Directory -Force -Path $PortalLog | Out-Null
+Set-Content -LiteralPath (Join-Path $PortalLog 'bc250-windows-suite.log') -Value 'a line' -Encoding ascii
 $rc = Answer 'log5b' "x`ns`ny`ny" @('--uninstall', '--purge')
 Check 'exit 0' { $rc -eq 0 }
 Check 'asked about overlay twice (an unknown answer), BIOS Reader and the dropped DatStation once each' { ([regex]::Matches((Log 'log5b'), 'Uninstall Win System Overlay\?')).Count -eq 2 -and ([regex]::Matches((Log 'log5b'), 'Uninstall Win BIOS Reader\?')).Count -eq 1 -and ([regex]::Matches((Log 'log5b'), 'Uninstall Win DatStation\?')).Count -eq 1 }
@@ -242,6 +245,7 @@ Check 'the chosen app and the one an earlier portal installed gone, without thei
 Check '--purge goes to Board Test and Quickfix' { (Ran 'check --uninstall --purge') -and (Ran 'quickfix --uninstall --purge') }
 Check 'says the chosen apps keep their settings' { (Log 'log5b') -match 'Their own settings stay' }
 Check 'settings and state removed, the shared cache kept for the app that stays' { -not (Test-Path $Ini) -and -not (Test-Path $PortalHome) -and (Test-Path (Join-Path $Shared 'pcsx2.json')) }
+Check 'the log of the portal removed with --purge' { -not (Test-Path $PortalLog) }
 Remove-Item -LiteralPath (Join-Path $SuiteHome 'win-system-overlay') -Recurse -Force
 Run 'log5j' @('--uninstall') (Join-Path $Suite 'dev\itests\install.ps1') | Out-Null
 

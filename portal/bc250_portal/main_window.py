@@ -155,7 +155,7 @@ from .sources import (Records, SourceError, Sources, fetch_portal, installed_fro
 POLL_MS = 1000
 STATUS_MS = 2000                # the status on the right of the symbols: load and temperatures this often,
 CLOCK_MS = 1000                 # the date and time this often (the seconds may show)
-WAIT_UPDATE = "The portal's update starts once the download or install that runs now has finished."
+WAIT_UPDATE = "A download or an installer is still running. Press Y again when it has finished."
 VEIL_MAX = 90                   # the slider's end: the picture still shows; "No wallpaper" takes it away
 VEIL_STEP = 5
 VEIL_KEY = "portal/wallpaper_transparency"
@@ -201,8 +201,9 @@ DASHBOARD_MISSING = ("Nexus Dashboard for Windows is not installed. Run dev\\das
 
 BOARD_WARNING = (
     "It changes clocks, voltages, unlocked units or firmware tables.\n\n"
-    "A wrong setting can make the board unstable or stop it from booting until the change is undone. Read the "
-    "app's manual first, know how to undo the change, and keep a way to reach the board without its desktop.")
+    "A wrong setting can make the board unstable or stop it from booting until the change is undone.\n\n"
+    "Read the app's manual first and know how to undo the change. Keep a way to reach the board without its "
+    "desktop.")
 BATCH_LINES = 6                                     # apps a question lists one under the other
 YES_NO = MessageBox.Button.Yes | MessageBox.Button.No
 YES_CANCEL = MessageBox.Button.Yes | MessageBox.Button.Cancel
@@ -332,16 +333,16 @@ class AppState:
             self.status, detail = busy, busy
         elif entry.withdrawn:
             self.status = "App not available"
-            detail = (f"App not available: its release was withdrawn ({entry.withdrawn}). "
+            detail = (f"App not available. Its release was withdrawn ({entry.withdrawn}). "
                       + ("The portal removes it from the board." if installed else "It cannot be installed."))
         elif not installed:
-            self.status, detail = "Not installed", "Not installed: Install in its menu, or press it."
+            self.status, detail = "Not installed", "Not installed. Press it to install it, or choose Install in its menu."
         elif update:
             self.status = "Update"
-            detail = f"Update available: installed {installed_from(installed_tag)}, this portal pins {entry.tag}."
+            detail = f"Update available. Installed {installed_from(installed_tag)}. This portal pins {entry.tag}."
         elif reinstall:
             self.status = "Reinstall needed"
-            detail = ("Reinstall needed: this portal did not install it, so its version is unknown. It was "
+            detail = ("Reinstall needed. This portal did not install it, so its version is unknown. It was "
                       "installed by hand, or under an earlier name of the app. Reinstall it from its menu.")
         else:
             self.status = "Installed"
@@ -354,7 +355,7 @@ class AppState:
         self.opens = installed and not busy and bool(entry.launch) and not entry.withdrawn
         how = ("Press it to open it." if len(entry.launch) == 1 else
                "Press it to open: " + ", ".join(label for label, _ in entry.launch) + "." if entry.launch else
-               "Not a program: nothing to open.")
+               "It is not a program, so there is nothing to open.")
         source = entry.tag
         # An app that changes the board says on hover what it touches and how that is undone (apps.toml's
         # board_change), in orange as the triangle on its tile. One that only asks Windows for an administrator says that, as its shield does.
@@ -540,7 +541,7 @@ class PlaceDialog(QDialog):
         self.results.addItems([place.label for place in self.places])
         self.results.setEnabled(bool(self.places))
         self.use_button.setEnabled(bool(self.places))
-        self.note.setText(f"{len(self.places)} found: choose one, then Use this place." if self.places else
+        self.note.setText(f"{len(self.places)} found. Choose one, then press Use this place." if self.places else
                           "Nothing found by that name.")
         if self.places:
             self.results.setFocus()
@@ -674,7 +675,7 @@ class WallpaperDialog(QDialog):
         self.name.setText(f"{path.name}   {self.index + 1} of {len(self.pictures)}")
         self.preview.setEnabled(not reason and path != self.current)
         self.hint.setText(reason or ("This is the wallpaper now." if path == self.current else
-                                     "Click the picture or press A to apply it. ◀ ▶ or left and right for the next."))
+                                     "Click the picture or press A to apply it. ◀ ▶ or left and right show another."))
 
     def ask(self) -> None:
         """Apply this wallpaper? for the picture shown; Yes applies it."""
@@ -795,7 +796,7 @@ class MainWindow(QMainWindow):
         self.action_shortcuts = {QShortcut(QKeySequence(key), self, self._action_key): action
                                  for key, action in ACTION_KEYS.items()}      # a bound method: no lambda keeps self
         if local_build is not None:
-            self.big.set_banner(f"Local build: this portal comes from the checkout {local_build}, "
+            self.big.set_banner(f"Local build. This portal comes from the checkout {local_build}, "
                                 "not from a published release.")
         source = "Apps are installed from the releases pinned by this portal version and verified using checksums."
         self.source_text = source
@@ -1082,9 +1083,9 @@ class MainWindow(QMainWindow):
             count = len(self.marked)
             self.updates_button.set_badge(str(count) if count else "")
             self.updates_button.setToolTip("Install all updates. " + ((
-                f"Click to install {'all ' * (count > 1)}{count} the notice names (updates and reinstalls), one after "
-                "the other. The next one waits until the one before has ended.") if count else
-                "No updates: every installed app is the version this portal pins."))
+                f"Click to install {'all ' * (count > 1)}{count} the notice names, updates and reinstalls, one "
+                "after the other. The next one waits until the one before has ended.") if count else
+                "No updates. Every installed app is the version this portal pins."))
             self.updates_button.setEnabled(bool(count) and not self.busy())
         self._show_apps_button()
 
@@ -1119,8 +1120,10 @@ class MainWindow(QMainWindow):
         if count:
             tip = (f"Install all apps. Click to install {'all ' * (count > 1)}{count} app{'s' * (count != 1)} on {label} not installed "
                    "yet, one after the other. The next one waits until the one before has ended.")
-        else:
+        elif any(entry.category == category for entry in self.entries):
             tip = f"Install all apps. Every app on {label} is installed."
+        else:
+            tip = f"Install all apps. There are no apps on {label}."
         self.apps_button.set_badge("")
         self.apps_button.setToolTip(tip)
         self.apps_button.setEnabled(bool(count) and not self.busy())
@@ -1492,7 +1495,7 @@ class MainWindow(QMainWindow):
             there = bool(desktop_icons.on_desktop(self.desktop, self.menu))
             show = there and MessageBox.question(
                 self, "Keep the app icons on the Desktop?", "The portal starts every app, so its own icon "
-                "is enough. The apps stay in the Start menu either way, and you can change this any time with the "
+                "is enough.\nThe apps stay in the Start menu either way.\nYou can change this at any time with the "
                 "\"Icons on Desktop\" pill on the portal's Settings page (☰).",
                 YES_NO, MessageBox.Button.Yes, yes="Keep", no="Remove") == MessageBox.Button.Yes
             self.settings.setValue(DESKTOP_ICONS_KEY, show)
@@ -1528,8 +1531,8 @@ class MainWindow(QMainWindow):
             ("Custom", "Your own picture behind the portal. ")
         if shown is not None:
             what += f"Transparency {self.big.veil} %. "
-        self.wallpaper_pill.set_value(value, what + "Click to choose one from your Wallpapers folder, the example, "
-                                      "or none, or to set its transparency. " + wallpaper.RULES)
+        self.wallpaper_pill.set_value(value, what + "Click to choose a picture from your Wallpapers folder, the "
+                                      "example or none. You can also set its transparency there. " + wallpaper.RULES)
 
     def transparency(self) -> int:
         """The wallpaper's transparency in %: how much of the theme's window color lies over it."""
@@ -1557,8 +1560,8 @@ class MainWindow(QMainWindow):
         slider.setTickPosition(QSlider.TickPosition.TicksBelow)
         slider.setMinimumWidth(popups.px(320))
         slider.setValue(self.big.veil)
-        slider.setToolTip("More: the theme's color over the picture, for a dark or busy one. Less: more of the "
-                          "picture.")
+        slider.setToolTip("A higher value puts more of the theme's color over the picture, for a dark or busy one. "
+                          "A lower value shows more of the picture.")
         shown = QLabel(f"{slider.value()} %")
         shown.setStyleSheet(row.styleSheet())
         shown.ensurePolished()
@@ -1679,7 +1682,7 @@ class MainWindow(QMainWindow):
         style = self.clock_style()
         zone = status.ZONES[style.zone]
         self.clock_pill.set_value(f"{style.hours} h", (
-            f"The clock in the header: {style.hours} hours, {'with' if style.seconds else 'without'} the seconds, in "
+            f"The clock in the header shows {style.hours} hours, {'with' if style.seconds else 'without'} the seconds, in "
             + ("the board's own time zone" if style.zone == "local" else zone) + ". Click to change it."))
         self.big.set_status(self.loads, status.clock_text(style=style))
 
@@ -1802,8 +1805,8 @@ class MainWindow(QMainWindow):
         place, now = self.place, self.weather
         name = place.name if place else ""
         self.weather_pill.set_value(name or "None",
-            (f"The weather at {place.label} from Open-Meteo, under the date and time at the top. " if place else
-             "No weather: nothing is sent to Open-Meteo. ")
+            (f"The weather at {place.label} from Open-Meteo, at the start of the status. " if place else
+             "No weather. The portal sends nothing to Open-Meteo. ")
             + "Click to choose a place, to update the weather now, or for no weather.")
         if place is None:
             self.big.set_weather("", "", None, False, "")
@@ -1818,7 +1821,7 @@ class MainWindow(QMainWindow):
             tip, glyph = f"{place.label}: the weather is on its way from Open-Meteo.", glyphs.weather("cloudy")
             detail = ""
         if self.weather_error:
-            tip += f"\n\n{self.weather_error} Asked again in {weather.INTERVAL_S // 60} minutes."
+            tip += f"\n\n{self.weather_error} The portal asks again in {weather.INTERVAL_S // 60} minutes."
         self.big.set_weather(name, detail, glyph, now is not None,
                              tip + "\n\nClick for the forecast at yr.no in Brave Browser. The Weather pill on the "
                              "Settings page updates it or changes the place.")
@@ -2343,9 +2346,9 @@ class MainWindow(QMainWindow):
         listed = (f"<ul>{''.join(f'<li>{name}</li>' for name in names)}</ul>" if len(names) <= BATCH_LINES
                   else f"<p>{', '.join(names)}.</p>")
         board = [entry.name for entry in entries if entry.changes_board]
-        warning = ("<p><b>Some of them change how your BC-250 runs</b> (clocks, voltages, unlocked units or firmware "
-                   "tables). A wrong setting can make the board unstable or stop it from booting until the change is "
-                   "undone: read their manuals first.</p>") if board else ""
+        warning = ("<p><b>Some of them change how your BC-250 runs.</b> They change clocks, voltages, unlocked units "
+                   "or firmware tables. A wrong setting can make the board unstable or stop it from booting until "
+                   "the change is undone. Read their manuals first.</p>") if board else ""
         answer = MessageBox.question(
             self, f"Install these {len(entries)} {what}{f' on {where}' if where else ''}?",
             f"{listed}{warning}<p>They install one after the other. The next one waits until the one before has "

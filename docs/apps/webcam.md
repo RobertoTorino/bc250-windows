@@ -5,7 +5,8 @@
 # Win Webcam Manager
 
 Win Webcam Manager makes the **PS5 HD Camera (CFI-ZEY1)** a webcam on **Windows**. After that, OBS, a browser, Discord
-or any other app can use it like any USB camera. The app changes nothing on the board.
+or any other app can use it like any USB camera. The app does not change the board's settings.
+**Allow access** gives the camera a driver that ships with Windows.
 
 ## How the camera works
 
@@ -21,8 +22,8 @@ leaves the bus. It comes back as a USB video camera, with USB ID `05a9:058c`. Fr
 driver drives it. Every app lists it as **USB Camera-OV580**.
 
 The camera needs a **USB 3 port** (5 Gbit/s). These ports are usually blue. The bootloader also starts on a USB 2
-port, but the video does not fit through it. The **USB speed** box shows the port's speed. It turns orange on a port that
-is too slow.
+port, but the video does not fit through it. The **USB speed** box shows the port's speed. It turns orange on a port
+that is too slow.
 
 ## The window
 
@@ -32,7 +33,7 @@ switches the full screen off. The window has two pages:
 - **Picture** shows what the camera sees. Its buttons are under [The picture](#the-picture).
 - **Camera** shows the state of the camera, and its text says what to do next.
 
-Three symbols stand at the left. The refresh symbol looks for the camera again, and tries again what failed. The
+Three symbols stand at the left. The refresh symbol looks for the camera again, and retries what failed. The
 camera symbol saves the picture. The info symbol says what the app does. The app also looks for the camera by itself.
 It does so every second, and every 3 seconds while you use another window.
 
@@ -43,7 +44,7 @@ Five boxes stand on the **Camera** page. A box with an orange frame needs your a
 | **PS5 HD Camera** | The camera's state, such as **Not found**, **No access**, **No firmware** or **Ready** |
 | **USB speed** | The speed of the camera's port |
 | **Driver** | **None**, **WinUSB** for the bootloader, or **Webcam** once Windows' webcam driver has the camera |
-| **Firmware** | The firmware file the app has. Hover it for the file's SHA-256 and its folder. |
+| **Firmware** | The firmware file the app has. Hover it for the file's SHA-256 and its path. |
 | **Exposure** | **Auto** while the app keeps the camera's exposure on automatic |
 
 The buttons under the boxes are the actions. A button is gray when its action does not apply now.
@@ -55,8 +56,8 @@ driver ships with Windows. The app asks first, and then Windows asks for an admi
 app's only administrator step.
 
 Windows keeps a device for each USB port. So you press **Allow access** once for each port you plug the camera into.
-The button has the accent color, because it changes the board.
-On a port that has the driver, the button is gray. The driver stays on that port when you remove the app.
+The button has the accent color, because Windows asks for an administrator. On a port that has the driver, the button
+is gray. The driver stays on that port when you remove the app.
 
 ## The firmware
 
@@ -73,8 +74,8 @@ The firmware is Sony's, so the suite does not include it. Two buttons get it:
 - **Use a file** takes a firmware file you have.
 
 The app checks the SHA-256 of the file it has, and it names the files it knows. For a known file, the
-**Firmware** box shows its version. For a file of your own, it shows **Own file** and gets an orange frame. The SHA-1 is
-the hash that the projects that publish the files quote.
+**Firmware** box shows its version. For a file of your own, it shows **Own file** and gets an orange frame. The
+projects that publish the files quote the SHA-1.
 
 | Firmware | SHA-256 | SHA-1 |
 |---|---|---|
@@ -97,8 +98,8 @@ Unplug the camera and plug it in again to try once more.
 ## USB bandwidth
 
 The firmware asks for the largest video stream USB 3 has. That is about 3 Gbit/s, reserved in every mode. Some USB
-controllers cannot give that. Then the largest modes give no picture. The **USB bandwidth** button chooses what the camera
-asks for:
+controllers cannot give that. Then the largest modes give no picture. The **USB bandwidth** button chooses what the
+camera asks for:
 
 | Setting | What it asks for |
 |---|---|
@@ -115,8 +116,8 @@ Left to itself, the camera keeps a short exposure, and its picture is close to b
 exposure to automatic once the camera is a webcam.
 
 Windows switches off a camera that no program uses. The camera has no memory, so it wakes with its own dark exposure
-again. The app therefore keeps the camera open while it runs, without taking its picture. **Leave the app open while
-you use the camera in another app.** The **Exposure** box shows **Auto** while the app does this.
+again. To prevent that, the app keeps the camera open while it runs, without taking its picture. **Leave the app open
+while you use the camera in another app.** The **Exposure** box shows **Auto** while the app does this.
 
 When the box shows **Own**, the app could not set the exposure. Hover the box for the reason. The refresh symbol
 tries again.
@@ -124,8 +125,7 @@ tries again.
 ## The picture
 
 Once the camera is a webcam, the third button on the **Picture** page offers every mode the camera reports, each frame
-size at each of its rates. The camera has two image sensors, and its modes are of two kinds:
-
+size at each of its rates. The camera has two image sensors, and its modes are of these kinds:
 
 | Kind | Frame sizes |
 |---|---|
@@ -133,9 +133,11 @@ size at each of its rates. The camera has two image sensors, and its modes are o
 | Both cameras, side by side | 3840 × 1080, 2560 × 800, 1920 × 520, 1280 × 376, 896 × 256, 640 × 184 |
 | Both cameras and smaller copies of them | 5148 × 1088 |
 
-The list shows what your camera reports, with the largest one-camera mode first. A size with more
-than one rate opens a list of its rates. **Start** shows the picture in the window. Not every mode gives a picture. When
-the camera sends nothing for 4 seconds, at the start or later, the window says so and stops the preview. Then choose another mode or rate.
+The list shows what your camera reports, with the largest one-camera mode first. A size with more than one rate opens
+a list of its rates. **Start** shows the picture in the window.
+
+Not every mode gives a picture. When the camera sends nothing for 4 seconds, at the start or later, the window says so
+and stops the preview. Then choose another mode or rate.
 
 For a side-by-side mode, the fourth button picks the whole frame or either half. Each half is the lens on that side as
 you face the camera. So the left half is the lens on your left.
@@ -170,7 +172,7 @@ frames a second. Other apps can show the camera while the preview runs.
 
 ### Full screen
 
-**Full screen** shows the picture over the whole screen. It starts the preview when it was not running. The row at
+**Full screen** shows the picture over the whole screen. It starts the preview if the preview is not running. The row at
 the bottom holds its buttons. The line above the row shows the mode and the zoom. While it records, the line also
 shows the recording's time.
 
@@ -178,12 +180,12 @@ shows the recording's time.
 |---|---|
 | **Screenshot** (S) | Saves what the screen shows as a PNG in your **Pictures** folder |
 | **Record**, **Stop** (R) | Starts a recording of what the screen shows, and stops it. The recording goes to your **Videos** folder. |
-| **Gray**, **Color** (G) | Black and white, or color again. The app remembers your choice. |
+| **Gray**, **Color** (G) | Switches to black and white, or back to color. The app remembers your choice. |
 | **Zoom −**, **Zoom +** (−, +, mouse wheel) | Zooms out or in. The steps are 1x, 1.5x, 2x, 3x and 4x. |
 | the arrow keys | Go from button to button. While the picture is zoomed in, they move it. |
 | a drag with the mouse | Moves the zoomed picture |
-| **Mode −**, **Mode +** (PageUp, PageDown) | The mode before or the next one. The picture starts again in that mode. |
-| **Close** (Esc) | Back to the window. A recording stops, and the app keeps it. |
+| **Mode −**, **Mode +** (PageUp, PageDown) | Goes to the mode before or the next one. The picture starts again in that mode. |
+| **Close** (Esc) | Goes back to the window. A recording stops, and the app keeps it. |
 
 Screenshots and recordings show what you see, also zoomed in and in black and white. Each goes in a **Win Webcam
 Manager** folder. Its name holds the date and the time (`Win Webcam Manager 2026-11-01 21-04-09.png`). After a
@@ -254,7 +256,7 @@ sends nothing about you or the camera. See [Privacy](../privacy.md).
   The PowerShell line under [How the camera works](#how-the-camera-works) shows what Windows sees.
 - **Allow access says Windows did not install the driver:** the app's log has Windows' reason. Unplug the camera,
   plug it in again and try once more.
-- **The firmware was sent, but the camera did not come back:** unplug the camera and plug it in again. With **Full**
+- **The app sent the firmware, but the camera did not come back:** unplug the camera and plug it in again. With **Full**
   bandwidth, try **Reduced**.
 - **The upload failed halfway:** unplug the camera and plug it in again. That starts the bootloader clean.
 - **The picture is dark in another app:** open this app and leave it open. See [The exposure](#the-exposure).
@@ -278,11 +280,14 @@ The app is `apps/webcam/` in the repository:
 | `firmware.py` | Downloads, checks and keeps the firmware file |
 | `loader.py` | Sends the firmware and waits for the webcam |
 | `picture.py` | Sets Auto Exposure and keeps the webcam's driver open |
+| `controls.py`, `settings_side.py` | The picture settings, and their buttons beside the picture |
 | `modes.py`, `preview.py` | The camera's modes and its picture, through Qt Multimedia |
 | `full_picture.py`, `record.py` | The full screen, its screenshots and its recordings |
+| `settings.py` | The app's settings |
 | `main_window.py` | The window |
 
-Everything uses Windows' own libraries through Python's `ctypes`. The app brings no USB library and no driver. The
+The code for USB, the driver, the exposure and the picture settings uses Windows' own libraries through Python's
+`ctypes`. The picture and the recordings go through Qt Multimedia. The app brings no USB library and no driver. The
 tests give the window a fake camera, so they run on any computer. The window is tested offscreen.
 
 ```powershell
@@ -296,9 +301,10 @@ tests give the window a fake camera, so they run on any computer. The window is 
 - The elevated copy does one thing. It installs Microsoft's WinUSB driver on a device with USB ID `05a9:0580`, and
   refuses every other device.
 - The firmware download is one fixed file. The app uses it only when its size and SHA-256 are the expected ones.
-- The dependencies are PyQt6 and pygame-ce, which reads the controller. PyQt6 is pinned to a major version (`PyQt6>=6.11,<7`). The release's program carries the
-  PyQt6 and the `bc250_core` it was tested with. [Nexus Dependencies](../development/dashboard.md#deps) lists the
-  version and its known vulnerabilities, from a checkout.
+- The dependencies are PyQt6 and pygame-ce. pygame-ce reads the controller. The requirements pin PyQt6 to a major
+  version (`PyQt6>=6.11,<7`). The release's program carries the PyQt6 and the `bc250_core` it was tested with.
+  [Nexus Dependencies](../development/dashboard.md#deps) lists the version and its known vulnerabilities, from a
+  checkout.
 - A release comes with `SHA256SUMS`. Check the download before you install it, as the suite's
   [security page](../SECURITY.md) describes.
 

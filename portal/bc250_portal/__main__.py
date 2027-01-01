@@ -31,7 +31,7 @@ def _show_error(kind, value, tb) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="bc250_portal", description=f"{APP_NAME} {__version__}")
-    parser.add_argument("--manifest", default=str(MANIFEST), help="apps.toml to use (default: the bundled one)")
+    parser.add_argument("--manifest", default=str(MANIFEST), help="the apps.toml to use. The default is the bundled one")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     args, qt_args = parser.parse_known_args()
 

@@ -62,20 +62,24 @@ class FullPicture(QWidget):
         self.line.setWordWrap(True)
         self.column.addWidget(self.line)
         self.buttons: list[StateButton] = []
-        self.screenshot_button = self._button("Screenshot", "S", "Save what shows as a PNG in your Pictures folder",
+        self.screenshot_button = self._button("Screenshot", "S", "Save what the screen shows as a PNG in your "
+                                              "Pictures folder",
                                               self.screenshot.emit)
-        self.record_button = self._button(RECORD, "R", "Record what shows as an MP4 in your Videos folder, and stop it",
+        self.record_button = self._button(RECORD, "R", "Record what the screen shows as an MP4 in your Videos "
+                                          "folder. Choose it again to stop.",
                                           self.record.emit)
         self.gray_button = self._button(GRAY, "G", "Black and white, or color again. The app remembers your choice.",
                                         self.gray.emit)
         self.zoom_out_button = self._button("Zoom −", "−", "Zoom out. The mouse wheel does the same.",
                                             lambda: self.zoomed.emit(-1))
-        self.zoom_in_button = self._button("Zoom +", "+", "Zoom in: 1x, 1.5x, 2x, 3x and 4x. The mouse wheel does the "
-                                           "same. The arrow keys or a drag move the zoomed picture.",
+        self.zoom_in_button = self._button("Zoom +", "+", "Zoom in. The steps are 1x, 1.5x, 2x, 3x and 4x. The mouse "
+                                           "wheel does the same. The arrow keys or a drag move the zoomed picture.",
                                            lambda: self.zoomed.emit(1))
-        self.mode_down_button = self._button("Mode −", "Page Up", "The mode before. Not while it records.",
+        self.mode_down_button = self._button("Mode −", "Page Up", "Go to the mode before. You cannot do this during "
+                                             "a recording.",
                                              lambda: self.mode_step.emit(-1))
-        self.mode_up_button = self._button("Mode +", "Page Down", "The next mode. Not while it records.",
+        self.mode_up_button = self._button("Mode +", "Page Down", "Go to the next mode. You cannot do this during a "
+                                           "recording.",
                                            lambda: self.mode_step.emit(1))
         self.close_button = self._button("Close", "Esc", "Back to the window. A recording stops, and the app keeps it.",
                                          self.close)

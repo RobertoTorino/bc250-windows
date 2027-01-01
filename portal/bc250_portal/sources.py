@@ -124,7 +124,7 @@ class Sources:
             try:
                 return self._fetch_small(entry, folder)
             except (SourceError, OSError) as exc:
-                applog.result(f"{entry.name}: the whole release is downloaded, the small one is not enough: {exc}")
+                applog.result(f"{entry.name}: the small release is not enough, so the portal downloads the whole one: {exc}")
         return self._fetch(entry, folder)
 
     def downloaded(self, entry: AppEntry) -> int:
@@ -222,7 +222,7 @@ class Sources:
             got = sha256_of(archive)
             if got != want:
                 raise SourceError(f"{entry.asset} does not match its checksum (got {got[:16]}…, expected "
-                                  f"{want[:16]}…): not installed")
+                                  f"{want[:16]}…). It is not installed")
             unpacked = tmp / "x"
             safe_extract(archive, unpacked)
             inner = unpacked / entry.tag
@@ -278,8 +278,8 @@ def fetch_portal(download: Download, repo_url: str, tag: str, work: Path, want: 
             raise SourceError(f"SHA256SUMS of {tag} does not list {asset}")
     got = sha256_of(part)
     if got != want:
-        raise SourceError(f"{asset} does not match its checksum (got {got[:16]}…, expected {want[:16]}…): "
-                          "not installed")
+        raise SourceError(f"{asset} does not match its checksum (got {got[:16]}…, expected {want[:16]}…). "
+                          "It is not installed")
     archive = part.rename(work / asset)
     unpacked = work / ".x"
     safe_extract(archive, unpacked)

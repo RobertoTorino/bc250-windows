@@ -162,7 +162,7 @@ if ($Uninstall) {
     Remove-IfEmpty $MenuDir
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings'
+        Info 'Removing the settings, the HelixSR payload, the setup''s downloads and the log'
         Remove-IfThere $Settings
         Remove-IfThere $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
@@ -177,7 +177,7 @@ if ($Uninstall) {
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)
     if (Test-Path -LiteralPath $Payload) {
-        Info "Done. The imported HelixSR payload in $Payload and any deployed games stay as they were."
+        Info "Done. Keeping the imported HelixSR payload in $Payload, and the downloads and the log beside it. Deployed games stay as they were."
     } else {
         Info 'Done. Deployed games stay as they were.'
     }

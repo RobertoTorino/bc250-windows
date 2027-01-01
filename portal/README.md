@@ -8,7 +8,7 @@
 # Portal
 
 The portal is the BC250 Windows Suite's front door. In one window, it installs, opens, updates and removes the
-suite's apps. BC-250 Board Test and BC-250 Quickfix are always installed with it. Every other app is optional.
+suite's apps. Win Board Test and Win Quickfix are always installed with it. Every other app is optional.
 
 How to install and use it: [Portal in the wiki](https://robertotorino.github.io/bc250-windows/portal/).
 

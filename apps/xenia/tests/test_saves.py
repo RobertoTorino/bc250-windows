@@ -137,7 +137,7 @@ def test_the_tab_lists_exports_imports_and_deletes(qapp, home, tmp_path, monkeyp
     monkeypatch.setattr(MessageBox, "question", lambda *a, **k: (asked.append(a[2]),
                                                                   MessageBox.Button.No)[1])
     page.import_file(tmp_path / "one.zip")                                      # there already: it asks first
-    assert "on the disk already" in asked[0] and page.status.text() == "Nothing was imported."
+    assert asked[0].startswith("Replace 1 save(s) on the disk?") and page.status.text() == "Nothing was imported."
     monkeypatch.setattr(MessageBox, "question", lambda *a, **k: MessageBox.Button.Yes)
     page.table.selectRow(1)
     page.on_delete()

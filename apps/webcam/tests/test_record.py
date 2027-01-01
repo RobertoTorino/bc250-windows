@@ -59,7 +59,7 @@ def test_a_recording_is_written_and_reads_back(qapp, tmp_path):
     recording.failed.connect(failed.append)
     path = tmp_path / "Videos" / "clip.mp4"
     assert recording.start(path, 320, 180) == "" and recording.running
-    assert recording.start(path, 320, 180) == "The recording before is still being written."
+    assert recording.start(path, 320, 180) == "The app is still writing the last recording."
     gray = QImage(160, 90, QImage.Format.Format_Grayscale8)        # a zoomed part, black and white: scaled up
     color = QImage(320, 180, QImage.Format.Format_RGB32)
     end = time.monotonic() + 1.5

@@ -1,3 +1,28 @@
+Changelog: 01-01-2027 18:54:07
+
+Fixed. `--uninstall --purge` also removes the portal's log, as each app's own `--purge` does. Checked in
+`tools/installer-tests/portal.ps1`.
+
+Fixed. On a tab without apps, the symbol Install all apps says that there are none. Before this, it said that every app
+there is installed. Tested in `test_window.py`. `test_bigpicture.py` now expects the orange of the symbol Install all
+updates, which it has had since 01-01-2027.
+
+Changelog: 01-01-2027 18:43:53
+
+Fixed. The text of the portal's window, its log, its installer's messages, its README and its wiki page is rewritten in
+short, plain sentences. No label is renamed. Corrected: the message that the portal's update waits said that the update
+starts by itself after the download or install that runs, but you press Y again. The tooltip of the Weather pill said
+that the weather is under the date and time, but it is at the start of the status. The installer named only the settings
+among what an uninstall keeps, but the wallpaper, the music track and the log stay too. The installer and the wiki did
+not say that --purge leaves the portal's log. The README called Win Board Test and Win Quickfix by their Bazzite names.
+The wiki said that the CPU's temperature is read every six seconds, but it is read with the loads, every two seconds. It
+said that an open app comes to the front without the board warning, but that is only so when the portal opened it. It
+said that the uninstall's list leaves out an app installed without the portal, but the list has it and the uninstaller
+then says that it cannot remove it. It said that --uninstall --all without a console window removes nothing, but that is
+only so when other suite apps are installed. It named only four kinds of devices that show a battery, but every device
+that reports one shows it. Nothing the app does has changed. Changed test: test_portal_update.py, where it names the old
+wording.
+
 Changelog: 01-01-2027 17:59:21
 
 Release 9.0.0.

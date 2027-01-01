@@ -1,3 +1,26 @@
+Changelog: 01-01-2027 18:54:07
+
+Fixed. The caption under Install says that the app keeps the game's own file. It no longer says that the app asks first,
+because it does not ask before it updates HelixSR.
+
+Changelog: 01-01-2027 18:41:58
+
+Fixed. The text of the app's window, its error messages, its command-line help, its installer's messages and its wiki
+chapter is rewritten in short, plain sentences. The wiki now shows the window's labels in bold. No label is renamed.
+Corrected: the tooltip of Update said that every game has the HelixSR on this PC when there was nothing to update, but a
+game can have a newer one. After a search in Steam without a result, the window said that the DLSS file comes from
+NVIDIA, but a file chosen earlier stays the choice. A failed build pointed to the output above, but that output is on
+the Setup page. The help of --no-update-check spoke of the latest releases, but the app looks up only HelixSR. The
+installer named only the settings among what --purge removes, but the payload, the downloads and the log go too. It did
+not say that an uninstall with a payload also keeps the downloads and the log. The wiki did not say that --purge removes
+the log. It said that HLX FSR 4 is imported before the network is built, but the import comes after the build. It said
+that HelixSR Scaler works after a build by hand with helixsr-setup.bat, but it also needs the Python that Get HelixSR
+downloads. It said that Install always asks first and that Run asks only before the first install, but Install does not
+ask before an update of the FSR 3.1 DLL, and both ask before an update of HelixSR Scaler. It left out the check for a
+new release after Get HelixSR, three of the states on the Games page, and the states DLL missing and Only the backup is
+left on the Installed page. Nothing the app does has changed. Changed test: test_games.py, where it names the old
+wording of a game without an FSR 3.1 DLL.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

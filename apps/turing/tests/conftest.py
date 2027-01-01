@@ -26,7 +26,9 @@ if str(CORE) not in sys.path:
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtWidgets import QApplication
+    from bc250_core.theme import load_fonts
     app = QApplication.instance() or QApplication([])
+    load_fonts()                            # Inter, which the screen's picture is drawn with
     yield app
 
 

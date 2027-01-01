@@ -18,8 +18,8 @@ from .main_window import MainWindow
 def main() -> int:
     parser = argparse.ArgumentParser(prog="memory_manager", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
-    parser.add_argument("--split", metavar="MB", help="ask for this VRAM split at the next start, or take the request away "
-                        "with cancel; the window starts this as administrator")
+    parser.add_argument("--split", metavar="MB", help="ask for this VRAM split at the next start. The word cancel takes "
+                        "the request away. The window starts this as administrator")
     args, qt_args = parser.parse_known_args()
     if args.split is not None:
         applog.setup(APP_ID, private=True)

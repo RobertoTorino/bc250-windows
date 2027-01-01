@@ -39,9 +39,9 @@ TILE_HINTS = {
     "vram": "The GPU's own memory, used and total.",
     "ram": "The memory, used and total.",
     "fan": "The fastest spinning fan. It needs the board's GPU driver.",
-    "chip": "What the whole chip draws, as AMD's or the board's GPU driver reports it: CPU, GPU and the rest together.",
-    "nvme": "The SSD's temperature.",
-    "net": "Download and upload, of the interface chosen below.",
+    "chip": "What the CPU, the GPU and the rest of the chip draw together. AMD's or the board's GPU driver reports it.",
+    "nvme": "The warmest NVMe drive's temperature.",
+    "net": "Download and upload, of the network adapter chosen below.",
     "disk": "Reads and writes of the disks.",
     "weather": "The temperature and the sky at the place chosen on the Weather page.",
 }
@@ -173,11 +173,14 @@ def _join(*parts: str | None) -> str:
     return " · ".join(p for p in parts if p)
 
 
-def _gb(pair: tuple[int, int] | None) -> str:
-    return f"{pair[0] / 1e9:.1f} / {pair[1] / 1e9:.1f} GB" if pair else DASH
+def _gb(pair: tuple[int, int | None] | None) -> str:
+    """Used and total. Used alone when Windows does not say how much there is."""
+    if not pair:
+        return DASH
+    return f"{pair[0] / 1e9:.1f} / {pair[1] / 1e9:.1f} GB" if pair[1] else f"{pair[0] / 1e9:.1f} GB"
 
 
-def _share(pair: tuple[int, int] | None) -> float | None:
+def _share(pair: tuple[int, int | None] | None) -> float | None:
     return pair[0] / pair[1] if pair and pair[1] else None
 
 

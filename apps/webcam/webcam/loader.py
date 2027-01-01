@@ -125,10 +125,10 @@ def load(boot: Camera, firmware: bytes, bandwidth: str, *, open_device: Callable
     except UploadError as exc:
         return Outcome(False, str(exc))
     except OSError as exc:
-        return Outcome(False, f"The upload failed: {exc.strerror or exc}. Unplug the camera, plug it in again and "
-                              "try once more.")
+        return Outcome(False, f"The upload failed: {str(exc.strerror or exc).rstrip('.')}. Unplug the camera and plug it in again. "
+                              "Then try once more.")
     ready = wait_ready(boot, find, before, timeout_s, sleep)
     if ready is None:
-        return Outcome(False, f"The firmware was sent, but the camera did not come back as a webcam within "
-                              f"{timeout_s:.0f} s. Unplug it and plug it in again, then try once more.")
-    return Outcome(True, f"The {ready.name} is ready: apps list it as \"{ready.webcam}\".", ready)
+        return Outcome(False, f"The app sent the firmware, but the camera did not come back as a webcam within "
+                              f"{timeout_s:.0f} seconds. Unplug the camera and plug it in again. Then try once more.")
+    return Outcome(True, f"The {ready.name} is ready. Apps list it as \"{ready.webcam}\".", ready)

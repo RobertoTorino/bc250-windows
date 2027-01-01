@@ -50,7 +50,7 @@ def save_picture(image: QImage, path: Path) -> Path:
     """*image* as a PNG at *path*, its folder made first; raises OSError with what went wrong."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if not image.save(str(path), "PNG"):
-        raise OSError(f"The screenshot could not be written to {path.parent.name}.")
+        raise OSError(f"The app could not write the screenshot to the {path.parent.name} folder.")
     return path
 
 
@@ -89,15 +89,15 @@ class Recording(QObject):
         """Records to *path* (an .mp4) at *width* x *height*; "" when it started, else why not."""
         from PyQt6.QtMultimedia import QMediaCaptureSession, QMediaFormat, QMediaRecorder, QVideoFrameInput
         if self.busy:
-            return "The recording before is still being written."
+            return "The app is still writing the last recording."
         media = QMediaFormat(QMediaFormat.FileFormat.MPEG4)
         if QMediaFormat.VideoCodec.H264 not in media.supportedVideoCodecs(QMediaFormat.ConversionMode.Encode):
-            return "Windows has no H.264 video encoder here, so nothing can be recorded."
+            return "Windows has no H.264 video encoder here. The app cannot record without one."
         media.setVideoCodec(QMediaFormat.VideoCodec.H264)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
         except OSError as error:
-            return f"The Videos folder could not be made: {error.strerror or error}."
+            return f"The app could not make its folder in Videos: {error.strerror or error}."
         self.input = QVideoFrameInput()
         self.recorder = QMediaRecorder()
         self.session = QMediaCaptureSession()

@@ -31,4 +31,4 @@ def test_removal_rows(tmp_path):
     library.tidy(god)
     assert not console.exists()
     top = Game(games / "default.xex", "Top", "4D5307E9", kind="xex")
-    assert "one of the app's game folders itself" in library.removal_items(top, [games], [top], False)[1]
+    assert "one of the app's game folders" in library.removal_items(top, [games], [top], False)[1]

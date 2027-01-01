@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4775 test functions (4775 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
+4776 test functions (4776 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
 
 ## Summary
 
@@ -37,7 +37,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/sftp](#appssftp) | 12 | 119 |  |
 | [apps/shadps4](#appsshadps4) | 17 | 162 |  |
 | [apps/ssd](#appsssd) | 5 | 46 |  |
-| [apps/turing](#appsturing) | 8 | 88 |  |
+| [apps/turing](#appsturing) | 8 | 89 |  |
 | [apps/upscaler](#appsupscaler) | 8 | 81 |  |
 | [apps/vita3k](#appsvita3k) | 11 | 90 |  |
 | [apps/vram](#appsvram) | 3 | 18 |  |
@@ -56,7 +56,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 295 |  |
 | [tools](#tools) | 60 | 376 |  |
-| **All** | | **4775** | **0 s** |
+| **All** | | **4776** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -2816,7 +2816,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/turing
 
-88 tests in 8 files.
+89 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2873,6 +2873,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_log_never_has_the_place` |  |  | The log never has the place. |
 | `test_render.py` | `test_tiles_in_the_screens_order` |  |  | Tiles in the screens order. |
 | `test_render.py` | `test_every_tile_with_missing_values` |  |  | Every tile with missing values. |
+| `test_render.py` | `test_the_gpus_memory_without_its_size` |  |  | The gpus memory without its size. |
 | `test_render.py` | `test_the_clock_and_the_fan_of_the_boards_driver` |  |  | The clock and the fan of the boards driver. |
 | `test_render.py` | `test_memory` |  |  | Memory. |
 | `test_render.py` | `test_draw_and_turn` |  |  | Draw and turn. |
@@ -4569,7 +4570,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_sound_off_is_kept_and_silences_the_intro` |  |  | Sound off is kept and silences the intro. |
 | `test_bigpicture.py` | `test_without_an_audio_output_the_pill_is_disabled_with_a_reason` |  |  | Without an audio output the pill is disabled with a reason. |
 | `test_bigpicture.py` | `test_the_header_has_big_symbols_under_the_title_and_the_status` |  |  | Big symbols in place of the pills (owner, 05-11-2026): all the same square size, their row under the title from the left edge (owner, 02-12-2026; no icon, owner, 04-12-2026), the wiki, the Portal Tour and the website first and the changelog last, the status' line between the title and the row; ☰ at the top right, level with the title, then minimize (owner, 25-11-2026) and the close symbol in the corner (owner, 12-11-2026). |
-| `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  |  | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text. |
+| `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  |  | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in its own color. |
 | `test_bigpicture.py` | `test_the_symbols_and_the_pills_work_as_before` |  |  | The symbols and the pills work as before. |
 | `test_bigpicture.py` | `test_the_focus_reaches_the_symbols_and_back_with_the_controller` |  |  | The focus reaches the symbols and back with the controller. |
 | `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  |  | The Settings page behind ☰ (owner, 04-11-2026, as the Windows Portable Suite's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026; Particles and Start at login, owner 14-12-2026; Particles II, owner 16-12-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |

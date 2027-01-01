@@ -79,7 +79,7 @@ def removal_items(game: Game, vita_fs: Path, in_steam: bool) -> tuple[list[keep.
     saves (ux0/user/00/savedata) are never among them. No rows for a game that is not in ux0/app."""
     app = vita_fs / "ux0" / "app"
     if game.folder.parent != app or not game.name:
-        return [], f"{game.title} is not in Vita3K's storage ({private(app)}): delete it by hand."
+        return [], f"{game.title} is not in Vita3K's storage, {private(app)}. Delete it by hand."
     folders = [game.folder, *[f for f in (vita_fs / "ux0" / kind / game.name for kind in ("patch", "addcont"))
                               if _is_dir(f)]]
     items = [keep.Item(str(f), f"{PARTS.get(f.parent.name, f.parent.name)}, ux0/{f.parent.name}/{f.name}", (f,))

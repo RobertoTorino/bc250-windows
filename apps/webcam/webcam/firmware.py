@@ -110,7 +110,7 @@ def check(data: bytes) -> None:
     if not data:
         raise FirmwareError("The file is empty.")
     if len(data) > MAX_SIZE:
-        raise FirmwareError(f"The file is {len(data) // 1024} KiB: too large for the camera's firmware.")
+        raise FirmwareError(f"The file is {len(data) // 1024} KiB. That is too large for the camera's firmware.")
     found = known(data)
     if found and found.model != MODEL:
         raise FirmwareError(f"This is the firmware of another camera ({found.name}).")
@@ -131,14 +131,14 @@ def take(source: Path, home: Path | None = None) -> Path:
     try:
         size = source.stat().st_size
         if size > MAX_SIZE:
-            raise FirmwareError(f"The file is {size // 1024} KiB: too large for the camera's firmware.")
+            raise FirmwareError(f"The file is {size // 1024} KiB. That is too large for the camera's firmware.")
         data = source.read_bytes()
     except OSError as error:
-        raise FirmwareError(f"The file could not be read: {error.strerror or error}.") from None
+        raise FirmwareError(f"The app could not read the file: {error.strerror or error}.") from None
     try:
         return store(data, home)
     except OSError as error:
-        raise FirmwareError(f"The file could not be kept: {error.strerror or error}.") from None
+        raise FirmwareError(f"The app could not keep the file: {error.strerror or error}.") from None
 
 
 def _get(url: str) -> bytes:
@@ -155,9 +155,9 @@ def download(home: Path | None = None, get: Get = _get) -> Path:
         reason = getattr(exc, "reason", None) or exc
         raise FirmwareError(f"The download from {PINNED.source} failed: {reason}.") from None
     if len(data) != PINNED.size or sha256(data) != PINNED.sha256:
-        raise FirmwareError(f"The file from {PINNED.source} is not the expected one (size or SHA-256 differs), so it "
-                            "was not used.")
+        raise FirmwareError(f"The file from {PINNED.source} is not the expected one. Its size or SHA-256 "
+                            "differs, so the app did not use it.")
     try:
         return store(data, home)
     except OSError as error:
-        raise FirmwareError(f"The file could not be kept: {error.strerror or error}.") from None
+        raise FirmwareError(f"The app could not keep the file: {error.strerror or error}.") from None

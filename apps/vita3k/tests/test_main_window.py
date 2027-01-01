@@ -127,11 +127,11 @@ def test_no_user_name_on_the_screen(qapp, folders, tmp_path, monkeypatch):
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     window = _window(folders)
     assert window.folders_state.text() == "<b>%USERPROFILE%\\Games\\Vita</b>"   # what goes there: the info symbol
-    assert window.folders_info.text_ == ("Drop your games in %USERPROFILE%\\Games\\Vita. A game is a .vpk, .zip or "
+    assert window.folders_info.text_ == ("Put your games in %USERPROFILE%\\Games\\Vita. A game is a .vpk, .zip or "
                                          ".pkg file, or a game folder. A .pkg needs its zRIF license key.")
-    assert window.folders_state.toolTip() == ("%USERPROFILE%\\Games\\Vita\n1 game(s) installed in Vita3K's storage, "
-                                              "%USERPROFILE%\\Vita3K\\fs.")
-    assert window.firmware_info.text_.startswith("Drop your own firmware and font package in "
+    assert window.folders_state.toolTip() == ("%USERPROFILE%\\Games\\Vita\nGames installed: 1. Vita3K keeps them "
+                                              "in %USERPROFILE%\\Vita3K\\fs.")
+    assert window.firmware_info.text_.startswith("Put your own firmware and font package in "
                                                  "%USERPROFILE%\\Games\\Vita\\Firmware. ")
     assert str(tmp_path) not in window.firmware_info.text_ + window.firmware_state.toolTip()
     assert window.table.item(0, 3).text() == "%USERPROFILE%\\Vita3K\\fs\\ux0\\app\\PCSE00002"
@@ -194,7 +194,7 @@ def test_no_games_yet(qapp, folders, tmp_path):
     assert window.pill.text() == "No firmware"                                  # another folder: nothing there
     install_firmware(tmp_path / "other" / "fs")
     window.refresh()
-    assert window.pill.text() == "No games" and "0 game(s) installed" in window.folders_state.toolTip()
+    assert window.pill.text() == "No games" and "Games installed: 0." in window.folders_state.toolTip()
     window.close()
 
 
@@ -280,7 +280,7 @@ def test_the_firmware_is_taken_from_the_apps_folder(qapp, folders, tmp_path):
     program = str(emulator.program(folders["home"]))
     assert headless.commands == [[program, "--firmware", str(home / "PSP2UPDAT.PUP")],
                                  [program, "--firmware", str(home / "fonts" / "PSP2UPDAT.PUP")]]
-    assert window.running.text() == "PSP2UPDAT.PUP: the system software installed."
+    assert window.running.text() == "Vita3K installed the system software from PSP2UPDAT.PUP."
     assert str(home / "PSP2UPDAT.PUP") not in window.output.toPlainText()       # the user's folders hidden
     assert f"The app gives {private(home / 'PSP2UPDAT.PUP')} to Vita3K." in window.output.toPlainText()
     assert window.firmware.system and len(window.settings.get("firmware_given")) == 2
@@ -309,17 +309,17 @@ def test_the_firmware_installed_through_vita3k(qapp, folders, tmp_path):
     _wait(window, qapp)
     assert headless.commands == [[str(emulator.program(folders["home"])), "--firmware", str(pup)]]
     assert (emulator.program(folders["home"]).parent / "portable").is_junction()   # into the app's Vita3K folder
-    assert window.running.text() == "PSP2UPDAT.PUP: the system software installed."
+    assert window.running.text() == "Vita3K installed the system software from PSP2UPDAT.PUP."
     assert window.firmware.system and not window.firmware.fonts
     window.install_firmware(pup)                                                         # the same file again
     _wait(window, qapp)
-    assert window.running.text() == "PSP2UPDAT.PUP: the system software installed."
+    assert window.running.text() == "Vita3K installed the system software from PSP2UPDAT.PUP."
     for part in ("vs0/vsh/x", "os0/y"):
         os.utime(storage / part, (1000, 1000))                                           # installed long ago
     headless.act = _vita3k(config, "sa0/f", "pd0/p")                                     # Sony's two other files
     window.install_firmware(pup)
     _wait(window, qapp)
-    assert window.running.text() == "PSP2UPDAT.PUP: the font package and the preinstalled apps installed."
+    assert window.running.text() == "Vita3K installed the font package and the preinstalled apps from PSP2UPDAT.PUP."
     assert window.firmware.ready and window.firmware.preinstalled
     for part in ("sa0/f", "pd0/p"):
         os.utime(storage / part, (1000, 1000))
@@ -819,7 +819,8 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     assert window.running.text() == "something else"                            # said once
     window.clean_pill.clicked.emit()
     assert closed == [] and window.shortcuts == 3                               # asked first, and the answer was no
-    assert asked[0].startswith("The app takes 3 shortcuts out of Steam.") and "Steam closes for it" in asked[0]
+    assert asked[0].startswith("Take 3 shortcuts of this app out of Steam?")
+    assert "Steam closes for the change" in asked[0]
     answer[0] = MessageBox.Button.Yes
     window.clean_pill.clicked.emit()
     _wait(window, qapp)

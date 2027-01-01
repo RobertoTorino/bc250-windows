@@ -35,6 +35,11 @@ def test_every_tile_with_missing_values():
     assert all(t.value == render.DASH and t.fraction is None and t.alert is None for t in tiles)
 
 
+def test_the_gpus_memory_without_its_size():
+    [tile] = render.tiles(Reading(vram=(900_000_000, None)), ["vram"])
+    assert (tile.value, tile.fraction) == ("0.9 GB", None)
+
+
 def test_the_clock_and_the_fan_of_the_boards_driver():
     reading = Reading(gpu_load=46, gpu_mhz=2000, gpu_temp=60, fans=(Fan("Fan 2", 1169),))
     gpu, fan = render.tiles(reading, ["gpu", "fan"])

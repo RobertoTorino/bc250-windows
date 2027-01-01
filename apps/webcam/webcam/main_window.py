@@ -61,8 +61,8 @@ ABOUT = ("Makes the PS5 HD Camera (CFI-ZEY1) a webcam on Windows. The camera has
          "The app keeps the camera's exposure on automatic while it is open. Leave it open while you use the "
          "camera in another app.<br><br>"
          "<b>USB bandwidth</b>: the firmware asks for the most video bandwidth USB 3 has. Some USB controllers refuse "
-         "that, and then the largest modes give no picture. Reduced asks for two thirds of it. Every one-camera mode "
-         f"still runs at its full rate. <a href='{WIKI_URL}#usb-bandwidth'>More about it</a>.<br><br>"
+         "that. Then the largest modes give no picture. <b>Reduced</b> asks for two thirds of it. Every one-camera "
+         f"mode still runs at its full rate. <a href='{WIKI_URL}#usb-bandwidth'>More about it</a>.<br><br>"
          f"<a href='{WIKI_URL}'>{APP_NAME} in the wiki</a><br><br>License: GPL-3.0-or-later.")
 DRIVERS = {"winusb": "WinUSB", "usbccgp": "Webcam"}
 DRIVER_TIPS = {"winusb": "Microsoft's WinUSB driver has the bootloader. The app can send the firmware.",
@@ -204,7 +204,7 @@ class MainWindow(PagedWindow):
 
     # ------------------------------------------------------------------ the pages
     def _symbols(self) -> list[QWidget]:
-        again = SymbolButton(glyphs.refresh, "Look for the camera again, and try again what failed")
+        again = SymbolButton(glyphs.refresh, "Look for the camera again, and retry what failed")
         again.clicked.connect(lambda: self.refresh())
         save = SymbolButton(glyphs.camera, "Save the picture as a PNG, at the camera's own size")
         save.clicked.connect(lambda: self.save_picture())
@@ -262,8 +262,8 @@ class MainWindow(PagedWindow):
         self.file_button = self._button("Use a file", "Firmware you have", self.use_file, "For example one with a fix "
                                         "for a dark picture")
         self.bandwidth_button = self._button("", "USB bandwidth", self.open_bandwidths, "How much of USB 3 the camera "
-                                             "asks for. A change counts from the next time the app sends the firmware, "
-                                             "so unplug the camera and plug it in again.")
+                                             "asks for. A change takes effect the next time the app sends the "
+                                             "firmware. So unplug the camera and plug it in again.")
         self.auto_button = self._button("Load by itself", "", self.toggle_autoload, "While this app is open, it sends "
                                         "the firmware as soon as the camera has its driver.")
         self.text = Output()
@@ -361,8 +361,8 @@ class MainWindow(PagedWindow):
         if data is None:
             return "No firmware", WARN, f"The camera waits for its firmware.\n\n1. {get}\n2. {by_itself}"
         if found.instance in self.problem:
-            return "Not loaded", WARN, (f"{self.problem[found.instance]}\n\nLoad firmware tries again. Or unplug the "
-                                        "camera and plug it in again.")
+            return "Not loaded", WARN, (f"{self.problem[found.instance]}\n\nChoose Load firmware to try again. Or "
+                                        "unplug the camera and plug it in again.")
         return "Waiting", None, f"The camera waits for its firmware.\n\n{by_itself}"
 
     def show_state(self) -> None:
@@ -394,7 +394,7 @@ class MainWindow(PagedWindow):
         self.allow_button.setToolTip(
             "Gives the camera's bootloader Microsoft's WinUSB driver. Windows asks for an administrator." if missing
             else "The bootloader has its driver on this USB port." if state == camera.BOOT_LOADER
-            else "Needed once for each USB port, before the camera has its firmware.")
+            else "Each USB port needs this once, before the camera has its firmware.")
         self.load_button.setEnabled(state == camera.BOOT_LOADER and data is not None and not self.loading)
         pinned = data is not None and firmware.sha256(data) == firmware.PINNED.sha256
         self.download_button.setEnabled(not self.download_job.running and not pinned)
@@ -413,7 +413,7 @@ class MainWindow(PagedWindow):
         elif self.kept is not None:
             self.exposure_box.set_value("Auto", "The app keeps the exposure on automatic while it is open.")
         elif self.kept_problem:
-            self.exposure_box.set_value("Own", "The camera kept its own exposure, so the picture may be dark: "
+            self.exposure_box.set_value("Own", "The camera kept its own exposure, so the picture may be dark. "
                                                f"{self.kept_problem} The refresh symbol tries again.", WARN)
         else:
             self.exposure_box.set_value("Setting", "The app is setting the exposure to automatic.")
@@ -462,7 +462,7 @@ class MainWindow(PagedWindow):
             self._close(result)
         else:
             self.kept = result
-            applog.result("Auto Exposure set, the webcam kept open.")
+            applog.result("The exposure is on automatic. The app keeps the webcam open.")
             self._set_controls(self.choices.controls())     # the camera forgot them
         self.show_state()
 
@@ -569,8 +569,8 @@ class MainWindow(PagedWindow):
                                         WARN if needed else None)
             return
         found, digest = firmware.known(data), firmware.sha256(data)
-        check = (f"SHA-256 checked: it is the known file {found.name}." if found else
-                 "SHA-256 checked: not a file the app knows. Using it is your choice. The camera may not take it.")
+        check = (f"SHA-256 checked. The app knows this file: {found.name}." if found else
+                 "SHA-256 checked. This is not a file the app knows. You can use it, but the camera may not take it.")
         self.firmware_box.set_value(firmware.short(data), f"{check}\nSHA-256 {digest}\n"
                                     f"{private(firmware.path(self.firmware_home))}", None if found else WARN)
 
@@ -580,9 +580,9 @@ class MainWindow(PagedWindow):
             return
         if not self.confirm(
             self, "Give the camera its driver?",
-            "The app installs Microsoft's WinUSB driver on the bootloader.\n"
+            "The app installs Microsoft's WinUSB driver on the camera's bootloader.\n"
             "The driver ships with Windows.\n"
-            "It is needed once for each USB port.\n\n"
+            "Each USB port needs it once.\n\n"
             "Windows will ask for an administrator's approval.", "Allow access"):
             return
         applog.action("Allow access: asking Windows for an administrator.")
@@ -647,7 +647,7 @@ class MainWindow(PagedWindow):
         try:
             firmware.take(path, self.firmware_home)
         except firmware.FirmwareError as exc:
-            self.tell("Use a firmware file", f"{path.name} was not used: {exc}")
+            self.tell("Use a firmware file", f"{path.name} was not used. {exc}")
             return
         applog.result(f"Use a firmware file: {path.name}")
         self.problem.clear()
@@ -798,7 +798,7 @@ class MainWindow(PagedWindow):
         start = folder / time.strftime(f"{APP_ID}-%Y%m%d-%H%M%S.png")
         path, _ = QFileDialog.getSaveFileName(self, window_title("Save picture"), str(start), "PNG image (*.png)")
         if path and not image.save(path, "PNG"):
-            self.tell("Save picture", f"{private(path)} could not be written.")
+            self.tell("Save picture", f"The app could not write {private(path)}.")
         elif path:
             applog.result(f"Save picture: saved as {private(path)}")
 
@@ -864,7 +864,7 @@ class MainWindow(PagedWindow):
         if self.shows.pan(dx, dy):
             self._draw_full()
         elif self.shows.zoom == 1.0:
-            self.full_picture.say("Zoom in first: at 1x the whole picture shows.")
+            self.full_picture.say("Zoom in first. At 1x the whole picture shows.")
 
     def zoom(self, delta: int) -> None:
         """Zoom + in, Zoom − out, the mouse wheel either way: the next zoom, around the middle of what shows."""

@@ -1,3 +1,10 @@
+Changelog: 01-01-2027 18:40:17
+
+Fixed. The text of the app's window, its command-line help, its log, its README and its wiki chapter is rewritten in
+short, plain sentences. The questions before Change and Undo have one fact per line. They now end with the line that
+Windows will ask for an administrator's approval. No label is renamed and no fact was wrong. Nothing the app does has
+changed. No test changed.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

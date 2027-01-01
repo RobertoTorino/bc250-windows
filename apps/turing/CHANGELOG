@@ -1,3 +1,24 @@
+Changelog: 01-01-2027 18:54:07
+
+Fixed. The VRAM tile shows the memory in use when Windows does not say how much there is. Before this, the picture could
+not be drawn then. Tested in `test_render.py`, whose tests now load the Inter font themselves.
+
+Changelog: 01-01-2027 18:42:05
+
+Fixed. The app's wiki chapter, its README, the text in its window and log lines and two messages of its installer were
+rewritten to the suite's writing standard. The sentences are shorter and each has one fact. No label was renamed. These
+facts were wrong and are corrected. The PowerShell line in the wiki shows that Windows sees a screen, not which model
+it is. At night only the sun in the weather's icon becomes a moon. The orange frame is around the Screen box, and it
+also comes when the screen stops answering. A picture behind the tiles that you moved or removed is gone from the next
+start of the app, not at once. While the app rests, it still asks for the weather when a place is chosen and the
+Weather tile is on. The settings file holds whether the window fills the screen, not the window's place. The dependency
+pygame-ce stays within one major version too. Search sends the name you type to Open-Meteo before a place is chosen. A
+tile shows a dash when neither Windows nor a driver gives its value. Removing the app keeps its log, and `--purge`
+removes the log too. The wiki and the installer now say so. The tooltip of the NVMe temp tile says that it shows the
+warmest NVMe drive. Nothing the app does has changed. Tests changed with their text: the weather's messages in
+`test_weather.py`, `test_app_log.py` and `test_main_window.py`, and the lines for the search for a screen and for the
+Startup shortcut in `test_app_log.py`.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

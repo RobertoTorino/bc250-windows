@@ -69,7 +69,7 @@ class Driver:
         self.handle = self.kernel.CreateFileW(paths[0], GENERIC_READ | GENERIC_WRITE, 0x3, None, 3, 0, None)
         if not self.handle or self.handle == devices.INVALID_HANDLE:
             code = ctypes.get_last_error()
-            raise OSError(None, f"The webcam could not be opened: {ctypes.FormatError(code).strip()}", None, code)
+            raise OSError(None, f"Opening the webcam failed: {ctypes.FormatError(code).strip()}", None, code)
 
     def _call(self, which: tuple[str, int], kind: int, out, value: int = 0, flags: int = 0) -> int:
         """Property *which* (its set and number) asked or set; the answer goes into *out*, and its size is returned."""

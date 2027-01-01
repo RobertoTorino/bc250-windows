@@ -98,7 +98,7 @@ def measure(folder: Path, size: int = SIZE, block: int = BLOCK, limit: float = L
         folder.mkdir(parents=True, exist_ok=True)
         free = shutil.disk_usage(folder).free
     except OSError as exc:
-        raise SpeedError(f"The test folder cannot be used: {exc.strerror or exc}") from exc
+        raise SpeedError(f"The test folder cannot be used. {exc.strerror or exc}") from exc
     if free < 2 * size:
         raise SpeedError(f"Not enough free space on the drive. The test needs {2 * size / 1e9:.1f} GB")
     path = folder / NAME
@@ -128,7 +128,7 @@ def measure(folder: Path, size: int = SIZE, block: int = BLOCK, limit: float = L
         finally:
             file.close()
     except OSError as exc:
-        raise SpeedError(f"The test could not write or read its file: {exc.strerror or exc}") from exc
+        raise SpeedError(f"The test could not write or read its file. {exc.strerror or exc}") from exc
     finally:
         del anchor                              # the buffer closes only once nothing points into it
         buffer.close()

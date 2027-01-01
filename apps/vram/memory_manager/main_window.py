@@ -23,8 +23,9 @@ CHOICES = (4096, 6144, 8192, 10240)         # MB for the GPU
 HINT = "A change counts after the next restart. The board then restarts once more by itself."
 NO_PROGRAM = "To change the split, install EFI Bootloader and restart through it."
 ABOUT = ("The board has 16 GB of memory for the GPU and Windows together. The VRAM split is the part the GPU keeps for itself. "
-         "Windows and the games' own RAM get the rest.<br><br><b>Change</b> asks for another split, and <b>Undo</b> puts the last "
-         "one back. EFI Bootloader's program writes the split into the board's CMOS before Windows starts."
+         "Windows and the games' own RAM get the rest.<br><br><b>Change</b> asks for another split. <b>Undo</b> puts back the "
+         "split from before your last change. EFI Bootloader's program writes the split into the board's CMOS before Windows "
+         "starts."
          f'<br><br><a href="{WIKI_URL}">More in the wiki</a>.<br><br>Version {__version__}. License: GPL-3.0-or-later.')
 
 
@@ -142,9 +143,12 @@ class MainWindow(PagedWindow):
         if waits and split == self.kept.change[1] and not self.restarted():
             return
         if popups.confirm(self, f"Change the VRAM split to {gb(split)}?",
-                          f"The GPU gets {gb(split)} and Windows {gb(board.WHOLE - split)}. It is {gb(now)} for the GPU now. Restart the "
-                          "board yourself when it suits you. The new split is then written into the board's CMOS, and the board "
-                          f"restarts once more by itself. It stays until you change it. Undo puts {gb(now)} back.", "Change"):
+                          f"The GPU gets {gb(split)} and Windows gets {gb(board.WHOLE - split)}. The GPU has {gb(now)} now.\n"
+                          "Restart the board yourself when it suits you.\n"
+                          "The new split is then written into the board's CMOS.\n"
+                          "After that, the board restarts once more by itself.\n"
+                          f"The new split stays until you change it. Undo puts {gb(now)} back.\n"
+                          "Windows will ask for an administrator's approval.", "Change"):
             self.start(now, split)
 
     def undo(self) -> None:
@@ -153,9 +157,11 @@ class MainWindow(PagedWindow):
             return
         if self.waits():
             if popups.confirm(self, f"Keep the VRAM split at {gb(self.board.split)}?",
-                              "The request for another split is taken away. No restart is needed.", "Keep"):
+                              "This takes the request for another split away.\nYou don't have to restart.\n"
+                              "Windows will ask for an administrator's approval.", "Keep"):
                 self.start(0, 0)
-        elif popups.confirm(self, f"Put the VRAM split back to {gb(before)}?", HINT, "Undo"):
+        elif popups.confirm(self, f"Put the VRAM split back to {gb(before)}?",
+                            f"{HINT}\nWindows will ask for an administrator's approval.", "Undo"):
             self.start(self.board.split, before)
 
     def start(self, before: int, split: int) -> None:

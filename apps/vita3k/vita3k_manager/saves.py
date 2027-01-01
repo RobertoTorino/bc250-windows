@@ -156,7 +156,7 @@ def zip_saves(file: Path) -> list[str]:
         raise SaveError(f"{file.name} could not be read as a .zip: {error}") from error
     names = sorted(name for name in found if CODE.match(name))
     if not names:
-        raise SaveError(f"{file.name} holds no PS Vita save: no folder in it is named after a game's code, such as "
+        raise SaveError(f"{file.name} holds no PS Vita save. No folder in it is named after a game's code, such as "
                         "PCSB00001.")
     return names
 

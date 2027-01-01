@@ -208,7 +208,7 @@ The **i** under the list says in short what **Start game** and **Screen setting*
 
 #### Old shortcuts in Steam
 
-Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
+Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) starts your games now, so the app adds nothing
 to Steam anymore. The shortcuts it made before keep working until you take them out.
 
 While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** shows. It asks

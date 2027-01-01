@@ -345,7 +345,8 @@ def remove(target: Path, payload_dir: Path) -> list[Path]:
     backup = original_path(target)
     deployed_dll = payload_dll(payload_dir)
     if not backup.exists() and not (deployed_dll.is_file() and target.is_file() and same_file(target, deployed_dll)):
-        raise HelixError("{0} is not HelixSR (no {1} next to it and it differs from the payload). Nothing was changed."
+        raise HelixError("{0} is not HelixSR. It differs from the payload, and there is no {1} next to it. "
+                         "Nothing was changed."
             .format(target.name, backup.name))
     removed = []
     for name in HLX_FILES:
@@ -712,7 +713,7 @@ class GameScan:
     def state(self) -> tuple[str, str]:
         """(kind, text) for the games list."""
         if not self.dlls:
-            return "neutral", "No AMD FSR 3.1 DLL: HelixSR cannot be used"
+            return "neutral", "No AMD FSR 3.1 DLL. This game needs HelixSR Scaler."
         targets = self.targets()
         if any(d.restored for d in targets):
             return "bad", "The game put its own DLL back"

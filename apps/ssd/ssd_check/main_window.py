@@ -40,10 +40,11 @@ WARN = STATE_COLORS["warn"]
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/ssd/"
 SLOTS = 3                               # drives with a button of their own; with more, one button steps through them
 ABOUT = ("SSD Check reads NVMe drives only. Windows gives a SATA drive's values to an administrator only.<br><br>"
-         "<b>Health</b> is how much of its rated life the drive has left, by the drive's own count.<br><b>Power "
-         "cycles</b> is how often the drive was turned on. <b>Power-on hours</b> is how long it has run in all.<br>"
-         "<b>Board link</b> is the most the board's port carries. Its frame is orange when that is less than the drive "
-         "can do.<br><b>Rated</b> is the maker's speed. <b>Measured</b> is what the drive does in this board.<br><br>"
+         "<b>Health</b> shows how much of its rated life the drive has left, by the drive's own count.<br><b>Power "
+         "cycles</b> shows how often the drive was turned on. <b>Power-on hours</b> shows how long it has run in all."
+         "<br><b>Board link</b> is the fastest link the board's port offers. Its frame is orange when that is less "
+         "than the drive can do.<br><b>Rated</b> is the maker's speed. <b>Measured</b> is the speed the drive reaches "
+         "in this board.<br><br>"
          f"<a href='{WIKI_URL}'>Win SSD Check in the wiki</a><br><br>License: GPL-3.0-or-later.")
 WARNINGS = {"spare": "little spare space left", "temperature": "too hot or too cold", "degraded": "less reliable",
             "readonly": "read-only", "volatile_mem": "its backup power failed", "pmr_readonly": "read-only",
@@ -278,7 +279,7 @@ class MainWindow(PagedWindow):
             self.verdict.set_text(self.problem)
             return
         if drive.health is None:
-            self.health_box.set_value(NONE, "The drive reports no health value that SSD Check knows")
+            self.health_box.set_value(NONE, "Windows did not give the drive's health log")
         else:
             # 0: the rated endurance is used up; the drive may still work, but keep a backup
             self.health_box.set_value(f"{drive.health} %", f"From {drive.health_source}",
@@ -313,7 +314,7 @@ class MainWindow(PagedWindow):
         elif drive.health is None:
             text = "The drive reports no health."
         elif drive.health == 0:
-            text = "The drive's rated life is used up. It may still work, but keep a backup."
+            text = "The drive's rated life is used up. The drive may still work, but keep a backup."
         else:
             text = "No problems reported by the drive."
         read = f"\nRead at {datetime.datetime.fromtimestamp(drive.updated):%d-%m-%Y %H:%M}." if drive.updated else ""
@@ -324,7 +325,7 @@ class MainWindow(PagedWindow):
         folder's holds the user name)."""
         space = smart.free_space(drive.file_systems, self.usage)
         if space is None:
-            self.free_box.set_value(NONE, "None of the drive's volumes has a drive letter or folder")
+            self.free_box.set_value(NONE, "The drive has no drive letter or folder that Windows can read")
             return
         free, total = space
         count = len(drive.file_systems)
@@ -337,7 +338,7 @@ class MainWindow(PagedWindow):
             tip = f"Opens {drive.maker}'s firmware page. Compare its newest firmware with the Firmware box"
         else:
             caption = "Search the web"
-            tip = "SSD Check knows no firmware page of this maker. Searches the web for the drive's firmware"
+            tip = "SSD Check knows no firmware page of this maker. Opens a web search for the drive's firmware instead"
         self.firmware_button.caption = caption
         self.firmware_button.setAccessibleName(f"{self.firmware_button.text()}, {caption}")
         self.firmware_button.setToolTip(tip)
@@ -399,7 +400,7 @@ class MainWindow(PagedWindow):
             lines.append(f"The measurement failed. {self.failed[drive.path]}")
         elif folder is None:
             lines.append("To measure, the drive needs " + ("a folder you can write to." if drive.mounts else
-                                                           "a drive letter."))
+                                                           "a drive letter or a folder."))
         elif drive.path not in self.measured:
             lines.append("Measure speed writes a test file of about 1 GB to the drive, reads it back and deletes it.")
         return lines
@@ -445,7 +446,7 @@ class MainWindow(PagedWindow):
             path.parent.mkdir(parents=True, exist_ok=True)
             saved = self.grab().save(str(path), "PNG")
         except OSError as error:
-            applog.result(f"The Pictures folder: {error}", logging.ERROR)
+            applog.result(f"The app could not use the Pictures folder. {error}", logging.ERROR)
             saved = False
         if saved:
             self.say(f"Saved: {path.name}")
