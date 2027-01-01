@@ -136,7 +136,7 @@ def toggle_touch_keyboard() -> None:
     """Windows' touch keyboard shown, or hidden when it shows. OSError when its host does not run (start it with
     start_touch_keyboard() and try again) or not on Windows."""
     if not WINDOWS:
-        raise OSError("The touch keyboard is Windows'.")
+        raise OSError("Only Windows has the touch keyboard.")
     import ctypes
     from ctypes import wintypes
 
@@ -172,7 +172,7 @@ def toggle_touch_keyboard() -> None:
 def start_touch_keyboard() -> None:
     """The touch keyboard's host started (Windows' shell, as it asks for UI access); OSError when it cannot."""
     if not WINDOWS:
-        raise OSError("The touch keyboard is Windows'.")
+        raise OSError("Only Windows has the touch keyboard.")
     program = expand(TABTIP)
     if not program.is_file():
         raise OSError("This Windows has no touch keyboard.")
@@ -190,7 +190,7 @@ def _user32():
     import ctypes
     windll = getattr(ctypes, "windll", None)
     if not WINDOWS or windll is None:
-        raise OSError("A window's place on its monitor is Windows'.")
+        raise OSError("Only Windows gives a window's place on its monitor.")
     return windll.user32
 
 
@@ -495,7 +495,7 @@ def make_shortcut(link: Path, target: Path, arguments: str = "", *, workdir: Pat
     an app. Written by Windows itself (WScript.Shell), so Explorer and the Start menu read it as their own.
     Raises RuntimeError when it could not be written."""
     if not WINDOWS:
-        raise RuntimeError("Shortcuts (.lnk) are Windows'.")
+        raise RuntimeError("Only Windows has shortcuts (.lnk).")
     link.parent.mkdir(parents=True, exist_ok=True)
     script = [f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut({_ps_quote(link)})",
               f"$s.TargetPath = {_ps_quote(target)}", f"$s.Arguments = {_ps_quote(arguments)}",

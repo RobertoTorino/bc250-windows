@@ -1,3 +1,16 @@
+Changelog: 01-01-2027 20:09:00
+
+Fixed. The text that says what EFI Bootloader changes on the board is rewritten in short, plain sentences, in the portal
+and in the wiki chapter. No label is renamed. Corrected: it said that Remove leaves the files of other programs in the
+folder `\EFI\bc250` alone. Remove also deletes the switch of the core unlock and the files of Win Memory Manager there.
+It also said that Keep puts the entry of Test first, but Keep adds an entry of its own and removes that of Test. Nothing
+the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 01-01-2027 18:28:09
 
 Fixed. The question before Remove and the wiki say that Remove also deletes the two files of Win Memory

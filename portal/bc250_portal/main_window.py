@@ -875,8 +875,8 @@ class MainWindow(QMainWindow):
         self.track_pill = HeaderPill("Built-in", "Music track")
         self.track_pill.clicked.connect(self._track_menu)
         self.theme_pill = HeaderPill(THEMES[theme_name()].label, "Theme switcher",
-                                     "The look of every app in the suite. Click for the next theme. The portal "
-                                     "shows it at once, and each app the next time it starts.")
+                                     "The look of the portal and Win BIOS Reader. Click for the next theme. The portal "
+                                     "shows it at once, and Win BIOS Reader the next time it starts.")
         self.theme_pill.clicked.connect(self._next_theme)
         self.wallpaper_pill = HeaderPill("None", "Wallpaper")
         self.wallpaper_pill.clicked.connect(self._wallpaper_menu)
@@ -1508,9 +1508,8 @@ class MainWindow(QMainWindow):
             desktop_icons.remove(self.desktop, self.menu, self.kept_shortcuts())
 
     def _next_theme(self) -> None:
-        """The theme pill: the next theme, for every app. The portal shows it at once and stays open (owner,
-        15-11-2026); an app takes it
-        the next time it starts."""
+        """The theme pill: the next theme. The portal shows it at once and stays open (owner, 15-11-2026). Win
+        BIOS Reader takes it the next time it starts. The other apps have their own design."""
         names = list(THEMES)
         name = names[(names.index(theme_name()) + 1) % len(names)]
         save_theme_name(name)

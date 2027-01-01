@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Read-only diagnostics of the board. Always installed."""
+"""Checks your BC-250. Most of its tests only read. Always installed."""
 
 APP_NAME = "Win Board Test"
 APP_ID = "win-check"

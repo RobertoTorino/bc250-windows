@@ -88,7 +88,7 @@ class BuildsDialog(QDialog):
         self.installed_table = _table(["In use", "Version", "Name", "Date", "Kind"])
         self.installed_table.itemSelectionChanged.connect(self._update_buttons)
         self.installed_table.itemDoubleClicked.connect(lambda _item: self.on_use())
-        self.use_pill = pill("Use", "Put in use", f"Put the chosen build in use: {emulator} and Win Game Loader "
+        self.use_pill = pill("Use", "Put in use", "Put the chosen build in use. The app and Win Game Loader "
                                                   "start it from then on")
         self.use_pill.clicked.connect(self.on_use)
         self.delete_pill = pill("Delete", "Remove build", "Delete the chosen build. The one in use stays")
@@ -101,8 +101,9 @@ class BuildsDialog(QDialog):
         self.remote_table.itemDoubleClicked.connect(lambda _item: self.on_download())
         self.refresh_pill = pill("Refresh", "List from GitHub", f"Ask GitHub which {emulator} builds there are")
         self.refresh_pill.clicked.connect(self.on_refresh)
-        self.download_pill = pill("Download", "Chosen build", "Download the chosen build, check it against its "
-                                                              "SHA-256 and install it beside the others")
+        self.download_pill = pill("Download", "Chosen build", "Download the chosen build. The app checks it "
+                                                              "against its SHA-256. Then it installs the build "
+                                                              "beside the others")
         self.download_pill.clicked.connect(self.on_download)
 
         grid = QGridLayout()
@@ -234,7 +235,7 @@ class BuildsDialog(QDialog):
         self._fill_remote()
         note = "" if self.kind(build) == builds.TESTED else " It was not tried on the board."
         if self.running():
-            note += f" {self.emulator} runs: the build in use starts the next time."
+            note += f" {self.emulator} is running. This build starts the next time."
         self.say(f"{self.emulator} {build.version} is in use.{note}")
         self.changed.emit()
 
@@ -298,7 +299,7 @@ class BuildsDialog(QDialog):
         if build is None or not self.download_pill.isEnabled():
             return
         size = f" (about {round(build.size / (1 << 20))} MB)" if build.size else ""
-        text = "The app checks it against its SHA-256. Then it installs it beside the other builds."
+        text = "The app checks the file against its SHA-256. Then it installs the build beside the others."
         if self.kind(build) != builds.TESTED:
             text += (f"\n\nThis build was not tried on the board. This version of the app was tried with "
                      f"{self.tested.version}. That build stays one click away.")

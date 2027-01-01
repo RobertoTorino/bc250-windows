@@ -157,7 +157,7 @@ def test_without_git_bash_the_dialog_says_what_to_install(qapp, tmp_path, videos
 
     dialog.record()
 
-    assert not dialog.running() and "Git Bash is needed" in dialog.output.toPlainText()
+    assert not dialog.running() and "need Git Bash" in dialog.output.toPlainText()
     assert dialog.made == []
     dialog.close()
 

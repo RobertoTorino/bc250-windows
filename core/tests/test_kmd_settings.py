@@ -120,7 +120,7 @@ def test_another_catalog_is_read_and_named(monkeypatch):
     said = []
     monkeypatch.setattr(applog, "once", said.append)
     store = ks.read(Registry({"DpmMaxMHz": 1500}, catalog="f" * 64))
-    assert store.value("DpmMaxMHz") == 1500 and len(said) == 1 and "another catalog" in said[0]
+    assert store.value("DpmMaxMHz") == 1500 and len(said) == 1 and "a different catalog" in said[0]
     assert store.has("DpmIdleMHz") and not store.has("OcTier")      # only what that driver gives a value for
 
 

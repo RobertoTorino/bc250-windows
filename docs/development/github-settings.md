@@ -25,10 +25,11 @@ there.
 
 ## The About box
 
-Click the ⚙ next to **About** on the repository's front page. It is not in Settings.
+Click the ⚙ next to **About** on the repository's front page. Settings does not have this box.
 
 - **Website:** check **Use your GitHub Pages website**. The address of the wiki then shows on the front page.
-- **Topics:** the keywords people search and browse by, such as `bc250`, `amd`, `windows` and `pyqt6`. Add only topics that really describe the project.
+- **Topics:** the keywords people search and browse by, such as `bc250`, `amd`, `windows` and `pyqt6`. Add only topics
+  that really describe the project.
 
 ## Pages
 
@@ -63,28 +64,34 @@ Direct pushes keep working. Rules that require pull requests or passing checks w
 ## Environments
 
 **Settings → Environments.** The release workflow (`release.yml`) runs in no environment. So a release needs no
-approval on GitHub. The workflow builds and publishes it at once, from a release commit or from a tag on a commit
-that CI passed.
-An environment `release` left from before is no longer used. You can delete it.
+approval on GitHub. The workflow starts from a release commit or from a tag:
+
+- **From a tag**, it builds that one release and publishes it at once.
+- **From a release commit**, it builds the apps whose new version has no release yet, and publishes them at once. It
+  leaves the portal as a draft. After the device test, you publish the draft with **Publish** in Nexus Release Tool.
+
+The repository may still have an old environment named `release`. Nothing uses it, so you can delete it.
 
 Two things guard a release:
 
 - Only someone who may push to the repository can start the release workflow or push a tag.
-- The release workflow builds only a commit that CI passed.
+- The release workflow builds only a commit that CI passed. When a commit only writes a release, the workflow looks at
+  CI on the previous commit instead. If CI failed or never ran there, it looks at the release commit's own CI.
 
 ## Actions
 
 **Settings → Actions → General.**
 
 - **Actions permissions:** choose **Allow RobertoTorino, and select non-RobertoTorino, actions and reusable
-  workflows**. Check only **Allow actions created by GitHub**. The workflows use only `actions/*`, so they keep
-  working. A third-party action fails until you allow it on purpose.
+  workflows**. Check only **Allow actions created by GitHub**. The workflows use only `actions/*` and
+  `github/codeql-action`, so they keep working. A third-party action fails until you allow it on purpose.
 - **Require actions to be pinned to a full-length commit SHA:** off. The workflows refer to actions by version
   (`actions/checkout@v7`). This setting would fail every run until each `uses:` line names a commit hash.
 - **Workflow permissions:** **Read repository contents**. A workflow that needs more asks for it in its own
   `permissions:` block:
     - `release.yml` writes releases
     - `docs.yml` publishes the wiki
+    - `codeql.yml` writes what it finds to the repository's Security page
 
     `release.yml` also uses that token to push its *Pin ...* commit to main and to make the app tags. The rulesets
     allow this as they are. No rule covers new tags. The rules guard main only against deletion and force pushes.
@@ -95,7 +102,8 @@ Two things guard a release:
 
 - **Private vulnerability reporting:** on. The [Security policy](../SECURITY.md) sends people to it. With it off,
   that link fails.
-- **Dependabot alerts** and **Dependabot security updates:** on.
+- **Dependabot alerts:** on.
+- **Dependabot security updates:** on.
 - **Dependabot version updates:** set in `.github/dependabot.yml`. Once a week one pull request updates the
   actions the workflows use. Nothing changes until you merge it.
 
@@ -106,16 +114,16 @@ Dependabot opens two kinds of pull request:
 - **Version updates**, from `.github/dependabot.yml`. Once a week, one pull request covers all the actions the
   workflows use. Its title reads like *ci: bump the actions group with 5 updates*.
 - **Security updates**, from the setting above. They come when a security advisory names a dependency anywhere in
-  the repository. That holds whether `dependabot.yml` lists it or not. An example is a Rust crate in PS Remote
+  the repository. That holds whether `dependabot.yml` lists it or not. An example is a Rust crate in Win PS Remote
   Play's `native/` folder. Its title reads like *Bump pyo3 from 0.25.1 to 0.29.0 in /apps/consoles/native*.
 
 A pull request starts from `main` as `main` stood that day. `main` moves on while the pull request waits. Its checks
 still show the result on that old commit. Go through these steps before merging one:
 
 1. **Is it still needed?** Look at the file it changes on `main`, such as `Cargo.toml` and `Cargo.lock` or a
-   workflow. If `main` already has that version or a newer one, close the pull request. Comment
-   `@dependabot close`, or use **Close pull request** at the bottom of its Conversation tab. **Archive** in
-   GitHub's notifications only hides the notification. The pull request stays open.
+   workflow. If `main` already has that version or a newer one, close the pull request. Use
+   **Close pull request** at the bottom of its Conversation tab. Dependabot no longer answers `@dependabot close`.
+   **Archive** in GitHub's notifications only hides the notification. The pull request stays open.
 2. **Bring it up to date:** comment `@dependabot rebase`. *No conflicts* only means git can combine the files. It
    does not mean anyone tested the result. GitHub calls a pull request *unstable* while a check fails.
 3. **Wait for CI on the rebased commit.** A failure from the old base that `main` has since fixed goes away. A
@@ -133,8 +141,8 @@ covers more than `main`. A rebase force-pushes Dependabot's branch, and **Block 
 deletions** also keeps the branch after the merge. Set the ruleset's target to **Include default branch** only, as
 in [Rulesets](#rulesets). Then comment `@dependabot rebase` again.
 
-The release workflow runs only for a release, so CI does not test a change to it. The next release is the first run
-on the new action versions. Watch it.
+The release workflow runs only for a release. CI never runs it, so CI does not show whether the new action versions
+work there. The next release is the first run on them. Watch it.
 
 From a terminal, signed in with `gh` (see [The GitHub CLI](#the-github-cli)):
 
@@ -149,8 +157,11 @@ gh pr close <number> --comment "main already has this version"
 Dependabot answers these comments too:
 
 - `@dependabot recreate` starts the pull request over and drops any edits.
-- `@dependabot ignore this major version` stops pull requests for that major version.
-- `@dependabot ignore this dependency` stops pull requests for that dependency.
+- `@dependabot ignore this major version` closes the pull request and stops new ones for that major version.
+- `@dependabot ignore this dependency` closes the pull request and stops new ones for that dependency.
+
+The two `ignore` comments are for a pull request with one dependency. In a pull request for a group, name the
+dependency instead, as in `@dependabot ignore actions/checkout`.
 
 ## GitHub's API limit
 
@@ -162,10 +173,16 @@ GitHub's API answers a limited number of requests an hour:
 
 Answers that did not change since the last look ("304 Not Modified") do not count.
 
-Nexus Release Tool asks the API whether the newest push built. It asks every 15 seconds while a build runs, and every
-5 minutes otherwise. A running build with a busy hour of other requests can use up the 60.
+Nexus Release Tool asks the API whether the newest push built. This is how often it asks:
 
-The window shows how many requests you have left in **GitHub API left**, beside its GitHub build pill. Its tooltip
+- every 5 seconds while a build runs
+- every 10 seconds after a push, until GitHub has started its runs
+- every 10 seconds for a minute after **Publish**
+- every 5 minutes otherwise
+
+A running build with a busy hour of other requests can use up the 60.
+
+The window shows how many requests you have left in **GitHub API left**, beside its **GitHub build** pill. Its tooltip
 reads like *GitHub API: 4,894 of 5,000 left until 04:16, signed in*. When none are left, the pill says **Limited**.
 Its tooltip then says *GitHub's limit is reached, back at …*, and the tool waits until then.
 
@@ -187,8 +204,8 @@ curl -s -H "Authorization: Bearer $(gh auth token)" https://api.github.com/rate_
 
 ## The GitHub CLI
 
-`gh` reads and steers the workflows from a terminal, signed in as above. It works from the checkout, so start it
-there. These are the commands a release needs most.
+`gh` is the GitHub CLI. Use it to follow and control the workflows from a terminal, signed in as above. Start it in
+the checkout, so it knows the repository. These are the commands a release needs most.
 
 The runs of the last push, and one run's jobs. The `<run id>` is the number in the list:
 
@@ -205,7 +222,7 @@ gh run list --workflow CI --commit "$(git rev-parse HEAD)"
 gh run list --workflow Release --commit "$(git rev-parse bfd16e3)" --limit 30
 ```
 
-Whether CI passed on a commit, as `tools/tag-release.sh` and the release workflow ask it:
+To see whether CI passed on a commit, run the script that `tools/tag-release.sh` and the release workflow use too:
 
 ```bash
 .venv-windows/Scripts/python.exe tools/ci_state.py "$(git rev-parse HEAD)"

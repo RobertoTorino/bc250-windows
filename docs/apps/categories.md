@@ -4,8 +4,8 @@
 
 # App categories
 
-An app's icon tells you what kind of app it is. Every app in the suite belongs to one of five categories. Every app
-in a category has the same icon. The five categories are for these kinds of app:
+An app's icon tells you what kind of app it is. Every app in the suite belongs to one of five categories. All apps in
+a category have the same icon. Each category is for one of these kinds:
 
 - An app that keeps the board running well
 - An app for graphics in games
@@ -15,16 +15,15 @@ in a category has the same icon. The five categories are for these kinds of app:
 
 ## Why categories
 
-- **You see at a glance what an app is for.** In the portal, the menu, on the Desktop and in Steam, the icon shows
-  its kind before you read the name.
-- **The suite looks like one suite.** Every app with a style of its own would look like a pile of separate tools.
-  Five icons look like one family.
+- **You see at a glance what an app is for.** You see its icon in the portal, in the Start menu, on the Desktop and
+  in Steam. The icon shows the kind of app before you read the name.
+- **The suite looks like one suite.** If every app had a style of its own, the suite would look like a pile of
+  separate tools. Five icons look like one family.
 - **One place to change them.** The suite keeps each category's icon once, in `icons/<category>/`. A new app picks a
-  category and gets its icon. A new icon for a category reaches every app in it. How that works is in
+  category and gets its icon. A new icon for a category reaches every app in it. You can read how that works in
   [Architecture and consistency](../development/architecture.md#icons).
 
-The categories are also the [portal's](../portal.md) categories. In the portal, an app's tile is under its category's
-name.
+The [portal](../portal.md) uses the same categories. You find an app's tile there under the name of its category.
 
 ## Legend
 
@@ -38,7 +37,7 @@ name.
 
 ## Apps by category
 
-Every app with its icon and its category.
+This table lists every app with its icon and its category.
 
 | App | Category |
 |---|---|

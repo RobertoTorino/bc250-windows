@@ -17,9 +17,9 @@ TITLE = "This game is no longer there"
 
 def desktop_message(app_name: str, game: Path) -> str:
     """The file, and what to do in Win Game Loader, which starts the games (owner, 26-12-2026)."""
-    return (f"{private(game)}\n\nIt was renamed, moved or deleted, or it is on a drive that is not in, so {app_name} did "
-            "not start it.\n\nOpen Win Game Loader and choose Refresh. It lists the games that are there now, also under "
-            "a new name. An old shortcut in Steam keeps looking for the old name.")
+    return (f"{private(game)}\n\n{app_name} did not start it. The game was renamed, moved or deleted, or "
+            "its drive is not connected.\n\nOpen Win Game Loader and choose Refresh. It lists the games that are there "
+            "now, also under a new name. An old shortcut in Steam keeps looking for the old name.")
 
 
 def show_dialog(info: AppInfo, app_name: str, game: Path, qt_args: list[str] | None = None) -> int:

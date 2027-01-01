@@ -41,37 +41,42 @@ from .tours import RECORD_APP_TOUR, RECORD_TOUR, AppsTourDialog, PortalTourDialo
 # Each local app's output, a log per app (the Nexus apps' logs are in checkout.LOG_DIR)
 LOCAL_LOG_DIR = LOG_HOME / "local"
 ABOUT = ("<p>One place for the tools for working on the suite.</p>"
-         "<p>The first tiles are the development apps of this checkout. Each opens a window of its own, which keeps "
-         "running when the dashboard closes.</p><ul>"
-         "<li>Nexus Release Tool works on a release's versions, CHANGELOG entries, pins and the board checks.</li>"
-         "<li>Nexus Dependencies for Windows shows the suite's packages and tools on this machine, and its updates.</li>"
-         "<li>Nexus Improvements for Windows keeps the issues of every app: open, done and to copy.</li>"
+         "<p>The first tiles are the development apps of this checkout. Each app opens in a window of its own. It "
+         "keeps running when you close the dashboard.</p><ul>"
+         "<li>Nexus Release Tool works on a release's versions, CHANGELOG entries, pins and board checks.</li>"
+         "<li>Nexus Dependencies for Windows shows the suite's packages and tools on this machine. It also shows "
+         "the machine's updates.</li>"
+         "<li>Nexus Improvements for Windows keeps the issues of the suite's apps. It shows which are open, which are done "
+         "and which are still to copy to another suite.</li>"
          "<li>Nexus Installer Tests runs the suite's installer tests one at a time.</li>"
-         "<li>Nexus Sound Lab makes short sound effects for the windows from sliders and saves them as WAV.</li>"
+         "<li>Nexus Sound Lab makes short sound effects for the windows. You shape them with sliders and save them as "
+         "WAV.</li>"
          "<li>Nexus TTS speaks an English text in a natural voice and saves it as a sound file.</li>"
-         "<li>Nexus Text Check for Windows runs the suite's text check and lists the files worst first.</li>"
+         "<li>Nexus Text Check for Windows runs the suite's text check and lists the files, the worst first.</li>"
          "<li>Nexus Website for Windows writes an article that presents the portal and its apps.</li>"
-         "<li>Nexus Remix Studio mixes a voice with a synthesized background and saves it.</li></ul>"
+         "<li>Nexus Remix Studio mixes a voice with a synthesized background and saves the result.</li></ul>"
          "<p>The other tiles work on this checkout.</p><ul>"
-         "<li><b>Portal video tour</b> and <b>Apps video tour</b> record the suite's tours with "
-         "tools/record-tour.sh and record-app-tour.sh, in Git Bash.</li>"
+         "<li><b>Portal video tour</b> and <b>Apps video tour</b> record the suite's tours. They run "
+         "tools/record-tour.sh and tools/record-app-tour.sh in Git Bash.</li>"
          "<li><b>Convert icons</b> makes a category's icons from your images with tools/sync_icons.py.</li></ul>"
-         "<p>A tile turns gray where it does not run here.</p>"
-         "<p>A right click on a tile opens its menu. <b>Open</b> does what a click does. <b>Shortcut to Desktop</b> puts "
-         "a development app's icon on the Desktop, which starts it from this checkout.</p>"
-         "<p>The <b>Test local apps</b> tab starts the suite's portal and apps as they are in this "
-         "checkout, so you can try them before their release. Its last icon serves the suite's wiki from the "
-         "checkout.</p>")
+         "<p>A gray tile does not run here. Its tooltip says why.</p>"
+         "<p>Right-click a tile to open its menu. <b>Open</b> does what a click does. <b>Shortcut to Desktop</b> puts "
+         "a development app's icon on the Desktop. That icon starts the app from this checkout.</p>"
+         "<p>The <b>Test local apps</b> tab starts the suite's portal and apps as they are in this checkout. You can "
+         "try them there before their release. Its last icon serves the suite's wiki from the checkout.</p>")
 LOCAL_ABOUT = (
-    "Click an app to start it from this checkout and try it before its release. The dashboard starts it with "
-    "<code>python -m</code>, this venv and the checkout's core, as <code>run.ps1</code> starts a development app. "
-    "An app that changes how the board runs has an orange <b>!</b> on its icon. It asks first, and it uses the "
-    f"scripts in the checkout. Each app writes its output to <code>{LOCAL_LOG_DIR}</code>. When it stops with an "
-    "error, the end of that log shows below. The suite's portal is the first icon. When a portal is already open, "
-    "the dashboard warns you instead. A second portal would only show the open one. The last icon is the suite's "
-    "wiki. The dashboard serves it with <code>mkdocs serve</code>, and it opens in the browser with its design "
-    "panel. It rebuilds on every save. With <b>Wiki on the network</b> checked, the other devices can open it too, "
-    "on a port of its own. The addresses show below.")
+    "<p>Click an app to start it from this checkout and try it before its release. The dashboard starts it with "
+    "<code>python -m</code>, this venv and the checkout's core. <code>run.ps1</code> starts a development app the "
+    "same way.</p>"
+    "<p>An app that changes how the board runs has an orange <b>!</b> on its icon. It asks first. It uses the scripts "
+    "in the checkout.</p>"
+    f"<p>Each app writes its output to <code>{LOCAL_LOG_DIR}</code>. When an app stops with an error, the end of its "
+    "log shows below.</p>"
+    "<p>The first icon is the suite's portal. When a portal is already open, the dashboard warns you and starts "
+    "nothing. A second portal would only show the open one.</p>"
+    "<p>The last icon is the suite's wiki. The dashboard serves it with <code>mkdocs serve</code>. It opens in the "
+    "browser with its design panel, and it rebuilds on every save. Check <b>Wiki on the network</b> to open it on "
+    "other devices too, on a port of its own. The addresses show below.</p>")
 TAB_LABELS = ("Development", "Test local apps")
 LOCAL_TAB = 1
 LEGEND = "A / Enter  Open    LB / RB  Tab    B / Esc  Close"     # as the portal's line of the keys
@@ -202,9 +207,9 @@ class MainWindow(QMainWindow):
         self.local_info = InfoButton(LOCAL_ABOUT, "Test local apps")
         corner_row.addWidget(self.local_info, 0, Qt.AlignmentFlag.AlignVCenter)
         self.network_box = QCheckBox("Wiki on the network")
-        self.network_box.setToolTip("Serve the wiki on every address of this computer, on a port of its own. The "
-                                    "other devices on the network can open it too, such as a handheld, a laptop or "
-                                    "the TV. Its addresses show below once it has started")
+        self.network_box.setToolTip("Serve the wiki on every address of this computer, on a port of its own. Other "
+                                    "devices on the network can then open it too, such as a handheld, a laptop or "
+                                    "the TV. The addresses show below once the wiki has started")
         self.network_box.toggled.connect(lambda _on: self.fill_local())
         corner_row.addWidget(self.network_box, 0, Qt.AlignmentFlag.AlignVCenter)
         self.tabs.setCornerWidget(corner, Qt.Corner.TopRightCorner)
@@ -365,14 +370,14 @@ class MainWindow(QMainWindow):
         off_icons = "" if has_category_icons(root) else "This checkout's apps take no category icons."
         found += [
             Tile("portal-tour", "Portal video tour", LOGO_ICON, "Record the portal's video tour from this checkout. "
-                 "It runs about four minutes, with a voice and music, at 1080p or 4K. It can also write the copy on the "
-                 "wiki's Portal Tour page", off=off_tours),
+                 "It runs about six minutes, with a voice and music, at 1080p, 1440p or 4K. It can also write the copy "
+                 "on the wiki's Portal Tour page", off=off_tours),
             Tile("apps-tour", "Apps video tour", LOGO_ICON, "Record a short video tour of each app you check, from "
-                 "this checkout. Each runs about 40 seconds, with music, at 1080p or 4K", off=off_tours or (
+                 "this checkout. Each runs 40 seconds by default, with music, at 1080p, 1440p or 4K", off=off_tours or (
                      "" if (root / RECORD_APP_TOUR).is_file() else
                      f"This checkout has no {RECORD_APP_TOUR.as_posix()}.")),
-            Tile("icons", "Convert icons", LOGO_ICON, "Make a category's icons from new images, and their copies "
-                 "in the suite's apps", off=off_icons),
+            Tile("icons", "Convert icons", LOGO_ICON, "Make a category's icons from new images. The suite's apps "
+                 "get copies", off=off_icons),
         ]
         return found
 
@@ -396,7 +401,7 @@ class MainWindow(QMainWindow):
         for target in local.targets(self.root, self.network_box.isChecked()):
             tile = BigTile(target.name, QPixmap(str(target.icon)) if target.icon else QPixmap(), target,
                            target.version, target.changes_board)
-            tile.setToolTip(("\u26a0 Changes how the board runs: it asks first.\n" if target.changes_board else "") +
+            tile.setToolTip(("\u26a0 Changes how the board runs. It asks first.\n" if target.changes_board else "") +
                             " ".join(("python -m", target.module, *target.args)) + f" in {private(target.folder)}" +
                             (f"\nopens {target.url}" if target.url else ""))
             tile.clicked.connect(lambda _=False, t=target: self.run_local(t))
@@ -424,8 +429,10 @@ class MainWindow(QMainWindow):
         """Why *found* has no shortcut to put on the Desktop now; "" when it has."""
         data = found.data
         if not isinstance(data, Tile):
+            if data.url:
+                return "The wiki is no installed app, so it has no shortcut."
             # The installed app's shortcut has this name, and the portal's Icons on Desktop removes and adds those
-            return "The installed app's shortcut has this name, and the portal looks after those."
+            return "The installed app's shortcut has this name. The portal looks after those shortcuts."
         if data.app is None:
             return "This tool opens inside the dashboard, so it has no program of its own to start."
         if data.off:
@@ -483,14 +490,14 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             self.output.appendPlainText(f"{app.name}: could not start ({exc})")
             return
-        self.output.appendPlainText(f"{app.name} started from {private(app.folder)} (log: {private(app.log)})")
+        self.output.appendPlainText(f"{app.name} started from {private(app.folder)}. Its log is {private(app.log)}.")
 
     # --- Test local apps --------------------------------------------------------------------------------------
     def run_local(self, target: local.Launch) -> None:
         if target.changes_board and QMessageBox.question(
                 self, "Local app test",
                 f"Start {target.name}?\n\n{target.name} changes how the board runs. Like every app of the suite, "
-                f"it is software-only and reversible. Started from the checkout, it uses the scripts in "
+                f"it is software-only and reversible.\n\nIt starts from the checkout and uses the scripts in "
                 f"{private(target.folder)}.") \
                 != QMessageBox.StandardButton.Yes:
             return
@@ -498,13 +505,13 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(
                 self, "Local app test",
                 f"{target.name} is already open. It is the installed one, or one started here.\n\nA second one "
-                "never opens. Starting it again only brings the open window to the front, so the checkout would not "
-                f"be tested. Close {target.name} first, then click its icon again.")
+                "never opens. Starting it again only brings the open window to the front. You would not test the "
+                f"checkout. Close {target.name} first, then click its icon again.")
             return
         if target.url and answers(target.url):
             # Already up (started here or before): mkdocs would only fail on the taken port.
             open_url(target.url)
-            self.output.appendPlainText(f"{target.label} is already running, so {target.url} opened." +
+            self.output.appendPlainText(f"{target.label} is already running. {target.url} opens in the browser." +
                                         (f"\n{target.note}" if target.note else ""))
             return
         command, env = local.launch_command(self.root, target)
@@ -518,8 +525,9 @@ class MainWindow(QMainWindow):
         if target.url:
             self.waiting.append(target.url)
         self.timer.start()
-        self.output.appendPlainText(f"{target.label} started from {private(target.folder)} (log: {private(log)})" +
-                                    (f". {target.url} opens once it is up." if target.url else "") +
+        self.output.appendPlainText(f"{target.label} started from {private(target.folder)}. Its log is "
+                                    f"{private(log)}." +
+                                    (f" {target.url} opens once it is up." if target.url else "") +
                                     (f"\n{target.note}" if target.note else ""))
 
     def poll(self) -> None:
@@ -539,6 +547,6 @@ class MainWindow(QMainWindow):
             else:
                 tail = log_tail(log)
                 self.output.appendPlainText(f"{target.label} stopped with exit code {code}" +
-                                            (f". The end of {log}:\n{tail}" if tail else "."))
+                                            (f". The end of {private(log)}:\n{tail}" if tail else "."))
         if not self.running:
             self.timer.stop()

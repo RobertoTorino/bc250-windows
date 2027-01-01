@@ -260,12 +260,12 @@ class Driver:
                        ctypes.sizeof(data), 0)
         status = self._library().D3DKMTEscape(ctypes.byref(call))
         if status:                      # the driver was installed again, or it takes another layout
-            applog.once(f"The GPU driver gave no values: Windows answered {status & 0xFFFFFFFF:#010x}.")
+            applog.once(f"The GPU driver gave no values. Windows answered {status & 0xFFFFFFFF:#010x}.")
             self.close()
             self._looked = self._clock()
             return False
         if data.status != DONE:
-            applog.once(f"The GPU driver gave no values: it answered status {data.status}.")
+            applog.once(f"The GPU driver gave no values. It answered with status {data.status}.")
             return False
         return True
 

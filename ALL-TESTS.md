@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4776 test functions (4776 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
+4784 test functions (4784 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
 
 ## Summary
 
@@ -43,20 +43,20 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vram](#appsvram) | 3 | 18 |  |
 | [apps/webcam](#appswebcam) | 11 | 108 |  |
 | [apps/xenia](#appsxenia) | 9 | 84 |  |
-| [core](#core) | 56 | 517 |  |
+| [core](#core) | 56 | 518 |  |
 | [dev/dash](#devdash) | 7 | 64 |  |
-| [dev/deps](#devdeps) | 6 | 128 |  |
+| [dev/deps](#devdeps) | 6 | 130 |  |
 | [dev/improvements](#devimprovements) | 3 | 40 |  |
 | [dev/itests](#devitests) | 1 | 13 |  |
 | [dev/nrt](#devnrt) | 5 | 156 |  |
 | [dev/sounds](#devsounds) | 3 | 24 |  |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 45 |  |
-| [dev/textcheck](#devtextcheck) | 2 | 20 |  |
+| [dev/textcheck](#devtextcheck) | 2 | 21 |  |
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 295 |  |
-| [tools](#tools) | 60 | 376 |  |
-| **All** | | **4776** | **0 s** |
+| [tools](#tools) | 60 | 380 |  |
+| **All** | | **4784** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -3328,7 +3328,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-517 tests in 56 files.
+518 tests in 56 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3807,6 +3807,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_updates.py` | `test_prefix_stops_at_the_last_page` |  |  | Prefix stops at the last page. |
 | `test_updates.py` | `test_prefix_gives_up_after_max_pages` |  |  | Prefix gives up after max pages. |
 | `test_updates.py` | `test_errors_never_raise` |  |  | Errors never raise. |
+| `test_updates.py` | `test_an_answer_that_is_not_a_release_is_not_called_no_connection` |  |  | An answer that is not a release is not called no connection. |
 | `test_updates.py` | `test_unexpected_tag` |  |  | Unexpected tag. |
 | `test_updates.py` | `test_status` |  |  | Status. |
 | `test_updates.py` | `test_checker_runs_job_off_thread` |  |  | Checker runs job off thread. |
@@ -3923,7 +3924,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-128 tests in 6 files.
+130 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3992,6 +3993,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pins.py` | `test_helixsr` |  |  | Helixsr. |
 | `test_pins.py` | `test_ffmpeg` |  |  | Ffmpeg. |
 | `test_pins.py` | `test_speedtest` |  |  | Speedtest. |
+| `test_pins.py` | `test_the_speedtest_card_updates_it_here` |  |  | Owner, 01-01-2027: a newer speedtest can be updated from its card. |
 | `test_pins.py` | `test_the_cards_name_the_suites_apps` |  |  | The cards name the suites apps. |
 | `test_pins.py` | `test_the_reminder_names_what_moved_once` |  |  | The reminder names what moved once. |
 | `test_system.py` | `test_every_source_with_its_updates_and_its_step` |  |  | Every source with its updates and its step. |
@@ -4025,6 +4027,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_upstreams.py` | `test_the_system_software_pages_give_their_newest_version` |  |  | The PS5's and the Portal's pages: the first version a person reads, not the site's own numbers. |
 | `test_upstreams.py` | `test_every_card_links_to_sonys_pages` |  |  | Every card links to sonys pages. |
 | `test_upstreams.py` | `test_every_emulator_card_links_to_its_project_on_github` |  |  | Owner, 28-11-2026: the GitHub link on each emulator's card, also when GitHub could not be asked. |
+| `test_upstreams.py` | `test_the_info_says_which_build_the_app_installs` |  |  | shadPS4 Manager installs the newest nightly, the other managers the build they were tested with. |
 | `test_window.py` | `test_window_displays_package_and_tool_results` |  |  | Window displays package and tool results. |
 | `test_window.py` | `test_a_path_in_the_home_folder_shows_no_user_name` |  |  | No user name on screen (workspace rule 52): a path in the home folder starts with %USERPROFILE%. |
 | `test_window.py` | `test_missing_package_in_an_app_environment_is_reported` |  |  | Missing package in an app environment is reported. |
@@ -4443,7 +4446,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/textcheck
 
-20 tests in 2 files.
+21 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4456,6 +4459,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_only_a_path_in_the_checkout` |  |  | Only a path in the checkout. |
 | `test_main_window.py` | `test_a_failing_tool_says_why` |  |  | A failing tool says why. |
 | `test_main_window.py` | `test_a_broken_json_file_is_a_failure` |  |  | A broken json file is a failure. |
+| `test_main_window.py` | `test_closing_during_a_check_stops_the_languagetool_it_started` |  |  | Closing during a check stops the languagetool it started. |
 | `test_main_window.py` | `test_start_and_stop_run_the_tools_server_and_look_again` |  |  | Start and stop run the tools server and look again. |
 | `test_main_window.py` | `test_a_server_that_does_not_start` |  |  | A server that does not start. |
 | `test_main_window.py` | `test_closing_during_a_check_ends_the_tool` |  |  | Closing during a check ends the tool. |
@@ -4830,7 +4834,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-376 tests in 60 files.
+380 tests in 60 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -5050,6 +5054,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_move_pin.py` | `test_move_ffmpeg_writes_both_files_and_the_changelog` |  |  | Move ffmpeg writes both files and the changelog. |
 | `test_move_pin.py` | `test_gpg_is_found_where_git_for_windows_keeps_it` |  |  | gpg is not on Windows' PATH; Git for Windows brings one in its usr\bin. |
 | `test_move_pin.py` | `test_gpg_starts_no_agent_and_never_waits_forever` |  |  | Git for Windows' gpg can wait forever for the gpg-agent it starts. |
+| `test_move_pin.py` | `test_move_speedtest_writes_the_script_and_the_changelog` |  |  | Move speedtest writes the script and the changelog. |
+| `test_move_pin.py` | `test_speedtest_stays_without_a_windows_program` |  |  | Speedtest stays without a windows program. |
+| `test_move_pin.py` | `test_install_speedtest_only_replaces_the_one_the_script_installed` |  |  | Install speedtest only replaces the one the script installed. |
 | `test_move_requirement.py` | `test_the_new_cap_is_just_above_the_release` |  |  | The new cap is just above the release. |
 | `test_move_requirement.py` | `test_a_less_or_equal_cap_is_refused` |  |  | A less or equal cap is refused. |
 | `test_move_requirement.py` | `test_a_copy_is_the_requirement_written_out_whole` |  |  | A copy is the requirement written out whole. |
@@ -5174,6 +5181,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_temp_logs.py` | `test_the_websites_stills_are_made_and_nothing_is_left` |  |  | The websites stills are made and nothing is left. |
 | `test_text_check.py` | `test_a_long_hint_is_listed_and_a_short_one_is_not` |  |  | A long hint is listed and a short one is not. |
 | `test_text_check.py` | `test_only_python_files_have_hints` |  |  | Only python files have hints. |
+| `test_text_check.py` | `test_server_stop_ends_the_named_container_also_while_it_still_starts` |  |  | Server stop ends the named container also while it still starts. |
 | `test_tour_frames.py` | `test_the_video_size_is_the_layout_times_its_multiple` |  |  | The video size is the layout times its multiple. |
 | `test_tour_frames.py` | `test_the_home_is_a_temp_folder_with_one_screen_of_the_videos_size` |  |  | The home is a temp folder with one screen of the videos size. |
 | `test_tour_frames.py` | `test_on_windows_the_users_folders_are_in_the_home` |  |  | What an app or the portal writes goes to the temporary home: %LOCALAPPDATA%, %APPDATA%, %TEMP% and the profile itself. |

@@ -106,7 +106,7 @@ function Install-Folder($new, $dir, $name) {
     # folder stays.
     $running = Get-Process -ErrorAction SilentlyContinue |
         Where-Object { ([string]$_.Path).StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) }
-    if ($running) { Remove-IfThere $new; Die "$dir could not be replaced: close $name first." }
+    if ($running) { Remove-IfThere $new; Die "$dir could not be replaced. Close $name first." }
     $old = "$dir.old"
     try { Remove-IfThere $old } catch { $old = "$dir.old-" + [guid]::NewGuid().ToString('N').Substring(0, 8) }
     if (Test-Path -LiteralPath $dir) {
@@ -123,7 +123,7 @@ function Install-Folder($new, $dir, $name) {
             } catch {
                 foreach ($item in $moved) { Move-Item -LiteralPath (Join-Path $old $item) -Destination $dir }
                 Remove-IfThere $new
-                Die "$dir could not be replaced: close $name first. ($_)"
+                Die "$dir could not be replaced. Close $name first. ($_)"
             }
             foreach ($item in Get-ChildItem -LiteralPath $new -Force) {
                 Move-Item -LiteralPath $item.FullName -Destination $dir
@@ -334,7 +334,7 @@ function Uninstall-OtherApps($manifest) {
               ', with the portal, Board Test and Quickfix.')
         if ($Purge) { Info 'WARNING: --purge removes their settings, history and results as well.' }
         if ((Read-Answer 'Are you sure you want to delete everything permanently? [y/N]' 'n') -notin 'y', 'yes') {
-            Info 'Canceled: nothing was uninstalled.'
+            Info 'Canceled. Nothing was uninstalled.'
             exit 1
         }
         $chosen = @($list | ForEach-Object { $_.Key })
@@ -345,7 +345,7 @@ function Uninstall-OtherApps($manifest) {
                 $answer = Read-Answer "Uninstall $($app.Name)? [y/s/c]" 'c'
                 if ($answer -in 'y', 'yes') { $chosen += $app.Key; break }
                 if ($answer -in 's', 'skip') { break }
-                if ($answer -in 'c', 'cancel') { Info 'Canceled: nothing was uninstalled.'; exit 1 }
+                if ($answer -in 'c', 'cancel') { Info 'Canceled. Nothing was uninstalled.'; exit 1 }
             }
         }
     }
@@ -428,7 +428,7 @@ foreach ($arg in $args) {
 if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
 if ($All -and -not $Uninstall) { Die '--all only goes with --uninstall.' }
 
-if (Elevated) { Die "Run this as your own user, not as administrator: the suite and its shortcuts belong in your own folders." }
+if (Elevated) { Die "Run this as your own user, not as administrator. The suite and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
     $manifest = Read-Manifest
@@ -437,7 +437,7 @@ if ($Uninstall) {
     if ($Purge) { $left += @($Settings, $PortalHome, $LogDir) }
     $required = @($manifest.Values | Where-Object { $_.required -and (Test-Present $_.detect) })
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ }) -and -not $required.Count -and -not @(Get-OtherApps $manifest).Count) {
-        Info "$AppName is not installed: nothing to remove."
+        Info "$AppName is not installed. There is nothing to remove."
         exit 0
     }
     $running = Get-Process -ErrorAction SilentlyContinue |
@@ -453,7 +453,7 @@ if ($Uninstall) {
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
     Remove-IfThere $StartupEntry
-    try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
+    try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed. Close $AppName first. ($_)" }
     if ($Purge) {
         Info "Removing the portal's settings, what it remembers and its log"
         Remove-IfThere $Settings

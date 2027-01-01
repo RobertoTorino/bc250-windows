@@ -7,7 +7,7 @@
 
 # Win Board Test
 
-Read-only diagnostics of the board. Always installed.
+Checks your BC-250. Most of its tests only read. Always installed.
 
 How to install and use it: [Win Board Test in the wiki](https://robertotorino.github.io/bc250-windows/apps/check/).
 

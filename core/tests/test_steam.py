@@ -263,7 +263,7 @@ def test_play_says_what_went_wrong():
     with pytest.raises(steam.SteamError, match="could not open the game's address"):
         steam.play("steam://x", lambda url: False, lambda: True, ready=lambda: True, sleep=nothing)
     opened = []
-    with pytest.raises(steam.SteamError, match="Steam did not start it"):
+    with pytest.raises(steam.SteamError, match="Steam did not start the game"):
         steam.play("steam://x", lambda url: opened.append(url) or True, lambda: False, ready=lambda: True, tries=2,
                    pause=1, sleep=nothing)
     assert len(opened) == 2

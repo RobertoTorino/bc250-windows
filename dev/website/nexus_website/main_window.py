@@ -52,12 +52,14 @@ PREVIEW = app_data(APP_ID) / "preview"                     # %LOCALAPPDATA%\bc25
 SHOTS_TOOL = CHECKOUT / "tools" / "portal_shots.py"
 TEXT_CHECK = CHECKOUT / "tools" / "text_check.py"
 ABOUT = ("Nexus Website writes an article that presents the portal and every app in it. The article is a "
-         "web page to share. The page takes the apps from the portal's apps.toml and the words from copy.md "
-         "beside the app. The license and the disclaimer come from the suite's README. "
-         "<b>Preview</b> opens the whole website in the browser, before you publish it. <b>Export</b> writes it to a new folder. "
+         "web page to share. It takes the apps from the portal's apps.toml and the words from copy.md "
+         "beside the app. The suite's license and disclaimer come from its README. "
+         "<b>Preview</b> opens the whole website in the browser, before you publish it. "
+         "<b>Export</b> writes it to a new folder in the folder you choose. If you choose a git checkout, the files go "
+         "straight into it. "
          "<b>Screenshots</b> takes the stills of the portal again. "
          "<b>Text check</b> runs the suite's text check on copy.md. "
-         "<b>Publish</b> writes the article into the website's folder, commits every change there and pushes it "
+         "<b>Publish</b> writes the article into the website's folder. Then it commits every change there and pushes "
          "to GitHub. "
          f"<a href='{WIKI}'>Wiki</a>")
 COLUMNS = ("App", "Category", "Line in the article")
@@ -184,8 +186,8 @@ class MainWindow(QMainWindow):
         self.shots_box = MetricBox("Screenshots", GREY)
         self.preview_pill = ActionPill("Preview", "In the browser", "Open the whole website in the browser")
         self.preview_pill.clicked.connect(self.on_preview)
-        self.export_pill = ActionPill("Export", "To a new folder", "Write the article and its pictures to a new "
-                                                                   "folder that you choose")
+        self.export_pill = ActionPill("Export", "To a new folder", "Write the whole website to a new folder "
+                                                                   "in the folder you choose")
         self.export_pill.clicked.connect(self.on_export)
         self.shots_pill = ActionPill("Screenshots", "Of the portal", "Take the stills of the portal again")
         self.shots_pill.clicked.connect(self.on_shots)
@@ -213,8 +215,8 @@ class MainWindow(QMainWindow):
         heading.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.table, 3)
         words = QHBoxLayout()
-        where = hint_label("The words are in dev/website/nexus_website/copy.md. Edit them there, then read them "
-                           "again with the arrows.")
+        where = hint_label("The words are in dev/website/nexus_website/copy.md. Edit them there, then click "
+                           "the round arrow to read them again.")
         where.setWordWrap(False)                    # one line, with the pencil right after it
         words.addWidget(where)
         self.edit_button = EditButton("Open copy.md in your text editor")
@@ -253,7 +255,7 @@ class MainWindow(QMainWindow):
         self.shots_box.set_colour({True: GREEN, False: ORANGE, None: RED}[current])
         self.shots_pill.set_colour(GREY if current is True else ORANGE)      # work waits: orange (owner, 15-12-2026)
         if problems:
-            self.state.set_status("Words missing", "warn", "copy.md lacks a line the portal needs.")
+            self.state.set_status("Words missing", "warn", "copy.md does not match the portal.")
             self.say("\n".join(problems), ok=False)
         elif current is not True:
             self.state.set_status("Screenshots", "warn", "Take the screenshots of the portal again.")
@@ -284,13 +286,13 @@ class MainWindow(QMainWindow):
             caption = f"{count} change{'s' if count > 1 else ''}"
             tip = "These files differ from the website:\n" + "\n".join(self.changed)
         else:
-            caption, tip = "Up to date", f"The website's folder has the article as it is. {private(folder)}"
+            caption, tip = "Up to date", f"The website has the newest article. Its folder is {private(folder)}"
         self.publish_pill.caption.setText(caption)
         self.publish_pill.setToolTip(tip)
         self.publish_pill.set_colour(ORANGE if self.changed else GREY)   # work waits: orange (owner, 15-12-2026)
         url = website_url(folder)
         self.globe_button.setEnabled(url is not None)
-        self.globe_button.setToolTip(f"Open the website, {url}" if url else
+        self.globe_button.setToolTip(f"Open the website at {url}" if url else
                                      "Open the website. Choose its folder with Publish first.")
 
     def open_copy(self) -> None:
@@ -307,10 +309,11 @@ class MainWindow(QMainWindow):
         if not chosen:
             return False
         if not (Path(chosen) / ".git").exists():
-            self.say("That folder is no git checkout. Choose the folder of the website's repository.", ok=False)
+            self.say("That folder is not a git checkout. Choose the folder of the website's repository.", ok=False)
             return False
         if not is_website(Path(chosen)):
-            self.say(f"That folder is no checkout of {WEBSITE_REPO}, this suite's website. Choose that one.", ok=False)
+            self.say(f"That folder is not a checkout of {WEBSITE_REPO}. Choose the checkout of this suite's website.",
+                     ok=False)
             return False
         self.settings.setValue(self.key("website_folder"), chosen)
         self.refresh()
@@ -327,11 +330,12 @@ class MainWindow(QMainWindow):
             return
         count = len(self.changed)
         commit = bool(article.changes(article.build(), folder)) or article.uncommitted(folder)
-        committed = (f'They are committed as "{article.COMMIT_MESSAGE}".\n' if commit
-                     else "They are committed already.\n")
+        committed = (f'The commit message is "{article.COMMIT_MESSAGE}".\n' if commit
+                     else "Every change is committed already.\n")
         box = QMessageBox(QMessageBox.Icon.Question, "Publish", "Publish the article to the website?\n\n"
-                          f"{count} file{'s' if count > 1 else ''} change in {private(folder)}.\n" + committed +
-                          "The commit is pushed to GitHub. The website shows it a minute or two later.", parent=self)
+                          f"This writes the article into {private(folder)}. Then it sends {count} changed "
+                          f"file{'s' if count > 1 else ''} to GitHub.\n" + committed +
+                          "The website shows the new article a minute or two later.", parent=self)
         yes = box.addButton(QMessageBox.StandardButton.Yes)
         other = box.addButton("Other folder…", QMessageBox.ButtonRole.ActionRole)
         box.addButton(QMessageBox.StandardButton.No)
@@ -364,7 +368,7 @@ class MainWindow(QMainWindow):
         article.write(article.build(), folder)
         if folder == Path(chosen):                      # a git checkout: Publish's count follows
             self._show_website()
-            self.say(f"The article is in {private(folder)}. Publish commits it and pushes it.")
+            self.say(f"The article is in {private(folder)}. Publish commits it and pushes it to GitHub.")
             return
         self.say(f"The article is in {private(folder)}. Open index.html there, or put the folder on a web server.")
 

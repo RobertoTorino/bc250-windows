@@ -60,9 +60,9 @@ class InstallerTestRunner(QObject):
 
     def start(self, scripts: list[Path]) -> None:
         if self.busy:
-            raise RuntimeError("An installer test run is already in progress")
+            raise RuntimeError("The installer tests are already running.")
         if not scripts:
-            raise ValueError("Select at least one installer test")
+            raise ValueError("Check at least one installer test.")
 
         validated = [self._validate_script(script) for script in scripts]
         self._queue = validated

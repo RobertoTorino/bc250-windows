@@ -582,8 +582,8 @@ def test_the_portal_choice_holds_only_the_drafts(release_window, monkeypatch):
     page.show_state()
     assert page.facts.drafts == ["win-portal-v1.0.0"]
     assert [page.portal_choice.itemText(i) for i in range(page.portal_choice.count())] == ["win-portal-v1.0.0"]
-    assert page.lines["test"] == ("win-portal-v1.0.0 is a draft: Device test, then Publish when it works "
-                                           "or Not OK.")
+    assert page.lines["test"] == ("win-portal-v1.0.0 is a draft. Press Device test. Then press Publish when "
+                                  "it works, or Not OK.")
     ran = []
     monkeypatch.setattr(w, "confirm_git", lambda *a: True)
     monkeypatch.setattr(w, "run_git", ran.append)

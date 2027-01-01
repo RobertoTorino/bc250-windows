@@ -61,7 +61,7 @@ function Install-Folder($new, $dir, $name) {
     # working directory cannot be removed or renamed, so then its contents move instead, and the folder stays.
     $running = Get-Process -ErrorAction SilentlyContinue |
         Where-Object { ([string]$_.Path).StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) }
-    if ($running) { Remove-IfThere $new; Die "$dir could not be replaced: close $name first." }
+    if ($running) { Remove-IfThere $new; Die "$dir could not be replaced. Close $name first." }
     $old = "$dir.old"
     try { Remove-IfThere $old } catch { $old = "$dir.old-" + [guid]::NewGuid().ToString('N').Substring(0, 8) }
     if (Test-Path -LiteralPath $dir) {
@@ -78,7 +78,7 @@ function Install-Folder($new, $dir, $name) {
             } catch {
                 foreach ($item in $moved) { Move-Item -LiteralPath (Join-Path $old $item) -Destination $dir }
                 Remove-IfThere $new
-                Die "$dir could not be replaced: close $name first. ($_)"
+                Die "$dir could not be replaced. Close $name first. ($_)"
             }
             foreach ($item in Get-ChildItem -LiteralPath $new -Force) {
                 Move-Item -LiteralPath $item.FullName -Destination $dir
@@ -119,7 +119,7 @@ function Remove-Download {
         Remove-IfThere $Src
         Info 'Removed the download'
     } catch {
-        Info "Removed the zip and SHA256SUMS; remove $Src yourself once no window is in it"
+        Info "Removed the zip and SHA256SUMS. Delete $Src yourself once no window is open in it"
     }
 }
 
@@ -147,21 +147,21 @@ foreach ($arg in $args) {
 }
 if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
 
-if (Elevated) { Die "Run this as your own user, not as administrator: the app and its shortcuts belong in your own folders." }
+if (Elevated) { Die "Run this as your own user, not as administrator. The app and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
     $left = @($AppDir, $EmulatorDir, $MenuEntry, $DesktopIcon)
     if ($Purge) { $left += @($Settings, $AppHome) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
-        Info "$AppName is not installed: nothing to remove."
+        Info "$AppName is not installed. There is nothing to remove."
         exit 0
     }
     Info 'Removing the Start-menu entry, the Desktop shortcut, the app and the Xenia it installed'
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
     Remove-IfEmpty $MenuDir
-    try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
-    try { Remove-IfThere $EmulatorDir } catch { Die "$EmulatorDir could not be removed: close Xenia first. ($_)" }
+    try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed. Close $AppName first. ($_)" }
+    try { Remove-IfThere $EmulatorDir } catch { Die "$EmulatorDir could not be removed. Close Xenia first. ($_)" }
     if ($Purge) {
         Info 'Removing the settings, the covers and the logs'
         Remove-IfThere $Settings

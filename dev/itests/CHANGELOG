@@ -1,3 +1,24 @@
+Changelog: 01-01-2027 19:39:30
+
+Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes
+an icon.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Changelog: 01-01-2027 18:59:05
+
+Fixed. The text of the app's window, its README and the description of its shortcuts is rewritten in short, plain
+sentences. No label is renamed. The status bar and the messages for a run without a test now say "Check", as the line
+under the title does. Corrected: the info text said that each test installs an app from a release folder. Only the
+apps with releases are installed from one. A development app is installed from the checkout, and one test installs
+nothing. It also said that the same test never runs twice at once. The app itself runs one test at a time, but nothing
+stops you from starting the same test in a terminal. The text now asks you not to do that. The shortcuts' description
+named the tests of "a suite", but the app runs only those of its own checkout. Nothing the app does has changed. No
+tests changed.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

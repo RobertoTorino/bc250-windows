@@ -103,13 +103,13 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | check | Read-only checks of the whole board, always installed. |
 | bootloader | Frequency steps and idle states for the CPU, and a log of the last 16 starts. |
 | cores | Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick. |
-| compute | See which Compute Units of your GPU are on, and which one is the bad one. |
+| compute | See which Compute Units of your GPU are on, and which ones are bad. |
 | vram | See how much of the 16 GB your GPU keeps for itself, and change it. |
 | ssd | The health and the hours of your NVMe drives. |
 | overlay | Live CPU, GPU, memory and temperatures, always on top. |
 | upscaler | HelixSR upscaling in your games. |
 | driver | See whether your GPU runs the suite's own driver, set its clock, CUs and fan, and practice restore points and backups. |
-| benchmark | Bazzite or Windows? It runs a game's own benchmark six times by itself, then compares both boards frame by frame. |
+| benchmark | Bazzite or Windows? It runs a game's own benchmark six times by itself. Then it compares the frame rates of both systems. |
 | bios | Every BIOS setting, hidden menus included, read-only. |
 | settings | Turns off the parts of Windows a game does not need, and puts them back with Undo all. |
 | logwatch | Searches the logs of the driver, Windows and your games at once, and shows the minutes before a freeze. |
@@ -130,7 +130,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | ppsspp | PSP games with PPSSPP, from your own discs. |
 | vita3k | PS Vita games with Vita3K, dumped from your own PS Vita. |
 | xenia | XBOX 360 games with Xenia Canary, from your own discs and console. |
-| loader | Starts PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games without Steam or GOG Galaxy open, so the game has more memory. |
+| loader | Starts PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games without Steam or GOG Galaxy open. The game then has more memory. |
 | quiz | A PlayStation quiz against the clock, with scores and trophies. |
 | datstation | PlayStation history, system versions, region codes and news. |
 

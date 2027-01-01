@@ -170,7 +170,7 @@ def play(url: str, open_url: Callable[[str], bool], started: Callable[[], bool],
                 return
             sleep(1)
             waited += 1
-    raise SteamError("Steam did not start it. Look in Steam, which may be asking something.")
+    raise SteamError("Steam did not start the game. Look in Steam. It may be asking you something.")
 
 
 # What a controller reader of ours gives SDL while it starts. Steam started with them opened no window: its web

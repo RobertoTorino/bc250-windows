@@ -16,8 +16,8 @@ def main() -> int:
     stamp = checkout_stamp(CHECKOUT)  # never released: the commit says which code runs
     parser = argparse.ArgumentParser(prog="nexus_website", description=f"{APP_NAME} {stamp}".strip())
     parser.add_argument("--version", action="version", version=f"%(prog)s {stamp} (core {CORE_VERSION})")
-    parser.add_argument("--check", action="store_true", help="only say why the website is behind this checkout "
-                        "(exit 1), or nothing when it is up to date")
+    parser.add_argument("--check", action="store_true", help="only say why the website is behind this checkout, "
+                        "and exit with 1. When it is up to date, say nothing and exit with 0")
     args, qt_args = parser.parse_known_args()
     if args.check:                          # Nexus Release Tool's website banner asks this
         from bc250_core.settings import open_settings

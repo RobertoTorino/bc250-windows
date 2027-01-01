@@ -48,12 +48,12 @@ def test_the_pinned_files_of_the_emulator_managers():
     assert same.drift == [] and same.latest == "the same files" and len(same.fine) == 7
     assert same.fine[-1].endswith("what Install takes") and "xenia " in same.pinned
     replaced = pins.check_files(CHECKOUT, files_github(replaced="xenia"))
-    assert "the asset was replaced" in replaced.drift[0] and replaced.latest == "changed for xenia"
+    assert "was replaced. It is published with" in replaced.drift[0] and replaced.latest == "changed for xenia"
     assert replaced.rows[0].latest == "replaced"
     assert "anymore" in pins.check_files(CHECKOUT, files_github(no_asset="xenia")).drift[0]
     assert "is gone from" in pins.check_files(CHECKOUT, files_github(lost="xenia")).drift[0]
     plain = pins.check_files(CHECKOUT, files_github(no_digest="xenia"))
-    assert plain.drift == [] and any("without a SHA-256 (the app checks its own)" in line for line in plain.fine)
+    assert plain.drift == [] and any("without a SHA-256. The app checks its own" in line for line in plain.fine)
 
 
 def test_the_nightly_asset_is_the_one_install_takes():
@@ -100,7 +100,7 @@ def test_a_card_that_could_not_be_asked_and_an_app_the_checkout_lacks(tmp_path):
     def offline(path, checkout):
         raise OSError("offline")
     failed = pins.card(pin("files"), check=offline)
-    assert failed.error == "It could not be asked: offline" and failed.group == "emulators" and failed.updates == ()
+    assert failed.error == "offline" and failed.group == "emulators" and failed.updates == ()
     assert pins.card(pin("files"), checkout=tmp_path) is None
     assert pins.read(checkout=tmp_path) == ()
 
@@ -128,7 +128,7 @@ def test_webcam_firmware():
     same = pins.check_webcam(firmware, raw(b"fw"))
     assert same.drift == [] and same.latest == "the same files"
     changed = pins.check_webcam(firmware, raw(b"new"))
-    assert changed.drift[0].startswith("cam's fw/cam.bin changed on someone/fw's default branch: a new version of")
+    assert changed.drift[0].startswith("cam's fw/cam.bin changed on someone/fw's default branch. A new version of")
     assert changed.latest == "changed for cam" and changed.rows[0].latest == "changed"
     [line] = pins.check_webcam(firmware, raw(None)).drift
     assert "is gone from someone/fw's default branch" in line
@@ -158,11 +158,11 @@ def test_helixsr():
     assert same.rows == [] and same.fine == ["no stable release newer than 3.4.1"]
     newer = helixsr("v3.5.0", "HelixSR-3.5.0.zip")
     assert newer.rows == [Update("HelixSR", "v3.4.1", "v3.5.0")]
-    assert "its HelixSR-3.5.0.zip is there" in newer.drift[0] and "set KNOWN_VERSION to 3.5.0" in newer.drift[0]
+    assert "Its HelixSR-3.5.0.zip is there" in newer.drift[0] and "set KNOWN_VERSION to 3.5.0" in newer.drift[0]
     assert newer.links == [("The latest release", "https://github.com/h")]
-    assert "it has no HelixSR-3.5.0.zip (zips: other.zip)" in helixsr("v3.5.0", "other.zip").drift[0]
+    assert "the release has no such file. Its zips: other.zip" in helixsr("v3.5.0", "other.zip").drift[0]
     major = helixsr("v4.0.0", "HelixSR-4.0.0.zip")
-    assert "a new major version: the app stays on 3.x" in major.drift[0] and len(major.rows) == 1
+    assert "a new major version. The app stays on 3.x" in major.drift[0] and len(major.rows) == 1
 
 
 def test_ffmpeg():
@@ -185,6 +185,17 @@ def test_speedtest():
     assert newer.rows == [Update("speedtest", "1.2.0", "1.3.1")] and "install-tools.ps1" in newer.drift[0]
     with pytest.raises(ValueError, match="names no version"):
         pins.check_speedtest("1.2.0", lambda url: b"nothing")
+
+
+def test_the_speedtest_card_updates_it_here(monkeypatch):
+    """Owner, 01-01-2027: a newer speedtest can be updated from its card."""
+    [pin] = [pin for pin in pins.PINS if pin.id == "speedtest"]
+    old, new = pins.Report("1.2.0", latest="1.2.0"), pins.Report("1.2.0", latest="1.3.0")
+    new.moved("speedtest", "1.2.0", "1.3.0", "out")
+    assert pins.card(pin, check=lambda *_: old).move is None
+    found = pins.card(pin, check=lambda *_: new)
+    assert found.move.command[1].endswith("move_pin.py") and found.move.command[2:] == ("--install", "speedtest")
+    assert found.step is None and found.note == "" and "Nothing is installed" not in found.about     # never Fix's
 
 
 def test_the_cards_name_the_suites_apps():

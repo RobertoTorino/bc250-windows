@@ -108,7 +108,7 @@ def test_view_lb_and_rb_held_close_the_emulator():
     assert closed == [4242] and code == 0 and not process.terminated and pad.closed
     # both down from 3.0 (View since 0.5): two seconds, then the notice's least time
     assert 5.0 + play.SHOWN <= clock.now < 5.5 + play.SHOWN
-    assert lines[0] == "Play: emu.exe started; View, LB and RB held for 2 s close it."
+    assert lines[0] == "Play: emu.exe started. Hold View, LB and RB for 2 s to close it."
     assert lines[-1] == "Play: the emulator ended (exit code 0)."
 
 
@@ -132,7 +132,7 @@ def test_an_emulator_that_does_not_close_is_ended():
     code, closed, lines, _, clock = played({0.0: [("button", "back", True), ("button", "leftshoulder", True),
                                                   ("button", "rightshoulder", True)]}, process)
     assert closed == [4242] and process.terminated and code == 1
-    assert "did not close within 10 s; ended" in lines[-2] and 12.0 <= clock.now < 12.2
+    assert "did not close within 10 s. The app ended it" in lines[-2] and 12.0 <= clock.now < 12.2
 
 
 def test_an_unplugged_pad_lets_go_of_the_buttons():
@@ -220,7 +220,7 @@ def test_an_emulator_that_asks_before_it_quits_is_answered():
                     close=lambda pid: setattr(process, "asked", True) or 1, clock=clock, sleep=clock.sleep,
                     confirm=confirm)
     assert len(answered) == 1 and 3.0 <= answered[0] < 3.2 and code == 0 and not process.terminated
-    assert any("asks before it quits; answered in 1 window(s)" in line for line in lines)
+    assert any("asks before it quits. Answered in 1 window(s)" in line for line in lines)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' windows")
@@ -293,7 +293,7 @@ def test_a_notice_that_cannot_show_never_stops_the_close():
         return 1
     assert play.run(["emu.exe"], Path("."), log=lines.append, start=lambda c, d: process, pad=lambda: pad,
                     close=close, clock=clock, sleep=clock.sleep, notice=broken) == 0
-    assert closed == [4242] and "the closing notice cannot show (no screen); the game closes all the same" in lines[1]
+    assert closed == [4242] and "the closing notice cannot show (no screen). The game closes all the same" in lines[1]
 
 
 def test_the_emulators_windows_are_seen_to_every_half_second_until_the_quit():
@@ -332,7 +332,7 @@ def test_windows_that_fail_let_the_game_run():
         raise OSError("access denied")
     assert play.run(["emu.exe"], Path("."), log=lines.append, start=lambda c, d: process, pad=lambda: Pad({}),
                     clock=clock, sleep=clock.sleep, windows=broken) == 0
-    assert lines.count("Play: the emulator's windows cannot be seen to (access denied).") == 1 and len(called) == 1
+    assert lines.count("Play: the app cannot handle the emulator's windows (access denied).") == 1 and len(called) == 1
 
 
 class GameLog:

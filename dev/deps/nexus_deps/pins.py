@@ -20,7 +20,8 @@ Each pin is read from the app's own file in the checkout, without importing the 
 
 A card each: the emulators' files under Emulators, the webcam's firmware under Firmware, the others under Pinned
 releases. Each card is "by hand": a new pin comes with a release of the app, after a try on a board, and
-nothing is installed or changed from here. The card's row says what moved, its "i" what to do and where the pin is
+nothing is installed or changed from here. Only speedtest has Update: the checkout's tools/move_pin.py moves its pin
+and installs it on this computer. The card's row says what moved, its "i" what to do and where the pin is
 written. An app that is not in the checkout has no card."""
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import re
+import sys
 import urllib.error
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -37,6 +39,7 @@ from pathlib import Path
 
 from . import CHECKOUT
 from . import upstreams
+from .fixes import Step
 from .system import Source, Update
 
 API = "https://api.github.com/repos/{repo}"
@@ -112,16 +115,17 @@ def check_helixsr(pin: HelixPin, fetch: Fetch = upstreams._fetch) -> Report:
     page = ("The latest release", str(latest.get("html_url") or ""))
     if _version(report.latest)[:1] > (pin.SUPPORTED_MAJOR,):
         report.moved("HelixSR", report.pinned, report.latest,
-                     f"{report.latest} is out ({day}), a new major version: the app stays on {pin.SUPPORTED_MAJOR}.x "
-                     f"(SUPPORTED_MAJOR) and does not offer it. Look at what changed (setup options, the files in "
-                     f"the zip, helixsr.ini), move the app to it and try it on the board.", page)
+                     f"{report.latest} is out ({day}), a new major version. The app stays on {pin.SUPPORTED_MAJOR}.x "
+                     f"(SUPPORTED_MAJOR) and does not offer it. Look at what changed in the setup options, the files "
+                     f"in the zip and helixsr.ini. Then move the app to it and try it on the board.", page)
     elif _version(report.latest) > _version(pin.KNOWN_VERSION):
         zips = [str(a.get("name")) for a in latest.get("assets", []) if str(a.get("name", "")).endswith(".zip")]
-        zip_line = (f"its HelixSR-{version}.zip is there" if f"HelixSR-{version}.zip" in zips
-                    else f"it has no HelixSR-{version}.zip (zips: {', '.join(zips) or 'none'}): the app needs one")
+        zip_line = (f"Its HelixSR-{version}.zip is there" if f"HelixSR-{version}.zip" in zips
+                    else f"The app needs HelixSR-{version}.zip, but the release has no such file. Its zips: "
+                         f"{', '.join(zips) or 'none'}")
         report.moved("HelixSR", report.pinned, report.latest,
-                     f"{report.latest} is out ({day}): the app already offers it; {zip_line}. Look at what changed "
-                     f"(setup options, the files in the zip, helixsr.ini), try it on the board, then set "
+                     f"{report.latest} is out ({day}). The app already offers it. {zip_line}. Look at what changed "
+                     f"in the setup options, the files in the zip and helixsr.ini. Try it on the board, then set "
                      f"KNOWN_VERSION to {version}.", page)
     else:
         report.fine.append(f"no stable release newer than {pin.KNOWN_VERSION}")
@@ -142,14 +146,14 @@ def check_ffmpeg(ffmpeg: str, fetch: Fetch = upstreams._fetch) -> Report:
     report.latest = f"FFmpeg {newest} ({'.'.join(branch)}.x: {on_branch})"
     if _version(on_branch) > _version(ffmpeg):
         report.moved("FFmpeg", ffmpeg, on_branch,
-                     f"FFmpeg {on_branch} is out, on the pinned {'.'.join(branch)} branch: a new version of the app "
-                     f"could build it (FFMPEG_VERSION, FFMPEG_SHA256 in apps/consoles/native/ffmpeg/build.sh), after "
-                     f"the stream is tried on the board.",
+                     f"FFmpeg {on_branch} is out, on the pinned {'.'.join(branch)} branch. A new version of the app "
+                     f"could build it, after the stream is tried on the board. The pin is FFMPEG_VERSION and "
+                     f"FFMPEG_SHA256 in apps/consoles/native/ffmpeg/build.sh.",
                      ("FFmpeg's downloads", "https://ffmpeg.org/download.html"))
     if _version(newest)[:2] > _version(ffmpeg)[:2]:
         # the "i" alone, no row (owner, 14-12-2026): the card is orange only for a newer release on the branch
-        report.drift.append(f"FFmpeg {newest} is a newer branch than {'.'.join(branch)}: moving the app to it needs "
-                            f"a look at the decoder calls its native core makes, and a try on the board.")
+        report.drift.append(f"FFmpeg {newest} is a newer branch than {'.'.join(branch)}. Before the app moves to "
+                            f"it, look at the decoder calls its native core makes, and try it on the board.")
     if not report.drift:
         report.fine.append(f"no FFmpeg release newer than {ffmpeg}")
     return report
@@ -166,8 +170,9 @@ def check_speedtest(version: str, get: Get = upstreams._get) -> Report:
     report.latest = found.group(1)
     if _version(report.latest) > _version(version):
         report.moved("speedtest", version, report.latest,
-                     f"speedtest {report.latest} is out: the app could install it ($SpeedtestVersion in "
-                     f"apps/quickfix/install-tools.ps1), once Ookla has its Windows zip and it is tried on the board.",
+                     f"speedtest {report.latest} is out. Update puts it in $SpeedtestVersion of "
+                     f"apps/quickfix/install-tools.ps1, in this checkout. It also replaces the speedtest that Win "
+                     f"Quickfix installed on this computer. Win Quickfix gets it with its next release.",
                      ("Ookla's speedtest CLI", "https://www.speedtest.net/apps/cli"))
     else:
         report.fine.append(f"no release newer than {version}")
@@ -206,21 +211,21 @@ def check_files(checkout: Path = CHECKOUT, fetch: Fetch = upstreams._fetch) -> R
                 raise pinned
             changed.append(app)
             report.moved(f"{app}'s release {tag}", "on GitHub", "gone",
-                         f"{tag} is gone from {repo}: the app cannot download it anymore.")
+                         f"{tag} is gone from {repo}. The app cannot download it anymore.")
             continue
         assets = {a.get("name"): a for a in pinned.get("assets", [])}
         digest = str(assets.get(asset, {}).get("digest") or "")
         if asset not in assets:
             changed.append(app)
             report.moved(f"{app}'s {asset}", "in the release", "gone",
-                         f"{tag} has no {asset} anymore: the app cannot download it.")
+                         f"{tag} has no {asset} anymore. The app cannot download it.")
         elif not digest:
-            report.fine.append(f"{tag}'s {asset} is there, published without a SHA-256 (the app checks its own)")
+            report.fine.append(f"{tag}'s {asset} is there, published without a SHA-256. The app checks its own")
         elif digest != f"sha256:{sha256}":
             changed.append(app)
             report.moved(f"{app}'s {asset}", "the pinned file", "replaced",
-                         f"{tag}'s {asset} is published with {digest}, not the pinned sha256:{sha256}: the asset "
-                         f"was replaced.")
+                         f"{tag}'s {asset} was replaced. It is published with {digest}, not the pinned "
+                         f"sha256:{sha256}.")
         else:
             report.fine.append(f"{tag}'s {asset} is still the pinned file")
     module = emulator_module(checkout, "shadps4")
@@ -234,19 +239,19 @@ def check_files(checkout: Path = CHECKOUT, fetch: Fetch = upstreams._fetch) -> R
         tag = str((nightly or {}).get("tag_name", ""))
         if nightly is None:
             changed.append("shadps4")
-            report.moved("shadps4's nightly", "on GitHub", "none", "GitHub has no shadPS4 nightly: Install in the "
+            report.moved("shadps4's nightly", "on GitHub", "none", "GitHub has no shadPS4 nightly. Install in the "
                          "app fails.")
         elif found is None:
             changed.append("shadps4")
             report.moved("shadps4's Windows SDL zip", "in the nightly", "missing",
-                         f"{tag} has no Windows SDL zip: Install in the app fails.")
+                         f"{tag} has no Windows SDL zip. Install in the app fails.")
         elif not str(found.get("digest") or "").startswith("sha256:"):
             changed.append("shadps4")
             report.moved("shadps4's Windows SDL zip", "with a SHA-256", "without one",
-                         f"{tag}'s {found.get('name')} is published without a SHA-256: Install in the app refuses "
+                         f"{tag}'s {found.get('name')} is published without a SHA-256. Install in the app refuses "
                          f"it.")
         else:
-            report.fine.append(f"{found.get('name')}, {found.get('digest')}: what Install takes")
+            report.fine.append(f"{found.get('name')}, {found.get('digest')}, is what Install takes")
     report.pinned = ", ".join(asked)
     report.latest = f"changed for {', '.join(changed)}" if changed else "the same files"
     return report
@@ -300,13 +305,13 @@ def check_webcam(pins: list[Firmware], get: Get = upstreams._get) -> Report:
             if not _gone(error):
                 raise
             report.moved(f"{pin.model} at {pin.commit[:7]}", "there", "gone",
-                         f"{pin.model}'s {pin.path} is gone from {pin.repo} at {pin.commit[:7]}: the app cannot "
+                         f"{pin.model}'s {pin.path} is gone from {pin.repo} at {pin.commit[:7]}. The app cannot "
                          f"download it anymore.")
             continue
         if pinned != pin.sha256:
             report.moved(f"{pin.model} at {pin.commit[:7]}", "the pinned file", "another file",
-                         f"{pin.model}'s {pin.path} at {pin.commit[:7]} is not the pinned file (SHA-256 "
-                         f"{pinned[:12]}…): every download of it fails the check.")
+                         f"{pin.model}'s {pin.path} at {pin.commit[:7]} is not the pinned file. Its SHA-256 "
+                         f"starts with {pinned[:12]}. Every download of it fails the check.")
         else:
             report.fine.append(f"{pin.model}'s file at {pin.commit[:7]} is the pinned one")
         try:
@@ -316,16 +321,16 @@ def check_webcam(pins: list[Firmware], get: Get = upstreams._get) -> Report:
                 raise
             moved.append(pin.model)
             report.moved(f"{pin.model} on the default branch", "there", "gone",
-                         f"{pin.model}'s {pin.path} is gone from {pin.repo}'s default branch (the app still "
-                         f"downloads it at {pin.commit[:7]}): see what replaced it.",
+                         f"{pin.model}'s {pin.path} is gone from {pin.repo}'s default branch. The app still "
+                         f"downloads it at {pin.commit[:7]}. See what replaced it.",
                          (f"{pin.repo} on GitHub", f"https://github.com/{pin.repo}"))
             continue
         if head != pin.sha256:
             moved.append(pin.model)
             report.moved(f"{pin.model} on the default branch", "the pinned file", "changed",
-                         f"{pin.model}'s {pin.path} changed on {pin.repo}'s default branch: a new version of the app "
-                         f"could pin it (PINNED in apps/webcam/webcam/firmware.py), after it is tried with the "
-                         f"camera.",
+                         f"{pin.model}'s {pin.path} changed on {pin.repo}'s default branch. A new version of the app "
+                         f"could pin it, after it is tried with the camera. The pin is PINNED in "
+                         f"apps/webcam/webcam/firmware.py.",
                          (f"{pin.model}'s changes", f"https://github.com/{pin.repo}/commits/HEAD/{pin.path}"))
         else:
             report.fine.append(f"{pin.model}'s file is the same on the default branch")
@@ -351,6 +356,7 @@ class Pin:
     group: str = "pins"
     where: str = ""                         # where the pin is, when it is in more than one file
     holders: tuple[str, ...] | None = None  # the apps the card's line names, when not all of *apps* hold the pin
+    move: str = ""                          # its name for tools/move_pin.py --install: the card has Update
 
 
 def _first_emulator(checkout: Path) -> Path | None:
@@ -376,7 +382,7 @@ PINS = (
     Pin("speedtest", "speedtest CLI", "Ookla's speedtest, which the app installs for the speed test", ("quickfix",),
         _file("apps", "quickfix", "install-tools.ps1"),
         lambda path, _checkout: check_speedtest(script_value(path, "SpeedtestVersion")),
-        ("Ookla's speedtest CLI", "https://www.speedtest.net/apps/cli")),
+        ("Ookla's speedtest CLI", "https://www.speedtest.net/apps/cli"), move="speedtest"),
 )
 
 
@@ -404,7 +410,7 @@ def about(pin: Pin, path: Path, report: Report | None, checkout: Path = CHECKOUT
         where = path
     text = (f"<p>{escape(pin.what[0].upper() + pin.what[1:])}. It is for {escape(app_names(pin, checkout))}.</p>"
             f"<p>The pin is in {escape(str(where))}. A new pin comes with a release of the app, after a try on a "
-            f"board. Nothing is installed or changed from here.</p>")
+            f"board." + ("" if pin.move else " Nothing is installed or changed from here.") + "</p>")
     if report and report.drift:
         text += "<p><b>What moved</b></p><ul>" + "".join(f"<li>{escape(_sentence(line))}</li>"
                                                          for line in report.drift) + "</ul>"
@@ -424,13 +430,18 @@ def card(pin: Pin, checkout: Path = CHECKOUT, check: Callable[[Path, Path], Repo
     try:
         report = (check or pin.check)(path, checkout)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-        return Source(key, pin.name, error=f"It could not be asked: {error}", group=pin.group,
+        return Source(key, pin.name, error=str(error), group=pin.group,
                       about=about(pin, path, None, checkout), links=project)
     holders = app_names(pin, checkout, pin.holders)
     detail = (f"{report.held}{' in ' + holders if holders else ''}: {report.pinned}. "
               f"{report.newest}: {report.latest or 'unknown'}.")
-    return Source(key, pin.name, tuple(report.rows), note=MOVED.format(name=pin.name) if report.rows else "",
-                  group=pin.group, detail=detail, about=about(pin, path, report, checkout),
+    tool = checkout / upstreams.MOVE_PIN
+    move = None
+    if pin.move and report.rows and tool.is_file():
+        move = Step("pin", f"{pin.name} {report.latest} in this checkout and on this computer",
+                    (sys.executable, str(tool), "--install", pin.move))
+    return Source(key, pin.name, tuple(report.rows), note=MOVED.format(name=pin.name) if report.rows and not move else "",
+                  group=pin.group, move=move, detail=detail, about=about(pin, path, report, checkout),
                   links=project + tuple(link for link in report.links if link[1] not in {pin.project[1]}))
 
 

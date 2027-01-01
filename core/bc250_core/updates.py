@@ -106,11 +106,15 @@ def latest_release(repo: str, tag_prefix: str = "", *, fetch: Fetch | None = Non
         if not isinstance(data, dict):
             raise ValueError("not a release")
     except urllib.error.HTTPError as exc:
-        applog.once(f"The check for updates of {tag_prefix or repo} failed: GitHub answered {exc.code}.")
+        applog.once(f"The check for updates of {tag_prefix or repo} failed. GitHub answered {exc.code}.")
         return ReleaseInfo(url=page_url, error=fmt("GitHub answered %1", exc.code))
-    except (urllib.error.URLError, OSError, ValueError) as exc:
+    except ValueError as exc:               # it answered, with something else: a sign-in page of a network, say
+        applog.once(f"The check for updates of {tag_prefix or repo} failed. The answer was not a release "
+                    f"({str(exc)[:60]}).")
+        return ReleaseInfo(url=page_url, error="the answer was not a release")
+    except (urllib.error.URLError, OSError) as exc:
         reason = str(getattr(exc, "reason", exc)).split(":")[0].strip() or exc.__class__.__name__
-        applog.once(f"The check for updates of {tag_prefix or repo} failed: no connection ({reason[:60]}).")
+        applog.once(f"The check for updates of {tag_prefix or repo} failed. There is no connection ({reason[:60]}).")
         return ReleaseInfo(url=page_url, error=fmt("no connection (%1)", reason[:60]))
     tag = str(data.get("tag_name", ""))
     match = _VERSION_RE.search(tag)

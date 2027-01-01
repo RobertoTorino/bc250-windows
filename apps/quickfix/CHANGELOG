@@ -1,3 +1,20 @@
+Changelog: 01-01-2027 20:09:00
+
+Fixed. `install-tools.ps1` replaces an older speedtest that it installed itself. Before this, it stopped as soon as any
+speedtest was there. One on the PATH stays as it is.
+
+Changelog: 01-01-2027 20:09:00
+
+Fixed. The texts that say what Rescue and the Virtual Controller change on the board are rewritten in short, plain
+sentences, in the portal and in the wiki chapter. No label is renamed. Corrected: the text of the Virtual Controller did
+not say that Rescue goes on after Turn off, and that Rescue's own Turn off removes the shortcut. Nothing the app does
+has changed. No test changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 01-01-2027 18:32:05
 
 Fixed. The text of the app's window, its log, its installer's messages and its wiki chapter is rewritten in short, plain

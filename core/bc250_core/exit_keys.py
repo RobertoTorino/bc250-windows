@@ -128,7 +128,7 @@ class PadReader:
                 pad = self.controller.Controller(index)
                 self.pads[pad.id] = pad
         except Exception as error:  # noqa: BLE001  (a pad that cannot be opened is left alone)
-            applog.once(f"A controller could not be opened: {type(error).__name__}: {error}")
+            applog.once(f"A controller could not be opened. {type(error).__name__}: {error}")
 
     def events(self) -> list[tuple[str, str, object]]:
         pygame = self.pygame
@@ -161,7 +161,7 @@ class PadReader:
             self.controller.quit()
             self.pygame.display.quit()
         except Exception as error:  # noqa: BLE001  (closing never fails the app)
-            applog.once(f"The controllers were not let go: {type(error).__name__}: {error}")
+            applog.once(f"The controllers were not let go. {type(error).__name__}: {error}")
 
 
 BackButton = PadReader          # its name before the whole controller (owner, 22-11-2026)
@@ -306,7 +306,8 @@ class ExitKeys(QObject):
             try:
                 self.source = self.source_factory()
             except Exception as error:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
-                applog.once(f"The controller does not work the app, only Escape does: {type(error).__name__}: {error}")
+                applog.once("The controller does not work in this app. Only Escape does. "
+                            f"{type(error).__name__}: {error}")
                 return False
         self.touch_speed = self.read_touch_speed()
         self.timer.start()
@@ -337,7 +338,8 @@ class ExitKeys(QObject):
             else:
                 found = [("button", "b", True)] * self.source.pressed()
         except Exception as error:  # noqa: BLE001  (SDL went away under the reader: Escape alone from here on)
-            applog.once(f"The controller stopped working the app, only Escape does: {type(error).__name__}: {error}")
+            applog.once("The controller stopped working in this app. Only Escape works. "
+                        f"{type(error).__name__}: {error}")
             self.stop()
             return
         acting = self._acting()

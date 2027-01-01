@@ -141,7 +141,7 @@ Check 'the checkout untouched' { Test-Path (Join-Path $App 'install.ps1') }
 
 Write-Host '== 6. uninstall with nothing installed'
 $rc = Run 'log6' @('--uninstall', '--purge')
-Check 'exit 0, one line: not installed' { $rc -eq 0 -and @(Get-Content -LiteralPath (Join-Path $T 'log6')).Count -eq 1 -and (Log 'log6') -match 'is not installed: nothing to remove\.' }
+Check 'exit 0, one line: not installed' { $rc -eq 0 -and @(Get-Content -LiteralPath (Join-Path $T 'log6')).Count -eq 1 -and (Log 'log6') -match 'is not installed\. There is nothing to remove\.' }
 
 if ($script:fail -eq 0) {
     Write-Host 'ALL OK'

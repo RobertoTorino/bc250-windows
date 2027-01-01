@@ -30,12 +30,13 @@ from bc250_core.widgets import InfoButton, hint_label
 from . import APP_NAME, CHECKOUT
 from .runner import SUFFIX, InstallerTestRunner, discover_tests, tests_dir
 
-ABOUT = ("Each installer test installs an app of the suite from a release folder, as its installer does on a "
-         "computer. Then it removes the app again. It works in a temporary folder, so it touches nothing of yours. "
-         "Each test uses a fixed folder in %TEMP%, so the same test never runs twice at once. "
+ABOUT = ("This app runs the suite's installer tests one at a time and shows their output. "
+         "Most tests install an app the way its installer does on a computer. Then they remove the app again. "
+         "An app with releases is installed from a release folder. A development app is installed from the checkout. "
+         "Each test works in its own folder in %TEMP%, so it touches nothing of yours. "
+         "A test uses the same folder every time, so do not run the same test twice at once. "
          "The tests run in Windows PowerShell, as CI's installers job runs them. "
-         "CI runs the ones a push changes, and every one of them each Monday. Here they run one at a time, with "
-         "their output.")
+         "On a push, CI runs the tests of what changed. Every Monday it runs them all.")
 
 
 class MainWindow(QMainWindow):
@@ -53,7 +54,7 @@ class MainWindow(QMainWindow):
         header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         header.add_action(InfoButton(ABOUT, "What this app does"))
         header.add_second(hint_label("Check the tests to run, or choose Run all. "
-                                     "The output and each result show here."), 1)
+                                     "You see the output and each result here."), 1)
         layout.addLayout(header)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -118,7 +119,7 @@ class MainWindow(QMainWindow):
         self.runner.test_finished.connect(self._test_finished)
         self.runner.run_finished.connect(self._run_finished)
         self._populate_tests()
-        self.statusBar().showMessage("Select tests or choose Run all.")
+        self.statusBar().showMessage("Check the tests to run, or choose Run all.")
 
     def _populate_tests(self) -> None:
         for script in discover_tests(self.tests_dir):
@@ -158,7 +159,7 @@ class MainWindow(QMainWindow):
             if checkbox.isChecked()
         ]
         if not scripts:
-            QMessageBox.information(self, APP_NAME, "Select one or more installer tests first.")
+            QMessageBox.information(self, APP_NAME, "Check one or more installer tests first.")
             return
         self._run(scripts)
 

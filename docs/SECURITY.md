@@ -11,8 +11,8 @@ repository instead. That way we can fix the problem before it's public. You'll g
 
 ## Verifying a download
 
-Every release comes with a `SHA256SUMS` file, with the checksum of its zip. Check the download before you install
-it. In PowerShell, in the folder with both files, give the zip's name:
+Check a download before you install it. Every release comes with a `SHA256SUMS` file, which holds the checksum of its
+zip. Open PowerShell in the folder with both files. Then run this command with the zip's name:
 
 ```powershell
 (Get-FileHash <tag>.zip).Hash -eq (-split (Get-Content SHA256SUMS))[0]
@@ -25,41 +25,49 @@ It prints `True` when the download is intact. On `False`, download both files ag
 The suite answers for its own code and for the Python packages its apps carry. Windows updates and patches its own
 parts.
 
-[Nexus Dependencies](development/dashboard.md#deps) shows where the suite's dependencies stand on a board. It is a
-development app that you run from a checkout of the repository. It shows these:
+[Nexus Dependencies](development/dashboard.md#deps) shows where the suite's dependencies stand on a board. This
+development app runs from a checkout of the repository. It shows these:
 
 - **Python packages.** Each app's program carries its own Python packages. `THIRD-PARTY-NOTICES.txt` beside the
   program names each one with its version, and Nexus Dependencies reads them there. A card shows the version in
   each installed app and the latest version on PyPI. It also shows whether the version meets what the app needs.
-- **Known vulnerabilities.** Nexus Dependencies looks up each installed version in [OSV.dev](https://osv.dev). OSV.dev is
-  the open database that collects the GitHub, PyPA and NVD advisories. A green **✓ CVE** means no known
-  vulnerability. A red **✗ CVE** lists each one by its CVE ID, with the release that fixes it. Each ID links to
-  [Snyk's vulnerability database](https://security.snyk.io/). The card says which version to update to and for
-  which apps. **CVE ?** means the check could not run, for example without a network. It never counts as clean.
-- **External tools.** Nexus Dependencies checks only whether they are available. For each tool it shows these:
-    - whether it is installed
+- **Known vulnerabilities.** Nexus Dependencies looks up each installed version in [OSV.dev](https://osv.dev).
+  OSV.dev is the open database that collects the GitHub, PyPA and NVD advisories. The card shows one of these:
+    - A green **✓ CVE** means no known vulnerability.
+    - A red **✗ CVE** means that an installed version has known vulnerabilities. The card lists each one by its CVE
+      ID, or by its OSV.dev ID when it has no CVE ID. It names the release with the fix when one is known. A CVE ID
+      links to [Snyk's vulnerability database](https://security.snyk.io/), and any other ID links to OSV.dev. The card
+      also says which version to update to and for which apps.
+    - **CVE ?** means the check could not run, for example without a network. It never counts as clean.
+- **External tools.** For each tool, Nexus Dependencies shows these:
+    - whether it is available
     - which apps need it
     - whether it needs an administrator
 
-    It doesn't look up their versions. They come with the system or from their makers, and OSV.dev has no reliable
-    record of those builds.
+    It doesn't look up the tools in OSV.dev. They come with the system or from their makers, and OSV.dev has no
+    reliable record of those builds. The winget card shows a newer version of a tool that winget can update.
 
-Its check changes nothing. It sends the names and versions of the Python packages to PyPI and OSV.dev, and
-nothing else. Its **Fix** changes only what it lists and what you confirm. It can change these:
+The check changes nothing. It sends the names of the Python packages to PyPI, and their names and versions to OSV.dev.
+It sends them nothing else. **Fix** changes only what it lists and what you confirm. It can change these:
 
 - the Python packages in the checkout's development venv
 - a missing tool an installed app needs, installed with winget
+- the programs the suite uses that winget can update
+- Rust, when rustup is installed
 
 Fix never changes the packages an app's program carries. When one of them has a known vulnerability, the card names
-the version with the fix. The fix reaches the app through an app release that carries that version, installed from
-the portal. If no release does yet, report it as described above.
+the version with the fix. An app release that carries that version brings you the fix. You install it from the portal.
+If there is no such release yet, report it as described above.
 
 ## Administrators and passwords
 
-- The apps run as your own user. Their installers refuse an administrator's window, and they never ask for a
+- The apps run as your own user. Their installers refuse an administrator's window and never ask for a
   password.
 - The installers write only to your own folders, `%LOCALAPPDATA%\bc250-windows-suite` and
   `%APPDATA%\bc250-windows-suite`, and to your Start menu and Desktop. Nothing goes in the registry.
+- Logwatch Manager's service is the exception. **Turn on** in the app puts a copy of the program in Program Files and
+  the logs in ProgramData. The app's installer also updates and removes that service. Windows asks for an
+  administrator each time.
 - A step that needs an administrator asks through Windows' own prompt, for that step only.
 - [Nexus Dependencies](development/dashboard.md#deps) marks the tools that only work with an administrator's rights
   with **Needs an administrator.**

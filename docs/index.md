@@ -26,23 +26,31 @@ hide:
 <div class="home-card" markdown>
 #### :material-stethoscope: Diagnostics
 
-[Win Board Test](apps/check.md) checks the board, read-only, and is always installed.
+[Win Board Test](apps/check.md) checks your BC-250. Most of its tests only read. It is always installed.
 [Win Quickfix](apps/quickfix.md) installs the optional tools Board Test's tests use. Its Rescue ends a frozen game
-or restarts the board from the controller. Its Virtual Controller lets games use your DualSense.
+or restarts the board from the controller. Its Virtual Controller lets games that don't know the DualSense use it.
 [Win BIOS Reader](apps/bios.md) shows the BIOS settings, hidden menus included.
 [Win SSD Check](apps/ssd.md) shows the health of the NVMe drives.
 [Win System Overlay](apps/overlay.md) shows CPU, GPU, memory and temperatures in a window that stays on top.
 [Win Screen Manager](apps/turing.md) shows them on a small USB screen.
+[Logwatch Manager](apps/logwatch.md) keeps the logs of the driver, Windows, the apps and the games. It searches them
+all at once, so you can read what happened before a crash.
 </div>
 <div class="home-card" markdown>
 #### :material-speedometer: Tuning
 
 [EFI Bootloader](apps/bootloader.md) gives the CPU its frequency steps and idle states.
 [Win Core Unlock](apps/cores.md) tells bad CPU cores apart from an unstable 8-core unlock.
-[Win CU Unlock](apps/compute.md) shows which Compute Units of the GPU are on and which are bad.
-[Win Memory Manager](apps/vram.md) shows and changes how the board divides its memory between the GPU and Windows.
+[Win CU Unlock](apps/compute.md) shows which Compute Units (CUs) of the GPU are on and which are bad.
+[Win Memory Manager](apps/vram.md) shows how the board divides its memory between the GPU and Windows. You can change
+that split.
 [Win Upscaler Manager](apps/upscaler.md) puts an FSR 3.1 drop-in upscaler into games.
-[Win GPU Driver](apps/driver.md) shows whether the GPU runs the suite's driver, changes its GPU clock, CUs and fan, and turns its logs on and off.
+[Win GPU Driver](apps/driver.md) shows whether the GPU runs the suite's driver. It changes the GPU clock, the CUs
+and the fan, and turns the driver's logs on and off.
+[Win Settings Manager](apps/settings.md) turns off parts of Windows that a game does not need, and programs that start
+with Windows. It can also put them back.
+[Win Game Benchmark](apps/benchmark.md) runs a game's own benchmark six times on Windows. It compares the frame rate
+with Bazzite's.
 </div>
 <div class="home-card" markdown>
 #### :material-toolbox-outline: Everyday
@@ -52,6 +60,8 @@ or restarts the board from the controller. Its Virtual Controller lets games use
 [Win Controller Manager](apps/controller.md) shows the DualSense's battery and updates its firmware.
 [Win Webcam Manager](apps/webcam.md) makes the PS5 HD Camera a webcam.
 [Win CEC Manager](apps/cec.md) turns the TV on and off, switches it to the board and sets its volume.
+[Win Garbage Remover](apps/garbage.md) finds crash dumps, old temporary files, caches and the Recycle Bin. It deletes
+what you check.
 </div>
 <div class="home-card" markdown>
 #### :material-gamepad-variant: Emulators
@@ -59,8 +69,9 @@ or restarts the board from the controller. Its Virtual Controller lets games use
 [Win shadPS4 Manager](apps/shadps4.md), [Win KytyPS5 Manager](apps/kytyps5.md),
 [Win RPCS3 Manager](apps/rpcs3.md), [Win PCSX2 Manager](apps/pcsx2.md), [Win PPSSPP Manager](apps/ppsspp.md) and
 [Win Vita3K Manager](apps/vita3k.md) play PS4, PS5, PS3, PS2, PSP and PS Vita games.
-[Win Xenia Manager](apps/xenia.md) plays XBOX 360 games. Each installs its emulator and finds your games. Win Game
-Loader starts the PS5, PS4, PS3, PS2, PSP, PS Vita and XBOX 360 games.
+[Win Xenia Manager](apps/xenia.md) plays XBOX 360 games. Each installs its emulator and finds your games.
+[Win Game Loader](apps/loader.md) starts your PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games, and other
+Windows games. It does so without Steam or GOG Galaxy open.
 </div>
 <div class="home-card" markdown>
 #### :material-cast: Remote Play
@@ -74,18 +85,6 @@ Loader starts the PS5, PS4, PS3, PS2, PSP, PS Vita and XBOX 360 games.
 [Win PlayStation Quiz](apps/quiz.md) is a quiz against the clock, with scores and trophies.
 [Win DatStation](apps/datstation.md) has PlayStation console history, system versions, region codes and user
 guides.
-
-[Win Game Benchmark](apps/benchmark.md): Runs a game's own benchmark six times on Windows and compares its frame rate with Bazzite's.
-
-[Win Game Loader](apps/loader.md) starts PS5, PS4, PS3, PS2, PSP, PS Vita, XBOX 360 and GOG games and other Windows games without Steam or GOG Galaxy open.
-
-[Win Settings Manager](apps/settings.md) turns off parts of Windows that a game does not need, and puts them back.
-
-[Logwatch Manager](apps/logwatch.md) keeps the logs of the driver, Windows, the apps and the games, and searches them at once.
-
-[Win Garbage Remover](apps/garbage.md) finds crash dumps, old temporary files, caches and the Recycle Bin, and deletes what you check.
-
-
 </div>
 </div>
 
@@ -113,8 +112,8 @@ before it installs or opens such an app.
 <div class="home-section__inner" markdown>
 ## Get started
 
-Ready to set up your BC-250 board? Download the newest portal on the board.
-It is the latest release on GitHub.
+Ready to set up your BC-250 board? Download the newest portal on the board. The button opens the latest release on
+GitHub.
 
 [:material-download: Download](https://github.com/RobertoTorino/bc250-windows/releases/latest){ .md-button .md-button--primary }
 [Install steps](install.md){ .md-button }
@@ -128,15 +127,22 @@ It is the latest release on GitHub.
 ### Do the apps change my board?
 
 Only the apps with an orange triangle on their tile do. These changes are all software-only, and you can undo them. The
-portal asks before it installs or opens such an app. The chapter of each such app opens with a **Changes the board**
-box. It says what the app touches and what stays after a restart or a power off. It says what the app never touches,
-such as the BIOS or the firmware. It also says how you undo the change. The portal shows the same text when you
-hover over the tile.
+portal asks before it installs or opens such an app.
+
+The chapter of each such app opens with a **Changes the board** box. In the chapter of
+[Win Quickfix](apps/quickfix.md), each quickfix that changes the board has its own box. The box says:
+
+- what the app touches
+- what stays after a restart or a power off
+- what the app never touches, such as the BIOS or the firmware
+- how you undo the change
+
+The portal shows the same text when you hover over the tile.
 
 ### How do I undo a change?
 
-You undo it in the app that made it. Removing an app does not undo what it changed on the board. So undo the change
-first.
+You undo it in the app that made it. Undo the change before you remove the app. Most changes stay on the board when you
+remove the app.
 
 ### Do I have to install the apps one by one?
 
@@ -145,7 +151,7 @@ release. It checks that release before it unpacks it. See [Install](install.md).
 
 ### Does it work on other boards or systems?
 
-The suite is made for the AMD BC-250 running Windows 11, and tested on it.
+The suite is made for the AMD BC-250 running Windows 11, and it is tested on that board.
 
 ### How do I check a download?
 
@@ -168,20 +174,19 @@ use **Security → Report a vulnerability** instead, as the [security policy](SE
 
 ## License
 
-The suite is licensed under GPL-3.0-or-later. Each application retains its own individual license.
+The suite's license is GPL-3.0-or-later. Each app keeps its own license.
 
-The icons were generated using AI tools and subsequently refined by hand in Photoshop. The music used in the video
-tours was also generated using AI tools.
+AI tools generated the icons, and they were then refined by hand in Photoshop. AI tools also generated the music of
+the video tours.
 
-The portal's welcome sound was produced using Nexus Remix Studio, with a voice generated through Nexus TTS. All other
-sounds were created without AI assistance.
+The portal's welcome sound comes from Nexus Remix Studio, with a voice that Nexus TTS generated. All other
+sounds were made without AI, such as these:
 
-The portal's intro sound is generated entirely through arithmetic operations in its own code
-(`tools/make_portal_sounds.py`). The portal's controller-action sound and the music for Win PlayStation Quiz were
-manually created in Audacity.
+- the portal's intro sound, which its own code (`tools/make_portal_sounds.py`) makes from arithmetic alone
+- the portal's sound for a controller action, made by hand in Audacity
+- the music of Win PlayStation Quiz, made by hand in Audacity
 
-All assets are distributed under the license applicable to their respective folders, in the same manner as the
-accompanying code.
+All icons, music, sounds and other assets have the license of the folder they are in, like the code in that folder.
 
 </div>
 </section>

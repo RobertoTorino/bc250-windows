@@ -14,7 +14,8 @@
 # for it. stress-ng is Cygwin's build: only its 12 files, from the packages Cygwin's package list (setup.ini) names,
 # each checked against the SHA-512 listed there. Prime95 is the release on mersenne.org's download page, checked
 # against the SHA-256 listed there. These two are updated when a newer release is listed: .release in their folder
-# names the downloads unpacked there. vulkaninfo comes from the Vulkan Runtime files of LunarG's newest release, checked
+# names the downloads unpacked there. speedtest is the release this script names, and it replaces an older one that it
+# installed. vulkaninfo comes from the Vulkan Runtime files of LunarG's newest release, checked
 # against the SHA-256 LunarG lists: the program and the Vulkan loader it was built with, in their own folder.
 param([switch]$Bins, [switch]$SpeedTest, [switch]$StressNg, [switch]$Prime95, [switch]$Vulkaninfo, [switch]$All, [string]$ToolsDir = '')
 $ErrorActionPreference = 'Stop'
@@ -96,14 +97,16 @@ function Install-PresentMon {
   finally { Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue } }
 
 function Install-Speedtest {
-  $w = Found 'speedtest'; if ($w) { Say "speedtest is there already: $w"; return }
+  $d = Join-Path $ToolsDir 'speedtest'; $w = Found 'speedtest'
+  if ($w -and $w -ne (Join-Path $d 'speedtest.exe')) { Say "speedtest is there already: $w. This script did not install that one and leaves it alone."; return }
+  if ($w -and (Get-Release $d) -eq $SpeedtestVersion) { Say "speedtest is already release ${SpeedtestVersion}: $w"; return }
   Say "Downloading Ookla's speedtest CLI $SpeedtestVersion. Running it accepts Ookla's license and privacy terms."
   $t = New-Temp
   try { $z = Join-Path $t 'speedtest.zip'
     Invoke-WebRequest "https://install.speedtest.net/app/cli/ookla-speedtest-$SpeedtestVersion-win64.zip" -OutFile $z -UseBasicParsing
     Expand-Archive $z -DestinationPath (Join-Path $t 'x'); $exe = @(Get-ChildItem (Join-Path $t 'x') -Recurse -Filter 'speedtest.exe')[0]
     if (-not $exe) { throw 'The download holds no speedtest.exe.' }
-    $d = Tool-Dir 'speedtest'; Copy-Item (Join-Path $exe.DirectoryName '*') $d -Recurse; Say "Installed $d\speedtest.exe" }
+    $d = Tool-Dir 'speedtest'; Copy-Item (Join-Path $exe.DirectoryName '*') $d -Recurse; Set-Release $d $SpeedtestVersion; Say "Installed $d\speedtest.exe" }
   finally { Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue } }
 
 # A package's current download in Cygwin's package list: the first install line of its block, before [prev] or [test]

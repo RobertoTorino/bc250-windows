@@ -167,7 +167,7 @@ def test_a_hidden_command_writes_its_lines_and_cannot_ask(tmp_path):
 
 def test_a_shortcut_is_windows(monkeypatch, tmp_path):
     monkeypatch.setattr(platform, "WINDOWS", False)
-    with pytest.raises(RuntimeError, match="Windows'"):
+    with pytest.raises(RuntimeError, match="Only Windows"):
         platform.make_shortcut(tmp_path / "x.lnk", tmp_path / "x.exe")
 
 
@@ -231,7 +231,7 @@ def test_the_touch_keyboard_is_windows_only_and_needs_its_host(monkeypatch, tmp_
     is started with Windows' shell."""
     monkeypatch.setattr(platform, "WINDOWS", False)
     for call in (platform.toggle_touch_keyboard, platform.start_touch_keyboard):
-        with pytest.raises(OSError, match="Windows'"):
+        with pytest.raises(OSError, match="Only Windows"):
             call()
     monkeypatch.setattr(platform, "WINDOWS", True)
     monkeypatch.setattr(platform, "TABTIP", str(tmp_path / "TabTip.exe"))
@@ -309,7 +309,7 @@ def test_a_window_and_its_monitor_as_windows_has_them(monkeypatch):
     monkeypatch.setattr(platform, "WINDOWS", False)
     for call in (lambda: platform.window_rect(1), lambda: platform.monitor_rect(1),
                  lambda: platform.fill_monitor(1, (0, 0, 1280, 720)), platform.built_in_screens):
-        with pytest.raises(OSError, match="Windows'"):
+        with pytest.raises(OSError, match="Only Windows"):
             call()
 
 

@@ -35,8 +35,9 @@ KEYS = {KEY_START: 0x77, KEY_START_HIGH: 0x78, KEY_STOP: 0x79, KEY_SHOT: 0x7A, K
 RECORD_KEYS = (f"{KEY_START} = {recording.FPS} fps. {KEY_START_HIGH} = {recording.FPS_HIGH} fps. "
                f"{KEY_STOP} = Stop.")
 SHOT_KEYS = f"{KEY_SHOT}. {KEY_BURST} = {recording.BURST} in a row."
-KEYS_TIP = ("While a game started from the app or from Steam runs, the keys record it to a video in your Videos "
-            "folder, with its sound. A screenshot goes to your Pictures folder. ffmpeg must be installed")
+KEYS_TIP = ("The keys work in a game that you start from the app, Win Game Loader or Steam. They record it to a video "
+            "in your Videos folder, with its sound. A screenshot goes to your Pictures folder. ffmpeg must be "
+            "installed")
 WM_HOTKEY = 0x0312
 MOD_ALT = 0x0001                        # with Alt held: F8 to F11 alone stay the game's (owner, 07-12-2026)
 MOD_NOREPEAT = 0x4000                   # a key held down counts once
@@ -137,7 +138,7 @@ class Recorder:
             try:
                 self.banner.tick(now)
             except Exception as error:  # noqa: BLE001  (a notice never stops the game)
-                applog.once(f"The recorder's notice stopped: {type(error).__name__}: {error}")
+                applog.once(f"The recorder's notice stopped. {type(error).__name__}: {error}")
                 self.banner = None
 
     def tell(self, ok: bool, text: str, title_ok: str, title_failed: str) -> None:
@@ -183,8 +184,8 @@ class Recorder:
         code = taken.stop()
         if recording.saved(taken.path):
             return True, (f"The recording was saved as {private(taken.path)}."
-                          + ("" if code in recording.CLOSED else " ffmpeg had to be ended, so its end was repaired."
-                             if code is None else " It was cut off before its end."))
+                          + ("" if code in recording.CLOSED else " The app had to end ffmpeg, so it repaired the video."
+                             if code is None else " The video was cut off before its end."))
         return False, f"The recording was not saved. ffmpeg said: {private(taken.said() or 'nothing')}"
 
     def _ended_by_itself(self) -> None:
@@ -254,5 +255,5 @@ class Recorder:
             try:
                 self.banner.hide()
             except Exception as error:  # noqa: BLE001  (closing never fails the recorder)
-                applog.once(f"The recorder's notice did not close: {type(error).__name__}: {error}")
+                applog.once(f"The recorder's notice did not close. {type(error).__name__}: {error}")
             self.banner = None

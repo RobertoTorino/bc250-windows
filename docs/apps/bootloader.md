@@ -5,15 +5,16 @@
 # EFI Bootloader
 
 !!! warning "Changes the board"
-    The app copies bc250acpi.efi to the folder \EFI\bc250 on the EFI partition. It adds a boot entry for it to the
-    firmware's boot entries. Test uses that entry for the next start only. Keep puts the entry first in the boot
-    order, so every start goes through it. Keep also turns on Windows' boot option highestmode when it is off. With
-    it the boot programs use the largest picture mode the firmware offers. The file, the entry, the boot order and
-    the boot option stay across restarts and power offs. The program builds the CPU's ACPI tables in memory at every
-    start. Nothing is written to the BIOS or the CMOS. Before a change the app saves the boot configuration to
-    C:\bc250\backup. Remove deletes the entries and the app's own files in that folder. Files of other programs
-    there stay. It turns highestmode off again when Keep turned it on. After the next restart the board runs on the
-    BIOS's own tables again.
+    The app copies bc250acpi.efi to the folder \EFI\bc250 on the EFI partition. The firmware starts this program before
+    Windows, through a boot entry that the app adds. Test adds an entry that is used for the next start only. Keep
+    replaces it with an entry that is first in the boot order, so every start goes through it. Keep also turns on
+    Windows' boot option highestmode when it is off. With it the boot programs use the largest picture mode the
+    firmware offers. The file, the entry, the boot order and the boot option stay across restarts and power offs. At
+    every start the program builds the CPU's ACPI tables in memory. The app writes nothing to the BIOS or the CMOS.
+    Before a change it saves the boot configuration to C:\bc250\backup. Remove deletes the entries and the app's own
+    files in that EFI folder. It also deletes the switch of the core unlock there, and the files of Win Memory Manager.
+    All other files there stay. Remove turns highestmode off again when Keep turned it on. After the next restart the
+    board uses the BIOS's own tables again.
 
 EFI Bootloader gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. The
 frequency scales from 800 MHz to 3.2 GHz in 8 steps. The fix is **persistent**, so it stays across restarts. You

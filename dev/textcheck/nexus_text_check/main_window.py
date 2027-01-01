@@ -7,7 +7,6 @@ of its own, so a long check never holds up the window (owner, 28-11-2026: "Text 
 from __future__ import annotations
 
 import os
-import signal
 import sys
 import tempfile
 from html import escape
@@ -39,16 +38,20 @@ from . import APP_ID, APP_NAME, CHECKOUT, TEXT_CHECK
 from .results import CHECKS, FileResult, Server, last_lines, probe, read_problems, results, summary
 
 WIKI = "https://robertotorino.github.io/bc250-windows/development/dashboard/#text-check"
-ABOUT = ("Nexus Text Check runs the suite's text check, tools/text_check.py, and shows what it finds. The check "
-         "reads the wiki, the READMEs and the text in the apps' windows. Three checks read it. The rules come from "
-         "the suite's writing guide. LanguageTool checks spelling and grammar. Vale checks style and readability. "
+ABOUT = ("Nexus Text Check shows what is wrong with the suite's text. It runs the suite's text check, "
+         "tools/text_check.py. That tool reads the text a person reads, such as the wiki, the READMEs and the text in "
+         "the apps' windows. Three checks read it:"
+         "<ul><li><b>Rules</b> checks the rules of the suite's writing guide</li>"
+         "<li><b>LanguageTool</b> checks spelling and grammar</li>"
+         "<li><b>Vale</b> checks style and readability</li></ul>"
          "<b>Check all</b> checks the whole suite. <b>Check…</b> checks a file or a folder that you choose. "
-         "The table lists the files worst first. Select a file to see its problems. "
-         "LanguageTool runs in a podman container on this machine, or on Windows in WSL. Its first run downloads "
-         "about 250 MB. "
+         "The upper table lists the files with problems, the worst first. Select a file to see its problems. "
+         "LanguageTool runs in a podman container on this machine. When Windows has no podman, the check uses the "
+         "podman in WSL. The first run downloads LanguageTool, about 250 MB. "
          "<b>Start</b> keeps one LanguageTool server running for many checks. <b>Stop</b> ends it. "
          f"<a href='{WIKI}'>Wiki</a>")
-NOT_DOWNLOADED = "The first check or Start downloads LanguageTool, about 250 MB, once."
+NOT_DOWNLOADED = "LanguageTool is not on this machine yet. The first check or Start downloads it once, about 250 MB."
+CONTAINER = f"{APP_ID}-{os.getpid()}"            # the LanguageTool that a check starts for itself
 FILE_COLUMNS = ("File", "To fix", "Per 1000 words", "Advice", "Rules", "LanguageTool", "Vale")
 PROBLEM_COLUMNS = ("Line", "Check", "Kind", "Problem", "Text", "Suggestion")
 
@@ -95,7 +98,7 @@ class MainWindow(QMainWindow):
         self.refresh_button = RefreshButton("Look at the LanguageTool server again")
         self.refresh_button.clicked.connect(self.look)
         header.add_action(self.refresh_button)
-        self.all_pill = ActionPill("Check all", "The whole suite", "Check every text of the suite")
+        self.all_pill = ActionPill("Check all", "The whole suite", "Check the text of the whole suite")
         self.all_pill.clicked.connect(lambda: self.check([]))
         self.check_pill = ActionPill("Check…", "A file or folder", "Check a file or a folder of this checkout")
         menu = QMenu(self)
@@ -154,8 +157,8 @@ class MainWindow(QMainWindow):
             self.server_box.set_value("No podman", "The text check runs LanguageTool in podman.")
             self.server_box.set_colour(RED)
             self.state.set_status("No podman", "bad", "The text check needs podman.")
-            self.say("The text check needs podman, on this machine or in WSL. Install it, then look again with the "
-                     "round symbol.", ok=False)
+            self.say("The text check needs podman, on Windows itself or in WSL. Install podman. Then click the round "
+                     "symbol to look again.", ok=False)
         elif server.url:
             self.server_box.set_value("Running", f"LanguageTool runs at {server.url}. Every check uses it.")
             self.server_box.set_colour(GREEN)
@@ -169,7 +172,7 @@ class MainWindow(QMainWindow):
                                              "one running for many checks.")
             self.server_box.set_colour(GREY)
         if server.podman and self.state.text() in ("Looking", "No podman"):
-            self.state.set_status("Ready", "neutral", "Check all or a file or folder.")
+            self.state.set_status("Ready", "neutral", "Check the whole suite, a file or a folder.")
         self._enable()
 
     # --- checking ----------------------------------------------------------------------------------------------
@@ -199,7 +202,7 @@ class MainWindow(QMainWindow):
         handle, name = tempfile.mkstemp(prefix=f"{APP_ID}-", suffix=".json")
         os.close(handle)
         self.json_path = Path(name)
-        self._run("check", [*paths, "--json", name], f"Checking {paths[0]}" if paths else "Checking the whole suite")
+        self._run("check", [*paths, "--json", name, "--container", CONTAINER], f"Checking {paths[0]}" if paths else "Checking the whole suite")
 
     def _checked(self, code: int, output: str) -> None:
         text = ""
@@ -299,7 +302,7 @@ class MainWindow(QMainWindow):
             self.say(f"The LanguageTool server {what}.\n" + private(last_lines(self.output)), ok=False)
         else:
             started = self.kind == "start"
-            self.state.set_status("Ready", "neutral", "Check all or a file or folder.")
+            self.state.set_status("Ready", "neutral", "Check the whole suite, a file or a folder.")
             self.say("The LanguageTool server runs. Every check uses it until you stop it." if started
                      else "The LanguageTool server is off.")
         self._enable()
@@ -326,12 +329,11 @@ class MainWindow(QMainWindow):
         process, self.process = self.process, None
         if process is not None:
             process.finished.disconnect(self._done)
-            if process.processId():
-                # as Ctrl+C: the tool stops the LanguageTool it started for this check on its way out
-                os.kill(process.processId(), signal.SIGINT)
-            if not process.waitForFinished(5000):
-                process.kill()
-                process.waitForFinished(2000)
+            process.kill()
+            process.waitForFinished(2000)
+            if self.kind == "check":        # a killed check cannot stop the LanguageTool it started for itself
+                QProcess.startDetached(sys.executable, [str(self.tool), "--server", "stop", "--container", CONTAINER],
+                                       str(CHECKOUT))
         if self.json_path is not None:
             self.json_path.unlink(missing_ok=True)
         self.worker.stop()

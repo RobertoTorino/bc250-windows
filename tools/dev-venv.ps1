@@ -25,7 +25,7 @@ if ($args.Count -gt 0) {
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 $elevated = if ($env:BC250_ELEVATED) { $env:BC250_ELEVATED -eq '1' } else {
     $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
-if ($elevated) { Die 'Run this as your own user, not as administrator: the venv belongs to the checkout.' }
+if ($elevated) { Die 'Run this as your own user, not as administrator. The venv belongs to the checkout.' }
 
 # Whether the venv's python runs and has a site-packages folder of its own version, as the portal's installer asks.
 function Test-Fits($venv) {
@@ -46,7 +46,7 @@ if (Test-Fits $Venv) { exit 0 }
 
 if (-not (Test-Path -LiteralPath $Requirements)) { Die "$Requirements is missing: this is not a checkout of the suite." }
 if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
-    Die 'Python is not installed (no py launcher): winget install --id Python.Python.3.12 --scope user'
+    Die 'Python is not installed (no py launcher). Run winget install --id Python.Python.3.12 --scope user'
 }
 
 if (Test-Path -LiteralPath $Venv) { Info "The dev venv in $Venv does not work with this Python: making it again" }
@@ -61,7 +61,7 @@ try {
     $python = Join-Path $Venv 'Scripts\python.exe'
     & $python -m pip install -q --disable-pip-version-check -r $Requirements
     if ($LASTEXITCODE -ne 0) {
-        Die 'The dev venv could not be filled (see above); nothing is left of it. Run this again when it is solved.'
+        Die 'The dev venv could not be filled (see above). Nothing is left of it. Run this again when it is solved.'
     }
     & $python -c 'import PyQt6.QtWidgets'
     if ($LASTEXITCODE -ne 0) { Die 'PyQt6 does not load from the dev venv; nothing is left of it.' }

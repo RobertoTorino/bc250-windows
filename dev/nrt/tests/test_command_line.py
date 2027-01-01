@@ -100,7 +100,7 @@ def test_the_board_checks_go_to_a_terminal(app, tmp_path):
     pane.submit()
     # a PowerShell line, in the checkout: the terminal is PowerShell's and opens in the home folder
     in_checkout = f"Set-Location -LiteralPath '{tmp_path}'; & 'tools/{script}' release portal-v13.1.1"
-    why = f"Runs in a terminal: {script} keeps the portal running there until you close it"
+    why = f"Runs in a terminal. {script} keeps the portal running there until you close it"
     assert launched == [in_checkout] and not pane.is_running() and pane.history[-1] == command
     assert why in pane.output.toPlainText()
     assert pane.run_now(command) and launched == [in_checkout, in_checkout]

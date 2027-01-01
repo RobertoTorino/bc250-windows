@@ -1,3 +1,26 @@
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Fixed. The tooltip of Also remove settings, history and results says that the settings of the development apps go too.
+
+Changelog: 01-01-2027 19:01:59
+
+Fixed. The README and the text of the app's window, its tooltips, its questions, its log and the commands it shows are
+rewritten in short, plain sentences. No label is renamed. The steps' lines now name the pill to press, such as Start
+release and Pull. Corrected: the tooltip of Push said that CI's jobs run here, but CI runs on GitHub. Test withdrawal
+said that it installs the portal from this checkout, but it only starts it. The line of the release on GitHub said that
+its first job waits until CI passed on the release commit, but the CI that passed on the commit before it can count too.
+It now says only that the job waits until CI passed.
+The commands after Retract named Test withdrawal on this tab, but they show on the Commands tab and the button is on the
+Retract app tab. The last step's line named git pull, but its pill is Pull. The warning before Start new release named
+git pull --rebase, but the app runs git rebase there, and only when nothing is uncommitted. The README said that the
+tool commits, pushes and starts the release only when you press its buttons, but the release also starts by itself when
+CI passes while the window is open. It said that nothing is copied, but the installer writes an icon. It now says that
+--purge removes the logs too. Nothing the app does has changed. Changed tests: test_command_line.py and test_flow.py,
+where they name the old wording.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

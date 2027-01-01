@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Move pin: put an emulator manager's pin on its upstream's newest build, in one command.
 
-    python tools/move_pin.py rpcs3 [vita3k] [xenia] [pcsx2] [ppsspp] [shadps4] [kytyps5] [ffmpeg]
+    python tools/move_pin.py rpcs3 [vita3k] [xenia] [pcsx2] [ppsspp] [shadps4] [kytyps5] [ffmpeg] [speedtest]
     python tools/move_pin.py --dry-run xenia       # say what would change, write nothing
 
 For each app named it asks GitHub for the newest build, as Nexus Dependencies' card does, and writes what GitHub
@@ -29,7 +29,12 @@ own, then takes the tarball's SHA-256. It writes FFMPEG_VERSION and FFMPEG_SHA25
 the day of the check, and the version into native/build.rs. Then it adds the app's CHANGELOG entry (Fixed, "Not tried
 on a board yet.").
 
-It changes the working tree only. The build still has to be tried on a board, and the release is the owner's.
+speedtest moves Ookla's speedtest CLI, which Win Quickfix installs, to the release Ookla's Homebrew formula names. It
+downloads the Windows zip first: without one that holds speedtest.exe the pin stays. It writes $SpeedtestVersion into
+install-tools.ps1 and adds the app's CHANGELOG entry. With --install it then runs that script, when the script
+installed speedtest on this computer before, so the new release replaces it. Nexus Dependencies' Update does this.
+
+Without --install it changes the working tree only. The build still has to be tried on a board, and the release is the owner's.
 Exits with 0 when every app named is on its newest build, 2 when one could not be moved."""
 
 from __future__ import annotations
@@ -37,6 +42,7 @@ from __future__ import annotations
 import ast
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
@@ -46,6 +52,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+import zipfile
 import zoneinfo
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -469,7 +476,57 @@ def move_ffmpeg(get: Fetch = fetch, dry_run: bool = False, build: Path = FFMPEG_
     return True
 
 
-OTHERS: dict[str, Callable[..., bool]] = {"ffmpeg": move_ffmpeg}      # pins outside an emulator.py
+SPEEDTEST_SCRIPT = SUITE / "apps" / "quickfix" / "install-tools.ps1"
+SPEEDTEST_FORMULA = "https://raw.githubusercontent.com/teamookla/homebrew-speedtest/master/speedtest.rb"
+SPEEDTEST_ZIP = "https://install.speedtest.net/app/cli/ookla-speedtest-{version}-win64.zip"    # the script takes the same
+SPEEDTEST_PIN = re.compile(r"^(\$SpeedtestVersion = ')([^']+)(')", re.MULTILINE)
+
+
+def move_speedtest(get: Fetch = fetch, dry_run: bool = False, script: Path = SPEEDTEST_SCRIPT,
+                   stamp: str | None = None) -> bool:
+    """Moves the speedtest CLI Win Quickfix installs to Ookla's current release and says what it did. True when the
+    script changed (or would, with *dry_run*)."""
+    text = script.read_text(encoding="utf-8")
+    pin = SPEEDTEST_PIN.search(text)
+    named = re.search(r'^\s*version "(\d+(?:\.\d+)+)"', get(SPEEDTEST_FORMULA).decode("utf-8", "replace"), re.MULTILINE)
+    if pin is None or named is None:
+        raise CheckError(f"{script.name if pin is None else 'the formula of Ookla'} names no version")
+    old, version = pin.group(2), named.group(1)
+    if _version(version) <= _version(old):
+        print(f"speedtest: {old} is Ookla's current release, and the pin is on it.")
+        return False
+    if dry_run:
+        print(f"speedtest: would move to {version}, when Ookla has its Windows zip.")
+        return True
+    try:
+        with zipfile.ZipFile(io.BytesIO(get(SPEEDTEST_ZIP.format(version=version)))) as held:
+            there = any(name.rsplit("/", 1)[-1] == "speedtest.exe" for name in held.namelist())
+    except zipfile.BadZipFile:
+        there = False
+    if not there:
+        raise CheckError(f"Ookla's Windows zip of {version} holds no speedtest.exe")
+    script.write_text(SPEEDTEST_PIN.sub(rf"\g<1>{version}\g<3>", text, count=1), encoding="utf-8", newline="\n")
+    print(f"speedtest: moved to {version}.\n  $SpeedtestVersion {old} -> {version}")
+    add_entry(script.parent / "CHANGELOG", f"Added. The app installs Ookla's speedtest CLI {version}, where it installed "
+              f"{old}. It replaces an older one that the app installed.", stamp or now())
+    return True
+
+
+def install_speedtest(script: Path = SPEEDTEST_SCRIPT,
+                      run: Callable[..., subprocess.CompletedProcess] = subprocess.run, tools: Path | None = None) -> None:
+    """Runs Win Quickfix's script for speedtest, when that script installed it on this computer before."""
+    tools = tools or Path(os.environ.get("LOCALAPPDATA", "")) / "bc250-windows-suite" / "tools"
+    if not (tools / "speedtest" / "speedtest.exe").is_file():
+        print("  speedtest is not installed on this computer. Win Quickfix installs it.")
+        return
+    done = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "-SpeedTest"],
+               check=False, env={k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"})
+    if done.returncode:
+        raise CheckError("the pin is on the new release, but it was not installed. Run this again: move_pin.py --install speedtest")
+
+
+# The pins outside an emulator.py
+OTHERS: dict[str, Callable[..., bool]] = {"ffmpeg": move_ffmpeg, "speedtest": move_speedtest}
 
 
 def sync_upstreams() -> None:
@@ -484,7 +541,8 @@ def sync_upstreams() -> None:
 def main(argv: list[str] | None = None) -> int:
     argv = list(argv or [])
     dry_run = "--dry-run" in argv
-    names = [a for a in argv if a != "--dry-run"]
+    install = "--install" in argv
+    names = [a for a in argv if a not in ("--dry-run", "--install")]
     unknown = [n for n in names if n not in PINS and n not in OTHERS]
     if not names or unknown:
         print(f"Name the apps to move ({', '.join([*PINS, *OTHERS])}), with --dry-run to only look."
@@ -495,10 +553,12 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if name in OTHERS:
                 OTHERS[name](dry_run=dry_run)
+                if name == "speedtest" and install and not dry_run:
+                    install_speedtest()
             else:
                 moved = move(name, dry_run=dry_run) or moved
         except (CheckError, KeyError, ValueError) as error:
-            print(f"{PINS[name][0] if name in PINS else 'FFmpeg'} could not be moved: {error}", file=sys.stderr)
+            print(f"{PINS[name][0] if name in PINS else {'ffmpeg': 'FFmpeg'}.get(name, name)} could not be moved: {error}", file=sys.stderr)
             code = 2
     if moved and not dry_run:
         sync_upstreams()

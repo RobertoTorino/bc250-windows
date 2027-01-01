@@ -278,7 +278,7 @@ def test_reset_puts_the_background_and_the_mix_on_their_defaults_and_keeps_the_v
     assert window.read_pad() == Pad() and window.preset_box.currentText() == "Warm pad"
     assert window.read_mix() == Mix() and window.voice is not None
     assert window.sliders["length"].value() == Mix().lead + 2 + Mix().tail
-    assert window.statusBar().currentMessage() == "The background and the mix are back on their default values."
+    assert window.statusBar().currentMessage() == "The background and the mix are back to their default values."
     window.remove_voice()
     assert window.sliders["length"].value() == Mix().length
 
@@ -309,7 +309,7 @@ def test_a_spoken_text_becomes_the_voice_and_cancel_changes_nothing(window, tmp_
     assert not window.speak_text(FakeDialog(None)) and window.voice is None
     assert window.speak_text(FakeDialog(spoken))
     assert window.voice_label.text() == "A spoken text, 2.0 s"
-    assert window.statusBar().currentMessage() == "The voice is A spoken text."
+    assert window.statusBar().currentMessage() == "Voice: A spoken text."
 
 
 def test_play_makes_the_mix_draws_it_and_plays_it(window, tmp_path):

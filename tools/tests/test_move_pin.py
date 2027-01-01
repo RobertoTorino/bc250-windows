@@ -6,11 +6,14 @@ the CHANGELOG entry, the lines that still name the old build, a dry run that wri
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import shutil
 import sys
+import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -344,3 +347,57 @@ def test_gpg_starts_no_agent_and_never_waits_forever(monkeypatch):
         move_pin.verify_signature(b"tarball", b"signature", b"key")
     assert len(asked) == 2
     assert all("--no-autostart" in command and stdin == move_pin.subprocess.DEVNULL for command, stdin in asked)
+
+
+def speedtest_copy(tmp_path: Path) -> Path:
+    script = tmp_path / "apps" / "quickfix" / "install-tools.ps1"
+    script.parent.mkdir(parents=True)
+    script.write_text("# tools\n$SpeedtestVersion = '1.2.0'\n$Other = '1.2.0'\n", encoding="utf-8")
+    (script.parent / "CHANGELOG").write_text("Changelog: 01-01-2027 10:00:00\n\nRelease 0.1.0.\n", encoding="utf-8")
+    return script
+
+
+def ookla(held: str = "speedtest.exe"):
+    def get(url: str) -> bytes:
+        if url.endswith(".rb"):
+            return b'class Speedtest < Formula\n  version "1.3.0"\nend\n'
+        assert url.endswith("ookla-speedtest-1.3.0-win64.zip")
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as made:
+            made.writestr(held, b"MZ")
+        return data.getvalue()
+    return get
+
+
+def test_move_speedtest_writes_the_script_and_the_changelog(tmp_path):
+    script = speedtest_copy(tmp_path)
+    assert move_pin.move_speedtest(ookla(), dry_run=True, script=script) is True
+    assert "'1.3.0'" not in script.read_text(encoding="utf-8")
+    assert move_pin.move_speedtest(ookla(), script=script, stamp="01-01-2027 12:00:00") is True
+    assert script.read_text(encoding="utf-8") == "# tools\n$SpeedtestVersion = '1.3.0'\n$Other = '1.2.0'\n"
+    assert (script.parent / "CHANGELOG").read_text(encoding="utf-8").startswith(
+        "Changelog: 01-01-2027 12:00:00\n\nAdded. The app installs Ookla's speedtest CLI 1.3.0,")
+    assert move_pin.move_speedtest(ookla(), script=script) is False                 # on it now
+
+
+def test_speedtest_stays_without_a_windows_program(tmp_path):
+    script = speedtest_copy(tmp_path)
+    with pytest.raises(move_pin.CheckError, match="holds no speedtest.exe"):
+        move_pin.move_speedtest(ookla("readme.md"), script=script)
+    assert "'1.2.0'" in script.read_text(encoding="utf-8")
+
+
+def test_install_speedtest_only_replaces_the_one_the_script_installed(tmp_path):
+    ran = []
+
+    def run(command, **_):
+        ran.append(command)
+        return SimpleNamespace(returncode=len(ran) - 1)
+    move_pin.install_speedtest(Path("s.ps1"), run, tmp_path)
+    assert ran == []
+    (tmp_path / "speedtest").mkdir()
+    (tmp_path / "speedtest" / "speedtest.exe").write_bytes(b"MZ")
+    move_pin.install_speedtest(Path("s.ps1"), run, tmp_path)
+    assert ran[0][-2:] == ["s.ps1", "-SpeedTest"]
+    with pytest.raises(move_pin.CheckError, match="not installed"):
+        move_pin.install_speedtest(Path("s.ps1"), run, tmp_path)

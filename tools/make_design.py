@@ -99,24 +99,24 @@ THEMES = [
       ("#606060", "Muted text: hints, placeholders and disabled buttons. It mixes the text and window colors."),
       ("#141414", "Text on the accent (selected rows and items)."),
       ("#f5a524", "Links.")],
-     [("#000000", "Window and dialog background, and the selected tab. It is black, as in CU Unlock."),
-      ("#1d1e22", "Text fields, lists, tables, tooltips, progress bars and scroll bars. It is also the bottom of "
-                  "the portal's pills' sheen."),
-      ("#292b31", "Every other row of a list or table. It is also the top of the portal's pills' sheen."),
+     [("#000000", "Window and dialog background, and the selected tab. Black, as in CU Unlock."),
+      ("#1d1e22", "Text fields, lists, tables, tooltips, progress bars and scroll bars. It is also the bottom of the "
+                  "sheen on the portal's pills."),
+      ("#292b31", "Every other row of a list or table. It is also the top of the sheen on the portal's pills."),
       ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too."),
       ("#0a0a0a", "The apps' pills and buttons, bottom of their sheen."),
       ("#222222", "Palette light, the apps' button face 30 % lighter."),
       ("#000000", "The apps' menus, a right-click menu too."),
       ("#333333", "A menu's edge and a round symbol's ring."),
       ("#35383f", "Borders and shadows."),
-      ("#f5a524", "Amber, the accent: selection, progress. The theme has no outline of its own. So the amber is "
+      ("#f5a524", "Amber, the accent: selection, progress. The theme has no outline of its own, so the amber is "
                   "also the border under the mouse, with the focus and of the chosen tab or item.")]),
     ("Gunmetal (dark)",
      [("#c0c0c0", "Text on every surface, silver as in CU Unlock, in the apps and the portal."),
       ("#606060", "Muted text: hints, placeholders and disabled buttons."),
       ("#ffffff", "Text on the accent (selected rows and items)."),
       ("#7e97ad", "Links.")],
-     [("#000000", "Window and dialog background, and the selected tab. It is black, as in CU Unlock."),
+     [("#000000", "Window and dialog background, and the selected tab. Black, as in CU Unlock."),
       ("#22262a", "Text fields, lists, tables, tooltips, progress bars and scroll bars."),
       ("#292d32", "Every other row of a list or table."),
       ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too."),
@@ -173,7 +173,7 @@ THEMES = [
       ("#606060", "Muted text: hints, placeholders and disabled buttons."),
       ("#1b1a18", "Text on the accent."),
       ("#b59a6e", "Links.")],
-     [("#000000", "Window and dialog background, and the selected tab. It is black, as in CU Unlock."),
+     [("#000000", "Window and dialog background, and the selected tab. Black, as in CU Unlock."),
       ("#292826", "Text fields, lists, tables, tooltips, progress bars and scroll bars."),
       ("#302e2b", "Every other row of a list or table."),
       ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too."),
@@ -193,18 +193,18 @@ STATE_TEXT = [
     ("#2e7d32", "Green: Passed, a valid entry."),
     ("#ef6c00", "Orange: Failed, errors and problems in every app and the portal. There is no red (owner, "
                 "05-12-2026)."),
-    ("#ffffff", "Bright text, the palette's BrightText. It is the text on the state colors."),
+    ("#ffffff", "Bright text, the palette's BrightText. It is also the text on the state colors."),
 ]
 STATE_BLOCKS = [
     ("#2e7d32", "Green, ok. It colors a state's edge or dot."),
-    ("#ef6c00", "Orange, warn. The portal's stage pill has it too."),
+    ("#ef6c00", "Orange, warn. The portal's banners have it too."),
     ("#ef6c00", "Orange, bad too: `RED` in `theme.py` is this orange."),
     ("#1565c0", "Blue, info."),
     ("#3a3f4b", "Gray, neutral."),
     ("#6a1b9a", "Purple, a color core offers for the edge of a box."),
     ("#fdd835", "Yellow, running: never confused with a failed (orange) state."),
     ("#ef6c00", "Active: a toggle button of core while its state is on."),
-    ("#f57c00", "Active on hover, and a button that deletes under the pointer or pressed."),
+    ("#f57c00", "Active, under the pointer."),
     ("#1d4f91", "Steam artwork: the accent when an icon gives no bright color."),
 ]
 
@@ -212,24 +212,24 @@ WIKI_TEXT = [
     ("#ffffff", "Text in the header, hero, cards and footer. It also colors table headings and the buttons on the "
                 "dark and raised sections."),
     ("#f5f4f0", "Text on the main color."),
-    ("#a5a5ab", "Suite mist: card text and footer links. It is also the dimmed text on the main color, for the "
-                "search field's hint."),
-    ("#f5a524", "Suite soft, the amber: links, page icons, the icons on the home page's cards, footer column "
-                "headings and a plain button on the page."),
-    ("#141414", "Text on the amber: the stage pill, the Download button and what is under the pointer."),
+    ("#a5a5ab", "Suite mist: card text and footer links. It is also the dimmed text on the main color, for the search "
+                "field's hint."),
+    ("#f5a524", "Suite soft, the amber. It colors links, page icons, the icons on the home page's cards, footer "
+                "column headings and a plain button on the page."),
+    ("#141414", "Text on the amber, in the stage pill, the Download button and what is under the pointer."),
     ("#2a2622", "Suite deep: a button's text on hover in the dark and raised sections."),
 ]
 WIKI_BLOCKS = [
     ("#3a322a", "Suite primary, the raised surface: Material's primary color, table headings and the Get started "
                 "section."),
-    ("#f5a524", "Suite secondary, the amber: the accent, the stage pill and the Download button. The accent shows "
-                "as hover rings on linked images. It is also the lighter main color."),
+    ("#f5a524", "Suite secondary, the amber. It colors the accent, the stage pill and the Download button. The accent "
+                "shows as hover rings on linked images. It is also the lighter main color."),
     ("#cd8b22", "The darker amber, as the darker main color."),
     ("#f5a5241a", "The amber at 10 %, behind what is under the pointer."),
     ("#f5a52440", "The amber glow under the pictures at the top of the home page (25 %)."),
     ("#2a2622", "Suite deep: header and tabs, the hero's top."),
     ("#262220", "Suite surface: the home page's dark section, a step lighter than the page."),
-    ("#1c1a17", "Suite ink, warm graphite: the page background and the home page's footer."),
+    ("#1c1a17", "Suite ink, warm graphite, for the page background and the home page's footer."),
     ("#00000073", "The shadow under the board and the controller at the top of the home page (45 %)."),
     ("#ffffff", "Button background on hover in the dark and raised sections."),
     ("#ffffff1f", "Behind a link in the header under the pointer (12 %)."),
@@ -242,9 +242,9 @@ NEXUS_APP_TEXT = [
     ("#010101", "Ink: text on the teal accent (a selected row)."),
 ]
 NEXUS_APP_BLOCKS = [
-    ("#010101", "Ink: the window, the header, the dialogs and every other row of a table. It is also the bottom of "
-                "a button's or a box's sheen."),
-    ("#0f0f0f", "Main color: the fields, lists and tables. It is also the top of a button's or a box's sheen."),
+    ("#010101", "Ink: the window, the header, the dialogs and every other row of a table. It is also the bottom of the "
+                "sheen on a button or a box."),
+    ("#0f0f0f", "Main color: the fields, lists and tables. It is also the top of the sheen on a button or a box."),
     ("#17b6a7", "Teal, the accent. It colors the selection and the outline of a selected cell or a focused field. "
                 "A button or pill under the pointer takes it too. So do the main actions, such as **Commit**, "
                 "**Start new release** and **Retract**, and the progress bar."),
@@ -253,20 +253,20 @@ NEXUS_APP_BLOCKS = [
 ]
 RULES = """## The rules
 
-A design is recognizable by a few colors used the same way everywhere. A palette that holds every color does not
-make it recognizable. The suite and the development apps each have their own design. Neither is carried over to the
-other.
+A few colors, used the same way everywhere, make a design recognizable. A palette that holds every color does not. The
+suite and the development apps each have their own design. Neither design carries over to the other.
 
 ### BC250 Windows Suite
 
-- **The identity** is the Windows design: a black window `#000000`, cards a step lighter and one amber,
-  `#f5a524`. The wiki has the same colors. The font is Inter, with heavy titles. Every app has the icon of its
-  category.
-- **One theme for every app** comes from `core/bc250_core/theme.py`. The user chooses Portable, Gunmetal, Gunmetal
-  Waves, Silver or Warm. Portable is the default. The theme gives the surfaces, text and accent below. In Portable, a border that
-  shows under the mouse, with the focus or on what is chosen is the amber. In the other themes that border
-  is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is the same color. An app adds no
-  surface or text color of its own.
+- **The identity** is the Windows design. The window is black, `#000000`, and the cards are a step lighter. There is
+  one amber, `#f5a524`. The wiki has the same amber, on a warm graphite page. The font is Inter, with heavy titles.
+  Every app has the icon of its category.
+- **The themes** come from `core/bc250_core/theme.py`. The user chooses Portable, Gunmetal, Gunmetal Waves, Silver or
+  Warm. Portable is the default. The windows of the portal and Win BIOS Reader take the chosen theme. The
+  window of every other app has the black design of `core/bc250_core/gaming.py`, whatever the theme.
+- **A theme** gives the surfaces, text and accent below. A control shows a border under the mouse, with the focus and
+  when it is chosen. In Portable that border is the amber. In the other themes it is silver, never the accent (owner,
+  05-11-2026). The thin border of every tooltip is the same color. An app adds no surface or text color of its own.
 - **One state family** is the same in every theme. A state is an edge or a dot on the theme's surface. The family
   has these colors:
   - green `#2e7d32` for ok
@@ -277,29 +277,32 @@ other.
   - gray `#3a3f4b` for neutral
 
   A header box or pill in the neutral state shows the blue as its edge (owner, 26-10-2026). It never shows the
-  theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in a
-  row. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and framed
-  in the theme's outline. A toggled-on state is the orange, `#f57c00` under the pointer.
+  theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in
+  rows. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and has a
+  frame in the theme's outline color. A toggled-on state is the orange, and `#f57c00` under the pointer.
 - **No long text in a window.** A hint under a control is core's `hint_label`, with one or two short lines. A longer
   explanation goes behind core's `InfoButton`, which opens the text on a click, with a link to the wiki.
   `tools/text_check.py` lists every hint that is too long.
 - **A title is one line** (owner, 22-12-2026). The name of an app or a quickfix fits on one line of its tile in the
   portal. `portal/tests/test_titles.py` fails on a longer one.
-- **Text in a state color sits on a dark surface** in the next lighter tint of the same hue. These are Material's 300
-  tints: orange `#ffb74d`, for errors too, green `#81c784`, blue `#64b5f6` and purple `#ce93d8`. The state fills read
-  poorly as text on the dark views. The log in Win Board Test uses them.
+- **Text in a state color sits on a dark surface** in a lighter tint of the same hue. The state colors themselves
+  read poorly there. The log in Win Board Test uses these tints from Material:
+  - orange 300, `#ffb74d`, for errors too
+  - green 300, `#81c784`
+  - blue 300, `#64b5f6`
+  - purple 200, `#ce93d8`
 - **Brand and hardware colors stay what they are.** These are:
   - PlayStation's face-button colors in Win Controller Manager
   - the pure colors of the light bar in Win Controller Manager
   - a game's own artwork
   - the red `#c62828` of a real LED, `LED_RED` in `theme.py`
-- **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
-  into the family it belongs to, or it needs a reason here.
+- **Anything else is a deviation.** Color families below says where each one is and why. A new color goes into the
+  family it belongs to, or it needs a reason here.
 
 ### The development apps
 
 - **Nexus's design** is near-black ink `#010101`, silver text `#c0c0c0` and one teal `#17b6a7`. The teal is the
-  icon's, and it colors every link, title and icon. Nothing else is used. A Nexus app takes Nexus's design (owner,
+  icon's, and it colors every link, title and icon. There is no other color. A Nexus app takes Nexus's design (owner,
   26-10-2026). The font is Inter, with heavy titles.
 - **The apps in `dev/`** have this design in their windows, and the Nexus icon. Nexus Release Tool is one of them.
   Their design comes from core's `nexus.py`, a theme for core's widgets. An app sets it with
@@ -313,8 +316,8 @@ other.
 # deviation. A deviation is a second color for a job the family already has a color for.
 FAMILIES = [
     ("Amber", [
-        ("#f5a524", "family", "The suite's accent: selection, focus and the main action. It is the wiki's link color "
-                              "too."),
+        ("#f5a524", "family", "The suite's accent: selection, focus and the main action. It is also the wiki's "
+                              "link color."),
         ("#cd8b22", "family", "The darker amber, in the wiki."),
     ]),
     ("Red", [
@@ -326,10 +329,9 @@ FAMILIES = [
     ("Orange and yellow", [
         ("#ef6c00", "family", "Warn and bad: failed, an error or a problem. A toggle button while its state is on "
                               "uses it too."),
-        ("#f57c00", "family", "A toggle button that is on, and a button that deletes, under the pointer or pressed."),
+        ("#f57c00", "family", "A toggle button that is on, under the pointer."),
         ("#fdd835", "family", "Running."),
-        ("#ffb74d", "tint", "Orange text on a dark surface. Win Board Test's log uses it for warnings and errors, and "
-                            "Win SFTP Tools for password advice not followed."),
+        ("#ffb74d", "tint", "Orange text on a dark surface. Win Board Test's log uses it for warnings and errors."),
         ("#ff9833", "tint", "The words and lines of what is slower in Win Game Benchmark."),
         ("#d28e05", "deviation", "Windows' bars and line in Win Game Benchmark, a darker amber that a color-blind "
                                  "person can tell from Bazzite's purple."),
@@ -338,8 +340,7 @@ FAMILIES = [
     ]),
     ("Green", [
         ("#2e7d32", "family", "Ok: passed and valid."),
-        ("#81c784", "tint", "Green text on a dark surface. Win Board Test's log uses it for success, and Win SFTP "
-                            "Tools for password advice followed."),
+        ("#81c784", "tint", "Green text on a dark surface. Win Board Test's log uses it for success."),
         ("#66bb6a", "tint", "The words and lines of what is faster in Win Game Benchmark."),
         ("#3dbf9c", "brand", "PlayStation's triangle, for Win Controller Manager's triangle button."),
         ("#10d040", "hardware", "The light bar's green."),
@@ -349,10 +350,10 @@ FAMILIES = [
         ("#64b5f6", "tint", "Blue text on a dark surface, for the info lines of Win Board Test's log."),
         ("#6f9fe8", "brand", "PlayStation's cross, for Win Controller Manager's cross button. The square is "
                              "`#e48fc0`."),
-        ("#1f3e9c", "brand", "BIOS Reader's bar and selection, with `#0b2a8a` and `#10205a`. Together they look like a "
-                             "classic BIOS screen."),
+        ("#1f3e9c", "brand", "Win BIOS Reader's bar and selection, with `#0b2a8a` and `#10205a`. Together they look "
+                             "like a classic BIOS screen."),
         ("#0050ff", "hardware", "The light bar's blue, the default."),
-        ("#1d4f91", "brand", "Steam artwork drawn from an icon: the accent when the icon gives no bright color."),
+        ("#1d4f91", "brand", "The accent of Steam artwork drawn from an icon, when the icon gives no bright color."),
     ]),
     ("Purple", [
         ("#6a1b9a", "family", "A color core offers for the edge of a box."),
@@ -377,7 +378,8 @@ def families() -> str:
            "- *brand or icon* is a color that belongs to something else, such as PlayStation, a ported tool or an icon",
            "- *hardware* is a color the device shows",
            "- *deviation* is a second color for a job the family already has a color for", "",
-           "There is no deviation. The last ones were unified on 26-10-2026.", ""]
+           "Two tints are deviations, the colors of Windows and Bazzite in Win Game Benchmark. All others were "
+           "unified on 26-10-2026.", ""]
     for hue, rows in FAMILIES:
         out += [f"### {hue}", "", "| Color | Hex | Kind | Where and why |", "| --- | --- | --- | --- |"]
         for hex_, kind, use in rows:
@@ -393,7 +395,8 @@ WEBSITE_TEXT = [
     ("#b9c1d4", "Running text."),
     ("#8791a8", "Captions, the menu bar and the small words over a part."),
     ("#c0c0c0", "Silver: the license and the disclaimer, on every page (owner, 25-12-2026)."),
-    ("#4a5570", "A result that is still to come. It is also the dashed 100% line, and a version a game was not measured on."),
+    ("#4a5570", "A result that is still to come. It is also the dashed 100% line, and a version without a "
+                "result for a game."),
 ]
 WEBSITE_BLOCKS = [
     ("#05060a", "Page background, near-black."),
@@ -413,9 +416,9 @@ WEBSITE_BLOCKS = [
     ("#00000099", "The shadow under a picture (60 %)."),
     ("#ffffff05", "A box (2 %)."),
     ("#ffffff06", "An app's card (2.5 %)."),
-    ("#ffffff08", "A small touch under And more, and a step of Get it (3 %)."),
+    ("#ffffff08", "A box in the And more part, and a step of Get it (3 %)."),
     ("#ffffff0f", "A button under the pointer (6 %)."),
-    ("#ff5a0014", "The orange glow behind the title and And more (8 %)."),
+    ("#ff5a0014", "The orange glow behind the title and the And more part (8 %)."),
     ("#1e9bff12", "The box with the line on what comes next (7 %)."),
     ("#1e9bff59", "That box's edge (35 %)."),
     ("#1e9bff4c", "The blue glow behind the large ring of Scores (30 %)."),
@@ -470,28 +473,28 @@ WEBSITE_SIZES = [
     (".legal, .legal h4", "The license and the disclaimer on Home"),
     (".sitefoot p", "The line with the license and the disclaimer on the other pages"),
 ]
-WEBSITE_RULES = """`dev/website/nexus_website/article.css`, the website of the BC250 Windows Suite. It has the look of the benchmark
-report. The page is near-black, with one blue for Windows and one orange for Bazzite, and both glow. The font is Saira,
-in `dev/website/nexus_website/fonts/`. Titles are wide and heavy. The report keeps its own style inside its file, with
-the same colors and font.
+WEBSITE_RULES = """The website of the BC250 Windows Suite has the look of the benchmark report. Its stylesheet is
+`dev/website/nexus_website/article.css`. The page is near-black, with one blue for Windows and one orange for Bazzite,
+and both glow. The font is Saira, in `dev/website/nexus_website/fonts/`. Titles are wide and heavy.
+The report keeps its own style inside its file, with the same colors and font.
 
 These parts are the same on every page:
 
 - The menu bar is on top, with the suite's name at the left. The open page has a blue line under it.
 - A box has a thin edge, corners of 18 px and a black that is a step lighter than the page.
 - A game has one color, in every graph and bar.
-- The runs are drawn as lines behind each other, from the games' own frame times.
+- The runs are lines behind each other, from the games' own frame times.
 
 These are the owner's decisions:
 
 - The website gives no counts of apps, categories or quickfixes, as they go out of date (25-12-2026). Home has the lines
   "A Smart Ecosystem." in their place.
 - A slogan is a row of short lines, each with an exclamation mark.
-- The license and the disclaimer are silver and smaller than the text around them (25-12-2026). Home has them in full. The
-  other pages end with one line that links them.
+- The license and the disclaimer are silver and smaller than the other text (25-12-2026). Home has them in full. The
+  other pages end with one line that links to them.
 - On Driver trends, the title's second line starts one letter to the right. The newest driver is on top, with the
   others under it (25-12-2026).
-- No result is dropped from Driver trends while its version is on it. The start and the 10 newest versions are.
+- The page Driver trends has the start and the 10 newest versions. It keeps every result of those versions.
 - "Powered by" with the Nagi logo is on this website only. On Driver trends it is in a box as high as the title's first
   line.
 - Scores opens with the board's 3DMark score in a large ring, with a ring for each known graphics card under it
@@ -499,32 +502,37 @@ These are the owner's decisions:
 - Scores is on the website only when every number on it was measured (28-12-2026).
 - Geekbench has a part of its own on Scores, with its total score and its tests as peaks (29-12-2026). The line is the
   total score at first, which shows what the board is good at. With a newer driver, the line is our start.
-- Every benchmark runs six times: the first run warms up and does not count, and the result is the average of the other
-  five (29-12-2026). The lowest and the highest run are beside a score, as no single run is the truth.
+- Every benchmark runs six times (29-12-2026). The first run warms up and does not count. The result is the average of
+  the other five. The lowest and the highest run are beside a score, as no single run is the truth.
 - Home's license and disclaimer also have a part about the website and its design (29-12-2026).
-- A trial version of a game is named as one, such as Far Cry 6 [Trial version].
+- The name of a game says when it is a trial version, such as Far Cry 6 [Trial version].
 
 ### The website's designs to use again
 
-A new page takes its drawings from this list (owner, 29-12-2026). Pick the one that fits what the numbers say. What they
-have in common: strong colors that glow on near-black, large numbers, and a drawing that shows good or bad at a glance. A
-plain list of bars alone looks dead.
+A new page takes its drawings from this list (owner, 29-12-2026). Pick the one that fits what the numbers say. They have
+this in common:
+
+- Strong colors that glow on near-black
+- Large numbers
+- A drawing that shows good or bad at a glance
+
+A plain list of bars alone looks dead.
 
 | Design | What it looks like | Use it for | Where it is |
 | --- | --- | --- | --- |
 | The run lines | A landscape of glowing lines behind each other, one for each run. They rise one after the other. | The top of a page, from real frame times | `run_lines()` in `trend.py` |
 | The peaks | Green mountains above a glowing line, orange valleys below it, with the percentage at each. The same landscape stands behind it three times. | Up to about eleven results that go up or down | `peaks()` in `peaks.py` |
-| The ring | Three quarters of a circle in lit segments, with a glow, a white needle and the number in the middle. Marks beside it show other values. | One score against a highest value, large or small | `ring()` in `scores.py` |
+| The ring | Three quarters of a circle in lit segments, with a glow, a white needle and the number in the middle. Marks beside it show other values. | One score against a maximum, large or small | `ring()` in `scores.py` |
 | The duel | Two rings in each other, one for each system, with the lead in the middle and both numbers under it. | Two systems against each other in one game | `.duel` and `.gauge` in the report |
 | The beams | A glowing bar for each system, with a white mark for every run on it. | The details under a duel | `.beam` in the report |
 | The graph of versions | A thick glowing line with a dot for each version, the newest one white, and 100% dashed. | One game or an average over driver versions | `panel()` in `trend.py` |
 | The picture card | A picture on top, with the name, the number and a small ring under it. | A test or a game that has a picture of its own | `scene_card()` in `scores.py` |
 | The wide picture | A ring at the left and an explanation at the right, over a dark picture as wide as the page. | One thing that needs words | `shader_part()` in `scores.py` |
-| The large number | A title in two colors at the left and a very large glowing number at the right. | The start of a part with one total score | `geekbench_part()` in `scores.py` |
+| The large number | A title in two colors at the left and a huge glowing number at the right. | The start of a part with one total score | `geekbench_part()` in `scores.py` |
 | The boxes | Three boxes beside each other, each with a large number and a few words. | Results of one version in short | `tiles()` in `trend.py` |
 
 The code is in `dev/website/nexus_website/`. The report is `dev/website/results/benchmark-2026-12.html`, with its style at
-the top of the file. Every drawing needs a line of words under it that says what you see and what is better.
+the top of the file. Under every drawing goes a line that says what you see and what is better.
 """
 
 # A stylesheet and the listing of its colors, the wiki's and the website's: the two must name the same colors.
@@ -534,34 +542,32 @@ STYLESHEETS = {
 }
 
 OTHER_TEXT = [
-    ("#c0c0c0", "Portal: the hint over the Portal Tour's video, on black."),
-    ("#1b1b1b", "Nexus Release Tool: a note on a state color."),
-    ("#8a8a8a", "Nexus Release Tool: a main button that is off."),
+    ("#c0c0c0", "Portal: the line of keys under the Portal Tour's video, on black."),
+    ("#1b1b1b", "A note on a state color in Nexus Release Tool."),
+    ("#8a8a8a", "The text of the disabled **Record** button in Nexus Release Tool."),
     ("#2e7d32", "Installer Tests: passed."),
-    ("#ffb74d", "SFTP: the password warning, and the password rules not met."),
-    ("#81c784", "SFTP: the password rules met."),
-    ("#0b2a8a", "BIOS Reader: the screen's text."),
-    ("#10205a", "BIOS Reader: subtitles."),
-    ("#ffffff", "BIOS Reader: tabs, crumbs, the legend and the selection."),
-    ("#6e6e6e", "BIOS Reader: hidden items."),
-    ("#7d7d8c", "BIOS Reader: locked items."),
+    ("#0b2a8a", "The screen's text in Win BIOS Reader."),
+    ("#10205a", "Subtitles in Win BIOS Reader."),
+    ("#ffffff", "Tabs, crumbs, the legend and the selection in Win BIOS Reader."),
+    ("#6e6e6e", "Hidden items in Win BIOS Reader."),
+    ("#7d7d8c", "Locked items in Win BIOS Reader."),
 ]
 OTHER_BLOCKS = [
     ("#04060c", "Portal: the intro's backdrop, `PORTAL_COLORS.intro_backdrop`."),
     ("#1b1b1b", "Portal: the outline of the update badge on a tile, `PORTAL_COLORS.mark_edge`."),
-    ("#000000", "Portal: behind the hint over the Portal Tour's video, `PORTAL_COLORS.tour_backdrop`."),
+    ("#000000", "Portal: around the Portal Tour's video and behind its line of keys, `PORTAL_COLORS.tour_backdrop`."),
     ("#80808028", "Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`."),
-    ("#1f3e9c", "BIOS Reader: the bar and the selection."),
-    ("#c6c6c6", "BIOS Reader: the screen."),
+    ("#1f3e9c", "Win BIOS Reader: the bar and the selection."),
+    ("#c6c6c6", "Win BIOS Reader: the screen."),
     ("#3dbf9c", "Win Controller Manager: the triangle button."),
     ("#e8505b", "Win Controller Manager: the circle button."),
     ("#6f9fe8", "Win Controller Manager: the cross button."),
     ("#e48fc0", "Win Controller Manager: the square button."),
     ("#0050ff", "Win Controller Manager: the light bar's blue, the default."),
-    ("#ff2020", "Light bar: red."),
-    ("#10d040", "Light bar: green."),
-    ("#a020f0", "Light bar: purple."),
-    ("#ffffff", "Light bar: white."),
+    ("#ff2020", "Win Controller Manager: the light bar's red."),
+    ("#10d040", "Win Controller Manager: the light bar's green."),
+    ("#a020f0", "Win Controller Manager: the light bar's purple."),
+    ("#ffffff", "Win Controller Manager: the light bar's white."),
     ("#2b2f34", "The window of Gunmetal and Gunmetal Waves before 04-12-2026, `GRAY_WINDOW`, for an app that keeps it."),
     ("#35332f", "The window of Warm before 04-12-2026, `GRAY_WINDOW`."),
 ]
@@ -592,7 +598,7 @@ BENCHMARK_BLOCKS = [
 
 # Win PlayStation Quiz: the full-screen design with the suite's amber, and these on top of it.
 QUIZ_TEXT = [
-    ("#ffd700", "Gold: a perfect round, gold stars."),
+    ("#ffd700", "Gold: a perfect round and gold stars."),
     ("#c0c0c0", "Silver stars."),
     ("#cd7f32", "Bronze stars."),
 ]
@@ -604,37 +610,36 @@ QUIZ_BLOCKS = [
 # Logwatch Manager: the full-screen design with the suite's amber, and these on top of it.
 LOGWATCH_TEXT = [
     ("#ef6c00", "The word ERROR, and the line of a message on top of the portal."),
-    ("#f5a524", "The word WARNING, and in a line the words that were looked for."),
-    ("#909090", "The word INFO, and the small words of the dashboard."),
+    ("#f5a524", "The word WARNING, and the words you searched for in a line."),
+    ("#909090", "The word INFO, and the edge of a dashboard box that counts nothing or says that the service is off."),
     ("#000000", "The word CRITICAL, on orange."),
-    ("#c4c4c4", "The small words of the dashboard on a picture."),
+    ("#c4c4c4", "The small words of the dashboard, which read on a picture too."),
 ]
 LOGWATCH_BLOCKS = [
     ("#ef6c00", "The badge behind the word CRITICAL, and the edge of a box that counts CRITICAL or ERROR."),
-    ("#000000", "The dashboard, at 92 %."),
-    ("#0a0a0a", "The search field, and the dashboard's boxes."),
+    ("#000000", "The dashboard, at 59 %, and the boxes on it, at 43 %."),
+    ("#0a0a0a", "The search field."),
     ("#f5a524", "The edge and the sign of a message on top of the portal, which stands on black."),
-    ("#333333", "The dashboard's edge."),
     ("#555555", "The dashboard's round edge, when it does not fill the screen."),
 ]
 
 GAMING_TEXT = [
     ("#c0c0c0", "Silver, every text in the game managers. It is also the info symbol's sign and text."),
-    ("#141414", "Text on the amber: the main button, the table header and the chosen tab."),
+    ("#141414", "Text on the amber, on the main button, the table header and the chosen tab."),
 ]
 GAMING_BLOCKS = [
     ("#f5a524", "The amber: the main button, a tab's left edge, the chosen tab, the table header and the "
                 "selection."),
     ("#ffb640", "The amber under the pointer."),
     ("#c4841d", "The amber while pressed."),
-    ("#f5a5241a", "The amber at 10 %: a button under the pointer and every other table row."),
-    ("#f5a52459", "The amber at 35 %: the outline of the buttons, fields and tables."),
-    ("#f5a5244d", "The amber at 30 %: a table's chosen row."),
+    ("#f5a5241a", "The amber at 10 %, for a button under the pointer and every other table row."),
+    ("#f5a52459", "The amber at 35 %, for the outline of the buttons, fields and tables."),
+    ("#f5a5244d", "The amber at 30 %, for a table's chosen row."),
     ("#2e7d32", "Green: a state symbol's sign while all is well."),
     ("#ef6c00", "Orange: a state symbol's sign when not all is well, and error text. It takes the place of red."),
     ("#000000", "The game managers' window, whatever the theme, and the round symbols' circle."),
     ("#050505", "The game managers' fields and tables."),
-    ("#0c0c0c", "The game managers' every other table row."),
+    ("#0c0c0c", "Every other row, as `THEME` sets it. A table in the game managers has the amber at 10 % there instead."),
     ("#1a1a1a", "The top of a pill's sheen in the game managers."),
     ("#0a0a0a", "The bottom of a pill's sheen in the game managers."),
     ("#30281b", "The top of a pill's sheen under the pointer, 10 % amber."),
@@ -726,23 +731,26 @@ def build() -> dict[str, str]:
     out = [SPDX + """
 # Design
 
-This page lists every color of the suite, where it is defined and what it is for. A text color shows a sample
+This page lists every color of the suite, with its place in the code and its purpose. A text color shows a sample
 sentence in that color. Any other color shows a block. These are the surfaces, fills, borders and lines. The samples
 are SVG files in `design/colors/`. A text sample sits on a dark or a light backdrop, whichever its color reads on. A
 color with an opacity shows over a checkerboard. This page writes it as `#rrggbbaa`, and the Qt code as `#aarrggbb`.
 `tools/make_design.py` writes this page. Change the listing there and run it.
 
-The page has three parts:
+The page has five parts:
 
 - The rules say what makes each design recognizable.
 - The color families say why each tint of a hue is there.
-- The listings after them say where each color is used.
-- The portal's colors, sizes and fonts come last but one, before the icons.
+- The listings after them say what uses each color.
+- The next part has the portal's colors, sizes and fonts.
+- The last part has the icons.
 """, RULES, families(), """## The apps
 
-The theme, the state colors and the style sheets are in `core/bc250_core/theme.py`. Core is bundled per app, and
-every app takes them from there. The user picks one theme, and it holds for every app. The themes are Portable,
-Gunmetal, Gunmetal Waves, Silver and Warm.
+The theme, the state colors and the style sheets are in `core/bc250_core/theme.py`. Every app has its own copy of core
+and takes them from there. The user picks one theme. The themes are Portable, Gunmetal, Gunmetal Waves, Silver and Warm.
+
+The windows of the portal and Win BIOS Reader take the chosen theme. In the listings of the themes, "the apps" are the
+apps that take the chosen theme. The window of every other app has the black design under Game managers.
 """]
     for title, t, b, *intro in THEMES:
         out.append(section(title, intro[0] if intro else "", t, b))
@@ -760,9 +768,12 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
     out.append(section("Nexus Dashboard for Windows", DASHBOARD, [], []))
     out.append("## The apps' own colors\n\nThese colors come on top of the theme. They are in each app's "
                "`style.py` or in the code that uses them.\n")
-    out.append(section("Game managers", "Win shadPS4 Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 "
-                       "Manager, Win Vita3K Manager and Win Xenia Manager take their look from `core/bc250_core/gaming.py`. It is a black design of their own, "
-                       "whatever the theme, in five colors: black, the amber, green, orange and silver.", GAMING_TEXT,
+    out.append(section("Game managers", "These apps take their look from `core/bc250_core/gaming.py`:\n\n"
+                       "- Win KytyPS5 Manager\n- Win PCSX2 Manager\n- Win PPSSPP Manager\n- Win RPCS3 Manager\n"
+                       "- Win shadPS4 Manager\n- Win Vita3K Manager\n- Win Xenia Manager\n\n"
+                       "They have a black design of their own, whatever the theme. Its five colors are black, the "
+                       "amber, green, orange and silver. The windows of the other apps take `THEME` from that file too, "
+                       "except Win BIOS Reader's.", GAMING_TEXT,
                        GAMING_BLOCKS))
     out.append(section("Win Game Benchmark", "The full-screen design from `core/bc250_core/full/`, with the suite's "
                        "amber. These colors are in its graphs. The words beside each bar say it too, so a color is "

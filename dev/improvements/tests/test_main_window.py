@@ -309,7 +309,7 @@ def test_delete_asks_first(window, monkeypatch, button, left):
 def test_an_issue_deleted_elsewhere_says_so(window):
     again(window.store).delete(1)
     window.rows[0].text.toggle(BOLD)
-    assert window.line.text() == "The issue is not in the file anymore. Nothing was changed."
+    assert window.line.text() == "The issue or its app is not in the file anymore. Nothing was changed."
     assert texts(window) == ["Show RPM."]
 
 

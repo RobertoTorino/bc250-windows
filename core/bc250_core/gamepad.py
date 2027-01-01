@@ -102,7 +102,7 @@ class PygameSource:
                 pad = self.controller.Controller(index)
                 self.pads[pad.id] = pad
         except Exception as error:  # noqa: BLE001  (a pad that cannot be opened is left alone)
-            applog.once(f"A controller could not be opened: {type(error).__name__}: {error}")
+            applog.once(f"A controller could not be opened. {type(error).__name__}: {error}")
 
     def names(self) -> list[str]:
         """The open controllers' names, as SDL knows them."""
@@ -155,7 +155,7 @@ class PygameSource:
             self.controller.quit()
             self.pygame.display.quit()
         except Exception as error:  # noqa: BLE001  (closing never fails the app)
-            applog.once(f"The controllers were not let go: {type(error).__name__}: {error}")
+            applog.once(f"The controllers were not let go. {type(error).__name__}: {error}")
 
 
 class Gamepad(QObject):
@@ -185,7 +185,7 @@ class Gamepad(QObject):
             try:
                 self.source = self.source_factory()
             except Exception as error:  # noqa: BLE001  (no pygame-ce, or no SDL: no controller support, no message)
-                applog.once(f"The controllers cannot be read: {type(error).__name__}: {error}")
+                applog.once(f"The controllers cannot be read. {type(error).__name__}: {error}")
                 return False
         self.timer.start()
         return True

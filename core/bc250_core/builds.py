@@ -177,7 +177,7 @@ def install(home: Path, build: Build, member: str, fetch: Download, progress: Pr
     member among them. Nothing changes when a step fails (BuildError). *refused* says whose file it should have
     been."""
     if not build.sha256:
-        raise BuildError(f"{build.asset or build.version} has no SHA-256 to check it against; nothing was installed.")
+        raise BuildError(f"{build.asset or build.version} has no SHA-256 to check it against. Nothing was installed.")
     home.mkdir(parents=True, exist_ok=True)
     work = home / f".download-{os.getpid()}"
     shutil.rmtree(work, ignore_errors=True)
@@ -192,7 +192,7 @@ def install(home: Path, build: Build, member: str, fetch: Download, progress: Pr
             reason = str(getattr(error, "reason", error))
             raise BuildError(f"The download failed: {reason}.") from error
         if sha256(archive).lower() != build.sha256.lower():
-            raise BuildError(f"{build.asset} is not the file {refused} (its SHA-256 differs); nothing was "
+            raise BuildError(f"{build.asset} is not the file {refused} (its SHA-256 differs). Nothing was "
                              "installed.")
         folder = work / "build"
         folder.mkdir()
@@ -204,7 +204,7 @@ def install(home: Path, build: Build, member: str, fetch: Download, progress: Pr
             except OSError as error:
                 raise BuildError(f"{build.asset} could not be unpacked: {error}.") from error
             if not (folder / member).is_file():
-                raise BuildError(f"{build.asset} holds no {member}; nothing was installed.")
+                raise BuildError(f"{build.asset} holds no {member}. Nothing was installed.")
         _place(home, build, folder, member, use_it)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -237,7 +237,7 @@ def add_custom(home: Path, source: Path, member: str, name: str = "", unpack: Un
             except OSError as error:
                 raise BuildError(f"{source.name} could not be unpacked: {error}.") from error
             if not (folder / member).is_file():
-                raise BuildError(f"{source.name} holds no {member}; nothing was added.")
+                raise BuildError(f"{source.name} holds no {member}. Nothing was added.")
         build = Build(version, name or source.name, kind=CUSTOM, asset=source.name, sha256=sha256(source),
                       size=source.stat().st_size)
         _place(home, build, folder, member, use_it=False)
@@ -283,7 +283,7 @@ def tar_ready(seven_zip: bool = False) -> str:
     (*seven_zip*), it was built without liblzma (Windows 10's), which the archive's LZMA needs. After the Windows
     Portable Suite's managers."""
     if not TAR.is_file():
-        return f"Windows' tar ({TAR}) is missing: it unpacks the emulator's archive."
+        return f"Windows' tar ({TAR}) is missing. The app needs it to unpack the emulator's archive."
     if not seven_zip:
         return ""
     try:
@@ -291,8 +291,8 @@ def tar_ready(seven_zip: bool = False) -> str:
     except OSError as error:
         return f"Windows' tar did not run: {error}"
     if "liblzma" not in version:
-        return ("The tar of this Windows cannot unpack the emulator's archive (a .7z: it was built without "
-                "liblzma); Windows 11 brings one that can.")
+        return ("The tar of this Windows cannot unpack the emulator's archive. The archive is a .7z file, and this "
+                "tar was built without liblzma. Windows 11 brings one that can.")
     return ""
 
 

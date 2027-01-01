@@ -13,7 +13,9 @@ from nexus_deps.dependencies import (
     load_tools, venv_python,
 )
 from nexus_deps.fixes import Plan, Step
-from nexus_deps.main_window import ConfirmDialog, DependencyWindow, FixDialog, about_text, confirm_text, tool_advice
+from nexus_deps.main_window import (
+    ConfirmDialog, DependencyWindow, FixDialog, SystemCard, about_text, confirm_text, tool_advice,
+)
 
 SAMPLE = Path(__file__).with_name("sample_catalog.toml")       # more in it than the suite's own catalog
 SHARED = r"C:\Suite\bc250-windows-suite\venv"
@@ -178,7 +180,7 @@ def test_missing_tools_advise_what_they_are_needed_for(qapp):
     dependencies, tools = _catalog()
     installed = frozenset({"xenia", "shadps4"})
     advice = tool_advice(tools["Visual C++ Redistributable"], installed, load_apps(SAMPLE))
-    assert advice.startswith("<b>Advice:</b> Install Visual C++ Redistributable to be able to use:")
+    assert advice.startswith("<b>Advice:</b> Install Visual C++ Redistributable to use:")
     assert "Win Xenia Manager</a>: The emulator does not start without it. <b>(required)</b>" in advice
     assert "Win shadPS4 Manager</a>: The package tools load it.</li>" in advice
     assert advice.endswith("</ul>winget installs it: <code>winget install --id Microsoft.VCRedist.2015+.x64</code>.")
@@ -192,7 +194,7 @@ def test_missing_tools_advise_what_they_are_needed_for(qapp):
         [ToolStatus(tools["Brave Browser"]), ToolStatus(tools["pnputil"], r"C:\Windows\System32\pnputil.exe")],
         installed | {"portal"}))
     try:
-        assert "Install Brave Browser to be able to use <a href=" in window.tool_cards["Brave Browser"].advice.text()
+        assert "Install Brave Browser to use <a href=" in window.tool_cards["Brave Browser"].advice.text()
         assert "The YouTube, Discord, Twitch and weather shortcuts" in window.tool_cards["Brave Browser"].advice.text()
         assert window.tool_cards["pnputil"].advice.isHidden()
         assert f"Fix installs pygame-ce in {OWN}, which Win shadPS4 Manager needs" in \
@@ -234,7 +236,7 @@ def test_needs_update_when_an_app_wants_newer_or_a_release_fixes_a_vulnerability
     try:
         crypto, pygame = window.cards["cryptography"], window.cards["pygame-ce"]
         assert crypto.status.text() == "Needs update"
-        assert "Win shadPS4 Manager needs >=42,<52, installed is 41.0.0." in crypto.status.toolTip()
+        assert "Win shadPS4 Manager needs >=42,<52. Installed is 41.0.0." in crypto.status.toolTip()
         assert pygame.status.text() == "Needs update"
         assert "2.5.1 fixes known vulnerabilities in 2.5.0." in pygame.status.toolTip()
         assert window.cards["tzdata"].status.text() == "Vulnerable"           # no release fixes it yet
@@ -277,7 +279,7 @@ def test_fix_with_only_a_tool_to_install_by_hand_stays_off(qapp):
     window = _window(CheckResult([], [ToolStatus(tools["Xenia"])], frozenset({"xenia"})))         # no winget package
     try:
         assert not window.fix_button.isEnabled()
-        assert window.fix_button.toolTip() == "Nothing Fix can install. By hand: Xenia."
+        assert window.fix_button.toolTip() == "Fix can install nothing here. Install these by hand: Xenia."
     finally:
         window.close()
 
@@ -287,7 +289,7 @@ def test_fix_asks_with_every_command_and_no_changes_nothing(qapp):
     window = _window(_broken(), ask=lambda plan: asked.append(confirm_text(plan)))
     try:
         window.fix()
-        assert len(asked) == 1 and "pip install" in asked[0] and "Run them now?" in asked[0]
+        assert len(asked) == 1 and "pip install" in asked[0] and "Run these commands now?" in asked[0]
         assert window.fix_dialog is None and window.fix_button.isEnabled()
     finally:
         window.close()
@@ -311,9 +313,10 @@ def test_the_question_names_every_command_and_what_fix_leaves(qapp):
              Step("rustup", "the Rust toolchain and rustup", ("rustup.exe", "update")))
     text = confirm_text(Plan(steps, ("Visual C++ Redistributable",)))
     assert f"<code>{python} -m pip install a</code>" in text and "<code>rustup.exe update</code>" in text
-    assert "Not by Fix: Visual C++ Redistributable. Each app's manual says how to install them." in text
-    assert text.endswith("<p>Run them now?</p>")
-    assert "restart" not in text.lower() and "Not by Fix" not in confirm_text(Plan(steps[:1]))
+    assert ("Fix cannot install these: Visual C++ Redistributable. Each app's wiki chapter says how to install "
+            "them.") in text
+    assert text.startswith("<p>Run these commands now?</p>")
+    assert "restart" not in text.lower() and "Fix cannot install" not in confirm_text(Plan(steps[:1]))
 
 
 def test_the_fix_dialog_runs_the_steps_and_stops_at_a_failure(qapp):
@@ -493,6 +496,11 @@ def test_an_emulator_cards_move_pin_asks_for_its_own_step_alone(qapp):
         assert card.status.text() == "By hand" and card.update_button.isHidden() and not card.move_button.isHidden()
         assert card.move_button.text() == "Move pin"
         assert card.move_button.toolTip() == "Runs, after asking: python tools/move_pin.py xenia"
+        both = SystemCard(Source("pin-speedtest", "speedtest CLI", (Update("speedtest", "1.2.0", "1.3.0"),),
+                                 move=Step("pin", "", ("py", "move_pin.py", "--install", "speedtest"))),
+                          lambda _step: None)
+        assert both.move_button.text() == "Update" and both.status.text() == "1 update"
+        assert both.move_button.toolTip().endswith("move_pin.py --install speedtest")
         assert "Move pin puts the newest build in this checkout." in card.status.toolTip()
         assert window.system_cards["upstream-vita3k"].move_button.isHidden()
         assert not window.fix_button.isEnabled()                    # Fix never moves a pin

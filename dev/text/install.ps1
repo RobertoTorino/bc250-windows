@@ -94,7 +94,7 @@ if ($Uninstall) {
     $left = @($MenuEntry, $DesktopIcon, $Icon)
     if ($Purge) { $left += @($Settings, $DataDir) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
-        Info "$AppName is not installed: nothing to remove."
+        Info "$AppName is not installed. There is nothing to remove."
         exit 0
     }
     Info 'Removing the Start-menu entry, the Desktop shortcut and the icon'

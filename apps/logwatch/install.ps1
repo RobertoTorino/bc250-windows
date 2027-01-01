@@ -59,7 +59,7 @@ function Install-Folder($new, $dir, $name) {
     # working directory cannot be removed or renamed, so then its contents move instead, and the folder stays.
     $running = Get-Process -ErrorAction SilentlyContinue |
         Where-Object { ([string]$_.Path).StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) }
-    if ($running) { Remove-IfThere $new; Die "$dir could not be replaced: close $name first." }
+    if ($running) { Remove-IfThere $new; Die "$dir could not be replaced. Close $name first." }
     $old = "$dir.old"
     try { Remove-IfThere $old } catch { $old = "$dir.old-" + [guid]::NewGuid().ToString('N').Substring(0, 8) }
     if (Test-Path -LiteralPath $dir) {
@@ -76,7 +76,7 @@ function Install-Folder($new, $dir, $name) {
             } catch {
                 foreach ($item in $moved) { Move-Item -LiteralPath (Join-Path $old $item) -Destination $dir }
                 Remove-IfThere $new
-                Die "$dir could not be replaced: close $name first. ($_)"
+                Die "$dir could not be replaced. Close $name first. ($_)"
             }
             foreach ($item in Get-ChildItem -LiteralPath $new -Force) {
                 Move-Item -LiteralPath $item.FullName -Destination $dir
@@ -117,7 +117,7 @@ function Remove-Download {
         Remove-IfThere $Src
         Info 'Removed the download'
     } catch {
-        Info "Removed the zip and SHA256SUMS; remove $Src yourself once no window is in it"
+        Info "Removed the zip and SHA256SUMS. Delete $Src yourself once no window is open in it"
     }
 }
 
@@ -158,7 +158,7 @@ function Update-Service {
     if ($has -and (Split-Path -Leaf $Src) -eq "$AppId-v$has") { return }
     Info 'Updating Logwatch Service. Windows asks for an administrator''s approval.'
     if ((Set-ServiceByApp 'on') -eq 0) { Info 'Logwatch Service has the new version too' }
-    else { Info "Logwatch Service was not updated: choose Turn on on the Service page of $AppName" }
+    else { Info "Logwatch Service was not updated. Choose Turn on on the Service page of $AppName" }
 }
 
 function Remove-Service {
@@ -189,13 +189,13 @@ foreach ($arg in $args) {
 }
 if ($Purge -and -not $Uninstall) { Die '--purge only goes with --uninstall.' }
 
-if (Elevated) { Die "Run this as your own user, not as administrator: the app and its shortcuts belong in your own folders." }
+if (Elevated) { Die "Run this as your own user, not as administrator. The app and its shortcuts belong in your own folders." }
 
 if ($Uninstall) {
     $left = @($AppDir, $MenuEntry, $DesktopIcon)
     if ($Purge) { $left += @($Settings, $Ignored, $AppHome) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
-        Info "$AppName is not installed: nothing to remove."
+        Info "$AppName is not installed. There is nothing to remove."
         exit 0
     }
     Remove-Service
@@ -203,7 +203,7 @@ if ($Uninstall) {
     Remove-IfThere $MenuEntry
     Remove-IfThere $DesktopIcon
     Remove-IfEmpty $MenuDir
-    try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
+    try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed. Close $AppName first. ($_)" }
     if ($Purge) {
         Info 'Removing the settings, the ignored lines and the log'
         Remove-IfThere $Settings

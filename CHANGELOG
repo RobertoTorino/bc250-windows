@@ -1,3 +1,226 @@
+Changelog: 01-01-2027 20:12:58
+
+Fixed. The Home page no longer calls Win Board Test a read-only check, as tests 41 to 44 do more than read.
+
+Changelog: 01-01-2027 20:09:00
+
+Added. `tools/move_pin.py speedtest` moves Ookla's speedtest CLI in Win Quickfix's `install-tools.ps1` to the newest
+release. With `--install` it also installs it on this computer. Tested in `test_move_pin.py`.
+
+Changelog: 01-01-2027 20:03:18
+
+Fixed. The text of the wiki's Portal Tour page, `docs/portal-tour.md`, is rewritten in short, plain sentences. No label
+is renamed. Corrected: the page said that the video shows a click on the play symbol. The video only points at
+that symbol and says what it does. It does click the book. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:55:23
+
+Fixed. The wiki's page The apps, `docs/apps/index.md`, is rewritten in short, plain sentences. No label is renamed.
+Corrected: not every test of Win Board Test only reads. Tests 41 to 44 load the board, write a file or use the network.
+On an unlocked board Win CU Unlock reads from the GPU's driver which Compute Units are on. The results file of BC-250 CU
+Unlock says which ones are bad. Win Webcam Manager gives the camera its driver once for each USB port, not only once.
+Win Settings Manager also turns off programs that start with Windows. Win Quickfix also gives games a controller they
+know. Nothing the apps do has changed. No test changed.
+
+Changelog: 01-01-2027 19:55:12
+
+Fixed. The wiki's page Recording and screenshots, `docs/apps/recording.md`, is rewritten in short, plain sentences. No
+label is renamed. Corrected: the managers put no games in Steam anymore. From Steam, the keys work only in a game with
+a shortcut that a manager made earlier. The play mode also starts the games that Win Game Loader lists for an emulator.
+Win shadPS4 Manager names the keys behind its Info symbol, not under the installed version, and its list of games is not
+called Your games. An `ffmpeg` without `gdigrab` cannot take a screenshot either. Nothing the app does has changed. No
+test changed.
+
+Changelog: 01-01-2027 19:54:40
+
+Fixed. The text of `CONTRIBUTING.md` is rewritten in short, plain sentences, with the icon steps and the parts of a
+CHANGELOG entry as lists. No label is renamed. Corrected: the list of licenses named BC-250 Persistent ACPI
+(`apps/acpi`) under MIT, but this suite has no such app. BC-250 PS Remote Play is Win PS Remote Play. The icon command
+runs with the Python of `.venv-windows`, as in the wiki, not with `python3`. `tools/ci-local.sh` skips the job that
+builds the wiki, because that job needs Ubuntu. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:54:16
+
+Fixed. The text of the wiki's page App categories, `docs/apps/categories.md`, is rewritten in short, plain sentences. It
+now says Start menu where it said menu. No label is renamed and no fact is corrected. Nothing the app does has changed.
+No test changed.
+
+Changelog: 01-01-2027 19:53:21
+
+Fixed. The Privacy page also names Nexus Release Tool, Nexus TTS and Nexus Text Check, which use the network.
+
+Changelog: 01-01-2027 19:51:09
+
+Fixed. The Security page of the wiki, `docs/SECURITY.md`, is rewritten in short, plain sentences. No label is renamed.
+Corrected: PyPI gets only the names of the Python packages, and OSV.dev gets the names and the versions. Only a CVE ID
+links to Snyk. A vulnerability without one shows its OSV.dev ID and links there. Fix also runs the updates of the
+suite's programs with winget and of Rust. Nexus Dependencies does show a newer version of a tool that winget can update,
+but it does not look the tools up in OSV.dev. Logwatch Manager's service is outside your own folders, in Program Files
+and ProgramData, and the app's installer updates and removes it. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:50:08
+
+Fixed. The text of the wiki's page What is the BC-250?, `docs/history/bc250.md`, is rewritten in short, plain sentences.
+The page now explains MH/s, compute units and proof of stake where it first names them. No label is renamed and no fact
+is corrected. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:44:54
+
+Fixed. The text of the root README is rewritten in short, plain sentences. No label is renamed. Corrected: Win Board
+Test is not only read-only, as four of its tests load the board, write a file or use the network. On an unlocked board
+Win CU Unlock reads from the GPU's driver which Compute Units are on, not from the results file of BC-250 CU Unlock. That
+file says which ones are bad. Win Webcam Manager gives the camera its driver once per USB port, not once. Win Settings
+Manager also turns off programs that start with Windows. The list of development tools now names the dashboard's tiles
+Convert icons, Portal video tour and Apps video tour. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:44:31
+
+Fixed. The wiki's Privacy page, `docs/privacy.md`, is rewritten in short, plain sentences. No label is renamed.
+Corrected: the page said that each request names the app and its version, but Win XB Remote Play names the Chrome
+browser, and Win Quickfix gives no version. The page said that everything the apps store is in your home folder, but
+Logwatch Service keeps its logs in `%ProgramData%`. It said that nothing goes in the registry, but Win GPU Driver and
+Win Settings Manager keep notes there about their changes to Windows. PyPI gets only the names of the packages, and
+OSV.dev gets the names and the versions. The pinned-release cards of Nexus Dependencies ask for the releases of other
+programs too, not only of the emulators, and its speedtest and webcam firmware cards read files from projects on GitHub.
+The servers of Win Quickfix's tools now include LunarG, for vulkaninfo. Create account in Win shadPS4 Manager also sends
+your email address. The portal does not ask for the weather while it is hidden in the notification area either. Win Core
+Unlock has a Share menu, not a share window. The wiki's theme does not keep the search in the browser's session storage.
+It keeps what GitHub's API answers about the repository. The browser asks for that on the first page you open other than
+Home. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:42:09
+
+Fixed. The text of the wiki's Home page, `docs/index.md`, is rewritten in short, plain sentences. No label is renamed.
+Five apps stood under PlayStation extras, where they do not belong. Their sentences are now in the cards they fit:
+Logwatch Manager in Diagnostics, Win Settings Manager and Win Game Benchmark in Tuning, Win Garbage Remover in Everyday
+and Win Game Loader in Emulators. Corrected: Virtual Controller is for the games that don't know the DualSense. Win
+Settings Manager also turns off programs that start with Windows. The page said that removing an app never undoes its
+changes, but removing Logwatch Manager also removes its service. So it now says that most changes stay. Win Quickfix's
+chapter does not open with a **Changes the board** box. Each of its quickfixes that changes the board has its own box
+there. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:41:20
+
+Fixed. The wiki page of Win Board Test's engine, `docs/development/board-test.md`, is rewritten in short, plain
+sentences. No label is renamed. Corrected: the window gives `-NoDesktop` only while **Copy the reports to the Desktop**
+is off, not always. It starts the engine as administrator only while **Run the tests as administrator** is on. Test 41
+reads the CPU's temperature, not its voltage. Only test 46 reads the voltage. The disk speed of the Bazzite suite comes
+from `dd` and `fio`, not from `stress-ng`. The commands of `install-tools.ps1` now have `-Vulkaninfo`. The `remove`
+command of `picture-check.ps1` also removes the count of restarts. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:40:28
+
+Fixed. The text of the wiki's GitHub settings page, `docs/development/github-settings.md`, is rewritten in short, plain
+sentences. No label is renamed. Corrected: the page said that the workflows use only `actions/*`, but CodeQL's uses
+`github/codeql-action`, which GitHub made too. `codeql.yml` also asks for a permission of its own. The page said that a
+release is published at once, but a release commit leaves the portal as a draft until you publish it in Nexus Release
+Tool. When a commit only writes a release, the workflow looks at CI on the previous commit first. Nexus Release Tool
+asks GitHub every 5 seconds while a build runs, not every 15. It asks every 10 seconds after a push, until GitHub has
+started its runs, and for a minute after Publish. Dependabot no longer answers `@dependabot close`. Its two `ignore`
+comments also close the pull request, and in a pull request for a group you name the dependency. The app with the Rust
+crate is Win PS Remote Play. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:39:58
+
+Fixed. The text of the wiki's Install page, `docs/install.md`, is rewritten in short, plain sentences. How to remove the
+portal is now a list of steps. No label is renamed. Corrected: `--uninstall --purge` removes more than the portal's
+settings and what it remembers. It also removes the portal's log, and the settings and logs of Board Test and Quickfix.
+After the portal updated itself, its installer is in the release's own folder in `portal-update`, not straight in
+`portal-update`. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:39:30
+
+Fixed. `tools/text_check.py` takes `--container`, the name of the LanguageTool that a check starts for itself. With
+`--server stop` it ends that one. Nexus Text Check uses it. Tested in `test_text_check.py`.
+
+Changelog: 01-01-2027 19:35:07
+
+Fixed. The text of the wiki's Dashboard page, `docs/development/dashboard.md`, is rewritten in short, plain sentences.
+No label is renamed. Corrected: the page said that the wiki uses the 1080p tour, but the wiki's copy is always 1280 x
+720. It said that every installer test installs from a release folder, but only an app with releases is installed from
+one. A development app is installed from the checkout. It said that the same installer test never runs twice at once,
+but only the app's own window prevents that. In Nexus Sound Lab the Preset box says Custom after any change of the
+sound, not only after a slider. The page named PipeWire, which is not on Windows. Nexus Sound Lab keeps only the last
+sound it played, and only while it is open. The speech engine counts with three packages, not two. Win shadPS4 Manager
+installs the newest nightly, not a tested build. An emulator's card shows a newer build until the pin in this checkout
+is on it, not until the manager's release has it. Nexus Dependencies lists the packages and tools of all the suite's
+apps, not only of the installed ones. Only a CVE ID links to Snyk. PyPI gets only the names of the packages, and
+OSV.dev gets the names and the versions. The Scores page of the website also ends with the license line. The message
+of Nexus Text Check without Vale is now quoted in full. Nexus Improvements does not hold the issues of every app, and
+only parts of Win Quickfix have a place of their own in it. The list of the website article's parts now has **Changes
+the board**. Fix runs the machine's updates after the missing tools, as it never changes the packages. **Shortcut to
+Desktop** is also gray for a development app without a `run.ps1`. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:34:15
+
+Fixed. The Development page of the wiki, `docs/development/index.md`, is rewritten in short, plain sentences. No label
+is renamed. Corrected: Win Webcam Manager pins one firmware file, `PINNED`, not a file for each camera in `PINS`. No app
+is in `/opt`. Each app's program is in `%LOCALAPPDATA%`, and Win Logwatch Manager's service has a copy in Program Files.
+Nexus Release Tool's Push does not run the local CI, so it does not wait for another run of it. CI's job `portal-zip`
+runs on every push. A `dev/` app needs no `VERSION`. CodeQL runs only on pull requests to `main` that change code. The
+portal's `tzdata` has no cap. Nexus Dependencies also shows the updates of winget's programs. In core's full-screen
+window a button gets its accent color with `colored=True`. There is no `full.marks`. No app uses core's `DriverTool`
+now. Win Quickfix also uses core's `pc_games`. The wiki's copy of the Portal Tour is about 16 MB, not 14 MB. The
+repository has no units or `.desktop` files. The layout now lists Nexus Website. `tools/text_check/words.txt` has gcc,
+binutils, gnu-efi and mtools. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:33:37
+
+Fixed. The text of the wiki's Releases page is rewritten in short, plain sentences. No label is renamed. Corrected: the
+page said that the tool commits and pushes only when you press a pill, but a release also starts by itself when CI
+passes while the window is open. It said that every other tab has a round i, but Commands has none. It described a
+choice between several portal drafts, but a release makes one portal. It said that Device test and Publish stay lit
+until the fix is committed, but they go off as soon as a file changes. It said that the whole Device test pill turns red
+after Not OK, but only its edge does. It sent you to Check again on the portal's Settings page and named an hourly look,
+but the portal looks for a newer release only when it starts. It said that the question before a release shows every
+version, but the portal's says auto. It said that the check-release script asks for the sudo password, but it asks for
+none, and it opens in a terminal because it keeps the portal running. It said that every step that writes its log opens
+Commands, but Remove suite and Not OK do not. The GitHub status pill has no dot, and its left edge is green or red. A
+tag for the portal does not wait for the app releases it pins. `tools/tag-release.sh` refuses it when one is missing.
+The box beside Remove suite is one to check, not to tick. The command that marks a withdrawn release is on the Commands
+tab, not on Retract app. The notice of a withdrawal is in the tooltip of the portal's update banner, not on a button. A
+release commit may also change the small_sha256 lines. A pushed tag starts no CI. The release run looks for a new
+release six times, 10 seconds apart, not for a minute. The GitHub build pill also looks every 10 seconds for a minute
+after Publish. The Deviation box shows a smaller deviation only once the release has ended. Nothing the app does has
+changed. No test changed.
+
+Changelog: 01-01-2027 19:33:33
+
+Fixed. The wiki's page Architecture and consistency is rewritten in short, plain sentences. No label is renamed.
+Corrected: the page said that every app has the suite's theme, except the game managers. Only the portal and Win BIOS
+Reader have it, and the other apps have the black theme of `core/bc250_core/gaming.py`. It said that the border of what
+has the focus is always silver. In the theme Portable it is amber, and in the full-screen window the focus has the
+accent. It said that every window starts with the same header, but only a window built with `AppHeader` has it. It said
+that every app calls `exit_keys.install(app)`. An app on the full-screen window calls `Keys(app)`, and LB and RB change its
+page. It said that `tools/new_app.py` writes a window on the card, but it writes a full-screen window. It said that the
+menu entry, the Desktop icon and a notification use the 128 px PNG icon. The shortcuts of a released app show the icon
+of its program, those of a development app use the PNG, and a notification shows the WebP icon. `close_then()` waits 15
+seconds at most for the programs it closes. A development app has no `VERSION`. A `conftest.py` does four things, not
+three. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Changelog: 01-01-2027 19:00:48
+
+Fixed. The text of DESIGN.md is rewritten in short, plain sentences, in `tools/make_design.py`. The rows of the portal's
+own colors and sizes and the Icons section keep their text, as other files write it. No label is renamed. Corrected: the
+page said that every app takes the theme the user chooses. Only the windows of the portal and Win BIOS Reader do. The
+window of every other app has the black design of `core/bc250_core/gaming.py`. Win KytyPS5 Manager was missing from the
+game managers. The page said that there is no deviation, but it lists two, the colors of Windows and Bazzite in Win Game
+Benchmark. It said that it has three parts, but it has five. It said that the wiki has the same colors as the apps, but
+the wiki has the same amber on a warm graphite page. It gave Win SFTP Manager two colors for its password advice, which
+it does not have. It gave `#f57c00` to a button that deletes, but only a toggle button that is on has it, under the
+pointer. It gave the portal an orange stage pill, but the orange is on its banners. Purple `#ce93d8` is Material's 200
+tint, not its 300 tint. Logwatch Manager's dashboard is black at 59 %, not 92 %, its boxes are black at 43 %, not
+`#0a0a0a`, its edge is `#555555` alone, and its small words are all `#c4c4c4`. The portal's line of keys is under the
+Portal Tour's video, not over it. The portal's pills are in rows, not in one row. The color `#8a8a8a` in Nexus Release
+Tool is the disabled Record button's, not a main button's. The color `#0c0c0c` is not in the game managers' tables,
+which have the amber at 10 % for every other row. `tools/text_check/words.txt` has the font Saira. Nothing the app does
+has changed. No test changed.
+
 Changelog: 01-01-2027 17:41:15
 
 Added. The wiki and the dependencies have Win Quickfix's Virtual Controller and its driver ViGEmBus. `tools/build_release.py` can carry a pinned program that is no zip, for the driver's setup.

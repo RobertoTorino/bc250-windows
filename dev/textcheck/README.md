@@ -6,17 +6,20 @@
 
 # Nexus Text Check for Windows
 
-Nexus Text Check for Windows shows what the suite's text check finds. It runs `tools/text_check.py` on the whole suite
-or on a file or folder you choose. It lists the files worst first, with their problems per check. Select a file to
-see each problem with its line and a suggestion. Nexus Text Check is a development app. It runs from the checkout it
-lives in and has no releases of its own. Start it from [Nexus Dashboard for Windows](../dash), or with these commands:
+Nexus Text Check for Windows shows what is wrong with the suite's text. It runs the suite's text check,
+`tools/text_check.py`, on the whole suite or on a file or folder you choose. It lists the files with problems, the worst
+first, and counts the problems of each check. Select a file to see its problems. Each problem shows its line, and a
+suggestion when the check has one.
+
+Nexus Text Check is a development app. It runs from the checkout it lives in. It has no releases of its own.
+Start it from [Nexus Dashboard for Windows](../dash), or use these commands:
 
 | | Windows |
 |---|---|
 | Open it | `dev\textcheck\run.ps1` |
 | Start-menu entry and Desktop shortcut | `dev\textcheck\install.ps1` (`--no-desktop-shortcut`, `--uninstall`, `--uninstall --purge`) |
 
-The installer copies nothing. The entry starts the app of the checkout you installed it from.
+The installer does not copy the app. The entry starts the app of the checkout you installed it from.
 
 How to use it: [Text Check in the wiki](https://robertotorino.github.io/bc250-windows/development/dashboard/#text-check).
 

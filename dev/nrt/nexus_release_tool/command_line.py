@@ -215,7 +215,7 @@ class CommandLine(QWidget):
         if not self.bash:
             self.line.setEnabled(False)
             self.run_button.setEnabled(False)
-            self.output.setPlainText("No bash found: the command line needs it.")
+            self.output.setPlainText("No bash found. The command line needs it.")
 
     # --- what the steps offer ----------------------------------------------------------------------------------
 
@@ -287,8 +287,8 @@ class CommandLine(QWidget):
         script = needs_terminal(command)
         if not script or self.terminal is None:
             return False
-        why = (f"{self._prompt_text()} {command}\n→ Runs in a terminal: {script} keeps the portal running there "
-               "until you close it, which the Commands line cannot wait for.\n")
+        why = (f"{self._prompt_text()} {command}\n→ Runs in a terminal. {script} keeps the portal running there "
+               "until you close it. The Commands line cannot wait for that.\n")
         folder = "'" + str(self.cwd).replace("'", "''") + "'"
         first, _, rest = command.strip().partition(" ")
         line = f"Set-Location -LiteralPath {folder}; & '{first}' {rest}".rstrip()   # a PowerShell line

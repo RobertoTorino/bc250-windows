@@ -604,7 +604,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gone", action="store_true", help="what the files lost since HEAD, instead of the checks")
     parser.add_argument("--server", choices=("start", "stop"),
                         help="keep one LanguageTool running for many runs (start), or end it (stop)")
+    parser.add_argument("--container", help="the name of the LanguageTool this check starts for itself. With --server "
+                        "stop: end that one, for a program that ended its check halfway")
     args = parser.parse_args(argv)
+    if args.server == "stop" and args.container:
+        for _ in range(5):                  # it may still be starting
+            if podman("stop", "-t", "2", args.container, capture_output=True).returncode == 0:
+                break
+            time.sleep(1)
+        return 0
     if args.server == "stop":
         podman("stop", "-t", "2", SERVER, capture_output=True)
         print("LanguageTool stopped.")
@@ -638,7 +646,7 @@ def main(argv: list[str] | None = None) -> int:
     container = None
     if url is None:
         ensure_image()
-        container, url = start_server()
+        container, url = start_server(args.container)
     known = known_words()
     try:
         with ThreadPoolExecutor(WORKERS) as pool:

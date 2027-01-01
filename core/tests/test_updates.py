@@ -109,6 +109,14 @@ def test_errors_never_raise(exc, word):
     assert word in info.error and info.url.endswith("/releases")
 
 
+def test_an_answer_that_is_not_a_release_is_not_called_no_connection():
+    def broken(url):
+        raise ValueError("Expecting value: line 1 column 1 (char 0)")
+    for fetch in (broken, lambda url: ["a list"]):
+        assert latest_release("a/b", fetch=fetch).error == "the answer was not a release"
+    assert latest_release("a/b", "x-v", fetch=lambda url: {}).error == "the answer was not a release"
+
+
 def test_unexpected_tag():
     assert "unexpected tag" in latest_release("a/b", fetch=lambda url: _rel("nightly")).error
 

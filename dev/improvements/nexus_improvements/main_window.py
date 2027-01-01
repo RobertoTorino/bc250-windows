@@ -34,18 +34,19 @@ from .rows import PILL, IssueList, IssueRow, NewIssueDialog, NoteDialog
 from .store import COPY, DONE, OPEN, App, Gone, Issue, Store
 
 WIKI = "https://robertotorino.github.io/bc250-windows/development/dashboard/#improvements"
-ABOUT = ("Nexus Improvements keeps the issues of every app of the suite. A pill shows how many issues its list has, "
-         "and a click opens the list. Add issue adds one to the chosen app. "
-         "Every change is saved at once, in issues.json in dev/improvements. "
+ABOUT = ("Nexus Improvements keeps the issues of the suite's apps. Each pill shows how many issues its list has. "
+         "Click a pill to open its list. <b>Add issue</b> opens a window for a new issue. "
+         "The chosen app is filled in there, and you can choose another one. "
          "The round i of an issue opens its note. "
+         "The app saves every change at once, in issues.json in dev/improvements. "
          f"<a href='{WIKI}'>Wiki</a>")
 LISTS = {                                   # each list: its pill's caption and tooltip, and the hint over it
     OPEN: ("Open issues", "Show the open issues",
            "The first issue has the highest priority. Drag an issue by its dots to move it. "
-           "Every change is saved at once."),
+           "The app saves every change at once."),
     DONE: ("Done issues", "Show the issues that are done", "Uncheck an issue to open it again."),
     COPY: ("To copy", "Show what another suite still needs",
-           "What another suite still needs from this one. Check it when every suite has it."),
+           "What another suite still needs from this one. Check an issue when every suite has it."),
 }
 NONE = {OPEN: "This app has no open issues.", DONE: "No issue is done yet.", COPY: "Nothing is left to copy."}
 
@@ -208,7 +209,7 @@ class MainWindow(QMainWindow):
             change()
         except Gone:
             self.refresh()                  # the change read the file before it looked for the issue
-            self.say("The issue is not in the file anymore. Nothing was changed.")
+            self.say("The issue or its app is not in the file anymore. Nothing was changed.")
             return False
         except (OSError, ValueError):
             self.say(f"The change could not be saved in {private(self.store.path)}.")
@@ -285,8 +286,8 @@ class MainWindow(QMainWindow):
     def delete(self, issue: Issue) -> None:
         self.finish()
         answer = QMessageBox.question(
-            self, APP_NAME, f"Delete this issue?\n\n{plain(issue.text)}\n\nIts note goes too. "
-            "Mark it as done to keep it.",
+            self, APP_NAME, f"Delete this issue?\n\n{plain(issue.text)}\n\nThis also deletes its note, if it has one. "
+            "An issue that you only mark as done stays in Done issues.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
         if answer == QMessageBox.StandardButton.Yes:
             self._write(lambda: self.store.delete(issue.id))

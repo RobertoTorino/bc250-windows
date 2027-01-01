@@ -279,7 +279,7 @@ class NoteDialog(QDialog):
         row = QHBoxLayout()
         self.edit_pill = ActionPill("Edit", "This note", "Change the note")
         self.edit_pill.clicked.connect(self.edit)
-        self.save_pill = ActionPill("Save", "This note", "Keep the changed note")
+        self.save_pill = ActionPill("Save", "This note", "Save the changed note")
         self.save_pill.clicked.connect(self.save)
         self.close_pill = ActionPill("Close", "This window", "Close without saving")
         self.close_pill.clicked.connect(self.reject)
@@ -408,7 +408,7 @@ class Grip(QWidget):
         super().__init__()
         self.setFixedSize(16, 26)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
-        self.setToolTip("Drag the issue to another place")
+        self.setToolTip("Drag the issue to change its priority")
         self.setAccessibleName("Move")
         self.pressed: QPoint | None = None      # where the mouse went down
         self.dragging = False
@@ -470,13 +470,13 @@ class IssueRow(QWidget):
         self.number.setFixedWidth(40)
         self.number.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
         self.number.setStyleSheet(f"font-size:20px; font-weight:700; color:{TEAL};")
-        self.number.setToolTip("The priority: 1 is the highest")
+        self.number.setToolTip("The issue's priority. 1 is the highest")
         for part in (self.grip, self.number):
             part.setVisible(bool(count))
             layout.addWidget(part, 0, Qt.AlignmentFlag.AlignTop)
         self.box = QCheckBox()
         self.box.setChecked(issue.state == DONE)
-        self.box.setToolTip(f"Done on {issue.done}. Uncheck it to open it again." if issue.done else "Mark as done")
+        self.box.setToolTip(f"Done on {issue.done}. Uncheck to open the issue again." if issue.done else "Mark as done")
         self.box.setAccessibleName("Done")
         if not issue.done:              # the theme's empty box is hard to see on black
             self.box.setStyleSheet("QCheckBox::indicator { width:22px; height:22px; border-radius:3px; border:1px solid "

@@ -16,16 +16,19 @@ shows the updates of the machine:
 - the firmware and the emulators the suite's apps work with
 - the releases the apps pin
 
-**Fix** installs what is missing, outdated or newer. It shows every command first and asks. An hourly notification
-tells you when something needs you. Nexus Dependencies is a development app. It runs from the checkout it lives in and has no
-releases of its own. Start it from [Nexus Dashboard for Windows](../dash), or:
+**Fix** installs the missing tools that an app needs, when winget has them. It also installs the updates from winget,
+Rust and the development venv. It shows every command first and asks. An hourly check notifies you when something needs
+you.
+
+Nexus Dependencies is a development app. It runs from the checkout it lives in and has no releases of its own.
+Start it from [Nexus Dashboard for Windows](../dash), or:
 
 | | Windows |
 |---|---|
-| Open it | `dev\deps\run.ps1`. With `--fix`, it offers Fix at once. With `--hourly`, it runs the hourly check. |
+| Open it | `dev\deps\run.ps1`. With `--fix`, it offers Fix as soon as the check is done. With `--hourly`, it runs the hourly check. |
 | Start-menu entry, Desktop shortcut and hourly check | `dev\deps\install.ps1` (`--no-desktop-shortcut`, `--uninstall`, `--uninstall --purge`) |
 
-The installer copies nothing. The entry starts the app of the checkout you installed it from. The app's catalog of
+The installer does not copy the app. The entry starts the app of the checkout you installed it from. The app's catalog of
 the suite is `nexus_deps/catalogs/bc250-windows.toml`.
 
 How to use it: [Deps in the wiki](https://robertotorino.github.io/bc250-windows/development/dashboard/#deps).

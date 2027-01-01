@@ -34,7 +34,7 @@ def test_other_chapters_open_online():
 def test_manual_view_shows_the_chapter(qapp):
     view = readme.ReadmeView()
     text = view.browser.toPlainText()
-    assert "Read-only diagnostics of the board." in text and "{ .app-logo }" not in text
+    assert "Most of its tests only read." in text and "{ .app-logo }" not in text
     view.close()
 
 

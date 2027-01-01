@@ -67,7 +67,7 @@ class IconsDialog(QDialog):
         layout = QVBoxLayout(self)
         intro = QLabel(
             "Make a category's icons from your images. Pick one image for every size, or an image for a single size. "
-            "Images must be square. The tool scales them and saves them as WebP under the category's names. The "
+            "Images must be square. The tool scales them and saves them as WebP, named after the category. Only the "
             "128 px icon is a PNG. Every app of the category gets a copy."
         )
         intro.setWordWrap(True)

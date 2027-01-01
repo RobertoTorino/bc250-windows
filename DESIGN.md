@@ -2,35 +2,36 @@
 
 # Design
 
-This page lists every color of the suite, where it is defined and what it is for. A text color shows a sample
+This page lists every color of the suite, with its place in the code and its purpose. A text color shows a sample
 sentence in that color. Any other color shows a block. These are the surfaces, fills, borders and lines. The samples
 are SVG files in `design/colors/`. A text sample sits on a dark or a light backdrop, whichever its color reads on. A
 color with an opacity shows over a checkerboard. This page writes it as `#rrggbbaa`, and the Qt code as `#aarrggbb`.
 `tools/make_design.py` writes this page. Change the listing there and run it.
 
-The page has three parts:
+The page has five parts:
 
 - The rules say what makes each design recognizable.
 - The color families say why each tint of a hue is there.
-- The listings after them say where each color is used.
-- The portal's colors, sizes and fonts come last but one, before the icons.
+- The listings after them say what uses each color.
+- The next part has the portal's colors, sizes and fonts.
+- The last part has the icons.
 
 ## The rules
 
-A design is recognizable by a few colors used the same way everywhere. A palette that holds every color does not
-make it recognizable. The suite and the development apps each have their own design. Neither is carried over to the
-other.
+A few colors, used the same way everywhere, make a design recognizable. A palette that holds every color does not. The
+suite and the development apps each have their own design. Neither design carries over to the other.
 
 ### BC250 Windows Suite
 
-- **The identity** is the Windows design: a black window `#000000`, cards a step lighter and one amber,
-  `#f5a524`. The wiki has the same colors. The font is Inter, with heavy titles. Every app has the icon of its
-  category.
-- **One theme for every app** comes from `core/bc250_core/theme.py`. The user chooses Portable, Gunmetal, Gunmetal
-  Waves, Silver or Warm. Portable is the default. The theme gives the surfaces, text and accent below. In Portable, a border that
-  shows under the mouse, with the focus or on what is chosen is the amber. In the other themes that border
-  is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is the same color. An app adds no
-  surface or text color of its own.
+- **The identity** is the Windows design. The window is black, `#000000`, and the cards are a step lighter. There is
+  one amber, `#f5a524`. The wiki has the same amber, on a warm graphite page. The font is Inter, with heavy titles.
+  Every app has the icon of its category.
+- **The themes** come from `core/bc250_core/theme.py`. The user chooses Portable, Gunmetal, Gunmetal Waves, Silver or
+  Warm. Portable is the default. The windows of the portal and Win BIOS Reader take the chosen theme. The
+  window of every other app has the black design of `core/bc250_core/gaming.py`, whatever the theme.
+- **A theme** gives the surfaces, text and accent below. A control shows a border under the mouse, with the focus and
+  when it is chosen. In Portable that border is the amber. In the other themes it is silver, never the accent (owner,
+  05-11-2026). The thin border of every tooltip is the same color. An app adds no surface or text color of its own.
 - **One state family** is the same in every theme. A state is an edge or a dot on the theme's surface. The family
   has these colors:
   - green `#2e7d32` for ok
@@ -41,29 +42,32 @@ other.
   - gray `#3a3f4b` for neutral
 
   A header box or pill in the neutral state shows the blue as its edge (owner, 26-10-2026). It never shows the
-  theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in a
-  row. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and framed
-  in the theme's outline. A toggled-on state is the orange, `#f57c00` under the pointer.
+  theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in
+  rows. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and has a
+  frame in the theme's outline color. A toggled-on state is the orange, and `#f57c00` under the pointer.
 - **No long text in a window.** A hint under a control is core's `hint_label`, with one or two short lines. A longer
   explanation goes behind core's `InfoButton`, which opens the text on a click, with a link to the wiki.
   `tools/text_check.py` lists every hint that is too long.
 - **A title is one line** (owner, 22-12-2026). The name of an app or a quickfix fits on one line of its tile in the
   portal. `portal/tests/test_titles.py` fails on a longer one.
-- **Text in a state color sits on a dark surface** in the next lighter tint of the same hue. These are Material's 300
-  tints: orange `#ffb74d`, for errors too, green `#81c784`, blue `#64b5f6` and purple `#ce93d8`. The state fills read
-  poorly as text on the dark views. The log in Win Board Test uses them.
+- **Text in a state color sits on a dark surface** in a lighter tint of the same hue. The state colors themselves
+  read poorly there. The log in Win Board Test uses these tints from Material:
+  - orange 300, `#ffb74d`, for errors too
+  - green 300, `#81c784`
+  - blue 300, `#64b5f6`
+  - purple 200, `#ce93d8`
 - **Brand and hardware colors stay what they are.** These are:
   - PlayStation's face-button colors in Win Controller Manager
   - the pure colors of the light bar in Win Controller Manager
   - a game's own artwork
   - the red `#c62828` of a real LED, `LED_RED` in `theme.py`
-- **Anything else is a deviation.** Color families below lists each one with where it is used. A new color goes
-  into the family it belongs to, or it needs a reason here.
+- **Anything else is a deviation.** Color families below says where each one is and why. A new color goes into the
+  family it belongs to, or it needs a reason here.
 
 ### The development apps
 
 - **Nexus's design** is near-black ink `#010101`, silver text `#c0c0c0` and one teal `#17b6a7`. The teal is the
-  icon's, and it colors every link, title and icon. Nothing else is used. A Nexus app takes Nexus's design (owner,
+  icon's, and it colors every link, title and icon. There is no other color. A Nexus app takes Nexus's design (owner,
   26-10-2026). The font is Inter, with heavy titles.
 - **The apps in `dev/`** have this design in their windows, and the Nexus icon. Nexus Release Tool is one of them.
   Their design comes from core's `nexus.py`, a theme for core's widgets. An app sets it with
@@ -83,13 +87,13 @@ This part lists every tint of each hue in the BC250 Windows Suite, and why it is
 - *hardware* is a color the device shows
 - *deviation* is a second color for a job the family already has a color for
 
-There is no deviation. The last ones were unified on 26-10-2026.
+Two tints are deviations, the colors of Windows and Bazzite in Win Game Benchmark. All others were unified on 26-10-2026.
 
 ### Amber
 
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
-| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | the family | The suite's accent: selection, focus and the main action. It is the wiki's link color too. |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | the family | The suite's accent: selection, focus and the main action. It is also the wiki's link color. |
 | ![#cd8b22](design/colors/block-cd8b22.svg) | `#cd8b22` | the family | The darker amber, in the wiki. |
 
 ### Red
@@ -105,9 +109,9 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | the family | Warn and bad: failed, an error or a problem. A toggle button while its state is on uses it too. |
-| ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | the family | A toggle button that is on, and a button that deletes, under the pointer or pressed. |
+| ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | the family | A toggle button that is on, under the pointer. |
 | ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | the family | Running. |
-| ![#ffb74d](design/colors/block-ffb74d.svg) | `#ffb74d` | text tint | Orange text on a dark surface. Win Board Test's log uses it for warnings and errors, and Win SFTP Tools for password advice not followed. |
+| ![#ffb74d](design/colors/block-ffb74d.svg) | `#ffb74d` | text tint | Orange text on a dark surface. Win Board Test's log uses it for warnings and errors. |
 | ![#ff9833](design/colors/block-ff9833.svg) | `#ff9833` | text tint | The words and lines of what is slower in Win Game Benchmark. |
 | ![#d28e05](design/colors/block-d28e05.svg) | `#d28e05` | deviation | Windows' bars and line in Win Game Benchmark, a darker amber that a color-blind person can tell from Bazzite's purple. |
 | ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | line tint | The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter. |
@@ -118,7 +122,7 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | the family | Ok: passed and valid. |
-| ![#81c784](design/colors/block-81c784.svg) | `#81c784` | text tint | Green text on a dark surface. Win Board Test's log uses it for success, and Win SFTP Tools for password advice followed. |
+| ![#81c784](design/colors/block-81c784.svg) | `#81c784` | text tint | Green text on a dark surface. Win Board Test's log uses it for success. |
 | ![#66bb6a](design/colors/block-66bb6a.svg) | `#66bb6a` | text tint | The words and lines of what is faster in Win Game Benchmark. |
 | ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | brand or icon | PlayStation's triangle, for Win Controller Manager's triangle button. |
 | ![#10d040](design/colors/block-10d040.svg) | `#10d040` | hardware | The light bar's green. |
@@ -130,9 +134,9 @@ There is no deviation. The last ones were unified on 26-10-2026.
 | ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | the family | Info. A header box or pill in the neutral state has it as its edge. |
 | ![#64b5f6](design/colors/block-64b5f6.svg) | `#64b5f6` | text tint | Blue text on a dark surface, for the info lines of Win Board Test's log. |
 | ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | brand or icon | PlayStation's cross, for Win Controller Manager's cross button. The square is `#e48fc0`. |
-| ![#1f3e9c](design/colors/block-1f3e9c.svg) | `#1f3e9c` | brand or icon | BIOS Reader's bar and selection, with `#0b2a8a` and `#10205a`. Together they look like a classic BIOS screen. |
+| ![#1f3e9c](design/colors/block-1f3e9c.svg) | `#1f3e9c` | brand or icon | Win BIOS Reader's bar and selection, with `#0b2a8a` and `#10205a`. Together they look like a classic BIOS screen. |
 | ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | hardware | The light bar's blue, the default. |
-| ![#1d4f91](design/colors/block-1d4f91.svg) | `#1d4f91` | brand or icon | Steam artwork drawn from an icon: the accent when the icon gives no bright color. |
+| ![#1d4f91](design/colors/block-1d4f91.svg) | `#1d4f91` | brand or icon | The accent of Steam artwork drawn from an icon, when the icon gives no bright color. |
 
 ### Purple
 
@@ -146,9 +150,11 @@ There is no deviation. The last ones were unified on 26-10-2026.
 
 ## The apps
 
-The theme, the state colors and the style sheets are in `core/bc250_core/theme.py`. Core is bundled per app, and
-every app takes them from there. The user picks one theme, and it holds for every app. The themes are Portable,
-Gunmetal, Gunmetal Waves, Silver and Warm.
+The theme, the state colors and the style sheets are in `core/bc250_core/theme.py`. Every app has its own copy of core
+and takes them from there. The user picks one theme. The themes are Portable, Gunmetal, Gunmetal Waves, Silver and Warm.
+
+The windows of the portal and Win BIOS Reader take the chosen theme. In the listings of the themes, "the apps" are the
+apps that take the chosen theme. The window of every other app has the black design under Game managers.
 
 ### Portable (dark, the default)
 
@@ -174,16 +180,16 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
-| ![#1d1e22](design/colors/block-1d1e22.svg) | `#1d1e22` | Text fields, lists, tables, tooltips, progress bars and scroll bars. It is also the bottom of the portal's pills' sheen. |
-| ![#292b31](design/colors/block-292b31.svg) | `#292b31` | Every other row of a list or table. It is also the top of the portal's pills' sheen. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. Black, as in CU Unlock. |
+| ![#1d1e22](design/colors/block-1d1e22.svg) | `#1d1e22` | Text fields, lists, tables, tooltips, progress bars and scroll bars. It is also the bottom of the sheen on the portal's pills. |
+| ![#292b31](design/colors/block-292b31.svg) | `#292b31` | Every other row of a list or table. It is also the top of the sheen on the portal's pills. |
 | ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
 | ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The apps' pills and buttons, bottom of their sheen. |
 | ![#222222](design/colors/block-222222.svg) | `#222222` | Palette light, the apps' button face 30 % lighter. |
 | ![#000000](design/colors/block-000000.svg) | `#000000` | The apps' menus, a right-click menu too. |
 | ![#333333](design/colors/block-333333.svg) | `#333333` | A menu's edge and a round symbol's ring. |
 | ![#35383f](design/colors/block-35383f.svg) | `#35383f` | Borders and shadows. |
-| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | Amber, the accent: selection, progress. The theme has no outline of its own. So the amber is also the border under the mouse, with the focus and of the chosen tab or item. |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | Amber, the accent: selection, progress. The theme has no outline of its own, so the amber is also the border under the mouse, with the focus and of the chosen tab or item. |
 
 ### Gunmetal (dark)
 
@@ -209,7 +215,7 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. Black, as in CU Unlock. |
 | ![#22262a](design/colors/block-22262a.svg) | `#22262a` | Text fields, lists, tables, tooltips, progress bars and scroll bars. |
 | ![#292d32](design/colors/block-292d32.svg) | `#292d32` | Every other row of a list or table. |
 | ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
@@ -319,7 +325,7 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. Black, as in CU Unlock. |
 | ![#292826](design/colors/block-292826.svg) | `#292826` | Text fields, lists, tables, tooltips, progress bars and scroll bars. |
 | ![#302e2b](design/colors/block-302e2b.svg) | `#302e2b` | Every other row of a list or table. |
 | ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
@@ -347,7 +353,7 @@ Text colors:
 
   ![Sample text in #ef6c00](design/colors/text-ef6c00.svg)
 
-- `#ffffff` Bright text, the palette's BrightText. It is the text on the state colors.
+- `#ffffff` Bright text, the palette's BrightText. It is also the text on the state colors.
 
   ![Sample text in #ffffff](design/colors/text-ffffff.svg)
 
@@ -356,14 +362,14 @@ Background colors:
 | Color | Hex | Used for |
 | --- | --- | --- |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | Green, ok. It colors a state's edge or dot. |
-| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange, warn. The portal's stage pill has it too. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange, warn. The portal's banners have it too. |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange, bad too: `RED` in `theme.py` is this orange. |
 | ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | Blue, info. |
 | ![#3a3f4b](design/colors/block-3a3f4b.svg) | `#3a3f4b` | Gray, neutral. |
 | ![#6a1b9a](design/colors/block-6a1b9a.svg) | `#6a1b9a` | Purple, a color core offers for the edge of a box. |
 | ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | Yellow, running: never confused with a failed (orange) state. |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Active: a toggle button of core while its state is on. |
-| ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | Active on hover, and a button that deletes under the pointer or pressed. |
+| ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | Active, under the pointer. |
 | ![#1d4f91](design/colors/block-1d4f91.svg) | `#1d4f91` | Steam artwork: the accent when an icon gives no bright color. |
 
 ## The wiki
@@ -386,11 +392,11 @@ Text colors:
 
   ![Sample text in #a5a5ab](design/colors/text-a5a5ab.svg)
 
-- `#f5a524` Suite soft, the amber: links, page icons, the icons on the home page's cards, footer column headings and a plain button on the page.
+- `#f5a524` Suite soft, the amber. It colors links, page icons, the icons on the home page's cards, footer column headings and a plain button on the page.
 
   ![Sample text in #f5a524](design/colors/text-f5a524.svg)
 
-- `#141414` Text on the amber: the stage pill, the Download button and what is under the pointer.
+- `#141414` Text on the amber, in the stage pill, the Download button and what is under the pointer.
 
   ![Sample text in #141414](design/colors/text-141414.svg)
 
@@ -403,13 +409,13 @@ Background colors:
 | Color | Hex | Used for |
 | --- | --- | --- |
 | ![#3a322a](design/colors/block-3a322a.svg) | `#3a322a` | Suite primary, the raised surface: Material's primary color, table headings and the Get started section. |
-| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | Suite secondary, the amber: the accent, the stage pill and the Download button. The accent shows as hover rings on linked images. It is also the lighter main color. |
+| ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | Suite secondary, the amber. It colors the accent, the stage pill and the Download button. The accent shows as hover rings on linked images. It is also the lighter main color. |
 | ![#cd8b22](design/colors/block-cd8b22.svg) | `#cd8b22` | The darker amber, as the darker main color. |
 | ![#f5a5241a](design/colors/block-f5a5241a.svg) | `#f5a5241a` | The amber at 10 %, behind what is under the pointer. |
 | ![#f5a52440](design/colors/block-f5a52440.svg) | `#f5a52440` | The amber glow under the pictures at the top of the home page (25 %). |
 | ![#2a2622](design/colors/block-2a2622.svg) | `#2a2622` | Suite deep: header and tabs, the hero's top. |
 | ![#262220](design/colors/block-262220.svg) | `#262220` | Suite surface: the home page's dark section, a step lighter than the page. |
-| ![#1c1a17](design/colors/block-1c1a17.svg) | `#1c1a17` | Suite ink, warm graphite: the page background and the home page's footer. |
+| ![#1c1a17](design/colors/block-1c1a17.svg) | `#1c1a17` | Suite ink, warm graphite, for the page background and the home page's footer. |
 | ![#00000073](design/colors/block-00000073.svg) | `#00000073` | The shadow under the board and the controller at the top of the home page (45 %). |
 | ![#ffffff](design/colors/block-ffffff.svg) | `#ffffff` | Button background on hover in the dark and raised sections. |
 | ![#ffffff1f](design/colors/block-ffffff1f.svg) | `#ffffff1f` | Behind a link in the header under the pointer (12 %). |
@@ -418,28 +424,28 @@ Background colors:
 
 ## The website
 
-`dev/website/nexus_website/article.css`, the website of the BC250 Windows Suite. It has the look of the benchmark
-report. The page is near-black, with one blue for Windows and one orange for Bazzite, and both glow. The font is Saira,
-in `dev/website/nexus_website/fonts/`. Titles are wide and heavy. The report keeps its own style inside its file, with
-the same colors and font.
+The website of the BC250 Windows Suite has the look of the benchmark report. Its stylesheet is
+`dev/website/nexus_website/article.css`. The page is near-black, with one blue for Windows and one orange for Bazzite,
+and both glow. The font is Saira, in `dev/website/nexus_website/fonts/`. Titles are wide and heavy.
+The report keeps its own style inside its file, with the same colors and font.
 
 These parts are the same on every page:
 
 - The menu bar is on top, with the suite's name at the left. The open page has a blue line under it.
 - A box has a thin edge, corners of 18 px and a black that is a step lighter than the page.
 - A game has one color, in every graph and bar.
-- The runs are drawn as lines behind each other, from the games' own frame times.
+- The runs are lines behind each other, from the games' own frame times.
 
 These are the owner's decisions:
 
 - The website gives no counts of apps, categories or quickfixes, as they go out of date (25-12-2026). Home has the lines
   "A Smart Ecosystem." in their place.
 - A slogan is a row of short lines, each with an exclamation mark.
-- The license and the disclaimer are silver and smaller than the text around them (25-12-2026). Home has them in full. The
-  other pages end with one line that links them.
+- The license and the disclaimer are silver and smaller than the other text (25-12-2026). Home has them in full. The
+  other pages end with one line that links to them.
 - On Driver trends, the title's second line starts one letter to the right. The newest driver is on top, with the
   others under it (25-12-2026).
-- No result is dropped from Driver trends while its version is on it. The start and the 10 newest versions are.
+- The page Driver trends has the start and the 10 newest versions. It keeps every result of those versions.
 - "Powered by" with the Nagi logo is on this website only. On Driver trends it is in a box as high as the title's first
   line.
 - Scores opens with the board's 3DMark score in a large ring, with a ring for each known graphics card under it
@@ -447,32 +453,37 @@ These are the owner's decisions:
 - Scores is on the website only when every number on it was measured (28-12-2026).
 - Geekbench has a part of its own on Scores, with its total score and its tests as peaks (29-12-2026). The line is the
   total score at first, which shows what the board is good at. With a newer driver, the line is our start.
-- Every benchmark runs six times: the first run warms up and does not count, and the result is the average of the other
-  five (29-12-2026). The lowest and the highest run are beside a score, as no single run is the truth.
+- Every benchmark runs six times (29-12-2026). The first run warms up and does not count. The result is the average of
+  the other five. The lowest and the highest run are beside a score, as no single run is the truth.
 - Home's license and disclaimer also have a part about the website and its design (29-12-2026).
-- A trial version of a game is named as one, such as Far Cry 6 [Trial version].
+- The name of a game says when it is a trial version, such as Far Cry 6 [Trial version].
 
 ### The website's designs to use again
 
-A new page takes its drawings from this list (owner, 29-12-2026). Pick the one that fits what the numbers say. What they
-have in common: strong colors that glow on near-black, large numbers, and a drawing that shows good or bad at a glance. A
-plain list of bars alone looks dead.
+A new page takes its drawings from this list (owner, 29-12-2026). Pick the one that fits what the numbers say. They have
+this in common:
+
+- Strong colors that glow on near-black
+- Large numbers
+- A drawing that shows good or bad at a glance
+
+A plain list of bars alone looks dead.
 
 | Design | What it looks like | Use it for | Where it is |
 | --- | --- | --- | --- |
 | The run lines | A landscape of glowing lines behind each other, one for each run. They rise one after the other. | The top of a page, from real frame times | `run_lines()` in `trend.py` |
 | The peaks | Green mountains above a glowing line, orange valleys below it, with the percentage at each. The same landscape stands behind it three times. | Up to about eleven results that go up or down | `peaks()` in `peaks.py` |
-| The ring | Three quarters of a circle in lit segments, with a glow, a white needle and the number in the middle. Marks beside it show other values. | One score against a highest value, large or small | `ring()` in `scores.py` |
+| The ring | Three quarters of a circle in lit segments, with a glow, a white needle and the number in the middle. Marks beside it show other values. | One score against a maximum, large or small | `ring()` in `scores.py` |
 | The duel | Two rings in each other, one for each system, with the lead in the middle and both numbers under it. | Two systems against each other in one game | `.duel` and `.gauge` in the report |
 | The beams | A glowing bar for each system, with a white mark for every run on it. | The details under a duel | `.beam` in the report |
 | The graph of versions | A thick glowing line with a dot for each version, the newest one white, and 100% dashed. | One game or an average over driver versions | `panel()` in `trend.py` |
 | The picture card | A picture on top, with the name, the number and a small ring under it. | A test or a game that has a picture of its own | `scene_card()` in `scores.py` |
 | The wide picture | A ring at the left and an explanation at the right, over a dark picture as wide as the page. | One thing that needs words | `shader_part()` in `scores.py` |
-| The large number | A title in two colors at the left and a very large glowing number at the right. | The start of a part with one total score | `geekbench_part()` in `scores.py` |
+| The large number | A title in two colors at the left and a huge glowing number at the right. | The start of a part with one total score | `geekbench_part()` in `scores.py` |
 | The boxes | Three boxes beside each other, each with a large number and a few words. | Results of one version in short | `tiles()` in `trend.py` |
 
 The code is in `dev/website/nexus_website/`. The report is `dev/website/results/benchmark-2026-12.html`, with its style at
-the top of the file. Every drawing needs a line of words under it that says what you see and what is better.
+the top of the file. Under every drawing goes a line that says what you see and what is better.
 
 ### The website's colors
 
@@ -498,7 +509,7 @@ Text colors:
 
   ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
 
-- `#4a5570` A result that is still to come. It is also the dashed 100% line, and a version a game was not measured on.
+- `#4a5570` A result that is still to come. It is also the dashed 100% line, and a version without a result for a game.
 
   ![Sample text in #4a5570](design/colors/text-4a5570.svg)
 
@@ -523,9 +534,9 @@ Background colors, edges and glows:
 | ![#00000099](design/colors/block-00000099.svg) | `#00000099` | The shadow under a picture (60 %). |
 | ![#ffffff05](design/colors/block-ffffff05.svg) | `#ffffff05` | A box (2 %). |
 | ![#ffffff06](design/colors/block-ffffff06.svg) | `#ffffff06` | An app's card (2.5 %). |
-| ![#ffffff08](design/colors/block-ffffff08.svg) | `#ffffff08` | A small touch under And more, and a step of Get it (3 %). |
+| ![#ffffff08](design/colors/block-ffffff08.svg) | `#ffffff08` | A box in the And more part, and a step of Get it (3 %). |
 | ![#ffffff0f](design/colors/block-ffffff0f.svg) | `#ffffff0f` | A button under the pointer (6 %). |
-| ![#ff5a0014](design/colors/block-ff5a0014.svg) | `#ff5a0014` | The orange glow behind the title and And more (8 %). |
+| ![#ff5a0014](design/colors/block-ff5a0014.svg) | `#ff5a0014` | The orange glow behind the title and the And more part (8 %). |
 | ![#1e9bff12](design/colors/block-1e9bff12.svg) | `#1e9bff12` | The box with the line on what comes next (7 %). |
 | ![#1e9bff59](design/colors/block-1e9bff59.svg) | `#1e9bff59` | That box's edge (35 %). |
 | ![#1e9bff4c](design/colors/block-1e9bff4c.svg) | `#1e9bff4c` | The blue glow behind the large ring of Scores (30 %). |
@@ -606,8 +617,8 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#010101](design/colors/block-010101.svg) | `#010101` | Ink: the window, the header, the dialogs and every other row of a table. It is also the bottom of a button's or a box's sheen. |
-| ![#0f0f0f](design/colors/block-0f0f0f.svg) | `#0f0f0f` | Main color: the fields, lists and tables. It is also the top of a button's or a box's sheen. |
+| ![#010101](design/colors/block-010101.svg) | `#010101` | Ink: the window, the header, the dialogs and every other row of a table. It is also the bottom of the sheen on a button or a box. |
+| ![#0f0f0f](design/colors/block-0f0f0f.svg) | `#0f0f0f` | Main color: the fields, lists and tables. It is also the top of the sheen on a button or a box. |
 | ![#17b6a7](design/colors/block-17b6a7.svg) | `#17b6a7` | Teal, the accent. It colors the selection and the outline of a selected cell or a focused field. A button or pill under the pointer takes it too. So do the main actions, such as **Commit**, **Start new release** and **Retract**, and the progress bar. |
 | ![#80808066](design/colors/block-80808066.svg) | `#80808066` | Dimmed silver at 40 %. It colors the borders of the fields, boxes, tabs and buttons, and a box's neutral edge. |
 
@@ -628,7 +639,17 @@ These colors come on top of the theme. They are in each app's `style.py` or in t
 
 ### Game managers
 
-Win shadPS4 Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win RPCS3 Manager, Win Vita3K Manager and Win Xenia Manager take their look from `core/bc250_core/gaming.py`. It is a black design of their own, whatever the theme, in five colors: black, the amber, green, orange and silver.
+These apps take their look from `core/bc250_core/gaming.py`:
+
+- Win KytyPS5 Manager
+- Win PCSX2 Manager
+- Win PPSSPP Manager
+- Win RPCS3 Manager
+- Win shadPS4 Manager
+- Win Vita3K Manager
+- Win Xenia Manager
+
+They have a black design of their own, whatever the theme. Its five colors are black, the amber, green, orange and silver. The windows of the other apps take `THEME` from that file too, except Win BIOS Reader's.
 
 Text colors:
 
@@ -636,7 +657,7 @@ Text colors:
 
   ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
 
-- `#141414` Text on the amber: the main button, the table header and the chosen tab.
+- `#141414` Text on the amber, on the main button, the table header and the chosen tab.
 
   ![Sample text in #141414](design/colors/text-141414.svg)
 
@@ -647,14 +668,14 @@ Background colors:
 | ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | The amber: the main button, a tab's left edge, the chosen tab, the table header and the selection. |
 | ![#ffb640](design/colors/block-ffb640.svg) | `#ffb640` | The amber under the pointer. |
 | ![#c4841d](design/colors/block-c4841d.svg) | `#c4841d` | The amber while pressed. |
-| ![#f5a5241a](design/colors/block-f5a5241a.svg) | `#f5a5241a` | The amber at 10 %: a button under the pointer and every other table row. |
-| ![#f5a52459](design/colors/block-f5a52459.svg) | `#f5a52459` | The amber at 35 %: the outline of the buttons, fields and tables. |
-| ![#f5a5244d](design/colors/block-f5a5244d.svg) | `#f5a5244d` | The amber at 30 %: a table's chosen row. |
+| ![#f5a5241a](design/colors/block-f5a5241a.svg) | `#f5a5241a` | The amber at 10 %, for a button under the pointer and every other table row. |
+| ![#f5a52459](design/colors/block-f5a52459.svg) | `#f5a52459` | The amber at 35 %, for the outline of the buttons, fields and tables. |
+| ![#f5a5244d](design/colors/block-f5a5244d.svg) | `#f5a5244d` | The amber at 30 %, for a table's chosen row. |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | Green: a state symbol's sign while all is well. |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange: a state symbol's sign when not all is well, and error text. It takes the place of red. |
 | ![#000000](design/colors/block-000000.svg) | `#000000` | The game managers' window, whatever the theme, and the round symbols' circle. |
 | ![#050505](design/colors/block-050505.svg) | `#050505` | The game managers' fields and tables. |
-| ![#0c0c0c](design/colors/block-0c0c0c.svg) | `#0c0c0c` | The game managers' every other table row. |
+| ![#0c0c0c](design/colors/block-0c0c0c.svg) | `#0c0c0c` | Every other row, as `THEME` sets it. A table in the game managers has the amber at 10 % there instead. |
 | ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The top of a pill's sheen in the game managers. |
 | ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The bottom of a pill's sheen in the game managers. |
 | ![#30281b](design/colors/block-30281b.svg) | `#30281b` | The top of a pill's sheen under the pointer, 10 % amber. |
@@ -723,7 +744,7 @@ The full-screen design from `core/bc250_core/full/`, with the suite's amber. The
 
 Text colors:
 
-- `#ffd700` Gold: a perfect round, gold stars.
+- `#ffd700` Gold: a perfect round and gold stars.
 
   ![Sample text in #ffd700](design/colors/text-ffd700.svg)
 
@@ -752,11 +773,11 @@ Text colors:
 
   ![Sample text in #ef6c00](design/colors/text-ef6c00.svg)
 
-- `#f5a524` The word WARNING, and in a line the words that were looked for.
+- `#f5a524` The word WARNING, and the words you searched for in a line.
 
   ![Sample text in #f5a524](design/colors/text-f5a524.svg)
 
-- `#909090` The word INFO, and the small words of the dashboard.
+- `#909090` The word INFO, and the edge of a dashboard box that counts nothing or says that the service is off.
 
   ![Sample text in #909090](design/colors/text-909090.svg)
 
@@ -764,7 +785,7 @@ Text colors:
 
   ![Sample text in #000000](design/colors/text-000000.svg)
 
-- `#c4c4c4` The small words of the dashboard on a picture.
+- `#c4c4c4` The small words of the dashboard, which read on a picture too.
 
   ![Sample text in #c4c4c4](design/colors/text-c4c4c4.svg)
 
@@ -773,25 +794,24 @@ Background colors:
 | Color | Hex | Used for |
 | --- | --- | --- |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The badge behind the word CRITICAL, and the edge of a box that counts CRITICAL or ERROR. |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | The dashboard, at 92 %. |
-| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The search field, and the dashboard's boxes. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | The dashboard, at 59 %, and the boxes on it, at 43 %. |
+| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The search field. |
 | ![#f5a524](design/colors/block-f5a524.svg) | `#f5a524` | The edge and the sign of a message on top of the portal, which stands on black. |
-| ![#333333](design/colors/block-333333.svg) | `#333333` | The dashboard's edge. |
 | ![#555555](design/colors/block-555555.svg) | `#555555` | The dashboard's round edge, when it does not fill the screen. |
 
 ### The portal, the other apps and the development apps
 
 Text colors:
 
-- `#c0c0c0` Portal: the hint over the Portal Tour's video, on black.
+- `#c0c0c0` Portal: the line of keys under the Portal Tour's video, on black.
 
   ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
 
-- `#1b1b1b` Nexus Release Tool: a note on a state color.
+- `#1b1b1b` A note on a state color in Nexus Release Tool.
 
   ![Sample text in #1b1b1b](design/colors/text-1b1b1b.svg)
 
-- `#8a8a8a` Nexus Release Tool: a main button that is off.
+- `#8a8a8a` The text of the disabled **Record** button in Nexus Release Tool.
 
   ![Sample text in #8a8a8a](design/colors/text-8a8a8a.svg)
 
@@ -799,31 +819,23 @@ Text colors:
 
   ![Sample text in #2e7d32](design/colors/text-2e7d32.svg)
 
-- `#ffb74d` SFTP: the password warning, and the password rules not met.
-
-  ![Sample text in #ffb74d](design/colors/text-ffb74d.svg)
-
-- `#81c784` SFTP: the password rules met.
-
-  ![Sample text in #81c784](design/colors/text-81c784.svg)
-
-- `#0b2a8a` BIOS Reader: the screen's text.
+- `#0b2a8a` The screen's text in Win BIOS Reader.
 
   ![Sample text in #0b2a8a](design/colors/text-0b2a8a.svg)
 
-- `#10205a` BIOS Reader: subtitles.
+- `#10205a` Subtitles in Win BIOS Reader.
 
   ![Sample text in #10205a](design/colors/text-10205a.svg)
 
-- `#ffffff` BIOS Reader: tabs, crumbs, the legend and the selection.
+- `#ffffff` Tabs, crumbs, the legend and the selection in Win BIOS Reader.
 
   ![Sample text in #ffffff](design/colors/text-ffffff.svg)
 
-- `#6e6e6e` BIOS Reader: hidden items.
+- `#6e6e6e` Hidden items in Win BIOS Reader.
 
   ![Sample text in #6e6e6e](design/colors/text-6e6e6e.svg)
 
-- `#7d7d8c` BIOS Reader: locked items.
+- `#7d7d8c` Locked items in Win BIOS Reader.
 
   ![Sample text in #7d7d8c](design/colors/text-7d7d8c.svg)
 
@@ -833,19 +845,19 @@ Background colors:
 | --- | --- | --- |
 | ![#04060c](design/colors/block-04060c.svg) | `#04060c` | Portal: the intro's backdrop, `PORTAL_COLORS.intro_backdrop`. |
 | ![#1b1b1b](design/colors/block-1b1b1b.svg) | `#1b1b1b` | Portal: the outline of the update badge on a tile, `PORTAL_COLORS.mark_edge`. |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | Portal: behind the hint over the Portal Tour's video, `PORTAL_COLORS.tour_backdrop`. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Portal: around the Portal Tour's video and behind its line of keys, `PORTAL_COLORS.tour_backdrop`. |
 | ![#80808028](design/colors/block-80808028.svg) | `#80808028` | Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`. |
-| ![#1f3e9c](design/colors/block-1f3e9c.svg) | `#1f3e9c` | BIOS Reader: the bar and the selection. |
-| ![#c6c6c6](design/colors/block-c6c6c6.svg) | `#c6c6c6` | BIOS Reader: the screen. |
+| ![#1f3e9c](design/colors/block-1f3e9c.svg) | `#1f3e9c` | Win BIOS Reader: the bar and the selection. |
+| ![#c6c6c6](design/colors/block-c6c6c6.svg) | `#c6c6c6` | Win BIOS Reader: the screen. |
 | ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | Win Controller Manager: the triangle button. |
 | ![#e8505b](design/colors/block-e8505b.svg) | `#e8505b` | Win Controller Manager: the circle button. |
 | ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | Win Controller Manager: the cross button. |
 | ![#e48fc0](design/colors/block-e48fc0.svg) | `#e48fc0` | Win Controller Manager: the square button. |
 | ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | Win Controller Manager: the light bar's blue, the default. |
-| ![#ff2020](design/colors/block-ff2020.svg) | `#ff2020` | Light bar: red. |
-| ![#10d040](design/colors/block-10d040.svg) | `#10d040` | Light bar: green. |
-| ![#a020f0](design/colors/block-a020f0.svg) | `#a020f0` | Light bar: purple. |
-| ![#ffffff](design/colors/block-ffffff.svg) | `#ffffff` | Light bar: white. |
+| ![#ff2020](design/colors/block-ff2020.svg) | `#ff2020` | Win Controller Manager: the light bar's red. |
+| ![#10d040](design/colors/block-10d040.svg) | `#10d040` | Win Controller Manager: the light bar's green. |
+| ![#a020f0](design/colors/block-a020f0.svg) | `#a020f0` | Win Controller Manager: the light bar's purple. |
+| ![#ffffff](design/colors/block-ffffff.svg) | `#ffffff` | Win Controller Manager: the light bar's white. |
 | ![#2b2f34](design/colors/block-2b2f34.svg) | `#2b2f34` | The window of Gunmetal and Gunmetal Waves before 04-12-2026, `GRAY_WINDOW`, for an app that keeps it. |
 | ![#35332f](design/colors/block-35332f.svg) | `#35332f` | The window of Warm before 04-12-2026, `GRAY_WINDOW`. |
 
@@ -862,7 +874,7 @@ Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLO
 | `box` | `white` | the box of the "i" and of the installed count beside the title |
 | `box_text` | `#1b1b1b` | the letter and the figure in such a box |
 | `line` | `white` | the line between the row of symbols and the category strip |
-| `on_orange` | `white` | text on the suite's orange: the stage, the banners, the intro's banner |
+| `on_orange` | `white` | text on the suite's orange: the banners, the intro's banner |
 | `tab_text` | `white` | the open category's name |
 | `tab_frame` | `white` | the open category's frame |
 | `tab_hover` | `rgba(128,128,128,40)` | a category's name under the mouse |

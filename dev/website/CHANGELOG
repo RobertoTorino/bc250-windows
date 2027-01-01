@@ -1,3 +1,28 @@
+Changelog: 01-01-2027 19:39:30
+
+Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes
+an icon.
+
+Fixed. The Scores page says that 3DMark draws a scene, as a game does. The installer's `--help` says that `--purge` also
+removes the log and the preview.
+
+Changelog: 01-01-2027 19:31:58
+
+Fixed. The text of the app's window, the pages it writes, its command-line help, its installer's own messages and its
+README is rewritten in short, plain sentences. No label is renamed. Corrected: the tooltip of Export said that it writes
+to the folder you choose, but it makes a new folder in that one. The text behind the info symbol did not say that an
+export into a git checkout goes straight into it. The state Words missing said that copy.md lacks a line, but it also
+shows when copy.md has a line too many. The installer and the README did not say that --uninstall --purge also removes
+the log and the preview, and the installer did not say that an uninstall without it keeps them. The article said that
+Win CU Unlock shows the one bad Compute Unit, but there can be more. It said that Win Game Benchmark compares both
+boards frame by frame, but it compares the frame rates of both systems. Nothing the app does has changed. No test
+changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 31-12-2026 22:42:28
 
 Added. The article has a line for Win CEC Manager.

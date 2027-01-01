@@ -1,3 +1,8 @@
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 01-01-2027 18:54:07
 
 Fixed. The caption under Install says that the app keeps the game's own file. It no longer says that the app asks first,

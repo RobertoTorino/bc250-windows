@@ -81,7 +81,7 @@ class WithdrawPage(QWidget):
         self.app_box.currentIndexChanged.connect(lambda _: self._show_state())
         self.state = QLabel()
         self.reason_edit = QLineEdit()
-        self.reason_edit.setPlaceholderText("Why: what is wrong with this release (shown on the boards)")
+        self.reason_edit.setPlaceholderText("What is wrong with this release? The boards show this reason")
         self.withdraw_button = accent_button("Retract", "Mark the pinned release withdrawn in apps.toml, with a "
                                              "CHANGELOG entry in the app")
         self.withdraw_button.clicked.connect(self.withdraw)
@@ -91,8 +91,8 @@ class WithdrawPage(QWidget):
         # The withdrawal tested on a board with the app installed (the tab Test on this board until 15-11-2026, whose
         # other tests the release tab's Device test does)
         self.test_button = QPushButton("Test withdrawal")
-        self.test_button.setToolTip("On a board with the app installed, install the portal from this checkout and "
-                                    f"start it ({SCRIPT} local). It must show the app as not available and "
+        self.test_button.setToolTip("On a board with the app installed, start the portal from this checkout "
+                                    f"({SCRIPT} local). It must show the app as not available and "
                                     "remove it")
         self.test_button.clicked.connect(self.test)
         self.output = StepLog(self, "Retract app", window.step_wrote)       # shows in Commands
@@ -167,8 +167,9 @@ class WithdrawPage(QWidget):
         if unit is None:
             return
         rp.withdraw(self.release_window.root, unit, "")
-        self.output.set_text(f"{unit.pinned_tag}: no longer withdrawn in portal/apps.toml (and a CHANGELOG entry). "
-                             "Marked on GitHub already? Edit that release back: gh release edit "
+        self.output.set_text(f"{unit.pinned_tag} is no longer withdrawn in portal/apps.toml. The app's CHANGELOG "
+                             "has an entry for it. If you marked it on GitHub already, edit that release back:\n"
+                             "gh release edit "
                              f"{unit.pinned_tag} --prerelease=false --title {unit.pinned_tag}")
         self.release_window.reload()
 
@@ -185,7 +186,7 @@ class WithdrawPage(QWidget):
         except RuntimeError as exc:
             self.output.set_text(str(exc))
             return
-        self.output.set_text("A terminal installs the portal from this checkout and starts it. With the app "
+        self.output.set_text("A terminal starts the portal from this checkout. With the app "
                              "installed, the portal says it is not available anymore and removes it. Its tile then "
                              "shows \"App not available\". Close the portal there to finish.")
 
@@ -202,12 +203,13 @@ class RemovePage(QWidget):
         self.remove_button.setToolTip("Show what of the suite is installed on this board and whether a test put it "
                                       f"there. Then remove {PARTS}, each with its own "
                                       f"uninstaller ({SCRIPT} remove). Settings stay, unless the box beside it is "
-                                      "ticked")
+                                      "checked")
         self.remove_button.clicked.connect(self.remove)
         self.purge_box = QCheckBox("Also remove settings, history and results")
         self.purge_box.setToolTip(f"Leave nothing of the suite on this board ({SCRIPT} remove --purge). Every "
                                   "app's settings, history and results go too, with the "
-                                  "theme, which the apps share. It cannot be undone")
+                                  "theme, which the apps share, and the settings of this tool and the other "
+                                  "development apps. You cannot undo it")
         self.output = StepLog(self, "Remove suite", window.step_wrote, opens=False)   # lines while you click
         row = QHBoxLayout()
         row.addWidget(self.remove_button)
@@ -219,7 +221,7 @@ class RemovePage(QWidget):
             "<b>Remove suite</b> lists what of the suite is installed on this board and whether a test put it there "
             f"({SCRIPT} status). Then it removes {PARTS}, each with its own "
             f"uninstaller ({SCRIPT} remove). The cache of upstream versions the apps share goes too. "
-            "Settings, history and results stay. Tick <b>Also remove settings, history and results</b> to leave "
+            "Settings, history and results stay. Check <b>Also remove settings, history and results</b> to leave "
             f"nothing (<code>{SCRIPT} remove --purge</code>). Then those go too, with "
             "the theme, which the apps share. A test on a board without the suite removes what it "
             "installed when the portal closes. A board that had the suite gets its own install back then. "
@@ -339,7 +341,7 @@ class BuildIndicator(Pill):
             back = time.strftime("%H:%M", time.localtime(result.reset))
             hint = "" if result.signed_in else \
                 "\n\nSigned in with gh (gh auth login), GitHub allows 5,000 requests an hour instead of 60."
-            self.show_state("", f"{result}; looking again then.{hint}", limited=back)
+            self.show_state("", f"{result}. The tool looks again then.{hint}", limited=back)
             self.timer.start(max(BUILD_IDLE_MS, int((result.reset - time.time()) * 1000) + 5_000))
             return
         if isinstance(result, Exception):
@@ -364,7 +366,7 @@ class BuildIndicator(Pill):
             # of this one (owner, 15-11-2026: after a commit that failed, the next push showed as failed, then
             # passed once GitHub had started its runs).
             waiting = f"Pushed {self.head[:7]}: waiting for GitHub to start its runs."
-            self.show_state("running", waiting + "\n\nThe runs listed last are the commit's before it.")
+            self.show_state("running", waiting + "\n\nThe newest runs on GitHub are of an earlier commit.")
             if not self.release_window.commands.is_running():
                 ticker.show_local(waiting)
         else:
@@ -421,12 +423,12 @@ class BuildIndicator(Pill):
             value, now = f"{rate.remaining:,}", f"{rate.text}."
             color = RED if rate.remaining == 0 else ORANGE if rate.remaining < rate.limit / 10 else GREEN
         sign_in = "" if rate is not None and rate.signed_in else \
-            " Signed in with gh (gh auth login), it is 5,000 an hour instead of 60."
+            " Signed in with gh (gh auth login), you get 5,000 an hour instead of 60."
         self.rate.set_colour(color)
         self.rate.set_value(value, f"{now}\n\n"
-            "GitHub's API answers a limited number of requests an hour; answers that did not change since the last "
-            "look do not count. The limit is shared by everything on this network that asks GitHub without signing "
-            f"in.{sign_in} When none are left, nothing is broken: GitHub answers again after the time shown.")
+            "GitHub's API answers a limited number of requests an hour. Answers that did not change since the last "
+            "look do not count. Everything on this network that asks GitHub without signing in shares the limit."
+            f"{sign_in} When none are left, nothing is broken. GitHub answers again after the time shown.")
 
     def announce(self, finished: list[rp.BuildRun]) -> None:
         failed = [r for r in finished if not r.passed and not rp.superseded(r, self.runs)]
@@ -805,8 +807,8 @@ class ReleaseWindow(QMainWindow):
         # that names the step (step_wrote()).
         self.commands_tab = self.tabs.addTab(self.commands, "Commands")
         self.tabs.setTabToolTip(self.commands_tab, "Runs a command in the checkout and shows its output, with what "
-                                                   "each step wrote. Its Commands menu offers what the last step "
-                                                   "showed")
+                                                   "each step wrote. The Commands menu there offers the commands "
+                                                   "the last step showed")
         self.seen = ""                          # the checkout as last read: fingerprint()
         central = QWidget()
         lay = QVBoxLayout(central)
@@ -922,8 +924,8 @@ class ReleaseWindow(QMainWindow):
         self.withdraw_page.fill(units)
         problems = rp.bad_tags(self.root, units)
         self.bad_tags.setText("\n".join(
-            f"\u26a0 {p}: release.yml cannot build it. Delete it (git tag -d {p.split()[0]} && git push origin "
-            f":refs/tags/{p.split()[0]}), commit and push the bump, then tag again with {rp.TAG_SCRIPT} "
+            f"\u26a0 {p}. release.yml cannot build that tag. Delete it (git tag -d {p.split()[0]} && git push origin "
+            f":refs/tags/{p.split()[0]}). Commit and push the bump. Then tag again with {rp.TAG_SCRIPT} "
             f"{p.split()[0]}." for p in problems))
         self.bad_tags.setVisible(bool(problems))
         self.seen = self.fingerprint()

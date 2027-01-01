@@ -37,11 +37,11 @@ From the repository's root, with the checkout's venv ([Set up and test](https://
 
 The installer takes these options:
 
-- `--no-desktop-shortcut`
-- `--uninstall`
-- `--uninstall --purge`, which also removes the settings
+- `--no-desktop-shortcut` adds only the Start-menu entry
+- `--uninstall` removes the shortcuts and their icon
+- `--uninstall --purge` also removes the settings and the logs
 
-The installer copies nothing. The menu entry starts the app of the checkout you installed it from.
+The installer does not copy the app. The shortcuts start the app from the checkout you installed it from.
 
 How to use it: [Dashboard in the wiki](https://robertotorino.github.io/bc250-windows/development/dashboard/).
 

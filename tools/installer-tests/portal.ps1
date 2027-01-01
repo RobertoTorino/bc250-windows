@@ -228,7 +228,7 @@ $rc = Run 'log5i' @('--no-desktop-shortcut') (Join-Path $Suite 'dev\itests\insta
 Remove-Item Env:PYTHON
 Check 'Installer Tests is installed from the checkout' { $rc -eq 0 -and (Test-Path $ITests) }
 $rc = Answer 'log5a' "y`nc" @('--uninstall')
-Check 'cancel: exit 1, says so, nothing removed' { $rc -eq 1 -and (Log 'log5a') -match 'Canceled: nothing was uninstalled\.' -and -not (Test-Path $Uninstalled) -and (Test-Path (Join-Path $A $Exe)) }
+Check 'cancel: exit 1, says so, nothing removed' { $rc -eq 1 -and (Log 'log5a') -match 'Canceled\. Nothing was uninstalled\.' -and -not (Test-Path $Uninstalled) -and (Test-Path (Join-Path $A $Exe)) }
 $PortalLog = Join-Path $SuiteHome 'bc250-windows-suite'
 New-Item -ItemType Directory -Force -Path $PortalLog | Out-Null
 Set-Content -LiteralPath (Join-Path $PortalLog 'bc250-windows-suite.log') -Value 'a line' -Encoding ascii
@@ -260,7 +260,7 @@ Add-Shared
 $rc = Run 'log6b' @('--uninstall', '--all')
 Check 'without a terminal: refused, nothing removed' { $rc -ne 0 -and (Log 'log6b') -match 'needs a terminal' -and (Test-Installed 'overlay') -and (Test-Path (Join-Path $A $Exe)) }
 $rc = Answer 'log6c' 'n' @('--uninstall', '--all')
-Check 'no: canceled, nothing removed' { $rc -eq 1 -and (Log 'log6c') -match 'Canceled: nothing was uninstalled\.' -and (Test-Installed 'overlay') -and (Test-Installed 'bios') -and (Test-Path (Join-Path $A $Exe)) }
+Check 'no: canceled, nothing removed' { $rc -eq 1 -and (Log 'log6c') -match 'Canceled\. Nothing was uninstalled\.' -and (Test-Installed 'overlay') -and (Test-Installed 'bios') -and (Test-Path (Join-Path $A $Exe)) }
 Check 'the warning names every app, asked once' { (Log 'log6c') -match 'WARNING: --all removes the whole suite from this computer: Win System Overlay, Win BIOS Reader, with the portal, Board Test and Quickfix\.' -and (Log 'log6c') -match 'Are you sure' -and -not ((Log 'log6c') -match 'Uninstall Win System Overlay\?') }
 $rc = Answer 'log6d' 'y' @('--uninstall', '--all', '--purge')
 Check 'yes: exit 0, the warning says the settings go too' { $rc -eq 0 -and (Log 'log6d') -match 'WARNING: --purge removes their settings' }
@@ -268,7 +268,7 @@ Check 'every app gone with its own --purge' { -not (Test-Installed 'overlay') -a
 Check 'nothing left to name; the shared cache and the suite folders gone' { -not ((Log 'log6d') -match 'Still installed') -and -not (Test-Path $SuiteHome) -and -not (Test-Path (Join-Path $env:APPDATA 'bc250-windows-suite')) }
 Remove-Item -LiteralPath $Uninstalled
 $rc = Run 'log6e' @('--uninstall')
-Check 'nothing installed: says so' { $rc -eq 0 -and (Log 'log6e') -match 'is not installed: nothing to remove' }
+Check 'nothing installed: says so' { $rc -eq 0 -and (Log 'log6e') -match 'is not installed. There is nothing to remove' }
 
 Write-Host '== 7. the required apps bundled in the release'
 Remove-Item -Path (Join-Path $env:LOCALAPPDATA 'ran-win-*.txt')

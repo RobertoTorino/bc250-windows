@@ -200,7 +200,7 @@ class Device:
 
     def set_feature(self, data: bytes) -> None:
         if len(data) > self.size(data[0]):
-            raise ValueError(f"report 0x{data[0]:02x} is {self.size(data[0])} bytes; {len(data)} were given")
+            raise ValueError(f"report 0x{data[0]:02x} is {self.size(data[0])} bytes, but {len(data)} were given")
         buffer = ctypes.create_string_buffer(bytes(data).ljust(self.size(data[0]), b"\0"), self.size(data[0]))
         if not self.hid.HidD_SetFeature(self.handle, buffer, len(buffer)):
             raise _error(f"The controller did not take report 0x{data[0]:02x}")
@@ -225,7 +225,7 @@ class Device:
         """An output report, padded to the device's output length."""
         length = self.info.output_length or len(data)
         if len(data) > length:
-            raise ValueError(f"the output report is {length} bytes; {len(data)} were given")
+            raise ValueError(f"the output report is {length} bytes, but {len(data)} were given")
         buffer = ctypes.create_string_buffer(bytes(data).ljust(length, b"\0"), length)
         if not self._io(True, buffer, timeout_ms):
             raise OSError(0, "The controller did not take the report in time")

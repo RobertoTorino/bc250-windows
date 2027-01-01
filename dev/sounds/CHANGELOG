@@ -1,3 +1,23 @@
+Changelog: 01-01-2027 19:39:30
+
+Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes
+an icon.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Changelog: 01-01-2027 18:56:54
+
+Fixed. The README, the text behind the info symbol, three header tooltips and the note about a missing audio output
+are rewritten in shorter and plainer sentences. No label is renamed. Four facts are corrected. The text behind the info
+symbol said that PipeWire pauses the output. PipeWire is Linux's sound server, so the text now says that the audio
+output pauses. The tooltip of Preset said that only a slider turns the box to Custom. Another waveform does that too.
+The tooltip of Play said that Space plays the sound on any focused button. On Save as WAV, Space opens the save dialog.
+The README called the dashboard Nexus Dashboard for BC-250. Its name is Nexus Dashboard for Windows. Nothing the app
+does has changed. No test changed.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

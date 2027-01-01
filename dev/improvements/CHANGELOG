@@ -1,3 +1,30 @@
+Changelog: 01-01-2027 19:39:30
+
+Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes
+an icon.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Changelog: 01-01-2027 18:56:41
+
+Fixed. The text of the README and of the window is rewritten in short, plain sentences: the text behind the info
+symbol, two hints, tooltips, the question before an issue is deleted and a message. No label is renamed. These facts are
+corrected:
+
+- The README, the text behind the info symbol and the shortcuts' description said that the list has every app of the
+  suite. Some apps are not in issues.json.
+- The text behind the info symbol said that Add issue adds an issue to the chosen app. It opens a window with that app
+  filled in, where you can choose another app.
+- The question before an issue is deleted advised to mark the issue as done, also when it was done already. It also said
+  that the note is deleted when there was none.
+- The message about an issue that is gone also covers an app that is gone.
+
+Nothing the app does has changed. The test of that message has the new wording. Run install.ps1 once to renew the
+shortcuts' description.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

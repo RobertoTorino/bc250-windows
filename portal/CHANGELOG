@@ -1,3 +1,22 @@
+Changelog: 01-01-2027 20:09:00
+
+Fixed. The apps' summaries and the texts that say what an app changes on the board are rewritten in short, plain
+sentences, in `apps.toml`. The summaries match the list of apps in the wiki. No label is renamed. Corrected: the summary
+of Win Board Test said that it only reads, but tests 41 to 44 load the board, write a file or use the network when you
+start them. The summary of Win Webcam Manager said that the camera gets its driver once, but it is once per USB port.
+The summary of Win CU Unlock said that BC-250 CU Unlock's results also say which Compute Units are on, but the app reads
+that from the GPU's driver. The summary of Win Settings Manager left out the programs that start with Windows. The board
+texts of EFI Bootloader, Win Settings Manager and Win Quickfix's Virtual Controller are corrected too, as their own
+CHANGELOGs say. Nothing the portal does has changed. No test changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Fixed. The tooltip of Theme switcher and the wiki said that the theme is the look of every app. It is the look of the
+portal and Win BIOS Reader. The other apps keep their own black design.
+
 Changelog: 01-01-2027 18:54:07
 
 Fixed. `--uninstall --purge` also removes the portal's log, as each app's own `--purge` does. Checked in

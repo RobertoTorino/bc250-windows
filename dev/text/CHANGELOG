@@ -1,3 +1,26 @@
+Changelog: 01-01-2027 19:39:30
+
+Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes
+an icon.
+
+Fixed. The comment in `engine-requirements.txt` names the folder of the speech engine on Windows.
+
+Changelog: 01-01-2027 19:30:44
+
+Fixed. The README and the text of the window, its info symbol, the setup and the engine's messages are rewritten in
+short, plain sentences. No label is renamed. Corrected: the README put the speech engine in
+~/.local/share/nexus-text-to-speech/, but it goes to %LOCALAPPDATA%\bc250-windows-suite\nexus-text-to-speech\. It named
+brew install uv, but on Windows the command is winget install --id astral-sh.uv. It asked for a Python on the PATH, but
+the setup looks for one through the py launcher, and its message now says so too. The setup hint said that nothing else
+on the machine changes, but uv can also bring a Python, which it keeps outside the engine's folder. When the engine is
+still not complete after the setup, the message now also says to click Set up the speech engine again. Nothing else
+about the app has changed. No test changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

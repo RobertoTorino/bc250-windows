@@ -35,7 +35,7 @@ foreach ($installer in $Installers) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer.FullName @options *> $log
         $rc = $LASTEXITCODE
         $lines = @(Get-Content -LiteralPath $log)
-        $said = $lines.Count -eq 1 -and $lines[0] -match 'is not installed: nothing to remove\.$'
+        $said = $lines.Count -eq 1 -and $lines[0] -match 'is not installed\. There is nothing to remove\.$'
         Check "$name $line" { $rc -eq 0 -and $said }
         if (-not ($rc -eq 0 -and $said)) { $lines | ForEach-Object { Write-Host "       $_" } }
     }

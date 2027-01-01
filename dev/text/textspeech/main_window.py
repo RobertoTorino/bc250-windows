@@ -44,16 +44,16 @@ FORMAT_KEY = "format"
 DEFAULT_TEXT = "Good morning!"
 DEFAULT_FORMAT = ".ogg"
 FILTERS = {".ogg": "Ogg Vorbis (*.ogg)", ".mp3": "MP3 (*.mp3)", ".flac": "FLAC (*.flac)", ".wav": "WAV (*.wav)"}
-NO_OUTPUT = "No audio output was found, so the speech is not heard. Save as… still writes it."
+NO_OUTPUT = "The app found no audio output, so you will not hear the speech. Save as… still works."
 NO_TEXT = "Type a text first."
 WIKI = f"{SUITE_MANUAL_URL}development/dashboard/#nexus-tts"
-SETUP_HINT = ("The speech engine is not on this machine yet. Setting it up downloads about 350 MB into {folder}. "
-              "Nothing else on the machine changes.")
+SETUP_HINT = ("The speech engine is not on this machine yet. The setup downloads about 350 MB, and the engine goes to "
+              "{folder}. Windows itself stays as it is.")
 ABOUT = ("Type or paste a text, choose a voice and a speed, and click <b>Speak</b> (Ctrl+Enter). <b>Stop</b> (Esc) "
-         "ends it. The first sentence plays while the next ones are made. An empty line in the text gives a longer "
-         "pause.<br><br><b>Save as…</b> writes the speech as an Ogg Vorbis, MP3, FLAC or WAV file. You do not have "
-         "to click Speak first.<br><br>The voices are female and English, American or British, and the text must "
-         "be English too. They run on this machine, and nothing of your text leaves it.<br><br>"
+         "ends the speech. The first sentence plays while the app makes the next ones. An empty line in the text gives "
+         "a longer pause.<br><br><b>Save as…</b> writes the speech as an Ogg Vorbis, MP3, FLAC or WAV file. You do not "
+         "have to click <b>Speak</b> first.<br><br>The voices are female. They speak American or British English, so "
+         "the text must be English too. The voices run on this machine, and nothing of your text leaves it.<br><br>"
          f"More in <a href='{WIKI}'>the wiki</a>.")
 
 
@@ -228,7 +228,7 @@ class MainWindow(QMainWindow):
         """The engine ended by itself: said, and Speak starts it again."""
         self.current = self.finished = self.save_after = None
         self.player.stop()
-        self.state.set_status("Stopped", "bad", "The speech engine ended. Speak starts it again")
+        self.state.set_status("Stopped", "bad", "The speech engine stopped. Speak starts it again")
         self.statusBar().showMessage("The speech engine stopped. Speak starts it again.")
         self.update_controls()
 
@@ -385,7 +385,8 @@ class MainWindow(QMainWindow):
                 self.setup_output.appendPlainText("The speech engine is set up.")
                 self.start_engine()
             else:
-                self._setup_failed("The speech engine is still not complete.")
+                self._setup_failed("The speech engine is still not complete. "
+                                   "Click Set up the speech engine to try again.")
             return
         command = self.setup_steps.pop(0)
         self.setup_output.appendPlainText(private("$ " + " ".join(command)))

@@ -226,7 +226,7 @@ def _fetch(url: str, opener=urllib.request.urlopen) -> object:
                 except (TypeError, ValueError):
                     until = ""
                 raise OSError(f"its hourly limit is used up{until}" + ("" if signed else
-                              ". Signed in with gh (gh auth login) it is 5,000 requests an hour instead of 60")
+                              ". Sign in with gh auth login to get 5,000 requests an hour instead of 60")
                               ) from None
             raise
     raise OSError("no answer")              # not reached: the unsigned request returns or raises
@@ -307,7 +307,7 @@ def check_github(entry: dict, fetch: Fetch = _fetch, checkout: Path = CHECKOUT) 
     if newer(entry["compare"], latest, app["pin"]):
         updates = (Update(f"{name} on GitHub", app["version"], tag),)
         move = move_step(entry, checkout)
-        note = (f"A newer nightly is out. Install in {app['name']} puts it in." if entry.get("newest") else
+        note = (f"A newer nightly is out. Install in {app['name']} installs it." if entry.get("newest") else
                 f"A newer build is out. It comes with a release of {app['name']}, after a test on a board.")
     return Source(key, name, updates, note=note, group="emulators", about=_github_about(entry, latest),
                   links=_github_links(entry, latest) + also_link, move=move,
@@ -328,11 +328,16 @@ def _github_links(entry: dict, latest: dict) -> tuple[tuple[str, str], ...]:
 def _github_about(entry: dict, latest: dict) -> str:
     app = entry["apps"][0]
     page = str(latest.get("html_url") or f"https://github.com/{app['repo']}/releases")
+    name, tested = escape(app["name"]), escape(app["version"])
+    builds = (f"{name} installs the newest nightly. The build it was tested with on a board is {tested}."
+              if entry.get("newest") else
+              f"{name} installs the build it was tested with on a board: {tested}. A newer build comes with a "
+              "release of the app, after a test on a board.")
     return (f"<p>{escape(entry['what'][0].upper() + entry['what'][1:])}.</p>"
-            f"<p>{escape(app['name'])} installs the build it was tested with on a board: {escape(app['version'])}. "
-            f"A newer build comes with a release of the app, after a test on a board. Nothing is installed from "
-            f"here.</p><p><b>Move pin</b> shows when a newer build is out. It runs tools/move_pin.py, which writes "
-            f"the newest build into the app's emulator.py in this checkout and adds the CHANGELOG entry.</p>"
+            f"<p>{builds} Nothing is installed from "
+            f"here.</p><p><b>Move pin</b> shows when a newer build is out. It runs tools/move_pin.py. The "
+            f"tool writes the newest build into the app's emulator.py in this checkout. It also adds the CHANGELOG "
+            f"entry.</p>"
             f"<p><a href=\"{escape(page)}\">The release on GitHub</a></p>")
 
 
@@ -468,15 +473,15 @@ def _named_once(source: Source, named: dict) -> Source:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="nexus_deps.upstreams", description="catalogs/upstreams.json, in sync with "
-                                     "the portal's apps.toml")
+    parser = argparse.ArgumentParser(prog="nexus_deps.upstreams", description="check that catalogs/upstreams.json is "
+                                     "in line with the portal's apps.toml and the emulator managers' emulator.py")
     parser.add_argument("--write", action="store_true", help="write the synced catalog")
     args = parser.parse_args(argv)
     if args.write:
         print("upstreams.json " + ("updated" if write() else "was in sync"))
         return 0
     stale = dump(sync(load())) != CATALOG.read_text(encoding="utf-8")
-    print("upstreams.json is stale: run dev\\deps\\run.ps1 --sync-upstreams" if stale else "upstreams.json in sync")
+    print("upstreams.json is stale. Run dev\\deps\\run.ps1 --sync-upstreams" if stale else "upstreams.json in sync")
     return 1 if stale else 0
 
 

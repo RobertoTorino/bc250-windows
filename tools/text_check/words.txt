@@ -378,3 +378,10 @@ powercfg
 Cygwin
 Nefarius
 Brăila
+liblzma
+Saira
+D-Ogi
+gcc
+binutils
+gnu-efi
+mtools

@@ -1,3 +1,29 @@
+Changelog: 01-01-2027 19:39:30
+
+Fixed. Closing the window during a check also stops the LanguageTool that the check started. On Windows it could stay
+running. Tested in `test_main_window.py`.
+
+Changelog: 01-01-2027 19:30:32
+
+Fixed. The README and the text of the window are rewritten in short, plain sentences: the text behind the info symbol,
+two tooltips, the line about podman and the line about the download. No label is renamed. These facts are corrected:
+
+- The README said that the installer copies nothing. It does not copy the app, but it writes an icon.
+- The README said that each problem has a suggestion. Some problems have none.
+- The README and the text behind the info symbol said that the app lists the files. It lists only the files with
+  problems.
+- The text behind the info symbol named the wiki, the READMEs and the apps' windows as all the text that the check
+  reads. They are now examples, because the check also reads the portal's texts and the scripts' messages.
+- The text behind the info symbol said that LanguageTool runs in WSL on Windows. It does so only when Windows has no
+  podman.
+
+Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

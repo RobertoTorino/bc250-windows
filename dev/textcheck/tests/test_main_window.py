@@ -6,6 +6,7 @@ real tool."""
 from __future__ import annotations
 
 import textwrap
+import time
 
 from PyQt6.QtWidgets import QApplication
 
@@ -162,6 +163,23 @@ def test_a_broken_json_file_is_a_failure(tmp_path):
     settle(window)
     assert window.state.text() == "Failed"
     window.close()
+
+
+def test_closing_during_a_check_stops_the_languagetool_it_started(tmp_path):
+    window = open_window(tmp_path)
+    window.tool.write_text(window.tool.read_text().replace(
+        'if "--json" in args', 'import time; time.sleep(60 * ("--json" in args))\nif "--json" in args', 1))
+    window.check([])
+    assert window.process.waitForStarted(20000)
+    until = time.monotonic() + 20
+    while not (tmp_path / "args.log").exists() and time.monotonic() < until:
+        time.sleep(0.05)
+    window.close()
+    while len(calls(tmp_path)) < 2 and time.monotonic() < until:
+        time.sleep(0.05)
+    started, stopped = calls(tmp_path)
+    name = started.split("--container ")[1]
+    assert name and stopped == f"--server stop --container {name}"
 
 
 def test_start_and_stop_run_the_tools_server_and_look_again(tmp_path):

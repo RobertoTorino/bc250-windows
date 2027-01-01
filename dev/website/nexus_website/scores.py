@@ -152,11 +152,12 @@ def geekbench_part(geekbench: dict) -> str:
                      + ("as fast as our start" if sign(change) == "0%" else f"{sign(change)} against our start") + "</strong>")
     good, bad = f'<b style="color:{UP_INK}">Green</b>', f'<b style="color:{DOWN_INK}">Orange</b>'
     words = (f"{good} became faster with the new driver. {bad} became slower. The line in the middle is our start." if newer else
-             f"{good} is what the BC&#8209;250 is good at: more points than its total score. {bad} is its weak side: fewer points. "
+             f"{good} is what the BC&#8209;250 is good at. Those tests have more points than its total score. "
+             f"{bad} is its weak side. Those tests have fewer points. "
              "A new driver can move every peak.")
     name, _, version = geekbench["name"].partition("bench")
     return (f'<section class="geekbench"><div class="inner top"><div><h2>{escape(name)}<em>bench{escape(version)}</em></h2>'
-            "<p>3DMark draws a game. Geekbench lets the GPU <b>calculate</b>, as programs for photos and video do.</p></div>"
+            "<p>3DMark draws a scene, as a game does. Geekbench lets the GPU <b>calculate</b>, as photo and video programs do.</p></div>"
             f'<div class="total"><b>{total:,}</b><span>points in {escape(geekbench["api"])}</span><small>{spread(runs)}</small>{against_start}</div></div>'
             + peaks(found, f'{geekbench["name"]}: each test')
             + f'<div class="inner"><p class="words">{words} Every score is the average of {len(runs)} runs.</p></div></section>\n')
@@ -179,8 +180,8 @@ def shader_part(ms: float, picture: str) -> str:
                  [(f"{ms:.0f} ms", "big"), ("for one new shader", "small")], 80, marks=[(FRAME_MS, "var(--ink)")])
     return (f'<div class="shader" style="--picture:url(images/scenes/{picture}.webp)">{gauge}<div><h2>Shaders</h2><p>A shader is a small program for the GPU. The first time a game uses '
             'one, <b>the driver must translate it, and the game waits.</b> That is the short stutter in a new area.</p>'
-            f'<p>At 60 fps, a picture lasts {FRAME_MS:.1f} ms: the white mark. So one new shader of our test costs {cost}. After that, '
-            'it comes from the shader cache on the SSD.</p></div></div>')
+            f'<p>At 60 fps, a picture lasts {FRAME_MS:.1f} ms. The white mark shows that time. One new shader of our test costs {cost}. '
+            'After that, the shader comes from the shader cache on the SSD.</p></div></div>')
 
 
 def page(scores: Scores, nav: str, runs: str = "", powered: str = "", foot: str = "") -> str:
@@ -208,9 +209,9 @@ def page(scores: Scores, nav: str, runs: str = "", powered: str = "", foot: str 
 {powered}</div>{large}</div></div></header>
 <main class="inner trend" style="--c:{color}"><div class="rivals">{cards}</div>
 <p class="keys">{keys}</p>
-<p class="foot">Every ring goes to {top} points. A higher score is faster: 100 points is 1 frame per second. The blue mark on a ring is the BC&#8209;250, the average of {len(scores.mark["runs"])} runs. The other cards have the middle score of all 3DMark users, as <a href="{UL}">UL Solutions</a>, the developer of 3DMark, shows it, read on {escape(scores.mark["read"])}.</p></main>
+<p class="foot">Every ring goes to {top} points. A higher score is faster, and 100 points is 1 frame per second. The blue mark on a ring is the BC&#8209;250, with the average of {len(scores.mark["runs"])} runs. The other cards have the middle score of all 3DMark users. We read it on {escape(scores.mark["read"])} from <a href="{UL}">UL Solutions</a>, the developer of 3DMark.</p></main>
 {geekbench}<div class="wave">{runs}</div>
-<main class="inner trend" style="--c:{color}"><div class="chart"><h2>Our own tests</h2><p class="how">Each test keeps one part of the driver busy. Our start is 100%. A new driver fills the ring further, or less far. The pictures are the tests themselves, with stronger colors for the first one.</p></div>
+<main class="inner trend" style="--c:{color}"><div class="chart"><h2>Our own tests</h2><p class="how">Each test keeps one part of the driver busy. Our start is 100%. A faster driver fills the ring further, and a slower one less far. The pictures show the tests themselves. The first one has stronger colors.</p></div>
 <div class="scenes">{scenes}</div>
 {shader_part(scores.shader_ms, scores.scenes[-1]["picture"])}
 </main>{foot}"""

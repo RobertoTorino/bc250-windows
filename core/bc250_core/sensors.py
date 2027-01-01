@@ -530,10 +530,10 @@ class DriverTool:
             done = self.run([str(self.cli), *args], capture_output=True, text=True, timeout=DRIVER_TIMEOUT,
                             check=False, creationflags=NO_WINDOW)
         except (OSError, subprocess.SubprocessError) as error:
-            applog.once(f"The GPU driver's tool gave no values: {type(error).__name__}.")
+            applog.once(f"The GPU driver's tool gave no values. {type(error).__name__}.")
             return []
         if done.returncode:
-            applog.once(f"The GPU driver's tool gave no values: exit code {done.returncode}.")
+            applog.once(f"The GPU driver's tool gave no values. It ended with exit code {done.returncode}.")
             return []
         return (done.stdout or "").splitlines()
 

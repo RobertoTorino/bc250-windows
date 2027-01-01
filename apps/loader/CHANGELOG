@@ -1,3 +1,8 @@
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 01-01-2027 18:25:29
 
 Fixed. The app's wiki chapter, its README and the text in its window and log lines were rewritten to the suite's

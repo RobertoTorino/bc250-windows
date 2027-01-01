@@ -794,19 +794,19 @@ def withdraw_commands(tag: str, reason: str, now: datetime.datetime | None = Non
     date = amsterdam_now(now).strftime("%d-%m-%Y")
     notes = f"Withdrawn on {date}: {reason.strip()} Do not install this release."
     test = [
-        "# 2. Test it on a BC-250 with the app installed: Test withdrawal on this tab (check-release.ps1 local).",
-        "#    The portal must show the app as \"App not available\" and remove it. Take back undoes the mark after",
-        "#    a test.",
+        "# 2. Test it on a BC-250 with the app installed. Press Test withdrawal on the Retract app tab",
+        "#    (check-release.ps1 local). The portal must show the app as \"App not available\" and remove it.",
+        "#    Take back undoes the mark after a test.",
     ]
     return "\n".join([
-        "# 1. Mark the release withdrawn on GitHub (it stays; a pre-release is offered by no update check):",
+        "# 1. Mark the release withdrawn on GitHub. It stays there as a pre-release. No update check offers it then.",
         f"gh release edit {tag} --prerelease --title {shlex.quote('Withdrawn: ' + tag)} "
         f"--notes {shlex.quote(notes)}",
         "",
         *test,
         "",
-        "# 3. Then a portal release (the release tab, from Commit your changes: its Commit bumps the portal): it lists",
-        "#    the withdrawal in its CHANGELOG entry.",
+        "# 3. Then release the portal on the release tab, from Commit your changes. Its Commit bumps the portal.",
+        "#    The portal's CHANGELOG entry lists the withdrawal.",
     ])
 
 
@@ -1009,7 +1009,7 @@ def token_warning(token: str) -> str:
         return ""
     return ("The GitHub token on this machine is a gh login or a classic token. It reaches every repository of "
             "your account, not just this one. A fine-grained token for just this repository limits what someone "
-            "with this account can do. Make one on github.com under Settings, Developer settings, Fine-grained tokens.")
+            "with this account can do. Make one on GitHub under Settings, Developer settings, Fine-grained tokens.")
 
 
 def github_get(url: str, etag: str = "") -> tuple[object | None, str, RateInfo | None]:
@@ -1415,7 +1415,7 @@ def main() -> int:
 
 def list_units(units: list[Unit]) -> None:
     for problem in bad_tags(CHECKOUT, units):
-        print(f"WARNING: {problem}: delete the tag and tag the commit with the bump ({TAG_SCRIPT})", file=sys.stderr)
+        print(f"WARNING: {problem}. Delete the tag, then tag the commit with the bump ({TAG_SCRIPT}).", file=sys.stderr)
     for u in units:
         since = "never released" if u.last_tag is None and u.kind != "core" else \
             f"{u.commits} commits since {u.last_tag}" if u.last_tag else ""

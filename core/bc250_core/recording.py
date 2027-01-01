@@ -116,8 +116,8 @@ def grabber(which: Callable[[str], str | None] = shutil.which, run: Run = subpro
     """The ffmpeg to record with: on the PATH and able to read the screen with gdigrab. RecordingError otherwise."""
     ffmpeg = find_ffmpeg(which)
     if GRABBER not in devices(ffmpeg, run):
-        raise RecordingError(f"This ffmpeg cannot read the screen: it has no {GRABBER}. Install a full build of "
-                             "ffmpeg.")
+        raise RecordingError(f"This ffmpeg cannot read the screen, because it has no {GRABBER}. Install a full build "
+                             "of ffmpeg.")
     return ffmpeg
 
 

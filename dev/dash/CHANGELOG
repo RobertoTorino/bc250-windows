@@ -1,3 +1,27 @@
+Changelog: 01-01-2027 19:39:30
+
+Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes
+an icon.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Fixed. When a local app stops with an error, the message shows its log's path without your user name. The wiki's gray
+entry Shortcut to Desktop no longer calls the wiki an installed app. Tested in `test_main_window.py`.
+
+Changelog: 01-01-2027 18:58:37
+
+Fixed. The text of the dashboard's window, its video tour and icon dialogs, its installer's shortcut and its README is
+rewritten in short, plain sentences. No label is renamed. Corrected: the window said that the portal's tour runs about
+four minutes, but with the voice it runs about six. The tiles of the video tours named only 1080p and 4K, and the
+dialogs offer 1440p too. The hint beside Size said that 1080p is for the wiki, but the wiki's copy is always 720p. The
+README did not say that --uninstall --purge also removes the logs. The shortcut's description spoke of the suites, but
+the dashboard works on the one suite of its checkout. Nothing the app does has changed. Changed tests:
+test_a_shortcut_that_cannot_be_made_is_grayed_and_says_why and
+test_without_git_bash_the_dialog_says_what_to_install.
+
 Changelog: 01-01-2027 17:13:24
 
 Added. A right click on a tile, or the Menu key, opens its menu: Open, and Shortcut to Desktop. The shortcut is the one a development app's own `install.ps1` makes, so it starts the app from the checkout without a terminal. The entry is gray for the tools that open inside the dashboard, for the apps under Test local apps and for a shortcut that is there already.

@@ -9,12 +9,13 @@
     bc250-windows-suite\Logwatch Service in Program Files. It makes the folder bc250-windows-suite\logwatch in
     ProgramData for the logs. It adds a Windows service, Logwatch Service, with a task that tells you when the service
     failed. The service starts with Windows, runs with all rights and changes nothing it reads. It reads the GPU
-    driver's log, Windows' events and crash reports, the start log of EFI Bootloader's program, the apps' logs and the
-    logs of some other programs. While you are signed in, it also runs a small helper with your own rights, which sees
-    what happens to the windows, the screen and the devices. Turn off removes the service, its helper, the task and the
-    copy, and keeps the logs. Turn on and Turn off need an administrator's
-    approval. Windows asks again at each update of the app, so the service gets the new version too. The service stays
-    after a restart or a power off. The app writes nothing to the BIOS, the CMOS or the EFI partition. Uninstalling the app removes the service.
+    driver's log, Windows' events and crash reports, and the apps' logs. It also reads the start log of EFI
+    Bootloader's program and the logs of some other programs. While you are signed in, it also runs a small helper with
+    your own rights. The helper sees what happens to the windows, the screen and the devices. Turn off removes the
+    service, its helper, the task and the copy. The logs stay. Turn on and Turn off need an administrator's approval.
+    Windows asks again at each update of the app, so the service gets the new version too. The service stays after a
+    restart or a power off. The app writes nothing to the BIOS, the CMOS or the EFI partition. Removing the app removes
+    the service too.
 
 Logwatch Manager keeps a record of what happens on your **AMD BC-250**. After a freeze or a crash, you can still read
 what happened just before it. The app keeps these logs on the disk, and searches them all at once:

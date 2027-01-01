@@ -95,9 +95,9 @@ def tool_advice(tool: ExternalTool, installed: frozenset[str], apps: dict[str, A
             f"{' <b>(required)</b>' if source.need == 'required' else ''}" for source in sources]
     how = f" winget installs it: <code>winget install --id {escape(tool.winget)}</code>." if tool.winget else ""
     if len(rows) == 1:
-        return f"<b>Advice:</b> {lead} to be able to use {rows[0]}{how}"
+        return f"<b>Advice:</b> {lead} to use {rows[0]}{how}"
     items = "".join(f"<li>{row}</li>" for row in rows)
-    return f"<b>Advice:</b> {lead} to be able to use:<ul style='margin:0;'>{items}</ul>{how.strip()}"
+    return f"<b>Advice:</b> {lead} to use:<ul style='margin:0;'>{items}</ul>{how.strip()}"
 
 
 def package_advice(result: DependencyStatus, apps: dict[str, App]) -> str:
@@ -107,8 +107,8 @@ def package_advice(result: DependencyStatus, apps: dict[str, App]) -> str:
     for env in result.missing + result.unmet:
         users = escape(_names(_app_name(owner, apps) for owner in env.owners))
         if is_program(env.environment):             # the program carries it: only a release of the app changes it
-            parts.append(f"{users} carries {name} in its program. A release of {users} with the {name} it needs "
-                         "brings it, from the portal.")
+            parts.append(f"{users} carries {name} in its program. A release of {users} from the portal "
+                         f"brings the {name} it needs.")
             continue
         parts.append(f"Fix installs {name} in {escape(_short_path(env.environment))}, which {users} needs. "
                      "Installing the app again from the portal does too.")
@@ -126,14 +126,14 @@ def package_advice(result: DependencyStatus, apps: dict[str, App]) -> str:
             fixed = max(fixes[env.version], key=release)
             parts.append(f"{escape(fixed)} fixes the known vulnerabilities of {name} {escape(env.version)}, but "
                          f"{escape(_app_name(owner, apps))} accepts only {escape(specifiers[owner])}. Fix cannot "
-                         f"install it: a version of {escape(_app_name(owner, apps))} that accepts it has to come "
+                         f"install it. A version of {escape(_app_name(owner, apps))} that accepts it has to come "
                          "first.")
         if not refusing and is_program(env.environment):
             fixed = max(fixes[env.version], key=release)
             owners = escape(_names(_app_name(owner, apps) for owner in env.owners))
             parts.append(f"{escape(fixed)} fixes the known vulnerabilities of {name} {escape(env.version)}. "
-                         f"{owners} carries {name} in its program, so a release of {owners} with {escape(fixed)} or "
-                         "newer brings the fix, from the portal.")
+                         f"{owners} carries {name} in its program. A release of {owners} from the portal with "
+                         f"{escape(fixed)} or newer brings the fix.")
         elif not refusing:
             users.setdefault(env.version, []).extend(_app_name(owner, apps) for owner in env.owners)
     for version, names in users.items():
@@ -149,7 +149,7 @@ def needs_update_text(result: DependencyStatus, apps: dict[str, App]) -> str:
     reasons = []
     specifiers = {source.owner: source.specifier for source in result.dependency.sources}
     for env in result.needs_update:
-        reasons.extend(f"{_app_name(owner, apps)} needs {specifiers[owner]}, installed is {env.version}."
+        reasons.extend(f"{_app_name(owner, apps)} needs {specifiers[owner]}. Installed is {env.version}."
                        for owner in env.outdated)
         if env.fixes:
             fixed = max((vuln.fixed for vuln in env.fixes), key=release)
@@ -162,8 +162,8 @@ def about_text(item: Dependency | ExternalTool, apps: dict[str, App]) -> str:
     parts = [f"<p>{escape(item.description)}</p>"]
     if isinstance(item, ExternalTool):
         if item.root:
-            parts.append(f"<p>{NEEDS_ROOT} It does its work only with an administrator's rights. Windows asks "
-                         "before it runs.</p>")
+            parts.append(f"<p>{NEEDS_ROOT} It works only with an administrator's rights. Windows asks before it "
+                         "runs.</p>")
         rows = "".join(f"<li><b>{escape(_app_name(source.owner, apps))}</b> ({source.need}): "
                        f"{escape(source.usage)}</li>" for source in item.sources)
         commands = ", ".join(item.executables) or ", ".join(item.locations)
@@ -202,7 +202,7 @@ class _Card(QFrame):
         title_row.addWidget(self.about_button)
         if isinstance(item, ExternalTool) and item.root:
             root = QLabel(NEEDS_ROOT)
-            root.setToolTip("It does its work only with an administrator's rights. Windows asks before it runs.")
+            root.setToolTip("It works only with an administrator's rights. Windows asks before it runs.")
             title_row.addWidget(root)
         if isinstance(item, Dependency):
             self.cve = QLabel(CVE_UNKNOWN)
@@ -311,20 +311,20 @@ class DependencyCard(_Card):
             self.status.set_status("Not needed", "neutral", "No installed app uses this package.")
         elif result.missing:
             owners = _names([_app_name(owner, apps) for env in result.missing for owner in env.owners])
-            self.status.set_status("Missing", "bad", f"Not in the environment of {owners}. Fix installs it.")
+            self.status.set_status("Missing", "bad", f"Missing in {owners}. The advice below says how to get it.")
         elif result.needs_update:
             self.status.set_status("Needs update", "bad", needs_update_text(result, apps))
         elif result.unmet:
             self.status.set_status("Wrong version", "bad", "An installed version does not meet the app's "
-                                   "requirement. Fix installs one that does.")
+                                   "requirement. The advice below says how to get one that does.")
         elif result.vulnerabilities:
-            self.status.set_status("Vulnerable", "bad", "An installed version has known vulnerabilities. They "
-                                   "are listed below.")
+            self.status.set_status("Vulnerable", "bad", "An installed version has known vulnerabilities. The "
+                                   "list is below.")
         elif result.error:
             self.status.set_status("Check failed", "bad", result.error)
         elif result.update_available:
-            self.status.set_status("Update available", "warn", f"PyPI has {result.latest}. The apps update it "
-                                   "when you install them again. Newer versions are tested with an app release."
+            self.status.set_status("Update available", "warn", f"PyPI has {result.latest}. A newer version "
+                                   "comes with a release of the app that is tested with it."
                                    + move)
         elif result.latest:
             self.status.set_status("Up to date", "ok", f"PyPI: {result.latest}.")
@@ -342,7 +342,7 @@ class DependencyCard(_Card):
         else:
             self.cve.setText(CVE_UNKNOWN)
             self.cve.setToolTip(f"The vulnerability check failed: {result.cve_error}" if result.cve_error else
-                                "Not installed for any installed app, so there is nothing to check.")
+                                "No installed app has this package, so there is nothing to check.")
         rows = "".join(
             f"<li><a href='{escape(vuln.url, quote=True)}'>{escape(vuln.id)}</a> in {escape(version)}"
             f"{': ' + escape(vuln.summary) if vuln.summary else ''}"
@@ -394,7 +394,7 @@ class ExternalToolCard(_Card):
                 "The wiki chapter linked below says how to install it."))
         elif need == "optional":
             self.status.set_status("Not installed", "info", "Optional. The apps work without it and use it when "
-                                   "it is there. The app's wiki chapter (linked below) says how to install it.")
+                                   "it is there. The wiki chapter linked below says how to install it.")
         else:
             self.status.set_status("Not needed", "neutral", "No installed app uses it.")
         found = _short_path(result.path) if result.path else "not found"
@@ -471,7 +471,10 @@ class SystemCard(QFrame):
         move = source.move if not source.error else None
         self.move_button.setVisible(move is not None)
         if move is not None:
-            self.move_button.setToolTip(f"Runs, after asking: python tools/move_pin.py {move.command[-1]}")
+            self.move_button.setToolTip(f"Runs, after asking: python tools/move_pin.py {' '.join(move.command[2:])}")
+            if "--install" in move.command:                 # speedtest: in the checkout and on this computer
+                self.move_button.setText("Update")
+                self.move_button.setAccessibleName(f"Update {source.name}")
             self.move_button.clicked.connect(lambda _checked=False: update(move))
         if not source.checked:
             self.status.set_status("On the device", "neutral", "A program cannot check this. The i says where to look.")
@@ -479,7 +482,10 @@ class SystemCard(QFrame):
             self.status.set_status("Check failed", "bad", source.error)
             self.text.setText(escape(f"Could not be checked: {source.error}"))
         elif source.manual:
-            self.status.set_status("By hand", "warn", "Nexus Dependencies does not install this. "
+            if move is not None and "--install" in move.command:
+                self.status.set_status("1 update", "warn", "Update installs it.")
+            else:
+                self.status.set_status("By hand", "warn", "Nexus Dependencies does not install this. "
                                    "The i beside the name says how."
                                    + (" Move pin puts the newest build in this checkout." if move else ""))
             rows = "".join(f"<li>{escape(update_row(item))}</li>" for item in source.updates)
@@ -487,7 +493,7 @@ class SystemCard(QFrame):
         elif source.updates:
             count = len(source.updates)
             self.status.set_status(f"{count} update{'s' if count != 1 else ''}", "warn",
-                                   "Update installs them")
+                                   "Update installs them.")
             rows = "".join(f"<li>{escape(update_row(item))}</li>" for item in source.updates[:self.SHOWN])
             rest = source.updates[self.SHOWN:]
             more = (f"<p style='margin:0;'>And {len(rest)} more: "
@@ -541,10 +547,11 @@ def _command(step: Step) -> str:
 def confirm_text(plan: Plan) -> str:
     """The question Fix asks before it runs anything: each step with its command."""
     rows = "".join(f"<li><b>{escape(step.title)}</b><br>{_command(step)}</li>" for step in plan.steps)
-    text = f"<p>Fix runs these commands, one after the other:</p><ul>{rows}</ul>"
+    text = f"<p>Run these commands now?</p><ul>{rows}</ul><p>They run one after the other.</p>"
     if plan.manual:
-        text += f"<p>Not by Fix: {escape(_names(plan.manual))}. Each app's manual says how to install them.</p>"
-    return text + "<p>Run them now?</p>"
+        text += (f"<p>Fix cannot install these: {escape(_names(plan.manual))}. Each app's wiki chapter says how to "
+                 "install them.</p>")
+    return text
 
 
 class ConfirmDialog(QDialog):
@@ -694,7 +701,7 @@ class FixDialog(QDialog):
     def _end(self) -> None:
         self.buttons.setEnabled(True)
         if self.failed:
-            text = f"<span style='color:{RED}; font-weight:700;'>{escape(self.failed.title)} failed</span>; see below."
+            text = f"<span style='color:{RED}; font-weight:700;'>{escape(self.failed.title)} failed.</span> See below."
         else:
             text = f"<span style='color:{GREEN}; font-weight:700;'>Done.</span>"
         self.status.setText(text)
@@ -759,8 +766,8 @@ class DependencyWindow(QMainWindow):
         # Refresh: a button the size of the boxes beside it, in words like Fix (owner, 15-12-2026: the icon was a blob)
         self.check_button = QPushButton("Refresh")
         self.check_button.setAccessibleName("Refresh")
-        self.check_button.setToolTip("Check again: the machine's updates, the apps, their "
-                                     "packages and tools, and ask PyPI")
+        self.check_button.setToolTip("Check the machine's updates, the apps, and their packages and tools "
+                                     "again. This also asks PyPI")
         self.check_button.setMinimumWidth(120)
         self.check_button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         box_style = (surface_style(selector="QPushButton", theme=current_theme())     # a box like those beside it
@@ -782,7 +789,7 @@ class DependencyWindow(QMainWindow):
         root.addLayout(header)
         about = QHBoxLayout()
         suite_name = escape(SUITE_NAME)
-        about.addWidget(hint_label(f"This machine's updates and the {suite_name}'s apps on it."), 1)
+        about.addWidget(hint_label(f"The updates for this machine, and what the {suite_name}'s apps need on it."), 1)
         about.addWidget(InfoButton(
             "<p><b>System</b> shows what is newer on this machine:</p><ul>"
             "<li>the programs the suite uses that winget can upgrade</li>"
@@ -791,15 +798,16 @@ class DependencyWindow(QMainWindow):
             "<p><b>Update</b> on a card installs that source's updates.</p>"
             "<p>Nexus Dependencies checks each app's Python packages in the environment that app runs in. It "
             "compares them with PyPI. It looks them up in OSV.dev for known vulnerabilities (CVE). It also checks "
-            "that the "
-            "external tools are there.</p>"
-            "<p><b>Fix</b> installs what is missing or must be updated:</p><ul>"
-            "<li>Python packages, with pip into the app's own environment</li>"
+            "that the external tools are there.</p>"
+            "<p><b>Fix</b> installs these:</p><ul>"
             "<li>a missing tool an installed app needs, with winget, when winget has it</li>"
             "<li>the machine's updates</li></ul>"
             "<p>Fix shows every command first and asks.</p>"
-            "<p>Fix leaves optional tools out. Each app's wiki chapter says how to install them. Click the "
-            "information button beside a name for what it is.</p>", "What Nexus Dependencies checks and fixes"))
+            "<p>An installed app carries its Python packages in its program. Fix does not change those. A release of "
+            "the app brings newer ones.</p>"
+            "<p>Fix leaves optional tools out. Each app's wiki chapter says how to install them. To see what "
+            "something is, click the information button beside its name.</p>",
+            "What Nexus Dependencies checks and fixes"))
         root.addLayout(about)
 
         content = QWidget()
@@ -1026,7 +1034,7 @@ class DependencyWindow(QMainWindow):
         if plan:
             self.fix_button.setToolTip("Fix: " + "; ".join(step.title for step in plan.steps))
         elif plan.manual:
-            self.fix_button.setToolTip(f"Nothing Fix can install. By hand: {_names(plan.manual)}.")
+            self.fix_button.setToolTip(f"Fix can install nothing here. Install these by hand: {_names(plan.manual)}.")
         else:
             self.fix_button.setToolTip("Nothing to fix.")
 

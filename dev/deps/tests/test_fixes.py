@@ -89,12 +89,12 @@ def test_a_package_an_installed_program_carries_is_no_step_and_its_app_release_b
                                                           vulnerabilities=(vuln,)),))
     assert not plan(result([status]))
     advice = package_advice(status, load_apps(SAMPLE))
-    assert ("Win shadPS4 Manager carries cryptography in its program, so a release of Win shadPS4 Manager with "
-            "46.0.1 or newer brings the fix") in advice
+    assert ("Win shadPS4 Manager carries cryptography in its program. A release of Win shadPS4 Manager from the portal "
+            "with 46.0.1 or newer brings the fix.") in advice
     assert "Update cryptography" not in advice
     missing = DependencyStatus(crypto, (EnvironmentVersion(str(program), ("shadps4",), ""),))
     assert not plan(result([missing]))
-    assert "A release of Win shadPS4 Manager with the cryptography it needs brings it" in package_advice(
+    assert "A release of Win shadPS4 Manager from the portal brings the cryptography it needs." in package_advice(
         missing, load_apps(SAMPLE))
 
 

@@ -25,8 +25,8 @@ REQUIREMENTS = ROOT / "engine-requirements.txt"
 UV_PYTHON = "3.13"                      # the Python uv brings: the newest one onnxruntime has wheels for
 PYTHONS = ("3.13", "3.12", "3.11", "3.10")    # asked of the py launcher, newest first
 PACKAGES = ("kokoro_onnx", "soundfile", "msvc_runtime")   # the last: Microsoft's runtime, which onnxruntime needs
-NO_PYTHON = ("The speech engine needs uv, or a Python from 3.10 to 3.13. This machine has neither. Run winget "
-             "install --id astral-sh.uv, then click Set up the speech engine again.")
+NO_PYTHON = ("The speech engine needs uv, or a Python from 3.10 to 3.13 that the Python launcher knows. The app "
+             "found neither. Run winget install --id astral-sh.uv, then click Set up the speech engine again.")
 
 
 class SetupError(Exception):

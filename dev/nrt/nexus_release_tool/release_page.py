@@ -49,8 +49,8 @@ RUNS = "#2f5d7c"                       # dark blue: the whole pill of the step t
 # read as "push again"): what runs, and that its output is on the Commands tab.
 RUNNING = {
     "pull": "git pull runs. Its output is on the Commands tab.",
-    "commit": "Committing: the version and manifest checks run first, after the list of wiki sections to read "
-              "again. Their output is on the Commands tab.",
+    "commit": "The commit runs. First comes the list of wiki sections to read again, then the version and manifest "
+              "checks. The output is on the Commands tab.",
     "ci": "Run CI again asks GitHub to start the failed jobs again. The output is on the Commands tab.",
     "push": "Pushing. git push runs. The output is on the Commands tab. The step is done when it ends.",
     "start": "The tool commits the release, pushes it and starts it on GitHub. The output is on the Commands tab.",
@@ -138,8 +138,8 @@ PILLS = (
      f"Stage every change and new file and commit them, after the version and manifest checks. The commit's message "
      f"is \"{DEFAULT_MESSAGE}\""),
     ("push_button", ("push",), "Push", "Your commits",
-     "Push your commits to GitHub. What GitHub has that this checkout lacks comes in under them first. Then CI's "
-     "jobs run here"),
+     "Push your commits to GitHub. What GitHub has that this checkout lacks comes in under them first. Then CI "
+     "runs on GitHub"),
     ("ci_box", ("ci",), "CI passes", "Nothing to press",
      "Nothing to press. This step waits until GitHub's CI passed on the commit you pushed"),
     ("rerun_ci_button", ("ci",), "Run CI again", "CI on GitHub",
@@ -151,8 +151,8 @@ PILLS = (
      "Stop the release on GitHub (gh run cancel). This is safe until a portal is published, because the portals see "
      "only portal tags"),
     ("resume_button", ("run",), "Resume run", "The failed jobs",
-     "Start the jobs that failed or were stopped again (gh run rerun --failed). What is out already is skipped, and "
-     "the draft is made anew"),
+     "Start the jobs that failed or were stopped again (gh run rerun --failed). The run skips what is out already "
+     "and makes the draft anew"),
     ("test_button", ("test",), "Device test", "The draft portal",
      "Install the draft portal on this device from GitHub and start it (check-release draft). Test it as a user "
      "would"),
@@ -287,7 +287,7 @@ class ReleasePage(QWidget):
             "<b>1.</b> Git pull gets this checkout up to date.<br>"
             "<b>2.</b> Commit commits your changes.<br>"
             "<b>3.</b> Push sends them to GitHub.<br>"
-            "<b>4.</b> CI passes has nothing to press. It waits until GitHub's CI passed.<br>"
+            "<b>4.</b> CI passes is a box with nothing to press. It waits until GitHub's CI passed.<br>"
             "<b>5.</b> Run CI again is for a CI failure of GitHub's own.<br>"
             "<b>6.</b> Start release starts the new release. What it holds is on the Contents tab.<br>"
             "<b>7.</b> Stop run stops the release on GitHub.<br>"
@@ -295,10 +295,11 @@ class ReleasePage(QWidget):
             "<b>9.</b> Device test installs the draft portal here.<br>"
             "<b>10.</b> Publish publishes the portal after a good test.<br>"
             "<b>11.</b> Not OK leaves it a draft.<br>"
-            "<b>12.</b> Finishing has nothing to press. It waits until GitHub runs nothing more.<br>"
-            "<b>14.</b> Finished has nothing to press. It turns green when nothing runs on GitHub anymore. No pill is number 13.<br>"
+            "<b>12.</b> Finishing is a box with nothing to press. It waits until GitHub runs nothing more.<br>"
+            "<b>14.</b> Finished is a box with nothing to press. It turns green when nothing runs on GitHub anymore. "
+            "No pill is number 13.<br>"
             "<b>15.</b> Pull brings in the pin commit. This is the last step.<br>"
-            "The edge of a pill says where its step stands. Orange is the step to do now. Green is done. Red "
+            "The edge of a pill says where its step stands. Orange is the step you do now. Green is done. Red "
             "failed. A pill that is blue all over runs now. Hover over a pill to read what it "
             "does and what there is to do. Only a lit pill "
             "does anything, so you never need a command or another tab. The new release starts by itself when CI "
@@ -441,17 +442,17 @@ class ReleasePage(QWidget):
         if start:
             current, counting = flow.clock_time(self.clock, time.time()), not end
             self.time_now.set_value(short_time(flow.duration_text(current)),
-                                    "The time this release takes, on this computer's clock, from the first step "
-                                    "pressed (Commit, Push or Start new release) to Finished. It stands still "
-                                    "during the device test only.")
+                                    "The time this release takes, on this computer's clock. It starts with the first "
+                                    "step you press, which is Commit, Push or Start release. It ends at Finished. "
+                                    "It stands still during the device test only.")
         elif times and times[0].running:        # started elsewhere, or before this window: GitHub's time so far
             current, counting = times[0].total, True
             self.time_now.set_value(short_time(flow.duration_text(current)),
                                     f"Release commit {times[0].sha[:7]}, not started from this window. This is "
                                     "GitHub's own time so far, its CI before Start and its release run.")
         else:
-            self.time_now.set_value("—", "No release is being made. The time starts with the first step you press. "
-                                         "That is Commit, Push or Start new release.")
+            self.time_now.set_value("—", "You are not making a release now. The time starts with the first step you "
+                                         "press. That is Commit, Push or Start release.")
         # Only against a time measured the same way: GitHub's own leaves out this computer and the waiting. A push
         # with nothing to release ended without a release to compare.
         more = None if end and not self.clock_sha else \
@@ -695,8 +696,8 @@ class ReleasePage(QWidget):
         if key == "test" and state == "later" and facts.drafts and flow.current_step(facts) in (
                 "pull", "commit", "push", "ci", "start"):
             # After Not OK, or after a restart of NRT, which keeps nothing of its own: the draft says it is still there
-            return (f"{', '.join(facts.drafts)} is still a draft, not published: Start new release replaces it with "
-                    "a new one.")
+            return (f"{', '.join(facts.drafts)} is still a draft, not published. Start new release replaces it "
+                    "with a new one.")
         if key == "finish" and state == "done" and facts.run is not None:
             return flow.READY                   # a release is out, GitHub runs nothing more and it is pulled in
         if state not in ("now", "failed"):
@@ -727,30 +728,33 @@ class ReleasePage(QWidget):
         if key == "start":
             if self.video_reason:
                 return "Record a new portal video first, with the orange banner. The release waits for it."
-            return (f"The release commit is not pushed yet ({facts.unpushed}). Push and start." if facts.unpushed
-                    else "Check the versions on the Contents tab, then Start new release.")
+            return (f"The release commit is not pushed yet ({facts.unpushed}). Press Start release." if facts.unpushed
+                    else "Check the versions on the Contents tab, then press Start release.")
         if key == "run" and facts.run is not None:
             link = " The GitHub build pill opens it on GitHub."     # a tooltip has no link to click
             if not facts.run.done:
-                return (f"{flow.WORKFLOW_NAME} is {facts.run.outcome} on {facts.run.sha[:7]}. Its first job waits until "
-                        f"CI passed on that commit, then it builds. Device test and Publish come after it. Wait, or "
-                        f"Stop run.{link}")
+                return (f"{flow.WORKFLOW_NAME} is {facts.run.outcome} on {facts.run.sha[:7]}. Its first job waits "
+                        f"until CI passed, then it builds. Device test and Publish come after it. Wait, or "
+                        f"press Stop run.{link}")
             if facts.restart:
                 return (f"{flow.WORKFLOW_NAME} ended {facts.run.outcome} on {facts.run.sha[:7]}. The fix is pushed and "
-                        f"passed CI. Start again on this commit. The release is not written anew.{link}")
-            return (f"{flow.WORKFLOW_NAME} ended {facts.run.outcome}. When it failed on something of GitHub's, Resume "
-                    f"run. When the code must change, fix it, then Commit, Push, and start it again here.{link}")
+                        f"passed CI. Press Resume run to start again on this commit. It does not write the release "
+                        f"anew.{link}")
+            return (f"{flow.WORKFLOW_NAME} ended {facts.run.outcome}. When it failed on something of GitHub's, press "
+                    f"Resume run. When the code must change, fix it, then press Commit and Push. Once CI passes, "
+                    f"start it again here.{link}")
         if key == "test" and state == "failed":
             return (f"Not OK: {', '.join(facts.drafts)} stays a draft, and no portal sees it. Fix what the test "
-                    "showed. Then Commit your changes and Push them. Once CI passes, Start new release. It builds the "
+                    "showed. Then press Commit and Push. Once CI passes, press Start release. It builds the "
                     "portal anew and skips the apps already out. Device test tests this draft again. Publish still "
                     "publishes it.")
         if key == "test" and facts.drafts:
-            return f"{', '.join(facts.drafts)} is a draft: Device test, then Publish when it works or Not OK."
+            return (f"{', '.join(facts.drafts)} is a draft. Press Device test. Then press Publish when it "
+                    "works, or Not OK.")
         if key == "publish" and facts.drafts:
-            return "After the device test: Publish, or Not OK."
+            return "After the device test, press Publish or Not OK."
         if key == "finish":
-            return "The release is out and GitHub runs nothing more. Press git pull to bring in its Pin ... commit."
+            return "The release is out and GitHub runs nothing more. Press Pull to bring in its Pin ... commit."
         return ""
 
     def choose_drafts(self, drafts: list[str]) -> None:
@@ -811,18 +815,18 @@ class ReleasePage(QWidget):
             version, reason, why = offer
             name = rp.suite_name(root)
             answer = QMessageBox.question(
-                self, "Commit", f"{name}: apps.toml changed since its last portal release ({why}), so the commit's "
-                f"manifest check refuses the commit until the portal is bumped.\n\nBump the portal to {version} "
-                f"({reason}) and write its CHANGELOG entry, then commit?")
+                self, "Commit", f"Bump the portal to {version} ({reason})?\n\n{name}: apps.toml changed since its last "
+                f"portal release ({why}). The commit's manifest check refuses the commit until the portal is bumped. "
+                "Yes writes the version and its CHANGELOG entry, then commits.")
             if answer != QMessageBox.StandardButton.Yes:
                 self.output.set_text(f"Not committed. {name}'s portal needs a bump first, because apps.toml "
-                                     f"changed ({why}). Say yes here to write it.")
+                                     f"changed ({why}). Press Commit again and answer Yes to write it.")
                 return False
             changed, text = rp.write_portal_bump(root, base, version)
-            self.output.set_text(f"{name}: portal {version} in " + ", ".join(p.relative_to(root).as_posix()
-                                 for p in changed) + f" and CHANGELOG entry \"{text}\" ({reason}): apps.toml changed "
-                                 f"({why}), so the commit's manifest check needs this bump. The portal release itself "
-                                 "follows in the release.")
+            self.output.set_text(f"{name}: portal {version} is written in " + ", ".join(p.relative_to(root).as_posix()
+                                 for p in changed) + f". Its CHANGELOG entry is \"{text}\" ({reason}). apps.toml "
+                                 f"changed ({why}), so the commit's manifest check needs this bump. The portal release "
+                                 "itself follows in the release.")
             window.reload()
         return True
 
@@ -870,7 +874,7 @@ class ReleasePage(QWidget):
         pulled = flow.catch_up(window.root, window.base())
         if pulled is None:
             QMessageBox.warning(self, "Start new release", f"{window.base()} has commits this checkout lacks, and "
-                                "git pull --rebase could not bring them in: Get up to date first.")
+                                "git could not bring them in. Get up to date first.")
             return
         if fetched or pulled:
             window.reload()
@@ -887,7 +891,7 @@ class ReleasePage(QWidget):
             return
         log, tags = flow.write(window.root, chosen, window.base())
         message = flow.commit_message(tags)
-        log = ([] if asked else ["CI passed: the release starts by itself.", rows, ""]) + log
+        log = ([] if asked else ["CI passed. The release starts by itself.", rows, ""]) + log
         log += ["", f"This commits \"{message}\", pushes it and starts {flow.RELEASE_WORKFLOW} on GitHub. "
                 "The Commands tab shows the output."]
         self.output.set_text("\n".join(log))
@@ -928,13 +932,13 @@ class ReleasePage(QWidget):
             self.output.set_text(str(exc))
             return
         self.output.set_text(f"A terminal downloads the draft of {tag}, checks it against its SHA256SUMS, installs "
-                             "it and starts it. Test it as a user would. Then Publish, or Not OK.")
+                             "it and starts it. Test it as a user would. Then press Publish or Not OK.")
 
     def publish(self) -> None:
         tag = self.portal_choice.currentText()
         if tag and self.release_window.confirm_git(
-                "Publish", f"The device test of {tag} passed. Publish it. Its tag is made. The portals offer it "
-                           "from now on. It becomes GitHub's Latest release.", flow.publish_command(tag)):
+                "Publish", f"The device test of {tag} passed. Publish it. That makes its tag. The portals offer it "
+                           "from then on. It becomes GitHub's Latest release.", flow.publish_command(tag)):
             self.release_window.run_git(flow.publish_command(tag))
 
     def reject(self) -> None:
@@ -949,8 +953,8 @@ class ReleasePage(QWidget):
                 settings.setValue(REJECTED_KEY, " ".join([*kept, f"{run.url}|{tag}"][-20:]))
             else:
                 self.rejected_here.setdefault(run.url, []).append(tag)
-        self.output.set_text(f"{tag} stays a draft: no portal sees it. Fix what the device test showed, then do the "
-                             "steps again from Commit your changes: the apps already out are skipped and the portal "
-                             "is built anew.")
+        self.output.set_text(f"{tag} stays a draft, and no portal sees it. Fix what the device test showed. Then do "
+                             "the steps again from Commit your changes. The release skips the apps already out and "
+                             "builds the portal anew.")
         self.release_window.tabs.setCurrentWidget(self)
         self.show_state()

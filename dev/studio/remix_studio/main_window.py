@@ -65,7 +65,7 @@ ABOUT = ("A remix has two tracks, a voice and a background.<br><br><b>Voice</b> 
          "tail. It fades in and out. <b>Length</b> is how long the mix lasts. With a voice, moving it changes the "
          "tail.<br><br><b>Play</b> (Ctrl+Enter) makes the mix and plays it, and <b>Stop</b> "
          "(Esc) ends it. <b>Save as…</b> writes it as an Ogg Vorbis, MP3, FLAC or WAV file. <b>Reset</b> puts the "
-         "background and the mix back on their default values.<br><br>"
+         "background and the mix back to their default values.<br><br>"
          f"More in <a href='{WIKI}'>the wiki</a>.")
 
 
@@ -148,8 +148,8 @@ class MainWindow(QMainWindow):
         self.save_button = ActionPill("Save as…", "A sound file", "Write the mix as an Ogg Vorbis, MP3, FLAC or WAV "
                                                                   "file")
         self.save_button.clicked.connect(lambda: self.save())
-        self.reset_button = ActionPill("Reset", "Default values", "Put the background and the mix back on the values "
-                                                                  "the app starts with. The voice stays")
+        self.reset_button = ActionPill("Reset", "Default values", "Put the background and the mix back to their "
+                                                                  "default values. The voice stays")
         self.reset_button.clicked.connect(self.reset)
         pills = [self.play_button, self.stop_button, self.save_button, self.reset_button]
         same_width(pills)
@@ -162,7 +162,7 @@ class MainWindow(QMainWindow):
         voice_layout = QVBoxLayout(voice_box)
         voice_row = QHBoxLayout()
         self.open_button = QPushButton("Open a sound file…")
-        self.open_button.setToolTip("Use a WAV, Ogg Vorbis, FLAC or MP3 file as the voice")
+        self.open_button.setToolTip("Use a WAV, Ogg Vorbis, FLAC, MP3 or AIFF file as the voice")
         self.open_button.clicked.connect(lambda: self.open_voice())
         self.speak_button = QPushButton("From a text…")
         self.speak_button.setToolTip("Have Nexus TTS speak a text, and use that as the voice")
@@ -199,8 +199,8 @@ class MainWindow(QMainWindow):
         pad_box = QGroupBox("Background")
         pad_layout = QVBoxLayout(pad_box)
         pad_row = QHBoxLayout()
-        self.preset_box = self._combo([*synth.PRESETS, CUSTOM], "A sound to start from. The box says Custom once a "
-                                                                "control has left it")
+        self.preset_box = self._combo([*synth.PRESETS, CUSTOM], "A sound to start from. The box says Custom while "
+                                                                "a control differs from the preset")
         self.preset_box.currentTextChanged.connect(self.choose_preset)
         self.key_box = self._combo(synth.KEYS, "The note the chord is built on")
         self.octave_box = self._combo(synth.OCTAVES, "How low or high the chord sits")
@@ -389,7 +389,7 @@ class MainWindow(QMainWindow):
         """The background and the mix back on the values the app starts with; the voice stays."""
         self.show_pad(Pad())
         self.show_mix(Mix())
-        self.statusBar().showMessage("The background and the mix are back on their default values.")
+        self.statusBar().showMessage("The background and the mix are back to their default values.")
 
     # --- the voice -----------------------------------------------------------------------------------------------
     def open_dir(self) -> Path:
@@ -415,7 +415,7 @@ class MainWindow(QMainWindow):
         self.voice_name = "A spoken text" if path == SPOKEN else path.name
         self.voice_path, self.voice_cut = path, False
         self.show_voice(voice)
-        self.statusBar().showMessage(f"The voice is {self.voice_name}.")
+        self.statusBar().showMessage(f"Voice: {self.voice_name}.")
         return True
 
     def show_voice(self, voice: np.ndarray) -> None:

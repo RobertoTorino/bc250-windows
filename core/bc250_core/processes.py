@@ -58,7 +58,7 @@ def snapshot() -> list[Process]:
     try:
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]  # Windows only
     except AttributeError as error:
-        raise OSError("The list of processes is Windows'.") from error
+        raise OSError("Only Windows has this list of processes.") from error
     kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
     kernel32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
     kernel32.Process32FirstW.argtypes = kernel32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(Entry)]
@@ -87,7 +87,7 @@ def terminate(pid: int) -> None:
     try:
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]  # Windows only
     except AttributeError as error:
-        raise OSError("Ending a process this way is Windows'.") from error
+        raise OSError("Only Windows can end a process this way.") from error
     kernel32.OpenProcess.restype = wintypes.HANDLE
     kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     kernel32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]

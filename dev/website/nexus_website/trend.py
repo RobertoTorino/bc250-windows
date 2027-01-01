@@ -250,7 +250,7 @@ def tiles(trend: Trend, version: dict) -> str:
         middle = f'<small>Average of all games</small><b class="wait">waits for {escape(waits)}</b>'
     else:
         middle = (f'<small>Average of all games</small><b style="color:{trend.color}">{_number(average)}%</b>'
-                  f'<small>of the frame rate of {start}.<br>100% = equally fast, higher = faster.</small>')
+                  f'<small>of the frame rate of {start}.<br>100% is equally fast. Higher is faster.</small>')
     return (f'<div class="tiles"><div class="tile"><small>Frame rate</small>{rates}</div><div class="tile">{middle}</div>'
             f'<div class="tile"><small>Games</small><b>{len(games)}</b><small>{"<br>".join(map(escape, games))}</small></div></div>')
 
@@ -300,11 +300,11 @@ def page(trend: Trend | None, nav: str, script: str, powered: str = "", foot: st
     notes = " ".join(escape(version["note"]) for version in shown if version.get("note"))
     return f"""{nav}<header class="hero hero--trend"><div class="inner trend" style="--c:{color}">
 {slogan}<div class="title">{head}{powered}</div>
-<p class="lead">{escape(trend.board)}, every benchmark game at {escape(trend.settings)}. {start} is our start: 100% in each game. Every newer version is measured the same way.</p></div>
+<p class="lead">{escape(trend.board)}, every benchmark game at {escape(trend.settings)}. {start} is our start, which is 100% in each game. Every newer version is measured the same way.</p></div>
 {run_lines(trend)}</header><main class="inner trend" style="--c:{color}">{upcoming}
 {heading("Newest", newest)}{tiles(trend, newest)}
-<div class="chart"><h2>Frame rate per driver version</h2><p class="how">The number at each dot is the average frame rate in fps. The dashed line is {start}, our 100%. Above it is faster, below it is slower.</p><div class="pgrid">{panels(trend)}</div></div>
+<div class="chart"><h2>Frame rate per driver version</h2><p class="how">The number at each dot is the average frame rate in fps. The dashed line is {start}, our 100%. A dot above it is faster. A dot below it is slower.</p><div class="pgrid">{panels(trend)}</div></div>
 {bars(trend, newest, f"Per game, against {full_name(trend.start)}")}
 {older}
-<p class="foot">One point per version and game: the average of the counted runs, as a percentage of that game on {start}. A game without a point was not measured for this page on that version. {notes}{" " if notes else ""}The average of all games is shown for the versions measured in every game.</p>
+<p class="foot">Each point is one game on one version. It is the average of the counted runs, as a percentage of that game on {start}. A game without a point was not measured for this page on that version. {notes}{" " if notes else ""}The average of all games is shown for the versions measured in every game.</p>
 </main>{foot}<div id="tip"></div><script>{script}</script>"""

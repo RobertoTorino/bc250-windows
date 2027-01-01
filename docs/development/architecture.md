@@ -4,12 +4,11 @@
 
 # Architecture and consistency
 
-Once you know one app of the suite, you can find your way in all of them. Every app is built the same way. Each
-app has the same parts:
+Once you know one app of the suite, you can find your way in every other one. Each app has the same parts:
 
 - the same folders and files
 - the same start-up
-- the same window header
+- the same window templates
 - the same installer
 - the same tests
 
@@ -18,7 +17,7 @@ keep it in place.
 
 ## Principles
 
-- **One layout.** Every app folder looks the same. Nothing is wrapped in an extra folder.
+- **One layout.** Every app folder looks the same, without an extra folder around it.
 - **One way to do a thing.** Shared code lives in `bc250_core`. An app adds only what is its own.
 - **Our tools, not Windows.** The suite answers for the portal and its apps. A part of Windows is in scope only
   where one of our apps uses it. Its updates are Windows's.
@@ -64,7 +63,7 @@ apps/<name>/
 - `<name>` is a short name for the app.
 - The package name is the app's name without its Win prefix, written as a Python identifier. Win Fan Control would
   be `fan_control`.
-- The short name may also differ from the app's name, so that no folder is called test.
+- The short name may also differ from the app's name, so that no folder has the name test.
 - **Data** the package reads ships inside the package. It may also sit next to the package in the app folder. It
   never sits one folder up from where the installer copies the app.
 - An app with a script as its engine keeps that script in the app folder too.
@@ -76,6 +75,8 @@ CI's `rules` job checks the rest:
 - `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore` in every folder
 - LF line endings
 - executable `.sh` files, which `bash -n` can read
+
+A development app in `dev/` does not need a `VERSION`, because the suite never releases it.
 
 ## The package
 
@@ -100,8 +101,8 @@ INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH
 
 `__main__.py` starts every app the same way, in three steps:
 
-1. `create_app()` sets the names, style, fonts and icon, and starts [the app's log](#every-app-has-a-log). It also makes
-   the mouse wheel change a list, a number field or a slider only after a click on it.
+1. `create_app()` sets the names, style, fonts and icon, and starts [the app's log](#every-app-has-a-log). With it, the
+   mouse wheel changes a list, a number field or a slider only after a click on it.
 2. `instance.already_running()` brings an open window to the front instead of opening a second one.
 3. `exec_app()` runs the event loop and handles SIGTERM. It hides the terminal that `run.ps1` runs in, and shows it again
    when the app ends.
@@ -117,7 +118,8 @@ def main() -> int:
     return exec_app(app)
 ```
 
-Some apps open what they are given on the command line, such as a file, or a host and port. Such an app hands those arguments to the open window instead of losing them:
+Some apps open what the command line names, such as a file, or a host and port. A second start of such an app hands
+those arguments to the open window instead of losing them:
 
 - `instance.already_running(INFO.app_id, args)` sends them along.
 - `instance.serve(INFO.app_id, window, on_args=...)` gives them to the running window.
@@ -134,15 +136,16 @@ Another app may ask an open app to close, as Win Game Benchmark does with the po
 
 ### Every app has a log
 
-`create_app()` and `exec_app()` take care of the log, `%LOCALAPPDATA%\bc250-windows-suite\<app-id>\<app-id>.log`. An app does
-nothing for these lines:
+The log shows what the app and its user did before something went wrong. It is
+`%LOCALAPPDATA%\bc250-windows-suite\<app-id>\<app-id>.log`. `create_app()` and `exec_app()` take care of it. They write
+these lines by themselves:
 
 - the start, with the versions of the app, core, Python, PyQt and Windows, and the end
 - every error the code does not catch, in the window, in a thread and while Python cleans up, with its traceback
 - Qt's own warnings
 - a crash of Python itself, which the app's next start puts in the log
 - the messages a window shows, through `say()` and core's `MessageBox`
-- each button that is pressed and each entry of a menu that is chosen, before what it does
+- each press of a button and each choice in a menu, before what it does
 - the answer to a question, with the question
 - each run as administrator, with its exit code
 - each change on core's settings page
@@ -163,36 +166,44 @@ The fourth part says what kind of line it is.
 | `CHANGE` | A setting that is different now | `applog.change()` |
 
 The app adds what the user does and what went wrong, with these functions. A line without a kind is a `RESULT`. A
-failure is an `ERROR`: `applog.result(text, logging.ERROR)` or `say(text, logging.ERROR)`. The function
+failure has the level `ERROR`, from `applog.result(text, logging.ERROR)` or `say(text, logging.ERROR)`. The function
 `applog.once()` is for something that fails at every look, such as a sensor.
 
-A warning or an error that keeps coming is written once a minute, with how many times it came. A message that counts
-seconds is written once.
+A warning or an error that keeps coming gets one line a minute, with how many times it came. A message that counts
+seconds gets one line.
 
 A log never holds a password, a key, an account name or a typed search. An app whose messages can name one sets
-`private_messages=True` in its `AppInfo`. Its messages and questions are then not written. The app writes its own lines
-without the private part.
+`private_messages=True` in its `AppInfo`. Core then leaves its messages and questions out of the log. The app writes its
+own lines without the private part.
 
-The words on a pressed button are in the log. When those words are somebody's data, such as a host or a place, the app
-gives the button another name: `presses.named(button, "Host")`.
+The log has the words on a pressed button. When those words are somebody's data, such as a host or a place, the app
+gives the button another name with `presses.named(button, "Host")`.
 
 An `except` that catches every error writes what it caught. When that says nothing new, its comment starts with
-`silent:` and the reason. The test below fails on one that has neither.
+`silent:` and the reason.
 
-An app that also wants to show an uncaught error gives a function to
-`applog.on_error()`. It never sets `sys.excepthook` itself. `tools/tests/test_app_logs.py` starts every app and fails when
-the start, the end, a pressed button or an uncaught error is missing.
+An app that also wants to show an uncaught error gives a function to `applog.on_error()`. It never sets
+`sys.excepthook` itself.
+
+`tools/tests/test_app_logs.py` starts the log of every app. It fails when the start, the end, a pressed button or an
+uncaught error is missing. It also fails on an `except` that has neither a line in the log nor
+`silent:`.
 
 ## The window
 
-Every window starts with the same header. It starts at the left edge and has no icon. The first row has the name
-and no other words. Its right end holds three kinds of symbol. They are the app's state, the actions and the info symbol. A click on
-the state's symbol shows the state in words. The title shows no version. A click on
-the info symbol shows the version and what the app does. The second row has the status boxes and the action pills.
+A new app gets [the full-screen window](#the-full-screen-window), which has a header of its own. A window built
+with core's `AppHeader`, such as that of most game managers, starts with the header below. This header starts at the
+left edge and has no icon.
 
-A row holds five boxes and pills at most.
-The rest goes on a row under it, which `header.add_row()` gives.
-No action pill stands alone in the first row.
+The first row has the name and no other words. The title shows no version. The right end of the row holds these
+symbols:
+
+- the app's state, which a click shows in words
+- the actions
+- the info symbol, which a click opens to show the version and what the app does
+
+The second row has the status boxes and the action pills. A row holds five boxes and pills at most. The rest goes on a
+row under it, which `header.add_row()` gives. No action pill stands alone in the first row.
 
 ```
 Win Example                                      (✓) (↻) (i)
@@ -201,7 +212,7 @@ Win Example                                      (✓) (↻) (i)
 └──────────┘ └──────────┘ └──────────┘ └──────────┘
 ```
 
-Apps on core build it with `AppHeader`:
+An app builds it like this:
 
 ```python
 from bc250_core.symbols import StateInfo, check
@@ -265,29 +276,35 @@ class MainWindow(PagedWindow):
         ...
 ```
 
-The window is light, because a game needs the board. Nothing is animated. It reads the board only while it has the
-focus. An app that has to watch something behind a game says so in `watching()`.
+The window is light on the board, because a game needs the board's power. It has no animations. It reads the board only
+while it has the focus. An app that has to watch something behind a game says so in `watching()`.
 
-The title row has a house symbol, left of Settings. It brings the portal to the front, or starts it when it is closed
-(`portal_link`). The app stays open. Without an installed portal the symbol does not show. An app that closed the
-portal for its own work says why it stays closed in `portal_stays_closed()`, as Win Game Benchmark does during a series.
+The title row has a house symbol, left of Settings. It brings the portal to the front, or starts a closed portal
+(`portal_link`). The app stays open. Without an installed portal the symbol does not show. Some apps close the portal
+for their own work, as Win Game Benchmark does during a series. Such an app says why the portal stays closed in
+`portal_stays_closed()`.
 
 The app starts it with `create_app(INFO, args, theme=THEME)`, `Keys(app)` of `full/keys.py` and `window.open()`.
 
-Menus and questions come from `full/popups.py`, at a size to read from the couch. A hover text is 70 % dark there, so the
-picture under it shows through (`TIP_ALPHA` in `full/design.py`). `Menu` is a menu with symbols,
-`confirm()` asks one question, and `ask()` shows a dialog of core's.
+Menus and questions come from `full/popups.py`, at a size to read from the couch:
 
-`MessageBox` has the calls of Qt's QMessageBox,
-for a message or a question. `yes=` and `no=` name its buttons. All of them have the window's own black behind them.
-An app without `FullWindow` calls `fit_screen()` once, which sets their size by the screen. The test
-`tools/tests/test_large_popups.py` fails on an app that uses Qt's own small menu or message instead. The module `full/before.py` asks before a game what to
-close. Its `close()` closes the programs, and `close_then()` also waits until they are gone.
+- **`Menu`** is a menu with symbols.
+- **`confirm()`** asks one question.
+- **`ask()`** shows a dialog of core's.
+- **`MessageBox`** has the calls of Qt's QMessageBox, for a message or a question. `yes=` and `no=` name its buttons.
+
+Each of them has the window's own black behind it. A hover text in these windows is 70 % dark, so the picture
+under it shows through (`TIP_ALPHA` in `full/design.py`). An app without `FullWindow` calls `fit_screen()` once, which
+sets the size of menus, questions and hover texts by the screen. The test `tools/tests/test_large_popups.py` fails on
+an app that uses Qt's own small menu or message instead.
+
+The module `full/before.py` asks before a game what to close. Its `close()` closes the programs. Its `close_then()` also
+waits until they are gone, for 15 seconds at most.
 
 ### One step as administrator
 
-An app runs as its user. For the one step that needs an administrator it starts a second copy of itself through
-Windows' prompt. Core's `elevated.py` does that:
+An app runs as its user. One step may need an administrator. For that step, the app starts a second copy of itself
+through Windows' prompt. Core's `elevated.py` does that:
 
 - `command()` gives the app's own command with other arguments.
 - `Runner` starts it and reports its exit code. The window keeps drawing.
@@ -313,7 +330,7 @@ the page: what the card holds
 - **The rows** hold five boxes and pills at most. They are all as wide as the widest.
 - **The width** is exactly a full row, so the fifth place ends at the right border. A place is 120 px at least.
 - **The height** is what the page holds.
-- **Hover texts:** a box or pill takes its tooltip when its value is set.
+- **Hover texts:** a box or pill takes its tooltip together with its value.
 
 ```python
 from bc250_core.card import CardWindow
@@ -344,21 +361,23 @@ Below the header, the rest of the window uses core's widgets:
   There is no red. A failure is orange, `#ef6c00`, and `RED` in `theme.py` is that orange.
 - `hint_label()` gives a short line under a control.
 - `InfoButton` holds an explanation that would take up too much room. It is a round "i" in a thin ring, 28 px, at
-  the end of the control's row. `RefreshButton` and `ShareButton` have the same look, which is CU Unlock's.
-  A click opens the text below it, with its links. The text stays until you click elsewhere.
+  the end of the control's row. A click opens the text below it, with its links. The text stays until you click
+  elsewhere. `RefreshButton` and `ShareButton` have the same look, which is CU Unlock's.
 - `ActionPill` is an action. It shows the action in large type and what it works on under it, as the status boxes
   look. An action is never a small button.
 - `accent_button()` is the page's main action.
 
 A window carries no long lines of text. What needs more than a line goes behind the info symbol. The wiki chapter
-has the rest. An action that is applied already is not offered again. Its button is off until you pick another
+has the rest. A window does not offer an action that is already applied. Its button is off until you pick another
 value. Secondary windows get their title from `window_title()`.
 
-Every app has the suite's theme. The theme is portable (the default), gunmetal, gunmetal-waves, silver or warm. You make
-one choice for all the apps, in the portal. The portal keeps it in `%APPDATA%\bc250-windows-suite\theme`. `create_app()` applies it.
-An app that makes its own application calls core's `apply_theme()`. The game managers are the exception. They
-take their design from core's `gaming.py`. The window is black in every theme but silver. The theme gives
-their colors to these parts:
+The suite's theme is the look of the portal and of Win BIOS Reader. The suite's other apps have their own design. They
+pass the black theme of core's `gaming.py` to `create_app()`.
+
+The suite's theme is portable (the default), gunmetal, gunmetal-waves, silver or warm. You choose it in the portal. The
+portal keeps it in `%APPDATA%\bc250-windows-suite\theme`. `create_app()` applies it to an app that passes no theme of
+its own. An app that makes its own application calls core's `apply_theme()`. The window is black in every theme but silver.
+The theme gives their colors to these parts:
 
 - the window
 - the buttons
@@ -375,16 +394,22 @@ Some borders show only at certain times:
 - with the keyboard or controller focus
 - on what is chosen, such as a tab or a page in a list
 
-Each of those borders is silver. It is the theme's outline, `OUTLINE` in `theme.py`, or `outline()` in the widgets.
-The outline is light silver on the dark themes. It is a darker silver on the light silver theme. A `style.py` keeps
-its own color for fills and edges that are always there. It uses `OUTLINE` for those borders too.
+Each of those borders is the theme's outline, `OUTLINE` in `theme.py`, or `outline()` in the widgets. The outline
+depends on the theme:
 
-The text of the dark themes is silver, `#c0c0c0`. `THEMES` holds the apps' themes. In the dark themes their
-pills and buttons have CU Unlock's black sheen, and every menu is black, a right-click menu too. `PORTAL_THEMES`
+- a light silver on gunmetal, gunmetal-waves, warm and the black theme of `gaming.py`
+- a darker silver on the light silver theme
+- the amber accent on portable, which has no outline of its own
+
+A `style.py` keeps its own color for fills and edges that are always there. It uses `OUTLINE` for those borders too. In
+the full-screen window, what has the focus gets the accent instead.
+
+The text of the dark themes is silver, `#c0c0c0`. `THEMES` holds the themes for an app. In the dark ones the pills
+and buttons have CU Unlock's black sheen. Every menu is black there, a right-click menu too. `PORTAL_THEMES`
 holds the portal's themes. The portal keeps its own pills and Qt's own menus. It passes its theme to `create_app()`
 and `switch_theme()`. Nexus's development apps keep their own design, with its red and its filled symbols.
 
-Gunmetal Waves is Gunmetal with slow wave lines behind the portal's main view. The apps look as in Gunmetal. Its
+Gunmetal Waves is Gunmetal with slow wave lines behind the portal's main view. An app looks as in Gunmetal. The
 lines are `WAVES`, a `WaveLook` in `theme.py`. They hold the lines' colors, the glow, the opacity, the speed and the
 frame rate. Core's `WaveSurface` in `waves.py` draws them on one widget. The portal's view has one, and hides it
 while a wallpaper shows. It draws each line's glow once, as a strip one column wide. Each frame stamps that strip
@@ -404,42 +429,49 @@ Gunmetal's second kind is the drifting particles, which the **Particles II** pil
 particles follow the controller. Core's `DriftSurface` in `drift.py` is a `ParticleSurface`, so the same rules stop
 its frames. Frames come 30 times a second. Each frame asks its `motion` how fast the controller turns. In the portal,
 that is `Gamepad.turning()` in `gamepad.py`. pygame-ce has no call for the motion sensor. So `gamepad.py` asks the
-SDL that pygame-ce has loaded, through ctypes. The sensor goes on at the first question. It goes off half a second
+SDL that pygame-ce has loaded, through `ctypes`. The sensor goes on at the first question. It goes off half a second
 after the last one. The first question also turns on SDL's hints in `FULL_REPORTS`. Over Bluetooth on Windows, a
 PlayStation controller has no motion sensor and no touchpad for SDL without them.
 
 Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, the same in each of its
-themes. They hold the white boxes, the tab strip's frame, the marks on a tile and the intro's and the tour's colors.
-The portal reads them with `colors()` in its `looks.py`. No color is written into the portal's code.
+themes:
+
+- the white boxes
+- the tab strip's frame
+- the marks on a tile
+- the colors of the intro and the tour
+
+The portal reads them with `colors()` in its `looks.py`. The portal's own code names no color.
 
 The portal's sizes and fonts sit in one file, `portal/bc250_portal/design.py`. That file is the portal's default
 design, beside its colors in `PORTAL_THEMES`. It holds the tiles, the symbols, the tabs, the pills, the margins and
 every font size. Each size is in pixels on a window 1000 pixels high or higher. A lower window draws the view smaller.
-A font never shrinks below its own minimum, so it stays readable on a handheld. Change a size there, and the whole
-portal follows.
+A font never shrinks below its own smallest size, so it stays readable on a handheld. Change a size there, and the
+whole portal follows.
 
-Escape and a controller's B close every app's window. The controller also works the app. `__main__.py` calls
-`exit_keys.install(app)` right after it makes the application. That is core's `exit_keys`, in every app. The
-controller works like this:
+Escape and a controller's B close an app's window. The controller also works the app. `__main__.py` turns this on right
+after it makes the application. An app on the full-screen window calls `Keys(app)` of `full/keys.py`. Any other app of
+the suite calls `exit_keys.install(app)` of core's `exit_keys`, which `Keys` builds on. The controller works like this:
 
 - The d-pad and the left stick move the focus to the nearest control in that direction (`ExitKeys.nearest()`). They
   move through a list's rows and an open menu first.
 - A sends Space to what has the focus. It sends Enter to an open menu, and to a list row without a box.
-- LB and RB change the tab of the `QTabWidget` around the focus. They pass over an `ActionTab`.
+- LB and RB change the tab of the `QTabWidget` around the focus. They pass over each `ActionTab`. In a full-screen
+  window they change the page.
 - The touchpad moves the Windows pointer and clicks, through Windows' own mouse input (SendInput). That mouse is
   core's `VirtualMouse`. It moves at the speed of the portal's **Touchpad** setting (`portal_touch_speed()`).
 - The portal keeps that setting in `%APPDATA%\bc250-windows-suite\bc250-windows-suite-portal.ini`.
 
 A key that the window or one of its widgets takes for itself comes first. So an app's own Escape, such as back from
 a page, keeps working. The window closes through its `closeEvent`, which still asks what it asks. In some apps the
-controller belongs to something else. Such an app installs it with `controller=False`. A window that must keep every
+controller belongs to something else. Such an app passes `controller=False`. A window that must keep every
 key, such as a stream, sets the class attribute `exit_keys = False`.
 
-An app may have its own color. The color is set in a `style.py` beside its window. The game managers share one
-look, core's `gaming.py`, with the suite's amber. Their `style.py` takes it from there. The managers pass its
-black theme to `create_app()`, so they stay black whatever theme is chosen. Their states are round symbols from
-core's `symbols.py` at the right end of the title row. The app's version is behind the info symbol after them, not
-in the title. These parts take the color, over the theme:
+An app may have its own color, in a `style.py` beside its window. The game managers share one look, core's
+`gaming.py`, with the suite's amber. Their `style.py` takes it from there. The managers pass its black theme to
+`create_app()`, so they stay black whatever theme you choose. Their states are round symbols from core's `symbols.py` at
+the right end of the title row. The app's version is behind the info symbol after them, not in the title. These parts
+take the color, over the theme:
 
 - the main buttons
 - the table headers
@@ -447,12 +479,12 @@ in the title. These parts take the color, over the theme:
 - the links
 
 The text on the color reads at 4.5:1 or more. On the amber it is dark, `#141414`. The color stays
-easy on the eye. Without a `style.py`, the app takes the theme's accent.
+easy on the eye. Without a `style.py`, the app takes the accent of its theme.
 
 ### Icons
 
-Every app in a category has the same icon. Each category's icon is kept once, in `icons/<category>/`, at 1024, 512,
-256 and 128 px. `icons/categories.toml` gives each app its category. It also names the icon's copies:
+Every app in a category has the same icon. The repository keeps each category's icon once, in `icons/<category>/`, at
+1024, 512, 256 and 128 px. `icons/categories.toml` gives each app its category. It also names the icon's copies:
 
 - `images/<app-id>.webp` (512 px) in the app
 - `images/<app-id>-128.png` in the app
@@ -461,14 +493,13 @@ Every app in a category has the same icon. Each category's icon is kept once, in
 The copies stay in the repository. So the installers, the portal and the wiki find them where they always did.
 
 The icons are WebP, a fraction of the size of PNG. The apps show WebP through Qt, and the wiki shows it too. Only
-the 128 px icon is PNG, because a desktop or Steam may not read WebP. These use the PNG:
+the 128 px icon is PNG, because Steam or a desktop may not read WebP. These use the PNG:
 
-- the menu entry
-- the Desktop icon
 - a Steam shortcut
-- a notification
+- the Start-menu entry and the Desktop shortcut of a development app
 
-In code, `LOGO_PATH` is the WebP icon. `steam.shortcut_icon()` gives the PNG beside it.
+The shortcuts of a released app show the icon inside its program, which the build makes from the WebP icon. In code,
+`LOGO_PATH` is the WebP icon, which a notification shows too. `steam.shortcut_icon()` gives the PNG beside it.
 
 To give a category a new icon, drop the new images in `icons/<category>/` and run
 `.venv-windows/Scripts/python.exe tools/sync_icons.py`.
@@ -514,12 +545,13 @@ In the wiki, every page starts with an icon above its heading:
 Nothing in it imports an app. Each app passes its constants in as `AppInfo`. The module table is in
 [Development](index.md#bc250_core).
 
-Core is **bundled per app**. So each release runs on the core it was tested with. `tools/stage_app.py` copies
+Core is **bundled per app**. So each release runs on the core that its tests used. `tools/stage_app.py` copies
 `bc250_core/` next to the package of every app that imports it. PyInstaller then builds the app's program from that
-folder, so the program carries that core. For a package that imports `_build_info`, it also writes that module with
-the SHA-256 of each engine script, such as `board-test.ps1`. Win Board Test checks its engine against it before every
-run. There is no shared venv. Each program carries its own Python packages,
-such as pygame-ce, the controller reader.
+folder, so the program carries that core. The apps share no venv. Each program carries its own Python packages, such as
+pygame-ce, the controller reader.
+
+A package can import a module `_build_info`. `tools/stage_app.py` then writes that module, with the SHA-256 of each
+engine script, such as `board-test.ps1`. Win Board Test checks its engine against it before every run.
 
 Before you write a helper in an app, look in core. If two apps need the same code, move it into core and give it a
 test. No app keeps a copy of a core module. `tools/tests/test_no_core_copies.py` fails on one.
@@ -547,15 +579,15 @@ A new icon changes the cards by itself.
 
 ### The technical layout of an app
 
-Each module of a package has one job. So the logic can be tested without a window, and the window stays small:
+Each module of a package has one job. So the tests reach the logic without a window, and the window stays small:
 
 | Module | What it holds |
 |---|---|
 | `__init__.py` | The app's constants, such as `APP_NAME`, `APP_ID`, `__version__`, paths and `INFO`. No Qt. |
 | `__main__.py` | Start-up only: arguments, `create_app()`, single instance, the window, `exec_app()`. |
 | `main_window.py` | The window: layout, signals, and turning results into text and states. Little logic of its own. |
-| Logic modules | Reading the board, parsing, deciding and building command lines, as in `emulator.py`, `games.py`, `userdata.py` and `shadnet.py`. They hold no Qt, so they are tested on their own. |
-| Core's `processes` and `platform` | The places that start and end programs. `processes.start()` starts a program, and `processes.find()` and `end()` find and end one. `platform.launch_in_terminal()` runs a PowerShell command in a window of its own, and `platform.launch_hidden()` runs one without a window. |
+| Logic modules | Reading the board, parsing, deciding and building command lines, as in `emulator.py`, `games.py`, `userdata.py` and `shadnet.py`. They hold no Qt, so the tests can run them on their own. |
+| Core's `processes` and `platform` | The places that start and end programs. Use `processes.start()` to start a program. Use `processes.find()` and `end()` to find and end one. Use `platform.launch_in_terminal()` to run a PowerShell command in a window of its own. Use `platform.launch_hidden()` to run one without a window. |
 
 - **The outside world comes in as parameters.** A window or function takes its folders, its downloads and the
   programs it starts as arguments. The real ones are the defaults:
@@ -617,14 +649,17 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      al
 It installs:
 
 - **The app** under `%LOCALAPPDATA%\bc250-windows-suite\<app-id>\app\`. It is one program, `<App-Name>.exe`, built
-  with PyInstaller. It carries the Python, Qt and `bc250_core` it was tested with, so the app needs no venv.
-  An app has a second zip, `<tag>-small.zip`, without the files that come from Python, Qt and the other packages. Its
-  `shared.json` names them with their checksums. A package's `RECORD` stays in the small zip, because it can differ in
-  every build. The portal's `Sources` finds them in the installed programs and links
-  them into the release folder. The installer then moves the program out of that folder. A copy would make each file
-  double again.
+  with PyInstaller. It carries the Python, Qt and `bc250_core` that its tests used, so the app needs no venv.
 - **A Start-menu entry** in the BC250 Windows Suite folder, and a Desktop shortcut. Both point at the program by
   its full path.
+
+Each app has a second zip, `<tag>-small.zip`. With it, the portal does not download files again that an installed
+program already has:
+
+- The small zip leaves out the files that come from Python, Qt and the other packages. Its `shared.json` names them with
+  their checksums. A package's `RECORD` stays in the small zip, because it can differ in every build.
+- The portal's `Sources` finds the shared files in the installed programs and links them into the release folder.
+- The installer then moves the program out of that folder. A copy would store each shared file a second time.
 
 The settings stay in `%APPDATA%\bc250-windows-suite\<app-id>.ini`, and the log in the app's own folder. The
 installer tests set `BC250_DESKTOP_DIR` and `BC250_ELEVATED` in place of the Desktop folder and the administrator
@@ -632,7 +667,7 @@ check. The tests of `tools/check-release.ps1` set both too.
 
 ## Tests
 
-- **`apps/<name>/tests/`:** pytest, offscreen. `conftest.py` does three things:
+- **`apps/<name>/tests/`:** pytest, offscreen. `conftest.py` does these things:
     - It puts core from the checkout on the path.
     - It provides a `qapp` fixture.
     - It points QSettings, `%LOCALAPPDATA%` and `%APPDATA%` at a temp folder, so tests never touch your settings.
@@ -640,8 +675,8 @@ check. The tests of `tools/check-release.ps1` set both too.
 - **PyQt6 modules first:** `conftest.py` imports every PyQt6 module the folder uses before a widget exists.
   The modules are in its `for module in (...)` line. A PyQt6 module imported for the first time while widgets
   exist can crash Python. `tools/tests/test_qt_imports.py` names each module a `conftest.py` misses.
-- **Fakes stand in for the board.** Fake readings of Windows, fake downloads and fake programs take its place. Data recorded on a
-  real board makes good fixtures. Tests also cover other setups.
+- **Fakes stand in for the board.** Fake readings of Windows, fake downloads and fake programs take its place. Data
+  recorded on a real board makes good fixtures. Tests also cover other setups.
 - **Every app has `tests/`** and a `requirements-dev.txt`, which is its `requirements.txt` plus pytest. CI reads
   its pytest matrix from the folders with `tests/` (`tools/ci_matrix.py`). So the app is in it at once.
 - **The installer test** of an app is `tools/installer-tests/<name>.ps1`. It installs from a release folder, with
@@ -661,14 +696,13 @@ check. The tests of `tools/check-release.ps1` set both too.
     - The portal's `Sources` refuses a copy of the zip with one byte changed.
     - It installs again from the small zip, and checks that Qt is one file with two links.
     - The install and uninstall commands of the app's entry in `portal/apps.toml` run in the unpacked folder.
-    - It builds Win Board Test's release too. The built program must know the checksum of its test engine, and a
-      changed engine must be blocked.
+    - It builds Win Board Test's release too. The built program must know the checksum of its test engine, and must
+      block a changed engine.
 - **`./test.sh`** runs every test folder in the repository. These are core, tools, `dev/`, the portal and the
   apps.
 
 `tools/tests/test_installer_tests.py` fails when an app, a portal entry or a development app's `install.ps1` has no
-installer test. It also fails when
-CI does not run one.
+installer test. It also fails when CI does not run one.
 
 ## Versions, changelogs and releases
 
@@ -691,9 +725,9 @@ CI does not run one.
   | `Fixed.`              | a bug or security fix                                            | patch   | 1.2.3 → 1.2.4   |
 
   An app at 0.x follows the same table. A new feature takes 0.1.4 to 0.2.0, and a breaking change takes it to
-  1.0.0. The portal moves at least as far as the largest app release it pins. It moves a minor step when an app is
-  added or removed. Nexus Release Tool offers that version first.
-- Each app is released on its own tag, `win-<name>-v<x.y.z>`. The portal pins one release of each app in
+  1.0.0. The portal moves at least as far as the largest app release it pins. A new or removed app takes at least a
+  minor step. Nexus Release Tool offers that version first.
+- Each app has its own release tag, `win-<name>-v<x.y.z>`. The portal pins one release of each app in
   `portal/apps.toml`. The steps are in [Portal](../portal.md#appstoml-and-releases).
 
 ## Adding a new app
@@ -708,8 +742,8 @@ the template cannot drift from the checks. It then runs the checks on the new ap
 
 It writes these files:
 
-- `apps/<name>/`, with the package with `__main__.py` and a window on the card, `images/`, `tests/`,
-  `install.ps1`, `run.ps1`, the requirements, `VERSION` 0.1.0, `CHANGELOG`, `LICENSE`, `.gitignore` and
+- `apps/<name>/`, with the package with `__main__.py` and a full-screen window, `images/`,
+  `tests/`, `install.ps1`, `run.ps1`, the requirements, `VERSION` 0.1.0, `CHANGELOG`, `LICENSE`, `.gitignore` and
   `README.md`
 - the installer test `tools/installer-tests/<name>.ps1`
 - the chapter `docs/apps/<name>.md`
@@ -757,7 +791,7 @@ Some apps do not fit the template. Building one by hand is the owner's decision.
     - launch
 
     An app that changes the board also gets a `board_change`. In a few plain sentences, it says what the app
-    touches, what stays after a reboot or a power off, what it never touches and how it is undone. The tile's
+    touches, what stays after a restart or a power off, what it never touches and how you undo it. The tile's
     popup shows it.
 
     An app made of small quickfixes lists each one as a `[[apps.<name>.quickfixes]]` table instead. Each table has
@@ -767,7 +801,7 @@ Some apps do not fit the template. Building one by hand is the owner's decision.
    these entries:
     - `[app.<name>]` with its launchers
     - its Python packages
-    - the programs it runs, each with how it is found: `executables`, `locations` or a `probe`
+    - the programs it runs, each with how to find it: `executables`, `locations` or a `probe`
 8. Write its wiki chapter, `docs/apps/<name>.md`, and list it in these places:
     - `mkdocs.yml`
     - a row in the apps overview, `docs/apps/index.md`
@@ -785,7 +819,7 @@ The tests in step 9 tell you what you missed:
 - a version copy that does not match `VERSION`
 - a package in a wrapper folder
 
-After the generator, what is left is the app itself:
+After the generator, the app itself is your work:
 
 - its window and tests
 - its chapter
@@ -800,7 +834,7 @@ After the generator, what is left is the app itself:
 | Packages and `images/` at the app root, no wrapper folder | `tools/tests/test_layout.py` |
 | `install.ps1` at the app root, with the standard options, refusing an administrator, no registry | `tools/tests/test_layout.py` |
 | Every app has `tests/` and `requirements-dev.txt`, and CI runs them | `tools/tests/test_layout.py` |
-| `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore` in every folder, LF line endings and executable scripts that `bash -n` can read | CI's `rules` job |
+| `VERSION` (not in `dev/`), `CHANGELOG`, `LICENSE` and `.gitignore` in every folder, LF line endings and executable scripts that `bash -n` can read | CI's `rules` job |
 | Version copies equal `VERSION` | `tools/check_versions.py` |
 | Every app and portal entry has an installer test, and CI runs it | `tools/tests/test_installer_tests.py` |
 | Windows PowerShell can read every `.ps1` script | `tools/tests/test_installer_tests.py` |

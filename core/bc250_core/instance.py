@@ -165,7 +165,7 @@ def already_running(app_id: str, args: Sequence[str] = ()) -> bool:
     if args:
         message += f"\n{ARGS} {json.dumps(list(args))}"
     if forward(message, name):
-        applog.logger(app_id).info("Started a second time: the open window comes to the front.",
+        applog.logger(app_id).info("Started a second time. The open window comes to the front.",
                                    extra={"kind": applog.START})
         return True
     lock = QLockFile(lock_path(name))

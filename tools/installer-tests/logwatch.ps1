@@ -114,7 +114,7 @@ $rc = Run 'log4a' @()
 Check 'an update gives the service the new version' { $rc -eq 0 -and (Get-Content -Raw $Asked) -match '^--set on --home ".+" --config ".+" --user S-1-' -and (Log 'log4a') -match 'has the new version too' }
 $env:BC250_SERVICE_CODE = '1'
 $rc = Run 'log4a' @()
-Check 'on a no the app is installed all the same, and it says so' { $rc -eq 0 -and (Test-Path (Join-Path $A $Exe)) -and (Log 'log4a') -match 'was not updated: choose Turn on' }
+Check 'on a no the app is installed all the same, and it says so' { $rc -eq 0 -and (Test-Path (Join-Path $A $Exe)) -and (Log 'log4a') -match 'was not updated\. Choose Turn on' }
 $env:BC250_SERVICE_CODE = '0'
 $Copy = Join-Path $env:ProgramData 'bc250-windows-suite\logwatch\service.json'
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Copy) | Out-Null

@@ -5,26 +5,26 @@
 # Win Settings Manager
 
 !!! warning "Changes the board"
-    The app writes the switches that you changed when you choose Apply. Widgets and Game Bar are packages of
-    Windows, which the app removes for your account. Gaming Services is a package too, and it goes for every account
-    with its two services. Windows may keep no copy of Game Bar and Gaming Services, and they then come back from
-    the Microsoft Store. The Windows AI Components, Location, the Compatibility inventory, Windows Search and
-    Diagnostic data are services, and the app disables them. With Diagnostic data go 16 tasks of Windows that
-    collect data. The Phone link is a value of your own Windows account. Windows starts its program all the same, so
-    a task of the app, BC250 settings phone, ends that program after you sign in. Virtualization is one of Windows'
-    start options, which the app sets with bcdedit. Memory integrity is a value of the registry. Without it Windows
-    checks its drivers less. Power saving is the active power plan, and the power button's action is a value of the
-    power plans. The app sets both with powercfg. Visual effects and Game Bar's recording are values of your own
+    When you choose Apply, the app writes the switches that you changed. Widgets and Game Bar are packages of Windows,
+    which the app removes for your account. Gaming Services is a package too. The app removes it for every account,
+    with its two services. Windows may have no copy of Game Bar or Gaming Services to put back. You then install them
+    again from the Microsoft Store. The Windows AI Components, Location, the Compatibility inventory, Windows Search
+    and Diagnostic data are services, and the app disables them. With Diagnostic data it also turns off 16 tasks of
+    Windows that collect data. The Phone link is a value of your own Windows account. Windows starts its program all
+    the same, so a task of the app, BC250 settings phone, ends that program after you sign in. Virtualization is one of
+    Windows' start options, which the app sets with bcdedit. Memory integrity is a value of the registry. Without it
+    Windows checks its drivers less. Power saving is the active power plan, and the power button's action is a value of
+    the power plans. The app sets both with powercfg. Visual effects and Game Bar's recording are values of your own
     Windows account. For Game Bar the app also gives three of its links a command that does nothing. A program that
-    starts with Windows goes off as in Task Manager. For the updaters of Chrome, Brave, Edge and Ubisoft Connect,
-    the app disables their services and tasks. A browser without its updater gets no security fixes by itself. A pin
-    adds a shortcut to your Startup folder. It starts the app once after you sign in, without a window, to turn off
-    what came back. Widgets, Visual effects, Power saving, Game Bar, its recording and your own startup programs
-    need no administrator. The others need an administrator's approval. The changes of services, Virtualization and
-    Memory integrity count after a restart of Windows. Every change stays across restarts and power offs. Nothing is
-    written to the BIOS or the firmware. Before a change the app keeps how the setting was. Undo all puts every
-    setting back and removes the task and the links. Uninstalling the app does not put them back, so choose Undo all
-    first.
+    starts with Windows goes off as in Task Manager. For the updaters of Chrome, Brave, Edge and Ubisoft Connect, the
+    app disables their services and tasks. A browser without its updater gets no security fixes by itself. A pin adds a
+    shortcut to your Startup folder. It starts the app once after you sign in, without a window, to turn off what came
+    back. Widgets, Visual effects, Power saving, Game Bar, its recording and your own startup programs need no
+    administrator. The others need an administrator's approval. Changes to Widgets, the Phone link, Gaming Services,
+    Virtualization, Memory integrity and the five services named above count after a restart of Windows. Every change
+    stays across restarts and power offs. Nothing is written to the BIOS or the firmware. Before a change the app keeps
+    how the setting was. Undo all puts every setting back and removes the task and the links. Removing the app does not
+    put the settings back, so choose Undo all first.
 
 Win Settings Manager turns off what can slow down a game, so Windows has less to do while you play. It turns off parts
 of Windows, and programs that start with Windows. It can also put them back.

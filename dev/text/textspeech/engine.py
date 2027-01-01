@@ -171,7 +171,7 @@ def fetch(models: Path, base_url: str = BASE_URL, files: dict[str, tuple[int, st
             return False
         if sha256(part) != digest:
             part.unlink(missing_ok=True)
-            say(f"The download of {name} is not the expected file, so it was removed. Its SHA-256 differs.")
+            say(f"The download of {name} is not the expected file. Its SHA-256 differs, so the app removed it.")
             return False
         part.replace(path)
         say(f"{name} is done.")
@@ -239,7 +239,7 @@ class Server:
             except queue.Empty:
                 interrupt = None
             if interrupt is not None and interrupt.get("cmd") == "save":
-                self.emit("error", id=interrupt.get("id"), message="Nothing can be saved while a text is spoken.")
+                self.emit("error", id=interrupt.get("id"), message="You cannot save while the engine makes the speech.")
             elif interrupt is not None:
                 self.emit("canceled", id=ident)
                 return None if interrupt.get("cmd") == "cancel" else interrupt
@@ -296,7 +296,8 @@ def serve(models: Path) -> int:
         session = onnxruntime.InferenceSession(str(models / MODEL), options, providers=["CPUExecutionProvider"])
         kokoro = Kokoro.from_session(session, str(models / VOICES))
     except Exception as error:  # noqa: BLE001  (a missing package or model file: said, then over)
-        out.write(json.dumps({"event": "error", "id": None, "message": f"The engine could not start: {error}"}) + "\n")
+        out.write(json.dumps({"event": "error", "id": None,
+                              "message": f"The speech engine could not start. {error}"}) + "\n")
         out.flush()
         return 1
     server = Server(kokoro, out)

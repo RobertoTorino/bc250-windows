@@ -122,9 +122,10 @@ def test_a_start_without_an_end_line_is_said_first(tmp_path):
     log, asked = _log(tmp_path, events=None)
     log.begin(["x"], None)
     lines = _lines(tmp_path)
-    assert lines[0].startswith("WARNING The start at ") and lines[0].endswith("has no end line: it was ended from "
-                                                                              "outside.")
-    assert lines[1] == "INFO Event logs: not read, so a display driver reset or a crash is not known."
+    assert lines[0].startswith("WARNING The start at ") and lines[0].endswith("has no end line. The emulator was "
+                                                                              "ended from outside.")
+    assert lines[1] == ("INFO Event logs: not read. It is not known whether the display driver reset or "
+                        "the emulator crashed.")
     assert asked == [(999000.0, 1_000_000, "xenia_canary.exe")] and "WARNING Controller: not read." in lines
 
 

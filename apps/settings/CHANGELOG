@@ -1,3 +1,15 @@
+Changelog: 01-01-2027 20:09:00
+
+Fixed. The text that says what Win Settings Manager changes on the board is rewritten in short, plain sentences, in the
+portal and in the wiki chapter. No label is renamed. Corrected: it said that only the changes of services,
+Virtualization and Memory integrity count after a restart of Windows. Changes to Widgets, the Phone link and Gaming
+Services do too. Nothing the app does has changed. No test changed.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 01-01-2027 18:31:46
 
 Fixed. The text of the app's window, its installer, its README and its wiki chapter is rewritten in short, plain

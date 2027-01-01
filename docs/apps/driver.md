@@ -5,7 +5,12 @@
 # Win GPU Driver
 
 !!! warning "Changes the board"
-    The page Settings changes the GPU clock limit, the CUs and the fan in the GPU driver's settings. The driver keeps them in its own part of Windows' registry and reads them when it starts. A change counts after the next restart of Windows. It stays across restarts and power offs. The clock goes from 1000 to 2000 MHz. The CUs are 24, or the number this board already ran with. The fan follows the BIOS curve or one of the driver's three curves. Windows asks for an administrator at each change. Nothing is written to the BIOS or the firmware. Undo puts back what was set before the last change. The page Practice changes nothing.
+    The page Settings changes the GPU clock limit, the Compute Units (CUs) and the fan in the GPU driver's settings.
+    The driver keeps them in its own part of Windows' registry and reads them when it starts. A change counts after the
+    next restart of Windows. It stays across restarts and power offs. The clock goes from 1000 to 2000 MHz. The CUs are
+    24, or the number this board already ran with. The fan follows the BIOS curve or one of the driver's three curves.
+    Windows asks for an administrator at each change. Nothing is written to the BIOS or the firmware. Undo puts back
+    what was set before the last change. The page Practice changes nothing.
 
 Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. You can also:
 

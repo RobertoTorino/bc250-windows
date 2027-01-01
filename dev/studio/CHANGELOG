@@ -1,3 +1,19 @@
+Changelog: 01-01-2027 19:30:35
+
+Fixed. The README, three tooltips, two status lines, the text behind the info symbol and two messages of the installer
+are rewritten in plain sentences. No label is renamed. Five facts are corrected. The tooltip of Reset said that it puts
+back the values the app starts with. The app starts with the last settings, and Reset puts back the default values. The
+tooltip of Preset said that the box says Custom once a control has left the preset. The box shows the preset again when
+every control is back on its value. The tooltip of Open a sound file left out AIFF, which the file dialog offers too.
+The installer named only the settings among what --uninstall keeps and what --purge removes. The logs and the voice made
+from a text are among them too. The README said that the installer copies nothing. It does not copy the app, but it
+writes an icon. Nothing the app does has changed. Changed test: test_main_window.py, where it names the old wording.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
 Changelog: 31-12-2026 16:39:33
 
 Fixed. The shortcuts start the app without a terminal. Run install.ps1 once to renew them.

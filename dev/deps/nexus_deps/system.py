@@ -110,9 +110,10 @@ def parse_rustup(text: str) -> tuple[Update, ...]:
     return tuple(Update(*found.groups()) for line in text.splitlines() if (found := RUSTUP_LINE.match(line.strip())))
 
 
-RUST_ABOUT = ("<p>The Rust toolchains and rustup itself, when rustup is installed on this machine. <b>Update</b> runs <code>rustup update</code>; "
-              "nothing needs a restart. A new Rust can warn where the old did not: run clippy afterwards. "
-              "<code>rustup default &lt;version&gt;</code> goes back to an older toolchain.</p>")
+RUST_ABOUT = ("<p>The Rust toolchains and rustup itself, when rustup is installed on this machine. <b>Update</b> runs "
+              "<code>rustup update</code>. Nothing needs a restart.</p>"
+              "<p>A new Rust can warn where the old one did not, so run clippy afterward. To go back to an older "
+              "toolchain, run <code>rustup default &lt;version&gt;</code>.</p>")
 
 
 def check_rust(run: Run, rustup: str) -> Source:
@@ -132,10 +133,11 @@ def _canonical(name: str) -> str:
 
 
 VENV_ABOUT = ("<p>The checkout's development venv, where <code>./test.sh</code>, the docs and the Nexus apps run. "
-              "<b>Update</b> runs pip within what <code>requirements-dev.txt</code> allows, so a limit set on purpose "
-              "(MkDocs below 2, Pillow below 13) stays: those packages are listed as held back. Raising a limit is a "
-              "change to the requirements, tested with <code>./test.sh</code> and <code>tools/ci-local.sh</code>. "
-              "After a major version, run <code>./test.sh</code>. To start over: "
+              "<b>Update</b> runs pip within what <code>requirements-dev.txt</code> allows.</p>"
+              "<p>Some limits are set on purpose, such as MkDocs below 2 and Pillow below 13. Update keeps them. The "
+              "card lists those packages as held back. To raise a limit, change the requirements. Then test with "
+              "<code>./test.sh</code> and <code>tools/ci-local.sh</code>.</p>"
+              "<p>After a major version, run <code>./test.sh</code>. To start over, run "
               "<code>Remove-Item -Recurse .venv-windows; py -m venv .venv-windows; "
               ".venv-windows\\Scripts\\python.exe -m pip install -r requirements-dev.txt</code>.</p>")
 
@@ -214,11 +216,12 @@ WINGET_ID = re.compile(r"winget install --id ([A-Za-z0-9][A-Za-z0-9.+_-]*)")
 PYTHON = re.compile(r"Python\.(?:Python\.3\.\d+|Launcher)", re.IGNORECASE)     # "Python 3.11 or newer, with the py launcher"
 WINGET_NONE = (0x8A150014, 0x8A150014 - (1 << 32))
 WINGET_ROW = re.compile(r"^(?P<name>.+?)\s+(?P<id>\S+)\s+(?P<current>(?:[<>]\s)?\S+)\s+(?P<latest>\S+)\s+(?P<source>\S+)$")
-WINGET_ABOUT = ("<p>The programs the suite uses that winget installed or knows, with a newer version in its sources: "
-                "the tools in the catalog, the tools of the development machine and Python. The machine's other "
-                "programs are left out, and <code>winget upgrade</code> lists them all. <b>Update</b> runs "
-                "<code>winget upgrade</code> for the ones you check. Windows asks for an administrator for each "
-                "program installed for all users. A program that is open may ask you to close it first.</p>"
+WINGET_ABOUT = ("<p>The programs the suite uses that have a newer version in winget:</p><ul>"
+                "<li>the tools in the catalog</li><li>the tools of the development machine</li><li>Python</li></ul>"
+                "<p>The card leaves out the machine's other programs. <code>winget upgrade</code> lists them all.</p>"
+                "<p><b>Update</b> runs <code>winget upgrade</code> for the ones you check. Windows asks for an "
+                "administrator for each program installed for all users. A program that is open may ask you to close "
+                "it first.</p>"
                 "<p>To keep one program where it is, run <code>winget pin add --id &lt;id&gt;</code>. To go back, "
                 "run <code>winget install --id &lt;id&gt; --version &lt;version&gt; --force</code>.</p>")
 

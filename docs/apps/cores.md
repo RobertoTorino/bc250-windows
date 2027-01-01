@@ -5,16 +5,16 @@
 # Win Core Unlock
 
 !!! warning "Changes the board"
-    The app creates or deletes the file cores.on in the folder \EFI\bc250 on the EFI partition. It writes nothing
-    else there. EFI Bootloader's program, bc250acpi.efi, reads that file at every start. When the file is there,
-    the program asks the CPU to switch on the two cores the BIOS leaves off. While the cores are not unlocked, a start
-    restarts the board once by itself. For that restart the program stores one byte in the firmware's variables, the
-    guard, and removes it when the cores are up. If they don't come up, the guard stays and the board starts with 6
-    cores. During the test the app deletes the file again after the next sign-in, so a power off brings back 6 cores.
-    Install keeps the file, and then the cores come on at every start. Nothing is written to the BIOS or the CMOS.
-    Uninstall deletes the file. The two cores then stay on until the board has been without power. The app restarts
-    the board after the unlock, and between the test's attempts when Same boot is off. It counts down 15 seconds
-    first, and Stop pauses it.
+    The app creates or deletes the file cores.on in the folder \EFI\bc250 on the EFI partition. It writes nothing else
+    there. EFI Bootloader's program, bc250acpi.efi, reads that file at every start. When the file is there, the program
+    asks the CPU to turn on the two cores the BIOS leaves off. While those cores are still off, the program restarts
+    the board once by itself. For that restart it stores one byte in the firmware's variables, the guard. It removes
+    the guard when the cores are up. If they don't come up, the guard stays and the board starts with 6 cores. During
+    the test the app deletes the file again after the next sign-in, so a power off brings back 6 cores. Install keeps
+    the file, and then the cores come on at every start. Nothing is written to the BIOS or the CMOS. Uninstall deletes
+    the file. The two cores then stay on until the board has been without power. The app restarts the board after the
+    core unlock. It also does that between the test's attempts when Same boot is off. It counts down 15 seconds first,
+    and Stop pauses it.
 
 Win Core Unlock tells **bad CPU cores** apart from an **unstable core unlock** on the **AMD BC-250**, on
 **Windows**. Use it *before* you trust or keep the 8-core unlock.

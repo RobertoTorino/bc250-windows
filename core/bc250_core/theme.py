@@ -34,7 +34,7 @@ class PortalColors:
     box: str = "white"                      # the box of the "i" and of the installed count beside the title
     box_text: str = "#1b1b1b"               # the letter and the figure in such a box
     line: str = "white"                     # the line between the row of symbols and the category strip
-    on_orange: str = "white"                # text on the suite's orange: the stage, the banners, the intro's banner
+    on_orange: str = "white"                # text on the suite's orange: the banners, the intro's banner
     tab_text: str = "white"                 # the open category's name
     tab_frame: str = "white"                # the open category's frame
     tab_hover: str = "rgba(128,128,128,40)"     # a category's name under the mouse

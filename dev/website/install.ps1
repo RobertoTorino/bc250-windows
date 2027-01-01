@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File dev\website\install.ps1                          # Start menu and Desktop
 #   powershell -ExecutionPolicy Bypass -File dev\website\install.ps1 --no-desktop-shortcut    # Start-menu entry only
 #   powershell -ExecutionPolicy Bypass -File dev\website\install.ps1 --uninstall              # remove them; the checkout and the settings stay
-#   powershell -ExecutionPolicy Bypass -File dev\website\install.ps1 --uninstall --purge      # also remove the settings
+#   powershell -ExecutionPolicy Bypass -File dev\website\install.ps1 --uninstall --purge      # also remove the settings, the log and the preview
 #
 # Run it as your own user, not as administrator. The shortcuts start tools\start.pyw, which shows no terminal.
 # The icon is written to %LOCALAPPDATA%\bc250-windows-suite\nexus-website.
@@ -94,7 +94,7 @@ if ($Uninstall) {
     $left = @($MenuEntry, $DesktopIcon, $Icon)
     if ($Purge) { $left += @($Settings, $DataDir) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
-        Info "$AppName is not installed: nothing to remove."
+        Info "$AppName is not installed. There is nothing to remove."
         exit 0
     }
     Info 'Removing the Start-menu entry, the Desktop shortcut and the icon'
@@ -102,7 +102,7 @@ if ($Uninstall) {
     Remove-IfThere $DesktopIcon
     Remove-IfThere $Icon
     if ($Purge) {
-        Info 'Removing the settings'
+        Info 'Removing the settings, the log and the preview'
         Remove-IfThere $Settings
         Remove-IfThere $DataDir
         Remove-IfEmpty $ConfigDir
@@ -111,7 +111,7 @@ if ($Uninstall) {
     } else {
         Remove-IfEmpty $DataDir
         Remove-IfEmpty $SuiteHome
-        Info "$AppName is removed. The checkout and its settings stay."
+        Info "$AppName is removed. The checkout, your settings, the log and the preview stay."
     }
     exit 0
 }

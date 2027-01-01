@@ -340,7 +340,8 @@ class GameLog:
     def events_note(self, since: float, until: float) -> None:
         found = self.read_events(since, until, self.program)
         if found is None:
-            self.note("INFO", "Event logs: not read, so a display driver reset or a crash is not known.")
+            self.note("INFO", "Event logs: not read. It is not known whether the display driver reset or the "
+                              "emulator crashed.")
         elif not found:
             self.note("INFO", "Event logs: no display driver reset, low memory or crash of the emulator.")
         for line in found or []:
@@ -373,8 +374,8 @@ class GameLog:
         except (OSError, ValueError):
             before = None
         if before is not None and not self._still_runs(started):
-            self.note("WARNING", f"The start at {time.strftime(DATE, time.localtime(before))} has no end line: it "
-                                 "was ended from outside.")
+            self.note("WARNING", f"The start at {time.strftime(DATE, time.localtime(before))} has no end line. "
+                                 "The emulator was ended from outside.")
             self.events_note(before, self.started)
         try:
             running.write_text(f"{self.started:.0f}\n", encoding="utf-8")

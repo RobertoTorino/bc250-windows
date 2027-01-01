@@ -6,12 +6,14 @@
 
 # Nexus Remix Studio
 
-A window that mixes a voice with a synthesized background and saves the result as a sound file. The voice is a sound
-file, or a text spoken by [Nexus TTS](../text). The background is a sustained sound, a pad or a drone, made in
-the app from a preset, a chord and three sliders. The mix sets how loud each track is and how the background leads
-in, trails and fades.
+Nexus Remix Studio mixes a voice with a synthesized background and saves the result as a sound file. The window has
+three parts:
 
-Remix Studio is a development app. It runs from the checkout it lives in and has no releases of its own. Start it
+- **Voice** is a sound file, or a text that [Nexus TTS](../text) speaks.
+- **Background** is a sustained sound, a pad or a drone. The app makes it from a preset, a chord and three sliders.
+- **Mix** sets how loud each track is. It also sets how the background leads in, trails and fades.
+
+Nexus Remix Studio is a development app. It runs from the checkout it lives in and has no releases of its own. Start it
 from [Nexus Dashboard for Windows](../dash), or with these commands:
 
 | | Windows |
@@ -19,10 +21,10 @@ from [Nexus Dashboard for Windows](../dash), or with these commands:
 | Open it | `dev\studio\run.ps1` |
 | Start-menu entry and Desktop shortcut | `dev\studio\install.ps1` (`--no-desktop-shortcut`, `--uninstall`, `--uninstall --purge`) |
 
-The installer copies nothing. The entry starts the app of the checkout you installed it from.
+The installer does not copy the app. The shortcuts start the app from the checkout you installed it from.
 
 How to use it: [Remix Studio in the wiki](https://robertotorino.github.io/bc250-windows/development/dashboard/#remix-studio).
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](LICENSE).
+GPL-3.0-or-later. See [LICENSE](LICENSE).

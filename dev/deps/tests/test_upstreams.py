@@ -317,3 +317,11 @@ def test_every_emulator_card_links_to_its_project_on_github():
         offline = upstreams.check_github(item, fetch=lambda url: (_ for _ in ()).throw(OSError("offline")))
         project = item.get("project") or item["apps"][0]["repo"]
         assert offline.links == ((f"{item['name']} on GitHub", f"https://github.com/{project}"),)
+
+
+def test_the_info_says_which_build_the_app_installs():
+    """shadPS4 Manager installs the newest nightly, the other managers the build they were tested with."""
+    entry = {"what": "an emulator", "apps": [{"name": "Win X", "version": "1.0", "repo": "a/b"}]}
+    assert "installs the build it was tested with" in upstreams._github_about(entry, {})
+    newest = upstreams._github_about({**entry, "newest": True}, {})
+    assert "installs the newest nightly" in newest and "comes with a release" not in newest

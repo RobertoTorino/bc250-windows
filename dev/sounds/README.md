@@ -6,24 +6,25 @@
 
 # Nexus Sound Lab
 
-A window that makes and tries short sound effects for the suite's windows. An example is the tick a menu makes
-when the controller moves the focus. The window gives you:
+Nexus Sound Lab makes short sound effects for the suite's windows and lets you try them. An example is the tick a menu
+makes when the controller moves the focus. The window gives you:
 
 - a preset and a waveform to start from
 - a slider for each number of the sound
-- the sound drawn beside them, and played at every change
+- a drawing of the sound beside the sliders
+- the sound itself, played after every change
 - a row of buttons to try it while you move between them
 - Save as WAV, for the portal's sounds folder
 
-A development app: it runs from the checkout it lives in and has no releases of its own. Start it from [Nexus Dashboard
-for BC-250](../dash), or:
+Nexus Sound Lab is a development app. It runs from the checkout it lives in and has no releases of its own. Start it
+from [Nexus Dashboard for Windows](../dash), or with these commands:
 
 | | Windows |
 |---|---|
 | Open it | `dev\sounds\run.ps1` |
 | Start-menu entry and Desktop shortcut | `dev\sounds\install.ps1` (`--no-desktop-shortcut`, `--uninstall`, `--uninstall --purge`) |
 
-Nothing is copied. The entry starts the app of the checkout you installed it from.
+The installer does not copy the app. The entry starts the app of the checkout you installed it from.
 
 How to use it: [Sound Lab in the wiki](https://robertotorino.github.io/bc250-windows/development/dashboard/#sound-lab).
 

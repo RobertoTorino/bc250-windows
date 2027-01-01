@@ -76,8 +76,8 @@ def picks(root: Path) -> list[Pick]:
         portal = next(u for u in units if u.kind == "portal")
         if apps or portal.needs_release:
             found.append(Pick(portal, [AUTO, *rp.next_versions(portal.version).values()],
-                              "worked out at Start: at least what its app releases ask (check_manifest.py) and its "
-                              "own CHANGELOG entries", AUTO))
+                              "worked out at Start. It is at least what its app releases (check_manifest.py) and "
+                              "its own CHANGELOG entries need", AUTO))
     core = next((u for u in units if u.kind == "core" and not u.current and u.in_apps), None)
     if core is not None:
         choices, why = rp.version_choices(root, core)
@@ -124,7 +124,7 @@ def write(root: Path, chosen: list[Pick], base: str = "origin/main") -> tuple[li
         minimum, need = rp.portal_minimum(root, base, portal.version)
         new = typed if typed and typed != AUTO else suggested
         if minimum and rp.version_tuple(minimum) > rp.version_tuple(new):
-            log.append(f"portal: {new} is less than CI asks ({need}): {minimum}")
+            log.append(f"portal: {new} is less than CI asks ({need}). It becomes {minimum}")
             new = minimum
         if new != portal.version:
             rp.set_version(root, portal, new)
@@ -224,8 +224,8 @@ def ready(root: Path, base: str = "origin/main") -> list[str]:
         ahead = int((rp.git(root, "rev-list", "--count", f"{base}..HEAD") or "0").strip() or 0)
         behind = rp.behind(root, base)
         reasons.append(f"HEAD has {ahead} commit{'s' if ahead != 1 else ''} not pushed. Push them first."
-                       if ahead else f"{base} has {behind} commit{'s' if behind != 1 else ''} this checkout does "
-                       "not. Run git pull first.")
+                       if ahead else f"{base} has {behind} commit{'s' if behind != 1 else ''} this checkout "
+                       "lacks. Run git pull first.")
     return reasons
 
 
@@ -247,7 +247,7 @@ class FetchFailed:
         if self.clobbered:
             one = len(self.clobbered) == 1
             text += (f"\n\nThe tag{'' if one else 's'} {', '.join(self.clobbered)} here point{'s' if one else ''} to "
-                     f"another commit than GitHub's. GitHub's is the one the release was published from, so drop "
+                     f"another commit than GitHub's. GitHub's is the one the release was published from. Drop "
                      f"{'this one' if one else 'these'} and fetch again:\n\n"
                      + "\n".join(f"git tag -d {tag}" for tag in self.clobbered) + "\ngit fetch --tags")
         return text + "\n\n" + WAITS
@@ -462,7 +462,7 @@ def deviation_text(seconds: float) -> str:
 
 STEPS = (
     ("pull", "Get up to date", "Bring in what was pushed from the other machine."),
-    ("commit", "Commit your changes", "Everything changed here, in one commit, after the version and manifest checks."),
+    ("commit", "Commit your changes", "Commits everything you changed here, after the version and manifest checks."),
     ("push", "Push them", "Sends your commits to GitHub. First, what GitHub has that this checkout lacks comes in "
                           "under them (git pull --rebase)."),
     ("ci", "CI passes", "GitHub's CI on that commit. Nothing to press. Wait until it passes."),
@@ -471,7 +471,7 @@ STEPS = (
                                    "pushes it and starts the release on GitHub."),
     ("run", "The release on GitHub", "Builds and publishes the apps, pins them and makes the portal a draft."),
     ("test", "Device test", "Installs the draft portal on this device and starts it. Test it as a user would."),
-    ("publish", "Publish", "The test passed: publish the portal. Not OK leaves it a draft."),
+    ("publish", "Publish", "The test passed. Publish the portal. Not OK leaves it a draft."),
     # The wait before the pull (owner, 20-11-2026: git pull could be pressed while jobs still ran, and the tool said
     # finished while git pull was still to press): the pull is the last thing to do, and nothing says ready before it
     ("ready", "Finishing", "GitHub still runs some jobs after Publish, such as the wiki and the runs on the "

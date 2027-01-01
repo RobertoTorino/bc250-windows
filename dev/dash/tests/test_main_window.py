@@ -257,7 +257,9 @@ def test_a_shortcut_that_cannot_be_made_is_grayed_and_says_why(qapp, tmp_path):
     assert "inside the dashboard" in tool["Shortcut to Desktop"].toolTip()
     local_app = _entries(window.tile_menu(window.local_apps[0]))                # the portal from the checkout
     assert local_app["Open"].isEnabled() and not local_app["Shortcut to Desktop"].isEnabled()
-    assert "the portal looks after those" in local_app["Shortcut to Desktop"].toolTip()
+    assert "The portal looks after those shortcuts" in local_app["Shortcut to Desktop"].toolTip()
+    [wiki] = [tile for tile in window.local_apps if tile.data.url]
+    assert "The wiki is no installed app" in _entries(window.tile_menu(wiki))["Shortcut to Desktop"].toolTip()
 
     (tmp_path / "Nexus Release Tool.lnk").write_bytes(b"L")                     # there already
     there = _entries(window.tile_menu(tiles["Nexus Release Tool"]))["Shortcut to Desktop"]

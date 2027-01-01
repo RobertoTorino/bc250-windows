@@ -197,7 +197,7 @@ def _show_notice(make: Callable[[], object], now: float, log: Callable[[str], No
             banner.show(now, *CLOSING)
         return banner
     except Exception as error:  # noqa: BLE001
-        log(f"Play: the closing notice cannot show ({error}); the game closes all the same.")
+        log(f"Play: the closing notice cannot show ({error}). The game closes all the same.")
         return None
 
 
@@ -209,7 +209,7 @@ def _tick_notice(banner, now: float, log: Callable[[str], None]):
         banner.tick(now)
         return banner
     except Exception as error:  # noqa: BLE001
-        log(f"Play: the closing notice cannot show ({error}); the game closes all the same.")
+        log(f"Play: the closing notice cannot show ({error}). The game closes all the same.")
         return None
 
 
@@ -233,12 +233,12 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
     runs and ended with the exit code. *recorder*: the recording keys (core's recorder.Recorder), held while the
     game runs and let go, with a recording saved, when it ends. OSError when the emulator cannot start."""
     process = start(command, cwd)
-    log(f"Play: {Path(command[0]).name} started; View, LB and RB held for {hold:g} s close it.")
+    log(f"Play: {Path(command[0]).name} started. Hold View, LB and RB for {hold:g} s to close it.")
     try:
         source = pad()
     except Exception as error:  # noqa: BLE001  (no controller reader: the game runs, without the chord)
         source = None
-        log(f"Play: no controller reader ({error}); the game runs without the quit chord.")
+        log(f"Play: no controller reader ({error}). The game runs without the quit chord.")
     if gamelog is not None:
         names = None
         try:
@@ -265,12 +265,12 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
             if asked is None and since is not None and now - since >= hold:
                 asked = now
                 banner = _show_notice(notice or _notice, now, log)     # first, so it is drawn before the close
-                log(f"Play: View, LB and RB held; {close(process.pid)} window(s) of the emulator asked to close.")
+                log(f"Play: View, LB and RB were held. Asked {close(process.pid)} window(s) of the emulator to close.")
             elif asked is not None and confirm is not None and now - asked >= ASK:
-                log(f"Play: the emulator asks before it quits; answered in {confirm(process.pid)} window(s).")
+                log(f"Play: the emulator asks before it quits. Answered in {confirm(process.pid)} window(s).")
                 confirm = None
             elif asked is not None and now - asked >= grace:
-                log(f"Play: the emulator did not close within {grace:g} s; ended.")
+                log(f"Play: the emulator did not close within {grace:g} s. The app ended it.")
                 process.terminate()
                 process.wait()
                 break
@@ -281,7 +281,7 @@ def run(command: Sequence[str], cwd: Path, log: Callable[[str], None] = lambda l
                         told.add(said)
                         log(f"Play: {said}")
                 except Exception as error:  # noqa: BLE001  (the game runs on, its windows as they are)
-                    log(f"Play: the emulator's windows cannot be seen to ({error}).")
+                    log(f"Play: the app cannot handle the emulator's windows ({error}).")
                     windows = None
             if gamelog is not None:
                 gamelog.feed()

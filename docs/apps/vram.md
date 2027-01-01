@@ -5,14 +5,15 @@
 # Win Memory Manager
 
 !!! warning "Changes the board"
-    The app asks for another VRAM split with one small file, vram.mb, in the folder \EFI\bc250 on the EFI
-    partition. EFI Bootloader's program finds the file at the next start, before Windows. It deletes the file,
-    writes the split into the board's CMOS and restarts the board once by itself. It writes only the firmware's own
-    memory block of 28 bytes, with its checksum. It writes nothing when that block does not look right. The split
-    says how much of the 16 GB the GPU keeps for itself. Windows and the games' own RAM get the rest. It stays
-    across restarts, power offs and a new install of Windows, until it is changed again or the CMOS is cleared.
-    Undo in the app puts the split from before back, after a restart too. Until the restart, Undo takes the request
-    away. Removing the app does not change the split. Nothing is written to the BIOS itself.
+    The app changes the VRAM split. The split says how much of the 16 GB the GPU keeps for itself. Windows and the
+    games' own RAM get the rest. To ask for another split, the app writes one small file, vram.mb, in the folder
+    \EFI\bc250 on the EFI partition. EFI Bootloader's program finds the file at the next start, before Windows. It
+    deletes the file, writes the split into the board's CMOS and restarts the board once by itself. It writes only the
+    firmware's own memory block of 28 bytes, with its checksum. It writes nothing when that block does not look right.
+    The split stays across restarts, power offs and a new install of Windows. It stays until you change it again or
+    clear the CMOS. Undo puts back the split from before your last change. That needs a restart too. While a change
+    still waits for the restart, Undo takes the request away. Removing the app does not change the split. Nothing is
+    written to the BIOS itself.
 
 Win Memory Manager shows how the **AMD BC-250** divides its memory between the GPU and **Windows**. You can also
 change how much each of them gets.

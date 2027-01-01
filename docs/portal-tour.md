@@ -4,15 +4,15 @@
 
 # Portal Tour
 
-The Portal Tour is a video of the portal, about six minutes long. A voice reads every caption out. The portal
-in the video starts in the Gunmetal theme, with its particles on and without a wallpaper. The video shows:
+The Portal Tour shows you around the portal in a video of about six minutes. A voice reads every caption out. The
+portal in the video starts in the Gunmetal theme, with particles and without a wallpaper. The video shows:
 
 - the intro, with its sound and the welcome
 - the header and its symbols
 - the battery indicator, which also shows the battery level of your controllers
 - every setting on the Settings page, with the particles turned off and on again, and Particles II
 - the weather: its place, its line at the top and its tip
-- the forecast at Yr, which a click on the weather opens
+- the forecast at Yr, which opens when you click the weather
 - the orange dot on an app with an update, and the notice of updates
 - the tiles with their icons
 - the tip that pops up over a tile, and the tile's menu
@@ -23,16 +23,16 @@ in the video starts in the Gunmetal theme, with its particles on and without a w
 
 The apps, the loads, the time and the weather in the video are examples.
 
-It also shows two clicks in the header. A click on the play symbol plays this tour in the portal. A click on the
-book beside it opens this wiki.
+The voice also says what the symbols in the header do. The play symbol plays this tour in the portal. The book beside
+it opens this wiki.
 
 <figure markdown>
 <video class="board-video" controls playsinline preload="metadata" poster="../images/portal/portal-tour-poster.webp">
   <source src="../videos/portal-tour.mp4" type="video/mp4">
   Your browser cannot play this video. <a href="../videos/portal-tour.mp4">Download it</a> instead.
 </video>
-<figcaption>The portal (6 minutes, with a voice and music)</figcaption>
+<figcaption>The portal in about 6 minutes, with a voice and music</figcaption>
 </figure>
 
-[Portal](portal.md) describes everything in the video. The voice comes from Nexus TTS. The music was made with
-generative AI tools.
+The [Portal](portal.md) chapter describes everything in the video. The voice comes from Nexus TTS. The music was made
+with generative AI tools.

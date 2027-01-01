@@ -1,3 +1,18 @@
+Changelog: 01-01-2027 19:25:30
+
+Fixed. When GitHub's answer is not a release, the check for updates says so. Before this, it said that there was no
+connection. Tested in `test_updates.py`.
+
+Changelog: 01-01-2027 18:58:52
+
+Fixed. The text that core shows in the apps is rewritten in short, plain sentences: the version manager, the recording
+keys, the message for a game that is no longer there, the errors and the log lines. The README needed no change. No
+label is renamed. Corrected: the tooltip of Use in the version manager said that the emulator starts the build in use,
+but the app and Win Game Loader do. The tooltip of the recording keys named only the app and Steam as the places to
+start a game from, but the keys also work in an emulator's game that Win Game Loader starts. Nothing the app does has
+changed. Changed tests: test_gamelog.py, test_kmd_settings.py, test_platform.py, test_play.py and test_steam.py, where
+they name the old wording.
+
 Changelog: 01-01-2027 16:07:52
 
 Added. `kmd` has the layouts of two more answers of the GPU driver, the clock steps (`Curve`) and the CPU's readback (`Cpu`). Only `board-test.ps1` asks them, and its test compares its places with these layouts.

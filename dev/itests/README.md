@@ -6,16 +6,18 @@
 
 # Nexus Installer Tests
 
-A window that runs the suite's installer tests, `tools/installer-tests/*.ps1`, one at a time. It shows their live
-output and each one's result. It is a development app. It runs from the checkout it lives in and has no releases of
-its own. Start it from [Nexus Dashboard for Windows](../dash), or use these commands:
+Nexus Installer Tests runs the suite's installer tests, `tools/installer-tests/*.ps1`, one at a time. Its window
+shows their live output and the result of each test.
+
+This development app has no releases of its own. It runs from the checkout it lives in. Start it from
+[Nexus Dashboard for Windows](../dash), or use these commands:
 
 | | Windows |
 |---|---|
 | Open it | `dev\itests\run.ps1` |
 | Start-menu entry and Desktop shortcut | `dev\itests\install.ps1` (`--no-desktop-shortcut`, `--uninstall`, `--uninstall --purge`) |
 
-The installer copies nothing. The entry starts the app of the checkout you installed it from.
+The installer does not copy the app. The entry starts the app of the checkout you installed it from.
 
 How to use it: [Installer tests in the wiki](https://robertotorino.github.io/bc250-windows/development/dashboard/#installer-tests).
 

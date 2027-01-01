@@ -90,7 +90,7 @@ there already. It needs no administrator. When everything in the group is there,
 | Group | Tools | Where they come from |
 |---|---|---|
 | Binaries | `memtest_vulkan.exe`, `vkpeak.exe`, `PresentMon.exe` | Their latest GitHub release, checked against the SHA-256 GitHub lists |
-| Speed test | `speedtest.exe` of Ookla | Ookla's CLI. Running it accepts Ookla's license and privacy terms |
+| Speed test | `speedtest.exe` of Ookla | Ookla's CLI, the release Win Quickfix names. Running it accepts Ookla's license and privacy terms |
 | stress-ng | `stress-ng.exe` | Cygwin's build, only its 12 files. The downloads are checked against the SHA-512 Cygwin lists |
 | Prime95 | `prime95.exe` | The latest release from mersenne.org, checked against the SHA-256 listed there |
 | vulkaninfo | `vulkaninfo.exe` | LunarG's Vulkan Runtime files, checked against the SHA-256 LunarG lists. The program comes with the Vulkan loader it was built with |
@@ -149,9 +149,9 @@ account by its ID too, also when another account approves the prompt. It keeps t
 !!! warning "Changes the board"
     Turn on adds a shortcut to your Startup folder and starts a small program as your own user. The program reads the
     DualSense and DualSense Edge controllers, now and after every sign-in. Holding PS and Create ends the running game
-    after 5 seconds and restarts the board after 15 seconds. What is not saved is then lost. The program stays across
-    restarts and power offs. Nothing is written to the registry, the BIOS or the firmware. Turn off stops the program and
-    removes the shortcut.
+    after 5 seconds and restarts the board after 15 seconds. You then lose what you did not save. The program stays
+    across restarts and power offs. Nothing is written to the registry, the BIOS or the firmware. Turn off stops the
+    program and removes the shortcut.
 
 **Rescue** gets the board back when a game or the screen freezes, so you don't need the power button.
 
@@ -192,11 +192,12 @@ both.
 ## Virtual Controller
 
 !!! warning "Changes the board"
-    Turn on adds a shortcut to your Startup folder and starts Rescue's small program as your own user. The program gives
-    Windows a second controller, now and after every sign-in, and your DualSense or DualSense Edge works it. Rescue is
-    turned on with it. Install adds the driver ViGEmBus to Windows, after an administrator's approval. All of it stays
-    across restarts and power offs. Nothing is written to the BIOS or the firmware. Turn off unplugs the second controller.
-    Windows' Installed apps removes the driver.
+    Turn on adds a shortcut to your Startup folder and starts Rescue's small program as your own user. Rescue is then
+    on too. The program gives Windows a second controller, now and after every sign-in. Your DualSense or DualSense
+    Edge works it. Install adds the driver ViGEmBus to Windows, after an administrator's approval. The shortcut, the
+    program and the driver stay across restarts and power offs. Nothing is written to the BIOS or the firmware. Turn
+    off unplugs the second controller, and Rescue goes on. Rescue's own Turn off stops the program and removes the
+    shortcut. Windows' Installed apps removes the driver.
 
 The **Virtual Controller** lets games that don't know the DualSense use it. Windows gets a second controller that those
 games do know. Your DualSense or DualSense Edge works it, on USB or Bluetooth. A game's rumble comes back to your hands.

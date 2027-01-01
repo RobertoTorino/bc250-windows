@@ -1,3 +1,38 @@
+Changelog: 01-01-2027 20:09:00
+
+Added. The card of the speedtest CLI has an Update button when Ookla has a newer release. After a question, it puts the
+release in Win Quickfix's script in this checkout and replaces the speedtest that Win Quickfix installed on this
+computer. Tested in `test_pins.py` and `test_window.py`.
+
+Changelog: 01-01-2027 19:39:30
+
+Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes
+an icon.
+
+Changelog: 01-01-2027 19:25:30
+
+Fixed. The messages that every installer of the suite shares are reworded as short sentences. What the installer does is
+the same.
+
+Fixed. The text behind the information symbol of shadPS4 says that its manager installs the newest nightly. A card that
+could not be checked no longer says so twice. Tested in `test_upstreams.py` and `test_pins.py`.
+
+Changelog: 01-01-2027 18:58:27
+
+Fixed. The text of the app's window, its command line, its installer's messages and its README is rewritten in short,
+plain sentences. No label is renamed. Fix's question now comes first in its dialog, before the commands. Nothing the app
+does has changed. These facts are corrected:
+- The README and the information text said that Fix installs missing or outdated Python packages. An installed app
+  carries its packages in its program, and a release of the app brings newer ones.
+- The tooltips of Missing and Wrong version on a package's card said that Fix installs the package. They now point to the
+  advice on the card.
+- The tooltip of Update available said that installing an app again updates its packages. Only a release of the app does.
+- The README said that --fix offers Fix at once. It does so when the check is done.
+- The help of --sync-upstreams named only the portal's apps.toml. The emulator managers' emulator.py is read too.
+- The installer said that --uninstall keeps the checkout and the settings, and that --purge removes the settings. The
+  versions the app has seen are kept and removed with the settings.
+Changed tests: test_fixes.py, test_pins.py and test_window.py, where they name the old wording.
+
 Changelog: 01-01-2027 17:41:15
 
 Added. The catalog of bc250-windows has ViGEmBus, the driver of Win Quickfix's Virtual Controller.

@@ -328,7 +328,7 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     assert (suite / "requirements-dev.txt").read_text() == REQUIREMENTS_DEV.replace(
         "-r apps/zeta", "-r apps/fan2/requirements-dev.txt\n-r apps/zeta")
     # The installer says when there is nothing to remove.
-    assert 'Info "$AppName is not installed: nothing to remove."' in installer
+    assert 'Info "$AppName is not installed. There is nothing to remove."' in installer
     # PowerShell reads the three scripts.
     if na.PARSER:
         scripts = [app / "install.ps1", app / "run.ps1", test]

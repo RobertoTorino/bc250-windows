@@ -135,7 +135,8 @@ def _whole(registry, generation) -> str:
         raise OSError("the driver's settings are not whole")
     catalog = registry.QueryValueEx(generation, "CatalogId")[0]
     if catalog != CATALOG:
-        applog.once(f"The GPU driver's settings have another catalog than the suite knows ({str(catalog)[:12]}).")
+        applog.once("The GPU driver's settings have a different catalog from the one the suite knows "
+                    f"({str(catalog)[:12]}).")
     return str(catalog)
 
 

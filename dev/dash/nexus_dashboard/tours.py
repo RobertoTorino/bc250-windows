@@ -41,8 +41,8 @@ WIKI_VIDEO = Path("docs") / "videos" / "portal-tour.mp4"     # the wiki's copy, 
 MANIFEST = Path("portal") / "apps.toml"
 SECONDS = 40                                        # an app's tour, as tools/app_tour.py makes it by default
 SIZES = ("1080p", "1440p", "2160p")                 # the video's size (tools/tour_frames.py); the first is the default
-SIZE_HINT = "1080p for the wiki, 2160p (4K) for YouTube, which takes about four times the time"
-NO_BASH = "Git Bash is needed for the tour scripts: install Git for Windows (winget install --id Git.Git)."
+SIZE_HINT = "1080p is the default. 2160p (4K) is for YouTube and takes about four times as long"
+NO_BASH = "The tour scripts need Git Bash. Install Git for Windows (winget install --id Git.Git)."
 
 
 def size_suffix(size: str) -> str:
@@ -462,12 +462,12 @@ class PortalTourDialog(TourDialog):
                  parent: QWidget | None = None, bash: Callable[[], str | None] = find_bash) -> None:
         super().__init__(
             "Portal video tour",
-            "Record the portal's video tour from the checkout as it is now. The tour runs about four minutes. It "
-            "records the real portal window offscreen, so nothing shows on the screen. Recording takes a few "
-            "minutes, and the video goes to your Videos folder.", checkout, play, parent, bash)
+            "Record the portal's video tour from the checkout as it is now. With the voice, the tour runs about six "
+            "minutes. It shows the real portal window, recorded offscreen, so nothing shows on the screen. Recording "
+            "takes a few minutes. The video goes to your Videos folder.", checkout, play, parent, bash)
         self.voice = QCheckBox("A voice reads the captions out, with Nexus TTS's speech engine")
         self.voice.setChecked(True)
-        self.voice.setToolTip("Set up the speech engine once in Nexus TTS. Without the voice the tour is shorter and "
+        self.voice.setToolTip("Set up the speech engine once in Nexus TTS. Without the voice, the tour is shorter and "
                               "the music plays at full volume.")
         self.wiki = QCheckBox("Also write the copy on the wiki's Portal Tour page (docs/videos/portal-tour.mp4)")
         self.wiki.setChecked(True)                      # the release's check looks at that copy (owner, 27-12-2026)
@@ -498,8 +498,9 @@ class PortalTourDialog(TourDialog):
         if self.wiki.isChecked():
             self.output.appendPlainText("The wiki's copy changed in the checkout. Review and commit it there.")
         else:
-            self.output.appendPlainText("The wiki still has its old copy. When the portal changed, the release's check "
-                                        "asks for a new one: record again with the wiki's copy checked.")
+            self.output.appendPlainText("The wiki still has its old copy. If the portal has changed, the release's "
+                                        "check asks for a new one. To make it, record again with the wiki's copy "
+                                        "checked.")
 
 
 class AppsTourDialog(TourDialog):
@@ -510,9 +511,9 @@ class AppsTourDialog(TourDialog):
         super().__init__(
             "Apps video tour",
             "Record a short video tour of each app you check, from the checkout as it is now. Each tour shows the "
-            "app's real window offscreen, with its own tooltips as the captions. Each takes a few seconds and goes "
-            "to your Videos folder. What an app reads from this computer is real, so watch a video before you "
-            "publish it.", checkout, play, parent, bash)
+            "app's real window, recorded offscreen, with its own tooltips as the captions. Each takes a few seconds "
+            "to record and goes to your Videos folder. What an app reads from this computer is real, so watch a "
+            "video before you publish it.", checkout, play, parent, bash)
         self.apps = QListWidget()
         self.apps.itemChanged.connect(lambda _item: self.update_buttons())
         self.apps.itemDoubleClicked.connect(self._play_item)

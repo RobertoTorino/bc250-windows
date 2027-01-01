@@ -6,16 +6,23 @@
 
 # Nexus Improvements for Windows
 
-Nexus Improvements for Windows keeps the issues of every app of the suite. It shows which are open, which are done
-and which another suite still needs. They are in `issues.json` in this folder. Nexus Improvements is a development app. It runs from the checkout it lives in and has no releases of its own.
-Start it from [Nexus Dashboard for Windows](../dash), or with these commands:
+Nexus Improvements for Windows keeps the issues of the suite's apps in three lists:
+
+- the open issues
+- the done issues
+- what another suite still needs from this one
+
+The issues are in `issues.json` in this folder.
+
+Nexus Improvements is a development app. It runs from the checkout it lives in. It has no releases of its own.
+Start it from [Nexus Dashboard for Windows](../dash), or use these commands:
 
 | | Windows |
 |---|---|
 | Open it | `dev\improvements\run.ps1` |
 | Start-menu entry and Desktop shortcut | `dev\improvements\install.ps1` (`--no-desktop-shortcut`, `--uninstall`, `--uninstall --purge`) |
 
-The installer copies nothing. The entry starts the app of the checkout you installed it from.
+The installer does not copy the app. The entry starts the app of the checkout you installed it from.
 
 How to use it: [Improvements in the wiki](https://robertotorino.github.io/bc250-windows/development/dashboard/#improvements).
 

@@ -51,10 +51,12 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {stamp} (core {CORE_VERSION})")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--fix", action="store_true", help="offer Fix as soon as the check is done")
-    mode.add_argument("--hourly", action="store_true", help="no window: check once an hour and say what needs you "
-                                                            "(the Startup folder's shortcut starts this)")
-    mode.add_argument("--sync-upstreams", action="store_true", help="no window: bring catalogs/upstreams.json in "
-                                                                    "line with the portal's apps.toml")
+    mode.add_argument("--hourly", action="store_true", help="check once an hour without a window, and say what "
+                                                            "needs you. The shortcut in the Startup folder starts "
+                                                            "this")
+    mode.add_argument("--sync-upstreams", action="store_true", help="bring catalogs/upstreams.json in line with "
+                                                                    "the portal's apps.toml and the emulator "
+                                                                    "managers' emulator.py, without a window")
     args, qt_args = parser.parse_known_args()
     if args.hourly:
         from bc250_core import hourly

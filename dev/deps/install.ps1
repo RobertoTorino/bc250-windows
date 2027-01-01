@@ -105,7 +105,7 @@ if ($Uninstall) {
     $left = @($MenuEntry, $DesktopIcon, $Icon, $HourlyLink)
     if ($Purge) { $left += @($Settings, $DataDir) }
     if (-not ($left | Where-Object { Test-Path -LiteralPath $_ })) {
-        Info "$AppName is not installed: nothing to remove."
+        Info "$AppName is not installed. There is nothing to remove."
         exit 0
     }
     Info 'Removing the Start-menu entry, the Desktop shortcut and the icon'
@@ -116,7 +116,7 @@ if ($Uninstall) {
     Stop-Hourly
     Remove-IfThere $HourlyLink
     if ($Purge) {
-        Info 'Removing the settings'
+        Info 'Removing the settings and the versions it has seen'
         Remove-IfThere $Settings
         Remove-IfThere $DataDir
         Remove-IfEmpty $ConfigDir
@@ -125,7 +125,7 @@ if ($Uninstall) {
     } else {
         Remove-IfEmpty $DataDir
         Remove-IfEmpty $SuiteHome
-        Info "$AppName is removed. The checkout and its settings stay."
+        Info "$AppName is removed. The checkout, the app's settings and the versions it has seen stay."
     }
     exit 0
 }

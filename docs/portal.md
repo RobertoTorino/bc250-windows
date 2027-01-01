@@ -395,8 +395,8 @@ that install, the Development tab's tile opens it too.
   Ogg, Opus, MP3, FLAC, WAV or M4A sound file. It plays at once, from its start. The portal refuses another file and
   says why. **The portal's track** brings the portal's own back. The portal keeps a copy of your track in
   `%LOCALAPPDATA%\bc250-windows-suite\portal\`, so you may move or delete the original.
-- **Theme switcher**, on the Settings page, shows the theme, which is the look of every app in the suite. Click it
-  for the next one. The game managers keep their own black design.
+- **Theme switcher**, on the Settings page, shows the theme, which is the look of the portal and Win BIOS Reader.
+  Click it for the next one. The other apps keep their own black design.
 
     - **Portable**, black with the amber, the default
     - **Gunmetal**, dark and cool blue-gray on a black window
