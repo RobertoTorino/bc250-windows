@@ -34,7 +34,7 @@ class TimeDialog(QDialog):
     def __init__(self, days: Sequence[str], at: datetime, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle("Which time do you want to see?")
-        text = QLabel(f"The page shows the {minutes.MINUTES} minutes around it.")
+        text = QLabel(f"The page shows the {minutes.MINUTES} minutes around that time.")
         self.day, self.hour, self.minute = QComboBox(), QComboBox(), QComboBox()
         for day in days:
             self.day.addItem(f"{day[8:10]}-{day[5:7]}-{day[:4]}", day)

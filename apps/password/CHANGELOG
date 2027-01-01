@@ -1,3 +1,10 @@
+Changelog: 01-01-2027 18:24:04
+
+Fixed. Parts of the text in the app's info, its installer and its wiki chapter are rewritten in short, plain sentences.
+No label is renamed. Corrected: the info said that the app clears the clipboard after 60 seconds. It takes off only its
+own password, so what you copied elsewhere since then stays. The installer and the wiki did not say that the log stays
+when you remove the app, and that --purge also removes the log. Nothing the app does has changed. No test changed.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

@@ -1,3 +1,21 @@
+Changelog: 01-01-2027 18:45:32
+
+Fixed. A round ends when a wrong answer or Skip takes the last seconds. Before this, the round went on with the clock at
+0. After a wrong answer, the quiz still shows the explanation first. Tested in `test_quiz.py`.
+
+Changelog: 01-01-2027 18:31:41
+
+Fixed. The text of the app's window, its log, its installer's messages and its wiki chapter is rewritten in short, plain
+sentences. No label is renamed. Corrected: the hint above the keys on the results said that a perfect round goes on with
+five questions more, but a quick quiz has no next round, and the wiki did not say so either. The installer and the wiki
+did not say that an uninstall keeps the log and that --purge removes it. The wiki said that a question can come back
+once the category's questions are used up, but the round then ends. It said that every complete round gets a review with
+a star, but there is no star below 50 % and no review after a quick quiz. It said that the app names the right answer
+after every answer, but it does so only after a wrong one. It said that the music plays during a round, but it also
+plays while the results show. It said that Add to Steam does not work from a checkout, but it does when the app is
+installed too. It named only the settings as a way to open the wiki, but the info symbol has the link too. Nothing the
+app does has changed. Changed tests: test_a_round in test_app_log.py, test_the_review_by_percentage and test_refusals.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

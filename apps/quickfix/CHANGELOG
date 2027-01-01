@@ -1,3 +1,12 @@
+Changelog: 01-01-2027 18:32:05
+
+Fixed. The text of the app's window, its log, its installer's messages and its wiki chapter is rewritten in short, plain
+sentences. No label is renamed. Corrected: the info of the Tools page said that each download is checked, but Ookla's
+speedtest is not. The installer and the wiki named one log as what an uninstall keeps and --purge removes, but there are
+more logs and other files. The wiki said that a chip symbol marks a button that changes the board, but Turn on and Turn
+off have the accent color and no symbol. Nothing the app does has changed. Changed tests: test_pages.py, test_rescue.py
+and test_vc.py, where they name the old wording.
+
 Changelog: 01-01-2027 17:41:15
 
 Added. Virtual Controller, a quickfix of its own on the page VC. It gives games a controller they know, which your DualSense or DualSense Edge works, with a game's rumble. It runs in Rescue's program and needs the driver ViGEmBus. Its maker's setup comes with the app, and Install downloads nothing.

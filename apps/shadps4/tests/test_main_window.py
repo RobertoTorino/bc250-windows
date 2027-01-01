@@ -630,7 +630,7 @@ def test_packages_in_a_game_folder_wait_as_rows_and_unpack_all_takes_the_game_fi
     table.selectRow(1)
     assert window.chosen_package().path.name == "update.pkg" and window.chosen() is not None
     window.on_unpack()                                              # the update alone: its game first
-    assert "is an update: unpack its game first" in window.said and not window.worker.running
+    assert "is an update. Unpack its game first" in window.said and not window.worker.running
     offered = []
     monkeypatch.setattr(KeepDialog, "exec", lambda self: (offered.append([i.label for i in self.items]),
                                                           QDialog.DialogCode.Rejected)[1])
@@ -673,7 +673,7 @@ def test_clean_up_steam_takes_out_every_shortcut_of_the_app(qapp, folders):
     assert "Steam still has 3 shortcuts that this app made." in window.text.toPlainText()
     window.clean_button.click()
     assert closed == [] and window.shortcuts == 3                               # asked first, and the answer was no
-    assert asked[0][0] == "Clean up Steam?" and "Steam closes for it" in asked[0][1]
+    assert asked[0][0] == "Clean up Steam?" and "Steam closes for the change" in asked[0][1]
     answer[0] = True
     window.clean_button.click()
     _wait(window, qapp)
@@ -805,7 +805,7 @@ def test_cancel_stops_the_unpacking(qapp, folders, built_pkg, tmp_path, monkeypa
     shutil.copy(built_pkg.path, games / "game.pkg")
     asked = []
 
-    def unpack(package, folder, replace, progress, log, beside, stop):
+    def unpack(package, folder, replace, progress, log, beside, stop, into=None):
         progress(3, 10)
         deadline = time.monotonic() + 10
         while not stop() and time.monotonic() < deadline:

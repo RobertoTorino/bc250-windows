@@ -162,12 +162,12 @@ if ($Uninstall) {
     Remove-IfEmpty $MenuDir
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings and the log'
+        Info 'Removing the settings, the record of your changes and the log'
         Remove-IfThere $Settings
         Remove-IfThere $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
-        Info "Keeping your settings in $Settings and the log in $AppHome"
+        Info "Keeping your settings in $Settings, and the record of your changes and the log in $AppHome"
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)

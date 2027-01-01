@@ -96,7 +96,7 @@ class Loop:
         while not self.ended.wait(TICK):
             self.looks += 1
             if self.looks >= self.most:
-                self.log.error("Nothing could be recorded for %s minutes: the service ends, and Windows starts it again",
+                self.log.error("Nothing could be recorded for %s minutes. The service ends, and Windows starts it again",
                                self.most * TICK // 60)
                 end(1)
                 return

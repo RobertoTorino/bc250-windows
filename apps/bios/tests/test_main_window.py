@@ -58,7 +58,7 @@ def test_the_apps_own_row(window):
     assert window.screen.crumbs.text() == "About"
     window.screen.menu.activated.emit(BIOS)
     assert ("Installed version", "P9.99") in rows(window) and ("Verdict", "Stock BIOS P9.99") in rows(window)
-    assert ("From the version string only. Open a dump of the BIOS chip for proof.", "") in rows(window)
+    assert ("This verdict is not certain. Open a dump of the BIOS chip for proof.", "") in rows(window)
     window.screen.menu.activated.emit(HIDDEN_ITEMS)                 # the page stays open over the switch
     assert menu(window)[HIDDEN_ITEMS] == "Show hidden items [On]" and window.screen.page == BIOS
     window.screen.menu.activated.emit(HIDDEN_ITEMS)

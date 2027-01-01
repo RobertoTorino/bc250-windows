@@ -1,3 +1,14 @@
+Changelog: 01-01-2027 18:31:46
+
+Fixed. The text of the app's window, its installer, its README and its wiki chapter is rewritten in short, plain
+sentences. No label is renamed. Corrected: the window and the wiki said that Windows asks for an administrator at every
+Apply, but it asks only when a change needs one. The wiki asked for a restart after every Undo all, but some settings
+need none. It said that the entry of every browser's updater goes off, but the app does that only for Brave. It named
+only Chrome updates as On until the app has turned it off, but Edge updates is the same. It said that the app opens the
+Microsoft Store page of both Game Bar and Gaming Services, but it opens one. The installer and the wiki did not say that
+an uninstall without --purge keeps how each setting was, and the installer did not say that --purge removes it. The
+README did not name the programs that start with Windows. Nothing the app does has changed. No test changed.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

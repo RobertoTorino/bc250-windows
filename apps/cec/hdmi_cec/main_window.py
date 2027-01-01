@@ -19,19 +19,19 @@ from . import INFO, __version__, driver
 from .helper import Link
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/cec/"
-HINT = "HDMI-CEC has to be on in the settings of the TV."
+HINT = "HDMI-CEC must be on in the TV's settings."
 POWERS = {0: "On", 1: "Standby", 2: "Turning on", 3: "Turning off"}
 # The word for the helper, the button's word, what it works on, its tooltip and the log's line
-ACTIONS = (("on", "Turn on", "TV", "Wake the TV and switch it to this board", "The TV was asked to turn on"),
-           ("standby", "Standby", "TV", "Put the TV in standby. The board stays on", "The TV was asked to go to standby"),
-           ("switch", "Switch", "TV to this board", "Show this board on the TV", "The TV was asked to show this board"),
-           ("down", "Down", "Volume", "The TV's volume down one step", "The TV was asked to turn the volume down"),
-           ("mute", "Mute", "Volume", "The TV's sound off, or on again", "The TV was asked to mute or unmute"),
-           ("up", "Up", "Volume", "The TV's volume up one step", "The TV was asked to turn the volume up"))
+ACTIONS = (("on", "Turn on", "TV", "Wake the TV and switch it to this board", "Asked the TV to turn on"),
+           ("standby", "Standby", "TV", "Put the TV in standby. The board stays on", "Asked the TV to go to standby"),
+           ("switch", "Switch", "TV to this board", "Show this board on the TV", "Asked the TV to show this board"),
+           ("down", "Down", "Volume", "Turn the TV's volume down one step", "Asked the TV to turn the volume down"),
+           ("mute", "Mute", "Volume", "Turn the TV's sound off, or on again", "Asked the TV to mute or unmute"),
+           ("up", "Up", "Volume", "Turn the TV's volume up one step", "Asked the TV to turn the volume up"))
 AGAIN = (3000, 9000)                    # ms after a change of power: ask the TV how it is now
-ABOUT = ("The buttons ask the TV something over the HDMI cable, with HDMI-CEC. TVs have a brand name for it, such as "
+ABOUT = ("The buttons control the TV over the HDMI cable, with HDMI-CEC. TVs have a brand name for it, such as "
          "Anynet+, SimpLink or Bravia Sync.<br><br>The GPU driver lets only an administrator send to the TV. So Windows asks "
-         "for your permission once, when the app opens. Nothing keeps running after you close it."
+         "for your permission once, when the app opens. Nothing keeps running after you close the app."
          f'<br><br><a href="{WIKI_URL}">More in the wiki</a>.<br><br>Version {__version__}. License: GPL-3.0-or-later.')
 
 
@@ -83,7 +83,8 @@ class MainWindow(PagedWindow):
         for button in self.buttons.values():
             button.setEnabled(now is not None)
         if now is None:
-            self.say("The GPU driver has no HDMI-CEC. It needs the suite's driver, 39v10 or newer.", logging.WARNING)
+            self.say("The GPU driver does not support HDMI-CEC. Install the suite's GPU driver, 39v10 or newer.",
+                     logging.WARNING)
         return now is not None
 
     def refresh(self) -> None:

@@ -32,7 +32,7 @@ from .sound import play_beep
 from .transfer_queue import FAILED, QUEUED, TransferJob, TransferQueue
 from .transfers import delete_local, delete_remote, remote_exists
 
-PASSWORD_ADVICE = ("This password is not a safe one. Better is a password of at least 8 characters, with 1 special "
+PASSWORD_ADVICE = ("This password is not a safe one. A better one has at least 8 characters, with 1 special "
                    "character, 1 number and 1 capital letter. The app connects all the same.")
 NAMES_SHOWN = 8                                 # of what a question is about; a longer list would leave the screen
 HEADING_FONT = 26                               # px at full size
@@ -168,14 +168,14 @@ class SftpClientTab(QWidget):
         self.connect_button.setEnabled(not self.connecting)
         allow(self.upload_button, NOT_CONNECTED if not connected else
               "" if self.local_table.selected() else "Choose files or folders in the list of this PC.",
-              "Copies what is chosen to the server's folder")
+              "Copies what you chose to the server's folder")
         allow(self.download_button, NOT_CONNECTED if not connected else
               "" if self.remote_table.selected() else "Choose files or folders in the server's list.",
-              "Copies what is chosen to the folder of this PC")
+              "Copies what you chose to the folder of this PC")
         remote = self.side is self.remote_table
         show_button(self.delete_button, "Delete", f"On {'the server' if remote else 'this PC'}, asks first")
         allow(self.delete_button, "" if self.side.selected() else "Choose files or folders in a list.",
-              "Deletes what is chosen for good, after a question")
+              "Asks first, then deletes what you chose for good")
 
     def refresh(self) -> None:
         self.refresh_local()
@@ -215,10 +215,11 @@ class SftpClientTab(QWidget):
     def _finish_task(self, done: Callable[[Any], None], result: Any) -> None:
         self._worker = None
         done(result)
+        self._restore_connection()
 
     def _show_task_error(self, message: str) -> None:
         self._worker = None
-        if self._ssh is not None and not transport_alive(self._ssh):
+        if self._ssh is not None and (self.queue.paused or not transport_alive(self._ssh)):
             self._connection_lost()
             return
         if self._reconnect_to is not None:
@@ -325,10 +326,15 @@ class SftpClientTab(QWidget):
             home = "/var" + home
         return home
 
+    def _restore_connection(self) -> None:
+        """Connects again after a transfer that lost the connection. While the page reads something, that ends first."""
+        if self.queue.paused and self._ssh is not None and self._worker is None:
+            self._connection_lost()
+
     def _connection_lost(self) -> None:
         """The server dropped the session (it slept, restarted, or the network went away): close what is left and
         connect again with the same details, back in the same remote folder."""
-        get_logger().warning("SFTP connection lost; reconnecting")
+        get_logger().warning("The SFTP connection was lost. The app connects again.")
         folder = self.remote_path.text().strip() or "/"
         if self._connection_values is None:
             self._close_connection()
@@ -496,7 +502,7 @@ class SftpClientTab(QWidget):
         names = [private(entry.path) for entry in selected[:NAMES_SHOWN]]
         if len(selected) > NAMES_SHOWN:
             names.append(f"and {len(selected) - NAMES_SHOWN} more")
-        inside = " A folder goes with all that is in it." if any(entry.is_dir for entry in selected) else ""
+        inside = " A folder goes with everything in it." if any(entry.is_dir for entry in selected) else ""
         return popups.confirm(self, f"Delete {what} from {where}?",
                               escape("\n".join(names)).replace("\n", "<br>")
                               + f"<br><br>It is gone for good.{inside}", "Delete")
@@ -570,7 +576,7 @@ class SftpClientTab(QWidget):
         dialog.setWindowTitle("It is there already")
         layout = QVBoxLayout(dialog)
         layout.addWidget(plain_label(f"{private(job.destination)}\n\n" + (
-            "Overwrite puts the files into that folder, over those with the same name." if job.is_dir else
+            "Overwrite puts the files into that folder. They replace files with the same name." if job.is_dir else
             "Overwrite puts the new file in its place.")))
         same = QCheckBox("Do the same for the others that are there already")
         if more:
@@ -588,10 +594,11 @@ class SftpClientTab(QWidget):
         return (answer[0], same.isChecked()) if answer else None
 
     def _transfer_finished(self, job: TransferJob) -> None:
-        if job.direction == "upload":
-            self.refresh_remote()
-        else:
+        if job.direction == "download":
             self.refresh_local()
+        elif not self.queue.paused:
+            self.refresh_remote()
+        self._restore_connection()
 
     def _play_completion_beep(self) -> None:
         if not self.queue.jobs_in(QUEUED):              # it comes after each transfer

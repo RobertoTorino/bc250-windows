@@ -56,19 +56,19 @@ ERRORS = {
     1: "the server did not understand the request (another RPCN version?)",
     2: "the server refused the request as invalid",
     3: "the name, password or email is not accepted by the server",
-    4: "too many attempts: wait a little and try again",
+    4: "too many attempts. Wait a little and try again",
     5: "the sign-in failed on the server",
     6: "this account is signed in already, elsewhere (a running RPCS3?)",
     7: "there is no account with this name (names are case-sensitive)",
     8: "the password is wrong",
-    9: "the token is wrong or missing: it is in the email the server sent when the account was made",
+    9: "the token is wrong or missing. It is in the email that the server sent when it created the account",
     10: "the server could not create the account",
-    11: "this name is taken: choose another",
+    11: "this name is taken. Choose another",
     12: "the server does not accept email addresses of this provider",
     13: "an account with this email address exists already",
     23: "the server does not allow it",
-    24: "the server's database failed: try again later",
-    25: "the server could not send its email: try again later",
+    24: "the server's database failed. Try again later",
+    25: "the server could not send its email. Try again later",
 }
 
 Connect = Callable[[tuple[str, int], float], socket.socket]
@@ -244,7 +244,7 @@ def try_sign_in(server: Server, npid: str, password: str, token: str, connect: C
 # What the server answers to a request for the token again, as RPCS3's own window words it (rpcn_settings_dialog.cpp).
 RESEND_ERRORS = {
     2: "this server does not check email addresses and needs no token",
-    4: "the server mails a token once every 24 hours: try again later",
+    4: "the server mails a token once every 24 hours. Try again later",
     5: "the name and password do not belong together",
 }
 

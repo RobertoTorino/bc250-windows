@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import logging
 import os
 
 from sftp_tools import app_logging
@@ -30,3 +31,10 @@ def test_the_log_writes_the_users_folders_as_home(tmp_path, monkeypatch):
     home = "%USERPROFILE%" if os.name == "nt" else "~"
     assert f"Cannot read local folder {home}{os.sep}Pictures: permission denied" in text
     assert str(tmp_path) not in text
+
+
+def test_the_saved_log_level_counts_from_the_start(tmp_path):
+    app_logging.setup_logging(tmp_path / "app.log", 10, "ERROR")
+    assert app_logging.get_logger().level == logging.ERROR
+    app_logging.setup_logging(tmp_path / "app.log")
+    assert app_logging.get_logger().level == logging.INFO

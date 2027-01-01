@@ -58,7 +58,7 @@ class Music:
             self.player.setSource(QUrl.fromLocalFile(str(self.path)))
             self.player.setLoops(QMediaPlayer.Loops.Infinite)
         except Exception as error:  # noqa: BLE001  (any failure of the multimedia stack: the quiz plays without music)
-            applog.result(f"The music cannot be played: {error}", logging.WARNING)
+            applog.result(f"The quiz cannot play its music: {error}", logging.WARNING)
             self.failed = True
             self.player = self.output = None
             return False
@@ -147,9 +147,9 @@ class QuizPage(QWidget):
         self.pause_button = ActionButton("Pause", "The clock stops")
         self.pause_button.clicked.connect(self.toggle_pause)
         self.skip_button = ActionButton("Skip", f"Costs {PENALTY} seconds",
-                                        "On to the next question. It counts as a wrong answer.")
+                                        "Go on to the next question. A skip counts as a wrong answer")
         self.skip_button.clicked.connect(self._skip)
-        self.stop_button = ActionButton("Stop", "The round is lost", "Back to the categories")
+        self.stop_button = ActionButton("Stop", "The round is lost", "Go back to the categories")
         self.stop_button.clicked.connect(self.show_categories)
         grid.addLayout(_row((self.score_value, self.round_value, self.question_value, self.time_value,
                              self.pause_button, self.skip_button, self.stop_button)), 0, 0)
@@ -334,7 +334,8 @@ class QuizPage(QWidget):
             return "Right!"
         number = question.options.index(question.correct) + 1
         end = "" if question.correct.endswith((".", "!", "?")) else "."
-        return f"Not right. The right answer is {number}: {question.correct}{end}\n{question.explanation}".rstrip()
+        return (f'Not right. The right answer is number {number}, "{question.correct}"{end}\n'
+                f"{question.explanation}").rstrip()
 
     def _advance(self) -> None:
         self.quiz.advance()
@@ -370,7 +371,7 @@ class QuizPage(QWidget):
     # --- The results ------------------------------------------------------------------------------------------
 
     def _on_finished(self, result: Result) -> None:
-        applog.result(f"The round is over: score {result.score}, {result.category}")
+        applog.result(f"The round is over. Score {result.score}, {result.category}")
         self.earned = self.store.add(result)
 
     def _show_results(self) -> None:

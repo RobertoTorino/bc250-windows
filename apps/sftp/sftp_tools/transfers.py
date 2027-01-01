@@ -75,7 +75,7 @@ def get_file(
 def _safe_name(name: str) -> str:
     """Reject remote names that could escape the destination folder."""
     if name in ("", ".", "..") or "/" in name or "\\" in name or "\0" in name:
-        raise ValueError(f"Refusing unsafe remote file name: {name!r}")
+        raise ValueError(f"The app refuses this file name from the server, because it is not safe: {name!r}")
     return name
 
 

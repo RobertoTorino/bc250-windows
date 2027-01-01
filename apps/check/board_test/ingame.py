@@ -208,7 +208,7 @@ class InGamePage(QWidget):
         """The page's hint: what needs doing first, else what the chosen session says."""
         if self.stale:
             games = f"{len(self.stale)} game{'s' if len(self.stale) != 1 else ''}"
-            return f"{games} in Steam will not start: the monitor in the launch line is gone. Copy has the fixed line."
+            return f"{games} in Steam will not start. The monitor in the launch line is gone. Copy has the fixed line."
         if not self.sessions:
             return "No games recorded yet. Copy the line into a game's launch options in Steam and play it."
         if self.presentmon() is None:

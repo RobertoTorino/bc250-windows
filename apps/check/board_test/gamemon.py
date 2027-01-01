@@ -484,7 +484,7 @@ def record(game: subprocess.Popen, key: str, interval: float, start: float, star
         gamecfg.LOG_DIR.mkdir(parents=True, exist_ok=True)
         out = path.open("w", newline="", encoding="utf-8")
     except Exception:                               # noqa: BLE001
-        log.exception("gamemon: monitoring is off; the game runs unmonitored")
+        log.exception("gamemon: monitoring is off, so the game runs unmonitored")
         return None
     log.info("gamemon: recording to %s", private(path))
     try:

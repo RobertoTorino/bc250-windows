@@ -25,7 +25,7 @@ from . import saves
 from .lists import ListTable, button, enable
 from .saves import Save, SaveError
 
-RUNNING = "shadPS4 is running. Close it before you change a save, because it would write its own copy over the change."
+RUNNING = "shadPS4 is running. Close it before you change a save. Otherwise it writes its own copy over the change."
 NO_SAVE = "Choose a save first."
 LONGEST = 40                            # characters of a save's title in the table; the page shows it whole beside it
 
@@ -172,7 +172,7 @@ class SavesPage(QWidget):
             return
         there = [name for name in names if saves.save_folder(self.home).joinpath(*name.split('/')).exists()]
         if there and not self.confirm(self, "Replace the saves on the disk?",
-                                      f"{len(there)} save(s) in {file.name} are on the disk already:\n\n"
+                                      f"These saves in {file.name} are on the disk already ({len(there)}):\n\n"
                                       + "\n".join(f"  {name}" for name in there[:10])
                                       + ("\n  …" if len(there) > 10 else ""), "Replace"):
             self.say("Nothing was imported.", True)

@@ -7,9 +7,9 @@
 
 # Win Controller Manager
 
-Win Controller Manager looks after the **DualSense** and **DualSense Edge** on **Windows**. It shows the controller's
-connection, battery and firmware. It updates the firmware from the official server, over a USB cable. It shows the
-Edge's four profiles, creates and edits them, and keeps a backup. It needs no administrator rights.
+Win Controller Manager looks after the **DualSense** and **DualSense Edge** on **Windows**. It shows the connection, the
+battery and the firmware. It gets new firmware from the official server and sends it over a USB cable. It shows the
+Edge's four profiles. You can make and edit them, and save a backup. You do not need administrator rights.
 
 How to install and use it: [Win Controller Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/controller/).
 

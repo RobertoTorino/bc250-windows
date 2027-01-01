@@ -164,8 +164,8 @@ def test_the_settings_and_the_shortcut(log, qapp, online, startup):  # noqa: F81
     w._arm()
     w._pause()
     assert log()[:5] == [line("CHANGE", "Load per attempt: 20 min"), line("CHANGE", "Same boot: off"),
-                         line("CHANGE", "The window opens after a sign-in: on"), line("ACTION", "Pause"),
-                         line("CHANGE", "The window opens after a sign-in: off")]
+                         line("CHANGE", "The window now opens after a sign-in."), line("ACTION", "Pause"),
+                         line("CHANGE", "The window no longer opens after a sign-in.")]
 
 
 def test_a_results_file_that_cannot_be_read(log, monkeypatch, tmp_path):

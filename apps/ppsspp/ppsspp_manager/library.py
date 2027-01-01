@@ -34,10 +34,10 @@ def _is_dir(place: Path) -> bool:
 def _in_own_folder(folder: Path, chosen: list[Path], title: str) -> str:
     """Why a folder is never deleted by the app: a drive's root, or one of the app's game folders itself."""
     if folder.parent == folder:
-        return f"{title} is at the top of {folder}: delete its files by hand."
+        return f"{title} is at the top of {folder}. Delete its files by hand."
     for place in chosen:
         if place == folder or folder in place.parents:
-            return f"{title} is in {folder.name}, one of the app's game folders itself: delete its files by hand."
+            return f"{title} sits directly in {folder.name}, one of the app's game folders. Delete its files by hand."
     return ""
 
 
@@ -56,7 +56,7 @@ def removal_items(game: Game, chosen: list[Path], found: list[Game], in_steam: b
             return [], why
         for other in found:
             if other.file != game.file and folder in other.file.parents:
-                return [], f"{folder.name} holds another game too ({other.title}): delete {game.title}'s files by hand."
+                return [], f"{folder.name} also holds another game, {other.title}. Delete {game.title}'s files by hand."
         items = [keep.Item(str(folder), f"{folder.name} (the game's folder)", (folder,))]
     if in_steam:
         items.append(keep.Item(STEAM_ITEM, "Its shortcut in Steam"))

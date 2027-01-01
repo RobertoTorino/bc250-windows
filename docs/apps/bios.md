@@ -15,13 +15,13 @@ The window opens on **This board**. It shows the setup screens of the board's BI
 until you choose **Read values**.
 
 - **The top row:** The app's own tabs. The row below it holds the BIOS's tabs.
-- **About:** Shows the app's name and version. It also says whether the values are read, and which variables the
-  BIOS does not let Windows read.
+- **About:** Shows the app's name and version. When the board is shown, it also says whether you have read the
+  values. After a read, it names the variables the BIOS does not let Windows read.
 - **BIOS:** Shows the BIOS version and date, and whether the BIOS is stock or modded, with the reasons. It also
-  says what is shown, the board or a dump. A tab of the BIOS, or Esc, goes back to the setup screens.
+  says whether you see the board or a dump. A tab of the BIOS, or Esc, goes back to the setup screens.
 - **Tabs:** The BIOS's tabs are Main, Advanced, Security, Boot and Save & Exit. After them come the pages other BIOS
-  modules add, such as AMD CBS, network and recovery. Left and Right switch tabs. In a narrow window the last
-  tabs are cut off at the edge. Left and Right bring them into view.
+  modules add, such as AMD CBS, network and recovery. Left and Right switch tabs. A narrow window cuts off
+  the last tabs at the edge. Left and Right bring them into view.
 - **Items:** Up and Down select an item. Enter opens a submenu. Esc goes back. The right side shows the item's
   help, its value and default, and its options. It also shows where the BIOS stores it, for example
   `AmdSetup + 0x25F (4 bytes)`.
@@ -30,10 +30,11 @@ until you choose **Read values**.
   line without a name. A blank spacer stays blank, as on the BIOS's own screen. The BIOS's own text between the
   settings wraps to the list's width.
 - **Show hidden items** (or H): The tab shows `[On]` or `[Off]`. On also lists what the BIOS does not show, in
-  gray italics. The extra **Not linked**
-  tab opens the menus that no menu links to. Each hidden item gives its reason, one of these:
+  gray italics. The extra **Not linked** tab opens the menus that no menu links to. Each hidden item gives its
+  reason, one of these:
     - hidden always
     - hidden by the value of another setting
+    - a menu behind a hidden link
     - a menu no link leads to
 - **Read values:** Reads the values of the settings from the board. See below.
 - **Open dump:** Opens a BIOS image made earlier. **This board** goes back to the running board.
@@ -141,6 +142,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # 
 powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings
 ```
 
+`--purge` also removes the app's log.
+
 It installs:
 
 - `%LOCALAPPDATA%\bc250-windows-suite\win-bios-reader\app`: the program, `Win-BIOS-Reader.exe`.
@@ -162,12 +165,13 @@ Install it again to update.
 
 - `%APPDATA%\bc250-windows-suite\win-bios-reader.ini`: the settings. The app keeps no values of the BIOS.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-bios-reader`: the two files of a read of the values, while it runs, and
-  the app's log, `win-bios-reader.log`. The log says what was opened or read, and why it failed. It has no values.
+  the app's log, `win-bios-reader.log`. The log says what you opened or read, and why it failed. It has no values.
 
 ## Privacy
 
 The app collects no personal data and sends none. It makes no network requests. A read of the values never
-touches a variable that may hold personal data, and the values never leave the window.
+touches a variable that may hold personal data. The values go from the read to the window in a file, which the app
+then removes. They never leave your computer.
 
 ## Development
 

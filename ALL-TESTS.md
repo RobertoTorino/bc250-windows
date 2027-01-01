@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4776 test functions (4776 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
+4775 test functions (4775 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
 
 ## Summary
 
@@ -17,11 +17,11 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/check](#appscheck) | 23 | 246 |  |
 | [apps/clb](#appsclb) | 13 | 99 |  |
 | [apps/compute](#appscompute) | 2 | 16 |  |
-| [apps/consoles](#appsconsoles) | 25 | 240 |  |
+| [apps/consoles](#appsconsoles) | 24 | 232 |  |
 | [apps/controller](#appscontroller) | 13 | 170 |  |
 | [apps/cores](#appscores) | 11 | 138 |  |
 | [apps/datstation](#appsdatstation) | 6 | 32 |  |
-| [apps/driver](#appsdriver) | 8 | 49 |  |
+| [apps/driver](#appsdriver) | 8 | 50 |  |
 | [apps/garbage](#appsgarbage) | 2 | 30 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 68 |  |
 | [apps/loader](#appsloader) | 4 | 50 |  |
@@ -31,11 +31,11 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/pcsx2](#appspcsx2) | 15 | 144 |  |
 | [apps/ppsspp](#appsppsspp) | 13 | 101 |  |
 | [apps/quickfix](#appsquickfix) | 8 | 61 |  |
-| [apps/quiz](#appsquiz) | 5 | 36 |  |
+| [apps/quiz](#appsquiz) | 5 | 37 |  |
 | [apps/rpcs3](#appsrpcs3) | 12 | 118 |  |
 | [apps/settings](#appssettings) | 3 | 63 |  |
-| [apps/sftp](#appssftp) | 12 | 115 |  |
-| [apps/shadps4](#appsshadps4) | 17 | 161 |  |
+| [apps/sftp](#appssftp) | 12 | 119 |  |
+| [apps/shadps4](#appsshadps4) | 17 | 162 |  |
 | [apps/ssd](#appsssd) | 5 | 46 |  |
 | [apps/turing](#appsturing) | 8 | 88 |  |
 | [apps/upscaler](#appsupscaler) | 8 | 81 |  |
@@ -56,7 +56,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 295 |  |
 | [tools](#tools) | 60 | 376 |  |
-| **All** | | **4776** | **0 s** |
+| **All** | | **4775** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -865,7 +865,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/consoles
 
-240 tests in 25 files.
+232 tests in 24 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1089,14 +1089,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_stream_options.py` | `test_kept_with_the_console` |  |  | Kept with the console. |
 | `test_stream_options.py` | `test_the_stream_asks_for_the_settings` |  |  | The stream asks for the settings. |
 | `test_stream_options.py` | `test_dialog_shows_and_returns_the_settings` |  |  | Dialog shows and returns the settings. |
-| `test_stream_stats.py` | `test_new_files_by_time_and_only_the_newest_kept` |  |  | New files by time and only the newest kept. |
-| `test_stream_stats.py` | `test_folder_is_the_apps_own` |  |  | Folder is the apps own. |
-| `test_stream_stats.py` | `test_windows_figures_name_the_processor_load_and_the_apps_threads` |  |  | GetSystemTimes and the Toolhelp snapshot: the line has the load of all cores and the app's busy thread. |
-| `test_stream_stats.py` | `test_processor_figures` |  |  | Processor figures. |
-| `test_stream_stats.py` | `test_disk_figures_and_line` |  |  | Disk figures and line. |
-| `test_stream_stats.py` | `test_processor_line` |  |  | Processor line. |
-| `test_stream_stats.py` | `test_the_line_per_second` |  |  | The line per second. |
-| `test_stream_stats.py` | `test_recorder_writes_a_header_and_a_line_per_second` |  |  | Recorder writes a header and a line per second. |
 | `test_stream_view.py` | `test_colours_planes_and_orientation` |  |  | Colours planes and orientation. |
 | `test_stream_view.py` | `test_full_range_bt601` |  |  | Full range bt601. |
 | `test_stream_view.py` | `test_wide_picture_is_letterboxed` |  |  | Wide picture is letterboxed. |
@@ -1473,7 +1465,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/driver
 
-49 tests in 8 files.
+50 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1495,6 +1487,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_driver_settings.py` | `test_nothing_changes_without_an_answer_or_a_record` |  |  | Nothing changes without an answer or a record. |
 | `test_driver_settings.py` | `test_every_exit_code_has_words` |  |  | Every exit code has words. |
 | `test_driver_settings.py` | `test_the_elevated_copy_opens_no_window` |  |  | The elevated copy opens no window. |
+| `test_driver_settings.py` | `test_what_undo_needs_is_written_down_and_read_back` |  |  | The app's own Records, with a made-up registry in place of winreg: the other tests use a stand-in for Records. |
 | `test_elevated_copy.py` | `test_the_elevated_copy_opens_no_window` |  |  | The elevated copy opens no window. |
 | `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
@@ -1525,7 +1518,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_settings_page.py` | `test_no_buttons_without_the_driver_or_an_answer` |  |  | No buttons without the driver or an answer. |
 | `test_settings_page.py` | `test_a_board_that_ran_24_cus_only` |  |  | A board that ran 24 cus only. |
 | `test_wiki_settings.py` | `test_the_number_in_the_text_is_right` |  |  | The number in the text is right. |
-| `test_wiki_settings.py` | `test_the_wiki_has_the_settings_of_this_boards_driver` |  |  | The wiki has the settings of this boards driver. |
+| `test_wiki_settings.py` | `test_the_wiki_has_the_settings_of_this_boards_driver` |  |  | Asked of the driver's own tool, which has the whole list. |
 
 ## apps/garbage
 
@@ -2236,7 +2229,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quiz
 
-36 tests in 5 files.
+37 tests in 5 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2269,6 +2262,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_quiz.py` | `test_a_perfect_round_then_the_next_and_the_results` |  |  | A perfect round then the next and the results. |
 | `test_quiz.py` | `test_the_quick_quiz_is_short_and_not_saved` |  |  | The quick quiz is short and not saved. |
 | `test_quiz.py` | `test_the_review_by_percentage` |  |  | The review by percentage. |
+| `test_quiz.py` | `test_the_round_ends_when_the_penalty_takes_the_last_seconds` |  |  | The round ends when the penalty takes the last seconds. |
 | `test_scores.py` | `test_rounds_add_scores_and_perfect_rounds_trophies` |  |  | Rounds add scores and perfect rounds trophies. |
 | `test_scores.py` | `test_a_damaged_or_missing_file_is_an_empty_store` |  |  | A damaged or missing file is an empty store. |
 | `test_scores.py` | `test_the_default_path_is_in_the_apps_suite_folder` |  |  | The default path is in the apps suite folder. |
@@ -2474,7 +2468,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/sftp
 
-115 tests in 12 files.
+119 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2483,6 +2477,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_app_log.py` | `test_the_settings` |  |  | The settings. |
 | `test_app_logging.py` | `test_logs_to_file` |  |  | Logs to file. |
 | `test_app_logging.py` | `test_the_log_writes_the_users_folders_as_home` |  |  | The home folder is anonymized in the log. |
+| `test_app_logging.py` | `test_the_saved_log_level_counts_from_the_start` |  |  | The saved log level counts from the start. |
 | `test_connection.py` | `test_connect_ssh_uses_strict_host_key_checking` |  |  | Connect ssh uses strict host key checking. |
 | `test_connection.py` | `test_connect_ssh_compression_is_negotiated_by_connect_only` |  |  | Connect ssh compression is negotiated by connect only. |
 | `test_connection.py` | `test_unknown_host_policy_reports_identity_and_key` |  |  | Unknown host policy reports identity and key. |
@@ -2497,6 +2492,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_connection.py` | `test_the_idna_codec_is_loaded_with_the_connection_module` |  |  | The idna codec is loaded with the connection module. |
 | `test_connection.py` | `test_a_dropped_session_counts_as_a_lost_connection` |  |  | A dropped session counts as a lost connection. |
 | `test_connection.py` | `test_a_refused_operation_is_not_a_lost_connection` |  |  | A refused operation is not a lost connection. |
+| `test_connection.py` | `test_a_key_path_can_be_typed_as_the_app_shows_it` |  |  | A key path can be typed as the app shows it. |
 | `test_format_datetime.py` | `test_format_datetime_iso_hms` |  |  | Test ISO date format with HH:MM:SS. |
 | `test_format_datetime.py` | `test_format_datetime_iso_hm` |  |  | Test ISO date format with HH:MM. |
 | `test_format_datetime.py` | `test_format_datetime_us_format` |  |  | Test US date format MM/DD/YYYY. |
@@ -2565,6 +2561,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_transfers_page_shows_one_list_at_a_time` |  |  | The transfers page shows one list at a time. |
 | `test_main_window.py` | `test_nothing_is_drawn_each_second_while_the_transfers_page_is_not_looked_at` |  |  | Nothing is drawn each second while the transfers page is not looked at. |
 | `test_main_window.py` | `test_the_log_names_a_detail_and_never_what_it_is` |  |  | The log names a detail and never what it is. |
+| `test_main_window.py` | `test_a_cut_off_transfer_reconnects_and_the_next_one_waits` |  |  | Also when the page reads something at that moment: then it connects again once that ends. |
 | `test_profiles.py` | `test_profile_store_persists_connection_details_without_credentials` |  |  | Profile store persists connection details without credentials. |
 | `test_profiles.py` | `test_saving_a_profile_replaces_the_existing_profile` |  |  | Saving a profile replaces the existing profile. |
 | `test_profiles.py` | `test_profile_store_deletes_selected_profile` |  |  | Profile store deletes selected profile. |
@@ -2577,6 +2574,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_settings.py` | `test_view_hidden_files` |  |  | View hidden files. |
 | `test_settings.py` | `test_size_format` |  |  | Size format. |
 | `test_settings.py` | `test_sound_on_transfer_complete` |  |  | Sound on transfer complete. |
+| `test_settings.py` | `test_a_start_folder_that_is_gone_keeps_every_setting` |  |  | The folder can be on a drive that is not in. |
 | `test_sshd_config.py` | `test_read` |  |  | Read. |
 | `test_sshd_config.py` | `test_write_validates_and_adds_newline` |  |  | Write validates and adds newline. |
 | `test_sshd_config.py` | `test_write_failure_raises` |  |  | Write failure raises. |
@@ -2596,7 +2594,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/shadps4
 
-161 tests in 17 files.
+162 tests in 17 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2641,6 +2639,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_extract.py` | `test_a_package_is_placed_beside_itself_an_update_beside_its_game` |  |  | A package is placed beside itself an update beside its game. |
 | `test_extract.py` | `test_every_package_is_listed_and_whether_it_is_unpacked` |  |  | Every package is listed and whether it is unpacked. |
 | `test_extract.py` | `test_a_stopped_unpacking_leaves_nothing` |  |  | A stopped unpacking leaves nothing. |
+| `test_extract.py` | `test_a_package_that_missed_files_waits_and_replaces_its_folder` |  |  | The game is in a folder of another name than its ID. |
 | `test_extract_dialog.py` | `test_preview_shows_sfo_and_icon` |  |  | Preview shows sfo and icon. |
 | `test_extract_dialog.py` | `test_package_given_when_it_opens_or_later` |  |  | Package given when it opens or later. |
 | `test_extract_dialog.py` | `test_extract_guardrail_and_preview_only` |  |  | Extract guardrail and preview only. |

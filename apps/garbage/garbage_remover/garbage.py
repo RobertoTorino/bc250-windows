@@ -166,22 +166,22 @@ def places(local: Path | None = None, temp: Path | None = None, steam: Path | No
 
     dumps = local / "CrashDumps"
     found.append(Garbage("dumps", "Crash dumps", dumps,
-                         "Windows keeps a dump of a program of yours that crashed, for its developer to read. You do "
-                         "not need them to use the machine. A program that crashes again and again can leave "
-                         "gigabytes.",
+                         "When a program of yours crashes, Windows keeps a dump of it for its developer to read. You "
+                         "do not need the dumps to use the machine. A program that crashes again and again can "
+                         "leave gigabytes.",
                          tuple(path for path in children(dumps) if path.is_file() and path.suffix.lower() == ".dmp")))
 
     wer = local / "Microsoft" / "Windows" / "WER"
     reports = tuple(path for name in ("ReportArchive", "ReportQueue") for path in children(wer / name))
     if wer.is_dir():
         found.append(Garbage("reports", "Windows' error reports", wer,
-                             "Windows Error Reporting keeps a report of each crash of your programs, sent or waiting "
-                             "to be sent. Windows does not need them again.", reports))
+                             "Windows keeps a report of each crash of your programs. A report here was sent, or still "
+                             "waits to be sent. Windows does not need them again.", reports))
 
     if steam is not None and (steam / "dumps").is_dir():
         found.append(Garbage("steam-dumps", "Steam's crash dumps", steam / "dumps",
-                             "Steam writes a dump when it or a game crashes, for Valve to read. Steam does not need "
-                             "them again.", tuple(children(steam / "dumps"))))
+                             "When Steam or a game crashes, Steam writes a dump for Valve to read. Steam does not need "
+                             "the dumps again.", tuple(children(steam / "dumps"))))
 
     def ours_or_new(path: Path) -> bool:
         """tools/clean_caches.py's folders, and what changed within TEMP_AGE: a program may still use it."""
@@ -189,32 +189,32 @@ def places(local: Path | None = None, temp: Path | None = None, steam: Path | No
             return True
         return now - tree(path)[2] < TEMP_AGE
     found.append(Garbage("temp", "Temporary files", temp,
-                         "Files programs left in your temporary folder. Only what did not change for a day is listed. "
-                         "A program that still uses a file keeps it.", tuple(children(temp, ours_or_new))))
+                         "Files that programs left in your temporary folder. Only what did not change for a day "
+                         "goes. A file that a program still uses stays.", tuple(children(temp, ours_or_new))))
 
     pip = pip_cache(local)
     found.append(Garbage("pip", "pip's download cache", pip,
-                         "Python packages pip downloaded once. pip downloads them again the next time you install "
-                         "them.", tuple(children(pip))))
+                         "Python packages that pip downloaded before. pip downloads them again the next time you "
+                         "install them.", tuple(children(pip))))
 
     uv = uv_cache(local)
     found.append(Garbage("uv", "uv's download cache", uv,
-                         "Python packages uv downloaded and built once. uv gets them again when it needs them.",
-                         tuple(children(uv))))
+                         "Python packages that uv downloaded and built before. uv gets them again when it needs "
+                         "them.", tuple(children(uv))))
 
     vsix = roaming / "Code" / "CachedExtensionVSIXs"
     found.append(Garbage("vscode-extensions", "VS Code's extension downloads", vsix,
-                         "The installers of the extensions VS Code installed. The extensions stay, and VS Code "
+                         "The installers of your VS Code extensions. The extensions themselves stay. VS Code "
                          "downloads an installer again when it needs it.", tuple(children(vsix))))
 
     for ci in children(local, lambda path: not (path.is_dir() and path.name.endswith("-ci-local"))):
         found.append(Garbage(f"ci-{ci.name}", f"The local CI's cache ({ci.name})", ci,
-                             "The venvs and the downloads the local CI keeps between runs. The next run builds them "
-                             "again, which takes a while. Keep it while a run is going.", tuple(children(ci))))
+                             "The venvs and the downloads that the local CI keeps between runs. The next run builds "
+                             "them again, which takes a while. Uncheck this row while a run is going.", tuple(children(ci))))
 
     found.append(Garbage("recycle", "Recycle Bin", None,
-                         "Files you deleted in Explorer, on every drive. Emptying the Recycle Bin removes them for "
-                         "good."))
+                         "Files you deleted in Explorer, on every drive. When you empty the Recycle Bin, they are "
+                         "gone for good."))
     return found
 
 
@@ -259,7 +259,7 @@ def remove(chosen: list[Garbage], delete: Callable[[list[Path]], list[str]] = ke
         if place.key == "recycle":
             result = empty()
             if result and query()[1]:               # the Shell answers an error for a bin that is empty already
-                problems.append(f"{place.what}: the Shell answered {result:#010x}.")
+                problems.append(f"{place.what}: Windows could not empty it. The error is {result:#010x}.")
             continue
         failed = delete(list(place.entries))
         if failed:

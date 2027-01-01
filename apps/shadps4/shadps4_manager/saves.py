@@ -154,7 +154,7 @@ def zip_saves(file: Path) -> list[str]:
         raise SaveError(f"{file.name} could not be read as a .zip: {error}") from error
     names = sorted(name for name, files in found.items() if any(inside.as_posix() == SFO for _, inside in files))
     if not names:
-        raise SaveError(f"{file.name} holds no PS4 save: no <game's code>/<save> folder in it has a "
+        raise SaveError(f"{file.name} holds no PS4 save. No <game's code>/<save> folder in it has a "
                         "sce_sys/param.sfo.")
     return names
 

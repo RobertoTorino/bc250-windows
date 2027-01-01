@@ -18,9 +18,9 @@ sign in, refresh, wake a console or stream. When it starts signed in, it refresh
   in once on [xbox.com](https://www.xbox.com).
 - **For your own XBOX, remote play turned on.** The app streams an XBOX One and an XBOX Series X|S. On the console,
   go to Settings > Devices & connections > Remote features and turn on **Enable remote features**. To wake the
-  console from the board, set its power mode to **Sleep** under Settings > General > Power options. You cannot wake
-  a console over the network when it is shut down. The console and the board need not be on the same network, but a
-  stream at home is the steadiest.
+  console from the board, set its power mode to **Sleep** under Settings > General > Power options. A console that
+  you shut down cannot wake over the network. The console and the board can be on different networks, but a stream at
+  home is the steadiest.
 - **For XBOX Cloud Gaming, an account that may play.** With **Game Pass Ultimate** you can play its cloud games.
   Without it, the app lists the games that are free to play in the cloud, such as Fortnite. XBOX Cloud Gaming is not
   open in every country.
@@ -59,10 +59,10 @@ These are the buttons:
 
 - **Sign in:** the app asks Microsoft for a code. The boxes then show the code and the address
   [microsoft.com/link](https://www.microsoft.com/link). Open that address on a phone or any computer, enter the code
-  and sign in there. **Open the page** opens it in the browser of this board. The window goes on by itself once you are
-  signed in. The code is valid for 15 minutes. **Cancel** stops waiting. You sign in on Microsoft's own page, so the
+  and sign in there. **Open the page** opens it in the browser of this board. After you sign in, the window goes on
+  by itself. The code is valid for 15 minutes. **Cancel** stops waiting. You sign in on Microsoft's own page, so the
   app never sees your password.
-- **Sign out:** forgets the account on this board, after it asks.
+- **Sign out:** asks first, then forgets the account on this board.
 
 The app stays signed in after it closes, so you sign in once. The log is under the buttons, the newest line last.
 
@@ -128,7 +128,7 @@ It installs:
 - `%LOCALAPPDATA%\bc250-windows-suite\win-console-linkb\app`: the program, `Win-XB-Remote-Play.exe`.
 - A Start-menu entry named Win XB Remote Play, in the BC250 Windows Suite folder, and a Desktop shortcut.
 
-After `--purge`, the account is forgotten on this board.
+After `--purge`, the account is forgotten on this board. The app's log is removed too.
 
 Install it again to update. The program carries these parts:
 
@@ -143,7 +143,7 @@ Install it again to update. The program carries these parts:
 & "$env:LOCALAPPDATA\bc250-windows-suite\win-console-linkb\app\Win-XB-Remote-Play.exe" --version    # the app's and core's version
 ```
 
-The window opens once. A second launch brings the open window to the front.
+Only one copy of the app runs at a time. A second launch brings the open window to the front.
 
 ## Files
 
@@ -171,10 +171,10 @@ The app's log masks personal details:
 - It hides your gamertag
 - A console's ID shows only its last four characters
 - An IPv4 network address shows only its last part
-- It hides an IPv6 network address whole
+- It hides an IPv6 network address completely
 
 The log in the window does not mask the consoles' names, such as Living room. If you gave a console your own name, check
-the log before you share it. The log file has no console's names.
+the log before you share it. The log file has no console names.
 
 ## When it does not work
 
@@ -189,7 +189,7 @@ the log before you share it. The log file has no console's names.
 - **No cloud games:** XBOX Cloud Gaming is not open to the account, or not in its country. The free-to-play games
   need no Game Pass, only the account.
 - **The stream ends with "the connection to the stream was lost":** the network between the board and the console
-  or the cloud dropped. A cable, or a 5 GHz Wi-Fi close to the router, helps.
+  or the cloud dropped. A cable helps, and so does 5 GHz Wi-Fi close to the router.
 - **No sound:** the sound goes to Windows' default output. Choose the output in Windows' sound settings.
 - **The controller does nothing:** check that the controller connects to the board and not to the XBOX. The
   keyboard works as a controller in the meantime.
@@ -219,7 +219,7 @@ console_linkb/
   stream_window.py  the stream's window: picture, sound, controller and keyboard
   privacy.py        the masks for the log
   main_window.py    the pages Consoles, Cloud and Account
-  dialogs.py        the line to type in of Find a game
+  dialogs.py        the dialog of Find a game
 ```
 
 ```powershell

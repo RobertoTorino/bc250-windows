@@ -105,5 +105,5 @@ def format_datetime(timestamp: float, settings: AppSettings) -> str:
         time_part = dt.strftime(time_format)
         return f"{date_part} {time_part}"
     except Exception as error:
-        applog.once(f"A date could not be shown: {type(error).__name__}: {error}")
+        applog.once(f"A date could not be shown ({type(error).__name__}). {error}")
         return ""

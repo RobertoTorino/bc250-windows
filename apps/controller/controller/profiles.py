@@ -108,7 +108,7 @@ def _name(reports: tuple[bytes, bytes, bytes]) -> str:
 
 def parse(slot: str, reports: tuple[bytes, bytes, bytes]) -> Profile:
     if any(len(report) < 64 for report in reports):
-        raise ValueError(f"the reports of profile Fn + {slot} are too short")
+        raise ValueError(f"The reports of profile Fn + {slot} are too short")
     if reports[0][1] == EMPTY:
         return Profile(slot, reports, True)
     third = reports[2]
@@ -165,12 +165,12 @@ def build(settings: Settings, base: tuple[bytes, bytes, bytes], new_id: bytes | 
     in, and its CRC; the bytes the app does not know stay as the controller made them. *new_id* is the 16-byte ID a
     new profile gets."""
     if not settings.name.strip() or not name_fits(settings.name):
-        raise ProfileError("the name must have 1 to 39 characters")
+        raise ProfileError("The name must have 1 to 39 characters")
     start_l2, end_l2, start_r2, end_r2 = settings.triggers
     if not (0 <= start_l2 < end_l2 <= 255 and 0 <= start_r2 < end_r2 <= 255):
-        raise ProfileError("a trigger's range must start before it ends")
+        raise ProfileError("A trigger's range must start before it ends")
     if len(settings.buttons) != len(INPUTS) or any(value not in OUTPUTS for value in settings.buttons):
-        raise ProfileError("the button map is not complete")
+        raise ProfileError("The button map is not complete")
     parts = [bytearray(report[:64].ljust(64, b"\0")) for report in base]
     for index, part in enumerate(parts):
         part[1] = index
@@ -211,7 +211,7 @@ def framed(slot: str, parts: tuple[bytes, ...]) -> list[bytes]:
 
 def _slot(slot: str) -> int:
     if slot not in WRITE_REPORTS:
-        raise ProfileError(f"Fn + {slot} is the default profile, which the app does not change")
+        raise ProfileError(f"Fn + {slot} is the default profile. The app does not change it")
     return SLOTS.index(slot)
 
 
@@ -223,7 +223,7 @@ def write(device: Device, slot: str, parts: tuple[bytes, ...], wait: float = 0.3
     time.sleep(wait)
     written = read(device)[index]
     if written.empty or [report[1:60] for report in written.reports] != [part[1:60] for part in parts]:
-        raise ProfileError(f"the controller did not keep the profile in Fn + {slot}")
+        raise ProfileError(f"The controller did not keep the profile in Fn + {slot}")
     return written
 
 
@@ -232,7 +232,7 @@ def clear(device: Device, slot: str, wait: float = 0.3) -> None:
     device.set_feature(bytes([CLEAR, index + 1]) + bytes(62))
     time.sleep(wait)
     if not read(device)[index].empty:
-        raise ProfileError(f"the controller still holds a profile in Fn + {slot}")
+        raise ProfileError(f"The controller still holds a profile in Fn + {slot}")
 
 
 # The drawing's part (drawing.PARTS) for each input of the button map.

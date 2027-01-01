@@ -184,7 +184,7 @@ class StreamWindow(QWidget):
             painter.setPen(QColor("white"))
             painter.drawText(self.rect().adjusted(40, 40, -40, -40),
                              Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
-                             f"{self.title}\n\n{self.message}\n\nCtrl+Q or hold View and Menu to leave")
+                             f"{self.title}\n\n{self.message}\n\nPress Ctrl+Q or hold View and Menu to leave")
         painter.end()
         if self.shown is not None:
             self.stream.frame_shown(*self.shown)

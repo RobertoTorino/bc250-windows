@@ -62,14 +62,14 @@ from .style import InfoButton
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # a background command shows no console window
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/rpcs3/"
-CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. When Steam runs, it closes for it and "
-             "starts again")
-START_TIP = "Start the game chosen under Your games directly, without Steam"
+CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. If Steam runs, it closes for the "
+             "change and starts again")
+START_TIP = "Start the game you chose under Your games. It starts directly, without Steam"
 START_WAIT = 30                         # seconds Start game waits for RPCS3 to run
 EXIT_TIP = "End RPCS3 at once, with no question. A game that is running ends without saving"
 RPCN_WATCH_MS = 5000
-CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
-NO_SFB = "PS3_DISC.SFB is missing or damaged in this disc game's folder: RPCS3 does not start it without"
+CLEAR_TIP = "Empty the log that View logs shows, and remove the older files beside it"
+NO_SFB = "PS3_DISC.SFB is missing or damaged in this disc game's folder. RPCS3 does not start the game without"
 RUNNING = "RPCS3 is running. Close it first, because it writes its own settings over the change when it closes."
 RUNNING_INSTALL = "RPCS3 is running. Close it first. The app installs packages only while RPCS3 is closed."
 GAME, SERIAL, VERSION, FOLDER, SCREEN = range(5)     # the table's columns (the screen last; owner)
@@ -280,9 +280,9 @@ class MainWindow(QMainWindow):
         self.install_pill = style.action_pill("RPCS3", "Install", f"Download RPCS3 {emulator.VERSION} from GitHub "
                                                                   f"(about {emulator.SIZE_MB} MB) and check it")
         self.install_pill.clicked.connect(self.on_install)
-        self.remove_pill = style.action_pill("RPCS3", "Uninstall", "Remove the installed RPCS3. Its own folder "
-                                                                   "with the firmware, saves, settings and installed "
-                                                                   "games stays")
+        self.remove_pill = style.action_pill("RPCS3", "Uninstall", "Remove every installed build of RPCS3. Its own "
+                                                                   "folder with the firmware, saves, settings and "
+                                                                   "installed games stays")
         self.remove_pill.clicked.connect(self.on_remove)
         self.package_pill = style.action_pill("Games", "Install", "Choose the folder with your .pkg files and "
                                                                   "the .rap license of a PSN game. RPCS3 installs "
@@ -512,15 +512,16 @@ class MainWindow(QMainWindow):
         elif found:
             self.controller.set_status("Controller connected" if len(found) == 1 else f"{len(found)} controllers",
                                        "ok", "Connected: " + ", ".join(found) + ". A game reads "
-                                       "it when it starts. Share + Options together open RPCS3's menu in the game, with "
-                                       "Exit Game in it. A controller can switch off or fall asleep during a "
-                                       "game, from its idle timer or its battery. This RPCS3 build does not pick "
-                                       "it up again when it comes back. Then quit the game and start it again.")
+                                       "it when the game starts. Share + Options together open RPCS3's menu in the "
+                                       "game, with Exit Game in it. A controller can switch off or fall asleep during "
+                                       "a game, from its idle timer or its battery. The RPCS3 build this "
+                                       "app installs looks for it when it comes back. If the game still does not "
+                                       "see it, quit the game and start it again.")
             self.prepare_pads()
         else:
             self.controller.set_status("No controller", "warn",
-                                       "No controller is connected. Switch it on, or wake it, before you start a "
-                                       "game. Without one, RPCS3 plays with the keyboard only.")
+                                       "No controller is connected. Switch your controller on, or wake it, before you "
+                                       "start a game. Without one, RPCS3 plays with the keyboard only.")
             if first:           # said on the desktop too (owner, 28-11-2026)
                 self.notify_desktop(APP_NAME, "No controller connected",
                                     "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
@@ -596,8 +597,8 @@ class MainWindow(QMainWindow):
         self.emulator_state.setText(INSTALLED if self.version else NOT_INSTALLED)
         if not self.version:
             self.emulator_box.set_value("—")
-            tip = (f"Install downloads RPCS3 {pinned}, the build this version of the app installs, and checks it "
-                   "before installing it. The app says when a newer RPCS3 is out.")
+            tip = (f"Install downloads RPCS3 {pinned}, the build this version of the app installs. The app checks "
+                   "the file before it installs it. The app also says when a newer RPCS3 is out.")
         elif self.version != pinned:
             self.emulator_box.set_value(self.version.split("-")[0])     # the landmark: the box is not wide enough
             tip = (f"RPCS3 {self.version} is in use. This version of the app installs {pinned}. Install puts that "
@@ -771,7 +772,8 @@ class MainWindow(QMainWindow):
             return
         if not emulator.unchanged(self.home) and not self._ask(
                 "Install", f"Download RPCS3 {emulator.VERSION} from GitHub (about {emulator.SIZE_MB} MB)?\n\nThe app "
-                f"checks it against the SHA-256 this app holds for it. Then it installs it in {private(self.home)}."):
+                f"checks the file against the SHA-256 it holds for this build. Then it installs RPCS3 in "
+                f"{private(self.home)}."):
             return
         home, fetch, unpack = self.home, self.fetch, self.unpack
 
@@ -816,10 +818,10 @@ class MainWindow(QMainWindow):
         if self.rpcs3_running():                     # Windows keeps the files of a program that runs
             self.say("RPCS3 is running. Close it first, then remove it.", ok=False)
             return
-        text = ("Remove the installed RPCS3, every build of it?\n\nIts own folder, with the firmware, your saves, "
-                "settings and installed games, stays.")
+        text = ("Remove every installed build of RPCS3?\n\nIts own folder stays, with the firmware, your saves, "
+                "settings and installed games.")
         if self.in_steam:
-            text += "\nThe games in Steam no longer start until it is installed again."
+            text += "\nThe old shortcuts in Steam do not start a game until you install RPCS3 again."
         if self._ask("Remove", text):
             emulator.remove(self.home)
             self.refresh()
@@ -1086,13 +1088,13 @@ class MainWindow(QMainWindow):
         does."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            self.say("Choose a game under Your games first. Start game starts the chosen one.", ok=False)
             return
         if self.worker.running:
-            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            self.say("The app is still busy. Wait until it finishes, then start the game.", ok=False)
             return
         if not self.version:
-            self.say("Install RPCS3 first: Start game starts the game in it.", ok=False)
+            self.say("Install RPCS3 first. Start game starts the game in it.", ok=False)
             return
         if self.rpcs3_running():
             self.say(RUNNING_START, ok=False)
@@ -1119,9 +1121,9 @@ class MainWindow(QMainWindow):
         if self.steam_dir is None or not self.shortcuts or self.worker.running:
             return
         count = _several(self.shortcuts)
-        text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
+        text = f"Take {count} of this app out of Steam?\n\nYour games stay, and Win Game Loader starts them."
         if self.steam_running():
-            text += "\n\nSteam closes for it and starts again in the background."
+            text += "\nSteam closes for the change and starts again."
         if not self._ask("Clean up Steam", text):
             return
         folder, closed = self.steam_dir, self.steam_closed
@@ -1131,12 +1133,12 @@ class MainWindow(QMainWindow):
                 restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
                 return False, f"Steam was not changed: {error}"
-            again = " Steam was closed for it and starts again in the background." if restarted else ""
+            again = " Steam closed for the change and starts again." if restarted else ""
             return True, f"{count} taken out of Steam.{again}"
         self._start("Taking the shortcuts out of Steam…", job)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
-        if self.worker.running and not self._ask("Close", "A download, an install of packages or a change to "
+        if self.worker.running and not self._ask("Close", "A download, a package installation or a change to "
                                                           "Steam is still running. Close anyway?"):
             event.ignore()
             return

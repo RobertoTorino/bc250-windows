@@ -1,3 +1,18 @@
+Changelog: 01-01-2027 18:28:09
+
+Fixed. The question before Remove and the wiki say that Remove also deletes the two files of Win Memory
+Manager, `vram.mb` and `vram.txt`, and with them a new VRAM split that waits for a restart. Remove did that already.
+
+Changelog: 01-01-2027 18:10:55
+
+Fixed. The text of the app's window, its installer, its README and its wiki chapter is rewritten in short, plain
+sentences. No label is renamed. Corrected: the wiki named only the settings as what stays when you remove the
+app, and as what --purge removes. It now says that the log stays too, and that --purge also removes the log, and the
+settings and the log of Win Persistent ACPI. The tooltip of the box Boot entry said that Keep makes the test file stay.
+Keep makes the fix stay and removes the test file. Nothing the app does has changed. Changed tests:
+test_a_status_and_an_action, test_before_a_status_keep_is_off_and_the_rest_is_on,
+test_keep_is_on_after_a_start_through_the_test_entry and test_a_failed_action_says_so_and_shows_the_output.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

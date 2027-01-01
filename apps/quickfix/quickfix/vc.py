@@ -258,7 +258,7 @@ class VirtualController:
         if runs or not (strong or weak) or not (self.guide or time.monotonic() - self.said >= SAY_S):
             return
         self.said = time.monotonic()
-        self.log(f"A program asked for a rumble: strong {strong}, weak {weak}{', while PS was held' if self.guide else ''}.")
+        self.log(f"A program asked for a rumble, strong {strong} and weak {weak}{', while PS was held' if self.guide else ''}.")
 
     def close(self) -> None:
         self.stop.set()

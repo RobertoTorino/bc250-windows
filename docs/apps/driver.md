@@ -7,9 +7,11 @@
 !!! warning "Changes the board"
     The page Settings changes the GPU clock limit, the CUs and the fan in the GPU driver's settings. The driver keeps them in its own part of Windows' registry and reads them when it starts. A change counts after the next restart of Windows. It stays across restarts and power offs. The clock goes from 1000 to 2000 MHz. The CUs are 24, or the number this board already ran with. The fan follows the BIOS curve or one of the driver's three curves. Windows asks for an administrator at each change. Nothing is written to the BIOS or the firmware. Undo puts back what was set before the last change. The page Practice changes nothing.
 
-Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. It changes the
-driver's GPU clock limit, CUs and fan. It turns the driver's logs on and off. It also lets you practice a driver install and the way back, with restore points, backups and
-restarts.
+Win GPU Driver shows whether the GPU of the **AMD BC-250** runs the suite's driver on **Windows**. You can also:
+
+- change the driver's GPU clock limit, Compute Units (CUs) and fan
+- turn the driver's logs on and off
+- practice a driver install and the way back, with restore points, backups and restarts
 
 **Powered by**<br>
 [![Nagi](../assets/driver/nagi-lockup-dark.svg){ width="210" }](https://github.com/D-Ogi/amdgpu-wddm)
@@ -19,7 +21,7 @@ restarts.
     or backup, and never restarts the board. The **Driver** and **Settings** pages are real.
 
 The project [bc250-windows-driver](https://github.com/RobertoTorino/bc250-windows-driver) builds the driver. The app
-does not contain it and downloads nothing.
+does not contain the driver and downloads nothing.
 
 ## Install
 
@@ -44,18 +46,19 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-The window fills the screen. **☰** has the switch between full screen and a window. The line under the title shows what
-the board does now. The app reads that only while its window has the focus.
+The window fills the screen. **☰** opens a menu. It has the switch between full screen and a window. The line
+under the title shows what the board does now. The app reads that only while its window has the focus.
 
-The buttons **Driver**, **Settings** and **Practice** at the right open the three pages. LB and RB on a controller do the same.
+The buttons **Driver**, **Settings** and **Practice** at the right open the three pages. On a controller, LB and RB go
+from page to page.
 
 ## The Driver page
 
 | Box | What it shows |
 |---|---|
-| GPU driver | **Installed**, **Other**, **None** or **No BC-250** |
+| GPU driver | **Installed**, **Other**, **None**, **No BC-250** or **Unknown** |
 | Version | The version of the driver. Hover it for the full name. |
-| Driver logs | **Off**, or **On** with the minutes that are left |
+| Driver logs | **Off**, or **On** with the minutes left |
 | Log files | How many logs there are |
 
 | GPU driver | What it means |
@@ -64,9 +67,10 @@ The buttons **Driver**, **Settings** and **Practice** at the right open the thre
 | Other | The GPU runs another build of the BC-250 driver |
 | None | The GPU runs on another driver, such as Microsoft Basic Display Adapter |
 | No BC-250 | This PC has no BC-250 GPU |
+| Unknown | Windows did not say which driver the GPU runs |
 
-The app reads this from Windows' registry. It compares the checksum of the installed driver's INF file with those
-of the suite's builds. It needs no administrator.
+The app reads this from Windows' registry. It also takes the checksum of the installed driver's INF file, which describes
+the driver to Windows. It compares that checksum with those of the suite's builds. This needs no administrator.
 
 ### The driver's logs
 
@@ -88,16 +92,21 @@ The logs go off by themselves when the time is over, also in the middle of a gam
 them off earlier. One log is 64 MB at most.
 
 The app deletes no log, and it sends none. To share one, open the folder and send the file yourself. Read it first. A
-log can hold the paths of your games, and a path can hold your user name.
+log can hold the paths of your games, and a path can hold your username.
 
-The app has a log of its own too. It says which driver the GPU runs, when the driver's logs went on or off, and why that
-failed. It also has every change on the Settings page. A step on the Practice page is in it as practice. [Logwatch Manager](logwatch.md) reads the app's log
-and the driver's logs.
+The app has a log of its own too. It says:
+
+- which driver the GPU runs
+- when the driver's logs went on or off, or why that failed
+- every change on the Settings page
+- which steps you practiced on the Practice page, marked as practice
+
+[Logwatch Manager](logwatch.md) reads the app's log and the driver's logs.
 
 ## The Settings page
 
-The page changes three settings of the driver. The driver reads them when it starts, so a change counts after the next
-restart of Windows. It stays until you change it again.
+On this page you change the driver's GPU clock speed, Compute Units and fan speed. The driver reads these settings when
+it starts, so a change counts after the next restart of Windows. It stays until you change it again.
 
 | Box | What it shows |
 |---|---|
@@ -120,27 +129,30 @@ The lowest row is only to read:
 | Change, GPU clock speed | 1000 to 2000 MHz, in steps of 50. The driver's own value is 2000. |
 | Change, Compute Units | 24, or the number of CUs this board already ran with |
 | Change, Fan speed | BIOS curve, or the driver's own Quiet, Standard or Performance curve |
-| Undo, Last change | Puts back what was set before your last change |
+| Undo, Last change | Puts back what you had before your last change |
 
 1. Press **Change** under the setting and choose a value.
 2. The app asks first. Then Windows asks for your permission.
 3. Restart Windows when it suits you.
 
-The app never chooses which CUs go on. The driver keeps the ones this board ran with, and 24 leaves that list alone. Without
-such a list the button for the CUs is off.
+The app never chooses which CUs go on. The driver keeps a list of the ones this board ran with. A change to 24 leaves that
+list alone. Without such a list the button for the CUs is off.
 
-Undo goes one change back, and also works after a restart. It counts after the next restart too. A lower clock limit makes
-games slower and the board cooler. Fewer CUs do the same. On **BIOS curve** the driver leaves the fan alone.
+Undo goes one change back. It also works after a restart. Like a change, it counts after the next restart.
 
-The page works with the BC-250 driver only. The app reads and writes the settings in the driver's own store in the registry,
-without the driver's tool `bc250kmd_cli.exe`. A value the driver would not take is never written.
+A lower clock limit makes games slower and the board cooler. Fewer CUs do the same. On **BIOS curve** the driver leaves the
+fan alone.
+
+The page works with the BC-250 driver only. The app reads and writes the settings in the driver's own store in the
+registry. It does not use the driver's tool `bc250kmd_cli.exe`. It never writes a value that the driver would not take.
 
 ## All settings of the driver
 
-The driver has 124 settings in its own list. The app changes only the ones on its Settings page. The others are here to read.
+The driver has 124 settings in its own list. The app changes only the ones on its Settings page.
+The others are here to read.
 
-The list is that of driver 0.7.216.122-tester.39v10, the one the suite's driver is built from. **Own value** is what the
-driver uses when nobody set anything.
+The list comes from driver 0.7.216.122-tester.39v10, the base of the suite's driver. **Own value** is what the driver uses
+when nobody set anything.
 
 ### GPU
 
@@ -155,7 +167,7 @@ driver uses when nobody set anything.
 | `DpmIdleBusyPermille` | 2 | The load that still counts as rest, in thousandths |
 | `DpmIdleLeavePermille` | 150 | The load that ends the rest, in thousandths |
 | `DpmCurve1000` to `DpmCurve2000` | Not set | The voltage in mV, for each 100 MHz |
-| `DpmCurveTrialMs` | 25000 | How long a new voltage is tried, in milliseconds |
+| `DpmCurveTrialMs` | 25000 | How long the driver tries a new voltage, in milliseconds |
 | `DpmWideUv` | 0 | 1 = allows lower voltages, 700 to 1000 mV |
 | `DpmPowerCapW` | 0 | The power limit, 60 to 150 W. 0 = no limit. |
 | `DpmJointGovernor` | 1 | 1 = lowers the CPU's clock while heat holds the GPU's clock back |
@@ -169,7 +181,7 @@ driver uses when nobody set anything.
 | `DpmThermalHighZoneMc` | 80000 | The temperature from which high clocks step down, in thousandths of a degree |
 | `DpmThermalHighZoneMHz` | 2000 | `DpmThermalHighZoneMc` works above this clock, in MHz |
 | `OcTier` | Not set | Overclocking. 0 = off. 1 = air cooling. 2 = liquid cooling. |
-| `OcTierBoard` | Not set | The board that `OcTier` was chosen on |
+| `OcTierBoard` | Not set | The board on which `OcTier` was chosen |
 
 ### Fan
 
@@ -189,12 +201,12 @@ driver uses when nobody set anything.
 |---|---|---|
 | `CoreMask` | Not set | Which cores are on. 119 = 6 cores. 255 = all 8. |
 | `CpuMaxMHz` | Not set | The highest clock, 2800 to 4100 MHz |
-| `CpuTempC` | Not set | The highest temperature, 85 to 100 °C. The driver uses 87 when it is not set. |
+| `CpuTempC` | Not set | The highest temperature, 85 to 100 °C. Without a value the driver uses 87. |
 | `CpuUvSteps` | Not set | A lower voltage, in steps |
 | `CpuTune` | 1 | 1 = the driver accepts CPU settings |
 | `CpuWideUv` | 0 | 1 = allows up to 40 of those steps |
 | `CpuLab` | 0 | 1 = allows the higher clock limit of the driver's own tests |
-| `CpuTrialMs` | 25000 | How long a CPU change is tried, in milliseconds |
+| `CpuTrialMs` | 25000 | How long the driver tries a CPU change, in milliseconds |
 
 ### Sensors
 
@@ -202,7 +214,7 @@ driver uses when nobody set anything.
 |---|---|---|
 | `EnableHwmon` | 1 | 1 = reads the fan and the temperatures |
 | `HwmonBasePort` | 0 | The address of the sensor chip. 0 = the usual one. |
-| `HwmonDutyProven` | 0 | 1 = the fan's percentage was proven right |
+| `HwmonDutyProven` | 0 | 1 = the fan's percentage has proven right |
 | `HwmonExpectId` | Not set | The number the sensor chip must have |
 | `EnableSmuMetrics` | 1 | 1 = reads power and voltage from the GPU's firmware |
 | `SmuMetricsLayout` | 0 | The layout of those readings. 0 = found by itself. |
@@ -250,7 +262,7 @@ driver uses when nobody set anything.
 | `ApertureSegmentMegabytes` | 384 | The size of the window on system memory, 256 to 447 MB |
 | `UmaUnifiedBudget` | Not set | 0 = two memory budgets. 1 = one. |
 | `EnableVmidPool` | 1 | 1 = each program has a memory number of its own |
-| `EnableRingVmFlush` | 1 | 1 = old addresses are cleared in the work queue itself |
+| `EnableRingVmFlush` | 1 | 1 = the work queue itself clears old addresses |
 | `EnableVmFlushElide` | 1 | 1 = skips that when nothing changed |
 | `EnableNativePteCopy` | 1 | 1 = another way to copy the address tables |
 | `EnableSdmaIbControl` | 0 | 1 = a test of the memory engine at the start |
@@ -299,7 +311,7 @@ driver uses when nobody set anything.
 
 | Setting | Own value | What it does |
 |---|---|---|
-| `EnablePs5Bridge` | 1 | 1 = the PS5's own display chip may be used |
+| `EnablePs5Bridge` | 1 | 1 = the driver may use the PS5's own display chip |
 | `EnablePs5ExtendedModes` | 1 | 1 = more resolutions |
 | `EnablePs5Frl` | 0 | 1 = allows HDMI's FRL mode |
 | `EnablePs5VerdeModeset` | 0 | 1 = may change the picture on a PS5 with the Verde chip. 0 = keeps the firmware's picture. |
@@ -323,7 +335,7 @@ The driver reads 7 more settings that its own tool does not show. They are value
 | Button | What it practices |
 |---|---|
 | Install | Putting the driver on the board |
-| Restart | The restart after which the GPU takes the driver |
+| Restart, Driver | The restart after which the GPU takes the driver |
 | Finish | The last step, after the restart |
 | Repair | Installing again in three parts, with a restart between them |
 | Remove | Taking the driver off the board |
@@ -333,13 +345,13 @@ An install button is on only when its step is next.
 | Button | What it practices |
 |---|---|
 | Create, Restore point | Making a restore point |
-| Go back, Restore point | Going back to a restore point. You choose it from a list. Create one first. |
+| Go back, Restore point | Going back to a restore point that you choose from a list. Create one first. |
 | Create, Backup | A backup of Windows to another drive |
 | Restore, Backup | Putting the newest backup back. Create one first. |
 | Check, Board | The checks before a driver install, such as Secure Boot, test signing and the drive for a backup |
-| Reboot, Board | A restart of the board |
-| BIOS, Reboot | A restart into the BIOS |
-| Safe Mode, Reboot | A restart into Safe Mode, for one start |
+| Restart, Board | A restart of the board |
+| BIOS, Restart | A restart into the BIOS |
+| Safe Mode, Restart | A restart into Safe Mode, for one start |
 | On or Off, 24 h limit | Windows makes one restore point in 24 hours at most. This turns that limit off or on. |
 
 Each button asks first, except Check. The box under the buttons shows what the step prints. A line that starts with
@@ -351,8 +363,8 @@ Each button asks first, except Check. The box under the buttons shows what the s
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-gpu-driver\app\` | The program, `Win-GPU-Driver.exe` |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-gpu-driver\win-gpu-driver.log` | The app's own log |
-| `%ProgramData%\amdgpu-wddm\logs\games` | The driver's logs. The app makes this folder at the first Record, with access rules for it |
-| `GameLogUntil` in `HKLM\SOFTWARE\amdgpu-wddm\Diagnostics` | The time until which the driver writes logs. Only Record and Stop change it |
-| `DpmMaxMHz`, `CuMode`, `FanMode` and `FanProfile` in the driver's own settings | The GPU clock limit, the CUs and the fan. Only Change and Undo change them. They stay when you remove the app. To undo a change, press Undo or choose the old value before you remove it |
-| `Undo` in `HKLM\SOFTWARE\bc250-windows-suite\win-gpu-driver` | What Undo puts back. It goes when you press Undo |
-| `Values` in the key `Running` under it | What this start of Windows runs with. Windows forgets it at a restart |
+| `%ProgramData%\amdgpu-wddm\logs\games` | The driver's logs. The app makes this folder at the first Record, with access rules for it. |
+| `GameLogUntil` in `HKLM\SOFTWARE\amdgpu-wddm\Diagnostics` | The time until which the driver writes logs. In this app only Record and Stop change it. [Win Game Benchmark](benchmark.md) also changes it for the warm-up of its driver test. |
+| `DpmMaxMHz`, `CuMode`, `FanMode` and `FanProfile` in the driver's own settings | The GPU clock limit, the CUs and the fan. Only Change and Undo change them. They stay when you remove the app. To undo a change, press Undo or choose the old value before you remove the app. |
+| `Undo` in `HKLM\SOFTWARE\bc250-windows-suite\win-gpu-driver` | What Undo puts back. It goes when you press Undo. |
+| `Values` in the key `Running` under it | What this start of Windows runs with. Windows forgets it at a restart. |

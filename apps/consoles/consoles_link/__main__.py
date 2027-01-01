@@ -19,8 +19,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="consoles_link", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     parser.add_argument("--stream", metavar="CONSOLE",
-                        help="stream from a registered console (its name, host id or address) full screen, without "
-                             "the main window: what a console's Steam entry runs")
+                        help="Stream from a registered console full screen, without the main window. CONSOLE is its "
+                             "name, host ID or address. A console's Steam entry runs this.")
     # Not for users: the several-players experiment (stream.PlayerExperiment), with --stream, from a terminal.
     parser.add_argument("--player-experiment", metavar="MODE[:ID[:MARK]]", help=argparse.SUPPRESS)
     # Not for users: with --stream, drop this share (percent) of the video packets, to try the recovery from loss.

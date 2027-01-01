@@ -120,8 +120,8 @@ def _search(host: str, target: Target, port: int, timeout: float) -> str:
             except TimeoutError:
                 break
             except (ConnectionRefusedError, ConnectionResetError):     # Windows reports it as a reset
-                raise RegistError(f"Nothing listens for registration on {host}. Is it a PS4 or PS5 that is "
-                                  "switched on (not in rest mode)?") from None
+                raise RegistError(f"Nothing listens for registration on {host}. Check that it is a PS4 or PS5 "
+                                  "and that it is on, not in rest mode.") from None
             if data.startswith(answer):
                 return sender
     raise RegistError(f"No answer from {host}. Show the PIN on the console first, with Link Device on a PS5 or Add "

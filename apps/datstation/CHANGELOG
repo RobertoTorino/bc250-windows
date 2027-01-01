@@ -1,3 +1,14 @@
+Changelog: 01-01-2027 18:25:07
+
+Fixed. The text of the app's window, its installer, its README and its wiki chapter is rewritten in short, plain
+sentences. No label is renamed. Corrected: the message after a failed load of the news named a Refresh that the window
+does not show by that name, and it now names the symbol with the arrows. The installer and the wiki did not say that
+--purge also removes the log, and the installer did not say that an uninstall without it keeps the log. The wiki said
+that the app opens only links to PlayStation's own sites, but that check is for the links in the news feed. It said that
+Add to Steam does not work from a checkout, but it does when the app is installed too. It said that the History page
+gives a number of titles for every console, but the PlayStation Portal has none. Nothing the app does has changed.
+Changed tests: test_news_that_cannot_be_loaded and test_refusals.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

@@ -37,11 +37,11 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 ## The window
 
-The window fills the screen. You can turn that off in the menu behind ☰. A controller and the arrow keys work it as they do
-in [Win Game Loader](loader.md#the-window).
+The window fills the screen. You can turn that off in the menu behind ☰. A controller and the arrow keys work here as
+they do in [Win Game Loader](loader.md#the-window).
 
-Each game has a box. The chosen game counts for the pages Benchmark, Previous, Runs, Compare and Logs. The page Driver is about the GPU driver, so it
-has no games to choose. LB and RB switch the page.
+Each game has a box. The chosen game counts for the pages **Benchmark**, **Previous**, **Runs**, **Compare** and
+**Logs**. The page **Driver** is about the GPU driver, so it has no games to choose. LB and RB switch the page.
 
 | Symbol | What it does |
 |---|---|
@@ -57,30 +57,35 @@ Compare, Logs and Driver have symbols of their own after these.
 
 ### Benchmark
 
-This page plays a game's own benchmark six times, with nobody at the keys. The first run warms the game up and does not
-count. The page has no row for it. The other five count, and the result is their average. A series from before 29-12-2026 has four runs that count.
+This page plays a game's own benchmark six times, with nobody at the keys. These six runs are a series. The first run
+warms the game up. It does not count, and the page has no row for it. The other five count, and the result is their
+average. A series from before 29-12-2026 has four runs that count.
 
-The app knows three games: Shadow of the Tomb Raider, Cyberpunk 2077 and Far Cry 6. Before the series, the app writes the
-agreed settings. Shadow of the Tomb Raider's go into the game's key in the registry. Those of the other two go into the
-game's own settings file. For the first two games they are the same values as BC-250 Game Benchmark writes on Bazzite,
-which does not know Far Cry 6 yet. For Cyberpunk 2077 they include English voices, subtitles and screen texts, and for
-Far Cry 6 English screen texts.
+The app knows three games: Shadow of the Tomb Raider, Cyberpunk 2077 and Far Cry 6. Before the series, the app writes
+the agreed settings for the game:
 
-Far Cry 6 runs at 1920 x 1080 with the High preset and **Resolution Scale** 2.0, so the game draws in 3840 x 2160. At 1.0 the
-processor holds the game back, and the GPU does not reach its full clock. The app writes these settings over your own,
-and does not put yours back. To play with your own again, set them in the game, under **Options**, **Video**.
+- Shadow of the Tomb Raider keeps them in its key in the registry. The other two games have a settings file of their
+  own.
+- For the first two games, they are the same values as BC-250 Game Benchmark writes on Bazzite. That app does not know
+  Far Cry 6 yet.
+- For Cyberpunk 2077, they include English voices, subtitles and screen texts. For Far Cry 6, they include English
+  screen texts.
 
-A GOG game starts directly. GOG Galaxy and Steam stay closed, so they take nothing from the game. Cyberpunk 2077's own
-launcher is skipped. Another game that GOG has not installed starts through Steam. Start the game once yourself before
-its first series.
+Far Cry 6 runs at 1920 x 1080 with the High preset and **Resolution Scale** 2.0, so the game draws in 3840 x 2160. At
+1.0 the processor holds the game back, and the GPU does not reach its full clock. The app writes these settings over
+your own, and does not put yours back. To play with your own again, set them in the game, under **Options**, **Video**.
 
-Far Cry 6 starts through Ubisoft Connect and does not run without it. Install the free demo there, called
-**Far Cry 6 Trial**: it has the benchmark too, and no end date. The app knows the demo only, not the full game. Sign in to Ubisoft Connect
-before a series. Ubisoft Connect sometimes restarts itself, and the game it was starting then closes. When the game is not there
-after a minute, the app asks Ubisoft Connect once more.
+A GOG game starts directly. GOG Galaxy and Steam stay closed, so they take nothing from the game. The app skips
+Cyberpunk 2077's own launcher. A game that GOG has not installed starts through Steam. Start the game once yourself
+before its first series.
 
-Play first looks at the settings of Windows and of the GPU driver. When one is not right, it names it and starts nothing.
-**Start anyway** is for a test of that setting. `steps.log` then keeps which ones were not right.
+Far Cry 6 starts through Ubisoft Connect and does not run without it. Install the free demo there, called **Far Cry 6
+Trial**. It has the benchmark too, and no end date. The app knows the demo only, not the full game. Sign in to Ubisoft
+Connect before a series. Ubisoft Connect sometimes restarts itself, and the game it was starting then closes. When the
+game is not there after a minute, the app asks Ubisoft Connect once more.
+
+Play first looks at the settings of Windows and of the GPU driver. When a setting is not right, the app names it and
+starts nothing. **Start anyway** is for a test of that setting. `steps.log` then keeps which ones were not right.
 
 | Setting | What it should be | How to set it |
 |---|---|---|
@@ -94,25 +99,28 @@ Play first looks at the settings of Windows and of the GPU driver. When one is n
 | The desktop | 1920 x 1080 at 100%, also at a first series | In the Windows settings, under **System**, **Display** |
 | The screen's refresh rate, the Windows build, Defender's real-time protection, the GPU driver and its changed settings | As in the last series | Where you changed it |
 | The processor's security mitigations, as set in the registry | As in the last series | Where you changed them |
+| The GPU time limit (`TdrDelay`), which says how long Windows waits for a GPU that does not answer | As in the last series | Where you changed it, in the registry |
 | The GPU's speed, in GFLOPS | Within 3% of the last series | See below |
 | Whether Windows Defender leaves the game's folder alone | As in the game's last series | In Windows Security, under **Exclusions** |
 
-vkpeak measures the GPU's speed, once after each start of Windows, in 8 seconds. [Win Quickfix](quickfix.md) installs it,
-under **Binaries**. The speed is the CUs that work, times 0.128, times the clock in MHz. It falls when a CU is off. The two
-halves of the GPU run in step, so 38 CUs calculate as fast as 36.
+vkpeak, a small test program, measures the GPU's speed. It does so once after each start of Windows, in 8 seconds. [Win
+Quickfix](quickfix.md) installs it, under **Binaries**. The speed is the number of Compute Units (CUs) that work, times
+0.128, times the clock in MHz. It falls when a CU is off. The two halves of the GPU run in step, so 38 CUs calculate as
+fast as 36.
 
 Only an administrator sees Defender's exclusions. The app reads them with the question for the services, so you get no
-second question. When they changed, the series stops before the game starts. Play again to go on with the change.
+second question. When they changed, the series stops before the game starts. Press Play again to go on with the change.
 
-To undo the first one, use `powercfg /hibernate on`. Win Settings Manager puts back its own. The app changes none of these settings itself. After the last run, it looks
-again and writes to `steps.log` what changed.
+To turn hibernation on again, use `powercfg /hibernate on`. Win Settings Manager puts back the settings you changed in
+it. Win Game Benchmark changes none of these settings itself. After the last run, it looks again and writes to
+`steps.log` what changed.
 
 Play then looks at what takes something from the game. It asks what to do about it:
 
 | Row | What happens |
 |---|---|
 | A launcher, a web browser, XDM or a large program | Closes, as in [Win Game Loader](loader.md#before-a-game-starts). Steam or Ubisoft Connect is not in the list when it has to start the game. |
-| BC250 Windows Suite, the portal | Closes, when it is open. Open it again after the series. While it installs or downloads, the row is unchecked and it stays open. |
+| BC250 Windows Suite, the portal | Closes, when it is open. Open it again after the series. While it installs or downloads, the app unchecks the row and the portal stays open. |
 | WSL | Shuts down, with all that runs in it |
 | The power plan | Changes to High performance |
 | Transparency effects | Go off |
@@ -121,16 +129,19 @@ Play then looks at what takes something from the game. It asks what to do about 
 | The updaters of Brave, Edge, Google and OneDrive | They do not start during the series. The same question of Windows covers them. |
 | Windows Update, in the same row | Its services `UsoSvc` and `wuauserv` stop and cannot start during the series. Windows can turn them on again by itself, so the app stops them again every 10 seconds. Until the series ends, Windows finds no updates, and Windows Defender may get no new definitions. |
 
-**Start benchmark** does the checked rows. It has the accent color while one of them needs an administrator. Uncheck a row to leave it as it is for this one series. The next time, every
-row is checked again, except WSL and large programs that may have unsaved work. The series does not start when Windows
-refuses one of the checked steps. After the series, the app puts back the power plan, the transparency effects, the services and the updaters. When the app or the
-board stopped halfway, it does that at its next start. The updaters and Windows Update also come back when Windows starts. WSL and the closed programs stay closed.
+**Start benchmark** does the checked rows. It has the accent color while one of them needs an administrator. Uncheck a
+row to leave it as it is for this one series. The next time, the app checks every row again, except WSL and large
+programs that may have unsaved work. The series does not start when Windows refuses one of the checked steps.
+
+After the series, the app puts back the power plan, the transparency effects, the services and the updaters. When the
+app or the board stopped halfway, it does that at its next start. The updaters and Windows Update also come back when
+Windows starts. WSL and the closed programs stay closed.
 
 The app only asks when a row is checked. **Ask before a benchmark** in the ☰ menu turns the question off. The app then
 leaves your programs open, and still does the other checked steps.
 
-The window minimizes when the game starts, and comes back after the series. The app presses the keys to the benchmark.
-It presses each key once its screen has come. It looks at the screen about once a second.
+The window minimizes when the game starts, and comes back after the series. The app presses the keys that lead to the
+benchmark. It waits for the right screen before each key. It looks at the screen about once a second.
 
 For Shadow of the Tomb Raider it waits for these screens:
 
@@ -152,32 +163,42 @@ For Far Cry 6 it waits for these screens:
 
 - the main menu. **Space**, pressed twice, skips the film before it, and **Esc** closes a page of Ubisoft Connect
 - a message of Ubisoft Connect that the GPU driver is out of date. It lies over the game's frame rates. **Shift** and
-  **F2** opens Ubisoft Connect, where the message has a cross. The app clicks it and closes Ubisoft Connect again
+  **F2** open Ubisoft Connect, where the message has a cross. The app clicks it and closes Ubisoft Connect again
 - **Options**, where the app clicks **Benchmark**
 - the benchmark itself, and then its results
 
 The app knows each screen by a spot that looks the same every time, such as a menu or a button. The pictures of these
-spots come from a screen of 1920 x 1080. The app looks only between runs, never during one. For Far Cry 6 it also looks at the first second of a run, to see that it
-began. It keeps no picture of your screen.
+spots come from a screen of 1920 x 1080. The app looks only between runs, never during one. Far Cry 6 is the exception.
+There the app also looks at the first second of a run, to see that it began. It keeps no picture of your screen.
 
-The app keeps the series after every step. When a series stops, a run hangs or the board restarts, you don't start
+The app saves the series after every step. When a series stops, a run hangs or the board restarts, you don't start
 over. Play then goes on with the runs that are left, after a new warm-up that does not count. The board must be the same
-as at the start of the series. A series that stops because something is wrong also ends the game it started. Stop discards the saved series. Its runs that count stay on **Logs**.
+as at the start of the series. A series that stops because something is wrong also ends the game it started. Stop
+discards the saved series. Its runs that count stay on **Logs**.
 
-When the board restarted during a series, the line at the bottom says so at the next start of the app. What Windows logged
-about it goes to `restart-<date>.txt`, in the folder with the runs. That is a start without a normal shutdown, a blue screen,
-a GPU driver that stopped or a hardware error. When a program asked for the restart, such as Windows Update, the file names it.
+When the board restarted during a series, the line at the bottom says so at the next start of the app. What Windows
+logged about it goes to `restart-<date>.txt`, in the folder with the runs. That can be:
+
+- a start without a normal shutdown
+- a blue screen
+- a GPU driver that stopped
+- a hardware error
+- the program that asked for the restart, such as Windows Update
 
 The app writes every step of a series to `steps.log`, with its time. The file is in the folder
-`%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds each key the app sends, each wait and each screen it saw or missed. It also
-holds each run the game begins and ends, and why a series stopped. At the start of a series, it lists the programs of 20
-MB or more and the Windows services that run. It also gives the free memory. Before each round of keys, it says whether the
-game's window was minimized and gives the window's size.
+`%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs`. It holds:
+
+- the programs of 20 MB or more, the Windows services that run and the free memory, at the start of a series
+- each key the app sends, each wait and each screen it saw or missed
+- the size of the game's window before each round of keys, and whether it was minimized
+- each run the game begins and ends
+- why a series stopped
 
 The app's own log is shorter. It has the start of a series, each run with its average, and why a series stopped. It also
 says which logs you left out, cut or deleted. [Logwatch Manager](logwatch.md) reads this log.
 
-When a screen does not come in time, or a run does not start within 30 seconds, the series pauses and asks for you. The app sends no keys, and nothing opens over the game:
+Sometimes a screen does not come in time, or a run does not start within 30 seconds. The series then pauses and asks for
+you. The app sends no keys, and nothing opens over the game:
 
 - A warning sound plays every 10 seconds, until you press a key or a mouse button.
 - A Windows notification says what to do. Windows can hold it back while a game runs full screen. You then find it in
@@ -197,25 +218,26 @@ runs. It waits as long as you need. Stop ends a paused series at once, and the g
 
 The frame rate comes from the file the game writes itself. **1% low** is the frame rate of the slowest 1% of the frames.
 
-Far Cry 6 writes no time for each frame, so PresentMon records them beside the game. [Win Quickfix](quickfix.md) installs
-PresentMon under **Binaries**, and its **Logging** gives you the right to record. The app cuts the run out of the recording: the
-part that fits the frame rate of each second in the game's report. A run without such a part does not count, and a
-warm-up without one stops the series. The average then comes from the recorded frames, because the game's own report
-gives whole numbers only.
+Far Cry 6 writes no time for each frame, so PresentMon records them beside the game. [Win Quickfix](quickfix.md)
+installs PresentMon under **Binaries**, and its **Logging** gives you the right to record. The game's report has the
+frame rate of each second. The app finds the part of the recording that fits it, and keeps that part as the run. A run
+without such a part does not count, and a warm-up without one stops the series. The average then comes from the recorded
+frames, because the game's own report gives whole numbers only.
 
-The app reads the GPU's values every 5 seconds and the others once a second. No other program records the first two games. Each value is the mean over the
-benchmark itself, without the loading before it.
+The app reads the GPU's load, clock, temperature and power every 5 seconds. It reads the temperatures of the CPU and the
+SSD every 10 seconds, and the other values once a second. No other program records the first two games. Each value is
+the mean over the benchmark itself, without the loading before it.
 
 | Card | Values | Where they come from |
 |---|---|---|
 | GPU | Load, clock, temperature, memory | The GPU driver, asked by the app itself. Windows gives the memory |
-| CPU | Load, temperature | Windows gives the load, the GPU driver the temperature |
+| CPU | Load, temperature | Windows gives the load. The GPU driver gives the temperature |
 | Power | The GPU's graphics part, and the whole chip | The GPU driver |
 | Memory | RAM and swap of the whole board | Windows. Swap is its page file |
 | SSD | Read, write, busy, temperature | Windows, for the drive the game is on. The temperature is that of the warmest NVMe drive |
 
-After the warm-up, a series stops when there is no power, clock or temperature of the GPU. Each run that counts keeps all
-its readings in a file with `_readings_` in its name.
+After the warm-up, a series stops when there is no power, clock or temperature of the GPU. Each run that counts keeps
+all its readings in a file with `_readings_` in its name.
 
 A run counts only with the agreed settings. The app reads them from the game's results file.
 
@@ -234,13 +256,13 @@ The row under the runs shows what the series runs on:
 | Update waiting | Whether an update waits for a restart |
 
 The app checks the board before every run. A series stops when a value changes, and that value turns orange. A series
-does not start while an update waits for a restart. Windows does not show how many CUs run. The GPU's speed, measured before the
-series, shows when one is off.
+does not start while an update waits for a restart. Windows does not show how many CUs run. The app measures the GPU's
+speed before the series, and that shows when a CU is off.
 
 ### Previous
 
-**Previous** lists every series of the chosen game, of both systems. Choose a series to see its runs and its board below,
-as **Benchmark** showed them.
+**Previous** lists every series of the chosen game, of both systems. Choose a series to see its runs and its board
+below, as **Benchmark** showed them.
 
 | Column | What it means |
 |---|---|
@@ -255,18 +277,18 @@ together from the times of their runs.
 
 ### Runs
 
-**Runs** lists every run that counts, of both systems. Each run has its frame rates, what the board did, the build and the
-driver.
+**Runs** lists every run that counts, of both systems. Each run has its frame rates, what the board did, the build and
+the driver.
 
 Click a column to sort on it. Click it again to turn the order around. A dash always comes last. **Previous** sorts the
 same way.
 
 ### Compare
 
-Compare shows the runs of both systems side by side. The Windows runs are the series' own. **Add** copies the Bazzite
-runs from a folder, such as a USB stick with BC-250 Game Benchmark's runs. Copy its whole folder, so the board's readings
-and the kernel of each series come along. **Save** writes the comparison as one web page. It also names the kernels and
-the drivers of the runs.
+**Compare** shows the runs of both systems side by side. The Windows runs come from your series. **Add** copies the
+Bazzite runs from a folder, such as a USB stick with BC-250 Game Benchmark's runs. Copy its whole folder, so the board's
+readings and the kernel of each series come along. **Save** writes the comparison as one web page. It also names the
+kernels and the drivers of the runs.
 
 The camera symbol makes a picture of the graphs. The window that **View** opens on **Logs** has one too. You see the
 picture first, with three pills under it:
@@ -281,22 +303,26 @@ The Close symbol at the top right, beside the title, closes the picture. Escape 
 
 ### Logs
 
-Logs lists every run of both systems. Uncheck a run to leave it out of Compare.
+**Logs** lists every run of both systems. Uncheck a run to leave it out of Compare.
 
 - **View** shows a run's frame times, and sets the part that counts. The file stays unchanged.
 - **Edit** opens the file.
-- **Delete** asks which runs to keep first.
+- **Delete** first asks which runs to keep.
 - **Folder** opens the folder with the runs.
 
 ### Driver
 
-Driver tests the GPU driver itself, and shows what a new driver made faster or slower. A game uses all parts of a driver at
-once. Here, each scene keeps one part busy, so you see which part changed. The scenes don't replace the games. Only a
-game shows how a game runs.
+**Driver** tests the GPU driver itself, and shows what a new driver made faster or slower. A game uses all parts of a
+driver at once. Here, each scene keeps one part busy, so you see which part changed. The scenes don't replace the games.
+Only a game shows how a game runs.
 
-Close Steam and other programs before you press Play. The scene Textures needs almost all of the memory, and the test stops when
-there is too little left. Play does not start the test while Steam, 3DMark or a service of theirs runs, and says which one it is.
-3DMark's service can stay after 3DMark closes. A restart of Windows ends it. Save your work too. A driver that hangs in a scene gives a blue screen. The app names that scene at its next start.
+Save your work before you press Play. A driver that hangs in a scene gives a blue screen. The app names that scene at
+its next start.
+
+Close Steam and other programs too. The scene Textures needs almost all memory, and the test stops when there is too
+little left. While Steam, 3DMark or Steam's service runs, Play does not start the test. It says which one it is.
+3DMark's service blocks the test only when you test the parts of the driver. That service can stay after 3DMark closes.
+A restart of Windows ends it.
 
 Play asks which tests to run:
 
@@ -307,27 +333,30 @@ Play asks which tests to run:
 | Geekbench 7 | About 20 minutes | A well-known test with Vulkan. The GPU calculates in eleven tests |
 | All tests | About 47 minutes | The three together |
 
-Each test runs six times. The first run warms up and does not count. The result is the average of the other five. Point at a
-part or a test to see its lowest and highest run. The page shows the newest result of each test on a driver, so you can also run them one at a time.
-A test that you stop is not kept, but the tests that were done before it are. The test only runs on a BC-250.
+Each test runs six times. The first run warms up and does not count. The result is the average of the other five. Point
+at a part or a test to see its lowest and highest run. The page shows the newest result of each test on a driver, so you
+can also run them one at a time. When you stop a test, the app does not keep it. It does keep the tests that ended
+before it. The test only runs on a BC-250.
 
-3DMark and Geekbench are not part of the app. Install them yourself first. The free versions are enough. Play names a test that is not installed.
-**Leave the mouse and the keyboard alone during these two tests**, and don't put a window over them:
+3DMark and Geekbench are not part of the app. Install them yourself first. The free versions are enough. Play names a
+test that is not installed. **Leave the mouse and the keyboard alone during these two tests**, and don't put a window
+over them:
 
-- **3DMark Steel Nomad**: the app opens 3DMark, reads the screen to find its button and presses it. The score is in the name of the file
-  that 3DMark saves. The app doesn't open that file. At the end the app closes 3DMark.
-- **Geekbench 7**: the free version puts every result on geekbench.com, where everyone can see it. The app opens the result in your
-  browser, reads the eleven scores from the screen and closes the page. The eleven scores together must give the total. If they don't, the app tries once more, and
-  else keeps only the total of that run.
+- **3DMark Steel Nomad**: the app opens 3DMark, reads the screen to find its button and presses it. The score is in the
+  name of the file that 3DMark saves. The app doesn't open that file. At the end the app closes 3DMark.
+- **Geekbench 7**: the free version puts every result on geekbench.com, where everyone can see it. The app opens the
+  result in your browser, reads the eleven scores from the screen and closes the page. The eleven scores together must
+  give the total. If they don't, the app tries once more. If that fails too, it keeps only the total of that run.
 
-The app keeps the version of both programs with their scores. An update can change a score without a new driver. So the app doesn't compare
-the scores of two versions, and **Where to look** says why. An update during the test stops it.
+The app keeps the version of both programs with their scores. An update can change a score without a new driver. So the
+app doesn't compare the scores of two versions, and **Where to look** says why. An update during the test stops it.
 
-At the start, Windows asks for your permission. The app needs it to turn on the driver's logs for each program, during the warm-up runs only, because writing
-them takes time. Without your permission the test runs as well, but without these logs.
+At the start, Windows asks for your permission. The app needs it to turn on the driver's logs for each program. It does
+that during the warm-up runs only, because writing the logs takes time. Without your permission the test runs as well,
+but without these logs.
 
-During the test, the top of the page says which run is going on and how many minutes are left. A block fills up for each run.
-At the end, it says **Test done** in the color of the titles.
+During the test, the top of the page says which run is going on and how many minutes are left. A block fills up for each
+run. At the end, it says **Test done** in the color of the titles.
 
 | Part | What it is like in a game | What it draws |
 |---|---|---|
@@ -339,27 +368,30 @@ At the end, it says **Test done** in the color of the titles.
 | New effects | The short stutter when a game shows something for the first time | A wall of 64 tiles. In every picture, one tile gets an effect the driver has not seen. The driver must first translate its shader, a small program for the GPU. The processor sets the speed |
 
 Textures needs about 4 GB of free RAM, so close your browser and other large programs too. With less, the test stops and
-says so. Windows can make its page file a few GB larger during this scene. It normally becomes smaller again after a restart.
+says so. Windows can make its page file a few GB larger during this scene. It normally becomes smaller again after a
+restart.
 
-A driver keeps the shaders it translated on the SSD, in the shader cache. The scene New effects runs without that cache, so every
-run has new effects again. Your games keep their cache.
+A driver keeps the shaders it translated on the SSD, in the shader cache. The scene New effects runs without that cache,
+so every run has new effects again. Your games keep their cache.
 
 The page shows these things:
 
-- **The sentence at the top** says what it comes to. Under it are the two drivers.
-- **Parts of the driver** has a bar for each scene. To the left is slower, to the right is faster. A difference under 1% counts as
-  the same. For Textures that is 2%, because its runs differ more. For Small draws it is 10%, because its speed can change
-  by almost that much [without a new driver](#why-small-draws-has-a-limit-of-10). Hold the mouse over a part for its numbers. Press it to see its line.
-- **Well-known tests** has the scores of Steel Nomad and Geekbench 7. Press one to see it in detail below.
-- **Your games** has the same bars for the games. They come from your series on the page **Benchmark**, so make a series on
-  both drivers. A game counts as the same when the runs on the two drivers overlap.
-- **Where to look** says whether the time went to the processor, the GPU or the wait between them. It points to a place in the
-  driver. It can't say which change of the developer did it.
+- **The sentence at the top** sums up the result. Under it are the two drivers.
+- **Parts of the driver** shows a bar for each scene. To the left is slower, to the right is faster. A difference under
+  1% counts as the same. For Textures that is 2%, because its runs differ more. For Small draws it is 10%, because its
+  speed can change by almost that much [without a new driver](#why-small-draws-has-a-limit-of-10). Hold the mouse over a
+  part for its numbers. Press it to see its line.
+- **Well-known tests** shows the scores of Steel Nomad and Geekbench 7. Press one to see it in detail below.
+- **Your games** shows the same bars for the games. They come from your series on the page **Benchmark**, so make a
+  series on both drivers. A game counts as the same when the runs on the two drivers overlap.
+- **Where to look** says whether the time went to the processor, the GPU or the wait between them. It points to a place
+  in the driver. It can't say which change of the developer did it.
 - **Picture by picture** is the line of one run. A flat line is smooth. A peak is a moment a game would stutter.
-- **Test by test** has a peak for each test of Geekbench that became faster, and a valley for each that became slower. A gray change is
-  smaller than the limit of that test. For Steel Nomad it shows the five runs.
+- **Test by test** shows a peak for each test of Geekbench that became faster, and a valley for each that became slower.
+  A gray change is smaller than the limit of that test. For Steel Nomad it shows the five runs.
 
-These differences count as the same in the well-known tests. The limits are how far five runs on one driver were apart on Windows on BC-250, on 29 December 2026:
+In the well-known tests, a difference under these limits counts as the same. The limits show how far apart five runs on
+one driver were. We measured them on Windows on BC-250, on 29 December 2026:
 
 | Test | Limit |
 |---|---|
@@ -372,13 +404,13 @@ These differences count as the same in the well-known tests. The limits are how 
 | Path Tracer | 10% |
 | Background Blur | 18% |
 
-The app compares the newest result with the one before it of another driver. The button **Baseline** at the top keeps the newest result as
-the one to compare every later driver with. The page also says when something else of the board changed, such as
-Windows. Then the difference need not come from the driver.
+The app compares the newest result with the last result of another driver. The button **Baseline** at the top keeps the
+newest result as the one to compare every later driver with. The page also says when something else of the board
+changed, such as Windows. Then the difference need not come from the driver.
 
 | Where | What |
 |---|---|
-| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark\` | The settings of the last series, and what to put back after a series, while it runs |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark\` | The settings of the last series. While a series runs, also what to put back after it |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\` | The runs of the series, and the readings of each run |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\history.db` | Every series, with its board and its runs |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-runs\driver\` | The results of the driver test, a file each |
@@ -386,17 +418,17 @@ Windows. Then the difference need not come from the driver.
 | `GameLogUntil` in `HKLM\SOFTWARE\amdgpu-wddm\Diagnostics` | Until when the driver writes these logs, at most 10 minutes ahead. The app removes it after each warm-up. To undo it yourself, turn off Record in Win GPU Driver |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-game-benchmark-bazzite-logs\` | The Bazzite runs that Add copied, with their readings |
 
-The folders stay when you remove the app.
+These folders stay when you remove the app. Only `--uninstall --purge` removes the first one, with the log in it.
 
 #### Why Small draws has a limit of 10%
 
-The speed of Small draws changed on Windows on BC-250 while the driver, the scene and its settings stayed the same. We don't
-know the cause. These are the measurements of 28 and 29 December 2026, with 20,000 draws and 20 seconds a run:
+The speed of Small draws changed on Windows on BC-250 while the driver, the scene and its settings stayed the same. We
+don't know the cause. These are the measurements of 28 and 29 December 2026, with 20,000 draws and 20 seconds a run:
 
 | When | Five runs, in FPS |
 |---|---|
-| Before Steam and 3DMark were installed | 188.6 to 190.2 |
-| After they were installed and 3DMark had run, without a restart | 177.8 to 180.0 |
+| Before we installed Steam and 3DMark | 188.6 to 190.2 |
+| After we installed both and ran 3DMark, without a restart | 177.8 to 180.0 |
 | After a restart of Windows | 161.0 to 172.6, the middle one 171.4 |
 | After the next restart, with both still installed but closed | 184.2 to 189.7, the middle one 186.7 |
 
@@ -406,7 +438,8 @@ These things did not explain it:
 - **One slow processor core**: all cores were equally slow.
 - **Steam's Vulkan layers**: the scene doesn't load them, and turning them off changed nothing.
 - **The processor's clock and load**: both were the same before and after.
-- **Steam and 3DMark on the SSD**: the speed came back with both still installed. Whether running them starts it is not proven.
+- **Steam and 3DMark on the SSD**: the speed came back with both still installed. We have not proven whether running
+  them starts the slowdown.
 
 To look into it again, run only this scene five times after each of several restarts, with Steam and 3DMark closed:
 
@@ -414,8 +447,8 @@ To look into it again, run only this scene five times after each of several rest
 apps\benchmark\native\bc250bench\target\Release\bc250bench.exe --scene draws --draws 20000 --seconds 20
 ```
 
-Keep `avg_fps` and `cpu_ms` of each run. The limit is `clear` of the scene in `game_benchmark/driver_bench.py`. Lower it only when
-the cause is known, or when the averages of several restarts stay closer together.
+Keep `avg_fps` and `cpu_ms` of each run. The limit is `clear` of the scene in `game_benchmark/driver_bench.py`. Lower it
+only when we know the cause, or when the averages of several restarts stay closer together.
 
 ## Games that do not suit this benchmark
 
@@ -428,7 +461,7 @@ about the games themselves. A newer GPU driver or another version of a game can 
 | Horizon Zero Dawn | Windows on BC-250 | It freezes during its intro, and the intro is very long |
 | Detroit: Become Human | Windows on BC-250 | Too heavy, and it needs changes to the system |
 | Forza Horizon 5 | Windows on BC-250 | Too heavy. It also needs the XBOX app, which leaves four services running in the background |
-| GRID Legends | Bazzite on BC-250 | Too heavy: it asks for 16 GB of RAM. It also needs the EA app |
+| GRID Legends | Bazzite on BC-250 | Too heavy. It asks for 16 GB of RAM. It also needs the EA app |
 | Steep | Windows on BC-250 | It runs well, but the processor holds it back. The GPU works at about half its strength, so a faster driver hardly shows |
 | Watch Dogs: Legion | Windows on BC-250, driver 39v9 | Very many errors in the picture |
 

@@ -109,28 +109,28 @@ function Invoke-Check {
     $bios = Try-Read { "$((Get-CimInstance Win32_BIOS).SMBIOSBIOSVersion)".Trim() } ''
     Write-Check "the BIOS is the stock $StockBios" "the BIOS is '$bios', not the stock $StockBios" `
         { if ($bios) { $bios -match [regex]::Escape($StockBios) } }
-    Write-Check 'Secure Boot is off' 'Secure Boot is on: Windows does not load a test-signed driver' `
+    Write-Check 'Secure Boot is off' 'Secure Boot is on, so Windows does not load a test-signed driver' `
         { -not (Confirm-SecureBootUEFI) }
-    Write-Check 'test signing is on' 'test signing is off: Windows does not load the driver' `
+    Write-Check 'test signing is on' 'test signing is off, so Windows does not load the driver' `
         { (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control').SystemStartOptions -match 'TESTSIGNING' }
-    Write-Check "BitLocker is off on ${System}:" "BitLocker protects ${System}: keep the recovery key at hand" `
+    Write-Check "BitLocker is off on ${System}:" "BitLocker protects drive ${System}, so keep the recovery key at hand" `
         { "$((Get-BitLockerVolume -MountPoint "${System}:").ProtectionStatus)" -eq 'Off' }
-    Write-Check 'Windows waits for no restart' 'Windows waits for a restart after an update: restart first' {
+    Write-Check 'Windows waits for no restart' 'Windows waits for a restart after an update. Restart first' {
         -not ((Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') -or
               (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')) }
     $free = Try-Read { [math]::Floor((Get-Volume -DriveLetter $System).SizeRemaining / 1GB) } $null
     Write-Check "${System}: has $free GB free" "${System}: has only $free GB free" { if ($null -ne $free) { $free -ge 20 } }
     Say '== The way back'
-    Write-Check "System Protection is on for ${System}:" "System Protection is off for ${System}: Create turns it on" `
+    Write-Check "System Protection is on for ${System}:" "System Protection is off for drive ${System}. Create turns it on" `
         { Test-Protection }
-    Write-Check 'the recovery environment is on' 'the recovery environment is off: a backup cannot be put back' `
+    Write-Check 'the recovery environment is on' 'the recovery environment is off, so Windows cannot put a backup back' `
         { Test-Recovery }
     $points = Try-Read { , @(Get-Points) } $null
     if ($null -eq $points) { Say '  ?     not read: the restore points' }
     elseif (-not $points.Count) { Say '  look  no restore point' }
     else { Say "  ok    $($points.Count) restore points, the newest of $($points[0].time)" }
     $drives = Try-Read { , @(Get-Drives) } @()
-    if (-not @($drives).Count) { Say '  look  no drive for a backup: connect an NTFS drive' }
+    if (-not @($drives).Count) { Say '  look  no drive for a backup. Connect an NTFS drive' }
     foreach ($drive in $drives) {
         $gb = [math]::Floor($drive.free / 1GB)
         if ($drive.enough) { Say "  ok    drive $($drive.letter): can hold a backup, $gb GB free" }
@@ -162,7 +162,7 @@ function New-Point {
     }
     if ($Practice) { return }
     $after = Try-Read { @(Get-Points)[0].number } 0
-    if ($after -le $before) { throw 'Windows made no restore point. It makes one a day at most, unless it is set otherwise.' }
+    if ($after -le $before) { throw 'Windows made no restore point. It makes one in 24 hours at most, unless that limit was changed.' }
     Say "  restore point $after is made"
 }
 
@@ -170,7 +170,7 @@ function Invoke-GoBack {
     if ($Value -notmatch '\A\d{1,9}\z') { throw 'goback needs the number of a restore point' }
     Say "== Go back to restore point $Value"
     if (-not $Practice -and -not @(Get-Points | Where-Object { $_.number -eq [int]$Value }).Count) {
-        throw "There is no restore point $Value any more. Press Check."
+        throw "There is no restore point $Value anymore. Press Check."
     }
     Invoke-Change 'Windows puts its files and settings back and restarts by itself' {
         Restore-Computer -RestorePoint ([int]$Value) -Confirm:$false
@@ -208,7 +208,7 @@ function Invoke-SafeMode {
     # A boot entry of our own, used for the next start only (bootsequence). The normal entry stays as it is, so every
     # start after that is a normal one, also after a crash or a power off.
     Say '== Safe Mode, for one start'
-    if (Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Control\SafeBoot\Option') { throw 'Windows is in Safe Mode now. Reboot ends it.' }
+    if (Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Control\SafeBoot\Option') { throw 'Windows is in Safe Mode now. Restart ends it.' }
     Invoke-Change 'add a boot entry for the next start only' {
         $id = ''
         foreach ($line in Invoke-Program 'bcdedit.exe' @('/enum', 'osloader')) {
@@ -241,8 +241,8 @@ try {
         'goback' { Invoke-GoBack }
         'backup' { New-Backup; Write-State }
         'restore' { Invoke-Restore }
-        'reboot' { Say '== Reboot'; Restart-Board @() 'restart the board' }
-        'bios' { Say '== Reboot into the BIOS'; Restart-Board @('/fw') 'restart into the BIOS' }
+        'reboot' { Say '== Restart the board'; Restart-Board @() 'restart the board' }
+        'bios' { Say '== Restart into the BIOS'; Restart-Board @('/fw') 'restart into the BIOS' }
         'safemode' { Invoke-SafeMode }
         default { Say "Unknown action: $Action"; exit 2 }
     }

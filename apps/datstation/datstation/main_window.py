@@ -39,9 +39,11 @@ HINTS = ("A on a console shows pictures of it on the web, in the browser.",
          "What the letters of a title ID say about the region and the publisher.",
          "The PlayStation Blog. A on an announcement opens it in the browser.")
 STEAM_CLOSES = "Steam closes while its shortcut file changes and starts again afterward."
-ABOUT = ("The PlayStation knowledge part of the DatStation Android app, on Windows: the PlayStation history, the "
-         "system version history, the region codes explained, the user guides and the PlayStation news.<br><br>"
-         f"The numbers on the History page come from the internet, updated {history.UPDATED}.<br><br>"
+ABOUT = ("The PlayStation knowledge part of the DatStation Android app, on Windows. It has the PlayStation history, "
+         "the system version history, the user guides and the PlayStation news. It also explains the region "
+         "codes.<br><br>"
+         f"The numbers on the History page come from the internet. They were last updated on {history.UPDATED}."
+         "<br><br>"
          f"<a href='{MANUAL_URL}'>{APP_NAME} in the wiki</a><br>"
          "<a href='https://github.com/RobertoTorino/DatStation'>github.com/RobertoTorino/DatStation</a> "
          "(the Android app)<br><br>License: GPL-3.0-or-later.")
@@ -136,7 +138,7 @@ class MainWindow(PagedWindow):
 
     def _news_page(self) -> QWidget:
         self.links = []
-        for word, tooltip, url in (("Upcoming games", "PlayStation's page of the games to come", news.UPCOMING_URL),
+        for word, tooltip, url in (("Upcoming games", "PlayStation's page of upcoming games", news.UPCOMING_URL),
                                    ("New releases", "PlayStation's page of the newest games", news.NEW_RELEASES_URL),
                                    ("User guides", "Sony's manuals for every PlayStation product", GUIDES_URL)):
             button = ActionButton(word, "In the browser", tooltip)
@@ -217,7 +219,7 @@ class MainWindow(PagedWindow):
         now = datetime.now(timezone.utc)
         fill(self.news_table, [(item.title, news.format_date(item.published, now)) for item in self.items])
         if self.page == NEWS:
-            self.say(f"Could not load announcements. {result} Refresh tries again." if failed
+            self.say(f"Could not load announcements. {result} The symbol with the arrows tries again." if failed
                      else "" if self.items else "No announcements found.", logging.ERROR if failed else logging.INFO)
         elif failed:
             applog.result(f"Could not load announcements. {result}", logging.ERROR)
@@ -264,11 +266,12 @@ class MainWindow(PagedWindow):
 
     def add_to_steam(self) -> None:
         self._change_steam(f"Add {APP_NAME} to Steam?", "It becomes a non-Steam game for every Steam user on this "
-                           "computer, to start it from Big Picture Mode.", "Add", steam_shortcut.add, "was added to")
+                           "computer. You can then start it from Big Picture Mode.", "Add", steam_shortcut.add,
+                           "was added to")
 
     def remove_from_steam(self) -> None:
-        self._change_steam(f"Remove {APP_NAME} from Steam?", "It leaves the non-Steam games of every Steam user on "
-                           "this computer.", "Remove", steam_shortcut.remove, "was removed from")
+        self._change_steam(f"Remove {APP_NAME} from Steam?", "This removes the non-Steam game for every Steam user "
+                           "on this computer.", "Remove", steam_shortcut.remove, "was removed from")
 
     def _change_steam(self, question: str, facts: str, yes: str, change: Callable[..., bool], verb: str) -> None:
         if steam.steam_running():

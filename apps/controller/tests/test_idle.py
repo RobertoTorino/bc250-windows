@@ -79,7 +79,7 @@ def test_a_controller_on_bluetooth_is_switched_off_after_the_minutes_unused(tmp_
     clock.now += 60
     w.step()
     assert asked == [ADDRESS]
-    assert logged == [CAME, "DualSense Edge on Bluetooth unused for 10 minutes: switched off."]
+    assert logged == [CAME, "DualSense Edge on Bluetooth was not used for 10 minutes. It is switched off."]
     assert w.notified == [("DualSense Edge switched off",
                            "Not used for 10 minutes. Press the PS button to switch it on again.")]
 
@@ -114,7 +114,7 @@ def test_a_failed_switch_off_is_logged_and_tried_again_after_another_wait(tmp_pa
     w.step()
     clock.now += 60
     w.step()
-    assert len(asked) == 1 and "not switched off, Bluetooth did not let go" in logged[1]
+    assert len(asked) == 1 and "could not be switched off. Bluetooth did not let go" in logged[1]
     [(summary, body)] = w.notified
     assert summary == "DualSense Edge not switched off" and "Hold the PS button for 10 seconds" in body
     clock.now += 30 * 60
@@ -179,7 +179,7 @@ def test_off_is_said_once_in_the_log(tmp_path):
     w.minutes = lambda: 0
     w.step()
     w.step()
-    assert logged == [CAME, "Off when unused is Off: no controller is watched."]
+    assert logged == [CAME, "Off when unused is set to Never. The app watches no controller."]
 
 
 class SlowDevice:
@@ -296,7 +296,7 @@ def test_while_steam_runs_a_game_the_controllers_stay_on(tmp_path):
     game[0] = False
     clock.now += idle.LOOK
     w.step()
-    assert logged[-1] == "The game ended. A controller unused from now on is switched off after the wait."
+    assert logged[-1] == "The game ended. The wait of each controller starts over."
     clock.now += 9 * 60
     w.step()
     assert asked == []                                                      # the wait started over
@@ -339,7 +339,7 @@ def test_a_step_that_fails_is_logged_and_tried_again(tmp_path, monkeypatch):
         raise RuntimeError("no answer")
     w.find = broken
     assert idle.next_step(w) == idle.RETRY
-    assert told == ["The idle watch could not look at the controllers: RuntimeError: no answer"]
+    assert told == ["The idle watch could not look at the controllers. RuntimeError: no answer"]
     w.find = look
     assert idle.next_step(w) == idle.LOOK                           # nobody there yet
     plug(tmp_path / "sys", bus="bluetooth")

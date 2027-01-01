@@ -51,8 +51,9 @@ def key_anchor(key: str) -> str:
 # ---------------------------------------------------------------------------------------------------- Tools
 TOOLS_INFO = ("Shows the optional tools Win Board Test's tests use. Board Test runs without them. Point at a box to see "
               "which tests use the tool.<br><br>"
-              "<b>Install</b> gets a group's tools in a terminal, without an administrator. They come from their makers, "
-              "and each download is checked. Running Ookla's speedtest accepts Ookla's license and privacy terms.<br><br>"
+              "<b>Install</b> gets a group's tools in a terminal, without an administrator. They come from their makers. "
+              "It compares the checksum of every download except Ookla's speedtest. Running speedtest accepts Ookla's "
+              "license and privacy terms.<br><br>"
               "<b>stress-ng</b> and <b>Prime95</b> are Win Core Unlock's load tools. The Vulkan SDK has an installer of its "
               "own, so its button opens LunarG's page.")
 TOOLS_HINT = "The tools Board Test and Core Unlock use. Board Test runs without them."
@@ -100,7 +101,7 @@ class ToolsPage(QuickfixPage):
             self.buttons[group.option].setText("Installed" if complete else "Install")
             self.buttons[group.option].setEnabled(script is not None and not complete)
         self.all_button.setEnabled(script is not None and missing)
-        self.hint = TOOLS_HINT if script is not None else f"{state.SCRIPT} is not beside the program, so nothing can be installed."
+        self.hint = TOOLS_HINT if script is not None else f"{state.SCRIPT} is not beside the program, so the app cannot install anything."
 
     def install(self, option: str) -> None:
         script = self.script or state.script()
@@ -119,10 +120,10 @@ class ToolsPage(QuickfixPage):
 
 
 # ----------------------------------------------------------------------------------------------- Frame rate
-PERFLOG_INFO = ("<b>Performance Log Users</b> is a group of Windows. PresentMon records a game's frame rate without an "
-                "administrator when you are in it. Board Test's Games page then shows the frame rate.<br><br>"
-                "<b>Turn on</b> adds your account to the group. <b>Turn off</b> removes it again, only when this app added "
-                "it. Each asks Windows for an administrator once. A change counts from your next sign-in.")
+PERFLOG_INFO = ("Lets PresentMon record a game's frame rate without an administrator. Board Test's Games page then shows the "
+                "frame rate. Your account must be in <b>Performance Log Users</b>, a group of Windows.<br><br>"
+                "<b>Turn on</b> adds your account to the group. <b>Turn off</b> removes it again, but only when this app "
+                "added it. Windows asks for an administrator each time. A change counts from your next sign-in.")
 PERFLOG_HINT = "Lets PresentMon record a game's frame rate. A change counts from your next sign-in."
 
 
@@ -191,7 +192,7 @@ RESCUE_INFO = ("<b>Rescue</b> gets the board back when a game or the screen free
                "It works with a DualSense and a DualSense Edge. When Windows itself stops, only the power button "
                "helps.<br><br>"
                "Turn on starts a small program without a window, now and after every sign-in. Turn off stops it.")
-RESCUE_HINT = "Hold PS and Create: 5 seconds ends the game, 15 seconds restarts the board."
+RESCUE_HINT = "Hold PS and Create for 5 seconds to end the game, or for 15 seconds to restart the board."
 
 
 class RescuePage(QuickfixPage):
@@ -205,7 +206,7 @@ class RescuePage(QuickfixPage):
         self.armed = armed or (lambda: rescue.link().is_file())
         self.boxes = {caption: ValueBox(caption) for caption in self.BOXES}
         self.on_button = ActionButton("Turn on", "Rescue", "Starts Rescue, now and after every sign-in", colored=True)
-        self.off_button = ActionButton("Turn off", "Rescue", "Stops Rescue and the Virtual Controller, and they no longer start by themselves", colored=True)
+        self.off_button = ActionButton("Turn off", "Rescue", "Stops Rescue and the Virtual Controller. They no longer start at sign-in", colored=True)
         self.on_button.clicked.connect(lambda _checked=False: self.turn(True))
         self.off_button.clicked.connect(lambda _checked=False: self.turn(False))
         self.contents = rows(list(self.boxes.values()), [self.on_button, self.off_button])
@@ -241,12 +242,12 @@ class RescuePage(QuickfixPage):
 
 # --------------------------------------------------------------------------------------- Virtual Controller
 VC_INFO = ("The <b>Virtual Controller</b> lets games that don't know the DualSense use it. Windows gets a second controller "
-           "that those games do know. Your DualSense or DualSense Edge works it, and its rumble comes back to your "
-           "hands.<br><br>"
+           "that those games do know. Your DualSense or DualSense Edge works it, and a game's rumble comes back to "
+           "your hands.<br><br>"
            "It needs the driver <b>ViGEmBus</b>, which comes with this app. <b>Install</b> starts its setup. Windows asks "
            "for an administrator.<br><br>"
-           "<b>Turn on</b> plugs it in, now and after every sign-in. It is part of Rescue's program, so Rescue is turned "
-           "on with it. <b>Turn off</b> unplugs it, and Rescue goes on.")
+           "<b>Turn on</b> plugs it in, now and after every sign-in. It is part of Rescue's program, so Rescue turns "
+           "on too. <b>Turn off</b> unplugs it, and Rescue goes on.")
 VC_HINT = "Games get a controller they know, and your DualSense works it."
 
 
@@ -278,8 +279,8 @@ class VirtualControllerPage(QuickfixPage):
                          OK if there else WARN)
         virtual.set_value("Plugged in" if plugged else "Off" if not wanted else "Waiting" if runs and not found
                           else "Stopped",
-                          "Games can use it" if plugged else "Games see your controller only" if not wanted
-                          else "For a controller" if runs and not found else "It is turned on, but it is not plugged in",
+                          "Games can use it" if plugged else "Games see only your own controller" if not wanted
+                          else "For a controller" if runs and not found else "Turned on, but not plugged in",
                           OK if plugged else WARN if wanted else None)
         pads.set_value(str(len(found)), "DualSense and DualSense Edge, on USB or Bluetooth", OK if found else None)
         self.on_button.setEnabled(there and not (wanted and runs and (plugged or not found)))

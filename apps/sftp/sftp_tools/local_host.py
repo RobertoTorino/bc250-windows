@@ -22,7 +22,7 @@ SERVICE = "sshd"
 RULE = "OpenSSH-Server-In-TCP"          # the rule Windows adds with OpenSSH Server
 RUNNING, AUTOMATIC = 4, 2               # ServiceControllerStatus.Running, ServiceStartMode.Automatic
 CANCELED = 1223                         # ERROR_CANCELLED: the question was answered with No
-INSTALL_HINT = "add OpenSSH Server under Optional features in Windows' Settings"
+INSTALL_HINT = "Add it under Optional features in Windows' Settings"
 
 _STATUS = (
     f"$s = Get-Service -Name {SERVICE} -ErrorAction SilentlyContinue\n"
@@ -117,9 +117,9 @@ def set_local_sshd(start: bool) -> LocalSshd:
 
 def describe(state: LocalSshd) -> str:
     if not state.installed:
-        return f"OpenSSH Server is not installed: {INSTALL_HINT}."
+        return f"OpenSSH Server is not installed. {INSTALL_HINT}."
     text = "sshd is running" if state.active else "sshd is stopped"
-    text += ", starts with Windows" if state.enabled else ", does not start with Windows"
+    text += ". It starts with Windows" if state.enabled else ". It does not start with Windows"
     if state.firewall_open is False:
-        text += "; the firewall is closed for ssh"
+        text += ". The firewall is closed for ssh"
     return text + "."

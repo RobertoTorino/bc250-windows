@@ -40,7 +40,7 @@ class Bus:
         """Switches CEC on and takes an address, unless both still count. The driver forgets them when the TV goes away."""
         now = self.call(driver.INFO)
         if not now.flags & driver.CONNECTED:
-            raise Trouble("The board sees no TV. It may be off at the mains, or the cable is out.")
+            raise Trouble("The board sees no TV. The TV may have no power, or the cable may be unplugged.")
         if not now.flags & driver.SUPPORTED:
             raise Trouble("The DP-to-HDMI cable does not pass HDMI-CEC on.")
         if not now.flags & driver.ADDRESS:
@@ -61,9 +61,9 @@ class Bus:
     def _config(self, mask: int) -> None:
         reply = self.call(driver.CONFIG, mask=mask, enable=True)
         if reply.status == driver.NOT_ADMIN:
-            raise Trouble("The GPU driver wants an administrator.")
+            raise Trouble("The GPU driver lets only an administrator send to the TV.")
         if reply.status:
-            raise Trouble(f"The GPU driver did not switch HDMI-CEC on (0x{reply.error:08X}).")
+            raise Trouble(f"The GPU driver did not turn on HDMI-CEC (0x{reply.error:08X}).")
 
     def _where(self) -> tuple[int, int]:
         return self.physical >> 8, self.physical & 0xFF
@@ -82,7 +82,7 @@ class Bus:
 
     def tell_tv(self, *message: int) -> None:
         if not self.tell(TV, *message):
-            raise Trouble("The TV does not answer. Look whether HDMI-CEC is on in its settings.")
+            raise Trouble("The TV does not answer. Check whether HDMI-CEC is on in its settings.")
 
     def listen(self) -> bool:
         """Takes one message that came in, and answers it. Whether there was one."""
@@ -142,5 +142,5 @@ class Bus:
             if not self.listen():
                 self.sleep(0.05)
         if self.power is None:
-            raise Trouble("The TV took the question, but did not say whether it is on.")
+            raise Trouble("The TV got the question, but did not say whether it is on.")
         return self.power

@@ -1,3 +1,14 @@
+Changelog: 01-01-2027 18:24:41
+
+Fixed. The text of the app's window, its notes on each place, its --help and its wiki chapter is rewritten in short,
+plain sentences. No label is renamed. Corrected in the wiki: with --no-desktop-shortcut you get the hourly check too,
+not only the Start-menu entry. Every row is checked again each time the app looks for garbage, so a place you want to
+keep must be unchecked every time. The line at the bottom names only the first file or folder that stayed in a place,
+and counts the others. Turning the hourly check off in Windows' Settings does not stop the check that runs already,
+which goes on until you sign out. The log names the places you chose to delete, also when a file in them stayed. When
+Windows cannot empty the Recycle Bin, the message now says so, in place of "the Shell answered". Nothing the app does
+has changed. Changed test: test_the_recycle_bin_is_emptied_through_the_shell.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

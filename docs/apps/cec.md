@@ -4,10 +4,10 @@
 
 # Win CEC Manager
 
-Win CEC Manager controls the TV from **Windows** on the **AMD BC-250**. It turns the TV on, puts it in standby, switches it to
-the board and sets its volume.
+Win CEC Manager controls the TV from **Windows** on the **AMD BC-250**. It turns the TV on or puts it in
+standby. It also switches the TV to the board and sets the volume.
 
-It uses **HDMI-CEC**: messages over the HDMI cable. TVs have a brand name for it:
+It uses **HDMI-CEC**, which sends messages over the HDMI cable. TVs have a brand name for it:
 
 - Anynet+ (Samsung)
 - SimpLink (LG)
@@ -53,7 +53,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 | Box | What it shows |
 |---|---|
-| **TV power** | What the TV says: on, standby, turning on or turning off |
+| **TV power** | Whether the TV is on, in standby, turning on or turning off |
 | **Name of the TV** | The name the TV gives of itself |
 | **Input of this board** | The TV's HDMI input the board is on |
 
@@ -70,13 +70,14 @@ and 9 seconds.
 ## The permission
 
 The GPU driver lets only an administrator send to the TV. So Windows asks for your permission once, when the app opens. A
-second copy of the app then sends the messages, and only the ones for the buttons and the boxes. It ends when you close
-the app, and nothing keeps running.
+second copy of the app then talks to the TV. It sends the messages for the buttons and for **TV power**, and takes no
+other requests from the window. It also answers when the TV asks for something, such as the board's name. The copy ends
+when you close the app. Nothing keeps running.
 
-When you say no, the boxes still show the name and the input. Press a button to be asked again.
+If you say no, the window still shows the name of the TV and the input. Press a button, and Windows asks you again.
 
 ## When the TV does not answer
 
-- Look whether HDMI-CEC is on in the TV's settings.
-- Look whether the TV is on at the mains.
+- Check whether HDMI-CEC is on in the TV's settings.
+- Check whether the TV has power.
 - Use a DP-to-HDMI cable that passes HDMI-CEC on. Not every cable does.

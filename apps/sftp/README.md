@@ -7,7 +7,7 @@
 
 # Win SFTP Manager
 
-Moves files between this computer and another one over SFTP, and manages the SSH server of a Linux host.
+Moves files between this computer and another one over SFTP. It also manages the SSH server of a Linux host.
 
 How to install and use it: [Win SFTP Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/sftp/).
 

@@ -1,3 +1,25 @@
+Changelog: 01-01-2027 18:33:50
+
+Breaking. The app no longer writes a statistics file for each stream, and the folder `streams` is not made anymore. The
+counters that only fed the file are gone too: the processor's load, the reads of the controller, the age of the pictures
+and the delay of the window. The wiki no longer asks you to send the file. The log still says how each stream went. Files
+from an earlier version stay until `--purge` or until you delete them. `stream_stats.py` and its test
+`test_stream_stats.py` are gone, and `test_stream.py`, `test_direct.py` and `test_main_window.py` changed with them.
+
+Changelog: 01-01-2027 18:13:12
+
+Fixed. The app's wiki chapter and the text in its window, messages, log lines and command-line help were rewritten to
+the suite's writing standard. The sentences are shorter and each has one fact. No label was renamed. These facts were
+wrong and are corrected. In the wiki: Test stream's message counts the rebuilt and the lost frames, and the log counts
+the key frames and the frames left out. The controller test puts no check mark on a button you pressed. The button
+turns green and then keeps another background. The genuine check reads a build date only from a DualShock 4.
+`consoles.json` also holds the login passcodes, and the app sends a saved login passcode to the console when it asks
+for it. The app asks before it changes Steam's PS button setting only when Steam runs. In the app: the statistics
+file's explanation no longer names the busiest core, which Windows does not report. The installer also names the
+history among what it keeps or removes. The line about rumble on the owner's board moved from the controller test to
+the wiki. Nothing the app does has changed. One test changed with its text, the tooltip of Console type before a
+search in `test_main_window.py`. The text check now knows the name pkg-config.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

@@ -41,7 +41,7 @@ def test_a_finished_clean_test_is_accepted(state):
     ({"runs": all_passed(), "pending": True}, "still marked as in progress"),
     ({"rounds": 0, "runs": all_passed()}, "No valid round count"),
     ({"runs": [(1, "control", "WHEA"), *all_passed()[1:]]}, "The control failed. It runs on the 6 stock cores"),
-    ({"runs": [r for r in all_passed() if r[1] != "control"]}, "No control result"),
+    ({"runs": [r for r in all_passed() if r[1] != "control"]}, "have no control result"),
     ({"runs": [*all_passed()[:1], (1, "post-control", "VERIFY-FAIL"), *all_passed()[2:]]}, "POST-CONTROL failed"),
     ({"runs": all_passed()[:5]}, "isn't finished. 4 of 8"),
 ])

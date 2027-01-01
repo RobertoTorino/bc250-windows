@@ -111,7 +111,7 @@ def test_rescue_says_when_it_did_not_start(qapp):
 
 
 def test_a_shortcut_that_does_not_start_rescue_is_said_and_turn_on_repairs_it(qapp):
-    trouble = ["Rescue's shortcut cannot start: its Python is gone. Turn on writes it again."]
+    trouble = ["Rescue's shortcut cannot start, because its Python is gone. Turn on writes it again."]
     page = RescuePage(lambda: not trouble.clear(), lambda: True, lambda: True, lambda: True, lambda: ["edge"],
                       lambda: trouble[0] if trouble else "")
     page.refresh()

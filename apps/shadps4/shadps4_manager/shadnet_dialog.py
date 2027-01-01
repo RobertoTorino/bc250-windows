@@ -73,10 +73,10 @@ class ShadNetDialog(QDialog):
         form.addRow("Registration key", self.key)
 
         self.create_button = QPushButton("Create account")
-        self.create_button.setToolTip("Create this account on the server (needs the email address)")
+        self.create_button.setToolTip("Create this account on the server. It needs your email address")
         self.create_button.clicked.connect(self.on_create)
         self.try_button = QPushButton("Try sign-in")
-        self.try_button.setToolTip("Sign in once to the server with this name and password, and out again")
+        self.try_button.setToolTip("Check this name and password. The app signs in to the server once and out again")
         self.try_button.clicked.connect(self.on_try)
         self.save_button = QPushButton("Save")
         self.save_button.setToolTip("Keep these settings in shadPS4's own files")
@@ -99,9 +99,9 @@ class ShadNetDialog(QDialog):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(popups.px(14))
         lay.addWidget(hint_label(
-            "shadNet is shadPS4's online service, for online trophies, friends and online play in the games it "
+            "shadNet is shadPS4's online service. It has online trophies, friends and online play in the games it "
             "supports. shadPS4 signs in by itself when a game starts. No account yet? Fill in a name, a password "
-            f"and your email, and press Create account. {style.link(self, SHADNET_PAGE, 'About shadNet')}"))
+            f"and your email. Then press Create account. {style.link(self, SHADNET_PAGE, 'About shadNet')}"))
         lay.addWidget(self.use)
         lay.addLayout(form)
         lay.addWidget(hint_label(
@@ -219,7 +219,7 @@ class ShadNetDialog(QDialog):
             self._say(str(error), False)
             return
         if self.running():
-            self._say("shadPS4 is running. Close it first, because it writes its own settings back when it ends.", False)
+            self._say("shadPS4 is running. Close it first. It writes its own settings back when it ends.", False)
             return
         try:
             userdata.save_shadnet(self.shad_home, user.user_id, self.npid.text().strip(), self.password.text(),

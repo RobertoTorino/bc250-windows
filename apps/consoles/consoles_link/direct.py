@@ -18,7 +18,7 @@ from bc250_core import applog
 from bc250_core.app import exec_app
 from bc250_core.platform import app_data
 
-from . import APP_ID, APP_NAME, jobs, privacy, stream_stats
+from . import APP_ID, APP_NAME, jobs, privacy
 from .consoles import ConsoleStore, RegisteredConsole
 from .history import HistoryStore
 from .stream import PlayerExperiment
@@ -97,7 +97,6 @@ class DirectStream:
         self.messenger.status.emit(f"{on.message} Starting the stream…")
         window = self.window
         self.outcome = self.ops.watch_stream(on.value, window.deliver, window.wanted, self.stop, window.play,
-                                             figures=window.figures, stats_dir=stream_stats.folder(),
                                              **({"players": self.players} if self.players.on else {}),
                                              **({"simulated_loss": self.simulated_loss} if self.simulated_loss else {}),
                                              **({"played": self.played} if self.played is not None else {}))

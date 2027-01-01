@@ -130,12 +130,13 @@ class RunPage(QWidget):
         self.runs_info.set_text(
             (f"{title}'s own benchmark, {runner.RUNS} times. " if title else
              f"A game's own benchmark, {runner.RUNS} times. Only a game the app knows can run. ") +
-            "The first run builds the shaders. It does not count and has no row here. The agreed settings are written first, and a run "
+            "The first run builds the shaders. It does not count and has no row here. The app writes the agreed settings first. A run "
             "with other settings stops the series.<br>Keep your hands off the keys while it runs. The app minimizes "
-            "while the game runs. The values are the means over the run, read once a second, the GPU's every 5 seconds. RAM and swap are those of "
-            "the whole board, and swap is Windows' page file.<br>A run that hangs ends the game. Resume goes on with the runs that are left, after a new "
-            "warm-up, also after a restart of the board.<br>The board is read before every run. A run starts only on the "
-            "board the series started on. Windows does not show how many CUs run, so check them yourself.")
+            "while the game runs.<br>The values are the means over the run. The app reads the GPU's load, clock, temperature and "
+            "power every 5 seconds. It reads the temperatures of the CPU and the SSD every 10 seconds, and the rest once a second. RAM and swap are those of "
+            "the whole board. Swap is Windows' page file.<br>When a run hangs, the app ends the game. Resume goes on with the runs "
+            "that are left, after a new warm-up. That also works after a restart of the board.<br>The app reads the board before "
+            "every run. A run starts only on the board the series started on. Windows does not show how many CUs run, so check them yourself.")
 
     def reset(self, saved: dict | None = None, places: int = runner.COUNTED) -> None:
         """A new series' rows; with *saved*, the rows of a series to resume and its board. At least *places* rows: a warm-up has

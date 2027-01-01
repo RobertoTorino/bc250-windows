@@ -1,3 +1,20 @@
+Changelog: 01-01-2027 18:13:20
+
+Fixed. The text of the app's window, its log, its installer, its README and its wiki chapter is rewritten in short,
+plain sentences. No label is renamed. Corrected: the page without a controller said that only the firmware update needs
+the cable, but changing a profile needs it too. The introduction placed the battery in a header, but it is in the
+Battery box. It said that a profile sets how far the triggers travel, but a profile sets their range. The idle watch's
+log called the setting Off, but the window calls it Never. The tooltip of Switches off in said that the installer starts
+the idle watch at sign-in, but a shortcut from the installer does. The tooltip of Checked said that the app had not
+asked the update server yet, also when the server had not answered. A firmware file for an unknown target was "for the
+another controller". The installer did not say that an uninstall keeps the firmware, the profile backups and the log,
+and that --purge removes them. The wiki did not name the log there either. It said that Checked shows when the app last
+asked, but it shows when the server last answered. It said that a profile made on a PS5 shows "as it is", but any curve
+that matches none of the app's levels does, also in a new profile. Its list of parts the drawing leaves out missed the
+back button slots and the connector housing. It placed hid.py in the app, but it is in bc250_core, and called
+RunningAppID a registry key, but it is a value. Nothing the app does has changed. Changed tests: test_idle.py,
+test_updater.py, test_app_log.py and test_main_window.py, where they name the old wording.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

@@ -127,7 +127,7 @@ static int probe() {
     D3D_FEATURE_LEVEL asked[] = { D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
                                   D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
     D3D12_FEATURE_DATA_FEATURE_LEVELS levels = { static_cast<UINT>(std::size(asked)), asked, D3D_FEATURE_LEVEL_11_0 };
-    check(device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &levels, sizeof(levels)), "feature levels");
+    check(device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &levels, sizeof(levels)), "could not read the feature levels");
 
     D3D12_FEATURE_DATA_D3D12_OPTIONS options{};
     D3D12_FEATURE_DATA_D3D12_OPTIONS5 options5{};
@@ -281,11 +281,11 @@ static void room_for(IDXGIAdapter1* adapter, UINT megabytes) {
     check(adapter3->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &video), "QueryVideoMemoryInfo");
     MEMORYSTATUSEX memory{};
     memory.dwLength = sizeof(memory);
-    if (!GlobalMemoryStatusEx(&memory)) fail(2, "GlobalMemoryStatusEx");
+    if (!GlobalMemoryStatusEx(&memory)) fail(2, "could not read the free memory");
     const UINT64 fits = video.Budget >> 20, outside = megabytes > fits ? megabytes - fits : 0;
     // Not ullAvailPageFile: a page file that Windows manages grows by itself, and that number does not count the growth
     if ((memory.ullAvailPhys >> 20) < outside + SPARE_MB)
-        fail(2, "too little free memory for the textures, close other programs");
+        fail(2, "too little free memory for the textures. Close other programs");
 }
 
 // --- The scene "smoke": every step works out the speed, the pressure and the smoke of each point from the points around it,
@@ -382,7 +382,7 @@ static void compile(const char* source, const char* entry, const char* target, I
                             D3DCOMPILE_OPTIMIZATION_LEVEL3, 0, code, &errors);
     if (FAILED(hr)) {
         if (errors.get()) printf("%s\n", static_cast<const char*>(errors->GetBufferPointer()));
-        fail(2, "the shader does not compile", hr);
+        fail(2, "could not compile the shader", hr);
     }
 }
 
@@ -462,7 +462,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
     D3D12_HEAP_PROPERTIES on_gpu = heap(D3D12_HEAP_TYPE_DEFAULT);
     Com<ID3D12Resource> picture;
     check(device->CreateCommittedResource(&on_gpu, D3D12_HEAP_FLAG_NONE, &picture_desc, D3D12_RESOURCE_STATE_RENDER_TARGET,
-                                          &clear, IID_PPV_ARGS(&picture)), "the picture");
+                                          &clear, IID_PPV_ARGS(&picture)), "could not create the picture");
     D3D12_DESCRIPTOR_HEAP_DESC views_desc{};
     views_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
     views_desc.NumDescriptors = 1;
@@ -488,7 +488,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
     D3D12_HEAP_PROPERTIES readable = heap(D3D12_HEAP_TYPE_READBACK);
     Com<ID3D12Resource> read;
     check(device->CreateCommittedResource(&readable, D3D12_HEAP_FLAG_NONE, &read_desc, D3D12_RESOURCE_STATE_COPY_DEST,
-                                          nullptr, IID_PPV_ARGS(&read)), "the times' buffer");
+                                          nullptr, IID_PPV_ARGS(&read)), "could not create the buffer for the times");
     UINT64 ticks = 0;
     check(queue->GetTimestampFrequency(&ticks), "GetTimestampFrequency");
 
@@ -582,7 +582,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         objects_desc.Width = static_cast<UINT64>(draws) * OBJECT;
         D3D12_HEAP_PROPERTIES writable = heap(D3D12_HEAP_TYPE_UPLOAD);
         check(device->CreateCommittedResource(&writable, D3D12_HEAP_FLAG_NONE, &objects_desc, D3D12_RESOURCE_STATE_GENERIC_READ,
-                                              nullptr, IID_PPV_ARGS(&objects)), "the draws' buffer");
+                                              nullptr, IID_PPV_ARGS(&objects)), "could not create the buffer for the draws");
         D3D12_RANGE none = { 0, 0 };
         check(objects->Map(0, &none, reinterpret_cast<void**>(&object)), "Map");
     }
@@ -602,7 +602,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         Com<ID3D12Resource> upload;
         buffer_desc.Width = corner_size + order_size;
         check(device->CreateCommittedResource(&writable, D3D12_HEAP_FLAG_NONE, &buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ,
-                                              nullptr, IID_PPV_ARGS(&upload)), "the ball's upload");
+                                              nullptr, IID_PPV_ARGS(&upload)), "could not create the upload for the ball");
         char* bytes = nullptr;
         D3D12_RANGE none = { 0, 0 };
         check(upload->Map(0, &none, reinterpret_cast<void**>(&bytes)), "Map");
@@ -611,10 +611,10 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         upload->Unmap(0, nullptr);
         buffer_desc.Width = corner_size;
         check(device->CreateCommittedResource(&on_gpu, D3D12_HEAP_FLAG_NONE, &buffer_desc, D3D12_RESOURCE_STATE_COMMON,
-                                              nullptr, IID_PPV_ARGS(&corners)), "the ball's corners");
+                                              nullptr, IID_PPV_ARGS(&corners)), "could not create the corners of the ball");
         buffer_desc.Width = order_size;
         check(device->CreateCommittedResource(&on_gpu, D3D12_HEAP_FLAG_NONE, &buffer_desc, D3D12_RESOURCE_STATE_COMMON,
-                                              nullptr, IID_PPV_ARGS(&order)), "the ball's triangles");
+                                              nullptr, IID_PPV_ARGS(&order)), "could not create the triangles of the ball");
         check(allocator->Reset(), "allocator Reset");
         check(list->Reset(allocator.get(), nullptr), "list Reset");
         list->CopyBufferRegion(corners.get(), 0, upload.get(), 0, corner_size);
@@ -626,7 +626,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         check(device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&copied)), "CreateFence");
         check(queue->Signal(copied.get(), 1), "Signal");
         check(copied->SetEventOnCompletion(1, done), "SetEventOnCompletion");
-        if (WaitForSingleObject(done, FRAME_WAIT) != WAIT_OBJECT_0) fail(3, "the GPU did not answer in 30 s");
+        if (WaitForSingleObject(done, FRAME_WAIT) != WAIT_OBJECT_0) fail(3, "the GPU did not answer in 30 seconds");
         corners_view = { corners->GetGPUVirtualAddress(), static_cast<UINT>(corner_size), sizeof(Corner) };
         order_view = { order->GetGPUVirtualAddress(), static_cast<UINT>(order_size), DXGI_FORMAT_R32_UINT };
 
@@ -637,7 +637,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         far_away.Format = depth_desc.Format;
         far_away.DepthStencil.Depth = 1.0f;
         check(device->CreateCommittedResource(&on_gpu, D3D12_HEAP_FLAG_NONE, &depth_desc, D3D12_RESOURCE_STATE_DEPTH_WRITE,
-                                              &far_away, IID_PPV_ARGS(&depth)), "the depth");
+                                              &far_away, IID_PPV_ARGS(&depth)), "could not create the depth");
         views_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
         check(device->CreateDescriptorHeap(&views_desc, IID_PPV_ARGS(&depths)), "CreateDescriptorHeap");
         depth_view = depths->GetCPUDescriptorHandleForHeapStart();
@@ -658,7 +658,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         D3D12_HEAP_PROPERTIES writable = heap(D3D12_HEAP_TYPE_UPLOAD);
         Com<ID3D12Resource> upload;
         check(device->CreateCommittedResource(&writable, D3D12_HEAP_FLAG_NONE, &buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ,
-                                              nullptr, IID_PPV_ARGS(&upload)), "the textures' upload");
+                                              nullptr, IID_PPV_ARGS(&upload)), "could not create the upload for the textures");
         UINT* pixels = nullptr;
         D3D12_RANGE none = { 0, 0 };
         check(upload->Map(0, &none, reinterpret_cast<void**>(&pixels)), "Map");
@@ -681,7 +681,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         for (UINT n = 0; n < total; n++) {
             ID3D12Resource* texture = nullptr;
             check(device->CreateCommittedResource(&on_gpu, D3D12_HEAP_FLAG_NONE, &texture_desc, D3D12_RESOURCE_STATE_COPY_DEST,
-                                                  nullptr, IID_PPV_ARGS(&texture)), "a texture");
+                                                  nullptr, IID_PPV_ARGS(&texture)), "could not create a texture");
             textures.push_back(texture);
             D3D12_CPU_DESCRIPTOR_HANDLE place = list_of_textures->GetCPUDescriptorHandleForHeapStart();
             place.ptr += static_cast<SIZE_T>(n) * step;
@@ -704,8 +704,8 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
             queue->ExecuteCommandLists(1, lists);
             check(queue->Signal(copied.get(), n + 1), "Signal");
             check(copied->SetEventOnCompletion(n + 1, done), "SetEventOnCompletion");
-            if (WaitForSingleObject(done, FRAME_WAIT) != WAIT_OBJECT_0) fail(3, "the GPU did not answer in 30 s");
-            if (FAILED(device->GetDeviceRemovedReason())) fail(3, "the device was removed", device->GetDeviceRemovedReason());
+            if (WaitForSingleObject(done, FRAME_WAIT) != WAIT_OBJECT_0) fail(3, "the GPU did not answer in 30 seconds");
+            if (FAILED(device->GetDeviceRemovedReason())) fail(3, "the graphics device was removed", device->GetDeviceRemovedReason());
             if (n >= USED) check(device->Evict(1, &textures[n]), "Evict");
         }
     }
@@ -744,7 +744,7 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         for (UINT n = 0; n < 2; n++)
             check(device->CreateCommittedResource(&on_gpu, D3D12_HEAP_FLAG_NONE, &points_desc,
                                                   n ? D3D12_RESOURCE_STATE_UNORDERED_ACCESS : read_state, nullptr,
-                                                  IID_PPV_ARGS(&points[n])), "the points");
+                                                  IID_PPV_ARGS(&points[n])), "could not create the points");
         D3D12_DESCRIPTOR_HEAP_DESC turns_desc{};
         turns_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
         turns_desc.NumDescriptors = 4;
@@ -874,8 +874,8 @@ static int run(double seconds, const Load& load, const std::wstring& marker, con
         const double handed = now();
         check(queue->Signal(fence.get(), ++frame), "Signal");
         check(fence->SetEventOnCompletion(frame, done), "SetEventOnCompletion");
-        if (WaitForSingleObject(done, FRAME_WAIT) != WAIT_OBJECT_0) fail(3, "the GPU did not answer in 30 s");
-        if (FAILED(device->GetDeviceRemovedReason())) fail(3, "the device was removed", device->GetDeviceRemovedReason());
+        if (WaitForSingleObject(done, FRAME_WAIT) != WAIT_OBJECT_0) fail(3, "the GPU did not answer in 30 seconds");
+        if (FAILED(device->GetDeviceRemovedReason())) fail(3, "the graphics device was removed", device->GetDeviceRemovedReason());
 
         const double at = now();
         if (effects ? frame >= SHOWN : at - start >= WARM_UP) {        // a fast driver can be through all effects in the warm-up

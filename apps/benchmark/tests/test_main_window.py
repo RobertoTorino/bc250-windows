@@ -64,7 +64,7 @@ def test_a_window_without_logs(qapp, tmp_path):
     window = MainWindow(home=tmp_path, bazzite=tmp_path / "none", threaded=False, runs=tmp_path / "none-runs")
     window.show()
     window.grab()
-    assert window.said == "No runs yet. Choose a game and then Play." and not window.save_button.isEnabled()
+    assert window.said == "No runs yet. Choose a game, then press Play." and not window.save_button.isEnabled()
     assert chosen(window) == TOMB and window.play_button.isEnabled()
     assert not any(b.isEnabled() for b in (window.view_button, window.edit_button, window.delete_button, window.log_button))
     window.close()

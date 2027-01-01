@@ -233,7 +233,7 @@ def test_an_added_game_is_kept_and_can_be_removed(window, tmp_path, monkeypatch)
     assert [game.title for game in other.games] == ["Cyberpunk 2077", "Old Game"]
     other.close()
     add(window, monkeypatch, program, "Again")
-    assert window.message.text() == "This game is in the list already."
+    assert window.message.text() == "This game is already in the list."
     window.remove_button.click()
     assert [game.title for game in window.games] == ["Cyberpunk 2077"] and program.is_file()
 

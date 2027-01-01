@@ -31,7 +31,7 @@ def test_what_games_uninstall_offers(tmp_path):
                                                    ("Its shortcut in Steam", ())] and why == ""
     assert [i.key for i in library.removal_items(one, [root], found, in_steam=False)[0]] == [str(root / "one")]
     items, why = library.removal_items(outer, [root], found, in_steam=False)
-    assert items == [] and why == "nest holds another game too (Two): delete Outer's files by hand."
+    assert items == [] and why == "nest also holds another game, Two. Delete Outer's files by hand."
 
 
 def test_a_game_folder_itself_is_never_offered(tmp_path):
@@ -39,4 +39,4 @@ def test_a_game_folder_itself_is_never_offered(tmp_path):
     make_game(root, "Loose")
     game = scan([root])[0]
     items, why = library.removal_items(game, [root], [game], in_steam=False)
-    assert items == [] and why == "Loose is in PS5, one of the app's game folders itself: delete its files by hand."
+    assert items == [] and why == "Loose sits directly in PS5, one of the app's game folders. Delete its files by hand."

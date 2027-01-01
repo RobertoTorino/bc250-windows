@@ -151,3 +151,43 @@ def test_a_stopped_unpacking_leaves_nothing(built_pkg, tmp_path):
     with pytest.raises(extract.Stopped, match="was stopped at file 3 of"):
         extract.unpack(package, tmp_path / "out", stop=lambda: (asked.append(1), len(asked) == 3)[1])
     assert not list((tmp_path / "out").glob("*")) and built_pkg.path.is_file()
+
+
+def test_a_package_that_missed_files_waits_and_replaces_its_folder(built_pkg, tmp_path, monkeypatch):
+    """The game is in a folder of another name than its ID. A second try that fails too changes nothing."""
+    games = tmp_path / "games"
+    games.mkdir()
+    shutil.copy(built_pkg.path, games / "game.pkg")
+    package, whole = extract.read_package(games / "game.pkg"), extract.PKG.extract_files
+
+    def flaky(self, index):
+        if index == 0:
+            raise OSError("the card is full")
+        whole(self, index)
+    monkeypatch.setattr(extract.PKG, "extract_files", flaky)
+    extract.unpack(package, games)
+    mine = (games / built_pkg.title_id).rename(games / "My game")
+    found = {package.title_id: mine}
+    assert extract.incomplete(mine) and extract.waiting([games], found) == [package]
+    assert extract.place(package, found) == (mine, None)
+    with pytest.raises(extract.ExtractError, match="My game stays as it was"):
+        extract.unpack(package, games, into=mine)
+    assert extract.incomplete(mine)
+
+    monkeypatch.setattr(extract.PKG, "extract_files", whole)
+    with monkeypatch.context() as held:                         # a file of it in use: the old folder stays
+        rename = extract.Path.rename
+
+        def refuse(self, to):
+            if self.name == ".My game.new":
+                raise PermissionError(13, "in use")
+            return rename(self, to)
+        held.setattr(extract.Path, "rename", refuse)
+        with pytest.raises(extract.ExtractError, match="could not be replaced: in use"):
+            extract.unpack(package, games, into=mine)
+    assert extract.incomplete(mine)
+    final, _written, missing = extract.unpack(package, games, into=mine)
+    assert final == mine and not missing and not extract.incomplete(mine)
+    assert (mine / "eboot.bin").read_bytes() == built_pkg.expected_files["eboot.bin"]
+    assert extract.waiting([games], found) == []
+    assert sorted(path.name for path in games.iterdir()) == ["My game", "game.pkg"]

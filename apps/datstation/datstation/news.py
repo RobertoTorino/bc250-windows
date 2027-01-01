@@ -82,7 +82,7 @@ def fetch(url: str, user_agent: str, timeout: int = TIMEOUT) -> bytes:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.read()
     except urllib.error.HTTPError as error:
-        raise NewsError(f"HTTP {error.code} while loading the PlayStation feed.") from error
+        raise NewsError(f"The PlayStation feed answered with HTTP {error.code}.") from error
     except (urllib.error.URLError, OSError, TimeoutError) as error:
         reason = getattr(error, "reason", None) or error
         raise NewsError(f"Could not reach blog.playstation.com ({reason}).") from error

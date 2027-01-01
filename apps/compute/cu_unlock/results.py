@@ -66,7 +66,7 @@ def load(path: Path) -> Results:
         raise ValueError(not_ours)
     plain = json.dumps({"board": board, "files": files}, sort_keys=True, separators=(",", ":"))
     if hashlib.sha256(plain.encode()).hexdigest() != digest:
-        raise ValueError("The file is damaged or changed: its checksum is wrong.")
+        raise ValueError("The file is damaged or changed. Its checksum is wrong.")
     stock, passed = None, {}
     for what, masks, good in _runs(files.get("bisect-runs.tsv", "")):
         if what == "control":

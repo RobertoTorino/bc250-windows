@@ -288,7 +288,7 @@ class HistoryPage(QWidget):
     def note(self) -> str:
         """The page's hint."""
         if self._history() is None:
-            return "There is no test history. It is off in Settings, or could not be opened."
+            return "There is no test history. It is off in Settings, or the app could not open it."
         if not self._runs:
             return "No runs between these dates." if self.since else "No runs yet."
         return "Choose a run to read its results. Compare puts another run beside it."

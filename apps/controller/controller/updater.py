@@ -35,23 +35,23 @@ TIMEOUT_S = 60.0                    # one status: the start erases the flash fir
 # ("retry") as after 0x00, and so does the app.
 START_BUSY = {0x04}
 START_OK = {0x00, 0x10}
-START_ERRORS = {0x01: "The controller refused the image's header. Its signature does not match.",
-                0x02: "The controller refused the image. The image is not newer than the firmware the controller runs.",
-                0x03: "The controller refused the image's header. The image is not meant for this controller.",
-                0x05: "The controller could not erase its flash for the update.",
-                0x06: "The controller did not receive the image's header.",
-                0x11: "The controller refused the image's header. Its parameters are wrong."}
+START_ERRORS = {0x01: "The controller refused the firmware's header. Its signature does not match.",
+                0x02: "The controller refused the firmware. It is not newer than the one the controller runs.",
+                0x03: "The controller refused the firmware's header. The firmware is not meant for this controller.",
+                0x05: "The controller could not erase its flash memory for the update.",
+                0x06: "The controller did not receive the firmware's header.",
+                0x11: "The controller refused the firmware's header. Its parameters are wrong."}
 WRITE_BUSY = {0x01, 0x10}
 WRITE_NEXT = {0x00, 0x03}
-WRITE_ERRORS = {0x02: "The controller could not write the image to its flash.",
+WRITE_ERRORS = {0x02: "The controller could not write the firmware to its flash memory.",
                 0x04: "The controller had not started the update.",
-                0x11: "The controller refused a piece of the image. Its parameters are wrong."}
+                0x11: "The controller refused a piece of the firmware. Its parameters are wrong."}
 VERIFY_BUSY = {0x10}
-VERIFY_ERRORS = {0x01: "The image's header failed the controller's check.",
-                 0x02: "The image is not newer than the firmware the controller runs.",
-                 0x03: "The image is not meant for this controller.",
-                 0x04: "The image failed the controller's check. It is damaged or not an official image.",
-                 0x11: "The image's parameters are wrong."}
+VERIFY_ERRORS = {0x01: "The firmware's header failed the controller's check.",
+                 0x02: "The firmware is not newer than the one the controller runs.",
+                 0x03: "The firmware is not meant for this controller.",
+                 0x04: "The firmware failed the controller's check. The file is damaged or not official.",
+                 0x11: "The firmware's parameters are wrong."}
 AFTER_ERROR = (" Unplug the controller and plug it in again. The window then shows which firmware it runs, and you "
                "can try the update again.")
 
@@ -82,7 +82,7 @@ def _status(device: Device, command: int, busy: set[int], sleep: Callable[[float
     while True:
         answer = device.get_feature(REPORT_STATUS)
         if len(answer) < 3 or answer[0] != REPORT_STATUS:
-            raise UpdateError(f"The controller's status report is malformed ({answer.hex()}).")
+            raise UpdateError(f"The app cannot read the controller's status report ({answer.hex()}).")
         if answer[1] != command:
             raise UpdateError(f"The controller answered for step {answer[1]}, not step {command}.")
         if answer[2] not in busy:
@@ -104,7 +104,7 @@ def update(device: Device, image: bytes, progress: Progress | None = None,
     progress = progress or Progress()
     progress.total = len(image)
     if len(image) < HEADER:
-        raise UpdateError("The image is shorter than its header.")
+        raise UpdateError("The firmware is shorter than its header.")
     try:
         progress.step = START
         # The header goes in pieces of 57 bytes too: the command report has room for no more.
@@ -113,7 +113,7 @@ def update(device: Device, image: bytes, progress: Progress | None = None,
         code = _status(device, START, START_BUSY, sleep, clock)
         if code not in START_OK:
             raise _failed(code, START_ERRORS, "starting")
-        progress.note("The controller took the header.")
+        progress.note("The controller took the firmware's header.")
 
         progress.step = WRITE
         for block in range(0, len(image), BLOCK):
@@ -124,14 +124,14 @@ def update(device: Device, image: bytes, progress: Progress | None = None,
                 if code not in WRITE_NEXT:
                     raise _failed(code, WRITE_ERRORS, "writing")
                 progress.done = block + min(offset + PIECE, len(chunk))
-        progress.note("The controller received the image.")
+        progress.note("The controller received the firmware.")
 
         progress.step = VERIFY
         _send(device, VERIFY)
         code = _status(device, VERIFY, VERIFY_BUSY, sleep, clock)
         if code != 0x00:
             raise _failed(code, VERIFY_ERRORS, "verifying")
-        progress.note("The controller verified the image.")
+        progress.note("The firmware passed the controller's check.")
     except OSError as exc:
         raise UpdateError(f"The controller stopped answering: {exc.strerror or exc}. Leave it plugged in. If it "
                           "does not come back, unplug it and plug it in again.") from exc

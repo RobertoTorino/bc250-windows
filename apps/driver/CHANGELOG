@@ -1,3 +1,22 @@
+Changelog: 01-01-2027 18:45:32
+
+Fixed. A change on the Settings page works again. `driver_settings.py` used `json` without its import, so the app
+stopped with an error before it changed anything. A new test in `test_driver_settings.py` writes down what Undo needs and
+reads it back. The test that compares the wiki's list of settings with the driver on the board works again. It asks the
+driver's own tool, in `test_wiki_settings.py`.
+
+Changelog: 01-01-2027 18:25:59
+
+Fixed. The text of the app's window, its command-line help, its READMEs, the script for a later version and the wiki
+chapter is rewritten in short, plain sentences. The questions before a change on the Settings page now say that Windows
+will ask for an administrator's approval. Labels renamed on the Practice page: the button Reboot, Board is now Restart,
+Board. The caption Reboot under BIOS and Safe Mode is now Restart. Corrected: the info text of the Practice page said
+that the command of the real step stands under every step. Only a line that starts with "later" has it, and not every
+step prints one. The wiki said that only Record and Stop change GameLogUntil, but Win Game Benchmark changes it too, for
+the warm-up of its driver test. The wiki left out Unknown, which the box GPU driver shows when Windows does not say
+which driver the GPU runs. Nothing the app does has changed. Changed tests: test_why_the_logs_were_not_turned_on and
+both tests named test_what_went_wrong_is_said.
+
 Changelog: 01-01-2027 15:53:01
 
 Added. The page Settings reads and writes the driver's settings through core's `kmd_settings`, without the driver's tool `bc250kmd_cli.exe`. No program is started for it anymore. On Windows on BC-250 the read gave the same as before: 1800 MHz, 38 Compute Units and the BIOS curve. A change was not tried on a board yet.

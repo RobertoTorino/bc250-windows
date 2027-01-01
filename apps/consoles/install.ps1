@@ -10,7 +10,7 @@
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-console-link\app: the program (Win-PS-Remote-Play.exe with the Python, Qt and bc250_core it was
 #    tested with), its LICENSE and THIRD-PARTY-NOTICES.txt.
 #  * %LOCALAPPDATA%\bc250-windows-suite\win-console-link: consoles.json with the keys of the registered consoles,
-#    the history, the streams' statistics and the log. --purge removes them.
+#    the history and the log. --purge removes them.
 #  * %APPDATA%\bc250-windows-suite\win-console-link.ini: the settings.
 #  * A Start-menu entry in the BC250 Windows Suite folder, and a Desktop shortcut.
 # Nothing goes in the registry.
@@ -158,12 +158,12 @@ if ($Uninstall) {
     Remove-IfEmpty $MenuDir
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings, the registered consoles and the log'
+        Info 'Removing the settings, the registered consoles, the history and the log'
         Remove-IfThere $Settings
         Remove-IfThere $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
-        Info "Keeping your settings in $Settings, and the registered consoles and the log in $AppHome"
+        Info "Keeping your settings in $Settings, and the registered consoles, the history and the log in $AppHome"
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)

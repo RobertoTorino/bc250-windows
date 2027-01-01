@@ -117,7 +117,7 @@ def test_hardware_error_events_fail_the_attempt(tmp_path, board_cores, monkeypat
     monkeypatch.setattr(cpu, "whea_events", lambda since, run=None: ["2026-12-10T10:00:01 WHEA event 19 (Warning)"])
     code, out, _, s = go(tmp_path, "-t", "60", "-r", "1", "--same-boot")
     assert outcomes(s) == [(1, "control", "WHEA")] and code == 1
-    assert "The control failed. Fix the board, power or heat first. The test doesn't offer the unlock." in out
+    assert "The control failed. Fix the board, power or heat first. The test doesn't offer the core unlock." in out
 
 
 @pytest.mark.parametrize(("mask", "online", "says"), [
@@ -144,14 +144,14 @@ def test_the_unlock_then_the_new_cores(tmp_path, board_cores):
                                (1, "combined", "PASS")]
     assert [threads for _, threads in FakeLoad.started] == [[0, 1], [6, 7], [14, 15], [6, 7, 14, 15]]
     assert "@@ finished" in out
-    assert any("The unlock looks safe on this board" in line for line in out)
+    assert any("The core unlock looks safe on this board" in line for line in out)
 
 
 def test_an_unlock_that_did_not_come_up_goes_back_to_the_control(tmp_path, board_cores):
     go(tmp_path, "-t", "60", "-r", "1", "--same-boot", "--mask", "0x77")
     go(tmp_path, "--unlocked")
     code, out, _, s = go(tmp_path, "--same-boot")
-    assert "The unlock did not come up. A full power off reverts it. The window offers it again." in out
+    assert "The core unlock did not come up. A full power off reverts it. The window offers it again." in out
     assert progress.read_config(s.config)["PHASE"] == "control" and "@@ offer-unlock" in out
 
 
@@ -163,7 +163,7 @@ def test_a_full_power_off_in_the_middle_stops_the_test(tmp_path, board_cores):
     assert code == 0 and progress.read_config(s.config)["PHASE"] == "bisect"
     board_cores[:] = STOCK
     code, out, _, _ = go(tmp_path, "--same-boot")
-    assert code == 1 and any("A full power off reverted the unlock" in line for line in out)
+    assert code == 1 and any("A full power off reverted the core unlock" in line for line in out)
 
 
 @pytest.mark.parametrize(("answer", "outcome"), [("y", "CRASH-LOAD"), ("n", "ABORTED")])
@@ -194,7 +194,7 @@ def test_a_busy_board_warns_first(tmp_path, board_cores, monkeypatch):
     monkeypatch.setattr(cpu, "busy_threads", lambda seconds=1.0: 4)
     code, out, asked, s = go(tmp_path, "-t", "60", "--same-boot", answers={"warnings": "n"})
     assert asked == ["warnings"] and not s.attempts()
-    assert any("The system is busy (4 threads at full load)" in line for line in out)
+    assert any("The system is busy, with 4 threads at full load" in line for line in out)
 
 
 def test_prime95_runs_in_a_folder_of_its_own(tmp_path, board_cores, monkeypatch):

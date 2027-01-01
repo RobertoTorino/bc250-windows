@@ -309,8 +309,8 @@ class Service:
             due, pad = self.watch.due(node, self.clock()), self.pads.get(node)
             if not due or pad is None:
                 continue
-            rumbles = "one rumble" if due == "end" else "two rumbles"
-            self.log(f"Held for {self.clock() - self.watch.since[node]:.1f} s: {rumbles}.")
+            rumbles = "One rumble" if due == "end" else "Two rumbles"
+            self.log(f"Held for {self.clock() - self.watch.since[node]:.1f} s. {rumbles}.")
             if due == "end":
                 pad.rumble(1)
                 self.end(self.log)
@@ -351,7 +351,7 @@ def run() -> int:
     log = applog.logger(APP_ID).info
     kernel.SetPriorityClass(kernel.GetCurrentProcess(), HIGH_PRIORITY)
     service = Service(folder(), log)
-    log("Rescue watches the controllers: hold PS and Create.")
+    log("Rescue watches the controllers. Hold PS and Create.")
     try:
         while kernel.WaitForSingleObject(stop, round(LOOK * 1000)):         # 0: Turn off set the event
             service.step()
@@ -428,13 +428,13 @@ def problem(shortcut: Path | None = None, own: Path | None = None) -> str:
     if own is None and getattr(sys, "frozen", False):
         own = target()[0]
     if not program.is_file():
-        return "Rescue's shortcut cannot start: its program is gone. Turn on writes it again."
+        return "Rescue's shortcut cannot start, because its program is gone. Turn on writes it again."
     try:                                                    # a checkout's Python can outlive the one it was made from
         made_from = re.search(r"(?m)^home\s*=\s*(.+?)\s*$", (program.parent.parent / "pyvenv.cfg").read_text("utf-8"))
     except (OSError, UnicodeDecodeError):
         made_from = None
     if made_from and not Path(made_from[1]).is_dir():
-        return "Rescue's shortcut cannot start: its Python is gone. Turn on writes it again."
+        return "Rescue's shortcut cannot start, because its Python is gone. Turn on writes it again."
     if own is not None and program != own:
         return "Rescue's shortcut starts another copy of the app. Turn on writes it again."
     return ""

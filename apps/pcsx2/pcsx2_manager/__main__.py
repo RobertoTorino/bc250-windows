@@ -25,7 +25,7 @@ def play_game(args: list[str], run=play.run) -> int:
     from . import emulator
     game = Path(args[-1]) if args and not args[-1].startswith("-") else None     # the disc image, the last argument
     if game is not None and play.missing(game):     # deleted, moved or on a drive that is not in
-        log.error(f"Play: {private(game)} is no longer there; PCSX2 was not started.")
+        log.error(f"Play: {private(game)} is no longer there. PCSX2 was not started.")
         return gone.show_dialog(INFO, APP_NAME, game)
     try:
         command = emulator.command(emulator.emulator_home(), *args)

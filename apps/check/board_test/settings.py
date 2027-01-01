@@ -88,7 +88,7 @@ ROWS = (
     ("privacy/keep_history", "Keep a test history",
      "The counts and the tests' colors then show again after a restart."),
     ("privacy/run_as_admin", "Run the tests as administrator",
-     "Windows asks for approval once per run. Off: it asks nothing, and some tests read less."),
+     "Windows asks for approval once per run. When off, it asks nothing and some tests read less."),
     ("privacy/store_system_details", "Store system details in the history",
      "The Windows build, driver, BIOS and CPU mitigation state. Off also removes them from earlier runs."),
     ("general/notify", "Notify me after a long run",

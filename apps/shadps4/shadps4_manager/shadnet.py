@@ -38,21 +38,21 @@ NPID = re.compile(r"^[A-Za-z0-9_-]{3,16}$")     # the server's rule (shadNet REA
 # The error codes of shadnet.proto's ErrorType that these two requests can get, as the person using the app needs
 # to read them.
 ERRORS = {
-    1: "the server did not understand the request (another shadNet version?)",
+    1: "the server did not understand the request. It may run another shadNet version",
     2: "the server refused the request as invalid",
     3: "the name, password or email is not accepted by the server",
-    4: "too many attempts: wait a little and try again",
+    4: "too many attempts. Wait a little and try again",
     5: "the sign-in failed on the server",
-    6: "this account is signed in already, elsewhere (a running shadPS4?)",
-    7: "there is no account with this name (names are case-sensitive)",
+    6: "this account is already signed in elsewhere, perhaps in a running shadPS4",
+    7: "there is no account with this name. Names are case-sensitive",
     8: "the password is wrong",
     9: "the server wants a validation token for this account",
     10: "the server could not create the account",
-    11: "this name is taken: choose another",
+    11: "this name is taken. Choose another",
     12: "the server does not accept email addresses of this provider",
     13: "an account with this email address exists already",
-    23: "this server needs a registration key to create an account: ask whoever runs it",
-    24: "the server's database failed: try again later",
+    23: "this server needs a registration key to create an account. Ask the server's owner for one",
+    24: "the server's database failed. Try again later",
 }
 
 Connect = Callable[[tuple[str, int], float], socket.socket]
@@ -83,7 +83,7 @@ def parse_server(text: str) -> Server:
 def check_npid(npid: str) -> str:
     """"" when the server takes it as a name, else why not."""
     if not NPID.match(npid):
-        return "A shadNet name has 3 to 16 letters, digits, - or _ (no spaces)."
+        return "A shadNet name has 3 to 16 letters, digits, - or _. It has no spaces."
     return ""
 
 

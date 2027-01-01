@@ -18,7 +18,7 @@ from bc250_core.widgets import hint_label
 from . import APP_ID, rpcn, style, userdata
 
 RPCN_PAGE = "https://wiki.rpcs3.net/index.php?title=Help:Netplay"
-KEPT = "unchanged: type a new one to change it"
+KEPT = "Unchanged. Type a new one to change it"
 
 
 class RpcnDialog(QDialog):
@@ -91,8 +91,8 @@ class RpcnDialog(QDialog):
         lay.addWidget(self.use)
         lay.addLayout(form)
         lay.addWidget(hint_label(
-            "The app keeps and sends the password scrambled, as RPCS3 does, never as you typed it. The email address "
-            "goes to the server once, to create the account. The app does not keep it."))
+            "The app keeps and sends your password scrambled, as RPCS3 does, never as typed. It sends your email "
+            "address once, to create the account, and does not keep it."))
         lay.addWidget(self.result_label)
         lay.addLayout(buttons)
         style.apply(self)

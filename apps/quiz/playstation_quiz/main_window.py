@@ -33,11 +33,11 @@ from .scores_page import ScoresPage
 
 QUIZ, SCORES = range(2)                             # the pages
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/quiz/"
-CLOCK = f"A right answer adds {BONUS} seconds, a wrong one takes {PENALTY}."
+CLOCK = f"A right answer adds {BONUS} seconds. A wrong one takes {PENALTY}."
 HINT_CHOOSING = f"Ten questions in {START_TIME} seconds. {CLOCK}"
-HINT_RESULTS = "A perfect round goes on with five questions more."
-HINT_SCORES = "The ten best rounds, and a trophy for every perfect round. A quick quiz does not count."
-HINT_EMPTY = "No scores yet. Every finished round comes here, but a quick quiz does not count."
+HINT_RESULTS = "The round after a perfect one has five questions more. A quick quiz has no next round."
+HINT_SCORES = "Your ten best rounds, and a trophy for every perfect round. A quick quiz does not count."
+HINT_EMPTY = "No scores yet. Every finished round appears here. A quick quiz does not count."
 STEAM_CLOSES = "Steam closes while its shortcut file changes and starts again afterward."
 ABOUT = (f"PlayStation questions in rounds of {ROUND_QUESTIONS}, against the clock. The app keeps your scores and the "
          "trophies of perfect rounds.<br><br>"
@@ -139,11 +139,12 @@ class MainWindow(PagedWindow):
 
     def add_to_steam(self) -> None:
         self._change_steam(f"Add {APP_NAME} to Steam?", "It becomes a non-Steam game for every Steam user on this "
-                           "computer, to start it from Big Picture Mode.", "Add", steam_shortcut.add, "was added to")
+                           "computer. You can then start it from Big Picture Mode.", "Add", steam_shortcut.add,
+                           "was added to")
 
     def remove_from_steam(self) -> None:
-        self._change_steam(f"Remove {APP_NAME} from Steam?", "It leaves the non-Steam games of every Steam user on "
-                           "this computer.", "Remove", steam_shortcut.remove, "was removed from")
+        self._change_steam(f"Remove {APP_NAME} from Steam?", "This removes the non-Steam game for every Steam user "
+                           "on this computer.", "Remove", steam_shortcut.remove, "was removed from")
 
     def _change_steam(self, question: str, facts: str, yes: str, change: Callable[..., bool], verb: str) -> None:
         if steam.steam_running():

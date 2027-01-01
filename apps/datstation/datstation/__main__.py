@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=APP_ID, description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     # The page to open instead of the first one: the portal's PlayStation News symbol opens news (owner, 29-11-2026).
-    parser.add_argument("--page", choices=KEYS, help="open this page (guides: Sony's manuals, in the browser)")
+    parser.add_argument("--page", choices=KEYS, help="open this page. With guides, Sony's manuals open in the browser")
     return parser
 
 

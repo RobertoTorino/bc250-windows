@@ -62,7 +62,7 @@ def test_turning_the_service_off(log, window):
 
 def test_an_ignored_line_without_its_text(log, window):
     window.set_ignored(Record(1.0, ERROR, "system", "python.exe", "a private text"), ignored.KNOWN)
-    assert log()[-1].startswith(line("CHANGE", "Known issue: the line is skipped "))
+    assert log()[-1].startswith(line("CHANGE", "Known issue. The line is skipped "))
     assert not any("private text" in text for text in log())
 
 

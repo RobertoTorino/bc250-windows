@@ -84,7 +84,7 @@ class CuMap(QWidget):
             for number, box in enumerate(line):
                 verdict, passed, runs = (results.verdicts if results else {}).get((row, number), ("", 0, 0))
                 word = "—" if on is None else "On" if on[row] >> number & 1 else "Off"
-                tips = {"—": "It is not known whether this WGP is on.", "On": "The GPU uses this WGP.",
+                tips = {"—": "The app does not know whether this WGP is on.", "On": "The GPU uses this WGP.",
                         "Off": "The GPU does not use this WGP."}
                 tip = tips[word]
                 if verdict:

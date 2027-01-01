@@ -330,8 +330,8 @@ class MainWindow(PagedWindow):
             self.say("The report of this run is no longer there.", logging.WARNING)
 
     def _tell_recovered(self) -> None:
-        dialogs.tell(self, "Test history", "The test history was damaged, so a new one was started.\n\n"
-                     f"The old file was kept as:\n{private(self.history.recovered_from)}")
+        dialogs.tell(self, "Test history", "The test history was damaged, so the app started a new one.\n\n"
+                     f"It kept the old file as:\n{private(self.history.recovered_from)}")
 
     def _notify_finished(self, cancelled: bool) -> None:
         """Tells that a long run is done when the window is not the active one."""
@@ -679,8 +679,8 @@ class MainWindow(PagedWindow):
             event.ignore()
             if self._quitting:
                 return
-            if popups.confirm(self, "Close while tests are running?", "The run is stopped first, and then the window "
-                              "closes. The results so far are kept.", "Close"):
+            if popups.confirm(self, "Close while tests are running?", "The run stops first. Then the window closes. "
+                              "The app keeps the results so far.", "Close"):
                 if self.runner.busy:
                     self._quitting = True
                     self.runner.cancel()

@@ -22,8 +22,9 @@ from .cu_map import CuMap
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/compute/"
 ABOUT = ("Shows which Compute Units (CUs) of the GPU are on. A block is a WGP, which is two CUs. Green is on, gray is off, "
-         "and orange failed its test.<br><br>The results file of BC-250 CU Unlock on Bazzite says which ones are bad, and "
-         "which 24 CUs a stock board has on. Choose this board's file with the folder symbol. The app changes nothing on the board."
+         "and orange failed one or more tests.<br><br>The results file of BC-250 CU Unlock on Bazzite says which ones are bad. "
+         "It also says which 24 CUs a stock board has on. Choose this board's file with the folder symbol.<br><br>"
+         "The app changes nothing on the board."
          f'<br><br><a href="{WIKI_URL}">More in the wiki</a>.<br><br>Version {__version__}. License: GPL-3.0-or-later.')
 CHOOSE = "Choose this board's results file to see which ones."
 CHOOSE_BAD = "Choose this board's results file to see which ones are bad."
@@ -65,7 +66,7 @@ class MainWindow(PagedWindow):
             hint = f"{number} of 40 Compute Units are on. "
             on = now.masks if now.unlocked else found.stock if found else None
             if now.unlocked and found is not None and found.unlocked != on:
-                found, trouble = None, f"{hint}The results file has other ones on, so it is not used."
+                found, trouble = None, f"{hint}The results file does not match this unlock, so it is not used."
             hint += CHOOSE if on is None else "One WGP is two Compute Units." if found else CHOOSE_BAD
         self.map.show_masks(on, found)
         applog.result(hint)
@@ -80,7 +81,7 @@ class MainWindow(PagedWindow):
         try:
             found = results.load(Path(name))
             if not popups.confirm(self, "Are these the results of this board?",
-                                  f"The file is of {found.board}. Every board has other bad CUs. The results count only "
+                                  f"The file comes from {found.board}. The bad CUs differ per board. The results count only "
                                   "for the board that ran the test.", "Use"):
                 return
             results.keep(Path(name))

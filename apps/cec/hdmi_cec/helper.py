@@ -85,9 +85,10 @@ class Link(QObject):
         self._server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
         self._server.newConnection.connect(self._connected)
         self.runner = elevated.Runner(self, launch)
-        self.runner.declined.connect(lambda: self._lose("Windows asked for permission and got a no.", True))
-        self.runner.failed.connect(lambda why: self._lose(f"Windows did not start the helper: {why}.", False))
-        self.runner.ended.connect(lambda _code: self._lose("The helper that talks to the TV stopped.", False))
+        self.runner.declined.connect(lambda: self._lose("You did not give Windows permission.", True))
+        self.runner.failed.connect(lambda why: self._lose(
+            f"Windows did not start the part of the app that talks to the TV: {why}.", False))
+        self.runner.ended.connect(lambda _code: self._lose("The part of the app that talks to the TV stopped.", False))
 
     @property
     def ready(self) -> bool:
@@ -103,7 +104,7 @@ class Link(QObject):
             name = f"win-cec-{secrets.token_hex(16)}"
             self._server.close()
             if not self._server.listen(name):
-                self._lose("Windows did not open a pipe for the helper.", False)
+                self._lose("Windows did not open a pipe to the part of the app that talks to the TV.", False)
                 return
             self.runner.start(elevated.command("hdmi_cec", self._root, "--helper", name))
 

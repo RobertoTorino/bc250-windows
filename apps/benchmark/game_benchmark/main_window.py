@@ -40,8 +40,8 @@ from .tables import PreviousPage, RunsPage, Shown
 WIKI = "https://robertotorino.github.io/bc250-windows/apps/benchmark/"
 ABOUT = ("Runs a game's own benchmark on Windows, and compares it with the same game on Bazzite. The Bazzite runs come "
          "from BC-250 Game Benchmark.<br><b>1% low</b> is the frame rate of the slowest 1% of the frames. "
-         "Both systems' numbers come from the same math.<br><b>Within run spread</b> means the runs of the two systems "
-         f'overlap, so the difference may be chance.<br><b>Driver</b> tests the GPU driver itself, and shows what a new one '
+         "Both systems' numbers come from the same math.<br><b>Within run spread</b> means that the runs of the two systems "
+         "overlap. The difference may be chance.<br><b>Driver</b> tests the GPU driver itself. It shows what a new driver "
          f'made faster or slower.<br><a href="{WIKI}">The wiki</a> says how to record a run.')
 COLUMNS = ("Game", "System", "Recorded", "Seconds", "Average", "Note")
 UBISOFT = "upc.exe"                             # Ubisoft Connect, as core's programs.LAUNCHERS has it
@@ -320,7 +320,7 @@ class MainWindow(FullWindow):
             return
         self.refresh_button.setEnabled(True)
         self.show_logs(entries)
-        self.say(self.after_reading or ("" if entries else "No runs yet. Choose a game and then Play."))
+        self.say(self.after_reading or ("" if entries else "No runs yet. Choose a game, then press Play."))
         self.after_reading = ""
         self.show_driver()
         if not self.opened:
@@ -459,7 +459,7 @@ class MainWindow(FullWindow):
                                     f"Start: run the game's own benchmark {runner.RUNS} times")
         self.stop_button.setEnabled(self.bench is not None and not self.bench.stopping or running and (self.waiting or not self.series.stopping) or
                                     not running and not self.preparing and bool(self.saved))
-        self.stop_button.setToolTip("Discard: forget the saved series, its runs stay" if self.saved and not running else
+        self.stop_button.setToolTip("Discard: forget the saved series. Its runs stay" if self.saved and not running else
                                     "Stop: end the driver test after this run" if self.bench is not None else
                                     "Stop: end the series and the game now" if self.waiting else
                                     "Stop: end the series after this run")
@@ -614,7 +614,7 @@ class MainWindow(FullWindow):
         applog.change(f"The driver baseline: {result.driver}, {result.name}")
         self.driver_page.baseline.show_kept(True)
         self.play_button.setFocus()                 # a gray button cannot have it
-        self.say("Kept. Every later driver test is compared with this one.")
+        self.say("Kept. The app compares every later driver test with this one.")
         self.show_buttons()
 
     # --- The series ---------------------------------------------------------------------------------------------
@@ -749,7 +749,7 @@ class MainWindow(FullWindow):
             return
         applog.action("Exit during a series")
         self.leaving = True
-        self.say("The game is being ended.")
+        self.say("The app ends the game and then closes.")
         self.series.abandon()
 
     def ask_hand(self, text: str) -> None:

@@ -62,8 +62,8 @@ def main() -> int:
     parser.add_argument("--info", action="store_true",
                         help="print each controller's battery, firmware and profiles, without a window")
     parser.add_argument("--idle-watch", action="store_true",
-                        help="switch controllers on Bluetooth off after the minutes chosen in the window unused "
-                             "(the Startup shortcut install.ps1 adds runs this)")
+                        help="switch off a controller on Bluetooth that is unused for the time chosen in the window. "
+                             "The Startup shortcut install.ps1 adds runs this.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     args, qt_args = parser.parse_known_args()
     if args.info:

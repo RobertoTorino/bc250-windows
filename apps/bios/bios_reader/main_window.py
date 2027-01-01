@@ -117,7 +117,7 @@ class MainWindow(QMainWindow):
         lines.append(("Menus hidden in the BIOS", str(hidden)))
         reasons = list(verdict.reasons)
         if not verdict.certain and loaded.source == "running":
-            reasons.append("From the version string only. Open a dump of the BIOS chip for proof.")
+            reasons.append("This verdict is not certain. Open a dump of the BIOS chip for proof.")
         if reasons:
             lines.append(("", None))
             lines += [(reason, None) for reason in reasons]

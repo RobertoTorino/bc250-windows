@@ -1,3 +1,14 @@
+Changelog: 01-01-2027 18:02:35
+
+Fixed. The text of the app's window, its installer and its wiki chapter is rewritten in short, plain sentences. No
+label is renamed. Corrected: before Read values, a setting's help said that its variable is not available while the
+system runs, but it was only not read yet. The BIOS page said that an uncertain verdict came from the version string
+only, but after Read values it also uses the size of the AMD CBS settings. The help of a menu behind a hidden link
+was not a sentence. The installer and the wiki did not say that --purge also removes the log, and the installer did
+not say that an uninstall without it keeps the log. The wiki left out a hidden link as a reason why a menu is hidden.
+It said that the values never leave the window, but a read passes them on in a file that the app then removes. Nothing
+the app does has changed. Changed test: test_the_apps_own_row.
+
 Changelog: 01-01-2027 00:42:07
 
 Release 0.26.0.

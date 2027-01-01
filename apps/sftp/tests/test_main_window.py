@@ -341,7 +341,7 @@ def test_unknown_host_prompt_only_saves_after_yes(
     assert common.trust_unknown_host(QWidget(), error) is trusted
     assert saved == ([error] if trusted else [])
     if trusted:                                     # the user's folder as Windows writes it for anyone (rule 52)
-        assert said == ["Host key added to %USERPROFILE%\\.ssh\\known_hosts. Retrying connection."]
+        assert said == ["The host key is now in %USERPROFILE%\\.ssh\\known_hosts. The app connects again."]
 
 
 def test_a_message_shows_a_servers_text_as_it_is(qapp, monkeypatch) -> None:
@@ -760,3 +760,41 @@ def test_the_log_names_a_detail_and_never_what_it_is(qapp) -> None:
     page.set_details(host="home-server", username="someone", key_filename="C:/keys/mine")
     buttons = (page.host_button, page.port_button, page.user_button, page.password_button, page.key_button)
     assert [presses.name_of(button) for button in buttons] == ["Host", "Port", "User", "Password", "Private key"]
+
+
+@pytest.mark.parametrize("direction", ["download", "upload"])
+@pytest.mark.parametrize("reading", [False, True])
+def test_a_cut_off_transfer_reconnects_and_the_next_one_waits(qapp, monkeypatch, direction, reading) -> None:
+    """Also when the page reads something at that moment: then it connects again once that ends."""
+    from sftp_tools.transfer_queue import LOST, TransferJob
+    tab = files_page()
+    old = Mock()
+    tab._ssh, tab._sftp = Mock(), old
+    tab.queue.set_sftp(old)
+    tab._connection_values = ("host", 22, "user", "", "")
+    tab.remote_path.setText("/srv/files")
+    started, errors = [], []
+    monkeypatch.setattr(tab, "_start_connection", started.append)
+    monkeypatch.setattr(client_tab.PlainMessageBox, "critical", lambda *a: errors.append(a))
+    cut, waits = (TransferJob(direction, name, f"/r/{name}", False, state=state)
+                  for name, state in (("a", "running"), ("b", "queued")))
+    tab.queue.jobs = [cut, waits]
+    tab.queue._thread = Mock(error=LOST, job=cut, sftp=old)
+    tab._worker = Mock() if reading else None
+
+    tab.queue._finished(tab.queue._thread)
+    assert (cut.state, cut.error, waits.state) == ("failed", LOST, "queued")
+    if reading:
+        assert started == []
+        tab._finish_task(lambda _result: None, None)
+    assert started == [("host", 22, "user", "", "")] and tab._reconnect_to == "/srv/files" and errors == []
+
+    new = Mock()
+    monkeypatch.setattr(tab, "refresh_remote", lambda: None)
+    begun = []
+    monkeypatch.setattr(tab.queue, "_start_next", lambda: begun.append(True))
+    tab._connected((Mock(), new))
+    assert begun and not tab.queue.paused
+    tab.queue._thread = Mock(error=LOST, job=cut, sftp=old)     # one of the old connection that ends late
+    tab.queue._finished(tab.queue._thread)
+    assert not tab.queue.paused and tab.queue._sftp is new

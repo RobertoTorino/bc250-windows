@@ -70,8 +70,8 @@ class ServerManagerTab(QWidget):
         self.save_config_button = make_button("Save", "Checks them first", self.save_config)
         self.local_button = make_button("Start here", "Asks Windows first", self.toggle_local_service)
         self.local_button.set_colored(True)                 # sshd starts with Windows, and the firewall opens
-        self.config_editor = Editor("Connect, then press Load. The host's /etc/ssh/sshd_config opens here, to read or "
-                                    "to change.")
+        self.config_editor = Editor("Connect, then press Load. The host's /etc/ssh/sshd_config opens here. You can read "
+                                    "it and change it.")
         lay_out(self, [self.host_box, self.local_box],
                 [self.connect_button, self.toggle_service_button, self.load_config_button, self.save_config_button,
                  self.local_button], rest=self.config_editor)
@@ -97,7 +97,7 @@ class ServerManagerTab(QWidget):
               "Starts or stops sshd on the host. The host has to allow sudo without a password.")
         allow(self.load_config_button, why, "Reads /etc/ssh/sshd_config from the host")
         allow(self.save_config_button, why or ("" if self.loaded else "Load the settings first."),
-              "Checks the text, keeps the old file as sshd_config.bak and puts the new one in its place")
+              "Checks the text and keeps the old file as sshd_config.bak. Then puts the new one in its place.")
 
     def refresh(self) -> None:
         self.perform_action("status")
@@ -245,8 +245,8 @@ class ServerManagerTab(QWidget):
         answer = PlainMessageBox.question(
             self,
             "Save the host's settings?",
-            "The host checks the text first. When it is right, it goes into /etc/ssh/sshd_config. The old file stays "
-            "beside it as sshd_config.bak.",
+            "The host checks the text first. If the text is right, it goes into /etc/ssh/sshd_config. The old file "
+            "stays beside it as sshd_config.bak.",
         )
         if answer != QMessageBox.StandardButton.Yes:
             return
@@ -262,7 +262,7 @@ class ServerManagerTab(QWidget):
         answer = PlainMessageBox.question(
             self,
             "Restart the host's SSH server?",
-            "The settings are saved. They count after a restart of sshd.",
+            "The settings are saved. They take effect after sshd restarts.",
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.perform_action("restart")
@@ -316,9 +316,9 @@ class ServerManagerTab(QWidget):
         self.local_box.set_value("Runs" if state.active else "Stopped" if state.installed else "Not installed",
                                  describe(state))
         show_button(self.local_button, "Stop here" if state.active else "Start here", "Asks Windows first")
-        allow(self.local_button, "" if state.installed else describe(state), "Stops sshd on this PC and leaves the "
-              "firewall as it is" if state.active else "Starts sshd on this PC, now and with Windows, and opens the "
-              "firewall for it, so another computer can connect to this one")
+        allow(self.local_button, "" if state.installed else describe(state), "Stops sshd on this PC. It no longer "
+              "starts with Windows. The firewall stays as it is." if state.active else "Starts sshd on this PC, now "
+              "and with Windows. Opens the firewall for it, so another computer can connect to this one.")
 
     def _local_failed(self, message: str) -> None:
         self.said.emit("")

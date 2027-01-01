@@ -13,6 +13,7 @@ never chooses CUs itself."""
 
 from __future__ import annotations
 
+import json
 import logging
 import sys
 from dataclasses import dataclass, field
@@ -35,9 +36,9 @@ RUNNING = KEY + r"\Running"                 # volatile: Windows forgets it at a 
 DONE, BAD_REQUEST, NOT_READ, NOT_KEPT, NOT_SET, NOT_BACK = 0, 2, 3, 4, 5, 6 # the elevated copy's exit codes
 WORDS = {BAD_REQUEST: "The app was asked for a value it does not know.",
          NOT_READ: "The driver did not say what is set now.",
-         NOT_KEPT: "Windows did not keep what was set before, so nothing was changed.",
+         NOT_KEPT: "Windows did not keep what was set before, so the app changed nothing.",
          NOT_SET: "The driver did not take the value. What was set before is back.",
-         NOT_BACK: "The driver did not take the value, and what was set before could not be put back."}
+         NOT_BACK: "The driver did not take the value. The app could not put back what was set before."}
 
 
 @dataclass(frozen=True)

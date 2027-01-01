@@ -1,3 +1,13 @@
+Changelog: 01-01-2027 18:10:22
+
+Fixed. The text of the app's window, its README and its wiki chapter is rewritten in short, plain sentences. No label is
+renamed. Corrected: the README said that the results of BC-250 CU Unlock also say which Compute Units are on, but on an
+unlocked board the GPU's driver says that. The info text said that an orange block failed its test, but it can also have
+failed only some of its tests. When the results file did not match the board's unlock, the app always said that the file
+has other Compute Units on. The file can also have no unlock that passed its test. The wiki did not say that an
+uninstall keeps the copy of the results file and that `--purge` removes it. Nothing the app does has changed. No test
+changed.
+
 Changelog: 01-01-2027 15:53:01
 
 Added. The app reads what the driver says about the Compute Units through core's `kmd_settings`, without the driver's tool `bc250kmd_cli.exe`. No program is started for it anymore.

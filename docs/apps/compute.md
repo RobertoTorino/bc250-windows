@@ -4,11 +4,14 @@
 
 # Win CU Unlock
 
-Win CU Unlock shows which Compute Units (CUs) of the **AMD BC-250**'s GPU are on under **Windows**, and which ones are bad.
-It only shows them. It tests nothing, switches nothing on and changes nothing on the board.
+Win CU Unlock shows which Compute Units (CUs) of the **AMD BC-250**'s GPU are on under **Windows**.
+It also shows which ones are bad. It tests nothing, turns nothing on and changes nothing on the board.
 
-An unlocked board shows its CUs at once. Which ones are bad comes from the results file of [BC-250 CU Unlock](https://robertotorino.github.io/bc250-bazzite/apps/compute/),
-the app that tests the CUs on Bazzite. A board without an unlock is stock. It shows its 24 CUs, and needs that file for it too.
+[BC-250 CU Unlock](https://robertotorino.github.io/bc250-bazzite/apps/compute/) is the app that tests the CUs on
+Bazzite. Its results file tells Win CU Unlock which ones are bad.
+
+An unlocked board shows its CUs at once, without the file. A board that is not unlocked is stock. It has 24 CUs on.
+Win CU Unlock needs the file to show which ones.
 
 ## Install
 
@@ -28,8 +31,8 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | Option | What it does |
 |---|---|
 | `--no-desktop-shortcut` | Adds the Start-menu entry only |
-| `--uninstall` | Removes the app and keeps the settings and the log |
-| `--uninstall --purge` | Also removes the settings and the log |
+| `--uninstall` | Removes the app. Keeps the settings, the log and the copy of your results file |
+| `--uninstall --purge` | Also removes the settings, the log and the copy of your results file |
 
 ## Files
 
@@ -37,7 +40,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-cu-unlock\app\` | The program, `Win-CU-Unlock.exe` |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-cu-unlock\win-cu-unlock.log` | The log |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-cu-unlock\results.json` | The app's copy of your results file. It goes with `--uninstall --purge` |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-cu-unlock\results.json` | The app's copy of your results file. `--uninstall --purge` removes it |
 | `%APPDATA%\bc250-windows-suite\win-cu-unlock.ini` | The settings |
 
 ## The window
@@ -48,40 +51,41 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | Refresh | Reads the CUs again |
 | Info | Says what the app does |
 
-The map has 4 rows of 5 blocks. A block is a WGP, which is two CUs. At the right of each row is its mask, the same in
-numbers. The bits under it read WGP4 first and WGP0 last.
+The map has 4 rows of 5 blocks. A block is a WGP, which is two CUs. At the right of each row is its mask, which says
+the same in numbers. The bits under the mask read WGP4 first and WGP0 last.
 
 | Block | What it means |
 |---|---|
 | **On**, green | The GPU uses this WGP |
 | **Off**, gray | The GPU does not use this WGP |
-| **bad**, orange | It failed every test |
-| **random**, orange | It failed some of its tests |
+| **bad**, orange | This WGP failed every test |
+| **random**, orange | This WGP failed some of its tests |
 | **—** | The app does not know whether this WGP is on |
 
 Hover a block to see how many tests it passed. The line under the map says how many CUs are on.
 
-The GPU's driver says whether the board is stock or unlocked. The app needs no administrator for that.
+The GPU's driver says whether the board is stock or unlocked. The app needs no administrator to read that.
 
 - **Unlocked:** the driver says which CUs are on. The results file adds which ones are bad.
-- **Stock:** the 24 CUs differ per board, and only the results file says which ones they are. Without the file, the line
+- **Stock:** the 24 CUs differ per board. Only the results file says which ones they are. Without the file, the line
   gives the number and every block shows **—**.
-- **Another unlock than in the file:** the app says so and does not use the file.
+- **The file does not match the unlock:** the app says so and does not use the file.
 
-The number of CUs is set on the Settings page of [Win GPU Driver](driver.md#the-settings-page).
+To change the number of CUs, use the Settings page of [Win GPU Driver](driver.md#the-settings-page).
 
 ## Get the results file with Bazzite
 
-Every BC-250 has other bad CUs. The suite has no test for them on Windows. Our suggestion is to do that test on Bazzite.
+The bad CUs differ per BC-250. The suite has no test for them on Windows. We suggest that you run the test on Bazzite.
+
 A bad CU can freeze the board during the test, so save your work first.
 
 1. Start Bazzite on the same board and run the whole test in BC-250 CU Unlock.
 2. Press the share symbol there. It makes one file, `bc250-cu-unlock-results-<computer name>.json`.
 3. Bring the file to Windows, for example with Google Drive.
 4. Open Win CU Unlock, press the folder symbol and choose the file.
-5. The app says which board the file is of. Press **Use** when that is this board.
+5. The app says which board the file comes from. Press **Use** when that is this board.
 
-The app checks the file's checksum and keeps a copy. It does not use a damaged or changed file. To replace the results,
-choose another file.
+The app checks the file's checksum and keeps a copy of the file. It does not use a damaged or changed file. To replace
+the results, choose another file.
 
 Never use the file of another board. Its bad CUs are not yours.

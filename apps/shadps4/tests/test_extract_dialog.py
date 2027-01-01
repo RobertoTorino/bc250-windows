@@ -242,10 +242,10 @@ def test_empty_inputs_warn_instead_of_starting(qapp, window, monkeypatch):
     monkeypatch.setattr(MessageBox, "warning", lambda parent, title, text, *a: warnings.append(text))
     window.output_input.clear()
     window.on_extract()
-    assert warnings == ["Please select a PKG file first."]
+    assert warnings == ["Choose a PKG file first."]
     window.pkg_input.setText("whatever.pkg")
     window.on_extract()
-    assert warnings[-1] == "Please select a destination folder."
+    assert warnings[-1] == "Choose an output folder first."
     assert window._thread is None
 
 

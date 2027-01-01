@@ -143,7 +143,7 @@ def test_record_offers_the_times_and_asks_windows_once(made):
     assert window.said == "" and window.record_button.isEnabled()
 
 
-@pytest.mark.parametrize("result, words", [(Declined(), "got a no"), (OSError(5, "Broken"), "Broken"),
+@pytest.mark.parametrize("result, words", [(Declined(), "did not give"), (OSError(5, "Broken"), "Broken"),
                                            (driver_logs.NO_VALUE, driver_logs.WORDS[driver_logs.NO_VALUE]), (99, "code 99")])
 def test_what_went_wrong_is_said(made, result, words):
     def launch(_argv):

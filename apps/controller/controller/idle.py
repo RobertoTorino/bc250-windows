@@ -188,7 +188,7 @@ class Watcher:
         limit = self.minutes() * 60
         if not limit:                       # Off: nothing is read
             if self.watched:
-                self.log("Off when unused is Off: no controller is watched.")
+                self.log("Off when unused is set to Never. The app watches no controller.")
             self.close()
             self._save(now)
             return
@@ -204,7 +204,7 @@ class Watcher:
             in_game = bool(self.present) and self.game()        # looked for only while a controller is there
             if in_game != self.in_game:
                 self.log("Steam runs a game. The controllers stay on." if in_game else
-                         "The game ended. A controller unused from now on is switched off after the wait.")
+                         "The game ended. The wait of each controller starts over.")
             self.in_game = in_game
         for node, found in self.present.items():
             if node not in self.watched:
@@ -236,11 +236,11 @@ class Watcher:
                 address = self.address(node)
                 problem = self.disconnect(address) if address else "Windows did not give its Bluetooth address."
                 minutes = self.minutes()
-                self.log(f"{name} on Bluetooth unused for {minutes} minutes: "
-                         + (f"not switched off, {problem}" if problem else "switched off."))
+                self.log(f"{name} on Bluetooth was not used for {minutes} minutes. "
+                         + (f"It could not be switched off. {problem}" if problem else "It is switched off."))
                 if problem:
                     self.notify(f"{name} not switched off", f"It was not used for {minutes} minutes, but "
-                                f"switching it off failed: {problem} Hold the PS button for 10 seconds to switch it "
+                                f"switching it off failed. {problem} Hold the PS button for 10 seconds to switch it "
                                 "off.")
                 else:
                     self.notify(f"{name} switched off", f"Not used for {minutes} minutes. Press the PS button "
@@ -291,7 +291,7 @@ def next_step(watcher: Watcher) -> float:
     try:
         watcher.step()
     except Exception as error:  # noqa: BLE001 (the watch goes on)
-        applog.once(f"The idle watch could not look at the controllers: {type(error).__name__}: {error}")
+        applog.once(f"The idle watch could not look at the controllers. {type(error).__name__}: {error}")
         return RETRY
     return PERIOD if watcher.watched else LOOK
 
@@ -324,8 +324,8 @@ def run() -> int:
         return True
 
     minutes, log = minutes_setting(), applog.logger(INFO.app_id).info
-    log("The idle watch started. " + (f"A controller on Bluetooth unused for {minutes()} minutes is switched off."
-                                       if minutes() else "Off when unused is Off."))
+    log("The idle watch started. " + (f"It switches off a controller on Bluetooth after {minutes()} minutes "
+                                       "without use." if minutes() else "Off when unused is set to Never."))
     watcher = Watcher(minutes, log=log, notify=notify, state=state_path())
     timer = QTimer(singleShot=True)
 

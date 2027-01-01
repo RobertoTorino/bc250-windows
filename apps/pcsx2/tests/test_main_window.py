@@ -370,7 +370,7 @@ def test_a_compressed_image_is_marked(qapp, folders, tmp_path):
     (tmp_path / "Games" / "PS2" / "Lumines.chd").write_bytes(b"MComprHD")
     window = _window(folders)
     row = [window.table.item(r, 0).text() for r in range(window.table.rowCount())].index("Lumines")
-    assert window.table.item(row, 2).text() == "CHD" and "not looked into" in window.table.item(row, 2).toolTip()
+    assert window.table.item(row, 2).text() == "CHD" and "does not look into" in window.table.item(row, 2).toolTip()
     window.close()
 
 
@@ -837,7 +837,8 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     assert window.running.text() == "something else"                            # said once
     window.clean_pill.clicked.emit()
     assert closed == [] and window.shortcuts == 3                               # asked first, and the answer was no
-    assert asked[0].startswith("The app takes 3 shortcuts out of Steam.") and "Steam closes for it" in asked[0]
+    assert asked[0].startswith("Take 3 shortcuts of this app out of Steam?")
+    assert "Steam closes for the change" in asked[0]
     answer[0] = MessageBox.Button.Yes
     window.clean_pill.clicked.emit()
     _wait(window, qapp)

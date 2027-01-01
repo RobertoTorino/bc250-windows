@@ -150,7 +150,7 @@ class MainWindow(PagedWindow):
 
     def _consoles_page(self) -> QWidget:
         self.stream_console_button = make_button("Stream", "", self.on_stream_console,
-                                                 "Stream the console on the board")
+                                                 "Stream the console to the board")
         self.wake_button = make_button("Wake", "From sleep", self.on_wake, "Wake the console from sleep. Its power "
                                        "mode must be Sleep, and remote features must be on")
         self.console_table = Table(("Console", "Model", "Power", "Remote play"), wide=0)
@@ -178,7 +178,7 @@ class MainWindow(PagedWindow):
         self.sign_out_button = make_button("Sign out", "Asks first", self.on_sign_out,
                                            "Forget the account on this board")
         self.open_button = make_button("Open the page", "In the browser here", self.open_code_page,
-                                       "Opens Microsoft's page in the browser of this board")
+                                       "Open Microsoft's page in the browser of this board")
         self.output = Output("Messages appear here.")
         self.output.setLineWrapMode(Output.LineWrapMode.WidgetWidth)    # no focus, so nothing scrolls it sideways
         return rows([self.account_box, self.consoles_box, self.cloud_box],
@@ -342,7 +342,7 @@ class MainWindow(PagedWindow):
             except SignedOut as error:
                 return "refresh", False, f"{error}"
             except (AuthError, HttpError) as error:
-                return "refresh", False, f"The account could not be read: {error}"
+                return "refresh", False, f"The app could not read the account: {error}"
             titles, cloud_note = [], ""
             try:
                 cloud = account.cloud_token()
@@ -441,7 +441,7 @@ class MainWindow(PagedWindow):
             try:
                 xbox.wake(account.client, account.web_token(), console.id)
             except (AuthError, HttpError) as error:
-                return "wake", False, f"{console.name} was not woken: {error}"
+                return "wake", False, f"The app could not wake {console.name}: {error}"
             return "wake", True, (f"{console.name} is waking up. Give it a few seconds, then refresh or press Stream.")
         self._start(f"Waking {console.name}…", job)
 
@@ -452,7 +452,7 @@ class MainWindow(PagedWindow):
         if console is None or self.stream_view is not None:
             return
         if not console.streaming_enabled:
-            self.tell(f"Remote play is off on {console.name}. Switch it on in the XBOX's Settings, Devices & "
+            self.tell(f"Remote play is off on {console.name}. Turn it on in the XBOX's Settings, Devices & "
                      "connections, Remote features.", logging.WARNING)
             return
         self.open_stream("home", console.id, console.name)

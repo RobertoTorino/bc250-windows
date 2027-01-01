@@ -446,8 +446,8 @@ class DriverPage(QWidget):
         self.games.show_games(found, old is not None)
         if new is None:
             self.head.setText("No result yet. Press Play to test the driver")
-            self.about.setText(f"All of it takes about {round(bench.seconds(bench.ALL) / 60)} minutes. "
-                               "Save your work first: a driver that hangs gives a blue screen. Leave the board alone while it runs.")
+            self.about.setText(f"All tests take about {round(bench.seconds(bench.ALL) / 60)} minutes. "
+                               "Save your work first. A driver that hangs gives a blue screen. Leave the board alone during the test.")
             self.look.setText("After the first test, this page compares every new driver with the one before it.")
         else:
             self.head.setText(bench.verdict({row.scene: value for row, value in changes.items()},

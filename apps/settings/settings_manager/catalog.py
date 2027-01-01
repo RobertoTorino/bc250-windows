@@ -85,11 +85,11 @@ SETTINGS = (
     Setting("phone", "Phone link", "you cannot continue here what you did on your phone",
             r"Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration", "IsResumeAllowed", 0, 1,
             (None, 0, 1), user=True, programs=("crossdeviceresume.exe",), ends="CrossDeviceResume.exe"),
-    _service("ai", "Windows AI Components", "no Recall, Click to Do or other AI of Windows", "WSAIFabricSvc", 2),
-    _service("location", "Location", "no place for apps, automatic time zone or Find my device", "lfsvc", 3),
+    _service("ai", "Windows AI Components", "no Recall, Click to Do or other AI features of Windows", "WSAIFabricSvc", 2),
+    _service("location", "Location", "no location for apps, automatic time zone or Find my device", "lfsvc", 3),
     _service("inventory", "Compatibility inventory", "Windows makes no list of your programs", "InventorySvc", 2),
     _service("search", "Windows Search", "finding files takes longer", "WSearch", 2),
-    _service("telemetry", "Diagnostic data", "Windows sends Microsoft less about this PC", "DiagTrack", 2, DATA_TASKS),
+    _service("telemetry", "Diagnostic data", "Windows sends Microsoft less data about this PC", "DiagTrack", 2, DATA_TASKS),
     Setting("effects", "Visual effects", "no see-through taskbar",
             r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0, 1, (None, 0, 1),
             user=True, no_restart=True),
@@ -97,7 +97,7 @@ SETTINGS = (
     # settings page offers Shut down for the power button, not for the sleep button.
     Setting("powerbutton", "Sleep on the power button", "the button shuts the board down", "", POWER_BUTTON, SHUT_DOWN, SLEEP,
             (0, SLEEP, 2, SHUT_DOWN, 4), power=(BUTTONS, POWER_BUTTON), page=GAMING),
-    Setting("plan", "Power saving", "the plan High performance, which uses more power", "", "", HIGH_PERFORMANCE, BALANCED,
+    Setting("plan", "Power saving", "the High performance plan, which uses more power", "", "", HIGH_PERFORMANCE, BALANCED,
             (BALANCED, HIGH_PERFORMANCE, POWER_SAVER, ULTIMATE), user=True, plan=True, no_restart=True, page=GAMING),
     # Only an administrator may read Windows' start options, so the app keeps what it wrote there
     Setting("hypervisor", "Virtualization", "WSL and virtual machines do not work", "", "", 0, 1, (0, 1), hypervisor=True,
@@ -105,7 +105,7 @@ SETTINGS = (
     Setting("integrity", "Memory integrity", "less protection against bad drivers",
             r"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 0, 1,
             (None, 0, 1), missing=0, page=GAMING),
-    Setting("gamebarapp", "Game Bar", "it is removed", "", "", 0, 1, (0, 1), user=True, no_restart=True, page=GAMING,
+    Setting("gamebarapp", "Game Bar", "Game Bar is removed", "", "", 0, 1, (0, 1), user=True, no_restart=True, page=GAMING,
             package="Microsoft.XboxGamingOverlay_8wekyb3d8bbwe", store="9NZKPSTSNW4P",
             programs=("gamebar.exe", "gamebarftserver.exe"), links=("ms-gamebar", "ms-gamebarservices", "ms-gamingoverlay")),
     # Windows turned it on again by itself at the sign-in after a new GPU driver (Windows on BC-250, 23-12-2026)

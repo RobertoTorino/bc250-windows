@@ -417,7 +417,7 @@ def save_shadnet(home: Path, user_id: int, npid: str, password: str, email: str,
         config = json.loads((home / "config.json").read_text(encoding="utf-8"))
         users = json.loads((home / "users.json").read_text(encoding="utf-8"))
     except FileNotFoundError as error:
-        raise UserDataError("shadPS4 has not run yet: start it once (shadPS4 settings), then try again.") from error
+        raise UserDataError("shadPS4 has not run yet. Open Settings on the shadPS4 page once, then try again.") from error
     except (OSError, ValueError) as error:
         raise UserDataError(f"shadPS4's settings could not be read: {error}") from error
     if not isinstance(config, dict) or not isinstance(users, dict):

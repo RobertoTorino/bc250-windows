@@ -219,8 +219,7 @@ class ControllerTest(QDialog):
             notes, self.notes = self.notes, []
         for note in notes:
             if note.startswith("Rumble sent"):
-                note += (" Felt nothing? Try another controller: when that one rumbles, this one's motor is faulty "
-                         "(on the owner's board, rumble worked by USB and Bluetooth, with Steam running or not).")
+                note += (" Felt nothing? Try another controller. When that one rumbles, this one's motor is faulty.")
             self.status_label.setText(note)
         ids = list(pads)
         if ids != [self.pad_box.itemData(i) for i in range(self.pad_box.count())]:
@@ -283,7 +282,7 @@ class ControllerTest(QDialog):
         self.r2_bar.setValue(max(0, r2) >> 7)
         self.touch_view.set_fingers(list(reading.fingers.values()))
         if reading.motion is None:
-            self.motion_label.setText("Motion: nothing from the sensors yet (move the controller).")
+            self.motion_label.setText("Motion: nothing from the sensors yet. Move the controller.")
         else:
             gyro, accel, _orient = reading.motion
             self.motion_label.setText("Gyro " + " ".join(f"{v:+.2f}" for v in gyro) + " rad/s\nAccelerometer "

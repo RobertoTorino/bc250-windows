@@ -7,17 +7,15 @@
 Win PPSSPP Manager plays **PSP games** on the **AMD BC-250** under Windows with [PPSSPP](https://www.ppsspp.org), an
 open-source PSP emulator. The app does these things for you:
 
-- It installs the PPSSPP release it was made with.
+- It installs a pinned PPSSPP release, the one chosen for this version of the app.
 - It finds your games.
 - It renames your disc images after their own titles.
 
-[**Start game**](#start-game) starts the chosen game. [Win Game Loader](loader.md) lists and starts them too. The app puts
-no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
+[**Start game**](#start-game) starts the game you choose. [Win Game Loader](loader.md) lists and starts your games too.
+The app puts no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
 
-You do these things in the app:
-
-- the [saves](#memory-cards) on PPSSPP's memory stick
-- each game's [screen](#screen-setting)
+You can also manage the [saves](#memory-cards) on PPSSPP's memory stick, and set how each game fills the
+[screen](#screen-setting).
 
 PPSSPP's own window holds its settings. **PPSSPP settings** under the games opens it.
 
@@ -46,33 +44,35 @@ The header has four pills:
 At the right end of the title row are round symbols. Each one shows a state. A symbol is green when all is
 well, and orange when not. Hold the pointer over a symbol to read its state in full.
 
-- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
-- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Info**, an *i*, shows the app's version and the links to PPSSPP's release notes and to this wiki on a click
+- **PPSSPP**, an arrow into a tray, shows **Ready**, **No games** or **Not installed**.
+- **Controller**, a gamepad, shows **Controller connected** or **No controller**. The app looks again every few
+  seconds.
+- **Info**, an *i*, opens on a click. It shows the app's version, with links to PPSSPP's release notes and to this
+  wiki.
 
 When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
 on or wake it. A click on it brings the window to the front.
 
 The window is black with silver text, whatever theme you choose in the portal.
 
-A game reads the controller that is connected when it starts. So switch your controller on first.
+A game reads the controller that is connected when the game starts. So switch your controller on first.
 
-Under the header is a second row of pills.
-Each pill shows what it is for on top and what it does under it:
+Under the header is a second row of pills. Each pill shows what it is for on top and what it does under it:
 
 - **Games Rename**
 - **Games Uninstall**
-- **Play time**, the time spent in all your games together, as PPSSPP counts it. The tooltip shows each game's time.
-- **Steam Clean up**, only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
+- **Play time**, the time you spent in all your games together. PPSSPP counts it. The tooltip shows each game's time.
+- **Steam Clean up**, which shows only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
 
 Your games go into the app's own folder. See [Where your games go](#where-your-games-go). You never choose or browse
 to a folder.
 
-Below the pills are two columns. The first column has two lines, **PPSSPP:** and **Game folder:**. Each line says in
-short where that part stands, with more in its tooltip. The second column shows the **Installed version:** of
-PPSSPP. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and
-[Take a screenshot](#take-a-screenshot). A long game folder never makes the window wider. It is cut at the column's
-edge, and its tooltip names every folder.
+Below the pills are two columns. The first column has two short lines, **PPSSPP:** and **Game folder:**. Their
+tooltips say more. The second column shows the **Installed version:** of PPSSPP. Under it, **Recording** and
+**Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot).
+
+A long game folder never makes the window wider. The column cuts it off at its edge, and its tooltip names every
+folder.
 
 Then comes a row of five tabs:
 
@@ -88,13 +88,14 @@ The two state lines say this:
 
 - **PPSSPP** says **Not installed. Install it with the Install button.** or **Installed. Uninstall with the
   Uninstall button.**
-    - The tooltip says which release is installed, or what Install takes. It also says when a newer PPSSPP is out.
+    - The tooltip says which release you have, or which release **Install** downloads. It also says when a newer
+      PPSSPP is out.
     - When another release is in use, the tooltip and the log say so. **PPSSPP Install** then puts the app's own
       release back in use.
-    - **PPSSPP Install** downloads PPSSPP from its GitHub release, about 19 MB. The app checks it against its
-      checksum before it installs it.
-    - **PPSSPP Uninstall** removes PPSSPP again. PPSSPP's memory stick stays, with your saves, settings and memory
-      stick games. While PPSSPP runs, the app asks you to close it first.
+    - **PPSSPP Install** downloads PPSSPP from its GitHub release, about 20 MB. The app checks the file
+      against the checksum it holds for that release. Then it installs PPSSPP.
+    - **PPSSPP Uninstall** removes every installed build of PPSSPP. PPSSPP's memory stick stays, with your
+      saves, settings and memory stick games. While PPSSPP runs, the app asks you to close it first.
 - **Game folder** shows where the app looks for games. These are `Games\PSP` in your user folder and a removable
   drive's `Games\PSP`.
     - The **i** beside them says what goes there.
@@ -104,7 +105,7 @@ The two state lines say this:
 ### Versions
 
 The version box in the header is a pill. A click opens the list of the PPSSPP builds you installed. A check mark
-shows the one in use. Pick another build to put it in use. A game starts in whichever build is in use. Every
+shows the one in use. Pick another build to put it in use. A game always starts in the build in use. Every
 build shares PPSSPP's memory stick, with your saves, settings and memory stick games.
 
 **Manage versions…** under the list opens the version manager. It has two parts:
@@ -113,13 +114,13 @@ build shares PPSSPP's memory stick, with your saves, settings and memory stick g
     - A check mark shows the one in use.
     - The one this version of the app installs is marked **Tested**.
     - **Use** puts the chosen build in use.
-    - **Delete** removes it. You cannot delete the one in use.
-    - **Add** (**Custom build**) takes a PPSSPP archive of your own, a `.zip` as PPSSPP's releases come. The app
-      does not check it.
+    - **Delete** removes it, but never the one in use.
+    - **Add** (**Custom build**) takes a PPSSPP archive of your own. It is a `.zip`, like PPSSPP's own releases.
+      The app does not check it.
 - **Download** gets other builds from GitHub.
     - **Refresh** asks GitHub which releases have a Windows x64 zip.
-    - **Download** fetches the chosen build. It checks it against the SHA-256 GitHub publishes for it, and puts it
-      beside the others.
+    - **Download** fetches the chosen build. It checks the build against the SHA-256 that GitHub publishes for it.
+      The build then sits beside the others.
     - **Use** then puts it in use.
 
 To go back to the app's own release, pick it in the version pill's list. You can also press **PPSSPP Install**. When
@@ -145,13 +146,12 @@ The app has a folder of its own, which it makes when it opens. You never choose 
 
 ### Your games
 
-The table lists every game found. For each game it shows the title and the ID, such as ULUS… or UCES…. Both come
-from the `PARAM.SFO` inside the image. The table also shows the game's kind, its file and its
+The table lists every game the app found. For each game it shows the title and the ID, such as ULUS… or UCES….
+Both come from the `PARAM.SFO` inside the image. The table also shows the game's kind, its file and its
 [screen setting](#screen-setting). There are two kinds of games:
 
-- **Disc images** in the game folders. The app reads an ISO or CSO for its title, ID and pictures. A **CHD** is
-  listed under its file name. The app does not look into this MAME archive format. PPSSPP plays
-  it the same.
+- **Disc images** in the game folders. The app reads an ISO or CSO for its title, ID and pictures. A **CHD** shows
+  its file name, because the app does not look into this MAME archive format. PPSSPP plays it the same.
 - **Memory stick games**, which are folders with the file `EBOOT.PBP`. They sit in the game folders and in
   `PSP\GAME` on PPSSPP's memory stick. PPSSPP keeps homebrew and installed games there. A game's update there is not
   a game to start. Its `PARAM.SFO` says category PG. PPSSPP lays the update over the disc game by itself.
@@ -165,13 +165,21 @@ question. A game that is running ends without saving.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk.
 
-1. A window first lists what would go, a row each with its size. That is the disc image, or a memory stick game's
-   own folder. It is also the game's old shortcut in Steam, when there is one.
-2. Every row is checked. Uncheck what you want to keep.
+1. A window first lists what it will delete. One row is the disc image, or a memory stick game's own folder, with its
+   size. Another is the game's old shortcut in Steam, when there is one.
+2. Every row starts checked. Uncheck what you want to keep.
 3. Press **Delete marked**. **Cancel** deletes nothing.
 
-The saves on the memory stick stay. The app will not delete some games, such as one at the top of a drive, or one in
-a folder that holds another game. The line under the tabs then says so. Delete such a game by hand.
+The saves on the memory stick stay.
+
+The app deletes a memory stick game together with its folder. So it will not delete a memory stick game in these
+places:
+
+- at the top of a drive
+- loose in the game folder itself
+- in a folder that also holds another game
+
+The line under the tabs then says so. Delete such a game by hand.
 
 The **i** under the list says in short what **Start game** and **Screen setting** do.
 
@@ -180,10 +188,11 @@ The **i** under the list says in short what **Start game** and **Screen setting*
 Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
 to Steam anymore. The shortcuts it made before keep working until you take them out.
 
-While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** is there. It asks
+While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** shows. It asks
 first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts
-in Steam. Steam keeps these files in memory. So Steam closes for the change, and starts again in the background when it
-was running.
+in Steam.
+
+Steam keeps these files in memory. So a running Steam closes for the change and then starts again.
 
 #### Screen setting
 
@@ -205,7 +214,7 @@ PPSSPP runs.
 
 #### Start game
 
-The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
+The **Start game** tab, beside **Your games**, is a button. Choose a game in the table and click it. The game starts
 directly in PPSSPP. It starts full screen in the [play mode](#the-play-mode), as [Win Game Loader](loader.md) starts it.
 PPSSPP's pause menu then has an **Exit** entry.
 
@@ -222,20 +231,21 @@ managers have the same keys.
 - The video goes to your **Videos** folder, where Windows keeps it.
 - Its name is the game's title with the date and the time, such as `Lumines 07-12-2026 21.14.05.mkv`.
 - The sound is what your default sound output plays. Other programs' sound is in the video too.
-- The recording stops by itself when the game ends, and the video is saved.
+- The recording stops by itself when the game ends, and the app saves the video.
 
 A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
 lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
-Start the game from Win Game Loader or with **Start game**. A game that PPSSPP opened from its own window cannot be recorded.
+Start the game from Win Game Loader or with **Start game**. The keys do not work for a game that you open
+from PPSSPP's own window.
 
 #### Take a screenshot
 
-**Alt+F11** saves a picture of the game that runs in your **Pictures** folder, named as a video is. It works with or
-without a recording.
+**Alt+F11** saves a picture of the game in your **Pictures** folder. It gets the same kind of name as a video. The key
+works with or without a recording.
 
-**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice says so when the last
-one is saved.
+**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice tells you when the app has
+saved the last one.
 
 ### Memory cards
 
@@ -246,7 +256,7 @@ A PSP game keeps each save as a folder on the memory stick, not on a card file. 
 - the save's title
 - its folder
 - its size
-- when it was last written
+- the date and time of its newest file
 
 Select a save to see its picture and what the game says is in it.
 
@@ -260,7 +270,7 @@ The app imports and deletes nothing while PPSSPP runs. Close PPSSPP first.
 
 ### View logs
 
-This tab shows everything the app said and did, with the time. The log holds these things:
+This tab shows everything the app said and did, with the time. The log holds, among other things:
 
 - PPSSPP installed or removed
 - what the app set up in PPSSPP
@@ -268,13 +278,27 @@ This tab shows everything the app said and did, with the time. The log holds the
 - every change to Steam
 - every error
 
-Every line has the same form: the time, `Logwatch`, the level, the app, the kind of line and the text. The kind is ACTION
-(what you pressed), CHANGE (a setting) or RESULT (what came of it).
+Every line has the same parts, in this order:
+
+- the time
+- `Logwatch`
+- the level
+- the app
+- the kind of line
+- the text
+
+These are the kinds:
+
+- START, when the app starts
+- ACTION, what you pressed
+- CHANGE, a setting
+- RESULT, what came of it
+- END, when the app closes
 
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\win-ppsspp.log`. The file turns over at 1 MB.
 The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
-tab. It also removes the three older files. The log holds what the app did. It holds nothing
-personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
+tab. It also removes the three older files. The log holds what the app did, and nothing personal. Every line writes
+your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
 
 Two buttons sit above the log. **Win PPSSPP Manager** shows the app's own log. **PPSSPP** shows what PPSSPP wrote
 while the last games ran. The [play mode](#the-play-mode) writes it to
@@ -290,8 +314,8 @@ Each game's part opens with these lines, written before the game starts:
 - the computer's name, its board and its BIOS
 - the processor, its threads and the version of Windows
 - the game and where it is
-- each controller, or a warning that none is connected
-- whether Steam started the game, with what it passed on about controllers
+- each controller, or a warning that there is none
+- whether Steam started the game, and what Steam passed on about controllers
 - each monitor with its graphics card and its mode, such as 1920x1080 at 60 Hz
 - the memory and page file left
 
@@ -341,8 +365,9 @@ window of the app.
 ## New PPSSPP releases
 
 Each version of the app holds one PPSSPP release, the one **PPSSPP Install** puts in. When the window opens, the app
-asks GitHub for PPSSPP's newest release. When that release is newer, the PPSSPP line's tooltip and the log say so,
-with a link to what is new. The app does not install it by itself, but the [version manager](#versions) can.
+asks GitHub for PPSSPP's newest release. That release may be newer than the app's. The tooltip of the **PPSSPP**
+line and the log then say so. They give the address of what is new. The app does not install it by itself, but the
+[version manager](#versions) can.
 
 A newer PPSSPP comes with a newer version of the app. You get it from the [portal](../portal.md). After you update
 the app, the tooltip and the log say so, and **PPSSPP Install** brings it.
@@ -373,20 +398,22 @@ start. So the play mode removes the last game's log first. The file is `ppsspp.l
 
 ### Recording
 
-The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
+The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`. That needs no administrator. A key that another
 program holds stays with that program. The app's log then says which key does nothing. The app finds PPSSPP's window
 by PPSSPP's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264` encodes
-it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of the
-default sound output. What ffmpeg says goes to `recording.log` beside the app's log.
+it there. So a recording takes no memory of the graphics card.
+
+The sound comes from Windows' own loopback of the default sound output. What ffmpeg says goes to `recording.log`
+beside the app's log.
 
 [Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
 manager.
 
 ### A game that is gone
 
-A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam
-then does not start PPSSPP. A window says which file is missing and what to do. The window closes by itself, so Steam sees
-the game end.
+A game may no longer be there. It was deleted, renamed or moved, or its drive is not in. An old shortcut in Steam
+then does not start PPSSPP. A window says which file is missing and what to do. The window closes by itself after a
+minute, so Steam sees the game end.
 
 ## What goes where
 
@@ -406,7 +433,10 @@ the game end.
 | The old shortcuts in Steam | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The covers an earlier version kept | `%LOCALAPPDATA%\bc250-windows-suite\win-ppsspp\covers` |
 
-Nothing goes in the registry. The app only reads Steam's folder there.
+Nothing goes in the registry. The app only reads these things there:
+
+- Steam's folder
+- for the emulator log, the board, its BIOS, the processor and the monitors
 
 ## Install and remove
 
@@ -429,8 +459,11 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the PPSSPP it installed. PPSSPP's memory stick always stays, with your saves, settings
-and memory stick games. Your games stay too. Win Game Loader then no longer starts your PSP games. Old
-shortcuts in Steam no longer start either. So press **Steam Clean up** first when it is there.
+and memory stick games. Your games stay too. Without `--purge`, the app's settings, the covers and all the logs stay.
+`--purge` removes them too.
+
+Without the app, Win Game Loader no longer starts your PSP games. Old shortcuts in Steam no longer start them either. So
+press **Steam Clean up** first when it is there.
 
 ## Disclaimer
 

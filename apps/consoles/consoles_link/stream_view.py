@@ -191,8 +191,6 @@ class StreamView(QOpenGLWidget):
         self.error: str | None = None
         self.shown = 0
         self.screen = "fit"                     # the stream settings' fit of the picture (letterbox)
-        self.age_max = self.age_sum = 0.0       # how old the pictures were when drawn, since figures() last read
-        self.age_count = 0
         self.setMinimumSize(320, 180)
         self.setMouseTracking(True)
         self.cursor_timer = QTimer(self)
@@ -222,16 +220,10 @@ class StreamView(QOpenGLWidget):
         if picture is not None and picture.shown:
             self.renderer.upload(picture)
             self.shown += 1
-            if picture.made:
-                age = time.perf_counter() - picture.made
-                self.age_max = max(self.age_max, age)
-                self.age_sum += age
-                self.age_count += 1
         ratio = self.devicePixelRatioF()
         self.renderer.paint(round(self.width() * ratio), round(self.height() * ratio), self.screen)
 
 
-BEAT_MS = 10                    # the window's own timer, to see how late it runs (a busy window draws and plays late)
 KEYS = "F11 full screen, Esc leaves it, M mutes, closing the window ends the stream"
 
 
@@ -266,34 +258,6 @@ class StreamWindow(QWidget):
         self.rate_timer.timeout.connect(self._show_rate)
         self.rate_timer.start(1000)
         self.detail = ""
-        self.late_max = 0.0                     # how late the window ran its timer, since figures() last read
-        self._beat = time.monotonic()
-        self.beat_timer = QTimer(self)
-        self.beat_timer.setTimerType(Qt.TimerType.PreciseTimer)
-        self.beat_timer.timeout.connect(self._on_beat)
-        self.beat_timer.start(BEAT_MS)
-
-    def _on_beat(self) -> None:
-        now = time.monotonic()
-        self.late_max = max(self.late_max, now - self._beat - BEAT_MS / 1000)
-        self._beat = now
-
-    def figures(self) -> dict:
-        """For the statistics file, from its thread: pictures shown and skipped, their age when drawn, how late the
-        window ran, and the sound buffer; the maxima start again."""
-        view, slot = self.view, self.slot
-        figures = {"shown": view.shown, "replaced": slot.replaced, "age_max": view.age_max,
-                   "age_sum": view.age_sum, "age_count": view.age_count, "late_max": self.late_max,
-                   "muted": self.sound.muted}
-        view.age_max = view.age_sum = 0.0
-        view.age_count = 0
-        self.late_max = 0.0
-        buffer = self.sound.buffer
-        if buffer is not None:
-            figures.update(sound_buffered_ms=buffer.ms(buffer.buffered),
-                           sound_silence_ms=buffer.ms(buffer.silence_bytes),
-                           sound_dropped_ms=buffer.ms(buffer.dropped_bytes))
-        return figures
 
     def deliver(self, picture: Picture) -> None:
         """From the stream's thread: the newest picture."""
@@ -365,7 +329,6 @@ class StreamWindow(QWidget):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.rate_timer.stop()
-        self.beat_timer.stop()
         self.sound.stop()
         self.on_close()
         super().closeEvent(event)

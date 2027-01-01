@@ -1,3 +1,11 @@
+Changelog: 01-01-2027 18:10:43
+
+Fixed. Some text of the app's wiki chapter, its window, its log lines and its installer is rewritten in short, plain
+sentences. No label is renamed. Corrected: the installer and the wiki did not say that --purge also removes the app's
+log, and the installer did not say that an uninstall without --purge keeps the log. Nothing the app does has changed.
+One test changed with its text: test_peer.py reads the new line for a stream that the XBOX ends. The text check now
+knows the names Nagi and amdgpu-wddm.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

@@ -92,13 +92,13 @@ def check(state_dir: Path | None = None) -> GateResult:
     phase = cfg.get("PHASE", "control")
     if phase != "bisect" or not new:
         result.reasons = [
-            f"The test of the new cores hasn't started yet (phase: {phase}). The test first runs the control on the "
-            "stock cores. Then the unlock is turned on, and only then the new cores are tested."]
+            f"The test of the new cores hasn't started yet. Its phase is {phase}. First the control runs on the "
+            "stock cores. Then you turn on the core unlock. Only after that does the test run on the new cores."]
         return result
 
     if pending.is_file() and pending.stat().st_size:
         result.reasons = ["An attempt is still marked as in progress. Restart and let that run finish. Until then the "
-                          "results don't accept the unlock."]
+                          "results don't accept the core unlock."]
         return result
 
     try:
@@ -112,11 +112,11 @@ def check(state_dir: Path | None = None) -> GateResult:
     control = outcomes("control")
     if any(o != PASS for o in control):
         result.reasons = [
-            "The control failed. It runs on the 6 stock cores, before the unlock. The board, power, heat or the load "
-            "tool is at fault, so the results say nothing about the new cores. Fix that first."]
+            "The control failed. It runs on the 6 stock cores, before the core unlock. The board, power, heat or the "
+            "load tool is at fault, so the results say nothing about the new cores. Fix that first."]
         return result
     if not control:
-        result.reasons = ["No control result is recorded."]
+        result.reasons = ["The results have no control result."]
         return result
 
     items = ["post-control", *(f"core{c}" for c in new)]
@@ -126,14 +126,14 @@ def check(state_dir: Path | None = None) -> GateResult:
     failed = {it: outcomes(it) for it in items if any(o != PASS for o in outcomes(it))}
     if "post-control" in failed:
         result.reasons = [
-            "POST-CONTROL failed. A stock core fails after the unlock. It destabilizes the whole chip on this board. "
-            "Turn the board fully off to revert, and don't keep it."]
+            "POST-CONTROL failed. A stock core fails after the core unlock. It destabilizes the whole chip on this "
+            "board. Turn the board fully off to revert, and don't keep it."]
         return result
     if failed:
         lines = [f"{it}: {' '.join(o)} ({verdict(o).upper()})" for it, o in failed.items()]
         result.reasons = [
-            "Not every new-core item passed. The unlock can only turn on ALL cores. So with one failing item, don't "
-            "keep the unlock. Turn the board fully off to revert.", *lines]
+            "Not every new-core item passed. The core unlock can only turn on ALL cores. So with one failing item, "
+            "don't keep it. Turn the board fully off to revert.", *lines]
         if any(verdict(o) == "random" for o in failed.values()):
             result.reasons.append("Random failures point to power or heat rather than bad silicon. Improve cooling and "
                                   "retest from the start.")

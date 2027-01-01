@@ -141,7 +141,7 @@ def test_a_line_is_ignored_and_recorded_again(board):
     page.open_line(0).actions()[-1].trigger()
     entry, = ignored.read(window.ignored_file)
     assert (entry.why, entry.level, entry.name, entry.text) == (ignored.FALSE, ERROR, "python.exe", "Application Error 1000")
-    assert board.told == [control.CHANGED] and window.said == "False positive: the line is skipped from now on."
+    assert board.told == [control.CHANGED] and window.said == "False positive. The line is skipped from now on."
     places.skipped().write_text(json.dumps({entry.key: 12}))
     window.open_page(IGNORED)
     row = [window.ignored_table.item(0, x).text() for x in range(1, 6)]

@@ -30,13 +30,13 @@ def removal_items(game: Game, chosen: list[Path], found: list[Game], in_steam: b
     is never offered. The saves stay."""
     folder = game.folder
     if folder.parent == folder:
-        return [], f"{game.title} is at the top of {folder}: delete its files by hand."
+        return [], f"{game.title} is at the top of {folder}. Delete its files by hand."
     for place in chosen:
         if place == folder or folder in place.parents:
-            return [], f"{game.title} is in {folder.name}, one of the app's game folders itself: delete its files by hand."
+            return [], f"{game.title} sits directly in {folder.name}, one of the app's game folders. Delete its files by hand."
     for other in found:
         if other.eboot != game.eboot and folder in other.eboot.parents:
-            return [], f"{folder.name} holds another game too ({other.title}): delete {game.title}'s files by hand."
+            return [], f"{folder.name} also holds another game, {other.title}. Delete {game.title}'s files by hand."
     items = [keep.Item(str(folder), f"{folder.name} (the game's folder)", (folder,))]
     if in_steam:
         items.append(keep.Item(STEAM_ITEM, "Its shortcut in Steam"))

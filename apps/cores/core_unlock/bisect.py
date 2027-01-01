@@ -2,36 +2,36 @@
 """win-core-unlock test - finds out whether the BC-250's 2 switched-off CPU cores are healthy before you trust or keep
 the 8-core unlock.
 
-The unlock can only turn on all 8 cores or none. So unlike a test of the GPU's compute units, the test can't turn on
-one core at a time. It isolates the cores under test after the unlock instead.
+The core unlock can only turn on all 8 cores or none. So unlike a test of the GPU's compute units, the test can't turn
+on one core at a time. It isolates the cores under test after the core unlock instead.
 
-  control       before the unlock, on the 6 stock cores. A load that checks its own results on all stock cores. If
+  control       before the core unlock, on the 6 stock cores. A load that checks its own results on all stock cores. If
                 the control fails, the board, power, heat or the load tool is at fault, and the new cores' verdicts
                 can't blame your cores.
-  post-control  after the unlock. The same pinned load on a stock core. It separates "the unlock destabilizes the
-                whole chip" from "a new core is bad".
+  post-control  after the core unlock. The same pinned load on a stock core. It separates "the core unlock
+                destabilizes the whole chip" from "a new core is bad".
   coreN         each new core on its own. The load is pinned to only its 2 threads.
   combined      both new cores together. They draw more power at the same voltage.
 
 Every item runs several rounds, and the rounds are interleaved. By default each attempt gets a start of its own. Warm
-restarts keep the unlock, so that costs nothing. The test finds failures in three ways. It reads Windows' hardware
-error events (WHEA). stress-ng --verify reports wrong results, so they count and not only crashes. The next run
-records a full crash.
+restarts keep the core unlock, so that costs nothing. The test finds failures in three ways. It reads Windows'
+hardware error events (WHEA). stress-ng --verify reports wrong results, so not only crashes count. After a full crash,
+the next run asks what happened and records it.
 
 For a longer, harsher burn-in there is an optional extra, off by default:
   --load prime95|both  also run Prime95's self-checking torture test, or run it instead. Small in-place FFTs are the
                        heaviest AVX/FMA load this chip will ever see. Prime95 checks every result, so it catches
                        silent miscalculation that stress-ng misses.
 
-Verdict per core: "fails every time" = likely a genuinely bad core. "Random" = more likely power, heat or the unlock
-itself. The unlock is all-or-nothing. So with ONE bad core, don't use the unlock at all. Turn the board fully off
-once to revert, and don't install it.
+Each core gets a verdict. "Fails every time" means that the core is likely bad. "Random" points more to power, heat or
+the core unlock itself. The core unlock is all-or-nothing. So with ONE bad core, don't use it at all. Turn the board
+fully off once to revert, and don't install it.
 
-The test refuses boards whose presence mask isn't the usual 0x77. A different mask suggests a real harvest of
-defective silicon.
+The test refuses boards whose presence mask isn't the usual 0x77. A different mask suggests that the cores were
+switched off for a real defect.
 
-Run it from Win Core Unlock's window, which turns the unlock on and off. The window asks Windows for an administrator
-only for that.
+Run it from Win Core Unlock's window, which turns the core unlock on and off. The window asks Windows for an
+administrator only for that and for the status of bc250acpi.efi.
 
 Usage: python -m core_unlock --bisect [options]
   -t, --time SECS       CPU load per attempt (default 600, minimum 60)
@@ -40,9 +40,9 @@ Usage: python -m core_unlock --bisect [options]
       --same-boot       don't restart between attempts (faster, less isolation)
       --auto            don't ask anything, and restart after each attempt by itself
       --only ITEM       run only the attempts of one item, for example post-control
-      --scan            read the cores and what a run needs, then exit. It writes nothing.
+      --scan            read the cores and what a run needs, then exit. It changes nothing.
       --mask MASK       the presence mask bc250acpi.efi read at this start, for --scan and the control
-      --unlocked        record that the window turned on the unlock: the next start brings the new cores up
+      --unlocked        record that the window turned on the core unlock. The next start brings the new cores up.
       --status          show the results so far and write the report, then exit
       --reset           delete the results and start over
   -V, --version         show the version
@@ -241,8 +241,8 @@ class Script:
                     progress.verdict(attempts, f"core{c}"), "  ..  "))
         self.say(" " * 8 + "".join(f" {cell}" for cell in cells))
         self.say("")
-        self.say("Legend: ## stock core  >> testing now  ok passed every round  xx fails every time  ?? random  "
-                 ".. not tested yet")
+        self.say("Legend: ## stock core  >> testing now  ok passed every round so far  "
+                 "xx failed every round so far  ?? random  .. not tested yet")
 
     # ---- the summary
     def item_loads(self, item: str) -> str:
@@ -326,14 +326,15 @@ class Script:
             self.say(f"- The control ran {ctrl_tries} round(s), fewer than the current {self.run.rounds}. It finished "
                      "before you raised the rounds. It still passed, but with less evidence than the other items.")
         if ctrl_fail:
-            self.say("- The CONTROL failed on the 6 stock cores, before any unlock. The board, power, heat or the load "
-                     "tool is at fault. Fix that first. Until then the results say nothing about the new cores.")
+            self.say("- The CONTROL failed on the 6 stock cores, before any core unlock. The board, power, heat or the "
+                     "load tool is at fault. Fix that first. Until then the results say nothing about the new cores.")
         if postctrl_fail:
-            self.say("- POST-CONTROL failed. A stock core fails after the unlock. It destabilizes the whole chip on "
-                     "this board, or power or heat changed. Turn the board fully off to revert, and don't keep it.")
+            self.say("- POST-CONTROL failed. A stock core fails after the core unlock. It destabilizes the whole "
+                     "chip on this board, or power or heat changed. Turn the board fully off to revert, and don't "
+                     "keep it.")
         if consistent and not ctrl_fail and not postctrl_fail:
-            self.say(f"- Fail every time: {' '.join(consistent)}. This looks like genuinely bad silicon. The unlock "
-                     "can only turn on ALL cores. So with a single bad core, don't use the unlock at all. Turn the "
+            self.say(f"- Fail every time: {' '.join(consistent)}. This looks like genuinely bad silicon. The core "
+                     "unlock can only turn on ALL cores. So with a single bad core, don't use it at all. Turn the "
                      "board fully off to revert, and don't install it.")
         if random:
             self.say(f"- Fail at random: {' '.join(random)}. A bad core normally fails every time, so this points to "
@@ -344,8 +345,9 @@ class Script:
         if done_n < total:
             self.say(f"- {done_n} of {total} attempts done. Run the test again to continue.")
         elif phase == "bisect" and not (ctrl_fail or postctrl_fail or consistent or random):
-            self.say("- Every new core passed every round, alone and combined. The unlock looks safe on this board. "
-                     "To keep it, Install it in the window. bc250acpi.efi then turns all 8 cores on at every start.")
+            self.say("- Every new core passed every round, alone and combined. The core unlock looks safe on this "
+                     "board. To keep it, choose Install in the window. bc250acpi.efi then turns all 8 cores on "
+                     "at every start.")
 
     def write_report(self, phase: str, base: list[int], new: list[int]) -> None:
         """The report and every raw file of the run in a folder on the Desktop, for easy sharing."""
@@ -584,12 +586,13 @@ class Script:
             self.cfg_set("BASE_THREADS", str(len(self.cores) or os.cpu_count() or 0))
             self.cfg_set("PHASE", "unlock-pending")
             self.ev("unlocked")
-            self.say("The unlock is on. Do a warm restart to bring the cores up.")
+            self.say("The core unlock is on. Do a warm restart to bring the cores up.")
             return 0
 
         # ---- preflight
         if not self.cores:
-            self.die("Windows gave no core of its threads, so the test can't pin its load. The script stops.")
+            self.die("The test could not read which core each thread is on, so it can't pin its load. The test "
+                     "stops.")
         if run.load_tool in ("stress-ng", "both"):
             self.stress_bin = self.find("stress-ng.exe")
             if not self.stress_bin and run.mode != "scan":
@@ -603,7 +606,7 @@ class Script:
         mask = run.scan_mask.lower()
 
         if run.mode == "scan":
-            self.hdr("Scan (reads only, writes nothing)")
+            self.hdr("Scan (reads only, changes nothing)")
             self.say(f"Presence mask: {mask or 'not read'}   Threads online: {threads_now}   "
                      f"Cores online: {' '.join(map(str, online))}")
             self.say(f"stress-ng: {private(self.find('stress-ng.exe')) or 'not found'}")
@@ -651,12 +654,12 @@ class Script:
         # ---- the phases
         if phase == "control":
             if mask == UNLOCKED_MASK or threads_now >= 2 * cpu.CORE_COUNT:
-                self.die("all 8 cores are already on, so an unlock is active. The control must run on the 6 stock "
+                self.die("all 8 cores are already on, so a core unlock is active. The control must run on the 6 stock "
                          "cores. Turn the board fully off once, then run this again.")
             if mask and mask != STOCK_MASK:
                 self.die(f"the core presence mask is {mask}, not the usual 0x77. On this board the switched-off "
-                         "cores were very likely fused off for real defects. Not unlocking, so there is nothing to "
-                         "test.")
+                         "cores were very likely fused off for real defects. The test doesn't offer the core "
+                         "unlock here, so there is nothing to test.")
             if not base:
                 base = online
                 self.cfg_set("BASE_CORES", " ".join(map(str, base)))
@@ -666,15 +669,15 @@ class Script:
             if threads_now > base_threads:
                 new = [c for c in online if c not in base]
                 if not new:
-                    self.die("more threads are online, but no new cores were found. The topology is unclear, so "
-                             "the script stops.")
+                    self.die("more threads are online, but no new cores were found. It is unclear which cores are "
+                             "new, so the test stops.")
                 self.cfg_set("NEW_CORES", " ".join(map(str, new)))
                 self.cfg_set("PHASE", "bisect")
                 phase = "bisect"
-                self.say(f"The unlock took effect. New cores detected: {' '.join(map(str, new))} ({threads_now} "
+                self.say(f"The core unlock took effect. New cores detected: {' '.join(map(str, new))} ({threads_now} "
                          "threads online).")
             else:
-                self.say("The unlock did not come up. A full power off reverts it. The window offers it again.")
+                self.say("The core unlock did not come up. A full power off reverts it. The window offers it again.")
                 self.cfg_set("PHASE", "control")
                 phase = "control"
 
@@ -729,8 +732,8 @@ class Script:
         # ---- safety checks
         if not run.same_boot and self.lastboot.is_file() and self.lastboot.read_text().strip() == self.boot:
             self.say("")
-            self.say("An attempt already ran in this start. Do a warm restart, which keeps the unlock. Then run the "
-                     f"test again, or use --same-boot. Next: round {nxt[0]}, {nxt[1]}.")
+            self.say("An attempt already ran in this start. Do a warm restart, which keeps the core unlock. Then run "
+                     f"the test again, or use --same-boot. Next: round {nxt[0]}, {nxt[1]}.")
             self.ev("restart-first")
             if run.auto:
                 self.say("Restarting by itself (--auto)...")
@@ -738,12 +741,12 @@ class Script:
             return 0
         if phase == "bisect" and threads_now < 2 * cpu.CORE_COUNT:
             self.die(f"the phase is 'bisect', but only {threads_now} threads are online. A full power off reverted "
-                     "the unlock. Turn it on again in the window, and restart.")
+                     "the core unlock. Turn it on again in the window, and restart.")
         warnings = []
         busy = cpu.busy_threads()
         if busy > 1:
-            warnings.append(f"The system is busy ({busy} threads at full load). Background work on the tested cores "
-                            "muddies the result.")
+            warnings.append(f"The system is busy, with {busy} threads at full load. Background work on the "
+                            "tested cores muddies the result.")
         if warnings:
             self.hdr("Before you start")
             for warning in warnings:
@@ -752,7 +755,7 @@ class Script:
                 return 0
         self.say("")
         self.say("WARNING: a genuinely bad core can freeze the system or corrupt data under load.")
-        self.say("Save your work. After a freeze, restart and run the test again. It then records the crash.")
+        self.say("Save your work. After a freeze, restart and run the test again. It then asks what happened.")
         cpu.keep_awake(True)
         self.stop_file.unlink(missing_ok=True)
 
@@ -781,7 +784,7 @@ class Script:
             if not run.same_boot:
                 self.say("")
                 self.say(f"Next: round {nxt[0]}, {nxt[1]}. Each attempt needs a start of its own.")
-                self.say("Do a WARM restart and don't power off. A full power off reverts the unlock.")
+                self.say("Do a WARM restart and don't power off. A full power off reverts the core unlock.")
                 self.ev("next", nxt[0], nxt[1])
                 if run.auto:
                     self.say("Restarting by itself to continue (--auto)...")
@@ -792,7 +795,7 @@ class Script:
         self.ev("finished")
         if not run.only:
             self.write_report(phase, base, new)
-        self.say("Done. A full power off reverts the unlock to the 6 stock cores, until it is installed.")
+        self.say("Done. Until you install the core unlock, a full power off brings back the 6 stock cores.")
         return 0
 
     def offer_unlock(self, phase: str, base: list[int], new: list[int]) -> int:
@@ -802,11 +805,12 @@ class Script:
         self.summary(phase, base, new)
         if fails:
             self.say("")
-            self.say("The control failed. Fix the board, power or heat first. The test doesn't offer the unlock.")
+            self.say("The control failed. Fix the board, power or heat first. The test doesn't offer the core unlock.")
             return 1
         self.hdr("Control passed - ready to unlock")
-        self.say("The next step turns on the unlock: the switch cores.on for bc250acpi.efi. It takes effect at the "
-                 "next start. The window removes the switch after that start, so a full power off reverts it.")
+        self.say("The next step turns on the core unlock. It creates the file cores.on for bc250acpi.efi. The core "
+                 "unlock takes effect at the next start. The window deletes the file after that start, so a full "
+                 "power off reverts it.")
         self.ev("offer-unlock")
         return 0
 

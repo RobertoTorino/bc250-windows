@@ -149,13 +149,13 @@ def run_compare(left: Path, right: Path, *, use_hash: bool = False,
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Compare two extracted PKG outputs quickly.")
-    parser.add_argument("left", type=Path, help="First extraction folder (e.g., pkgxtractor output)")
-    parser.add_argument("right", type=Path, help="Second extraction folder (e.g., LibOrbisPkg output)")
-    parser.add_argument("--hash", action="store_true", help="Also compare SHA-256 for common files")
+    parser = argparse.ArgumentParser(description="Compare two folders with an extracted package.")
+    parser.add_argument("left", type=Path, help="First extraction folder, such as pkgxtractor's output")
+    parser.add_argument("right", type=Path, help="Second extraction folder, such as LibOrbisPkg's output")
+    parser.add_argument("--hash", action="store_true", help="Also compare the SHA-256 of the files both folders have")
     parser.add_argument("--left-filelist", type=Path, default=None)
     parser.add_argument("--right-filelist", type=Path, default=None)
-    parser.add_argument("--json-out", type=Path, default=None, help="Optional JSON report output path")
+    parser.add_argument("--json-out", type=Path, default=None, help="Where to write a JSON report (optional)")
     args = parser.parse_args(argv)
     try:
         run_compare(args.left, args.right, use_hash=args.hash, left_filelist=args.left_filelist,

@@ -99,7 +99,7 @@ def collect(history: History | None, home: Path = Path.home(), reports: Path | N
     cus = history.latest_config("cus") if history else None
     items["cus"] = (Item(f"{cus[0]}/{MAX_CUS}", GREY, f"Compute units routed, out of the {MAX_CUS} on the die. "
                          f"Stock is 24, so this is {_vs_stock(cus[0], 24)}.\nFrom test 21 or 42, run {cus[1]}.")
-                    if cus else Item("—", GREY, "Run test 21 on the GPU and graphics page, or the benchmark, to see "
+                    if cus else Item("—", GREY, "Run test 21 in the category GPU and graphics, or the benchmark, to see "
                                      "the CU count."))
 
     live = hardware.cpu_topology() if topology is False else topology
@@ -114,7 +114,7 @@ def collect(history: History | None, home: Path = Path.home(), reports: Path | N
     for key, value, top, stock, what in (("cores", cores, MAX_CORES, 6, "Physical CPU cores"),
                                          ("threads", threads, MAX_THREADS, 12, "CPU threads")):
         if value is None:
-            items[key] = Item("—", GREY, "Run test 25 on the CPU and firmware page to see this.")
+            items[key] = Item("—", GREY, "Run test 25 in the category CPU and firmware to see this.")
         else:
             items[key] = Item(f"{value}/{top}", GREY, f"{what} active, out of the {top} on the die. Stock is "
                               f"{stock}, so this is {_vs_stock(value, stock)}. {source}".strip())
@@ -130,7 +130,7 @@ def collect(history: History | None, home: Path = Path.home(), reports: Path | N
                 found = None
         items[key] = (Item(f"{found[0]:.0f} Mbps", GREY, f"{label} speed of the latest internet speed test "
                            f"(test 44), {found[1]}.") if found
-                      else Item("—", GREY, "Run the internet speed test, test 44 on the Network page."))
+                      else Item("—", GREY, "Run the internet speed test, test 44 in the category Network."))
 
     number = hardware.system_drive_number(hardware.windows_root()) if system is False else system
     found = [d for d in (hardware.drives() if drives is None else drives) if d.number == number and d.size]
@@ -161,7 +161,7 @@ def collect(history: History | None, home: Path = Path.home(), reports: Path | N
             tip += f"\nSources: {sources:.0f}"
         items["pkgs"] = Item(f"{total[0]:.0f}", GREY, tip)
     else:
-        items["pkgs"] = Item("—", GREY, "Run test 45 on the Updates page to count the installed programs.")
+        items["pkgs"] = Item("—", GREY, "Run test 45 in the category Updates to count the installed programs.")
     return items
 
 

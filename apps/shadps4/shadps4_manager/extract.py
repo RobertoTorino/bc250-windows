@@ -150,13 +150,24 @@ def listed(folders: list[Path], depth: int = 5) -> list[Package]:
     return sorted(found.values(), key=lambda p: (ORDER[p.category], (p.title or p.path.name).casefold(), str(p.path)))
 
 
+def incomplete(folder: Path) -> bool:
+    """Whether files failed when this folder was unpacked: unpack() left ERRORS in it."""
+    try:
+        return (folder / ERRORS).is_file()
+    except OSError:
+        return False
+
+
 def is_unpacked(package: Package, unpacked: dict[str, Path]) -> bool:
     """Whether the game of a package (gd) is in *unpacked* (title ID: its game's folder), or the game of an update
-    (gp) has that version of it beside it."""
+    (gp) has that version of it beside it. One that misses files is not: it can be unpacked again."""
     game = unpacked.get(package.title_id)
     if game is None:
         return False
-    return package.category == "gd" or bool(package.version and _version(update_folder(game)) == package.version)
+    if package.category == "gd":
+        return not incomplete(game)
+    update = update_folder(game)
+    return bool(package.version and _version(update) == package.version) and not incomplete(update)
 
 
 def waiting(folders: list[Path], unpacked: dict[str, Path], depth: int = 5) -> list[Package]:
@@ -168,10 +179,13 @@ def waiting(folders: list[Path], unpacked: dict[str, Path], depth: int = 5) -> l
 def place(package: Package, unpacked: dict[str, Path]) -> tuple[Path, Path | None]:
     """Where a waiting package goes: (the folder it is unpacked into, its game's folder for an update beside it, else
     None). A game goes into a folder named by its title ID beside the package; an update beside its game, wherever
-    that is; an update without its game is a game of its own (a game with its update in it says gp too)."""
-    game = unpacked.get(package.title_id) if package.category == "gp" else None
-    if game is not None:
+    that is; an update without its game is a game of its own (a game with its update in it says gp too). A game that
+    misses files goes into its own folder again, whatever its name."""
+    game = unpacked.get(package.title_id)
+    if game is not None and package.category == "gp":
         return update_folder(game), game
+    if game is not None and incomplete(game):
+        return game, None
     return package.path.parent / sanitize_folder_name(package.title_id or "unknown_title"), None
 
 
@@ -209,20 +223,24 @@ def target(output_root: Path, package: Package, beside: Path | None = None) -> t
 
 def unpack(package: Package, output_root: Path, replace_update: bool = False, progress: Progress = lambda d, t: None,
            log: Callable[[str], None] = lambda line: None, beside: Path | None = None,
-           stop: Callable[[], bool] = lambda: False) -> tuple[Path, int, int]:
+           stop: Callable[[], bool] = lambda: False, into: Path | None = None) -> tuple[Path, int, int]:
     """Unpack *package* into its folder in *output_root* (target). Returns (the folder, the files written, the files
     that failed); ExtractError when nothing could be unpacked, the folder is taken, or a replaced update failed (the
     old one then stays). *log* gets what the BC250 app's window logs, without a line per file. *stop* is asked before
-    each file: on a yes the folder made here goes again, and Stopped is raised."""
-    final, update = target(output_root, package, beside)
+    each file: on a yes the folder made here goes again, and Stopped is raised. A folder that misses files (incomplete)
+    is replaced too, once every file was written. *into* is a game's own folder, when place() gives another name than
+    its title ID."""
+    final, update = (into, False) if into is not None else target(output_root, package, beside)
     folder = final
     if has_entries(final):
-        if not (update and replace_update and final.is_dir()):
-            raise ExtractError(f"{final.name} is in {output_root.name or output_root} already: the app never writes "
+        again = incomplete(final)
+        if not ((again or (update and replace_update)) and final.is_dir()):
+            raise ExtractError(f"{final.name} is in {output_root.name or output_root} already. The app never writes "
                                "over a folder that is there.")
-        folder = final.with_name(f".{final.name}.new")  # the new update first, beside the old one
+        folder = final.with_name(f".{final.name}.new")  # the new one first, beside the old one
         shutil.rmtree(folder, ignore_errors=True)
-        log(f"Replacing the update in {final}. The new one goes into {folder.name} first.")
+        log(f"{final} misses files. The app unpacks the package again, into {folder.name} first." if again else
+            f"Replacing the update in {final}. The new one goes into {folder.name} first.")
     elif update:
         log(f"An update for the game in {final.with_name(final.name.removesuffix('-UPDATE'))}. It goes into "
             f"{final.name}, which shadPS4 lays over the game.")
@@ -272,12 +290,18 @@ def unpack(package: Package, output_root: Path, replace_update: bool = False, pr
     if folder != final:
         if errors:
             shutil.rmtree(folder, ignore_errors=True)
-            raise ExtractError(f"The new update could not be extracted, because {len(errors)} file(s) failed. The "
-                               f"update in {final.name} stays as it was.")
+            raise ExtractError(f"{package.path.name} could not be extracted, because {len(errors)} file(s) failed. "
+                               f"{final.name} stays as it was.")
         old = final.with_name(f".{final.name}.old")
         shutil.rmtree(old, ignore_errors=True)
-        final.rename(old)
-        folder.rename(final)
+        try:
+            final.rename(old)
+            folder.rename(final)
+        except OSError as error:                        # a file in use: the old one back in its place
+            if old.exists() and not final.exists():
+                old.rename(final)
+            shutil.rmtree(folder, ignore_errors=True)
+            raise ExtractError(f"{final.name} could not be replaced: {error.strerror or error}") from error
         shutil.rmtree(old, ignore_errors=True)
-        log(f"The new update replaced the old one in {final}.")
+        log(f"The new files replaced the old ones in {final}.")
     return final, written, len(errors)

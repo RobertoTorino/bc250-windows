@@ -40,7 +40,7 @@ def test_a_round(log, window):  # noqa: F811
     window.quiz.toggle_mute()
     window.quiz.toggle_mute()
     lines = log()
-    assert lines[0] == line("ACTION", "A round: PS1") and "The round is over: score " in lines[1]
+    assert lines[0] == line("ACTION", "A round: PS1") and "The round is over. Score " in lines[1]
     assert lines[2:] == [line("CHANGE", "Music: off"), line("CHANGE", "Music: on")]
 
 

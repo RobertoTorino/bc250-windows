@@ -138,7 +138,7 @@ def test_the_account_window(qapp, tmp_path):
     dialog = RpcnDialog(home, connect=fake.connect, running=lambda: running[0])
     assert (dialog.server.text(), dialog.npid.text(), dialog.token.text()) == ("np.rpcs3.net", "Player_1",
                                                                               "0123456789ABCDEF")
-    assert dialog.password.text() == "" and "unchanged" in dialog.password.placeholderText()   # derived: not shown
+    assert dialog.password.text() == "" and "Unchanged" in dialog.password.placeholderText()   # derived: not shown
     assert not dialog.use.isChecked() and dialog.try_button.isEnabled() and not dialog.create_button.isEnabled()
 
     def wait():

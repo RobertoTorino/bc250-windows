@@ -1,3 +1,17 @@
+Changelog: 01-01-2027 18:12:19
+
+Fixed. The text of the app's window, the test's messages and help, the README and the wiki chapter is rewritten in
+short, plain sentences. It says "core unlock" in most places where it said "unlock". The questions that lead to Windows'
+administrator prompt end with the line about it. No label is renamed. Corrected: the scan was said to write nothing, but
+it writes a log, so the text now says that it changes nothing. A core was said to have passed or failed every round, but
+the window and the map show that after the first round already, so they now say "so far". The wiki's list of what asks for
+an administrator left out Status and the removal of cores.on after the unlock, and the help said that only the unlock does.
+The help, the test and the wiki said that a crash is recorded after a freeze, but the test asks what happened first. The
+question before the new cores' test said that the window turns the cores on again after a freeze, but you choose Unlock
+for that. Report's tooltip said that it writes a text file, but it makes a folder on the Desktop. Status named the SMU
+where the wiki names the CPU, and now both say CPU. Nothing the app does has changed. Changed tests: test_bisect.py,
+test_gate.py, test_main_window.py and test_app_log.py, for the new wording.
+
 Changelog: 01-01-2027 15:22:19
 
 Added. The app reads the CPU's temperature from the board's GPU driver itself, without the driver's tool `bc250kmd_cli.exe`.

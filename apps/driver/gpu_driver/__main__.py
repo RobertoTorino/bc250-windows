@@ -18,10 +18,10 @@ from .main_window import MainWindow
 def main() -> int:
     parser = argparse.ArgumentParser(prog="gpu_driver", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
-    parser.add_argument("--game-logs", metavar="MINUTES", help="turn the driver's game logs on for so many minutes, or "
-                        "off with 0; the window starts this as administrator")
+    parser.add_argument("--game-logs", metavar="MINUTES", help="turn the driver's game logs on for this many "
+                        "minutes, or off with 0. The window starts this as administrator")
     parser.add_argument("--driver-setting", nargs=2, metavar=("SETTING", "VALUE"), help="change one setting of the "
-                        "driver, or put the last change back with undo last; the window starts this as administrator")
+                        "driver. 'undo last' undoes the last change. The window starts this as administrator")
     args, qt_args = parser.parse_known_args()
     if args.game_logs is not None:
         applog.setup(APP_ID, private=True)

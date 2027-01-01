@@ -23,9 +23,10 @@ from . import INFO, __version__
 from .garbage import NOTIFY_FROM, Garbage, find, remove, size_text
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/garbage/"
-ABOUT = ("Finds the files on this machine that nobody needs again: crash dumps, error reports, old temporary files, "
-         "caches that fill up and the Recycle Bin.<br><br>Uncheck what you want to keep. <b>Delete</b> asks first, then "
-         "empties the checked places. The folders stay. An hourly check tells you when there is 1 GB of garbage or more."
+ABOUT = ("Finds the files on this machine that nobody needs again. They are crash dumps, error reports, old temporary "
+         "files, caches that fill up and the Recycle Bin.<br><br>Uncheck what you want to keep. <b>Delete</b> asks first. "
+         "Then it empties the checked places. The folders stay.<br><br>An hourly check tells you when there is 1 GB of "
+         "garbage or more."
          f"<br><br>Version {__version__}. License: GPL-3.0-or-later.")
 HINT = "Uncheck a place to keep it. Delete asks first."
 CLEAN = "No place holds 1 MB of garbage or more."

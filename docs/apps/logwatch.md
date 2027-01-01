@@ -16,13 +16,18 @@
     approval. Windows asks again at each update of the app, so the service gets the new version too. The service stays
     after a restart or a power off. The app writes nothing to the BIOS, the CMOS or the EFI partition. Uninstalling the app removes the service.
 
-Logwatch Manager keeps the logs of the GPU driver, Windows, the suite's apps and the games of the **AMD BC-250** on the
-disk, and searches them at once. After a freeze or a crash you can still read what happened just before it.
+Logwatch Manager keeps a record of what happens on your **AMD BC-250**. After a freeze or a crash, you can still read
+what happened just before it. The app keeps these logs on the disk, and searches them all at once:
+
+- the GPU driver's log
+- Windows' logs
+- the logs of the suite's apps
+- the logs of the games
 
 It has two parts:
 
 - **Logwatch Service** records. It runs in the background from the start of Windows.
-- **Logwatch Manager** is the window. It searches what was recorded.
+- **Logwatch Manager** is the window. It searches what the service recorded.
 
 ## Install
 
@@ -45,7 +50,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | `--uninstall` | Removes the app and Logwatch Service, and keeps the settings and the logs |
 | `--uninstall --purge` | Also removes the settings and the logs |
 
-While the service is there, uninstalling asks for an administrator. When you refuse, everything stays.
+While the service is there, Windows asks for an administrator when you remove the app. If you refuse, everything stays.
 
 ## Files
 
@@ -54,12 +59,12 @@ While the service is there, uninstalling asks for an administrator. When you ref
 | `%LOCALAPPDATA%\bc250-windows-suite\win-logwatch\app\` | The program, `Logwatch-Manager.exe` |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-logwatch\win-logwatch.log` | The app's own log |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-logwatch\windows.log` | What the helper saw of the windows, the screen and the devices |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-logwatch\screens.json` | The last description each screen gave of itself, to see the difference after a restart |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-logwatch\screens.json` | The last description each screen gave of itself. The helper compares it with the new one after a restart |
 | `%APPDATA%\bc250-windows-suite\win-logwatch.ini` | The settings |
 | `%APPDATA%\bc250-windows-suite\win-logwatch-ignored.json` | The lines you ignore |
 | `%ProgramFiles%\bc250-windows-suite\Logwatch Service\` | The service's copy of the program |
-| `%ProgramData%\bc250-windows-suite\logwatch\days\` | The recorded logs: each day has its lines (`.jsonl`), their index (`.db`) and the counters (`.csv`) |
-| `%ProgramData%\bc250-windows-suite\logwatch\` | How far each source was read, how often an ignored line was skipped, and the service's own log. Only you and an administrator can read this folder |
+| `%ProgramData%\bc250-windows-suite\logwatch\days\` | The recorded logs. Each day has its lines (`.jsonl`), their index (`.db`) and the counters (`.csv`) |
+| `%ProgramData%\bc250-windows-suite\logwatch\` | How far the service read each log, how often it skipped an ignored line, and its own log. Only you and an administrator can read this folder |
 
 ## Turn it on
 
@@ -67,10 +72,10 @@ While the service is there, uninstalling asks for an administrator. When you ref
 2. Choose **Turn on**, and allow it when Windows asks.
 
 Recording starts at once, and again at every start of Windows. The app then counts down 3 seconds and closes, because
-the service does not need it. It stays open when the dashboard shows.
+the service does not need it. It stays open while the dashboard shows.
 
-An update of the app updates the service too, and Windows asks for an administrator then. When you do not allow it, the
-old service goes on, and the first box says **Old version**. Choose **Turn on** to update it later.
+An update of the app updates the service too. Windows asks for an administrator then. If you refuse, the old service
+keeps running, and the first box says **Old version**. Choose **Turn on** to update it later.
 
 The first time, the service also reads what Windows still has of the last weeks. That takes about two minutes.
 
@@ -78,45 +83,57 @@ The first time, the service also reads what Windows still has of the last weeks.
 
 ## When the service fails
 
-Windows starts the service again when it crashes or ends with an error. It waits 5 seconds, then 30, then 60. When
-nothing could be recorded for 5 minutes, the service ends itself, so Windows starts it again. The first reading after a start
-has 30 minutes. Lines that could not be written wait, and are written once it works again.
+Windows starts the service again when it crashes or ends with an error. It waits 5 seconds the first time, then 30, then
+60.
+
+The service also watches itself. When it can record nothing for 5 minutes, it ends itself, so that Windows starts it
+again. The first reading after a start may take 30 minutes. Lines that the service cannot write have to wait. It writes
+them once the disk works again.
 
 You get a message when the service failed:
 
 - **It failed and was started again.** Lines from that moment can be missing.
 - **It does not run.** Nothing is recorded. Open the **Service** page and turn it off and on again.
 
-On top of the portal and the suite's own apps the message stands at the bottom of the screen for 12 seconds. Otherwise, it is
-a message of Windows. It waits while a game or another program is full screen. The same one comes once an hour at most.
-**Turn off** gives none. With **Notifications: CRITICAL** off, these messages stay away too.
+Over the portal and the suite's own apps, the message stands at the bottom of the screen for 12 seconds. Anywhere else,
+it is a message of Windows. It waits while a game or another program is full screen. The same message comes once an hour
+at most. You get none when you choose **Turn off**, or when **Notifications: CRITICAL** is off.
 
-The task BC250 Logwatch Service in Windows' Task Scheduler starts the app for this message, with your own rights. It starts
-only when Windows logs that the service failed, and a minute after you sign in, to see whether the service runs.
+A task in Windows' Task Scheduler, BC250 Logwatch Service, starts the app for this message. It uses your own rights. It
+starts at two moments only:
+
+- when Windows logs that the service failed
+- a minute after you sign in, to see whether the service runs
 
 ## What is recorded
 
 | Log | What is in it |
 |---|---|
-| Driver | Every line of the GPU driver's log. The driver keeps only its last lines in memory, and the service puts them on the disk. While **Record** in [Win GPU Driver](driver.md) is on, also what the driver writes about each program that draws, under that program's name |
-| sbl | Each start of the board, with the step it reached. This needs [EFI Bootloader](bootloader.md)'s program |
+| Driver | Every line of the GPU driver's log. The driver keeps only its last lines, in memory. The service puts them on the disk. While **Record** in [Win GPU Driver](driver.md) is on, you also get what the driver writes about each program that draws. Those lines have the program's name |
+| sbl | Each start of the board, with the step it reached. This needs the sbl, a small program that [EFI Bootloader](bootloader.md) installs |
 | System | Windows' events and crash reports, what happens to the windows, the screen and the devices, and the drivers Windows installs |
 | Apps | The logs of the suite's apps, and the steps of a benchmark series |
 | Games | What the emulators print, and 3DMark's log |
-| Counters | Temperatures, load, clocks, memory, the drive, the network and the busiest program, each second. They are on the page [Recorder](#recorder) |
+| Counters | Numbers that the service writes each second. They cover temperatures, load, clocks, memory, the drive, the network and the busiest program. You see them on the page [Recorder](#recorder) |
 | Network | Which program connects to which address |
 
-A line of our own apps starts with tags: `Logwatch | ERROR | Win Game Loader |`. So you can search for a level or an
-app's name.
+A line of the suite's own apps starts with tags: `Logwatch | ERROR | Win Game Loader |`. So you can search for a level
+or an app's name.
 
-While [Win Game Benchmark](benchmark.md) runs a series of a game, the service reads only the driver's log, Windows' events,
-the crash reports and the helper's lines. That way it takes as little as possible from the series. A driver test is recorded
-in full, the same in each of its runs. Only the log check waits.
+While [Win Game Benchmark](benchmark.md) runs a series of a game, the service takes as little as possible from the
+board. It then reads only these:
+
+- the driver's log
+- Windows' events
+- the crash reports
+- what the helper sees of the windows, the screen and the devices
+
+During a driver test, the service records everything, the same in each run. Only the log check waits.
 
 ### What you find when something goes wrong
 
-Only what was recorded at least twice on a real board stands in this table. A name in the last column is a finding on the
-**Findings** page. The rest you find on **Search**.
+This table has only what Logwatch recorded at least twice on a real board. A name in the last column is a finding on the
+**Findings** page. You find the rest on **Search**.
 
 | What goes wrong | Does Logwatch see it | Where you find it |
 |---|---|---|
@@ -160,76 +177,79 @@ Only what was recorded at least twice on a real board stands in this table. A na
 | Copies | a copy that the GPU driver's installer kept, a copy that a script of ours kept, a copy that a test of ours kept |
 | A developer's files | the developer's own folders, what a developer's tool printed or brought along, a developer's tool or a file of the user's own |
 
-The names of log settings inside the GPU driver's files are left out too. They are options for the driver's developer.
+The service also leaves out the log settings inside the GPU driver's files. They are options for the driver's developer.
 
 ### The log check
 
-A new driver, a Windows update or a new program can bring a log that nobody knows about. So the service looks for them
-itself:
+A new driver, a Windows update or a new program can bring a log that nobody knows about. So the service looks for new
+logs itself. It looks at:
 
 - all event logs of Windows, also the ones that are off
 - the log settings inside the GPU driver's files
 - the log files on the Windows drive that changed in the last 30 days
 
-For each log it finds the service knows whether it reads it, or why it leaves it out. A log without such a decision gets a line that starts with
-`Log check`. A new log of Windows or the driver is also on the Findings page. Another program's log is not, because it is
-no fault of the board. Each new log is named once.
+For each log it finds, the service knows whether it reads the log, or why it leaves it out. A log without such a
+decision gets a line that starts with `Log check`. You see that line once for each new log. A new log of Windows or the
+driver is also on the Findings page. Another program's log is not, because it is no fault of the board.
 
-The check runs 5 minutes after Windows starts when Windows, the driver or one of the suite's apps changed. It also runs
-after a program was installed, and once a week. It reads for about half a minute in the background, and never during a
-benchmark series. It changes nothing.
+The check runs 5 minutes after the service starts, when Windows, the driver or one of the suite's apps changed. It also
+runs after a program was installed, and once a week. It reads for about half a minute in the background, and never during
+a benchmark series. It changes nothing.
 
 The check cannot see a program that writes no log at all. It also does not look on other drives.
 
-For a developer: the decisions are in `apps/logwatch/logwatch_manager/known_logs.py`. In the folder `apps/logwatch` of the
-checkout, `python -m logwatch_manager --check-logs` shows every log with its decision. Run it as an administrator.
+If you are a developer, you find the decisions in `apps/logwatch/logwatch_manager/known_logs.py`. To see every log with
+its decision, run `python -m logwatch_manager --check-logs` in the folder `apps/logwatch` of the checkout. Run it as an
+administrator.
 
 ## Search
 
-The page is empty until you search. Type a word and press Enter. With a controller, A on the field opens Windows' touch
-keyboard. An empty field shows every line.
+The page is empty until you search. Type a word and press Enter. An empty field finds every line. With a controller,
+press A on the field to open Windows' touch keyboard.
 
-- Several words find the lines that have them all.
-- Words between quotation marks are looked for as one text: `"restart of"`.
+- With more than one word, you find the lines that have them all.
+- Put words between quotation marks to find them as one text: `"restart of"`.
 - A part of a word counts too.
 
 The number of lines found stands at the right in the field. The table shows the newest 500.
 
-Many lines come again and again. While **Grouped** is lit, a line that is the same but for its date and time stands there
-once, with how many times it came and when it came last. Choose **Grouped** again to see each line apart.
+Many lines come again and again. While **Grouped** is lit, the table shows such a line once. You see how many times it
+came and when it came last. Only the date and time may differ. Choose **Grouped** again to see each line apart.
 
 | Filter | What it does |
 |---|---|
-| **All**, **Driver**, **sbl**, **System**, **Apps**, **Games** | Which logs. You can choose several |
-| **7 days** | The last hour, 24 hours, 7 days, 4 weeks, or a date and time of your own |
-| **CRITICAL**, **ERROR**, **WARNING**, **INFO** | Which levels |
-| **Grouped** | The same line once, with its number of times. It is on when the app starts |
-| **All names** | One app, game, program or part of Windows |
-| **Case** | Off, only capitals (ABC) or only small letters (abc) |
-| **Masked** | Hides names, addresses, accounts and serial numbers in the table. It is on when the app starts |
+| **All**, **Driver**, **sbl**, **System**, **Apps**, **Games** | Which logs you see. You can choose more than one |
+| **7 days** | Which time: the last hour, 24 hours, 7 days, 4 weeks, or a date and time of your own |
+| **CRITICAL**, **ERROR**, **WARNING**, **INFO** | Which levels you see |
+| **Grouped** | Shows the same line once, with its number of times. This is on when the app starts |
+| **All names** | Shows one app, game, program or part of Windows |
+| **Case: Off** | Finds the word in any case. Choose it once for only capitals (**Case: ABC**), and once more for only small letters (**Case: abc**) |
+| **Masked** | Hides names, addresses, accounts and serial numbers in the table. This is on when the app starts |
 
-A on a line opens a menu:
+Press A on a line to open a menu:
 
 | Choice | What it does |
 |---|---|
 | **Lines around it** | Shows every log from one minute before the line to one minute after it |
-| **All 12 times** | Shows every time the line came, for a line that came more than once |
-| **Ignore: known issue** | The line is not recorded anymore, because it is known and cannot be fixed |
-| **Ignore: false positive** | The line is not recorded anymore, because nothing is wrong |
+| **All 12 times** | Shows every time the line came in the period you searched, for a line that came more than once |
+| **Ignore: known issue** | Stops recording the line, because you know the problem and cannot fix it |
+| **Ignore: false positive** | Stops recording the line, because nothing is wrong |
 
 ## Ignored
 
-Ignore a line only when you are sure about it. From then on Logwatch Service skips it. It is not in the logs, gives no
-finding and no message, and cannot be brought back later. Only a line that is exactly the same is skipped, but for its date
-and time. The same error with another code is still recorded. What was recorded before stays until its retention ends.
+Ignore a line only when you are sure about it. From then on, Logwatch Service skips it. The line is not in the logs, and
+gives no finding and no message. You cannot get the skipped lines back later.
 
-The **Ignored** page lists these lines, with why, since when and how many times each was skipped. A on a line records it
-again. The list holds 200 lines at most.
+The service skips only a line that is exactly the same. Only the date and time may differ. It still records the same
+error with another code. What it recorded before stays until its retention ends.
+
+The **Ignored** page lists these lines. You see why you ignore each line, since when, and how many times the service
+skipped it. Press A on a line to record it again. The list holds 200 lines at most.
 
 ## Findings
 
-This page lists what went wrong, in plain words. The same finding stands there once, with how many times it came. A on a
-finding opens the lines around it.
+This page lists what went wrong, in plain words. The same finding stands there once, with how many times it came. Press
+A on a finding to open the lines around it.
 
 Findings are, among others:
 
@@ -240,28 +260,35 @@ Findings are, among others:
 
 ## Recorder
 
-This page shows what the board did in the minutes before a freeze or a crash. It reads the counters that Logwatch Service
-writes each second. The three boxes give the first second, the last second and the program that was busiest most often.
-Hold the pointer over that box for the next programs.
+This page shows what the board did in the minutes before a freeze or a crash. It reads the counters, the numbers that
+Logwatch Service writes each second.
 
-Below them each value has three numbers:
+The three boxes at the top show:
+
+- **From**, the first second
+- **Until**, the last second
+- **Busiest program**, the program that was the busiest most often
+
+Hold the pointer over the last box to see the next programs.
+
+Below the boxes, each value has three numbers:
 
 - **Last** is the value in the last second.
 - **Lowest** and **Highest** are its limits in those minutes.
 
-A dash means that nothing was recorded for it. The board does not report every value all the time, and lines of an older version of the
-service have fewer values.
+A dash means that there is no number for that value. The board does not report every value all the time. Lines of an
+older version of the service have fewer values.
 
-The clock at the top chooses which minutes:
+Choose the clock at the top to set which minutes you see:
 
 | Choice | What you see |
 |---|---|
-| **The last minutes** | The last 10 minutes. The page follows the recording |
+| **The last minutes** | The last 10 minutes. The page keeps up with the recording |
 | **Around a time** | 5 minutes before and 5 minutes after a time you choose |
-| A fault, with its date and time | The 10 minutes up to the last second that was recorded before it |
+| A fault, with its date and time | The 10 minutes up to the last recorded second before it |
 
 The menu has the 8 newest faults that still have counters. A fault is a finding with the level CRITICAL, or a recording
-that was cut off.
+that stopped without a normal end.
 
 | Value | What it is |
 |---|---|
@@ -272,42 +299,55 @@ that was cut off.
 | **Its own memory** and **Shared memory** | The GPU's part of the memory, and what it uses of the rest |
 | **Whole chip** | The power of the CPU and the GPU together |
 
-There are no counters while **Logging: Full** or the log **Counters** is off, and none during a game's series of
-[Win Game Benchmark](benchmark.md). With a controller, the lists for the day, the hour and the minute open with A.
+The service writes no counters while **Logging: Full** or the log **Counters** is off. It also writes none while
+[Win Game Benchmark](benchmark.md) runs a series of a game.
+
+With a controller, press A to open the lists for the day, the hour and the minute.
 
 ## The dashboard
 
-**Show dashboard** opens a see-through window on top of the others. It shows how many CRITICAL, ERROR and WARNING lines there
-are, whether the service runs, and the last 25 lines. Drag it where you want it. It does not show over a game that runs in
-exclusive full screen.
+The dashboard is a see-through window on top of the others. Choose **Show dashboard** on the **Service** page to open
+it. It shows:
+
+- how many CRITICAL, ERROR and WARNING lines there are
+- whether the service runs
+- the last 25 lines
+
+Drag it where you want it. It does not show over a game that runs in exclusive full screen.
 
 At its top right are three symbols:
 
-- **Minimize** leaves a small bar with the number of CRITICAL, ERROR and WARNING lines. The symbol in the bar opens the
-  dashboard again.
-- **Full screen** makes it as large as the screen, and the same place makes it small again.
+- **Minimize** leaves a small bar with the number of CRITICAL, ERROR and WARNING lines. The left symbol in the bar opens
+  the dashboard again. The right one closes it.
+- **Full screen** makes it as large as the screen. The symbol in the same place then makes it small again.
 - **Close** hides it.
 
 ## Settings
 
-The menu at the top right has these:
+The menu at the top right has these settings:
 
 | Setting | What it does |
 |---|---|
-| **Logging: Full** | On: everything is recorded. Off: only WARNING, ERROR and CRITICAL, without the counters and the network |
+| **Logging: Full** | When on, the service records everything. When off, it records only WARNING, ERROR and CRITICAL, without the counters and the network |
 | **Logs** | Turns each of the seven logs on or off |
-| **Retention** | How many weeks the logs stay: 1, 2, 3 or 4. The oldest days also go when all the logs together pass 2 GB |
-| **Notifications: CRITICAL** | A message of Windows for a new CRITICAL line, or when the service failed. Over the portal and the suite's apps it stands at the bottom of the screen. While a game is full screen, it waits |
-| **Purge all logs** | Deletes everything that was recorded. The apps' own logs stay |
+| **Retention** | How many weeks the logs stay: 1, 2, 3 or 4. When all the logs together pass 2 GB, the oldest days go too |
+| **Notifications: CRITICAL** | Gives a message of Windows for a new CRITICAL line, or when the service failed. Over the portal and the suite's apps, it stands at the bottom of the screen. While a game is full screen, the message waits |
+| **Purge all logs** | Deletes everything that the service recorded. The apps' own logs stay |
 
 ## Privacy
 
-The app and the service send nothing. The logs can hold names, network addresses and the titles of your games, and they are
-written as they came. The titles of your windows and the words of error messages are recorded too, such as the name of a folder
-or a web page you have open. The counters hold the name of the busiest program in each second. All of it stays on your own disk, in a folder that only you and an administrator can read.
+The app and the service send nothing. Everything stays on your own disk, in a folder that only you and an administrator
+can read.
 
-The app has no function to share the logs. While **Masked** is lit, the table hides what is private, for example when others
-look along:
+The service writes the logs as they came. They can hold private things:
+
+- names and network addresses
+- the titles of your games
+- the titles of your windows and the words of error messages, such as the name of a folder or a web page you have open
+- the name of the busiest program in each second, in the counters
+
+The app has no function to share the logs. While **Masked** is lit, the table hides what is private. That helps when
+others look along:
 
 | What | In the table |
 |---|---|
@@ -317,5 +357,5 @@ look along:
 | Passwords, tokens and license keys | `<key>` |
 | The titles of windows and the words of messages | `<left out>` |
 
-The mask knows a key by its form or by the word in front of it, such as `password=`. It cannot know every private word, for
-example the name of a file or a network.
+The mask knows a key by its form, or by the word in front of it, such as `password=`. It cannot know every private word.
+The name of a file or a network, for example, still shows.

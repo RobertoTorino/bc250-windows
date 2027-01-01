@@ -65,7 +65,7 @@ class StreamOptions:
         return self.bitrate if self.bitrate != AUTO else BITRATES[height]
 
     def describe(self, ps5: bool, server_type: str = "") -> str:
-        """For the log and the statistics file: "1080p, 60 fps, 15 Mbit/s (automatic), fit"."""
+        """For the log: "1080p, 60 fps, 15 Mbit/s (automatic), fit"."""
         height = self.height(ps5, server_type)
         parts = [f"{height}p" + (" (automatic)" if self.resolution == AUTO else ""), f"{self.fps} fps",
                  f"{self.kbps(height) / 1000:g} Mbit/s" + (" (automatic)" if self.bitrate == AUTO else ""),

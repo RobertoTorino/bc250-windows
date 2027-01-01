@@ -1,3 +1,12 @@
+Changelog: 01-01-2027 18:25:29
+
+Fixed. The app's wiki chapter, its README and the text in its window and log lines were rewritten to the suite's
+writing standard. The sentences are shorter and each has one fact. The info window lists the games and their
+emulators. No label was renamed. Two facts in the wiki chapter were wrong and are corrected. A row has room for at least
+eight games, and for more in a wide window. The question before a game also comes when this PC has an updater that the
+app can pause, not only when a program is open. Nothing the app does has changed. One test changed with its text, the
+line for a game that is already in the list in `test_main_window.py`.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

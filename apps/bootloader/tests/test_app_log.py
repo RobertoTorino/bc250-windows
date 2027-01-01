@@ -101,7 +101,8 @@ def test_a_status_and_an_action(log, made, monkeypatch):  # noqa: F811
         line("CHANGE", "The ACPI fix: removed"),
         line("RESULT", "The fix is removed. Restart to return to the BIOS's own tables."),
         line("ACTION", "Use the ACPI fix for the next start? Test"), line("RESULT", "Setting up the test…"),
-        line("RESULT", "Nothing was done, or not all of it (exit code 3). See the output.", "ERROR")]
+        line("RESULT", "The action did not finish (exit code 3). It may have changed something. See the output.",
+             "ERROR")]
 
 
 def test_starts_that_hung(log, made):  # noqa: F811

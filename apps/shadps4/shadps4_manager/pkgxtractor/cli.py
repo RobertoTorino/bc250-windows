@@ -28,9 +28,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("output_folder", type=Path, nargs="?", default=None,
                         help="Output directory. The default is the PKG file's folder")
     parser.add_argument("--salvage", action="store_true",
-                        help="Skip entries with invalid metadata instead of aborting")
+                        help="Skip entries with invalid metadata instead of stopping")
     parser.add_argument("--preview-only", action="store_true",
-                        help="Only write sce_sys/ and filelist.txt, do not extract PFS files")
+                        help="Write only sce_sys/ and filelist.txt. Do not extract the PFS files")
     parser.add_argument("--no-subfolder", action="store_true",
                         help="Extract directly into the output folder instead of <TITLE_ID>/")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")

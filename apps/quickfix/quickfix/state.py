@@ -33,7 +33,7 @@ class Group:
 
 # The groups of install-tools.ps1, in its order (tests/test_state.py reads the script and keeps the two the same).
 GROUPS: tuple[Group, ...] = (
-    Group("-Bins", "Binaries", "The latest releases from their GitHub projects, checked against GitHub's SHA-256.", (
+    Group("-Bins", "Binaries", "The latest release of each from GitHub. The script checks it against GitHub's SHA-256.", (
         Tool("memtest_vulkan", "memtest_vulkan", "41 (GPU load and a VRAM error check)"),
         Tool("vkpeak", "vkpeak", "42 (GPU score), 41 (GPU load, when memtest_vulkan is missing)"),
         Tool("PresentMon", "PresentMon", "Games (a game's frame rate)"),
@@ -41,13 +41,13 @@ GROUPS: tuple[Group, ...] = (
     Group("-SpeedTest", "Speed test", "Ookla's CLI. Running it accepts Ookla's license and privacy terms.", (
         Tool("speedtest", "Ookla speedtest", "44 (Internet Speed)"),
     )),
-    Group("-StressNg", "stress-ng", "Cygwin's build, only its 12 files, checked against the SHA-512 Cygwin lists.", (
-        Tool("stress-ng", "stress-ng", "no test: Win Core Unlock's load"),
+    Group("-StressNg", "stress-ng", "Cygwin's build, only its 12 files. The script checks each download against Cygwin's SHA-512.", (
+        Tool("stress-ng", "stress-ng", "No test. Win Core Unlock uses it as its load"),
     )),
-    Group("-Prime95", "Prime95", "The latest release from mersenne.org, checked against the SHA-256 listed there.", (
-        Tool("prime95", "Prime95", "no test: Win Core Unlock's longer burn-in (load tool prime95)"),
+    Group("-Prime95", "Prime95", "The latest release from mersenne.org. The script checks it against the SHA-256 listed there.", (
+        Tool("prime95", "Prime95", "No test. Win Core Unlock uses it for its longer burn-in (load tool prime95)"),
     )),
-    Group("-Vulkaninfo", "vulkaninfo", "From LunarG's Vulkan Runtime files, checked against the SHA-256 LunarG lists.", (
+    Group("-Vulkaninfo", "vulkaninfo", "From LunarG's Vulkan Runtime files. The script checks them against LunarG's SHA-256.", (
         Tool("vulkaninfo", "vulkaninfo", "20 (Vulkan devices), 47 (Vulkan feature matrix)"),
     )),
 )

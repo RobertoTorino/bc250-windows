@@ -26,26 +26,30 @@ from bc250_core.widgets import about
 from . import APP_ID, APP_NAME, INFO, __version__, games, run, session
 
 WIKI = f"{SUITE_MANUAL_URL}apps/loader/"
-ABOUT = ("Starts a game directly, without Steam or GOG Galaxy. The list has the GOG games on this PC, the PS5 games in "
-         "Games\\PS5, the PS4 games in Games\\PS4, the PS3 games in Games\\PS3, the PS2 games in Games\\PS2, the PSP "
-         "games in Games\\PSP, the PS Vita games installed in Vita3K, the XBOX 360 games in Games\\XBOX360 and the "
-         "programs you add.<br>"
-         "A PS5 game plays with KytyPS5, which Win KytyPS5 Manager installs. A PS4 game plays with "
-         "shadPS4, which Win shadPS4 Manager installs. A PS3 game plays with RPCS3, which Win "
-         "RPCS3 Manager installs. A PS2 game plays with PCSX2, which Win PCSX2 Manager installs. A PSP game plays with "
-         "PPSSPP, which Win PPSSPP Manager installs. A PS Vita game plays with Vita3K, which Win Vita3K Manager "
-         "installs. An XBOX 360 game plays with Xenia, which Win Xenia Manager installs.<br>"
-         "GOG's cloud saves are not synced. Start the game in GOG Galaxy when you want to sync them.<br>"
+ABOUT = ("Starts a game directly, without Steam or GOG Galaxy open. The list has:<ul>"
+         "<li>The GOG games on this PC</li>"
+         "<li>PS5 games in Games\\PS5, played with KytyPS5</li>"
+         "<li>PS4 games in Games\\PS4, played with shadPS4</li>"
+         "<li>PS3 games in Games\\PS3, played with RPCS3</li>"
+         "<li>PS2 games in Games\\PS2, played with PCSX2</li>"
+         "<li>PSP games in Games\\PSP, played with PPSSPP</li>"
+         "<li>PS Vita games installed in Vita3K, played with Vita3K</li>"
+         "<li>XBOX 360 games in Games\\XBOX360, played with Xenia</li>"
+         "<li>The programs you add</li></ul>"
+         "Each emulator has its own manager, which installs it. The managers are Win KytyPS5 Manager, "
+         "Win shadPS4 Manager, Win RPCS3 Manager, Win PCSX2 Manager, Win PPSSPP Manager, Win Vita3K Manager and "
+         "Win Xenia Manager.<br>"
+         "The app does not sync GOG's cloud saves. Start the game in GOG Galaxy when you want to sync them.<br>"
          "A game that needs Steam or the Epic Games Launcher opens it, or does not start.<br>"
          "You can close this window while you play.<br>"
          f"<b>Record a game</b>: {recorder.RECORD_KEYS}<br><b>Screenshot</b>: {recorder.SHOT_KEYS}<br>"
-         "A video goes to your Videos folder and a screenshot to your Pictures folder. ffmpeg must be installed."
+         "A video goes to your Videos folder and a screenshot to your Pictures folder. Both need ffmpeg."
          f'<br><a href="{WIKI}">The wiki</a> has the details.')
 LEGEND = "A / Enter  Play or pause    Y  Stop    PS + Options  Pause in the game    ☰  Settings    B / Esc  Close"
-LOST = "What it did not save is lost."
-NO_GAMES = ("No games yet. Install a GOG game, or choose Add. You can also put a PS5 game in Games\\PS5, a PS4 game in "
-            "Games\\PS4, a PS3 game in Games\\PS3, a PS2 game in Games\\PS2, a PSP game in Games\\PSP or an XBOX 360 "
-            "game in Games\\XBOX360 in your user folder. Win Vita3K Manager installs a PS Vita game.")
+LOST = "You lose what the game did not save."
+NO_GAMES = ("No games yet. Install a GOG game, or choose Add to put a program in the list. Games for an emulator go in "
+            "your user folder, in Games\\PS5, Games\\PS4, Games\\PS3, Games\\PS2, Games\\PSP or Games\\XBOX360. "
+            "Win Vita3K Manager installs a PS Vita game.")
 GAMES_KEY = "games"                     # the added games: a JSON list of titles and programs
 ASK_KEY = "ask_before_game"             # whether to ask what to close
 PAUSED = ("Everything",)                # the services that can stop for a game, beside the updaters
@@ -80,7 +84,7 @@ class MainWindow(FullWindow):
         self.pause_button = SymbolButton(glyphs.pause, "Pause: hold the chosen game, or let it go on")
         self.stop_button = SymbolButton(glyphs.stop, "Stop: end the chosen game, without saving")
         self.add_button = SymbolButton(glyphs.add, "Add: a game that is not in the list")
-        self.remove_button = SymbolButton(glyphs.remove, "Remove: take an added game off the list, its files stay")
+        self.remove_button = SymbolButton(glyphs.remove, "Remove: take an added game off the list. Its files stay")
         self.refresh_button = SymbolButton(glyphs.refresh, "Refresh: read the games again")
         self.info_button = InfoSymbol(about(APP_NAME, __version__, ABOUT))
         self.log_button = SymbolButton(glyphs.log, "Log: how the last games ran and ended")
@@ -144,7 +148,7 @@ class MainWindow(FullWindow):
         try:
             found = json.loads(self.settings.value(GAMES_KEY, "[]"))
         except (TypeError, ValueError):
-            applog.once("The games you added could not be read from the settings.")
+            applog.once("The app could not read the added games in its settings.")
             return []
         return [entry for entry in found if isinstance(entry, dict)] if isinstance(found, list) else []
 
@@ -239,7 +243,7 @@ class MainWindow(FullWindow):
         if key in self.runs:
             self.pause_game()
         elif self.runs:
-            self.say("Another game runs. Stop it first.")
+            self.say("Another game is running. Stop it first.")
         elif game and game.problem:
             self.say(f"{game.title} does not start. {game.problem}.", logging.ERROR)
         else:
@@ -346,7 +350,7 @@ class MainWindow(FullWindow):
         program = str(Path(program))                    # Qt writes / where Windows has a backslash
         entries = self.entries()
         if any(entry.get("program") == program for entry in entries):
-            self.say("This game is in the list already.")
+            self.say("This game is already in the list.")
             return
         dialog = QInputDialog(self)
         dialog.setWindowTitle("Add a game")

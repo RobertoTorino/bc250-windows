@@ -166,7 +166,8 @@ class Session:
                 target = mismatch.server
                 continue
             except (OSError, ProtocolError) as error:
-                raise SessionError(f"No session with {self.host}: {error}. Is the console on (not in rest mode)?") \
+                raise SessionError(f"No session with {self.host}: {error}. Check that the console is on, "
+                                   "not in rest mode.") \
                     from error
             self.info.target = target
             self.note(f"Session request accepted (Remote Play {rp_version(target)}).")

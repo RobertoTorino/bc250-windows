@@ -78,7 +78,7 @@ class FakeOps:
         self.calls.append(("test_stream", console.address))
         return Outcome(True, "Stream ran.", SessionInfo(console.target, "PS5", "abc"), ["STREAMINFO received."])
 
-    def watch_stream(self, console, deliver, wanted, stop, play=None, figures=None, stats_dir=None, played=None):
+    def watch_stream(self, console, deliver, wanted, stop, play=None, played=None):
         """Delivers one picture, then ends as when the console stops the stream (stop not set)."""
         self.calls.append(("watch_stream", console.address, stop.is_set()))
         if wanted():
@@ -618,7 +618,7 @@ def test_console_box_shows_model_software_and_what_runs(qapp, config_dir):
     try:
         assert w.console_box.caption == "Console type" and w.state_box.value == "—"
         assert w.console_box.value == "PS4"                     # not searched yet: no software version
-        assert "Search to see them" in w.console_box.toolTip()
+        assert "Press Search to see the system software" in w.console_box.toolTip()
         w.search_button.click()
         assert w.found_table.item(0, 4).text() == "14.00"               # the System column, decoded
         assert w.console_box.value == "PS4 · 14.00" and w.state_box.value == "On"

@@ -133,7 +133,7 @@ def test_a_games_rumble_comes_back_and_says_when_ps_was_held(one):
     one.bus.asked.put((40, 10))
     until(lambda: len(Device.written) == 1)
     assert (Device.written[0][4], Device.written[0][3]) == (40, 10)     # strong is the left motor, weak the right one
-    assert "A program asked for a rumble: strong 40, weak 10, while PS was held." in one.said
+    assert "A program asked for a rumble, strong 40 and weak 10, while PS was held." in one.said
     one.virtual.close()
     assert len(Device.written) == 2 and Device.written[1][3:5] == b"\0\0"       # its motors do not run on
 

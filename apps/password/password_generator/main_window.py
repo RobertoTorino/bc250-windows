@@ -36,13 +36,13 @@ SECRET_FORMATS = {
     WINDOWS_FORMAT.format("CanUploadToCloudClipboard"): (0).to_bytes(4, "little"),
 }
 STANDARD = (f"The rules meet the minimum of NIST SP 800-63B and OWASP. NIST accepts {SHORT} characters only for an "
-            f"account that also has a second sign-in step, and asks for {LONG} characters where the password is the "
+            f"account that also has a second sign-in step. It asks for {LONG} characters where the password is the "
             "only step.")
 ABOUT = (f"Makes a random password of {SHORT} or {LONG} characters. It has at least one capital letter, one small "
          "letter, one number and one special character.<br><br>The app keeps the password <b>nowhere</b>. It is not in "
          "a file, a setting or a log. A new password replaces it. Closing the app ends it for good.<br><br>"
          f"<b>Copy</b> puts it on the clipboard for {CLIPBOARD_SECONDS} seconds, so you can paste it where you keep "
-         "your passwords. Then the app clears the clipboard.<br><br>" + STANDARD
+         "your passwords. Then the app takes it off the clipboard.<br><br>" + STANDARD
          + " The special characters are OWASP's list of password special characters, without the space.<br><br>"
          f"<a href='{WIKI_URL}'>{APP_NAME} in the wiki</a>")
 HINT = "The app keeps the password nowhere. Store it yourself before you make a new one or close the app."

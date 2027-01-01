@@ -52,7 +52,7 @@ def _apply(remove: bool, launcher: Path | None, logo: Path, steam_dir: Path | No
            closed: Callable[[Callable[[], None]], bool], art: bool) -> bool:
     launcher = launcher or launcher_path()
     if not launcher.is_file():
-        raise NotInstalled(f"The program {private(launcher)} does not exist: run install.ps1 first, so Steam has a "
+        raise NotInstalled(f"The program {private(launcher)} does not exist. Run install.ps1 first, so Steam has a "
                            "program to start.")
     folder = steam_dir or steam.find_steam()
     if folder is None:

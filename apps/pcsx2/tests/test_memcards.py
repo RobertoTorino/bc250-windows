@@ -129,8 +129,8 @@ def test_a_save_already_on_the_card_is_left_alone(cards, mymc_data):
     card = cards / "mc01.ps2"
     before = md5(card)
     text = memcards.import_saves(card, [mymc_data / "BESCES-50501REZ.psu"])
-    assert text == ("0 save(s) written to mc01.ps2. Already on the card, left as they are: BESCES-50501REZ "
-                    "(delete one first to replace it).")
+    assert text == ("0 save(s) written to mc01.ps2. Already on the card, left as they are: BESCES-50501REZ. "
+                    "To replace one, delete it first.")
     assert md5(card) == before and memcards.backups(card) == []     # not touched: no backup either
 
 
@@ -178,7 +178,7 @@ def test_the_space_is_counted_as_the_card_uses_it(cards):
 def test_format_keeps_the_size_and_kind(cards):
     text = memcards.format_card(cards / "mc01.ps2")
     backup, = memcards.backups(cards / "mc01.ps2")
-    assert text == f"mc01.ps2 was formatted (8 MB); the saves it had are in {backup.name}."
+    assert text == f"mc01.ps2 was formatted (8 MB). The saves it had are in {backup.name}."
     assert memcards.read_card(cards / "mc01.ps2").saves == []
     assert len(memcards.read_card(backup).saves) == 2
     pro = memcards.new_card(cards, "Pro.mc2")

@@ -108,7 +108,7 @@ def test_a_no_changes_nothing(page, monkeypatch):
     assert not window.setter.busy
 
 
-@pytest.mark.parametrize("result, words", [(Declined(), "got a no"), (ds.NOT_SET, ds.WORDS[ds.NOT_SET]), (99, "code 99")])
+@pytest.mark.parametrize("result, words", [(Declined(), "did not give"), (ds.NOT_SET, ds.WORDS[ds.NOT_SET]), (99, "code 99")])
 def test_what_went_wrong_is_said(page, result, words):
     def launch(_argv):
         if isinstance(result, Exception):

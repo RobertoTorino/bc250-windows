@@ -48,9 +48,9 @@ CORRECT_DELAY_MS = 2000                 # how long a right answer is shown befor
 WRONG_DELAY_MS = 4000
 
 # The review of a complete round, by the share of right answers, and the star that goes with it.
-REVIEWS = ((25, "You can do better try again.", ""),
-           (50, "You improved, but still below average.", ""),
-           (75, "You made great progress, keep going!", "bronze"),
+REVIEWS = ((25, "You can do better. Try again!", ""),
+           (50, "You improved, but you are still below average.", ""),
+           (75, "You made great progress. Keep going!", "bronze"),
            (95, "Great! You are a PlayStation fact-checker!", "silver"),
            (101, "You are a PlayStation Genius!", "gold"))
 
@@ -270,7 +270,7 @@ class Quiz:
     # -- internals ----------------------------------------------------------------------------------------------
 
     def _next_question(self) -> None:
-        if self.answered >= self.in_round:
+        if self.answered >= self.in_round or self.time_left <= 0:       # a wrong answer or Skip can take the last seconds
             self._finish()
             return
         pool = self.pool()

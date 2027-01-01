@@ -65,12 +65,12 @@ class Driver:
         found = (_Adapter * MOST)()
         every = _Adapters(MOST, found)
         if self._gdi.D3DKMTEnumAdapters2(ctypes.byref(every)):
-            raise OSError("Windows does not name its graphics cards")
+            raise OSError("Windows did not list its graphics cards.")
         self._handles = [one.handle for one in found[:every.count]]
         self._handle = next((one for one in self._handles if self._knows(one)), None)
         if self._handle is None:
             self.close()
-            raise OSError("The GPU driver has no HDMI-CEC. It needs the suite's driver, 39v10 or newer.")
+            raise OSError("The GPU driver does not support HDMI-CEC. Install the suite's GPU driver, 39v10 or newer.")
 
     def _knows(self, handle: int) -> bool:
         try:

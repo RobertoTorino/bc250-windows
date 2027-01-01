@@ -150,7 +150,7 @@ def write_attributes(path: Path, profile: Profile) -> int:
     try:
         text = path.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as error:
-        raise GameError("Start the game once first: its settings are not there yet") from error
+        raise GameError("Start the game once first. Its settings are not there yet") from error
     changed, missing = 0, []
     for name, value in profile.values.items():
         element, attribute = name.split("/")
@@ -183,7 +183,7 @@ def write_settings(path: Path, profile: Profile) -> int:
         options = {f"{group['group_name']}/{option['name']}": option
                    for group in data["data"] for option in group["options"]}
     except (OSError, ValueError, KeyError, TypeError) as error:
-        raise GameError("Start the game once first: its settings are not there yet") from error
+        raise GameError("Start the game once first. Its settings are not there yet") from error
     if missing := [name for name in profile.values if name not in options]:
         raise GameError(f"The game's settings lack {', '.join(missing)}")
     changed = 0
@@ -214,7 +214,7 @@ def write_values(profile: Profile, registry=winreg) -> int:
         key = registry.OpenKey(registry.HKEY_CURRENT_USER, profile.registry, 0,
                                registry.KEY_READ | registry.KEY_SET_VALUE)
     except OSError as error:
-        raise GameError("Start the game once first: its settings are not there yet") from error
+        raise GameError("Start the game once first. Its settings are not there yet") from error
     changed = 0
     try:
         for name, value in profile.values.items():

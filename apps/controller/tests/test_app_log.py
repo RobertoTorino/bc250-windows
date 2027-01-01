@@ -61,7 +61,7 @@ def test_a_controller_that_cannot_be_read(log, make, tmp_path):  # noqa: F811
 
 def test_the_firmware(log, make, tmp_path, qapp):  # noqa: F811
     def fail(dev, data, progress):
-        raise updater.UpdateError("The controller could not write the image to its flash.")
+        raise updater.UpdateError("The controller could not write the firmware to its flash memory.")
     plug(tmp_path / "sys")
     window = make()
     window.update_button.click()
@@ -75,8 +75,8 @@ def test_the_firmware(log, make, tmp_path, qapp):  # noqa: F811
     window = make(update=fail)
     window.update_button.click()
     wait(qapp, lambda: window.updating)
-    assert line("RESULT", "Update: The update did not finish. The controller could not write the image to its flash.",
-                "ERROR") in log()
+    assert line("RESULT", "Update: The update did not finish. The controller could not write the firmware to "
+                "its flash memory.", "ERROR") in log()
 
 
 def test_turn_off_and_the_settings(log, make, tmp_path):  # noqa: F811

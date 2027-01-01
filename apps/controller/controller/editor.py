@@ -63,8 +63,8 @@ class StickRow:
         for value, text in profiles.CURVES.items():
             self.curve.addItem(text, value)
         self.curve.setCurrentIndex(max(0, self.curve.findData(curve)))
-        self.curve.setToolTip(f"How the {name.lower()} responds: Default as without a profile, Quick and Dynamic "
-                              "faster, Precise and Steady finer, Digital all or nothing.")
+        self.curve.setToolTip(f"How the {name.lower()} responds. Default is as without a profile. Quick and Dynamic "
+                              "are faster. Precise and Steady are finer. Digital is all or nothing.")
         self.level = QSlider(Qt.Orientation.Horizontal)
         self.level.setRange(0, profiles.SENSITIVITY_LEVELS - 1)
         self.level.setValue(profiles.DEFAULT_LEVEL if level is None else level)
@@ -185,7 +185,7 @@ class ProfileEditor(QDialog):
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.save_button = QPushButton("Save to the controller")
         self.save_button.setAutoDefault(False)
-        self.save_button.setToolTip(f"Writes the profile to Fn + {slot}, after a backup of all four.")
+        self.save_button.setToolTip(f"Saves a backup of all four profiles first. Then writes this one to Fn + {slot}.")
         box.addButton(self.save_button, QDialogButtonBox.ButtonRole.AcceptRole)
         box.accepted.connect(self.accept)
         box.rejected.connect(self.reject)

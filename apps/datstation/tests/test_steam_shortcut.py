@@ -86,7 +86,7 @@ def test_the_artwork_has_steams_sizes(qapp):
 
 def test_refusals(tmp_path):
     folder = _steam(tmp_path)
-    with pytest.raises(steam_shortcut.NotInstalled, match="run install.ps1 first"):
+    with pytest.raises(steam_shortcut.NotInstalled, match="Run install.ps1 first"):
         steam_shortcut.add(LOGO_PATH, tmp_path / "missing", folder, closed=lambda change: change())
     launcher = _launcher(tmp_path)
     with pytest.raises(steam.SteamError, match="not found"):

@@ -26,9 +26,10 @@ from .box import SettingBox
 from .catalog import PAGES, STARTUP, Setting
 
 WIKI = f"{SUITE_MANUAL_URL}apps/settings/"
-ABOUT = ("Turns off what can slow down a game: parts of Windows, and programs that start with it.<br>Set the switches, then choose Apply. Windows asks for an "
-         "administrator once. Most changes of Windows' services count after a restart."
-         "<br>The pin of a box keeps a setting off: when it has come back, the app turns it off again after you sign in."
+ABOUT = ("Turns off what can slow down a game. It turns off parts of Windows, and programs that start with Windows."
+         "<br>Set the switches, then choose Apply. When a change needs an administrator, Windows asks once. "
+         "Most changes to Windows' services need a restart."
+         "<br>The pin of a box keeps a setting off. If the setting comes back, the app turns it off again after you sign in."
          "<br>Undo all puts back what this app turned off."
          f'<br><a href="{WIKI}">The wiki</a> says what each setting does.')
 LEGEND = "A / Enter  On or off    X  Apply    Y  Undo all    View / P  Keep off    LB / RB  Page    ☰  Settings    B / Esc  Close"
@@ -241,16 +242,16 @@ class MainWindow(FullWindow):
             return
         on = key not in self.board.kept
         if on and box.is_on():
-            self.say(f"{name} is on. Turn it off first, then keep it off.")
+            self.say(f"{name} is on. Turn it off first, then choose the pin.")
             return
         try:
             self.board.keep_off(key, on)
         except OSError as error:
-            self.say(f"Not kept: {error.strerror}.", logging.ERROR)
+            self.say(f"The change to the pin was not saved: {error.strerror}.", logging.ERROR)
             return
         applog.action(f"Keep off: {name} {'on' if on else 'off'}")
-        self.say(f"{name} stays off: when it has come back, the app turns it off again after you sign in." if on else
-                 f"{name} is no longer kept off.")
+        self.say(f"{name} stays off. If it comes back, the app turns it off again after you sign in." if on else
+                 f"The app no longer keeps {name} off.")
         box.set_kept(on)
         self.set_shortcut()
 
@@ -326,7 +327,7 @@ class MainWindow(FullWindow):
 
     def write_own(self) -> None:
         """In a thread: Windows can take a while to remove a package or put it back."""
-        self.say("Windows is changing it. This can take a minute.")
+        self.say("Windows is changing the settings. This can take a minute.")
 
         def work() -> None:
             self.board.write_own(self.changes)

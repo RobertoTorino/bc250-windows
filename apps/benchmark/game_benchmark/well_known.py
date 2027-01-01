@@ -176,7 +176,7 @@ def why(log: str) -> str:
     if not found:
         return "3DMark gave no reason."
     if "full screen" in found[-1].lower():
-        return "3DMark could not switch to full screen: another window came in front of it."
+        return "3DMark could not switch to full screen. Another window came in front of it."
     return f"3DMark says: {found[-1].strip()}"
 
 
@@ -385,7 +385,7 @@ class Geekbench(_Runs):
             if scores:
                 break
         if not scores:
-            applog.result("Geekbench: the parts could not be read from the page, so only the total of this run counts.")
+            applog.result("Geekbench: the app could not read the parts from the page. Only the total of this run counts.")
         return {TOTAL: int(total[1]), **scores}, page[0]
 
     def read(self, page: str, total: int) -> dict[str, int]:

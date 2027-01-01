@@ -298,7 +298,7 @@ def test_a_failed_update_is_shown(make, tmp_path, qapp):
     plug(tmp_path / "sys")
 
     def fail(dev, data, progress):
-        raise updater.UpdateError("The controller could not write the image to its flash.")
+        raise updater.UpdateError("The controller could not write the firmware to its flash memory.")
     window = make(update=fail)
     window.update_button.click()
     wait(qapp, lambda: window.updating)
@@ -696,7 +696,7 @@ def test_a_known_file_is_named_as_such(make, tmp_path, monkeypatch):
     monkeypatch.setitem(firmware.KNOWN, firmware.sha256(image()), firmware.Known(0x44, 0x0217, len(image())))
     firmware.store(image(), tmp_path / "home")
     window = make()
-    assert "SHA-256 checked, it is the known file 0x0217" in said(window)
+    assert "SHA-256 checked. This is the known file 0x0217" in said(window)
 
 
 def test_the_info_sheet_shows_what_the_controller_reports(make, tmp_path):

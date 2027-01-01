@@ -9,6 +9,7 @@ from __future__ import annotations
 # In the one-file exe that late import can fail ("LookupError: unknown encoding: idna"): load it, and the modules it
 # needs, at start-up, so the codec is registered before any connection is made.
 import encodings.idna  # noqa: F401
+import os
 import re
 import socket
 import time
@@ -66,6 +67,11 @@ def save_trusted_host_key(error: UnknownHostKeyError) -> Path:
     return known_hosts
 
 
+def key_path(typed: str) -> str:
+    """The private key's file, with %USERPROFILE% and the like, and ~, written out: the app shows the path that way."""
+    return os.path.expanduser(os.path.expandvars(typed.strip()))
+
+
 def connect_ssh(
     host: str,
     port: int,
@@ -81,7 +87,7 @@ def connect_ssh(
     if not host.strip():
         raise ValueError("Enter a host name or IP address.")
     if not username.strip():
-        raise ValueError("Enter a user name.")
+        raise ValueError("Enter a username.")
     if not 1 <= port <= 65535:
         raise ValueError("Port must be between 1 and 65535.")
 
@@ -96,7 +102,7 @@ def connect_ssh(
                 port=port,
                 username=username.strip(),
                 password=password or None,
-                key_filename=key_filename or None,
+                key_filename=key_path(key_filename) or None,
                 timeout=timeout,
                 banner_timeout=timeout,
                 auth_timeout=timeout,

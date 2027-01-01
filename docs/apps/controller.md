@@ -6,8 +6,8 @@
 
 Win Controller Manager is for the **DualSense** and **DualSense Edge** controllers on **Windows**. It shows their
 battery, their firmware and the Edge's profiles. It also updates the controllers' firmware. Officially, you can update
-that firmware only on a PS5 and in an app for Windows. This app sends the same firmware, from the official update
-server, over a USB cable. The app needs no administrator rights.
+that firmware only on a PS5 and in an app for Windows. This app gets the same firmware from the official update server
+and sends it over a USB cable. The app needs no administrator rights.
 
 The app talks to the controller through Windows' own HID driver. Windows passes the controller's input to every
 program that has it open. So Steam and games see the controller as usual while the app is open.
@@ -28,8 +28,8 @@ administrator.
 ```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1                          # install or update
 powershell -ExecutionPolicy Bypass -File install.ps1 --no-desktop-shortcut    # Start-menu entry only
-powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # remove the app; keeps its settings, firmware and profile backups
-powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings, firmware and profile backups
+powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # remove the app; keeps its settings, firmware, profile backups and log
+powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings, firmware, profile backups and log
 ```
 
 It installs:
@@ -43,17 +43,17 @@ Install it again to update.
 
 ## The window
 
-The window is full screen and has three pages: **Controller**, **Firmware** and **Profiles**. Use the mouse, or the arrow
-keys and Enter. A controller does not work this window, because the window shows and tests it. Escape closes the
-window. ↻ reads the controller again, for example after you changed its profiles on a PS5.
+The window is full screen and has three pages: **Controller**, **Firmware** and **Profiles**. Use the mouse, or the
+arrow keys and Enter. You cannot use a controller to work this window, because the window shows and tests it. Escape
+closes the window. ↻ reads the controller again, for example after you changed its profiles on a PS5.
 
-With more than one controller connected, each has a button at the top of the Controller page. Examples are **Edge, USB ·
-100 %** and **DualSense, Bluetooth · 40 %**. Choose one to show that controller on all three pages. With one controller
-there are no such buttons.
+When you connect more than one controller, each gets a button at the top of the Controller page. Examples are **Edge,
+USB · 100 %** and **DualSense, Bluetooth · 40 %**. Choose one to show that controller on all three pages. With one
+controller there are no such buttons.
 
-After the first controller connects, an introduction of three short steps opens. It tells what the app does, how the
-firmware update works and what the Edge's profiles are. On a plain DualSense, the third step is about the battery.
-**Skip** goes straight on. **Introduction**, on the Controller page, brings it back.
+After the first controller connects, an introduction of three short steps opens. It explains what the app does, how
+the firmware update works and what the Edge's profiles are. On a plain DualSense, the third step is about the battery.
+**Skip** closes it. **Introduction**, on the Controller page, brings it back.
 
 While another window has the focus, such as a game, the app does not read the controller's input, and nothing in the
 window moves.
@@ -66,9 +66,9 @@ window moves.
 | **Connection** | USB or Bluetooth |
 | **Battery** | The level the controller reports, in steps of 10 %. The words under it say when the controller charges. The box is orange at 20 % or less, unless the controller charges. |
 | **Reports** | How many input reports a second the controller sends now, for example `250 Hz`. Steady and high is a good connection. A low or jumpy number over Bluetooth points to interference or distance. |
-| **Switches off in** | For a controller on Bluetooth, the time left before it switches off unused, in minutes and seconds. Any button, stick or trigger starts it over. The box shows **Cable** on the USB cable, **Never** when the time is set to **Never**, and "—" when the idle watch is not running. |
+| **Switches off in** | For a controller on Bluetooth, the time left before it switches off unused, in minutes and seconds. Any button, stick or trigger starts it over. The box shows **Cable** on the USB cable, **Never** if that is the time you chose, and "—" when the idle watch is not running. |
 
-While no controller is connected, the page shows a drawing of one with a USB-C cable going into its port. The app
+Without a controller, the page shows a drawing of one with a USB-C cable going into its port. The app
 finds the controller by itself once you plug it in or pair it.
 
 The drawing is the app's own, not the official artwork. Its face buttons have the colors of the first PlayStation
@@ -86,33 +86,45 @@ the firmware goes in.
 These are the buttons beside the drawing:
 
 - **Light bar** opens a menu with Blue, Red, Green, Purple, White and Off. **Another color…** gives any color. The
-  button names the color now. The app sets the color at once, and again each time the controller connects while
-  the app is open. The drawing shows it. The controller does not keep the color. It forgets it when it disconnects,
-  and Steam or a game may set another. **Off** saves some battery.
-- **Turn off** switches a controller on Bluetooth off by ending its connection. The app asks Windows'
-  Bluetooth radio to end it. The PS button switches the controller on again. On the USB cable it stays on, because
-  the cable powers it.
-- **10 minutes**, with **Off when unused** under it, switches a controller on Bluetooth off the same way, as a PS5
-  does. The button shows the time now. It opens a menu to choose another. The controller goes off after 10, 30 or 60 minutes without a button pressed, a stick moved or a trigger pulled. **Never** leaves it on.
-  10 minutes is the default. A small program without a window does it, the idle watch. The installer starts it at
-  each sign-in, so it also works while the window is closed. It ignores the motion sensors, so a controller lying
-  on a table counts as unused. It leaves controllers on the USB cable alone. While Steam runs a game, every
-  controller stays on, whether you use it or not. A game does not always pick a controller up again that went away
-  and came back. So the wait starts over when the game ends. A game started without Steam keeps a controller on
-  only while you use it.
-
-    With more than one controller connected, each has its own wait. One in use stays on while an unused one goes
-    off. A message in the notification area says which one. An example is **DualSense Edge switched off: Not used
-    for 10 minutes. Press the PS button to switch it on again.** If switching it off fails, the message says so
-    and why. Hold the PS button for 10 seconds then. The app's log keeps the same lines, and says when the watch
-    saw a game start and end. It also says when the watch started, when a controller came, and when one left or
-    stopped answering, with the number of reports it had sent. When the watch cannot look at the controllers, the
-    log says why, and the watch tries again after 10 seconds.
+  button names the current color, and the drawing shows it. The app sets the color at once, and again each time the
+  controller connects while the app is open. The controller forgets the color when it disconnects. Steam or a game
+  may set another. **Off** saves some battery.
+- **Turn off** is for a controller on Bluetooth. The app asks Windows' Bluetooth radio to end the connection, and the
+  controller then switches itself off. The PS button switches the controller on again. On the USB cable it stays on,
+  because the cable powers it.
+- **10 minutes**, with **Off when unused** under it, switches off an unused controller on Bluetooth, as a PS5
+  does. The button shows the chosen time and opens a menu to choose another. The controller goes off after 10, 30 or
+  60 minutes in which you press no button, move no stick and pull no trigger. **Never** leaves it on. 10 minutes is the
+  default. The idle watch, a small program without a window, does this. Its rules are below.
 - **Test vibration** runs the left motor, then the right one, almost a second each. The drawing shakes on that
   side. You should feel each motor on its own side. A motor that stays still while the drawing shakes is worth a
   closer look.
 - **Specifications** opens the controller's spec sheet.
 - **Introduction** opens the three steps on what the app does.
+
+These are the rules of the idle watch:
+
+- It starts at each sign-in, from the shortcut the installer adds. So it also works while the window is closed.
+- It ignores the motion sensors. A controller lying on a table counts as unused.
+- It leaves controllers on the USB cable alone.
+- While Steam runs a game, every controller stays on, whether you use it or not. A game does not always pick up a
+  controller again that went away and came back. The wait starts over when the game ends.
+- A game started without Steam keeps a controller on only while you use it.
+- Each controller has its own wait. One in use stays on while an unused one goes off.
+
+When the watch switches a controller off, a message in the notification area says which one. An example is **DualSense
+Edge switched off: Not used for 10 minutes. Press the PS button to switch it on again.** If switching it off fails, the
+message says so and why. Hold the PS button for 10 seconds then.
+
+The app's log says the same. It also has:
+
+- when the watch started
+- when a game started and ended
+- when a controller came
+- when a controller left or stopped answering, with the number of reports it had sent
+- why the watch could not look at the controllers
+
+After such a failure, the watch tries again in 10 seconds.
 
 The short row of small lights just under the touchpad is the player indicator. The drawing shows these lights off.
 Windows does not say which ones a program lit.
@@ -121,21 +133,25 @@ Windows does not say which ones a program lit.
 
 The spec sheet has three parts:
 
-- What the controller reports now. That is its model, connection, firmware, hardware version and battery.
+- What the controller reports now, such as its model, connection, firmware, hardware version and battery.
 - The model's specifications, with the official source of each. For the DualSense Edge, the sources are its
   instruction manual and the PlayStation Blog. They give model CFI-ZCP1, released 26 January 2023 at $199.99, a
   1,050 mAh battery and about 325 g.
 - The parts the drawing leaves out because the controller does not report them.
 
-The parts left out are:
+On the DualSense Edge, the parts left out are:
 
 - the L2 and R2 stop sliders
 - the RELEASE latch
 - the reset button
+- the back button slots
+- the connector housing
 - the headset jack
 - the charging contacts
 - the microphone
 - the speaker
+
+On the plain DualSense, they are the last four of these.
 
 The plain DualSense has no specifications in the app yet. Only facts from an official source go in.
 
@@ -145,12 +161,12 @@ The plain DualSense has no specifications in the app yet. Only facts from an off
 |---|---|
 | **Installed** | The firmware the controller runs, as the update server numbers it, for example `0x0217`. The box is orange when a newer one is out. |
 | **Latest** | The latest official version for this controller |
-| **Built on** | The day the installed firmware was built |
-| **Checked** | When the app last asked the update server |
+| **Built on** | The build date of the installed firmware |
+| **Checked** | When the update server last answered the app |
 
-**Check now** asks the official update server (`fwupdater.dl.playstation.net`) for the latest version of each controller.
-The button **On**, with **Check when the app opens** under it, makes the window ask by itself, at most once a day.
-Choose it to turn that off.
+**Check now** asks the official update server (`fwupdater.dl.playstation.net`) for the latest version of each
+controller. The button **On**, with **Check when the app opens** under it, makes the window ask by itself, at most once
+a day. Choose it to turn that off.
 
 When a newer version is out and the controller is on the USB cable, you can choose **Update**. The app asks first, and
 then does four things:
@@ -162,10 +178,13 @@ then does four things:
 4. It sends the firmware to the controller. The button and the text below it show how far it is.
 
 It takes about half a minute. The controller then checks the firmware's signature, switches to it and restarts. It
-leaves USB for a moment and comes back. **Installed** then shows the new version. The profiles stay as they were. The
-Bluetooth pairing does not. To use the controller without the cable again, first remove it from the Bluetooth
-settings of Windows. Then pair it anew. To pair it, hold Create and PS until the light bar blinks quickly. Without
-that it blinks for a while and switches off.
+leaves USB for a moment and comes back. **Installed** then shows the new version. The profiles stay as they were.
+
+The update ends the Bluetooth pairing. To use the controller without the cable again:
+
+1. Remove it from the Bluetooth settings of Windows.
+2. Hold Create and PS until the light bar blinks quickly. Without that, it blinks for a while and switches off.
+3. Pair it again in the Bluetooth settings of Windows.
 
 Before it starts:
 
@@ -173,7 +192,7 @@ Before it starts:
 - **Quit Steam** (Steam › Exit), and any other program that reads the controller. Windows tells the app whether
   another program has the controller open. The app then asks whether to update anyway. That way, nothing else talks
   to the controller during the update.
-- Leave the cable in and the computer on until the window says the update is done.
+- **Leave the cable in and the computer on** until the window says the update is done.
 
 If the controller refuses the firmware or stops answering, the window says what it reported. Unplug the controller
 and plug it in again. **Installed** then shows which firmware it runs, and you can try the update again.
@@ -197,15 +216,15 @@ controller checks its signature either way. The app keeps the files in
 `FWUPDATE0044-0217.bin`. The text on the page names the kept file of the latest version
 with its SHA-256, and says whether the app knows that file.
 
-**Use a file** sends a firmware file you have, for example one kept from the update server before. The app checks it
-the same way and refuses a file for another controller or one that is not newer.
+**Use a file** sends a firmware file you have, for example one you kept from the update server. The app checks it
+the same way. It refuses a file for another controller, and a file that is not newer.
 
 ## The Profiles page {#profiles}
 
-The DualSense Edge keeps four profiles. Fn and Triangle, Square, Cross or Circle chooses one. Triangle is the default
-profile. Each has a button on this page, as the controller reports
-them. The line under its name says **In use now** for the profile the controller uses, and follows when you switch with
-Fn. For the others it says what sets them apart.
+The DualSense Edge keeps four profiles. To choose one, hold Fn and press Triangle, Square, Cross or Circle. Triangle is
+the default profile. Each has a button on this page, as the controller reports them. The line under its name says
+**In use now** for the profile the controller uses, and follows when you switch with Fn. For the others it says what
+sets them apart.
 
 Choose a profile to see what it sets. The text beside the drawing gives:
 
@@ -236,11 +255,11 @@ The editor sets:
 
 - **Name**: up to 39 characters.
 - **Sticks**: each stick's curve and its sensitivity, 0 to 10. The curve is Default, Quick, Precise, Steady, Digital
-  or Dynamic. A profile made on a PS5 shows "as it is" next to the slider. Its curve stays exactly as it was until
-  you change the curve or the slider.
+  or Dynamic. When a curve matches none of the app's levels, "as it is" shows next to the slider. A new profile
+  starts that way. The curve then stays exactly as it was until you change the curve or the slider.
 - **Triggers**: where on its travel L2 and R2 start and stop counting, in percent. The controller keeps the range in
-  the profile, but it still reports the trigger's whole travel. A try on a DualSense Edge showed this. R2 set to 0
-  to 50 % filled like L2. A PS5 may use the range.
+  the profile, but it still reports the trigger's whole travel. A test on a DualSense Edge showed this. With R2 set to
+  0 to 50 %, the drawing filled it like L2. A PS5 may use the range.
 - **Buttons**: what each button sends, the back buttons included. A button sends its own, another button, Options or
   the touchpad's click.
 
@@ -248,9 +267,9 @@ The editor sets:
 to check that the controller kept it. If it did not, the window says so and names the backup. The parts of a profile
 the app does not show stay as the controller holds them.
 
-The controller applies a profile itself. After Fn + Square, a button you set to send another sends that one. The
-drawing shows what the controller sends, so Cross set to Circle lights Circle. The sticks follow their curves too.
-On Digital a stick jumps to the edge. The triggers' range is the exception, as above.
+The controller applies a profile itself after you switch to it. The drawing shows what the controller sends. When you
+set Cross to send Circle, pressing Cross lights Circle. The sticks follow their curves too. On Digital, a stick jumps to
+the edge. The triggers' range is the exception, as above.
 
 The plain DualSense has no profiles.
 
@@ -275,8 +294,8 @@ once. From a checkout, start it with `apps\controller\run.ps1 --idle-watch`.
   server gave.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\firmware`: the firmware the app downloaded.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\profiles`: the backups of the Edge's profiles.
-- `%LOCALAPPDATA%\bc250-windows-suite\win-controller\win-controller.log`: the app's log. It has the controllers that come and go, your
-  steps, why one failed, and what the idle watch did.
+- `%LOCALAPPDATA%\bc250-windows-suite\win-controller\win-controller.log`: the app's log. It has the controllers that
+  come and go, your steps, why one failed, and what the idle watch did.
 - `%LOCALAPPDATA%\bc250-windows-suite\win-controller\idle.json`: when each controller on Bluetooth was last used,
   for the countdown on the Controller page. It names a controller by a hash, not by its Bluetooth address.
 
@@ -288,10 +307,10 @@ address and serial number never leave the computer and are never shown.
 
 ## When something does not work
 
-- **"No controller is connected":** Windows lists no DualSense or DualSense Edge. Plug it in with a USB cable, or pair it in the
-  Bluetooth settings of Windows.
-- **"The controller could not be read":** Windows did not give the controller's firmware report. The window says what Windows answered.
-  Unplug the controller and plug it in again.
+- **"No controller is connected":** Windows lists no DualSense or DualSense Edge. Plug it in with a USB cable, or pair
+  it in the Bluetooth settings of Windows.
+- **"The controller could not be read":** Windows did not give the controller's firmware report. The window says what
+  Windows answered. Unplug the controller and plug it in again.
 - **The battery shows nothing:** the controller has sent no report with its battery yet. ↻ reads the controller again.
 - **Turn off does not work:** the window says what Windows answered. Hold the PS button for 10 seconds to
   switch the controller off.
@@ -306,11 +325,16 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
 - `images/` with the icon, and `tests/`
 - `install.ps1`, `run.ps1`, `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore`
 
-`hid.py` talks to Windows' HID driver through hid.dll, cfgmgr32 and kernel32. It lists the HID devices, and reads
-and writes feature, input and output reports. `bluetooth.py` reads the controller's Bluetooth address and ends its
-connection. `idle.py` is the idle watch. It reads each Bluetooth controller's input reports in a thread of its own,
-and reads the game Steam runs from Steam's registry key, `RunningAppID`. The tests give the app a fake list of devices and a fake controller with the reports of a DualSense
-Edge, so they run on any computer. The window is tested offscreen.
+These are three of the modules:
+
+- `hid.py`, in `bc250_core`, talks to Windows' HID driver through hid.dll, cfgmgr32 and kernel32. It lists the HID
+  devices. It reads and writes feature, input and output reports.
+- `bluetooth.py` reads the controller's Bluetooth address and ends its connection.
+- `idle.py` is the idle watch. It reads each Bluetooth controller's input reports in a thread of its own. It reads
+  which game Steam runs from `RunningAppID`, a value in Steam's registry key.
+
+The tests give the app a fake list of devices and a fake controller with the reports of a DualSense Edge. So they run
+on any computer. They test the window offscreen.
 
 ```powershell
 .venv-windows\Scripts\python.exe -m pytest apps\controller\tests     # this app's tests only
@@ -336,6 +360,6 @@ steffalon. The app reads the controller's reports as Linux's `hid-playstation` d
 
 ## License
 
-GPL-3.0-or-later — see [LICENSE](https://github.com/RobertoTorino/bc250-windows/blob/main/apps/controller/LICENSE).
+GPL-3.0-or-later. See [LICENSE](https://github.com/RobertoTorino/bc250-windows/blob/main/apps/controller/LICENSE).
 The code ported from the two projects above is MIT. The app's README keeps their notice. The controllers' firmware
 is Sony's and is not part of the app. `bc250_core`'s bundled Inter font is under the SIL Open Font License.

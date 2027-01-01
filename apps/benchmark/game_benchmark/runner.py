@@ -133,7 +133,7 @@ class Machine:
         """What runs beside the game, for steps.log: Windows' services too, which the app never stops."""
         listed, services, ram = programs.sizes(), programs.services(), memory()
         free = [f"Free memory: {(ram[1] - ram[0]) / 2**30:.1f} GB"] if ram else []
-        free.append(f"The driver's tool is asked every {measures.GPU_EVERY} s")
+        free.append(f"The app asks the GPU driver every {measures.GPU_EVERY} s")
         return [*free, "Programs open: " + ", ".join(f"{name} {megabytes} MB" for name, megabytes in listed),
                 f"Services running: {len(services)}. {', '.join(services)}"]
 
@@ -403,7 +403,7 @@ class Series(QObject):
         self._save(busy=False)
 
     def _unkept(self) -> str:
-        return "" if self.kept else " Previous does not have all of it: its history could not be saved."
+        return "" if self.kept else " Previous does not have all of it. The history could not be saved."
 
     def _record(self, row: int, state: str, average: str, note: str, counts: bool = False, file: str = "") -> None:
         runs = self.state["runs"]

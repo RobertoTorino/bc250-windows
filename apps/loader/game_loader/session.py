@@ -90,7 +90,7 @@ def _pad():
         from bc250_core.gamepad import PygameSource
         return PygameSource()
     except Exception as error:  # noqa: BLE001  (no controller library, or no SDL: the game runs without the two buttons)
-        applog.once(f"PS + Options does not pause this game. The controllers could not be read: {error}")
+        applog.once(f"PS + Options does not pause this game. The app could not read the controllers: {error}")
         return None
     finally:
         del os.environ[LIGHT]           # the game starts without it

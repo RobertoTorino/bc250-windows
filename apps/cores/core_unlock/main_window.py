@@ -57,7 +57,7 @@ OK, WARN = STATE_COLORS["ok"], STATE_COLORS["warn"]
 STEPS, RESULTS, OUTPUT, SETTINGS = range(4)             # the pages
 SCAN, STOCK, UNLOCK, NEW, INSTALL = range(5)            # the steps
 WORDS = ("Scan", "Stock cores", "Unlock", "New cores", "Install")
-WHAT = ("Reads which cores are on now. It writes nothing.",
+WHAT = ("Reads which cores are on now. It changes nothing.",
         "Runs a load on the 6 stock cores, as a check of the board itself.",
         "Turns on all 8 cores. Then the board restarts.",
         "Runs the load on each new core, then on both together.",
@@ -68,13 +68,13 @@ GO_ON_SECS = 20                         # the countdown after a sign-in before t
 ALL_CORES = len(progress.CORES)
 MINUTES = (1, 2, 5, 10, 20, 30, 60)     # the load per attempt to choose from
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/cores/"
-ADMIN = "Windows asks for an administrator's approval."
+ADMIN = "Windows will ask for an administrator's approval."
 SAVE = "Save your work in other apps first."
 
 ABOUT = ("Win Core Unlock finds out whether the 2 switched-off CPU cores of your board are healthy. Then it keeps them "
          "on.<br><br>The steps:<br>1. The scan reads which cores are on now.<br>2. The 6 stock cores run a load, as "
-         "a check of the board itself.<br>3. The unlock turns on all 8 cores, and the board restarts.<br>4. Each new "
-         "core runs the load on its own, then both together.<br>5. Install keeps all 8 cores on at every start.<br>"
+         "a check of the board itself.<br>3. The core unlock turns on all 8 cores, and the board restarts.<br>4. Each "
+         "new core runs the load on its own, then both together.<br>5. Install keeps all 8 cores on at every start.<br>"
          f"<br><a href='{WIKI_URL}'>Win Core Unlock in the wiki</a><br><br>License: GPL-3.0-or-later.")
 
 OUTCOMES = {
@@ -89,13 +89,13 @@ OUTCOMES = {
 # A core's state from _map() as its box shows it
 CORE_LOOK = {"on": ("On", OK), "ok": ("Healthy", OK), "now": ("Testing", None), "bad": ("Fails", WARN),
              "random": ("Random", WARN), "unknown": ("—", None)}
-CORE_TIPS = {"on": "This core is on.", "ok": "It passed every round. It is not kept on at every start yet.",
-             "now": "This core is under test now.", "bad": "It failed every round.",
+CORE_TIPS = {"on": "This core is on.", "ok": "It passed every round so far. It is not kept on at every start yet.",
+             "now": "This core is under test now.", "bad": "It failed every round so far.",
              "random": "It failed in some rounds only.", "wait": "It has no result yet.",
-             "unknown": "The cores could not be read."}
+             "unknown": "The window could not read the cores."}
 JOBS = {"scan": "Reading the cores", "reset": "Deleting the results", "report": "Writing the report"}
 PAGE_HINTS = {RESULTS: "All rounds of all tests must pass before Install.",
-              OUTPUT: "What the test and the unlock printed.",
+              OUTPUT: "What the test and the core unlock printed.",
               SETTINGS: "Choose these before the test starts, and keep them. Same boot off restarts the board before "
                         "each attempt."}
 
@@ -230,15 +230,15 @@ class MainWindow(PagedWindow):
                                         "and logs.")
         self.share_button = ActionButton("Share", "One file", "Shares the results as one file.")
         self.load_button = ActionButton("Load", "A saved file", "Loads a results file shared from this board before.")
-        self.report_button = ActionButton("Report", "On the Desktop", "Writes the results so far to a text file on your "
-                                          "Desktop.")
+        self.report_button = ActionButton("Report", "On the Desktop", "Copies the report and the results so far to a "
+                                          "folder on your Desktop.")
         self.table = Table(("Test", "Cores", "What it tells", "Rounds", "Result"), wide=2)
-        self.output = Output("What the test and the unlock print appears here.")
+        self.output = Output("What the test and the core unlock print appears here.")
         self.time_button = ActionButton("", "Load per attempt", "How long the load runs in each attempt.")
         self.rounds_button = ActionButton("", "Rounds", "How often each test runs. The rounds take turns, so heat favors "
                                           "none.")
-        self.tool_button = ActionButton("", "Load tool", "stress-ng checks its own results. Prime95 is much heavier. Both "
-                                        "take twice the time.")
+        self.tool_button = ActionButton("", "Load tool", "stress-ng checks its own results. Prime95 is much heavier. With "
+                                        "both, an attempt takes twice the time.")
         self.boot_button = ActionButton("", "Same boot", "On: no restart between attempts. Off: each attempt gets a start "
                                         "of its own.")
         for button, slot in ((self.stay_button, self._stay_stock), (self.status_button, self._root_status),
@@ -263,7 +263,7 @@ class MainWindow(PagedWindow):
         stop = SymbolButton(glyphs.stop, "Stop")
         stop.clicked.connect(lambda _checked=False: self._stop())
         self.stop_symbols.append(stop)
-        again = SymbolButton(glyphs.refresh, "Refresh: read the results, the cores and the unlock again")
+        again = SymbolButton(glyphs.refresh, "Refresh: read the results, the cores and the core unlock again")
         again.clicked.connect(lambda _checked=False: self.refresh())
         return stop, again, InfoSymbol(about(APP_NAME, __version__, ABOUT))
 
@@ -465,7 +465,7 @@ class MainWindow(PagedWindow):
         scan = self.scan or {}
         mask, cores, found = scan.get("mask", "-"), progress.ids(scan.get("cores", "")), []
         if mask == bisect.UNLOCKED_MASK or len(cores) == ALL_CORES:
-            found.append("All 8 cores are on already, so an unlock is active. Switch the board fully off once.")
+            found.append("All 8 cores are on already, so a core unlock is active. Switch the board fully off once.")
         elif mask == "-":
             found.append(self._mask_missing())
         elif mask != bisect.STOCK_MASK:
@@ -607,7 +607,7 @@ class MainWindow(PagedWindow):
     def _show_table(self) -> None:
         p, new = self.p, self._new()
         lines = [("control", "Stock cores", f"{len(self._base()) or 6} together", "The board, its power and its heat"),
-                 ("post-control", "After the unlock", "One stock core", "Whether the unlock itself is stable"),
+                 ("post-control", "After the unlock", "One stock core", "Whether the core unlock itself is stable"),
                  *((f"core{core}", f"Core {core}", "Alone", "Whether this core is healthy") for core in new)]
         if len(new) > 1:
             lines.append(("combined", _first_up(_cores(new)), "Together", "Whether they are stable together"))
@@ -653,14 +653,14 @@ class MainWindow(PagedWindow):
         if self.busy:
             secs = int(time.monotonic() - self._busy_since)
             if self.unlock.busy:
-                return f"Approve Windows' administrator prompt when it asks. {secs} s"
+                return f"Approve Windows' administrator prompt when it appears. {secs} s"
             return f"{JOBS.get(self.job, 'Working')}… {secs} s"
         name = self.do.name if self.do else ""
         if self.step == SCAN:
             if self.at == STOCK:
                 return f"The board is ready for the test. The stock cores take {self._estimate(self.rounds)}."
             blockers = self._blockers() if self.scan else []
-            return f"{blockers[0]} Then scan again." if blockers else "Choose Scan. It reads the board and writes nothing."
+            return f"{blockers[0]} Then scan again." if blockers else "Choose Scan. It reads the board and changes nothing."
         if self.step == STOCK:
             if p.control == "failed":
                 bad = next(a for a in p.attempts if a.item == "control" and progress.FAIL_RE.match(a.outcome))
@@ -670,11 +670,12 @@ class MainWindow(PagedWindow):
             return f"{name}: round {following[0] if following else p.rounds} of {p.rounds} of the stock cores is next."
         if self.step == UNLOCK:
             if name == "Restart":
-                return "The unlock is on. Restart the board, but don't switch it off: a power off undoes the unlock."
+                return ("The core unlock is on. Restart the board, but don't switch it off. A power off undoes the core "
+                        "unlock.")
             if p.phase == "unlock-pending":
-                return "The new cores did not come up. A power off undoes the unlock. Choose Unlock again."
-            return (f"The {len(self._base())} stock cores passed. Choose Unlock: the board restarts by itself after "
-                    f"{RESTART_SECS} seconds.")
+                return "The new cores did not come up. A power off undoes the core unlock. Choose Unlock again."
+            return (f"The {len(self._base())} stock cores passed. Choose Unlock. The board then restarts by itself "
+                    f"after {RESTART_SECS} seconds.")
         if self.step == NEW:
             if name == "Unlock":
                 return "A full power off turned the new cores off. Choose Unlock again, and the test goes on after the restart."
@@ -692,13 +693,14 @@ class MainWindow(PagedWindow):
         if self.installed:
             if len(self.online) == ALL_CORES:
                 return f"Finished. The board runs all {ALL_CORES} cores at every start."
-            return ("The unlock is installed. A restart brings up the new cores." if name == "Restart" else
-                    "The unlock is installed, but not all 8 cores are on. Status says what happened at this start.")
+            return ("The core unlock is installed. A restart brings up the new cores." if name == "Restart" else
+                    "The core unlock is installed, but not all 8 cores are on. Status says what happened at this "
+                    "start.")
         if name == "Install":
             return "Every new core passed, alone and together. Install keeps all 8 cores on at every start."
         failed = [self._item(item) for item in p.items if p.verdict(item) in ("bad", "random")]
         if failed:
-            return f"Failed: {', '.join(failed)}. The unlock turns on all cores or none, so choose Stay at 6."
+            return f"Failed: {', '.join(failed)}. The core unlock turns on all cores or none, so choose Stay at 6."
         reasons = gate_check(progress.state_dir()).reasons
         return f"{reasons[0]} Choose Stay at 6, or Start over." if reasons else "Choose Stay at 6, or Start over."
 
@@ -719,7 +721,7 @@ class MainWindow(PagedWindow):
             if temp not in ("0", "?"):          # 0: the driver's tool gave no reading
                 parts.append(f"{temp} °C")
             parts.append(f"{clock} MHz")
-        return ", ".join(parts) + ". You can leave it alone, a notification tells when it ends."
+        return ", ".join(parts) + ". You can leave it alone. A notification says when it ends."
 
     # -------------------------------------------------------------- actions
     def _press(self, number: int) -> None:
@@ -729,11 +731,11 @@ class MainWindow(PagedWindow):
 
     def _stoppable(self) -> tuple[bool, str]:
         if self.countdown:
-            return True, "Pause: stop the countdown"
+            return True, "Pause the countdown"
         if self.testing:
             return True, "Stop this attempt. It runs again later."
         if not self.busy and resume.armed():
-            return True, "Pause: the window no longer opens and goes on after a sign-in"
+            return True, "Pause the test. The window then no longer opens after a sign-in."
         return False, "Stop"
 
     def _stop(self) -> None:
@@ -768,7 +770,7 @@ class MainWindow(PagedWindow):
     def _start_cores(self) -> None:
         if self.ask_user(f"Test {_cores(self._new())}?", "Each new core runs the load on its own, then both together.\n\nA "
                          f"bad core can freeze the board. {SAVE}\n\nAfter a freeze, switch the board off and on, and open "
-                         "the window. It turns the cores on again.", "Start"):
+                         "the window. Choose Unlock there to turn the cores on again.", "Start"):
             self._go_on()
 
     def _run_test(self) -> None:
@@ -784,18 +786,18 @@ class MainWindow(PagedWindow):
 
     def _unlock(self) -> None:
         if not self.ask_user(f"Turn on all {ALL_CORES} cores?", "This creates the file cores.on in \\EFI\\bc250 on the EFI "
-                             f"partition. {ADMIN}\n\nThen the board restarts by itself after {RESTART_SECS} seconds. {SAVE}"
+                             f"partition.\n\nThen the board restarts by itself after {RESTART_SECS} seconds. {SAVE}"
                              "\n\nThis window opens again after the sign-in and deletes cores.on. A full power off turns the "
-                             "new cores off again.", "Unlock"):
+                             f"new cores off again.\n\n{ADMIN}", "Unlock"):
             return
         self.paused = False
         self._run_unlock("cores-on", "unlock")
 
     def _unlock_again(self) -> None:
         """The cores went off in the middle of the test: cores.on again, then the restart."""
-        if self.ask_user(f"Turn on all {ALL_CORES} cores again?", "This creates the file cores.on on the EFI partition again. "
-                         f"{ADMIN}\n\nThen the board restarts by itself after {RESTART_SECS} seconds. {SAVE}\n\nThis window "
-                         "opens again after the sign-in, and the test goes on.", "Unlock"):
+        if self.ask_user(f"Turn on all {ALL_CORES} cores again?", "This creates the file cores.on on the EFI partition again."
+                         f"\n\nThen the board restarts by itself after {RESTART_SECS} seconds. {SAVE}\n\nThis window "
+                         f"opens again after the sign-in, and the test goes on.\n\n{ADMIN}", "Unlock"):
             self._run_unlock("cores-on", "again")
 
     def _switch_off(self) -> None:
@@ -893,7 +895,7 @@ class MainWindow(PagedWindow):
 
     def _start_over(self) -> None:
         if not self.ask_user("Delete the results and start over?", "This deletes every result and log in "
-                             f"{private(progress.state_dir())}.\n\nThe unlock at every start stays as it is.", "Delete"):
+                             f"{private(progress.state_dir())}.\n\nAn installed core unlock stays as it is.", "Delete"):
             return
         resume.disarm()
         progress.forget()
@@ -940,14 +942,15 @@ class MainWindow(PagedWindow):
         if not gate_check(progress.state_dir()).accepted or self.installed:
             return
         if self.ask_user(f"Keep all {ALL_CORES} cores on at every start?", "This creates the file cores.on in \\EFI\\bc250 on "
-                         f"the EFI partition, for good. {ADMIN}\n\nAfter a full power off, bc250acpi.efi turns the cores on "
+                         "the EFI partition, for good.\n\nAfter a full power off, bc250acpi.efi turns the cores on "
                          "again and restarts the board once.\n\nUninstall undoes it. The stock cores then come back after the "
-                         "next full power off.", "Install"):
+                         f"next full power off.\n\n{ADMIN}", "Install"):
             self._run_unlock("cores-on", "install")
 
     def _uninstall(self) -> None:
-        if self.ask_user("Go back to 6 cores?", f"This deletes the file cores.on on the EFI partition. {ADMIN}\n\nThe cores "
-                         "stay on until the next full power off. Then the board is back at the stock cores.", "Uninstall"):
+        if self.ask_user("Go back to 6 cores?", "This deletes the file cores.on on the EFI partition.\n\nThe cores "
+                         "stay on until the next full power off. Then the board is back at the stock cores."
+                         f"\n\n{ADMIN}", "Uninstall"):
             self._run_unlock("cores-off", "uninstall")
 
     def _root_status(self) -> None:
@@ -1007,9 +1010,9 @@ class MainWindow(PagedWindow):
         elif action == "cores-off":
             applog.change("The switch cores.on: off")
             progress.write_wizard({"switch": "off", "installed": "", "volatile_boot": boot})
-        self.note = {"install": "The unlock is installed. bc250acpi.efi turns all 8 cores on at every start.",
-                     "uninstall": "The start unlock is removed. A full power off puts back the stock cores.",
-                     "volatile": "cores.on is removed. A full power off puts back the stock cores.",
+        self.note = {"install": "The core unlock is installed. bc250acpi.efi turns all 8 cores on at every start.",
+                     "uninstall": "The core unlock is no longer installed. A full power off puts back the stock cores.",
+                     "volatile": "The app deleted cores.on. A full power off puts back the stock cores.",
                      "status": engine.explain(self.board_status),
                      }.get(purpose, "")
         if purpose == "scan":
@@ -1145,7 +1148,7 @@ class MainWindow(PagedWindow):
         if job == "scan" and self.scan:
             applog.result("Scan: " + ", ".join(f"{name} {value}" for name, value in self.scan.items()) + ".")
         if job == "reset":
-            applog.change("The results of the core test: deleted")
+            applog.change("The core test's results are deleted.")
             self.scan = None
             self._render()
             return
@@ -1180,7 +1183,8 @@ class MainWindow(PagedWindow):
         if p.control == "failed":
             bad = next(a for a in p.attempts if a.item == "control" and progress.FAIL_RE.match(a.outcome))
             self._notice("Core test stopped", f"The stock cores failed with {bad.outcome}: "
-                         f"{OUTCOMES.get(bad.outcome, 'it failed')}. The unlock is not offered.")
+                         f"{OUTCOMES.get(bad.outcome, 'it failed')}. The window does not offer the core "
+                         "unlock.")
         elif p.phase == "control" and p.control == "passed":
             self._notice("Stock cores passed", f"All {p.rounds} rounds passed. Next: Unlock, in step 3 of Win Core "
                          "Unlock.")

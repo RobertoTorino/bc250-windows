@@ -197,8 +197,8 @@ def test_no_test_while_the_driver_logs_every_draw(monkeypatch):
 def test_the_program_that_fails_says_why(tmp_path, monkeypatch):
     """A real process, so its exit code and its words are read as those of bc250bench.exe."""
     monkeypatch.setattr(bench, "program", lambda: sys.executable)
-    with pytest.raises(bench.BenchError, match="failed: the GPU did not answer in 30 s"):
-        bench.Tool().ask("-c", "print('ERROR: the GPU did not answer in 30 s'); raise SystemExit(3)", seconds=30)
+    with pytest.raises(bench.BenchError, match="failed: the GPU did not answer in 30 seconds"):
+        bench.Tool().ask("-c", "print('ERROR: the GPU did not answer in 30 seconds'); raise SystemExit(3)", seconds=30)
     with pytest.raises(bench.BenchError, match="did not end in 1 seconds"):
         bench.Tool().ask("-c", "import time; time.sleep(30)", seconds=1)
     monkeypatch.setattr(bench, "program", lambda: tmp_path / bench.PROGRAM)

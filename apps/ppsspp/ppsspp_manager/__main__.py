@@ -26,7 +26,7 @@ def play_game(args: list[str], run=play.run) -> int:
     from .record import game_of
     game = game_of(args)                            # the game, the last argument
     if game is not None and play.missing(game):     # deleted, moved or on a drive that is not in
-        log.error(f"Play: {private(game)} is no longer there; PPSSPP was not started.")
+        log.error(f"Play: {private(game)} is no longer there. PPSSPP was not started.")
         return gone.show_dialog(INFO, APP_NAME, game)
     try:
         command = emulator.command(emulator.emulator_home(), *emulator.log_args(), *args)

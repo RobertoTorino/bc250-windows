@@ -25,7 +25,7 @@ from . import saves, style
 from .saves import Save, SaveError
 
 PICTURE = 96                            # the save's picture at this width at most (ICON0.PNG is 144 by 80)
-RUNNING = "PPSSPP is running. Close it before you change a save, because it would write its own copy over the change."
+RUNNING = "PPSSPP is running. Close it before you change a save, or it writes its own copy over the change."
 GAME, SAVE, FOLDER, SIZE, SAVED = range(5)
 
 
@@ -83,10 +83,10 @@ class SavesPage(QWidget):
         self.import_button = style.primary_button("Import…", "Put the saves from a .zip on the memory stick")
         self.import_button.clicked.connect(self.on_import)
         self.export_button = QPushButton("Export…")
-        self.export_button.setToolTip("Save the selected saves as one .zip, to keep or to share")
+        self.export_button.setToolTip("Write the selected saves to one .zip, to keep or to share")
         self.export_button.clicked.connect(self.on_export)
         self.delete_button = QPushButton("Delete…")
-        self.delete_button.setToolTip("Delete the selected saves from the memory stick, after it asks")
+        self.delete_button.setToolTip("Delete the selected saves from the memory stick. The app asks first")
         self.delete_button.clicked.connect(self.on_delete)
         self.space = QLabel()
         buttons = QHBoxLayout()
@@ -103,8 +103,8 @@ class SavesPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 8, 0, 0)
         self.hint = hint_label(f"A PSP game keeps each save as a folder on the memory stick: "
-                               f"{escape(private(saves.save_folder(memstick)))}. Nothing is changed while PPSSPP "
-                               "runs.")
+                               f"{escape(private(saves.save_folder(memstick)))}. The app changes nothing "
+                               "while PPSSPP runs.")
         lay.addWidget(self.hint)
         lay.addLayout(middle, 1)
         lay.addLayout(buttons)
@@ -208,10 +208,10 @@ class SavesPage(QWidget):
             self._say(str(error), ok=False)
             return
         there = [name for name in names if (saves.save_folder(self.memstick) / name).exists()]
-        if there and not self._ask("Import saves", f"{len(there)} save(s) in {file.name} are on the memory stick "
-                                                   "already:\n\n" + "\n".join(f"  {name}" for name in there[:10])
+        if there and not self._ask("Import saves", f"Replace {len(there)} save(s) on the memory stick?\n\n"
+                                                   + "\n".join(f"  {name}" for name in there[:10])
                                                    + ("\n  …" if len(there) > 10 else "")
-                                                   + "\n\nReplace them with the ones in the file?"):
+                                                   + f"\n\nThe ones in {file.name} take their place."):
             self._say("Nothing was imported.")
             return
         self._do(lambda: saves.import_saves(self.memstick, file))

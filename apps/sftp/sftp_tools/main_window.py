@@ -32,20 +32,20 @@ from .transfer_page import TransferPage
 
 FILES, TRANSFERS, CONNECTION, SERVER = range(4)         # the pages
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/sftp/"
-HINTS = ("A opens a folder. Upload and Download copy what is chosen, and never move it.",
-         "Closing the app cancels what waits. It asks first.",
+HINTS = ("A opens a folder. Upload and Download copy what you chose. They never move it.",
+         "Closing the app cancels the transfers that run or wait. It asks first.",
          "A on a profile fills in its details. A password is never saved.",
          "Save keeps the old settings as sshd_config.bak on the host.")
 
 
 def about_text(log_path: Path) -> str:
     """The info symbol's: what the app does and where its files are, the user's folders by their names."""
-    return ("Moves files between this PC and another computer over SSH, and manages the SSH server of a Linux host."
+    return ("Moves files between this PC and another computer over SSH. It also manages the SSH server of a Linux host."
             "<br><br>You can also drag files onto the server's list, from the list of this PC or from another window. "
             "Hold Ctrl or Shift to choose more than one. A right click on a file has a menu.<br><br>"
             "<b>Start here</b>, on the Server page, turns on the SSH server of this PC, so another computer can "
-            "connect to it. It then starts with Windows, and the firewall lets it through. <b>Stop here</b> undoes the first "
-            "and leaves the firewall as it is.<br><br>"
+            "connect to it. The server then starts with Windows, and the firewall lets it through. <b>Stop here</b> "
+            "stops the server, and it no longer starts with Windows. The firewall stays as it is.<br><br>"
             f"<b>Settings and profiles</b>: {private(config_dir())}<br><b>The log</b>: {private(log_path)}<br><br>"
             f"<a href='{WIKI_URL}'>{APP_NAME} in the wiki</a><br><br>License: GPL-3.0-or-later.")
 
@@ -109,7 +109,7 @@ class MainWindow(PagedWindow):
         """The log's symbol in the accent after an error was logged, until the log is opened."""
         for symbol in self.log_symbols:
             symbol.set_lit(on)
-            symbol.setToolTip("Open the log: it has an error" if on else "Open the log")
+            symbol.setToolTip("Open the log. It has an error" if on else "Open the log")
 
     def open_log(self) -> None:
         self.light_log(False)
@@ -130,8 +130,8 @@ class MainWindow(PagedWindow):
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         tab = self.sftp_tab
         if tab.has_running_tasks or self.server_tab.has_running_tasks or tab.queue.jobs_in("queued"):
-            if not self.confirm(self, "Close while the app is busy?", "The connection ends, and the transfers that run "
-                                "or wait are canceled.", "Close"):
+            if not self.confirm(self, "Close while the app is busy?", "The connection ends. This cancels the transfers "
+                                "that run or wait.", "Close"):
                 event.ignore()
                 return
         tab.queue.shutdown()

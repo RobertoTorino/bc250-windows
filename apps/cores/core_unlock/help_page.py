@@ -17,7 +17,7 @@ import html
 import re
 
 WINDOW = ("This window runs the test for you, in five steps. The scan reads the board. The stock cores run a load "
-          "first. Then the unlock turns on all 8 cores, and the board restarts. Each new core is tested, and "
+          "first. Then the core unlock turns on all 8 cores, and the board restarts. Each new core runs the load, and "
           "<b>Install</b> keeps all 8 cores on at every start. The window opens again after each restart. Below is "
           "the test's own help, for the options on the page <b>Settings</b>.")
 

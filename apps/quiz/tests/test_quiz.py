@@ -124,9 +124,27 @@ def test_the_quick_quiz_is_short_and_not_saved(questions):
 
 
 @pytest.mark.parametrize("percentage, text, star", [
-    (0, "You can do better try again.", ""), (24, "You can do better try again.", ""),
-    (25, "You improved, but still below average.", ""), (50, "You made great progress, keep going!", "bronze"),
-    (74, "You made great progress, keep going!", "bronze"), (75, "Great! You are a PlayStation fact-checker!", "silver"),
+    (0, "You can do better. Try again!", ""), (24, "You can do better. Try again!", ""),
+    (25, "You improved, but you are still below average.", ""), (50, "You made great progress. Keep going!", "bronze"),
+    (74, "You made great progress. Keep going!", "bronze"), (75, "Great! You are a PlayStation fact-checker!", "silver"),
     (95, "You are a PlayStation Genius!", "gold"), (100, "You are a PlayStation Genius!", "gold")])
 def test_the_review_by_percentage(percentage, text, star):
     assert review(percentage) == (text, star)
+
+
+@pytest.mark.parametrize("way", ["skip", "wrong answer"])
+def test_the_round_ends_when_the_penalty_takes_the_last_seconds(questions, way):
+    finished = []
+    game = Quiz(questions, random.Random(2))
+    game.on_finished = finished.append
+    game.start(ALL)
+    while game.time_left > 3:
+        game.tick()
+    if way == "skip":
+        assert game.skip() is True
+    else:
+        assert game.submit(next(o for o in game.current.options if o != game.current.correct)) is False
+        assert game.state is State.PLAYING and game.time_left == 0      # the explanation is shown first
+        game.advance()
+    assert game.state is State.RESULTS and game.time_left == 0 and len(finished) == 1
+    assert game.result.answered == 1 and not game.result.completed and game.retry_needed

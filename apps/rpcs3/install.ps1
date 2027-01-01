@@ -163,7 +163,7 @@ if ($Uninstall) {
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     try { Remove-IfThere $EmulatorDir } catch { Die "$EmulatorDir could not be removed: close RPCS3 first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings, the covers and the log'
+        Info 'Removing the settings, the covers and the logs'
         Remove-IfThere $Settings
         if (Test-Path -LiteralPath $AppHome) {
             Get-ChildItem -LiteralPath $AppHome -Force | Where-Object { $_.FullName -ne $Rpcs3Dir } |
@@ -173,7 +173,7 @@ if ($Uninstall) {
         Remove-IfEmpty $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
-        Info "Keeping your settings in $Settings and the log in $AppHome"
+        Info "Keeping your settings in $Settings, and the covers and the logs in $AppHome"
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)

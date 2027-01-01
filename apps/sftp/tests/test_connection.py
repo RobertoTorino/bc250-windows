@@ -204,3 +204,13 @@ def test_a_dropped_session_counts_as_a_lost_connection(error) -> None:
 def test_a_refused_operation_is_not_a_lost_connection(error) -> None:
     from sftp_tools.connection import is_connection_lost
     assert not is_connection_lost(error)
+
+
+def test_a_key_path_can_be_typed_as_the_app_shows_it(monkeypatch, tmp_path):
+    from sftp_tools.connection import key_path
+    monkeypatch.setenv("USERPROFILE" if os.name == "nt" else "HOME", str(tmp_path))
+    key = os.path.join(str(tmp_path), ".ssh", "id_ed25519")
+    shown = "%USERPROFILE%" if os.name == "nt" else "$HOME"
+    for typed in (key, f" {key} ", os.path.join("~", ".ssh", "id_ed25519"), os.path.join(shown, ".ssh", "id_ed25519")):
+        assert key_path(typed) == key
+    assert key_path("") == ""

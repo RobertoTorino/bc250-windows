@@ -6,12 +6,11 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-
-from gpu_driver import driver_settings as ds
 
 WIKI = Path(__file__).parents[3] / "docs" / "apps" / "driver.md"
 
@@ -35,7 +34,13 @@ def test_the_number_in_the_text_is_right():
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the driver is one for Windows")
 def test_the_wiki_has_the_settings_of_this_boards_driver():
-    if not ds.tool().is_file():
+    """Asked of the driver's own tool, which has the whole list. The app itself does not use the tool."""
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion") as key:
+        tool = Path(winreg.QueryValueEx(key, "ProgramFilesDir")[0]) / "amdgpu-wddm" / "tools" / "bc250kmd_cli.exe"
+    if not tool.is_file():
         pytest.skip("this PC does not have the driver")
-    here = {item["name"] for item in json.loads(ds.run("snapshot"))["items"] if item["kind"] == "setting"}
+    said = subprocess.run([str(tool), "state", "snapshot"], capture_output=True, text=True, encoding="utf-8", timeout=30,
+                          check=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout
+    here = {item["name"] for item in json.loads(said)["items"] if item["kind"] == "setting"}
     assert (sorted(here - listed()), sorted(listed() - here)) == ([], []), "new and gone: change docs/apps/driver.md"

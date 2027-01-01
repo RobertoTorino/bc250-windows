@@ -64,7 +64,7 @@ MANUAL_URL = f"{SUITE_MANUAL_URL}apps/shadps4/"
 START_WAIT = 30                         # seconds Start waits for shadPS4 to run
 PROGRESS_MS = 500                       # how often an unpacking package's files are counted on the window
 UNPACKED_KEY = "packages/unpacked"      # the packages unpacked whole (path|size|time)
-BUSY = "Wait until what runs now has finished."
+BUSY = "The app is still busy. Wait until it finishes."
 NO_GAME = "Choose a game first."
 NOT_INSTALLED = "Install shadPS4 first, on the shadPS4 page."
 RUNNING = "shadPS4 is running. Close it first, then change the screen."
@@ -73,17 +73,18 @@ RUNNING_START = "shadPS4 is running. Close it first, then start the game."
 GAMES_HINT = "Press A on a game to start it."
 RUNS_HINT = "shadPS4 runs. Hold View, LB and RB for two seconds to close the game."
 PACKAGES_HINT = "A package becomes a game folder. The package itself stays until you delete it."
-SHADPS4_HINT = "In a game: View + LB + RB closes it. The Info symbol has the keys to record."
-LOGS_HINT = "For when a game does not start."
+SHADPS4_HINT = "Hold View, LB and RB in a game to close it. The Info symbol has the keys to record."
+LOGS_HINT = "Look here when a game does not start."
 _NUMBERED = re.compile(r"\d+(\.\d+)*")
 _NIGHTLY = re.compile(r"(\d{4})-(\d\d)-(\d\d)\b.*")
 
 ABOUT = (f"Plays PS4 games with <a href='{emulator.RELEASE_PAGE}'>shadPS4</a>. Put each game in a folder of its own in "
-         "Games\\PS4 in your user folder, or on a USB drive or an SD card with a Games\\PS4 folder. A package (.pkg) goes "
-         "there too.<br><br>"
+         "Games\\PS4 in your user folder. A Games\\PS4 folder on a USB drive or an SD card works too. Packages (.pkg) go "
+         "in the same folders.<br><br>"
          f"<b>Record a game</b>: {recorder.RECORD_KEYS}<br><b>Screenshot</b>: {recorder.SHOT_KEYS}<br><br>"
-         "<b>Screen</b>: Full screen takes the screen over, in the screen's own mode. Borderless fills the screen with a "
-         "window and switches faster. Window shows the game in a window of its own.<br><br>"
+         "<b>Screen</b><ul><li>Full screen takes the screen over, in the screen's own mode.</li>"
+         "<li>Borderless fills the screen with a window. It switches faster.</li>"
+         "<li>Window shows the game in a window of its own.</li></ul>"
          f"<a href='{MANUAL_URL}'>{APP_NAME} in the wiki</a><br><br>"
          "License: GPL-3.0-or-later.")
 
@@ -467,16 +468,16 @@ class MainWindow(PagedWindow):
         game = self.chosen()
         no_game = busy or ("" if game else NO_GAME)
         start = no_game or ("" if self.version else NOT_INSTALLED) or (RUNNING_START if self.runs else "")
-        enable(self.start_button, start, "Starts the chosen game in shadPS4. Win Game Loader starts it too.")
+        enable(self.start_button, start, "Starts the chosen game in shadPS4. Win Game Loader can start it too.")
         screen = self.screens.get(str(game.eboot)) if game else None
         show(self.screen_button, userdata.SCREENS[screen] if screen else "Screen", "How it fills the screen")
         enable(self.screen_button, no_game or (RUNNING if self.runs else "") or
                ("" if screen else "Without an ID in its param.sfo, the game has no settings of its own in shadPS4."),
-               "Full screen takes the screen over. Borderless fills it with a window and switches faster.")
+               "Full screen takes the screen over. Borderless fills it with a window, and switches faster.")
         enable(self.exit_button, "" if self.runs else "shadPS4 does not run.",
                "Ends shadPS4 at once, with no question. A game that is running ends without saving.")
         enable(self.delete_button, no_game or (RUNNING_REMOVE if self.runs else ""),
-               "Lists what would go. You uncheck what to keep, and nothing is deleted before you confirm.")
+               "Lists what it will delete. Uncheck what you want to keep. Nothing goes before you confirm.")
 
     # --- The Packages page ------------------------------------------------------------------------------------
 
@@ -508,17 +509,17 @@ class MainWindow(PagedWindow):
         if self.unpacking[0] and busy:
             show(self.unpack_button, "Cancel", "Stops after this file" if self.stopping else "Stops the unpacking")
             enable(self.unpack_button, "The app stops after the file it is writing." if self.stopping else "",
-                   "What is unpacked of this package goes again. The package stays.")
+                   "Removes what it unpacked of this package. The package itself stays.")
         else:
             show(self.unpack_button, "Unpack", "The chosen package")
             enable(self.unpack_button, busy or ("Choose a package first." if package is None else
-                                                "" if package in self.waiting else "This package is unpacked already."),
+                                                "" if package in self.waiting else "This package is already unpacked."),
                    "Unpacks the chosen package into its game folder")
         show(self.unpack_all_button, "Unpack all",
              _several(len(self.waiting), "package waits", "packages wait") if self.waiting else "Nothing waits")
         enable(self.unpack_all_button, busy or ("" if self.waiting else "No package waits."),
-               "One after the other: the games first, then their updates")
-        enable(self.package_button, busy, "Opens Extract PKG, which also previews, repairs, compares and renames")
+               "Unpacks the packages one after the other. The games come first, then their updates.")
+        enable(self.package_button, busy, "Opens Extract PKG. It can also preview, salvage, compare and rename.")
         enable(self.delete_package_button, busy or ("" if package else "Choose a package first."),
                "Deletes the package file. The game stays.")
 
@@ -532,7 +533,7 @@ class MainWindow(PagedWindow):
         else:
             self.version_box.set_value("None", "", WARN)
         self.newest_box.set_value(build_name(newer.version) if newer else NONE,
-                                  f"shadPS4 {newer.version}, {newer.published}" if newer else "GitHub did not say yet.",
+                                  f"shadPS4 {newer.version}, {newer.published}" if newer else "GitHub has not answered yet.",
                                   WARN if behind else None)
         m, needed = self.modules, len(userdata.NEEDED)
         self.modules_box.set_value(f"{len(m.needed)} of {needed}" if m.needed else "None", private(m.folder),
@@ -550,7 +551,8 @@ class MainWindow(PagedWindow):
             said.append("shadPS4 is not on this PC yet. Install downloads the newest nightly from GitHub, about "
                         f"{emulator.SIZE_MB} MB, and checks it.")
         elif behind:
-            said.append(f"A newer nightly is out. Install puts it beside the one you have, about {emulator.SIZE_MB} MB.")
+            said.append(f"A newer nightly is out. Install downloads it, about {emulator.SIZE_MB} MB, and keeps the "
+                        "build you have.")
         if self.missing_runtime:
             said.append(self._runtime_text())
         if self.shortcuts:
@@ -582,11 +584,12 @@ class MainWindow(PagedWindow):
                "sound, the controller's buttons and a game's own settings.")
         enable(self.remove_button, missing, "Removes every build of shadPS4. Its own folder stays, with your saves, "
                "settings and system modules.")
-        enable(self.account_button, missing, "Your shadNet account: create one, try it, and have shadPS4 sign in with it")
+        enable(self.account_button, missing, "Sets up your shadNet account. Create one, try it, and let "
+               "shadPS4 sign in with it.")
         self.clean_button.setVisible(bool(self.shortcuts))
         show(self.clean_button, "Clean up Steam", _several(self.shortcuts, "old shortcut", "old shortcuts"))
         enable(self.clean_button, busy, "Takes the shortcuts that this app made out of Steam. Your games stay. "
-               "When Steam runs, it closes for it and starts again.")
+               "If Steam runs, it closes for the change and starts again.")
 
     def _signing_in(self) -> list[userdata.User]:
         """The users shadPS4 signs in with when a game starts."""
@@ -630,7 +633,7 @@ class MainWindow(PagedWindow):
                 return False, f"{error} shadPS4 cannot sign in now."
             return True, f"{target} answers. shadPS4 signs in as {names} when a game starts."
         if self.shadnet_check.start(job) and self.shadnet[0] not in ("Online", "Offline"):
-            self._set_shadnet("Asking", f"The app asks {target} whether it answers.")
+            self._set_shadnet("Asking", f"The app is asking {target} for an answer.")
 
     def _server_checked(self, result: tuple[bool, str]) -> None:
         if self.runs or not self._signing_in():
@@ -714,8 +717,8 @@ class MainWindow(PagedWindow):
         known = self.newer.version if self.newer is not None else ""
         if not (known and (self.home / builds.folder_name(known) / emulator.MEMBER).is_file()) and not self.confirm(
                 self, "Install shadPS4's newest nightly?",
-                f"The app downloads it from GitHub, about {emulator.SIZE_MB} MB. It checks it against the SHA-256 GitHub "
-                f"publishes, and unpacks it into {private(self.home)}.", "Install"):
+                f"The app downloads it from GitHub, about {emulator.SIZE_MB} MB.\nIt checks the file against the SHA-256 GitHub "
+                f"publishes.\nThen it unpacks the build into {private(self.home)}.", "Install"):
             return
         home, fetch, newest, unpack = self.home, self.fetch, self._newest, self.unpack
 
@@ -763,9 +766,9 @@ class MainWindow(PagedWindow):
         if self.shad_running():                     # Windows keeps the files of a program that runs
             self.report("shadPS4 is running. Close it first, then remove it.", ok=False)
             return
-        text = "Every build of it goes. Its own folder, with your saves, settings and system modules, stays."
+        text = "The app removes every installed build. Its own folder stays, with your saves, settings and system modules."
         if self.in_steam:
-            text += " The games in Steam no longer start until you install it again."
+            text += "\nThe old shortcuts in Steam do not start a game until you install shadPS4 again."
         if self.confirm(self, "Uninstall shadPS4?", text, "Uninstall"):
             emulator.remove(self.home)
             self.refresh()
@@ -890,7 +893,7 @@ class MainWindow(PagedWindow):
         def job() -> tuple[bool, str]:
             failed = keep.delete([path])
             if failed:
-                return False, f"{title}: not deleted: {', '.join(failed)}."
+                return False, f"{title}: could not delete {', '.join(failed)}."
             return True, f"{title}: deleted {path.name} (the package)."
         self._start(f"Deleting {path.name}…", job)
 
@@ -948,7 +951,7 @@ class MainWindow(PagedWindow):
         alone = next((p for p in todo if p.category == "gp" and p.title_id not in unpacked
                       and p.title_id in waiting_games and p.title_id not in games), None)
         if alone is not None:                           # its game first, or the update takes the game's folder
-            self.report(f"{alone.title or alone.title_id} is an update: unpack its game first, or Unpack all unpacks "
+            self.report(f"{alone.title or alone.title_id} is an update. Unpack its game first, or choose Unpack all for "
                         "both.", ok=False)
             return
         log = self.log
@@ -969,17 +972,18 @@ class MainWindow(PagedWindow):
                 try:
                     final, written, missing = extract.unpack(package, folder.parent, game is not None and
                                                              extract.has_entries(folder), progress, log.info,
-                                                             beside=game, stop=lambda: self.stopping)
+                                                             beside=game, stop=lambda: self.stopping,
+                                                             into=folder if extract.incomplete(folder) else None)
                 except extract.Stopped:
                     self.unpacked_whole = whole
-                    return True, (f"Unpacking {what} was stopped, and what it wrote is gone again." +
+                    return True, (f"Unpacking {what} was stopped. The app removed what it had unpacked of it." +
                                   (f" {len(done)} of {len(todo)} package(s) unpacked." if done else ""))
                 except extract.ExtractError as error:
                     failed.append(f"{what} ({error})")
                     continue
                 if missing:
                     failed.append(f"{what} ({missing} of {written + missing} file(s) missing, {extract.ERRORS} in "
-                                  f"{final.name} names them; the package stays)")
+                                  f"{final.name} names them, and the package stays)")
                     continue
                 if package.category == "gd":
                     unpacked[package.title_id] = final
@@ -1020,8 +1024,8 @@ class MainWindow(PagedWindow):
         items = [keep.Item(f"path:{package.path}", f"{package.path.name} ({package.title or package.title_id})",
                            (package.path,)) for package in whole]
         dialog = KeepDialog("Delete the packages?", items, self,
-                            lead="The games are unpacked. You do not need their packages to play now. Uncheck what "
-                                 "you want to keep. Nothing is deleted before you press Delete marked.")
+                            lead="These packages are unpacked. You do not need them to play. Uncheck what you want to "
+                                 "keep. Nothing is deleted before you press Delete marked.")
         if self.ask(dialog) != QDialog.DialogCode.Accepted:
             self.note("The packages were kept.")
             return
@@ -1109,7 +1113,7 @@ class MainWindow(PagedWindow):
         count = _several(self.shortcuts, "shortcut", "shortcuts")
         text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
         if self.steam_running():
-            text += "\n\nSteam closes for it and starts again in the background."
+            text += "\nSteam closes for the change and starts again."
         if not self.confirm(self, "Clean up Steam?", text, "Clean up"):
             return
         folder, closed = self.steam_dir, self.steam_closed
@@ -1119,7 +1123,7 @@ class MainWindow(PagedWindow):
                 restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
                 return False, f"Steam was not changed: {error}"
-            again = " Steam was closed for it and starts again in the background." if restarted else ""
+            again = " Steam closed for the change and starts again." if restarted else ""
             return True, f"{count} taken out of Steam.{again}"
         self._start("Taking the shortcuts out of Steam…", job)
 

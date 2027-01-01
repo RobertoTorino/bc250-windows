@@ -60,11 +60,11 @@ class AppSettings:
         if not 0 <= self.speed_limit_kbps <= 10_000_000:
             raise ValueError("Speed limit must be between 0 and 10,000,000 KB/s.")
         if not 1 <= self.keepalive_interval <= 300:
-            raise ValueError("TCP keep-alive must be between 1 and 300 seconds.")
+            raise ValueError("Keep-alive must be between 1 and 300 seconds.")
         if not 0 <= self.reconnect_count <= 10:
-            raise ValueError("Reconnect count must be between 0 and 10.")
+            raise ValueError("Tries to reconnect must be between 0 and 10.")
         if not 1 <= self.reconnect_delay <= 60:
-            raise ValueError("Reconnect delay must be between 1 and 60 seconds.")
+            raise ValueError("Time between tries must be between 1 and 60 seconds.")
         if self.log_level not in LOG_LEVELS:
             raise ValueError(f"Log level must be one of: {', '.join(LOG_LEVELS)}.")
         if self.size_format is None:
@@ -78,15 +78,15 @@ class AppSettings:
         ):
             raise ValueError("The default local folder does not exist.")
         if len(self.invalid_char_replacement) != 1:
-            raise ValueError("Invalid character replacement must be a single character.")
+            raise ValueError("The replacement character must be a single character.")
         if self.invalid_char_replacement in ('/', '\\', '\0', ':'):
-            raise ValueError("Invalid character replacement cannot be a path separator or null byte.")
+            raise ValueError("The replacement character cannot be a slash, a backslash, a colon or a null byte.")
         if self.date_format not in DATE_FORMATS:
             raise ValueError(f"Date format must be one of: {', '.join(DATE_FORMATS)}.")
         if self.time_format not in TIME_FORMATS:
             raise ValueError(f"Time format must be one of: {', '.join(TIME_FORMATS)}.")
         if not 1 <= self.logging_max_mb <= 100:
-            raise ValueError("Log file size limit must be between 1 and 100 MB.")
+            raise ValueError("Largest log must be between 1 and 100 MB.")
 
 
 
@@ -114,15 +114,19 @@ class SettingsStore:
                     try:
                         values[key] = SizeFormat(**{k: v for k, v in value.items() if k in ("format", "thousands_separator", "decimal_places")})
                     except Exception as error:
-                        applog.once(f"The size format in the settings is damaged, so the default is used: {error}")
+                        applog.once(f"The size format in the settings is damaged, so the app uses the default. {error}")
             elif type(value) is type(getattr(defaults, key)):
                 values[key] = value
+        # The folder at the start may be gone, such as one on an unplugged drive. That is no reason to lose the other
+        # settings, and the folder is kept for when it is back: the Files page opens the home folder meanwhile.
+        folder = values.pop("default_local_folder", "")
         settings = AppSettings(**values)
         try:
             settings.validate()
         except ValueError:
             # Keep valid fields only when something stored is out of range.
             settings = AppSettings()
+        settings.default_local_folder = folder
         return settings
 
     def save(self, settings: AppSettings) -> None:

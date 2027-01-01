@@ -7,8 +7,9 @@
 
 # Win System Overlay
 
-A small window that stays on top of your desktop and shows the live system values on **Windows**: CPU, GPU, memory,
-screen, temperatures, network and disk. It only reads them, and it needs no administrator rights.
+Win System Overlay is a small window that stays on top of your desktop. It shows the live system values on
+**Windows**: CPU, GPU, memory, screen, temperatures, network and disk. It only reads them, and it needs no
+administrator rights.
 
 How to install and use it: [Win System Overlay in the wiki](https://robertotorino.github.io/bc250-windows/apps/overlay/).
 

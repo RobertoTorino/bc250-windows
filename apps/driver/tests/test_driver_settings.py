@@ -5,6 +5,7 @@ no. The driver's store and the registry are made up: no test changes either."""
 from __future__ import annotations
 
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -147,3 +148,42 @@ def test_the_elevated_copy_opens_no_window(monkeypatch):
     monkeypatch.setattr(ds, "apply", lambda what, value: asked.append((what, value)) or 5)
     monkeypatch.setattr(sys, "argv", ["gpu_driver", "--driver-setting", "clock", "1500"])
     assert main() == 5 and asked == [("clock", "1500")] and logs == [(APP_ID, True)]
+
+
+def test_what_undo_needs_is_written_down_and_read_back(monkeypatch):
+    """The app's own Records, with a made-up registry in place of winreg: the other tests use a stand-in for Records."""
+    kept: dict[tuple[str, str], str] = {}
+
+    class Key:
+        def __init__(self, path):
+            self.path = path
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_error):
+            return None
+
+    def value(key, name):
+        if (key.path, name) not in kept:
+            raise FileNotFoundError(name)
+        return kept[key.path, name], 1
+
+    def drop(key, name):
+        value(key, name)
+        del kept[key.path, name]
+
+    registry = SimpleNamespace(
+        HKEY_LOCAL_MACHINE=0, KEY_READ=0, KEY_SET_VALUE=0, KEY_WOW64_64KEY=0, REG_SZ=1,
+        OpenKey=lambda _root, path, _reserved, _access: Key(path), CreateKeyEx=lambda _root, path, _reserved, _access: Key(path),
+        CloseKey=lambda _key: None, QueryValueEx=value, DeleteValue=drop,
+        SetValueEx=lambda key, name, _reserved, _kind, text: kept.__setitem__((key.path, name), text))
+    monkeypatch.setitem(sys.modules, "winreg", registry)
+    monkeypatch.setattr(ds, "_volatile_key", lambda: None)
+    records, own = ds.Records(), {"DpmMaxMHz": 1800, "FanProfile": None}
+    assert records.undo() == {} and records.running() == {}
+    records.keep_undo(own)
+    records.keep_running(BOARD)
+    assert records.undo() == own and records.running() == BOARD
+    records.keep_undo({})
+    assert records.undo() == {} and records.running() == BOARD

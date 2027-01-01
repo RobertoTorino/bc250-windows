@@ -114,8 +114,8 @@ class ConnectionPage(QWidget):
         show_button(self.user_button, self.username or NOT_SET, "User")
         show_button(self.password_button, "Set" if self.password else NOT_SET,
                     "Password of the key" if self.key_filename else "Password")
-        self.password_button.setToolTip("Only while the app is open. It is never saved. With a private key, this is "
-                                        "the key's passphrase.")
+        self.password_button.setToolTip("The app keeps the password only while the app is open. It never saves it. "
+                                        "With a private key, this is the key's passphrase.")
         show_button(self.key_button, Path(self.key_filename).name or NOT_SET, "Private key")
         self.key_button.setToolTip(private(self.key_filename)
                                    or "Without one, the app uses your SSH agent and your default keys.")
@@ -136,7 +136,7 @@ class ConnectionPage(QWidget):
             self.set_details(host=text.strip())
 
     def type_port(self) -> None:
-        text = self._type("Port", str(self.port), lambda _typed: "SSH uses 22, unless the host says otherwise.",
+        text = self._type("Port", str(self.port), lambda _typed: "SSH uses 22, unless the host is set to another port.",
                           number=True)
         if text and 1 <= int(text) <= 65535:
             self.set_details(port=int(text))
@@ -178,7 +178,8 @@ class ConnectionPage(QWidget):
             self.set_details(key_filename=filename)
 
     def type_key(self) -> None:
-        text = self._type("Private key", private(self.key_filename), lambda _typed: "Such as ~/.ssh/id_ed25519.")
+        text = self._type("Private key", private(self.key_filename),
+                          lambda _typed: "The full path, such as C:\\Users\\you\\.ssh\\id_ed25519.")
         if text is not None and text.strip() != private(self.key_filename):
             self.set_details(key_filename=text.strip())
 
@@ -215,8 +216,8 @@ class ConnectionPage(QWidget):
     def save_profile(self) -> None:
         if not self.save_button.isEnabled():
             return
-        name = self._type("Save profile", self.name or self.host, lambda _typed: "A name that is in the list already "
-                                                                                 "gets these details.")
+        name = self._type("Save profile", self.name or self.host, lambda _typed: "If the name is in the list already, "
+                                                                                 "that profile gets these details.")
         if not (name := (name or "").strip()):
             return
         try:

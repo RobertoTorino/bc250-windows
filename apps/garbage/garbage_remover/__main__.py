@@ -41,7 +41,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="garbage_remover", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     parser.add_argument("--hourly", action="store_true", help="Show no window. Check once an hour and say when there is "
-                                                              "much garbage. The Startup folder's shortcut starts this.")
+                                                              "1 GB of garbage or more. The shortcut in the Startup "
+                                                              "folder starts this.")
     args, qt_args = parser.parse_known_args()
     if args.hourly:
         from bc250_core import hourly

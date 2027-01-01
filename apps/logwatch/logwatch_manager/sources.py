@@ -219,7 +219,7 @@ class DriverLog:
         for line in log.lines:
             if line.number > before + 1 and same:
                 found.append(Record(start + line.seconds, WARNING, "driver", findings.GPU,
-                                    f"{line.number - before - 1} lines of the driver were lost: it wrote faster than they were read."))
+                                    f"{line.number - before - 1} lines of the driver were lost. It wrote faster than the service read them."))
             before = line.number
             level, finding = findings.of_driver(line.text)
             found.append(Record(start + line.seconds, level, "driver", findings.GPU, line.text, finding))

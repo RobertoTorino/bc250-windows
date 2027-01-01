@@ -120,7 +120,7 @@ def test_before_a_status_keep_is_off_and_the_rest_is_on(made):
     window = made()
     assert values(window.entry_box, window.steps_box, window.idle_box) == ["—"] * 3
     assert [button.isEnabled() for button in window.buttons.values()] == [True, False, True, True]
-    assert window.keep_button.toolTip() == "Read the status first." and window.message.text() == mw.FIRST
+    assert window.keep_button.toolTip() == "Choose Status first." and window.message.text() == mw.FIRST
     assert "Status reads the boot entry" in made(TABLES).message.text()
 
 
@@ -164,7 +164,7 @@ def test_keep_is_on_after_a_start_through_the_test_entry(made):
     window = made(TABLES)
     read(window, TESTED)
     assert window.entry_box.value == "Test" and window.keep_button.isEnabled()
-    assert window.message.text() == "The test start worked. Choose Keep to use the fix at every start."
+    assert window.message.text() == "The test start worked. Choose Keep. Every start then uses the fix."
     window.keep_button.click()
     assert window.ask_user.questions == ["Keep the ACPI fix for every start?"]
     assert window.runner.started == ["status", "persist"] and window.message.text() == "Keeping…"
@@ -233,7 +233,8 @@ def test_a_failed_action_says_so_and_shows_the_output(made):
     window.remove_button.click()
     window.runner.end(1, "Secure Boot is on: the firmware will not start bc250acpi.efi, which is not signed.\n")
     assert "Secure Boot is on" in window.output.toPlainText()
-    assert window.message.text() == "Nothing was done, or not all of it (exit code 1). See the output."
+    assert window.message.text() == (
+        "The action did not finish (exit code 1). It may have changed something. See the output.")
 
 
 def test_a_status_that_could_not_be_read_keeps_the_old_one(made):

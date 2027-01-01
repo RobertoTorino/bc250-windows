@@ -68,12 +68,13 @@ the output and, at the right, the advice. **Stop** ends a run before its next te
 samples.
 
 Tests 41 to 44 are the buttons **Stress**, **Benchmark**, **Disk speed** and **Internet speed** on the Overview. They
-are in their category as well. Each one asks first, and shows its options in that question. Test 41 also runs with
-every other test when **Also when Play runs all tests** is checked. **Save as baseline** of test 42 holds for one run. The other
-options are kept.
+are in their category as well. Each one asks first. Tests 41 to 43 show their options in that question. Test 41 also
+runs with every other test when **Also when Play runs all tests** is checked. **Save as baseline** of test 42 holds for
+one run. The app keeps the other options.
 
-A button in the accent color means that Windows asks for an administrator. Everything that starts a run has it: these
-four, **Play** and each test on the Tests page. It goes when you turn off **Run the tests as administrator** in Settings.
+A button in the accent color means that Windows asks for an administrator. Every button that
+starts a run has that color. These are the four buttons above, **Play** and each test on the Tests page. The color goes
+away when you turn off **Run the tests as administrator** in Settings.
 
 **Reports** on the Overview shows the report of every earlier run, colored as the output.
 
@@ -159,7 +160,7 @@ The **History** page lists the runs, the newest first.
 
 A typical use is to run all tests and the benchmark, then change something. Run them again and compare the two runs.
 
-Reports that are not in the history yet are imported when the window starts.
+When the window starts, it imports the reports that are not in the history yet.
 
 ### Integrity of the tests
 
@@ -230,8 +231,8 @@ The checks say:
 - what Windows' event logs recorded while the game ran
 
 A launch line in Steam whose program or folder is gone stops the game from starting. The line at the bottom of the page
-says so, and **Copy** then also offers the fixed line. Copy the launch line from the installed app. A line from a checkout stops
-working when the checkout moves.
+says so, and **Copy** then also offers the fixed line. Copy the launch line from the installed app. A line from a
+checkout stops working when the checkout moves.
 
 ### The menu
 
@@ -267,7 +268,8 @@ run. Off, it also removes them from earlier runs. **Privacy** says what the app 
 **Run the tests as administrator** asks Windows for approval once per run. Off, it asks nothing, and some tests read
 less. The app started with `--no-admin` keeps it off.
 
-**Mask personal data** replaces personal data in the saved reports. The window shows everything. The masked data is:
+**Mask personal data** replaces personal data in the saved reports. The window and the copies on the Desktop
+still show everything. The masked data is:
 
 - the names of the computer and the user
 - your folders
@@ -282,12 +284,13 @@ The Desktop copy goes to the folder `bc250-board-test` on your Desktop. It holds
 files of the run's tests.
 
 **Clean up logs** removes the reports older than the days you choose, 30 by default. Their results stay in the history.
-**Remove all logs and the test history** removes every report and empties the history. A list shows each day's files with their size, all marked Delete.
-A row turned to Keep stays. `bench-baseline.json` and the benchmark and speed test history CSVs always stay.
+**Remove all logs and the test history** removes every report and empties the history. A list shows each day's files
+with their size, all marked Delete. A row turned to Keep stays. `bench-baseline.json` and the benchmark and speed test
+history CSVs always stay.
 
-**Print results** brings up the results card, with the boxes and the scores. **Save** saves it as a PNG
-where you choose. **Copy** puts it on the clipboard. **Show in folder** saves the card and shows it in Explorer. There, Windows' own
-**Share** is on its right-click menu.
+Choose **Print results** to see the results card, with the boxes and the scores. **Save** saves it as a PNG where you
+choose. **Copy** puts it on the clipboard. **Show in folder** saves the card and shows it in Explorer. There, Windows'
+own **Share** is on its right-click menu.
 
 ## The tests
 
@@ -299,20 +302,21 @@ less and say so:
 
 | Test | What it cannot read without the rights |
 |---|---|
-| 10 NVMe Devices | The wear and the temperature of a drive that is not NVMe |
+| 10 NVMe Devices | The wear and the temperature of a drive that gives no health log |
 | 12 Boot Time | The boot performance log |
 | 21 Compute Unit Count | The CUs per shader array, from the driver's log |
 | 31 File and Directory Integrity | The health of the system files |
 | 41 CPU + GPU Stress and Telemetry | The CPU temperature |
 | 43 Disk Speed | The read speeds, and the temperature of a drive that is not NVMe |
-| 46 CPU Voltage | The CPU voltage and temperature |
+| 46 CPU Voltage | The CPU voltage, its temperature and the clock of each core |
 | 70 Pre-boot Program | The firmware variables of `bc250acpi.efi` |
 | 72 Desktop Size | The boot option `highestmode` |
 | 75 AMD Software | The driver packages in Windows' driver store |
 
 Tests 15 and 16 leave out events that are harmless on a healthy Windows. These are Windows Firewall 2042 and DCOM
 10001, 10010 and 10016. After the list comes advice for each kind of event that Windows or Microsoft explains, and for
-each service that failed. An event without a known explanation gets a line that says so. Test 07 names the ports and who may connect to them, never an address of your network.
+each service that failed. An event without a known explanation gets a line that says so. Test 07 names the ports and
+who may connect to them, never an address of your network.
 
 Test 24 reads the registry values that turn off the CPU mitigations. It also lists the state of each vulnerability
 as Windows runs it, the way Microsoft's SpeculationControl module reads it.
@@ -348,11 +352,11 @@ as Windows runs it, the way Microsoft's SpeculationControl module reads it.
 | Test | What it checks |
 |---|---|
 | 09 Disk Configuration | Drives and volumes, with their free space. |
-| 10 NVMe Devices | Each NVMe drive's PCIe link and health. The wear and the temperature need an administrator's rights. |
+| 10 NVMe Devices | Each NVMe drive's PCIe link, health, wear and temperature. |
 | 14 Memory and Swap | The memory and the page file. |
 | 37 Unified Memory and VRAM Pressure | The VRAM split and its use, and times Windows ran out of memory. |
 | 49 CPU Memory Bandwidth | A memory copy on 1 thread and on all threads. Shows the GDDR6 latency cost the CPU pays. |
-| 43 Disk Speed (read, write, SLC cache) | Opt-in, with -DiskBench. Read speed of the system drive, and with -DiskWrite its write speed and SLC cache. Reading needs an administrator's rights. |
+| 43 Disk Speed (read, write, SLC cache) | Opt-in, with -DiskBench. Read speed of the drive that holds the temporary folder, and with -DiskWrite its write speed and SLC cache. Reading needs an administrator's rights. |
 
 ### System logs
 
@@ -380,7 +384,7 @@ as Windows runs it, the way Microsoft's SpeculationControl module reads it.
 | Test | What it checks |
 |---|---|
 | 23 IOMMU Disabled | Passes when Windows reports no DMA protection, which needs an active IOMMU. |
-| 24 CPU Mitigations | Passes when the registry values that turn off the CPU mitigations are set. |
+| 24 CPU Mitigations | Passes when the registry values turn off the CPU mitigations, unless Windows still reports one as active. |
 | 25 CPU Core and Thread Count | Six cores are stock, eight are unlocked. |
 | 26 CPU Power Management | Frequency steps and idle states. Both need the ACPI fix (bc250acpi.efi). |
 | 46 CPU Voltage | The CPU voltage, its temperature and the clock of each core. Needs an administrator's rights. |
@@ -445,7 +449,8 @@ Add `-SaveBaseline` to `-Bench` on a stock board. Later runs score against that 
 `-Interval <seconds>` changes the time between the samples of test 41.
 
 Test 41 records the GPU clock, voltage, load, temperature and power, the memory in use, the fan, and the CPU's load,
-clock and temperature. After the run it looks for driver resets, recovered GPU hangs and a CPU slowed down by the firmware.
+clock and temperature. After the run it looks for driver resets, recovered GPU hangs and a CPU slowed down by the
+firmware.
 
 The baseline is `bench-baseline.json` in `%LOCALAPPDATA%\bc250-windows-suite\win-check\reports`, wherever the
 report goes. The tests save their measurements beside the report:

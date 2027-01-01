@@ -364,3 +364,16 @@ Xtreme
 winget
 highestmode
 Segoe
+Geekbench
+Projekt
+Forza
+Nagi
+amdgpu-wddm
+pkg-config
+Tekken
+Bloodborne
+sbl
+bcdedit
+powercfg
+Cygwin
+Nefarius

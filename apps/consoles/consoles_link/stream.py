@@ -122,8 +122,6 @@ class StreamStats:
     audio_lost: int = 0                 # frames that never came, played as silence
     decode_errors: int = 0
     decode_seconds: float = 0.0
-    decode_max: float = 0.0             # the longest decode since figures() last read it
-    frame_gap_max: float = 0.0          # the longest wait between two frames since then
 
 
 class StreamConnection:
@@ -166,7 +164,6 @@ class StreamConnection:
         self.decoder = None
         self.decode_error: str | None = None
         self._header = b""
-        self._last_frame: float | None = None
 
     def __enter__(self) -> StreamConnection:
         return self
@@ -298,7 +295,7 @@ class StreamConnection:
         try:
             frames = self.decoder.decode(sample)
             if frames and not self.stats.decoded and self.decoder.hw and not frames[0]["hw"]:
-                self.note("The processor decodes the pictures: the graphics driver does not decode this video.")
+                self.note("The graphics driver does not decode this video. The processor decodes the pictures instead.")
             self.stats.decoded += len(frames)
             self.stats.decoded_gpu += sum(bool(frame["hw"]) for frame in frames)
             if frames and self.on_picture is not None and self.picture_wanted():
@@ -308,15 +305,9 @@ class StreamConnection:
             if self.decode_error is None:
                 self.decode_error = str(error)
                 self.note(f"The decoder refused a frame ({error}).")
-        took = perf_counter() - started
-        self.stats.decode_seconds += took
-        self.stats.decode_max = max(self.stats.decode_max, took)
+        self.stats.decode_seconds += perf_counter() - started
 
     def _on_frame(self, info: dict, data: bytes) -> None:
-        now = perf_counter()
-        if self._last_frame is not None:
-            self.stats.frame_gap_max = max(self.stats.frame_gap_max, now - self._last_frame)
-        self._last_frame = now
         self.stats.frames += 1
         self.stats.frame_bytes += len(data)
         self.stats.fec_frames += info["fec"]
@@ -523,21 +514,6 @@ class StreamConnection:
                 self.note(f"Message type {message.type} received.")
                 if self.players.on:
                     self.note(f"Experiment: message type {message.type}: {message.payloads}")
-
-    def figures(self) -> dict:
-        """For the statistics file (stream_stats.py), from its thread: the counters, and the maxima since the last
-        call, which start again."""
-        stats = self.stats
-        figures = {"frames": stats.frames, "frame_bytes": stats.frame_bytes, "frames_lost": stats.frames_lost,
-                   "fec_frames": stats.fec_frames, "decoded": stats.decoded, "decode_seconds": stats.decode_seconds,
-                   "decode_max": stats.decode_max, "frame_gap_max": stats.frame_gap_max,
-                   "audio_frames": stats.audio_frames, "audio_lost": stats.audio_lost}
-        stats.decode_max = stats.frame_gap_max = 0.0
-        video = self.takion.video_stats() if self.takion else None
-        if video is not None:
-            figures.update(fec_failed=video["fec_failed"], idr_requests=video["idr_requests"],
-                           frames_skipped=video["frames_skipped"], missing_reference=video["missing_reference"])
-        return figures
 
     def video_summary(self) -> str:
         """The native core's view of the video and the congestion reports, for the log."""

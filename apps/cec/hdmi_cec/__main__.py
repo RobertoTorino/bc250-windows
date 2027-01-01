@@ -19,8 +19,8 @@ from .main_window import MainWindow
 def main() -> int:
     parser = argparse.ArgumentParser(prog="hdmi_cec", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
-    parser.add_argument("--helper", metavar="PIPE", help="talk to the TV for the window that made this pipe; the window "
-                        "starts this as administrator")
+    parser.add_argument("--helper", metavar="PIPE", help="Talk to the TV for the window that made this pipe. The window "
+                        "starts this as administrator.")
     args, qt_args = parser.parse_known_args()
     if args.helper is not None:
         return serve(args.helper)

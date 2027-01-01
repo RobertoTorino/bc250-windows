@@ -29,13 +29,16 @@ from .recorder_page import RecorderPage
 from .search_page import SearchPage
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/logwatch/"
-ABOUT = ("Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once."
+ABOUT = ("Logwatch Manager keeps the logs of the GPU driver, Windows, the suite's apps and the games on the disk. It searches "
+         "them all at once."
          f"<br><br>Version {__version__}. License: GPL-3.0-or-later.")
 SEARCH, FINDINGS, RECORDER, IGNORED, SERVICE_PAGE = range(5)
 CLOSES, SECOND = 3, 1000                # s until the window closes when the service is on, and the ms of one
-ON_FACTS = ("Windows starts the service with every start, with all rights, because the driver's log needs them. A copy of the "
-            "program goes to Program Files, and the logs go to ProgramData. A task of Windows tells "
-            "you when the service failed. Turn off takes the service, the task and the copy away. When it is on, the app closes.")
+ADMIN = "Windows will ask for an administrator's approval."
+ON_FACTS = ("The service starts with Windows.\nIt runs with all rights, because the driver's log needs them.\n"
+            "A copy of the program goes to Program Files. The logs go to ProgramData.\n"
+            "A task of Windows tells you when the service failed.\nTurn off removes the service, the task and the copy.\n"
+            f"The app closes when the service is on.\n{ADMIN}")
 
 TURNING_ON = f"Turning on {SERVICE}"
 OPTIONS = {options.FULL: "Logging: Full", options.NOTIFY: "Notifications", options.RETENTION: "Retention"}
@@ -77,7 +80,7 @@ class MainWindow(PagedWindow):
         self.known = sharing.names()
         self.runner = runner or elevated.Runner(self)
         self.runner.ended.connect(self.action_ended)
-        self.runner.declined.connect(lambda: self.report("Windows' question was answered with No.", ERROR))
+        self.runner.declined.connect(lambda: self.report("You did not give Windows permission.", ERROR))
         self.runner.failed.connect(lambda why: self.report(f"Windows did not start it: {why}", ERROR))
         self.doing = ""
         self.found: list[tuple[Record, int]] = []
@@ -108,7 +111,7 @@ class MainWindow(PagedWindow):
                                (self.dashboard_button, self.toggle_dashboard)):
             button.clicked.connect(lambda _checked=False, action=action: action())
         self.recorder_page = RecorderPage(folder, self.mask)
-        self.time_button = SymbolButton(glyphs.clock, "Which minutes: the last ones, a time, or before a fault")
+        self.time_button = SymbolButton(glyphs.clock, "Choose the last minutes, a time, or the minutes before a fault")
         self.time_button.clicked.connect(lambda _checked=False: self.recorder_page.choose(self.time_button))
         self.refreshes = [SymbolButton(glyphs.refresh, word) for word in ("Search", *["Read it again"] * 4)]
         self.refreshes[SEARCH].clicked.connect(lambda _checked=False: self.search_page.search())
@@ -118,11 +121,11 @@ class MainWindow(PagedWindow):
             Page("Search", (self.refreshes[SEARCH], InfoSymbol(ABOUT)), self.search_page,
                  "Press A to see the available actions."),
             Page("Findings", (self.refreshes[FINDINGS], InfoSymbol(ABOUT)), findings_page,
-                 "A on a finding opens the lines around it."),
+                 "Press A on a finding to open the lines around it."),
             Page("Recorder", (self.time_button, self.refreshes[RECORDER], InfoSymbol(ABOUT)), self.recorder_page,
-                 "The clock shows a time you choose, or the minutes before a fault."),
+                 "Choose the clock to see another time, or the minutes before a fault."),
             Page("Ignored", (self.refreshes[IGNORED], InfoSymbol(ABOUT)), ignored_page,
-                 "A on a line records it again."),
+                 "Press A on a line to record it again."),
             Page("Service", (self.refreshes[SERVICE_PAGE], InfoSymbol(ABOUT)), rows(
                 [self.on_box, self.lines_box, self.disk_box, self.weeks_box],
                 [*self.level_boxes.values(), self.logging_box],
@@ -239,7 +242,7 @@ class MainWindow(PagedWindow):
 
     def keep_ignored(self, others: list[ignored.Entry], new: ignored.Entry | None) -> None:
         if new and len(others) >= ignored.MOST:
-            self.report(f"The list is full: {ignored.MOST} lines are ignored.", WARNING)
+            self.report(f"The list is full. It holds {ignored.MOST} lines at most.", WARNING)
             return
         found = [new, *others] if new else others
         try:
@@ -251,10 +254,10 @@ class MainWindow(PagedWindow):
         control.tell(control.CHANGED)
         runs = control.state() == control.RUNNING
         if runs and control.installed_version() != __version__:
-            when = f"after Turn on: {SERVICE} is an old version"
+            when = f"after you choose Turn on. {SERVICE} is an old version"
         else:
             when = "from now on" if runs else f"once {SERVICE} runs"
-        self.changed(f"{new.why}: the line is skipped {when}." if new else f"The line is recorded again {when}.")
+        self.changed(f"{new.why}. The line is skipped {when}." if new else f"The line is recorded again {when}.")
 
     # --- The service --------------------------------------------------------------------------------------------
 
@@ -287,7 +290,7 @@ class MainWindow(PagedWindow):
             self.run("on", TURNING_ON)
 
     def turn_off(self) -> None:
-        if popups.confirm(self, f"Turn off {SERVICE}?", "Nothing is recorded anymore. The logs that are there stay.", "Turn off"):
+        if popups.confirm(self, f"Turn off {SERVICE}?", f"The recording stops. The logs stay.\n{ADMIN}", "Turn off"):
             self.run("off", f"Turning off {SERVICE}")
 
     # --- The settings -------------------------------------------------------------------------------------------
@@ -328,13 +331,13 @@ class MainWindow(PagedWindow):
 
     def set_weeks(self, number: int) -> None:
         if number < self.chosen().weeks and not popups.confirm(
-                self, f"Keep {self.weeks(number)}?", "The logs from before that are deleted, now and from now on.", "Keep"):
+                self, f"Keep {self.weeks(number)}?", f"{SERVICE} deletes older logs, now and from now on.", "Keep"):
             return
         self.set_option(options.RETENTION, number)
 
     def purge(self) -> None:
-        if not popups.confirm(self, "Purge all logs?", "Every line, finding and counter that was recorded is deleted. The apps' "
-                              "own logs stay.", "Purge"):
+        if not popups.confirm(self, "Purge all logs?", "This deletes every recorded line, finding and counter.\n"
+                              f"The apps' own logs stay.\nIf {SERVICE} is off, {ADMIN}", "Purge"):
             return
         if control.state() == control.RUNNING:
             applog.action("Purging all logs…")

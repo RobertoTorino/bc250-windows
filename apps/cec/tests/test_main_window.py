@@ -61,7 +61,7 @@ def test_each_button_says_its_word(window, monkeypatch):
         button.click()
     assert window.link.said == ["on", "standby", "switch", "down", "mute", "up"] and set(window.link.said) < set(bus.WORDS)
     window.link.answered.emit("switch", None, "")
-    assert logged == ["The TV was asked to show this board"]
+    assert logged == ["Asked the TV to show this board"]
 
 
 def test_after_a_change_of_power_the_tv_is_asked_again(window):

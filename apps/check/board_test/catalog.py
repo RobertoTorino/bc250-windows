@@ -56,14 +56,14 @@ _ALL: list[Category] = [
     Category("storage", "Storage and memory", [
         TestDef("09", "Disk Configuration", "Drives and volumes, with their free space."),
         TestDef("10", "NVMe Devices",
-                "Each NVMe drive's PCIe link and health. The wear and the temperature need an administrator's rights."),
+                "Each NVMe drive's PCIe link, health, wear and temperature."),
         TestDef("14", "Memory and Swap", "The memory and the page file."),
         TestDef("37", "Unified Memory and VRAM Pressure", "The VRAM split and its use, and times Windows ran out of memory."),
         TestDef("49", "CPU Memory Bandwidth",
                 "A memory copy on 1 thread and on all threads. Shows the GDDR6 latency cost the CPU pays."),
         TestDef("43", "Disk Speed (read, write, SLC cache)",
-                "Opt-in, with -DiskBench. Read speed of the system drive, and with -DiskWrite its write speed and SLC "
-                "cache. Reading needs an administrator's rights."),
+                "Opt-in, with -DiskBench. Read speed of the drive that holds the temporary folder, and with -DiskWrite "
+                "its write speed and SLC cache. Reading needs an administrator's rights."),
     ]),
     Category("logs", "System logs", [
         TestDef("15", "Boot Logs", "Errors in the System log since this start, with known harmless events left out."),
@@ -84,7 +84,7 @@ _ALL: list[Category] = [
     ]),
     Category("cpu", "CPU and firmware", [
         TestDef("23", "IOMMU Disabled", "Passes when Windows reports no DMA protection, which needs an active IOMMU."),
-        TestDef("24", "CPU Mitigations", "Passes when the registry values that turn off the CPU mitigations are set."),
+        TestDef("24", "CPU Mitigations", "Passes when the registry values turn off the CPU mitigations, unless Windows still reports one as active."),
         TestDef("25", "CPU Core and Thread Count", "Six cores are stock, eight are unlocked."),
         TestDef("26", "CPU Power Management",
                 "Frequency steps and idle states. Both need the ACPI fix (bc250acpi.efi)."),

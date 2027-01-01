@@ -222,7 +222,7 @@ def wait_for_sign_in(client: Client, code: DeviceCode, cancelled: Callable[[], b
             elif reason in ("authorization_declined", "access_denied"):
                 raise AuthError("signing in was declined on Microsoft's page") from error
             else:
-                raise AuthError(f"signing in failed: {error}") from error
+                raise AuthError(f"the sign-in failed. {error}") from error
         else:
             return UserToken.from_json(response.data if isinstance(response.data, dict) else {}, clock())
         sleep(interval)

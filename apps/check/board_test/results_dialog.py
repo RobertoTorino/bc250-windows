@@ -63,7 +63,7 @@ class ResultsCardDialog(QDialog):
 
     def copy(self) -> None:
         QApplication.clipboard().setPixmap(self.card)
-        self.shared.emit("Results card copied: paste it where you want to share it.")
+        self.shared.emit("Results card copied. Paste it where you want to share it.")
 
     def card_file(self) -> Path:
         """The card written for sharing: SHARE_NAME in *folder*, overwritten each time."""

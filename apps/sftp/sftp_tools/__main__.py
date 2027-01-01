@@ -25,7 +25,8 @@ def main() -> int:
         return 0
     from . import app_logging, settings
     settings.load_settings()
-    app_logging.setup_logging(settings.log_file(), settings.current_settings().logging_max_mb)
+    kept = settings.current_settings()
+    app_logging.setup_logging(settings.log_file(), kept.logging_max_mb, kept.log_level)
     from .main_window import MainWindow
     window = MainWindow()
     window.moved.connect(keys.move)         # the arrow keys and a controller move the focus

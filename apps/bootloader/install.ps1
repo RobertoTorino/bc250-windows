@@ -130,12 +130,12 @@ function Stop-IfOldRuns {
     # Asked before anything is installed, so a refusal changes nothing.
     $running = Get-Process -ErrorAction SilentlyContinue |
         Where-Object { ([string]$_.Path).StartsWith("$OldApp\", [StringComparison]::OrdinalIgnoreCase) }
-    if ($running) { Die "$OldName is open. Close $OldName first: $AppName takes its place." }
+    if ($running) { Die "$OldName is open. Close $OldName first. $AppName takes its place." }
 }
 
 function Uninstall-Old {
     if (-not (@($OldApp) + $OldLinks | Where-Object { Test-Path -LiteralPath $_ })) { return }
-    Info "Uninstalling $OldName, which $AppName replaces"
+    Info "Removing $OldName. $AppName takes its place."
     foreach ($link in $OldLinks) { Remove-IfThere $link }
     try { Remove-IfThere $OldApp } catch { Die "$OldApp could not be removed: close $OldName first. ($_)" }
     Remove-IfEmpty $OldHome

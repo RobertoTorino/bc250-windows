@@ -29,13 +29,13 @@ from . import engine
 
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/bootloader/"
 ABOUT = ("Gives the BC-250's CPU its frequency steps and idle states on Windows. A small program, bc250acpi.efi, "
-         "runs before Windows starts. It builds the ACPI tables in memory. Nothing is written to the BIOS.<br><br>"
+         "runs before Windows starts. It builds the CPU's ACPI tables in memory. Nothing is written to the BIOS.<br><br>"
          f'<a href="{WIKI_URL}">More in the wiki</a>.<br><br>License: GPL-3.0-or-later.')
 OK, WARN = STATE_COLORS["ok"], STATE_COLORS["warn"]
 ADMIN = "Windows will ask for an administrator's approval."
-NO_BOARD = "No BC-250 GPU (PCI 1002:13FE) was found. This fix is only meant for the AMD BC-250."
-MODDED = ("The BIOS version '{}' looks modded. A BIOS that brings its own ACPI fixes must not be combined with this "
-          "fix. Tables that are there twice fail to load.")
+NO_BOARD = "Windows lists no BC-250 GPU (PCI 1002:13FE).\nThis fix is only meant for the AMD BC-250."
+MODDED = ("The BIOS version '{}' looks modded.\nDo not use this fix with a BIOS that brings its own ACPI fixes.\n"
+          "Tables that are there twice fail to load.")
 FIX, LOG = 0, 1                                 # the pages
 
 # action: the question, what will happen, the button's word
@@ -54,7 +54,9 @@ QUESTIONS = {
                 "Remove undoes it.\n\n" + ADMIN, "Keep"),
     "remove": ("Remove the ACPI fix?",
                "It deletes both boot entries and the fix's files in \\EFI\\bc250 on the EFI partition.\n"
-               "Those files include the switch of the core unlock.\n"
+               "That also deletes the switch of the core unlock.\n"
+               "It deletes the two files of Win Memory Manager too, vram.mb and vram.txt.\n"
+               "That cancels a new VRAM split that waits for a restart.\n"
                "Files of other programs in that folder stay.\n"
                "It turns highestmode off again when Keep turned it on.\n"
                "After the next restart the board uses the BIOS's own tables again.\n\n" + ADMIN, "Remove"),
@@ -66,9 +68,9 @@ DONE = {
 }
 CHANGED = {"test": "for the next start only", "persist": "for every start", "remove": "removed"}     # in the app's log
 WORKING = {"status": "Reading…", "test": "Setting up the test…", "persist": "Keeping…", "remove": "Removing…"}
-FIRST = "Test first, restart, choose Status, then Keep. Status changes nothing."
-LOG_UNREAD = "Status, on the page ACPI fix, reads the start log."
-LOG_READ = "The last 16 starts, the newest first. The time is the BIOS clock's."
+FIRST = "Choose Test and restart the board. Then choose Status, then Keep. Status changes nothing."
+LOG_UNREAD = "Choose Status on the page ACPI fix to read the start log."
+LOG_READ = "The last 16 starts, the newest first. The time comes from the BIOS clock."
 COLUMNS = ("Start", "Time", "Reached", "Cores unlocked")
 CORES = {"already": "Yes", "applied": "After a restart", "restart": "After a restart", "noboard": "—"}   # else No
 
@@ -103,7 +105,7 @@ class MainWindow(PagedWindow):
                         "status": self.status_button}
         for action, button in self.buttons.items():
             button.clicked.connect(lambda _checked=False, action=action: self.choose(action))
-        self.output = Output("What an action printed appears here.")
+        self.output = Output("The output of an action appears here.")
 
         self.starts_box, self.windows_box = ValueBox("Starts in the log"), ValueBox("Reached Windows")
         self.hung_box = ValueBox("Hung before the fix")
@@ -149,9 +151,10 @@ class MainWindow(PagedWindow):
         if status.kept:
             self.entry_box.set_value("Kept", "The fix is the first boot entry. Every start goes through it.", OK)
         elif status.test_set:
-            self.entry_box.set_value("Test", "The test file is on the EFI partition. Keep makes it stay.", WARN)
+            self.entry_box.set_value("Test", "The test file is on the EFI partition. Keep makes the fix stay.", WARN)
         elif status.installed:
-            self.entry_box.set_value("Incomplete", "Parts of the fix are on the board. Test again, or Remove.", WARN)
+            self.entry_box.set_value("Incomplete", "Parts of the fix are on the board. Choose Test again, or Remove.",
+                                     WARN)
         else:
             self.entry_box.set_value("None", "The fix is not on the board.")
         missing = "This start did not go through bc250acpi.efi."
@@ -193,7 +196,7 @@ class MainWindow(PagedWindow):
         can_keep = status is not None and status.through_test
         self.keep_button.setEnabled(not busy and can_keep)
         self.keep_button.setToolTip("Keep the fix for every start." if can_keep else
-                                    "Read the status first." if status is None else
+                                    "Choose Status first." if status is None else
                                     "This start did not go through the test entry. Test and restart first.")
         can_remove = status is None or status.installed
         self.remove_button.setEnabled(not busy and can_remove)
@@ -206,14 +209,14 @@ class MainWindow(PagedWindow):
         if status is None:
             return ("Status reads the boot entry and the start log. It changes nothing." if self.active_fix else FIRST)
         if status.through_test:
-            return ("The test start worked. Choose Keep to use the fix at every start." if self.active_fix else
-                    "This start went through the test, but Windows did not load the fix's tables. Choose Remove.")
+            return ("The test start worked. Choose Keep. Every start then uses the fix." if self.active_fix else
+                    "Windows did not load the fix's tables at this test start. Choose Remove.")
         if status.kept:
             return "The fix is kept. Every start goes through it."
         if status.test_set:
             return ("The test is set. Restart the board, choose Status, then Keep." if status.next_only else
                     "This start did not go through the test. Choose Test again, then restart.")
-        return "Parts of the fix are on the board. Test again, or Remove." if status.installed else FIRST
+        return "Parts of the fix are on the board. Choose Test again, or Remove." if status.installed else FIRST
 
     def _set_hint(self) -> None:
         self.hint = self._fix_hint() if self.page == FIX else LOG_READ if self.status_read else LOG_UNREAD
@@ -280,8 +283,8 @@ class MainWindow(PagedWindow):
             self.status_read = None             # the board changed: what was read is out of date
             if code == 0:
                 applog.change(f"The ACPI fix: {CHANGED[action]}")
-            said = DONE[action] if code == 0 else (f"Nothing was done, or not all of it (exit code {code}). "
-                                                   "See the output.")
+            said = DONE[action] if code == 0 else (f"The action did not finish (exit code {code}). "
+                                                   "It may have changed something. See the output.")
         self._ended(text.rstrip() or f"The action printed nothing (exit code {code}).", said,
                     logging.ERROR if code or (action == "status" and read is None) else logging.INFO)
 

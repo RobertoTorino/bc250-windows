@@ -64,9 +64,9 @@ class NewCardDialog(QDialog):
         buttons.addWidget(cancel)
         lay = QVBoxLayout(self)
         lay.addLayout(form)
-        lay.addWidget(hint_label("A name ending in .ps2 is PCSX2's own kind. A .mc2 card has no ECC, as a "
-                                 "MemCard PRO2 reads. Cards over 8 MB work in PCSX2 only, and not with every "
-                                 "game."))
+        lay.addWidget(hint_label("A name ending in .ps2 makes PCSX2's own kind. A .mc2 card has no ECC, which "
+                                 "suits a MemCard PRO2. Cards over 8 MB work in PCSX2 only, and not with "
+                                 "every game."))
         lay.addLayout(buttons)
         style.apply(self)
 
@@ -112,10 +112,10 @@ class MemcardPage(QWidget):
         self.new_button.setToolTip("Make a new, empty card in PCSX2's memory card folder")
         self.new_button.clicked.connect(self.on_new)
         self.format_button = QPushButton("Format…")
-        self.format_button.setToolTip("Empty the card: every save on it goes (its backup keeps them)")
+        self.format_button.setToolTip("Empty the card. Every save on it goes, but the backup keeps them")
         self.format_button.clicked.connect(self.on_format)
         self.check_button = QPushButton("Check")
-        self.check_button.setToolTip("Check the card's file system, and every page against its ECC")
+        self.check_button.setToolTip("Check the card's file system, and every page against its ECC when the card has one")
         self.check_button.clicked.connect(self.on_check)
         top = QHBoxLayout()
         label = QLabel("Card:")
@@ -182,7 +182,7 @@ class MemcardPage(QWidget):
         self.copy_button.setToolTip("Copy the selected saves onto another card")
         self.copy_button.clicked.connect(self.on_copy)
         self.delete_button = QPushButton("Delete…")
-        self.delete_button.setToolTip("Delete the selected saves from the card (its backup keeps them)")
+        self.delete_button.setToolTip("Delete the selected saves from the card. The backup keeps them")
         self.delete_button.clicked.connect(self.on_delete)
         self.space = QLabel()
         buttons = QHBoxLayout()
@@ -222,9 +222,9 @@ class MemcardPage(QWidget):
         keep = keep or (self.card().name if self.card() else "")
         self.folder = memcards.card_folder(self.pcsx2_home)
         self.slots = memcards.slot_cards(self.pcsx2_home)
-        self.hint.setText(f"The cards in {private(self.folder)}, the folder PCSX2 keeps them in. Before every change, a "
-                          f"card is copied beside it as name.date.bak. The app keeps the newest {memcards.BACKUPS_KEPT}. "
-                          "Nothing is written while PCSX2 runs.")
+        self.hint.setText(f"The cards in {private(self.folder)}, PCSX2's folder for them. Before every change, the "
+                          f"app copies the card beside it as name.date.bak. It keeps the newest {memcards.BACKUPS_KEPT}. "
+                          "You cannot change a card while PCSX2 runs.")
         if not keep:
             keep = next((name for name, slot in sorted(self.slots.items(), key=lambda s: s[1])), "")
         self.cards = memcards.find_cards(self.folder)
@@ -264,7 +264,7 @@ class MemcardPage(QWidget):
         self.slot_combo.blockSignals(False)
         if card is None:
             self.space.setText("")
-            self.status.setText(f"No memory cards in {private(self.folder)} yet: New card makes one. PCSX2 also makes "
+            self.status.setText(f"No memory cards in {private(self.folder)} yet. New card makes one. PCSX2 also makes "
                                 "its own two when it first starts a game.")
         elif not card.readable:
             self.space.setText("")
@@ -302,7 +302,7 @@ class MemcardPage(QWidget):
         others = [c for c in self.cards if c.readable and c is not card]
         self.copy_button.setEnabled(idle and readable and chosen and bool(others) and not running)
         self.copy_button.setToolTip("Copy the selected saves onto another card" if others else
-                                    "There is no other PS2 card to copy to: New card makes one")
+                                    "You have no other PS2 card to copy to. New card makes one")
         self.delete_button.setEnabled(idle and readable and chosen and not running)
 
     # --- The picture ------------------------------------------------------------------------------------------
@@ -343,7 +343,7 @@ class MemcardPage(QWidget):
                 data = memcards.save_icon(Path(path), name)
                 return key, memcard_icon.render(*data) if data else None
             except Exception as error:                  # a picture never stops the window; "no picture" instead
-                applog.once(f"The picture of a save could not be drawn: {type(error).__name__}: {error}")
+                applog.once(f"The picture of a save could not be drawn. {type(error).__name__}: {error}")
                 return key, None
         if self.pictures.start(job):
             self._picture_running = key
@@ -527,8 +527,8 @@ class MemcardPage(QWidget):
         if card is None or not chosen:
             return
         listed = "\n".join(f"  {shown(s.label)}" for s in chosen[:10]) + ("\n  …" if len(chosen) > 10 else "")
-        if self._ask("Delete saves", f"Delete {len(chosen)} save(s) from {card.name}?\n\n{listed}\n\nThe card's "
-                                     "backup keeps them."):
+        if self._ask("Delete saves", f"Delete {len(chosen)} save(s) from {card.name}?\n\n{listed}\n\nThe app "
+                                     "copies the card first. That backup keeps the saves."):
             self.delete(chosen)
 
     def delete(self, saves: list[Save]) -> None:
@@ -563,8 +563,8 @@ class MemcardPage(QWidget):
         card = self.card()
         if card is None:
             return
-        if self._ask("Format", f"Format {card.name}?\n\nEvery save on it is erased. The backup made first keeps "
-                               "them."):
+        if self._ask("Format", f"Format {card.name}?\n\nThis erases every save on it.\nThe app copies the card "
+                               "first. That backup keeps the saves."):
             self.format_card()
 
     def format_card(self) -> None:

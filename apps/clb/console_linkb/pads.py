@@ -67,7 +67,7 @@ class PygameSource:
                 pad = self.controller.Controller(index)
                 self.pads[pad.id] = pad
         except Exception as error:  # noqa: BLE001  (a pad that cannot be opened is left alone)
-            applog.once(f"A controller could not be opened: {type(error).__name__}: {error}")
+            applog.once(f"The app could not open a controller. {type(error).__name__}: {error}")
 
     def _first(self):
         return next(iter(self.pads.values()), None)
@@ -112,7 +112,7 @@ class PygameSource:
             self.controller.quit()
             self.pygame.display.quit()
         except Exception as error:  # noqa: BLE001  (closing never fails the app)
-            applog.once(f"The controllers were not let go: {type(error).__name__}: {error}")
+            applog.once(f"The app could not let go of the controllers. {type(error).__name__}: {error}")
 
 
 def open_source(factory: Callable[[], object] = PygameSource) -> object | None:
@@ -120,5 +120,5 @@ def open_source(factory: Callable[[], object] = PygameSource) -> object | None:
     try:
         return factory()
     except Exception as error:  # noqa: BLE001  (no pygame-ce, or no SDL)
-        applog.once(f"The controllers cannot be read: {type(error).__name__}: {error}")
+        applog.once(f"The app cannot read the controllers. {type(error).__name__}: {error}")
         return None

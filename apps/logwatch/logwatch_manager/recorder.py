@@ -133,8 +133,9 @@ class Recorder:
             self.testing = self._there(now, *DRIVER_TEST)
             if self.in_series(now) != self.series:
                 self.series = not self.series
-                lines.append(self.say(now, "A benchmark series runs: only the driver's log, Windows' events and the windows are recorded."
-                                      if self.series else "The benchmark series is over: everything is recorded again."))
+                lines.append(self.say(now, "A benchmark series runs. The service records only the driver's log, Windows' events, "
+                                           "the crash reports, the windows, the screen and the devices."
+                                      if self.series else "The benchmark series is over. The service records everything again."))
         wanted = self._wanted()
         for key in list(self.open):
             if key not in wanted:

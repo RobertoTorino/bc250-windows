@@ -21,6 +21,6 @@ def test_removal_rows(tmp_path):
     assert why == "" and [i.label for i in items] == ["one (the game's folder)", "one-UPDATE (its update)",
                                                        "one-mods (its mods)", "Its shortcut in Steam"]
     top = Game(games / "eboot.bin", "Top", "CUSA00009")
-    assert library.removal_items(top, [games], [top], False)[1].startswith("Top is in PS4, one of the app's game folders itself")
+    assert library.removal_items(top, [games], [top], False)[1].startswith("Top sits directly in PS4, one of the app's game folders.")
     inner = Game(games / "one" / "dlc" / "eboot.bin", "Inner", "CUSA00002")
-    assert library.removal_items(game, [games], [game, inner], False) == ([], "one holds another game too (Inner): delete One's files by hand.")
+    assert library.removal_items(game, [games], [game, inner], False) == ([], "one also holds another game, Inner. Delete One's files by hand.")

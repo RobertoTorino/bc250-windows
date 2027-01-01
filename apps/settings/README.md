@@ -7,7 +7,8 @@
 
 # Win Settings Manager
 
-Turns off parts of Windows that a game does not need, and puts them back.
+Win Settings Manager turns off what can slow down a game, so Windows has less to do while you play. It turns off parts of
+Windows, and programs that start with Windows. It can also put them back.
 
 How to install and use it: [Win Settings Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/settings/).
 

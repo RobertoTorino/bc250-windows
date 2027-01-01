@@ -38,15 +38,15 @@ FACTS: dict[int, tuple[Fact, ...]] = {
     EDGE: (
         Fact("Model number", "CFI-ZCP1", MANUAL),
         Fact("Released", "26 January 2023", BLOG),
-        Fact("Price", "$199.99 at launch; still $199.99 on PlayStation's page (seen 23-10-2026)", BLOG),
+        Fact("Price", "$199.99 at launch. It was still $199.99 on PlayStation's page on 23-10-2026.", BLOG),
         Fact("Battery", "Built-in lithium-ion, 3.7 V, 1,050 mAh", MANUAL),
         Fact("Input power rating", "5 V, 1,500 mA", MANUAL),
         Fact("Weight", "About 325 g (11.5 oz)", MANUAL),
         Fact("Operating temperature", "5 °C to 35 °C (41 °F to 95 °F)", MANUAL),
         Fact("Stick module", "About 30 × 31 × 40 mm and 15 g", MANUAL),
         Fact("Replacement stick module", "$19.99", BLOG),
-        Fact("In the box", "USB braided cable, carrying case, connector housing, stick caps (standard, high dome, "
-                           "low dome), back buttons (half dome, lever)", MANUAL),
+        Fact("In the box", "USB braided cable, carrying case, connector housing, standard, high-dome and low-dome "
+                           "stick caps, half-dome and lever back buttons", MANUAL),
     ),
 }
 

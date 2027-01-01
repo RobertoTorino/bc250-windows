@@ -170,7 +170,7 @@ def test_the_recycle_bin_is_emptied_through_the_shell():
     # the Shell answers an error for a bin that is empty already: only a bin that still holds files is a problem
     assert garbage.remove([bin_], empty=lambda: 0x8000FFFF, query=lambda: (0, 0)) == []
     assert garbage.remove([bin_], empty=lambda: 0x80070005, query=lambda: (10, 1)) == [
-        "Recycle Bin: the Shell answered 0x80070005."]
+        "Recycle Bin: Windows could not empty it. The error is 0x80070005."]
 
 
 def test_the_reminder_gives_the_total_and_a_line():

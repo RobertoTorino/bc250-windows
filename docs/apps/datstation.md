@@ -44,6 +44,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # 
 powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings
 ```
 
+`--uninstall` also keeps the app's log. `--purge` removes the log too.
+
 It installs:
 
 - `%LOCALAPPDATA%\bc250-windows-suite\win-datstation\app`: the program, `Win-DatStation.exe`.
@@ -55,14 +57,14 @@ Install it again to update.
 non-Steam game for every Steam user on this computer, with artwork drawn from the app's icon. The app asks first. When
 Steam runs, it closes while its shortcut file changes and starts again afterward. Once the app is in Steam, the settings
 have **Remove from Steam** in its place. That takes it out again, artwork included. Without Steam, neither is there. Add
-to Steam needs the installed program, so it does not work from a checkout.
+to Steam needs the installed program. From a checkout, it works only when the app is installed too.
 
 ## Using it
 
 The window has four pages: **History**, **Versions**, **Regions** and **News**. LB and RB go from one to the next. The
 D-pad or the arrow keys move through the window. A or Enter chooses. B or Escape closes the window. ☰ opens the
-settings. The line above the keys says what the app does and how it ended. The info symbol shows the version and what the app is,
-with a link to this chapter.
+settings. The line above the keys says what the app does and how it ended. The info symbol shows the
+version and what the app is. It also has a link to this chapter.
 
 What you choose in a list shows in the box beside it. When a text is too long for its box, go to the box and scroll with
 up and down.
@@ -71,8 +73,9 @@ up and down.
 
 Every console since 1994 with its launch year and what it sold. These are the PlayStation, PlayStation 2, Sony PSX,
 PlayStation Portable, PlayStation 3, PlayStation Vita, PlayStation 4, PlayStation 5 and the PlayStation Portal. The box
-says how many titles the chosen console has and tells its story. A, Enter or a double click on a console opens pictures
-of it on the web, in your browser.
+tells the story of the chosen console and says how many titles it has. For the PlayStation Portal, the box
+says instead that the device streams PS5 games. A, Enter or a double click on a console opens pictures of it on the web,
+in your browser.
 
 ### Versions
 
@@ -95,13 +98,13 @@ browser:
 - **Upcoming games** and **New releases:** PlayStation's pages.
 - **User guides:** Sony's online manuals for every PlayStation product (`manuals.playstation.net`).
 
-The app opens only links to PlayStation's own sites:
+The app opens a link from the feed only when it goes to one of PlayStation's own sites:
 
 - `playstation.com`
 - `blog.playstation.com`
 - `store.playstation.com`
 
-It blocks anything else in the feed, and the line above the keys says so.
+It blocks any other link in the feed. The line above the keys then says so.
 
 ## From a terminal
 
@@ -132,7 +135,7 @@ makes only the network requests you ask for:
   app as `win-datstation/<version>`.
 - A click on a link opens a PlayStation page or a picture search in your browser.
 
-Your settings stay in the file above. `--uninstall --purge` removes them.
+Your settings stay in the file above. `--uninstall --purge` removes them, and the log.
 
 ## When something does not work
 
@@ -140,8 +143,8 @@ Your settings stay in the file above. `--uninstall --purge` removes them.
   the keys says why. The symbol with the arrows tries again.
 - **"Blocked unexpected link":** a link in the feed points outside PlayStation's sites, which the app does not
   open.
-- **"The program ... does not exist" from Add to Steam:** the app runs from a checkout. Install it with
-  `install.ps1` first, so Steam has a program to start.
+- **"The program ... does not exist" from Add to Steam:** the app runs from a checkout and is not installed.
+  Install it with `install.ps1` first, so Steam has a program to start.
 - **"Steam did not close":** the app asked Steam to close for the change, and Steam did not close within 30
   seconds. Nothing changed. Close Steam yourself and try again.
 
@@ -154,7 +157,7 @@ The app follows the suite's [architecture](../development/architecture.md). Thes
 - `install.ps1`, `run.ps1`, `VERSION`, `CHANGELOG`, `LICENSE` and `.gitignore`
 
 It runs on `bc250_core` for the window, the settings, the Steam shortcuts and the one-instance check. The feed
-reader (`news.py`) has no Qt in it, so its tests run without a display. The pages are tested offscreen.
+reader (`news.py`) has no Qt in it, so its tests run without a display. The tests of the pages run offscreen.
 
 ```powershell
 .venv-windows\Scripts\python.exe -m pytest apps\datstation\tests     # this app's tests only
@@ -173,7 +176,8 @@ and the music are in [Win PlayStation Quiz](quiz.md#development).
   checkout.
 - The app reads the feed with Python's standard library over HTTPS and parses it with `xml.etree`. It resolves no
   external entities, and it shows titles as plain text only.
-- The app opens a link only when it is HTTPS on a PlayStation host. Windows opens it in your default browser.
+- The app opens a link from the feed only when it is HTTPS on a PlayStation host. Windows opens it in your default
+  browser.
 - The app writes Steam's shortcut file atomically, as a temporary file and then a rename, with Steam closed. It
   adds or removes only its own entry. The other shortcuts stay as they are.
 - A release comes with `SHA256SUMS`. Check the download before you install it, as the suite's

@@ -19,7 +19,7 @@ W, H = 440, 220                         # four beside each other on a Full HD sc
 EDGE, SWITCH_W, SWITCH_H, BOTTOM = 26, 84, 44, 22
 PIN = 64                                # the corner at the bottom right that takes a click on the pin
 PIN_SHAPE = [QPointF(*at) for at in ((-7, -15), (7, -15), (5, -3), (10, 3), (-10, 3), (-5, -3))]
-PIN_TIP = "Keep off: when this setting has come back, the app turns it off again after you sign in"
+PIN_TIP = "Keep this setting off. If it comes back, the app turns it off again after you sign in"
 NAME_FONT, LOSS_FONT, STATE_FONT = 28, 21, 24
 WORDS = {board.ON: "On", board.OFF: "Off", board.ON_LATER: "On after a restart", board.OFF_LATER: "Off after a restart",
          board.STAYS: "Off, but it still runs", board.ABSENT: "Not on this PC"}

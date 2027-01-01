@@ -76,9 +76,10 @@ def trust_unknown_host(parent: QWidget, error: UnknownHostKeyError) -> bool:
     answer = PlainMessageBox.question(
         parent,
         "Trust SSH server?",
-        "Do you trust this server and do you want to add this server to known_hosts?\n\n"
+        "Do you trust this server?\n\n"
         f"Server: {error.known_hosts_name}\n"
-        f"Host key fingerprint: {error.key.get_fingerprint().hex(':')}",
+        f"Host key fingerprint: {error.key.get_fingerprint().hex(':')}\n\n"
+        "Yes adds the server to known_hosts.",
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         QMessageBox.StandardButton.No,
     )
@@ -98,7 +99,7 @@ def trust_unknown_host(parent: QWidget, error: UnknownHostKeyError) -> bool:
     PlainMessageBox.information(
         parent,
         "Server trusted",
-        f"Host key added to {private(known_hosts)}. Retrying connection.",
+        f"The host key is now in {private(known_hosts)}. The app connects again.",
     )
     return True
 

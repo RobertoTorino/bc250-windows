@@ -29,7 +29,7 @@ NEVER = {"securityhealth", "windowsdefender"}
 NAMES = {"goggalaxy": "GOG Galaxy", "ds4windows": "DS4Windows", "gamingapp": "XBOX app", "msteams": "Teams",
          "steam": "Steam"}
 LOSS = "it does not start with Windows"
-UPDATES = "no updates and security fixes by itself"
+UPDATES = "no automatic updates or security fixes"
 
 
 @dataclass(frozen=True)

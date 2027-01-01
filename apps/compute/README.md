@@ -7,7 +7,10 @@
 
 # Win CU Unlock
 
-Shows which Compute Units of the GPU are on and which are bad, from the results of BC-250 CU Unlock.
+Win CU Unlock shows which Compute Units of the GPU are on and which are bad. It changes nothing on the board.
+
+On an unlocked board, the GPU's driver says which ones are on. The results file of BC-250 CU Unlock says which ones
+are bad. It also says which ones a stock board has on.
 
 How to install and use it: [Win CU Unlock in the wiki](https://robertotorino.github.io/bc250-windows/apps/compute/).
 

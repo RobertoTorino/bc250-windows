@@ -32,10 +32,16 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # 
 powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings
 ```
 
-The program goes in `%LOCALAPPDATA%\bc250-windows-suite\win-password\app`. Its settings file is
-`%APPDATA%\bc250-windows-suite\win-password.ini`. It never holds a password. Its log is
-`%LOCALAPPDATA%\bc250-windows-suite\win-password\win-password.log`. It says that you made or copied a password, never the
-password or its length. Nothing goes in the registry.
+`--uninstall` keeps the settings and the log. Adding `--purge` removes both.
+
+Where the files are:
+
+- **Program:** `%LOCALAPPDATA%\bc250-windows-suite\win-password\app`
+- **Settings:** `%APPDATA%\bc250-windows-suite\win-password.ini`. This file never holds a password.
+- **Log:** `%LOCALAPPDATA%\bc250-windows-suite\win-password\win-password.log`. It says that you made or copied a
+  password. It never has the password or its length.
+
+Nothing goes in the registry.
 
 ## Using it
 
@@ -49,7 +55,7 @@ characters, in large type under the buttons:
 | New | Makes another password of the same length. |
 | Copy | Puts the password on the clipboard for 60 seconds, so you can paste it where you keep your passwords. The button counts the seconds down. |
 
-The length in use has an amber frame. A new password replaces the one before it, for good. That one leaves the
+The length in use has an amber frame. A new password replaces the old one for good. The app takes the old one off the
 clipboard too. The info symbol says what the app does and which standards the rules follow.
 
 You can also select the password in the window with the mouse.
@@ -59,7 +65,7 @@ Nothing can bring it back.
 
 ## The clipboard
 
-**Copy** is a short stay, not a place to keep a password:
+**Copy** is for pasting the password soon. The clipboard is not a place to keep it.
 
 - After 60 seconds the app takes the password off the clipboard. It does the same when you make a new password and
   when you close the app.
@@ -81,8 +87,8 @@ Nothing can bring it back.
 - Every character is printable ASCII without the space. You can type the password on any keyboard layout. Every
   site takes the characters as they are. The special characters are the list of the
   [OWASP](https://owasp.org/www-community/password-special-characters) project.
-- Capital and small letters, numbers and special characters together are the rule most sites and company policies
-  ask for. The small letter is part of that rule, so the app adds it.
+- Most sites and company policies ask for capital letters, small letters, numbers and special characters together.
+  The small letter is part of that rule, so the app adds it.
 - The characters come from the system's cryptographic random source. Every password that meets the rules is as
   likely as any other.
 - About 2.8 million billion passwords of 8 characters meet the rules (51 bits). For 15 characters, about

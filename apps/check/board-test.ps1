@@ -590,7 +590,7 @@ Test '00' 'Platform Identification Test' 'Verify this is a BC-250 board running 
   $rel = $(if ($null -ne $bios.SystemBiosMajorVersion -and $bios.SystemBiosMajorVersion -ne 255) { "$($bios.SystemBiosMajorVersion).$($bios.SystemBiosMinorVersion)" } else { 'unknown' })
   Info "BIOS: $($bios.Manufacturer) version '$v' (date: $date, release: $rel)"
   $menu = { Note "Menu-unlock mods such as the P3.00 'Chipset Menu' BIOS keep the stock version string, so the firmware's tables cannot tell them from a factory BIOS." }
-  if ($v -match '(?i)meimei|mod|unlock') { Info 'The BIOS version string suggests a modded BIOS, with a core unlock or ACPI fix built in.'; Hint 'Do not combine a modded BIOS with bc250acpi.efi before checking test 70: the tables must not be installed twice.' }
+  if ($v -match '(?i)meimei|mod|unlock') { Info 'The BIOS version string suggests a modded BIOS, with a core unlock or ACPI fix built in.'; Hint 'Do not combine a modded BIOS with bc250acpi.efi before checking test 70. The tables must not be installed twice.' }
   elseif ($v -match '^[LP]?5\.00$') { Ok "Stock BIOS $v, the version the tools are tested with."; & $menu }
   elseif ($v -match '^[LP]?[1-4]\.00$') { Warn "BIOS $v is older than 5.00. The tools are tested with 5.00 only."; Hint 'Update to the stock 5.00 BIOS.'; & $menu }
   elseif (-not $v) { Warn 'The BIOS version could not be read.' } else { Info "BIOS version '$v' is not one this test knows." }
@@ -617,7 +617,7 @@ Test '03' 'System Uptime Test' 'Time since the last start' {
   $hb = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name HiberbootEnabled -ErrorAction SilentlyContinue).HiberbootEnabled
   $q = (Get-CimInstance Win32_PerfFormattedData_PerfOS_System -ErrorAction SilentlyContinue).ProcessorQueueLength
   if ($null -ne $q) { Info "Threads waiting for a processor now: $q. Windows keeps no load average." }
-  if ($hb -eq 1) { Note 'Fast Startup is on: "Shut down" in the Start menu keeps the kernel, and with it the processor tables of the start before. A restart, or shutdown /s /t 0, starts fresh.' }
+  if ($hb -eq 1) { Note 'Fast Startup is on. "Shut down" in the Start menu then keeps the kernel, and with it the processor tables of the start before. A restart, or shutdown /s /t 0, starts fresh.' }
 }
 
 Test '04' 'Network Connectivity Test' 'Pinging Google' {
@@ -649,7 +649,7 @@ Test '07' 'Open Ports Test' 'Check for open ports' {
 
 Test '08' 'System Clock NTP Synchronization Test' 'NTP synchronization Test' {
   $p = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\Parameters' -ErrorAction SilentlyContinue
-  if (-not $p -or "$($p.Type)" -eq 'NoSync') { Fail 'The system clock is not synchronized with NTP: the Windows Time service is set to NoSync.' }
+  if (-not $p -or "$($p.Type)" -eq 'NoSync') { Fail 'The system clock is not synchronized with NTP. The Windows Time service is set to NoSync.' }
   else { Ok "Windows synchronizes the system clock with NTP ($($p.Type), $("$($p.NtpServer)" -replace ',0x\w+', ''))." }
   $last = @(Get-Events 'Microsoft-Windows-Time-Service' @(35, 37) 30 1)
   if ($last.Count) { Info "Last synchronization: $($last[0].TimeCreated)" } else { Info 'No synchronization in the last 30 days in the System log.' }
@@ -751,7 +751,7 @@ Test '11' 'Resource Consumption Test' 'Check resource usage' {
 
 Test '12' 'Boot Time Test' 'Analyzing boot time' {
   try { $b = @(Get-WinEvent -LogName 'Microsoft-Windows-Diagnostics-Performance/Operational' -FilterXPath '*[System[EventID=100]]' -MaxEvents 1 -ErrorAction Stop) }
-  catch { if (-not (Is-Admin)) { Warn 'Not run as administrator: the boot performance log cannot be read.' } else { Info 'Windows has recorded no boot time yet.' }; return }
+  catch { if (-not (Is-Admin)) { Warn 'Not run as administrator, so the boot performance log cannot be read.' } else { Info 'Windows has recorded no boot time yet.' }; return }
   if (-not $b.Count) { Info 'Windows has recorded no boot time yet.'; return }
   $d = @{}; ([xml]$b[0].ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
   Info ("Start of {0}: {1:N1} s in all, {2:N1} s to the desktop, {3:N1} s after it" -f $b[0].TimeCreated, ([int]$d.BootTime / 1000), ([int]$d.MainPathBootTime / 1000), ([int]$d.BootPostBootTime / 1000))
@@ -792,7 +792,7 @@ Test '17' 'GPU Driver Test' 'The graphics driver of the BC-250 (on Bazzite: amdg
   if (-not $gpu) { Warn 'No GPU with the BC-250 identity (PCI 1002:13FE) was found.' }
   else {
     Info "GPU device: $($gpu.Name), service '$($gpu.Service)', problem code $($gpu.ConfigManagerErrorCode)"
-    if ("$($gpu.Service)" -match '(?i)^BasicDisplay$' -or -not $gpu.Service) { Fail 'The GPU runs on the Microsoft Basic Display Adapter: no GPU driver is active.' }
+    if ("$($gpu.Service)" -match '(?i)^BasicDisplay$' -or -not $gpu.Service) { Fail 'The GPU runs on the Microsoft Basic Display Adapter. No GPU driver is active.' }
     elseif ($gpu.ConfigManagerErrorCode -ne 0) { Fail "The GPU driver reports problem code $($gpu.ConfigManagerErrorCode)." }
     else { Ok "A GPU driver is active ($($gpu.Service))." }
   }
@@ -806,24 +806,24 @@ Test '17' 'GPU Driver Test' 'The graphics driver of the BC-250 (on Bazzite: amdg
   else { Ok 'No errors or warnings of the graphics driver in the System log of the last 14 days.' }
   $stages = @(Read-Stages)
   if ($stages.Count) { $stages | ForEach-Object { Info "stages: $_" } }
-  else { Info 'The board''s GPU driver has no settings in the registry: no account of the driver itself.' }
+  else { Info 'The board''s GPU driver has no settings in the registry, so there is no account of the driver itself.' }
 }
 
 Test '18' 'GPU Governor Test (SMU / Oberon)' 'The driver''s own clock governor (DPM). Without it the GPU runs at a fixed clock' {
-  if (-not (Has-State)) { Fail 'The board''s GPU driver has no settings in the registry: the clock governor cannot be read.'; return }
+  if (-not (Has-State)) { Fail 'The board''s GPU driver has no settings in the registry, so the clock governor cannot be read.'; return }
   # As the driver's own installer checks it: DpmMode 1 asks for the governor, DpmLastMode 1 says this start ran it
   $mode = Read-State 'DpmMode'; $last = Read-State 'DpmLastMode'; $why = Read-State 'DpmLastReason'
   Info ("DpmMode {0}, DpmLastMode {1}, DpmLastReason {2}" -f $mode, $last, $why)
   if ($mode -eq 1 -and $last -eq 1) { Ok 'The driver''s clock governor (DPM) runs this start.' }
   elseif ($mode -eq 1) { Fail "The clock governor is on, but this start runs the GPU at a fixed clock (reason $why)." }
-  else { Fail "The clock governor is off (DpmMode $mode): the GPU runs at a fixed clock." }
+  else { Fail "The clock governor is off (DpmMode $mode). The GPU runs at a fixed clock." }
   $g = Read-Governor
   if ($g) { Info ("dpm: driver 0x{0:X8}, {1} MHz at {2} mV now, target {3} MHz, thermal cap {4} MHz, highest {5} MHz" -f $g.version, $g.gfx_mhz, $g.mv, $g.target_mhz, $g.cap_mhz, $g.max_mhz) }
 }
 
 Test '19' 'GPU Frequency Scaling Test' 'Check that the GPU clock follows the load' {
   $m = Read-Monitor 5 400
-  if (-not $m -or -not $m.Dpm.Count) { Fail 'The GPU clock cannot be read: the board''s GPU driver did not answer.'; return }
+  if (-not $m -or -not $m.Dpm.Count) { Fail 'The GPU clock cannot be read. The board''s GPU driver did not answer.'; return }
   $c = @($m.Dpm | ForEach-Object { [int]$_.gfx_mhz }); $max = Read-State 'DpmMaxMHz'
   Info ("GPU clock in 5 readings: {0} MHz, the governor's ceiling {1} MHz" -f (($c | Sort-Object -Unique) -join ', '), $(if ($max) { $max } else { '?' }))
   $steps = @(Read-Steps); if ($steps.Count) { Info ("Clock steps (MHz at mV): " + ($steps -join ', ')) }
@@ -845,12 +845,12 @@ Test '20' 'Vulkan Test' 'The Vulkan device programs get' {
   if (-not $names.Count) { Warn 'vulkaninfo reported no Vulkan device.'; return }
   $names | ForEach-Object { Info "Vulkan device: $_" }
   if ($names -match 'GFX1013') { Ok 'The BC-250 GPU is a Vulkan device (GFX1013).' }
-  elseif (@($names | Where-Object { $_ -notmatch '(?i)llvmpipe|swiftshader|Basic Render' }).Count -eq 0) { Fail 'Only a software renderer is available: Vulkan does not reach the GPU.' }
+  elseif (@($names | Where-Object { $_ -notmatch '(?i)llvmpipe|swiftshader|Basic Render' }).Count -eq 0) { Fail 'Only a software renderer is available. Vulkan does not reach the GPU.' }
   else { Warn 'A Vulkan device exists, but it is not the BC-250 GPU (GFX1013).' }
 }
 
 Test '21' 'Compute Unit (CU) Count Test' 'The BC-250 ships with 24 of 40 RDNA2 CUs active. The 40CU unlock re-enables the rest' {
-  if (-not (Has-State)) { Warn 'The board''s GPU driver has no settings in the registry: the CU count cannot be read.'; return }
+  if (-not (Has-State)) { Warn 'The board''s GPU driver has no settings in the registry, so the CU count cannot be read.'; return }
   # notes/cu-unlock.md: CuModeLastApplied is the CU mode this start applied; the driver's log has the CUs it counted
   # and the WGP mask (SPI) of each shader array. The log needs an administrator's rights.
   $cu = Read-State 'CuModeLastApplied'; $src = 'the CU mode the driver applied (CuModeLastApplied)'
@@ -867,7 +867,7 @@ Test '21' 'Compute Unit (CU) Count Test' 'The BC-250 ships with 24 of 40 RDNA2 C
         Warn "CUs are not evenly distributed over the shader arrays ($($arr -join ' ') CUs per array)."
         Hint "The slowest shader array sets the pace, so this behaves like $((($arr | Measure-Object -Minimum).Minimum) * 4) CUs. Redo the CU unlock, so every array has the same count." }
     }
-  } else { Info 'Not run as administrator: the driver''s log with the live WGP masks cannot be read.' }
+  } else { Info 'Not run as administrator, so the driver''s log with the live WGP masks cannot be read.' }
   if ($null -eq $cu) { Warn 'Could not determine the active CU count.'; return }
   Info "Active Compute Units: $cu of 40, read from $src."
   if ($cu -eq 40) { Ok 'All 40 CUs are unlocked.'; Note '40 CU at 2GHz throttles on stock cooling. Cap the governor at 1500MHz.' }
@@ -879,7 +879,7 @@ Test '21' 'Compute Unit (CU) Count Test' 'The BC-250 ships with 24 of 40 RDNA2 C
 
 Test '22' 'Hardware Sensors Test' 'The board''s hardware monitor: fans and temperatures' {
   $m = Read-Monitor
-  if (-not $m) { Warn 'The board''s GPU driver did not answer: the board sensors cannot be read.'; return }
+  if (-not $m) { Warn 'The board''s GPU driver did not answer, so the board sensors cannot be read.'; return }
   $f = $m.Fan
   if ($f.valid -eq '1') { Ok 'The board''s hardware monitor answers.' } else { Warn "The board's hardware monitor gives no valid reading (reason $($f.reason))." }
   Info ("Hardware monitor: fan {0} rpm at {1} %, TSI {2} C, board {3} C" -f $f.rpm, $f.duty_pct, $f.tsi_c, $f.board_c)
@@ -898,8 +898,8 @@ Test '23' 'IOMMU Disabled Test' 'IOMMU is broken on the BC-250 and MUST be disab
   $g = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard Win32_DeviceGuard -ErrorAction SilentlyContinue
   if (-not $g) { Info 'Windows does not report its security properties, so the IOMMU cannot be read.'; return }
   Info ("Security properties Windows reports: " + ((@($g.AvailableSecurityProperties) | ForEach-Object { "$_" }) -join ', '))
-  if (@($g.AvailableSecurityProperties) -contains 3) { Fail 'IOMMU is ENABLED: Windows reports DMA protection, which needs it. Turn it off in the BIOS.' }
-  else { Ok 'IOMMU is not active: Windows reports no DMA protection, which needs it.' }
+  if (@($g.AvailableSecurityProperties) -contains 3) { Fail 'IOMMU is ENABLED. Windows reports DMA protection, which needs it. Turn it off in the BIOS.' }
+  else { Ok 'IOMMU is not active. Windows reports no DMA protection, which needs it.' }
 }
 
 Test '24' 'CPU Mitigations Test' 'Mitigations must be OFF on the BC-250 gaming box' {
@@ -935,11 +935,11 @@ Test '24' 'CPU Mitigations Test' 'Mitigations must be OFF on the BC-250 gaming b
 Test '25' 'CPU Core and Thread Count Test' 'Six cores are stock, eight are unlocked' {
   $p = @(Get-CimInstance Win32_Processor); $cores = ($p | Measure-Object NumberOfCores -Sum).Sum; $threads = ($p | Measure-Object NumberOfLogicalProcessors -Sum).Sum
   Info "$($p[0].Name.Trim()): $cores cores, $threads threads"
-  if ($cores -eq 8) { Ok '8 cores: the core unlock is active.' } elseif ($cores -eq 6) { Ok '6 cores: the stock state of the board.' }
-  elseif ($cores -eq 7) { Info '7 cores: one of the two extra cores is off.' } elseif ($cores -lt 6) { Fail "Only $cores cores are on." } else { Warn "$cores cores is not a count this board has." }
+  if ($cores -eq 8) { Ok '8 cores. The core unlock is active.' } elseif ($cores -eq 6) { Ok '6 cores. This is the stock state of the board.' }
+  elseif ($cores -eq 7) { Info '7 cores. One of the two extra cores is off.' } elseif ($cores -lt 6) { Fail "Only $cores cores are on." } else { Warn "$cores cores is not a count this board has." }
   $on = ($p | Measure-Object NumberOfEnabledCore -Sum).Sum
   if ($on -and $on -lt $cores) { Warn "Only $on of $cores cores are on." }
-  if ($threads -ne 2 * $cores) { Warn "$threads threads for $cores cores: not two threads per core. SMT may be off." }
+  if ($threads -ne 2 * $cores) { Warn "$threads threads for $cores cores is not two threads per core. SMT may be off." }
   else { Ok "SMT is on, with $threads threads for $cores cores." }
   $whea = @(Get-Events 'Microsoft-Windows-WHEA-Logger' @() 14 50); $hard = @($whea | Where-Object { $_.Level -le 2 }); $soft = @($whea | Where-Object { $_.Level -eq 3 })
   if ($hard.Count) { Fail "$($hard.Count) hardware error event(s) (WHEA) in the last 14 days, newest $($hard[0].TimeCreated), id $($hard[0].Id)." }
@@ -956,8 +956,8 @@ Test '26' 'CPU Power Management Test' 'Frequency steps and idle states. Both nee
   $plan = @(powercfg /getactivescheme 2>$null) -join ' '; if ($plan -match '\((.+)\)') { Info "Power plan: $($Matches[1])" }
   Info ("5 samples: lowest frequency {0} % of maximum, most time in C2 {1} %, load {2:N0} %" -f $fmin, $c2, $load)
   Info ("Time per idle state, on average: C1 {0:N0} %, C2 {1:N0} %, C3 {2:N0} %" -f ($s | Measure-Object PercentC1Time -Average).Average, ($s | Measure-Object PercentC2Time -Average).Average, ($s | Measure-Object PercentC3Time -Average).Average)
-  if ($fmin -lt 100) { Ok 'The processor changes its frequency.' } else { Warn 'The frequency stayed at 100 % in every sample: no frequency steps, or the board was busy.' }
-  if ($c2 -gt 0) { Ok 'The processor uses the idle state C2.' } else { Warn 'No time in C2 in any sample: no deeper idle state, or the board was busy.' }
+  if ($fmin -lt 100) { Ok 'The processor changes its frequency.' } else { Warn 'The frequency stayed at 100 % in every sample. There are no frequency steps, or the board was busy.' }
+  if ($c2 -gt 0) { Ok 'The processor uses the idle state C2.' } else { Warn 'No time in C2 in any sample. There is no deeper idle state, or the board was busy.' }
   if ($fmin -ge 100 -or $c2 -le 0) { Hint 'Test 70 says whether this start went through bc250acpi.efi.' }
 }
 
@@ -967,7 +967,7 @@ Test '46' 'CPU Voltage Test' 'The CPU voltage, temperature and the clock of each
   if ($d -and $null -ne $d.GfxMv) {
     foreach ($r in @(@('GPU (vddgfx)', $d.GfxMv), @('SoC (vddnb)', $d.SocMv))) {
       if ($r[1] -gt 1450) { Warn "The $($r[0]) rail reads $($r[1]) mV, above 1.45 V." } else { Info "The $($r[0]) rail reads $($r[1]) mV." } } }
-  if (-not (Is-Admin)) { Warn 'Not run as administrator: the CPU voltage cannot be read.'; return }
+  if (-not (Is-Admin)) { Warn 'Not run as administrator, so the CPU voltage cannot be read.'; return }
   $l = @(Read-Cpu)
   $v = @($l | Where-Object { $_ -match '^cpu: (\d+) mV' })[0]
   if (-not $v) { Warn 'The driver did not report the CPU voltage.'; return }
@@ -986,7 +986,7 @@ Test '28' 'Suspend Targets Test' 'Which sleep the board offers' {
   $on = @(); if ($c[3]) { $on += 'standby S1' }; if ($c[4]) { $on += 'standby S2' }; if ($c[5]) { $on += 'standby S3' }; if ($c[20]) { $on += 'Modern Standby' }
   if ($c[6]) { $on += 'hibernate' }; if ($c[18]) { $on += 'Fast Startup' }
   Info ("Sleep states: " + $(if ($on.Count) { $on -join ', ' } else { 'none' }))
-  if (-not ($c[3] -or $c[4] -or $c[5] -or $c[20])) { Note 'The firmware offers no standby: Sleep is not in the power menu.' + $(if ($c[6]) { ' Hibernate saves the memory to the disk and powers the board off.' } else { '' }) }
+  if (-not ($c[3] -or $c[4] -or $c[5] -or $c[20])) { Note 'The firmware offers no standby, so Sleep is not in the power menu.' + $(if ($c[6]) { ' Hibernate saves the memory to the disk and powers the board off.' } else { '' }) }
   # Since this start: Kernel-Power 42 is a sleep, 107 a resume from it
   $boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
   $sl = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 42, 107; StartTime = $boot } -ErrorAction SilentlyContinue)
@@ -1027,7 +1027,7 @@ Test '30' 'SSH Service Test' 'The OpenSSH server of Windows' {
 Test '31' 'File and Directory Integrity Test' 'The event logs and the health of the Windows system files' {
   $logs = Join-Path $env:SystemRoot 'System32\winevt\Logs'
   if (Test-Path $logs) { Ok "$(Private-Path $logs) exists." } else { Fail "$logs does not exist." }
-  if (-not (Is-Admin)) { Warn 'Not run as administrator: the health of the system files cannot be read.'; return }
+  if (-not (Is-Admin)) { Warn 'Not run as administrator, so the health of the system files cannot be read.'; return }
   # DISM's CheckHealth only reads whether Windows has marked its component store as damaged; it repairs nothing
   try { $h = Repair-WindowsImage -Online -CheckHealth -ErrorAction Stop
         switch ("$($h.ImageHealthState)") { 'Healthy' { Ok 'Windows reports its system files as healthy.' }
@@ -1059,7 +1059,7 @@ function Out-Dir { if ($script:LogFile) { Split-Path $script:LogFile } else { $e
 function Dpm-Max { $g = Read-Governor; if ($g -and [int]$g.max_mhz) { [int]$g.max_mhz } }
 
 Test '41' 'Combined CPU + GPU Stress and Telemetry Test' 'Loads CPU and GPU while it samples clocks, temperatures, power and fans' {
-  if ($Stress -le 0) { Info (Howto 'Skipped. Run again with -Stress (or -Stress <seconds>) to load the board and sample clocks, temperatures, power and fans while it is under load.' 'Skipped. Start test 41 (Stability and thermals page) to load the board and sample clocks, temperatures, power and fans while it is under load.'); return }
+  if ($Stress -le 0) { Info (Howto 'Skipped. Run again with -Stress (or -Stress <seconds>) to load the board and sample clocks, temperatures, power and fans while it is under load.' 'Skipped. Start test 41 (Stability and thermals category) to load the board and sample clocks, temperatures, power and fans while it is under load.'); return }
   if (-not (Read-Governor)) { Warn 'The board''s GPU driver did not answer, so the board cannot be sampled under load.'; return }
   Info "Loading CPU and GPU for $Stress s while sampling telemetry every $Interval s"
   Note 'This is a deliberate attempt to reproduce an under-load lockup.'
@@ -1094,7 +1094,7 @@ Test '41' 'Combined CPU + GPU Stress and Telemetry Test' 'Loads CPU and GPU whil
     $guard = [Math]::Max(512, [int]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1MB / 20))
     'elapsed_s,gfx_mhz,gpu_busy_pct,vram_used_mib,shared_used_mib,gpu_temp_c,gpu_power_w,gfx_mv,tsi_c,board_c,fan_rpm,cpu_load_pct,cpu_mhz_avg,cpu_temp_c,cpu_queue' | Set-Content $csv -Encoding ascii
     # The CPU temperature comes from the driver's cpu readback, which needs an administrator
-    $adm = Is-Admin; if (-not $adm) { Info 'Not run as administrator: the CPU temperature is not recorded.' }
+    $adm = Is-Admin; if (-not $adm) { Info 'Not run as administrator, so the CPU temperature is not recorded.' }
     $start = Get-Date
     while (((Get-Date) - $start).TotalSeconds -lt $Stress) {
       if ($StopFile -and (Test-Path $StopFile)) { $abort = 'stop request'; break }
@@ -1195,7 +1195,7 @@ Test '41' 'Combined CPU + GPU Stress and Telemetry Test' 'Loads CPU and GPU whil
 }
 
 Test '42' 'Performance Benchmark (CPU and GPU score)' 'Fixed CPU and GPU workloads, scored against a stock BC-250' {
-  if ($Bench -le 0) { Info (Howto 'Skipped. Run again with -Bench to measure CPU and GPU performance and score it against a stock BC-250 (6C/12T, 24 CUs).' 'Skipped. Start test 42 (Performance page) to measure CPU and GPU performance and score it against a stock BC-250 (6C/12T, 24 CUs).'); return }
+  if ($Bench -le 0) { Info (Howto 'Skipped. Run again with -Bench to measure CPU and GPU performance and score it against a stock BC-250 (6C/12T, 24 CUs).' 'Skipped. Start test 42 (Performance category) to measure CPU and GPU performance and score it against a stock BC-250 (6C/12T, 24 CUs).'); return }
   Info 'Measuring fixed CPU and GPU workloads. Compare runs before and after a CU or core unlock.'
   Note 'Close games and other heavy apps first. Background load lowers the scores.'
   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'; $dir = Out-Dir
@@ -1272,8 +1272,8 @@ Test '42' 'Performance Benchmark (CPU and GPU score)' 'Fixed CPU and GPU workloa
       Copy-Item $json $base -Force; Ok "Saved as the baseline: $(Private-Path $base). Scores of later runs are relative to this, which counts as 100." } }
 }
 
-Test '43' 'Disk Speed Test (read, write, SLC cache)' 'Read speed of the drive that holds the system, and on request its write speed and SLC cache' {
-  if (-not $DiskBench -and $DiskWrite -le 0) { Info (Howto 'Skipped. Run again with -DiskBench to measure read speed (nothing is written), or add -DiskWrite <GiB> to also write a temporary file and measure write speed and the SLC cache.' 'Skipped. Start test 43 (Storage and memory page) to measure read speed. Nothing is written. Check ''Also test writes'' to also write a temporary file and measure write speed and the SLC cache.'); return }
+Test '43' 'Disk Speed Test (read, write, SLC cache)' 'Read speed of the drive that holds the temporary folder, and on request its write speed and SLC cache' {
+  if (-not $DiskBench -and $DiskWrite -le 0) { Info (Howto 'Skipped. Run again with -DiskBench to measure read speed (nothing is written), or add -DiskWrite <GiB> to also write a temporary file and measure write speed and the SLC cache.' 'Skipped. Start test 43 (Storage and memory category) to measure read speed. Nothing is written. Check ''Also test writes'' to also write a temporary file and measure write speed and the SLC cache.'); return }
   $tmp = [IO.Path]::GetTempPath(); $part = Get-Partition -DriveLetter $tmp[0] -ErrorAction SilentlyContinue
   $disk = $(if ($part) { $part | Get-Disk -ErrorAction SilentlyContinue })
   if (-not $disk) { Fail "Could not find the disk that holds the temporary folder ($(Private-Path $tmp))."; return }
@@ -1295,7 +1295,7 @@ Test '43' 'Disk Speed Test (read, write, SLC cache)' 'Read speed of the drive th
   if ($ctl) { $cs = (Get-PnpDeviceProperty -InstanceId $ctl -KeyName DEVPKEY_PciDevice_CurrentLinkSpeed -ErrorAction SilentlyContinue).Data; $cw = (Get-PnpDeviceProperty -InstanceId $ctl -KeyName DEVPKEY_PciDevice_CurrentLinkWidth -ErrorAction SilentlyContinue).Data
     $lane = @{ 1 = 250; 2 = 500; 3 = 985; 4 = 1969; 5 = 3938 }; if ($cs -and $cw -and $lane[[int]$cs]) { $ceil = $lane[[int]$cs] * [int]$cw } }
   $t0 = & $temp; if ($null -ne $t0) { Info "Drive temperature before the test: $t0 C (warning $warnT C)." }
-  if (-not (Is-Admin)) { Info 'Not run as administrator: reading the partition directly needs it, so the read tests are skipped.' }
+  if (-not (Is-Admin)) { Info 'Not run as administrator, so the read tests are skipped. Reading the partition directly needs an administrator.' }
   else {
     # Sequential read: the first 4 GiB of the partition, unbuffered, nothing is written
     $mib = [int][Math]::Min(4096, [Math]::Floor(($psize / 1MB - 32) / 4) * 4)
@@ -1343,7 +1343,7 @@ Test '43' 'Disk Speed Test (read, write, SLC cache)' 'Read speed of the drive th
 }
 
 Test '44' 'Internet Speed Test (download, upload, latency under load)' 'Download and upload speed, and how much the latency rises while the line is busy' {
-  if (-not $SpeedTest) { Info (Howto 'Skipped. Run again with -SpeedTest to measure download and upload speed and latency. It uses about 1 GB of data on a fast connection.' 'Skipped. Start test 44 (Network page) to measure download and upload speed and latency. It uses about 1 GB of data on a fast connection.'); return }
+  if (-not $SpeedTest) { Info (Howto 'Skipped. Run again with -SpeedTest to measure download and upload speed and latency. It uses about 1 GB of data on a fast connection.' 'Skipped. Start test 44 (Network category) to measure download and upload speed and latency. It uses about 1 GB of data on a fast connection.'); return }
   $bin = Find-Tool speedtest; if (-not $bin) { $bin = Find-Tool speedtest-cli }
   if (-not $bin) { Warn 'No speed test tool found (Ookla speedtest or speedtest-cli).'; Hint "Get Ookla's CLI from https://www.speedtest.net/apps/cli (Windows) and put speedtest.exe on PATH or under $(Private-Path $Tools)."; return }
   # Which adapter carries the traffic: Wi-Fi and the port's link speed both cap the result
@@ -1460,7 +1460,7 @@ Test '37' 'Unified Memory and VRAM Pressure Test' 'The BC-250 shares one 16GB GD
     if ($m -and $null -ne $m.Vram.aperture_resident_mb) { Info ("Shared {0:N0} MiB used of {1:N0} MiB" -f ([int64]$m.Vram.aperture_resident_mb), $sh) }
     Info ("VRAM split is {0:N0} MiB. The GPU can borrow up to {1:N0} MiB of system RAM on top (shared)." -f $split, $sh)
     if ($split -le 1024) { Info 'This is a small (dynamic-friendly) split, which maximizes regular RAM.' } }
-  elseif (-not $m) { Info 'The board''s GPU driver did not answer: the VRAM cannot be read.' }
+  elseif (-not $m) { Info 'The board''s GPU driver did not answer, so the VRAM cannot be read.' }
   # Windows' counterpart of an out-of-memory kill: the Resource Exhaustion Detector closes programs when memory runs out
   $oom = Get-Events 'Microsoft-Windows-Resource-Exhaustion-Detector' @(2004) 30
   if ($oom) { Fail "Windows ran out of memory $(@($oom).Count) time(s) in the last 30 days (Resource-Exhaustion-Detector 2004), newest $($oom[0].TimeCreated)."; Hint 'Cap in-game texture and resolution settings.' }
@@ -1539,7 +1539,7 @@ Test '47' 'Vulkan Futureproof Matrix Test' 'Hard evidence of what this GPU can a
   if ($t -match '\bVK_KHR_ray_query\b|\bVK_KHR_ray_tracing_pipeline\b') { Ok 'Hardware ray tracing is exposed. RT-required titles (Indiana Jones: The Great Circle, Doom: The Dark Ages) can start. Whether they are playable is a performance question (test 48).' }
   else { Note 'No ray tracing extensions. Games that REQUIRE hardware RT will refuse to run on this system no matter how it is tuned. That is a hard limit of the silicon or the driver. Examples: Indiana Jones: The Great Circle, Doom: The Dark Ages, and future idTech/UE5-Lumen-HW titles.' }
   if ($t -notmatch '\bVK_EXT_mesh_shader\b') { Note 'No mesh shaders. Current engines such as UE5 Nanite and Alan Wake 2 carry a slower fallback path, and titles that drop the fallback in the future will not run.' }
-  if ($t -notmatch '\bVK_EXT_graphics_pipeline_library\b') { Note 'No VK_EXT_graphics_pipeline_library: DXVK falls back to full pipeline compilation, so expect more first-run shader-compilation stutter.' }
+  if ($t -notmatch '\bVK_EXT_graphics_pipeline_library\b') { Note 'No VK_EXT_graphics_pipeline_library. DXVK falls back to full pipeline compilation, so expect more stutter from shader compilation on the first run.' }
   & $vram
 }
 
@@ -1580,7 +1580,7 @@ Test '49' 'CPU Memory Bandwidth Test' 'The GDDR6 gives the GPU console-class ban
   $one = [Bc250Load]::Copy(1, 8); $all = [Bc250Load]::Copy($n, 8)
   if ($one -le 0 -or $all -le 0) { Warn 'The copy reported no bandwidth figure, so there is no result.'; return }
   Info ("CPU memory bandwidth: single-thread {0:N1} GB/s | all threads {1:N1} GB/s" -f ($one / 1000), ($all / 1000))
-  Note 'For context: a desktop with dual-channel DDR4-3200 reaches roughly 20-40 GB/s here.'
+  Note 'For context, a desktop with dual-channel DDR4-3200 reaches roughly 20-40 GB/s here.'
   Note 'A low single-thread figure next to a healthy all-thread figure is the GDDR6 latency at work. It explains why single-thread-bound games lose more on this board than compute benchmarks (test 42) suggest.'
   if ($all -lt $one * 1.5) { Warn 'All-thread bandwidth barely scales over one thread, so memory is the bottleneck under load.' }
   else { Ok ("Bandwidth scales with threads ({0:N1}x)." -f ($all / $one)) }
@@ -1607,7 +1607,7 @@ Test '50' 'Video Decode and Encode Matrix Test (VCN)' 'What the media block acce
   if (-not $dec.Count -and -not $enc.Count) { Note 'No hardware video decoding or encoding is offered. Video plays fine but decodes on the CPU, and recording encodes on the CPU.' }
   foreach ($c in @(@('H264', 'H.264/AVC'), @('HEVC', 'HEVC/H.265'), @('VP90', 'VP9'), @('AV01', 'AV1'))) {
     Info ("{0}: decode {1} | encode {2}" -f $c[1], $(if ($dec.ContainsKey($c[0])) { 'yes' } else { 'no' }), $(if ($enc.ContainsKey($c[0])) { 'yes' } else { 'no' })) }
-  if (-not $dec.ContainsKey('AV01')) { Note 'No AV1 decode: AV1 streams (YouTube increasingly serves them) fall back to the CPU. Playable, but it costs CPU headroom while gaming. Forcing H.264/VP9 in the browser avoids it.' }
+  if (-not $dec.ContainsKey('AV01')) { Note 'No AV1 decode, so AV1 streams fall back to the CPU. YouTube serves more and more of them. They play, but they cost CPU headroom while gaming. Forcing H.264/VP9 in the browser avoids it.' }
   if ($enc.ContainsKey('H264') -or $enc.ContainsKey('HEVC')) { Ok 'Hardware encoding is available. Recording and streaming can use it (H.264/HEVC) at near-zero CPU cost.' }
   else { Note 'No hardware encoder exposed, so recording and streaming will encode on the CPU.' }
 }
@@ -1631,9 +1631,9 @@ Test '60' 'VKCube Test (Vulkan on the screen)' 'Draws the Vulkan tools'' spinnin
 }
 
 Test '70' 'Pre-boot Program Test (bc250acpi.efi)' 'Whether this start went through bc250acpi.efi, and what it did' {
-  if (-not (Is-Admin)) { Warn 'Not run as administrator: the firmware variables cannot be read.'; return }
+  if (-not (Is-Admin)) { Warn 'Not run as administrator, so the firmware variables cannot be read.'; return }
   [Bc250TestFw]::Enable(); $line = [Bc250TestFw]::Text('Bc250AcpiFix', $Guid)
-  if (-not $line) { Warn 'This start did not go through bc250acpi.efi: no processor power tables, 6 cores.'; Hint 'bc250-acpi-efi\board\install.ps1 status shows the boot entries.'; return }
+  if (-not $line) { Warn 'This start did not go through bc250acpi.efi. It has 6 cores and no processor power tables.'; Hint 'bc250-acpi-efi\board\install.ps1 status shows the boot entries.'; return }
   Info "Status: $line"
   if ($line -notmatch 'bc250=1( |$)') { Warn 'bc250acpi.efi did not take this machine for a BC-250 and changed nothing.' }
   elseif ($line -notmatch 'err=0x0( |$)') { Fail 'bc250acpi.efi reported an error for this start.' }
@@ -1651,7 +1651,7 @@ Test '70' 'Pre-boot Program Test (bc250acpi.efi)' 'Whether this start went throu
 }
 
 Test '72' 'Desktop Size Test' 'The size of the desktop, the sizes the driver offers and the boot option highestmode' {
-  if (-not (Is-Admin)) { Info 'Not run as administrator: the boot option highestmode cannot be read.' }
+  if (-not (Is-Admin)) { Info 'Not run as administrator, so the boot option highestmode cannot be read.' }
   else { $hm = Read-HighestMode
     if ($null -eq $hm) { Warn 'The boot configuration cannot be read.' }
     # Microsoft's BCDEdit /set: highestmode "enables boot applications to use the highest graphical mode exposed by the firmware"
@@ -1688,7 +1688,7 @@ Test '74' 'Device Problems Test' 'Devices Windows could not start' {
   $bad = @(Get-CimInstance Win32_PnPEntity -Filter 'ConfigManagerErrorCode<>0' -ErrorAction SilentlyContinue)
   if (-not $bad.Count) { Ok 'Every device started.'; return }
   foreach ($d in $bad) {
-    if ("$($d.DeviceID)" -match 'VEN_1022&DEV_143E') { Info "No driver for the AMD secure processor ($($d.DeviceID -replace '&SUBSYS.*', '')): known on this board, nothing depends on it." }
+    if ("$($d.DeviceID)" -match 'VEN_1022&DEV_143E') { Info "No driver for the AMD secure processor ($($d.DeviceID -replace '&SUBSYS.*', '')). This is known on this board, and nothing depends on it." }
     # Code 24: the firmware's ACPI tables declare a PS/2 keyboard or mouse (PNP03xx, PNP0Fxx) and none is connected
     elseif ($d.ConfigManagerErrorCode -eq 24 -and "$($d.DeviceID)" -match '^ACPI\\PNP0(3|F)') { Info "The firmware declares a $(if ($d.Name) { $d.Name } else { 'PS/2 device' }), and none is connected (problem code 24)." }
     else { Warn "Problem code $($d.ConfigManagerErrorCode): $(if ($d.Name) { $d.Name } else { $d.DeviceID })" }
@@ -1711,7 +1711,7 @@ Test '75' 'AMD Software Test' 'What AMD''s installers put on the board, and the 
   if (Is-Admin) {
     $pk = @(Get-WindowsDriver -Online -ErrorAction SilentlyContinue | Where-Object { "$($_.ProviderName)" -match '^(AMD\b|Advanced Micro Devices)' })
     foreach ($p in $pk) { Info "Driver package in Windows' store: $(Split-Path $p.OriginalFileName -Leaf) $($p.Version) ($($p.Driver))" } }
-  else { Info 'Not run as administrator: the driver packages in Windows'' store cannot be listed.' }
+  else { Info 'Not run as administrator, so the driver packages in Windows'' store cannot be listed.' }
   if (Test-Path 'C:\AMD') { $mb = (Get-ChildItem 'C:\AMD' -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB
     Info ("C:\AMD holds {0:N0} MB of files from AMD's setup." -f $mb) }
 }
@@ -1728,7 +1728,7 @@ $report = $(if ($LogFile) { $LogFile } else { Join-Path $LogDir ("bc250-test-res
 try { New-Item -ItemType Directory -Force (Split-Path -Parent $report) | Out-Null
       Set-Content -LiteralPath $report -Value ("Starting Win Board Test - {0}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding UTF8
       $script:LogFile = $report }
-catch { $script:LogFile = $null; "Cannot write the report $(Private-Path $report) (give -LogDir or -LogFile): the results are shown only." }
+catch { $script:LogFile = $null; "Cannot write the report $(Private-Path $report), so the results are only shown here. Give -LogDir or -LogFile to write it elsewhere." }
 $runStart = Get-Date
 if (-not (Is-Admin)) { Write-Line 'NOTE: Not run as administrator. Some tests can read less and say so.' }
 foreach ($t in $script:Tests.Values) {

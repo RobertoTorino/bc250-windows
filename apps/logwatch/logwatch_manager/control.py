@@ -38,7 +38,7 @@ TASK = "BC250 Logwatch Service"
 FAILURES = (7000, 7023, 7024, 7031, 7034)
 ACTIONS = ("on", "off", "purge", "uninstall", "remove")
 DONE, FAILED, BAD, NOT_BUILT = 0, 1, 2, 3
-WHY = {FAILED: "Windows did not allow it. The log has the details.", BAD: "The app asked for something unknown.",
+WHY = {FAILED: "It did not work. The log has the details.", BAD: "The app asked for something unknown.",
        NOT_BUILT: "The service needs the installed app, not a checkout."}
 WAIT = 40                               # s for the service to start or stop
 _SID = re.compile(r"S-1-[0-9-]{5,180}")

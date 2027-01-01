@@ -244,7 +244,7 @@ class SearchPage(QWidget):
         self.field.show_found(words)
         self.log.info("Search: %s lines found.", total)                 # never what was searched: it can be private
         self.show_lines()
-        self.said.emit("" if rows <= MOST else f"The newest {MOST} lines are shown.")
+        self.said.emit("" if rows <= MOST else f"The table shows the newest {MOST} lines.")
 
     def tell_times(self, row: int) -> None:
         if 0 <= row < len(self.groups):
@@ -277,7 +277,7 @@ class SearchPage(QWidget):
         self.around, self.groups, self.records = record.time, [], found.lines
         self.field.show_found(f"{found.total:,} times".replace(",", " "))
         self.show_lines()
-        self.said.emit("Every time this line came. Refresh goes back to the search.")
+        self.said.emit("These are the times this line came in the period you searched. The refresh symbol goes back to your search.")
 
     def show_around(self, moment: float) -> None:
         """Every source around a moment."""
@@ -285,7 +285,8 @@ class SearchPage(QWidget):
         self.around, self.groups, self.records = moment, [], found.lines
         self.field.show_found(f"{found.total:,} line{'' if found.total == 1 else 's'}".replace(",", " "))
         self.show_lines()
-        self.said.emit(f"Every source, one minute before and after {stamp(moment)}. Refresh goes back to the search.")
+        self.said.emit(f"These are the lines of every log, from one minute before to one minute after {stamp(moment)}. "
+                       "The refresh symbol goes back to your search.")
         nearest = min(range(len(self.records)), key=lambda n: abs(self.records[n].time - moment), default=-1)
         if nearest >= 0:
             self.table.selectRow(nearest)

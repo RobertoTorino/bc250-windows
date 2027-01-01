@@ -156,12 +156,12 @@ if ($Uninstall) {
     Remove-IfEmpty $MenuDir
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings'
+        Info 'Removing the settings and the log'
         Remove-IfThere $Settings
         Remove-IfThere $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
-        Info "Keeping your settings in $Settings"
+        Info "Keeping your settings in $Settings and the log in $AppHome"
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)
@@ -207,5 +207,5 @@ if ($DesktopShortcut) {
     Remove-IfThere $DesktopIcon
 }
 Info "$AppName is installed. Start it from the Start menu, or run $Target"
-Info 'Steam Big Picture: in the app, open the settings and choose Add to Steam. It writes the non-Steam game for you.'
+Info 'For Steam Big Picture Mode, open the settings in the app and choose Add to Steam. It writes the non-Steam game for you.'
 Remove-Download

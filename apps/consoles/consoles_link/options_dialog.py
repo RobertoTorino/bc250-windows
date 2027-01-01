@@ -69,7 +69,7 @@ class StreamOptionsDialog(QDialog):
                                     "board.")
         form.addRow("", self.low_latency)
 
-        hint = QLabel("They apply from the next stream, the Steam entry's too.")
+        hint = QLabel("These settings apply from the next stream, also the one from Steam.")
         hint.setWordWrap(True)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
                                    | QDialogButtonBox.StandardButton.RestoreDefaults)

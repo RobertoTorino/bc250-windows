@@ -304,7 +304,7 @@ def _lookup(table: dict[tuple[uuid.UUID, str], Variable], name: str, guid: uuid.
 def parse_image(image: bytes) -> Firmware:
     volumes = find_volumes(image)
     if not volumes:
-        raise FirmwareError("no UEFI firmware volume in this file: it is not a BIOS image")
+        raise FirmwareError("This file has no UEFI firmware volume. It is not a BIOS image.")
     variables: dict[tuple[uuid.UUID, str], Variable] = {}
     defaults: dict[tuple[uuid.UUID, str], Variable] = {}
     for f in all_files(volumes):

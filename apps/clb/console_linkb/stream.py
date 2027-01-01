@@ -71,7 +71,7 @@ class FrameConverter:
             try:
                 image = self.convert(frame)
             except Exception as error:  # noqa: BLE001  (a frame that cannot be converted is skipped)
-                applog.once(f"A picture of the stream was skipped: {type(error).__name__}: {error}")
+                applog.once(f"The app skipped a picture of the stream. {type(error).__name__}: {error}")
                 continue
             self.deliver(image, int(frame.pts or 0), arrived)
 
@@ -166,7 +166,7 @@ class Stream(QObject):
             try:
                 self.sound.emit(sound(frame))
             except Exception as error:  # noqa: BLE001  (a frame that cannot be resampled is skipped)
-                applog.once(f"A piece of the stream's sound was skipped: {type(error).__name__}: {error}")
+                applog.once(f"The app skipped a piece of the stream's sound. {type(error).__name__}: {error}")
         return Events(video=video, audio=audio, ready=self.ready.emit,
                       closed=lambda reason: threading.Thread(target=self._end, args=(reason,), daemon=True).start(),
                       dialog=self.dialog.emit, vibration=self.vibration.emit, log=self.log.emit)

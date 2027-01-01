@@ -1,3 +1,17 @@
+Changelog: 01-01-2027 18:27:05
+
+Fixed. The text of the app's window, its dialogs, some of its log lines, its installer, its README and its wiki chapter
+is rewritten in short, plain sentences. No label is renamed. The questions before Turn on, Turn off and Purge now say
+when Windows will ask for an administrator's approval. Corrected: after any step that failed, the window said that
+Windows did not allow it. It now says that it did not work. The line at the start of a benchmark series left out the
+crash reports, which the service still reads. The installer said that it keeps or removes the settings and the log. It
+now also names the ignored lines, and the recorded logs that it keeps. When only the recorded logs were left, it said
+that Logwatch Service was still there. The wiki said that the log check runs 5 minutes after Windows starts, but it runs
+5 minutes after the service starts. The wiki named one symbol in the dashboard's small bar, but the bar has two: one
+opens the dashboard again and one closes it. The window and the wiki said that All ... times shows every time a line
+came, but it shows the times in the period you searched. Nothing the app does has changed. Changed tests:
+test_a_line_is_ignored_and_recorded_again and test_an_ignored_line_without_its_text.
+
 Changelog: 01-01-2027 15:39:14
 
 Added. The service reads the GPU driver's log from the driver itself, without the driver's tool `bc250kmd_cli.exe`, and asks only for the lines since its last look. A look took 55 ms and a program's start, and takes less than a millisecond now. A driver that is loaded again is read from its first line.

@@ -18,7 +18,7 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     parser.add_argument("quickfix", nargs="?", choices=sorted(BY_KEY), help="open the window on this quickfix's page")
     parser.add_argument("--rescue", action="store_true",
-                        help="watch the controllers for PS and Create (the shortcut Rescue's Turn on adds runs this)")
+                        help="watch the controllers for PS and Create. The shortcut that Rescue's Turn on adds runs this")
     args, qt_args = parser.parse_known_args()
     if args.rescue:
         from . import rescue

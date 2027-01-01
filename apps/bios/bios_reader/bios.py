@@ -280,11 +280,11 @@ class Screens:
                     reasons.append("hidden by the current value of another setting")
                 elif result is None:
                     state.unknown = True
-                    reasons.append("may be hidden: it depends on a value this app cannot read")
+                    reasons.append("possibly hidden by a value this app cannot read")
             elif result:
                 state.grayed = True
                 reasons.append("shown but locked (" + ("GrayOutIf" if cond.kind == "grayout" else "DisableIf") + ")")
-        state.reason = "; ".join(reasons)
+        state.reason = ", ".join(reasons)
         return state
 
     # Forms
@@ -315,7 +315,7 @@ class Screens:
                     continue
                 key = (target_fs.guid, st.target_form)
                 if self.item_state(fs, st).hidden:
-                    hidden_links.append((target_fs, st.target_form, f"its link \"{st.prompt}\" is hidden"))
+                    hidden_links.append((target_fs, st.target_form, f"behind the hidden link \"{st.prompt}\""))
                 elif key not in states or states[key]:
                     states[key] = ""
                     todo.append((target_fs, st.target_form))
@@ -428,13 +428,14 @@ def _dump_verdict(bios: Bios, stock_screens: Screens | None) -> Verdict:
     if changed:
         reasons.insert(0, "Setup screens that differ from stock " + bios.version + ": " + ", ".join(changed) + ".")
     if added:
-        reasons.append("Setup screens stock " + bios.version + " does not have: " + ", ".join(added) + ".")
+        reasons.append("Setup screens that stock " + bios.version + " does not have: " + ", ".join(added) + ".")
     if missing:
         reasons.append(f"{len(missing)} setup screen(s) of stock {bios.version} are missing.")
     if stock_screens is not None:
         opened = unlocked_forms(stock_screens, Screens(bios))
         if opened:
-            reasons.append("Menus stock " + bios.version + " hides that this BIOS shows: " + ", ".join(opened) + ".")
+            reasons.append("Menus that stock " + bios.version + " hides and this BIOS shows: " + ", ".join(opened) +
+                           ".")
     return Verdict("modded", f"Modded BIOS (based on {bios.version})", True, reasons)
 
 

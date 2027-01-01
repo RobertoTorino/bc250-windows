@@ -17,6 +17,7 @@ from .transfers import download_tree, get_file, put_file, upload_tree
 
 Direction = Literal["upload", "download"]
 QUEUED, RUNNING, FAILED, DONE = "queued", "running", "failed", "done"
+LOST = "Connection lost"
 
 
 @dataclass
@@ -98,7 +99,7 @@ class _JobThread(QThread):
         except Exception as error:
             if self.cancelled or is_connection_lost(error):
                 get_logger().warning("Transfer interrupted: %s: %s", job.label, str(error) or type(error).__name__)
-                self.error = "Canceled" if self.cancelled else "Connection lost"
+                self.error = "Canceled" if self.cancelled else LOST
             else:
                 get_logger().error("Transfer failed: %s", job.label, exc_info=True)
                 self.error = str(error) or type(error).__name__
@@ -129,6 +130,11 @@ class TransferQueue(QObject):
     @property
     def is_busy(self) -> bool:
         return self._thread is not None
+
+    @property
+    def paused(self) -> bool:
+        """Queued jobs wait for a new connection."""
+        return self._paused
 
     def jobs_in(self, state: str) -> list[TransferJob]:
         return [job for job in self.jobs if job.state == state]
@@ -161,7 +167,7 @@ class TransferQueue(QObject):
     def shutdown(self, timeout_ms: int = 5000) -> None:
         """Cancel everything and wait for the running transfer to stop."""
         thread = self._thread
-        self.abort_all("Application closed")
+        self.abort_all("The app was closed")
         if thread is not None:
             thread.wait(timeout_ms)
 
@@ -217,6 +223,8 @@ class TransferQueue(QObject):
         self._thread = None
         job = thread.job
         job.state, job.error = (FAILED, thread.error) if thread.error else (DONE, "")
+        if thread.error == LOST and thread.sftp is self._sftp:      # not one of an older connection that ends late
+            self.pause()
         thread.deleteLater()
         self.speed_changed.emit("Idle")
         self.changed.emit()

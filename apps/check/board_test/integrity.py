@@ -29,7 +29,7 @@ except ImportError:
     ENGINE_SHA256 = {}
 
 MAX_ENGINE_BYTES = 4 * 1024 * 1024
-BLOCKED = "Tests are blocked: the test engine failed its integrity check. Reinstall the app."
+BLOCKED = "Tests are blocked. The test engine failed its integrity check. Reinstall the app."
 DEVELOPMENT = "Development mode. The test engine's checksum is not checked."
 
 
@@ -85,14 +85,14 @@ def check_engine(script: str | Path, expected_sha256: str | None = None, release
     elif v.release:
         v.problems.append("No checksum of the test engine was recorded for this release.")
     else:
-        v.problems.append("No checksum of the test engine was recorded: this copy runs from the checkout.")
+        v.problems.append("This copy runs from the checkout, so it has no recorded checksum of the test engine.")
     return v
 
 
 def blocked_message(verdict: Verdict) -> str:
     """The text of the message a blocked run shows."""
     problems = "\n".join(f"• {p}" for p in verdict.problems)
-    return ("The test engine failed its integrity check, so no tests are run.\n\n"
+    return ("The test engine failed its integrity check, so no tests run.\n\n"
             f"{problems}\n\nReinstall the app to restore it.")
 
 

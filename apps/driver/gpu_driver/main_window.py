@@ -23,16 +23,17 @@ from . import INFO, ROOT, __version__, driver, driver_settings, mock, recovery
 WIKI_URL = f"{SUITE_MANUAL_URL}apps/driver/"
 FOOTER, NAGI = "Powered by", ROOT / "images" / "nagi-lockup-dark.svg"    # in the header; the logo says the name
 MORE = (f'<br><br><a href="{WIKI_URL}">More in the wiki</a>.<br><br>Version {__version__}. License: GPL-3.0-or-later.')
-ABOUT_DRIVER = ("Shows whether the GPU runs the suite's driver, and turns the driver's logs on and off. A log says "
-                "what the driver did in a game, for the driver's developer." + MORE)
+ABOUT_DRIVER = ("Shows whether the GPU runs the suite's driver. You can also turn the driver's logs on and off here. A "
+                "log tells the driver's developer what the driver did in a game." + MORE)
 ABOUT_SETTINGS = ("Changes the driver's GPU clock speed, Compute Units and fan speed. The boxes show what runs "
-                  "now. A change counts after the next restart of Windows, and stays. Undo puts back what was set before "
-                  "your last change. The lowest row is only to read." + MORE)
-ABOUT_PRACTICE = ("Practices the driver's install, restore points, backups and restarts. Under a step stands the "
-                  "command the real one will run." + MORE)
+                  "now. A change counts after the next restart of Windows. It stays until you change it again. Undo puts "
+                  "back what you had before your last change. The lowest row is only to read." + MORE)
+ABOUT_PRACTICE = ("Here you practice a driver install, restore points, backups and restarts. Nothing on the board "
+                  "changes. A line that starts with <b>later</b> shows the command that the real step will run." + MORE)
 MOCK = "This is practice. Nothing on the board changes."
 LOGS_OFF = "Record the driver's logs for a benchmark or a game with a problem."
 SETTINGS_HINT = "A change counts after the next restart of Windows."
+ADMIN = "Windows will ask for an administrator's approval."
 SHOWN_TIPS = {
     driver_settings.IDLE: "The GPU's clock when it has nothing to do. The app only shows it.",
     driver_settings.POWER: "Above this power of the whole chip the GPU's clock goes down. The app only shows it.",
@@ -40,7 +41,7 @@ SHOWN_TIPS = {
     driver_settings.CPU_HEAT: "Above this temperature the CPU slows down. The app only shows it.",
 }
 DRIVER_PAGE, SETTINGS_PAGE, PRACTICE_PAGE = 0, 1, 2
-LOGS_ON = "The games you start now write a log. It stops by itself."
+LOGS_ON = "The games you start now write a log. The logs go off by themselves."
 
 # What the GPU runs: the box's word, the state's kind and the hover text.
 DRIVERS = {
@@ -53,7 +54,7 @@ DRIVERS = {
 INSTALL = (
     (mock.INSTALL, "Install", "Driver", "Practice putting the driver on the board.", "Practice the install?"),
     (mock.RESTART, "Restart", "Driver", "Practice the restart. The board does not restart.", "Practice the restart?"),
-    (mock.FINISH, "Finish", "Driver", "Practice the last step, after the restart.", "Practice the finish?"),
+    (mock.FINISH, "Finish", "Driver", "Practice the last step. It comes after the restart.", "Practice the finish?"),
     (mock.REPAIR, "Repair", "Driver", "Practice installing again, in three parts.", "Practice the repair?"),
     (mock.REMOVE, "Remove", "Driver", "Practice taking the driver off the board.", "Practice the removal?"),
 )
@@ -67,10 +68,10 @@ RECOVERY = (
     (recovery.CHECK, "Check", "Board", "Practice the checks before a driver install.", ""),
 )
 RESTARTS = (
-    (recovery.REBOOT, "Reboot", "Board", "Practice a restart of the board.", "Practice the reboot?"),
-    (recovery.BIOS, "BIOS", "Reboot", "Practice a restart into the BIOS.", "Practice the reboot into the BIOS?"),
-    (recovery.SAFE_MODE, "Safe Mode", "Reboot", "Practice a restart into Safe Mode, for one start.",
-     "Practice the reboot into Safe Mode?"),
+    (recovery.REBOOT, "Restart", "Board", "Practice a restart of the board.", "Practice the restart of the board?"),
+    (recovery.BIOS, "BIOS", "Restart", "Practice a restart into the BIOS.", "Practice the restart into the BIOS?"),
+    (recovery.SAFE_MODE, "Safe Mode", "Restart", "Practice a restart into Safe Mode, for one start.",
+     "Practice the restart into Safe Mode?"),
     (recovery.LIMIT, "On", "24 h limit", "Windows makes one restore point in 24 hours at most. Practice turning that "
      "limit off or on.", "Practice turning the limit {}?"),
 )
@@ -87,15 +88,13 @@ class MainWindow(PagedWindow):
         self.logs_on = False                    # at the last look, for the app's log
         self.admin = elevated.Runner(self, launch)
         self.admin.ended.connect(self.logs_set)
-        self.admin.declined.connect(lambda: self.logs_not_set("Windows asked for permission and got a no.",
-                                                              logging.WARNING))
+        self.admin.declined.connect(lambda: self.logs_not_set("You did not give Windows permission.", logging.WARNING))
         self.admin.failed.connect(self.logs_not_set)
         self.read_settings, self.records = read_settings, records or driver_settings.Records()
         self.set_now, self.asked_setting = driver_settings.Settings(), ("", "")
         self.setter = elevated.Runner(self, launch)
         self.setter.ended.connect(self.setting_done)
-        self.setter.declined.connect(lambda: self.setting_not_done("Windows asked for permission and got a no.",
-                                                                   logging.WARNING))
+        self.setter.declined.connect(lambda: self.setting_not_done("You did not give Windows permission.", logging.WARNING))
         self.setter.failed.connect(self.setting_not_done)
         self.set_pages(self._driver_page(), self._settings_page(), self._practice_page())
         self.refresh()
@@ -107,7 +106,7 @@ class MainWindow(PagedWindow):
         self.driver_box, self.version_box = ValueBox("GPU driver"), ValueBox("Version")
         self.logs_box, self.files_box = ValueBox("Driver logs"), ValueBox("Log files")
         self.record_button = SymbolButton(glyphs.record, "Record: the driver writes a log of each game you start")
-        self.stop_button = SymbolButton(glyphs.stop, "Stop: no more logs. The ones there are stay")
+        self.stop_button = SymbolButton(glyphs.stop, "Stop: turn the logs off. The logs you have stay")
         self.record_button.set_lit(True)                # Windows asks for an administrator, as for Stop
         self.stop_button.set_lit(True)
         self.folder_button = SymbolButton(glyphs.folder, "Open the folder with the logs")
@@ -143,7 +142,7 @@ class MainWindow(PagedWindow):
             self.logs_box.set_value(f"On, {left} min", "After these minutes the driver stops writing.", STATE_COLORS["ok"])
         else:
             self.logs_box.set_value("Off", "The driver writes no logs.")
-        self.files_box.set_value(str(files), "The logs in the folder. The app deletes none.")
+        self.files_box.set_value(str(files), "How many logs are in the folder. The app deletes none.")
         ours = self.found in (driver.RIGHT, driver.OTHER) and not self.admin.busy
         self.record_button.setEnabled(ours)
         self.stop_button.setEnabled(bool(left) and not self.admin.busy)
@@ -229,7 +228,7 @@ class MainWindow(PagedWindow):
             try:
                 self.set_now = self.read_settings()
             except OSError as error:
-                why = f"The driver's settings could not be read: {error.strerror or error}."
+                why = f"The app could not read the driver's settings: {error.strerror or error}."
                 self.say(why, logging.WARNING)
         now = self.set_now
         running, self.undo_values = self.records.running(), self.records.undo()
@@ -252,8 +251,8 @@ class MainWindow(PagedWindow):
             button.setEnabled(bool(now.values) and free)
         if now.values and len(driver_settings.cu_choices(now)) == 1:
             self.change_buttons[driver_settings.CUS].setEnabled(False)
-            self.change_buttons[driver_settings.CUS].setToolTip("The board runs 24 Compute Units, and no others were "
-                                                                 "used before.")
+            self.change_buttons[driver_settings.CUS].setToolTip("The driver has no other number of Compute Units "
+                                                                 "on record for this board, only 24.")
         self.undo_button.setEnabled(bool(now.values) and bool(self.undo_values) and free)
         back = self.undone()
         self.undo_button.setToolTip(f"Put back {back}." if back else "Nothing to put back.")
@@ -288,12 +287,12 @@ class MainWindow(PagedWindow):
         names = {driver_settings.CLOCK: "the GPU clock speed", driver_settings.CUS: "the Compute Units",
                  driver_settings.FAN: "the fan speed"}
         if popups.confirm(self, f"Change {names[what]} to {word}?",
-                          f"It is {old} now. The change counts after the next restart of Windows, and stays. Undo puts "
-                          f"{old} back.", "Change"):
+                          f"It is {old} now.\nThe change counts after the next restart of Windows. It stays until you "
+                          f"change it again.\nUndo puts {old} back.\n{ADMIN}", "Change"):
             self.start_setting(what, value)
 
     def undo_setting(self) -> None:
-        if popups.confirm(self, f"Put back {self.undone()}?", SETTINGS_HINT, "Undo"):
+        if popups.confirm(self, f"Put back {self.undone()}?", f"{SETTINGS_HINT}\n{ADMIN}", "Undo"):
             self.start_setting(driver_settings.UNDO, "last")
 
     def start_setting(self, what: str, value: str) -> None:

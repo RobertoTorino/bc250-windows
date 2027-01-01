@@ -79,7 +79,7 @@ def test_why_the_logs_were_not_turned_on(log, made, qapp):  # noqa: F811
     window = made(launch=no)
     window.set_logs(10)
     wait(window, qapp)
-    assert log()[-1] == line("RESULT", "The logs were not turned on. Windows asked for permission and got a no.", "WARNING")
+    assert log()[-1] == line("RESULT", "The logs were not turned on. You did not give Windows permission.", "WARNING")
     window = made(launch=lambda _argv: Ended(driver_logs.NO_VALUE))
     window.set_logs(10)
     wait(window, qapp)

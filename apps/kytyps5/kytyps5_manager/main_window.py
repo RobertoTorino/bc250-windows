@@ -49,12 +49,12 @@ from . import APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, controllers, emula
 from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/kytyps5/"
-CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. When Steam runs, it closes for it and "
-             "starts again")
-START_TIP = "Start the game chosen under Your games directly, without Steam"
-SAVES_TIP = "Open the folder with KytyPS5's saves, a folder for each game by its ID"
+CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. If Steam runs, it closes for the "
+             "change and starts again")
+START_TIP = "Start the game you chose under Your games. It starts directly, without Steam"
+SAVES_TIP = "Open the folder with KytyPS5's saves. Each game has a folder there, named after its ID"
 EXIT_TIP = "End KytyPS5 at once, with no question. A game that is running ends without saving"
-CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
+CLEAR_TIP = "Empty the log that View logs shows, and remove the older files beside it"
 GAME, SERIAL, VERSION, FOLDER, SCREEN = range(5)     # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower
 HEIGHT = 606                            # the window opens this high; it was 800
@@ -194,7 +194,7 @@ class MainWindow(QMainWindow):
         self.install_pill = style.action_pill("KytyPS5", "Install", f"Download KytyPS5 {emulator.VERSION} from GitHub "
                                                                   "and check it")
         self.install_pill.clicked.connect(self.on_install)
-        self.remove_pill = style.action_pill("KytyPS5", "Uninstall", "Remove the installed KytyPS5. Its saves stay")
+        self.remove_pill = style.action_pill("KytyPS5", "Uninstall", "Remove every installed build of KytyPS5. Its saves stay")
         self.remove_pill.clicked.connect(self.on_remove)
         # Games Uninstall: a pill in place of the Remove game… button under the table
         self.remove_game_pill = style.action_pill("Games", "Uninstall", UNINSTALL_GAME_TIP)
@@ -396,8 +396,8 @@ class MainWindow(QMainWindow):
                                        "it when it starts.")
         else:
             self.controller.set_status("No controller", "warn",
-                                       "No controller is connected. Switch it on, or wake it, before you start a "
-                                       "game.")
+                                       "No controller is connected. Switch your controller on, or wake it, before you "
+                                       "start a game.")
             if first:           # said on the desktop too (owner, 28-11-2026)
                 self.notify_desktop(APP_NAME, "No controller connected",
                                     "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
@@ -431,8 +431,8 @@ class MainWindow(QMainWindow):
         if not self.version:
             self.emulator_state.setText(NOT_INSTALLED)
             self.emulator_box.set_value("—", VERSIONS_TIP)
-            tip = (f"Install downloads KytyPS5 {pinned}, the build this version of the app installs, and checks it "
-                   "before installing it.")
+            tip = (f"Install downloads KytyPS5 {pinned}, the build this version of the app installs. The app checks "
+                   "the file before it installs it.")
         else:
             self.emulator_state.setText(INSTALLED)
             self.emulator_box.set_value(_short(self.version),              # the build in full in the tip
@@ -455,11 +455,11 @@ class MainWindow(QMainWindow):
         # The app's own folders: the home folder's, and a removable drive's when it has one.
         where = ", ".join(f"<b>{escape(private(f))}</b>" for f in self.folders)
         self.folders_state.setText(where)
-        self.folders_info.set_text(f"Drop your games in {escape(private(self.user_home / library.GAMES_HOME))}, each "
-                                   "in a folder of its own (with eboot.bin). A USB drive or an SD card with a "
-                                   "Games/PS5 folder is also checked for content.")
+        self.folders_info.set_text(f"Put your games in {escape(private(self.user_home / library.GAMES_HOME))}, each "
+                                   "in a folder of its own with its eboot.bin. The app also looks in the Games/PS5 "
+                                   "folder of a USB drive or an SD card.")
         self.folders_state.setToolTip("\n".join(private(f) for f in self.folders)
-                                      + f"\n{len(self.games)} game(s) found, up to {MAX_DEPTH} folders deep.")
+                                      + f"\nGames found: {len(self.games)}. The app looks up to {MAX_DEPTH} folders deep.")
         self.clean_pill.setVisible(self.shortcuts > 0)
 
         if not self.version:
@@ -551,7 +551,7 @@ class MainWindow(QMainWindow):
     def on_install(self) -> None:
         if not emulator.unchanged(self.home) and not self._ask(
                 "Install", f"Download KytyPS5 {emulator.VERSION} from GitHub (about {emulator.SIZE_MB} MB)?\n\nThe app "
-                f"checks the file against the SHA-256 it holds for it.\n"
+                f"checks the file against the SHA-256 it holds for this build.\n"
                 f"Then it installs KytyPS5 in {private(self.home)}."):
             return
         home, fetch, unpack = self.home, self.fetch, self.unpack
@@ -600,9 +600,9 @@ class MainWindow(QMainWindow):
         if self.kyty_running():
             self.say("KytyPS5 is running. Close it first, then remove it.", ok=False)
             return
-        text = "Remove the installed KytyPS5, every build of it?\n\nIts saves stay."
+        text = "Remove every installed build of KytyPS5?\n\nIts saves stay."
         if self.in_steam:
-            text += "\nThe games in Steam no longer start until it is installed again."
+            text += "\nThe old shortcuts in Steam do not start a game until you install KytyPS5 again."
         if self._ask("Remove", text):
             emulator.remove(self.home)
             self.refresh()
@@ -679,13 +679,13 @@ class MainWindow(QMainWindow):
         the window's thread, the line says the game runs once KytyPS5 does."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            self.say("Choose a game under Your games first. Start game starts the chosen one.", ok=False)
             return
         if self.worker.running:
-            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            self.say("The app is still busy. Wait until it finishes, then start the game.", ok=False)
             return
         if not self.version:
-            self.say("Install KytyPS5 first: Start game starts the game in it.", ok=False)
+            self.say("Install KytyPS5 first. Start game starts the game in it.", ok=False)
             return
         if self.kyty_running():
             self.say(RUNNING_START, ok=False)
@@ -712,9 +712,9 @@ class MainWindow(QMainWindow):
         if self.steam_dir is None or not self.shortcuts or self.worker.running:
             return
         count = _several(self.shortcuts)
-        text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
+        text = f"Take {count} of this app out of Steam?\n\nYour games stay, and Win Game Loader starts them."
         if self.steam_running():
-            text += "\n\nSteam closes for it and starts again in the background."
+            text += "\nSteam closes for the change and starts again."
         if not self._ask("Clean up Steam", text):
             return
         folder, closed = self.steam_dir, self.steam_closed
@@ -724,7 +724,7 @@ class MainWindow(QMainWindow):
                 restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
                 return False, f"Steam was not changed: {error}"
-            again = " Steam was closed for it and starts again in the background." if restarted else ""
+            again = " Steam closed for the change and starts again." if restarted else ""
             return True, f"{count} taken out of Steam.{again}"
         self._start("Taking the shortcuts out of Steam…", job)
 

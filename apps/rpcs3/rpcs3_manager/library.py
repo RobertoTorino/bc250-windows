@@ -66,10 +66,10 @@ def _is_dir(place: Path) -> bool:
 def _in_own_folder(folder: Path, chosen: list[Path], title: str) -> str:
     """Why a folder is never deleted by the app: a drive's root, or one of the app's game folders itself."""
     if folder.parent == folder:
-        return f"{title} is at the top of {folder}: delete its files by hand."
+        return f"{title} is at the top of {folder}. Delete its files by hand."
     for place in chosen:
         if place == folder or folder in place.parents:
-            return f"{title} is in {folder.name}, one of the app's game folders itself: delete its files by hand."
+            return f"{title} sits directly in {folder.name}, one of the app's game folders. Delete its files by hand."
     return ""
 
 
@@ -84,17 +84,17 @@ def removal_items(game: Game, chosen: list[Path], found: list[Game], hdd0_game: 
     folder = game.folder
     if not game.disc:
         if folder.parent != hdd0_game:
-            return [], f"{game.title} is installed in {folder.parent}, not in RPCS3's dev_hdd0: delete it by hand."
+            return [], f"{game.title} is installed in {folder.parent}, not in RPCS3's dev_hdd0. Delete it by hand."
         items = [keep.Item(str(folder), f"{folder.name} (the game, in RPCS3's games folder)", (folder,))]
     else:
         why = _in_own_folder(folder, chosen, game.title)
         if why:
             return [], why
         if not any(place in folder.parents for place in chosen):
-            return [], f"{game.title} is in {private(folder.parent)}, outside the app's Games\\PS3 folders: delete it by hand."
+            return [], f"{game.title} is in {private(folder.parent)}, outside the app's Games\\PS3 folders. Delete it by hand."
         for other in found:
             if other.eboot != game.eboot and folder in other.eboot.parents:
-                return [], f"{folder.name} holds another game too ({other.title}): delete {game.title}'s files by hand."
+                return [], f"{folder.name} also holds another game, {other.title}. Delete {game.title}'s files by hand."
         items = [keep.Item(str(folder), f"{folder.name} (the disc game's folder)", (folder,))]
         data = hdd0_game / game.title_id if game.title_id else None
         if data is not None and _is_dir(data) and not any(data in other.eboot.parents for other in found):

@@ -17,19 +17,20 @@
 
 EFI Bootloader gives the CPU of the **AMD BC-250** its frequency steps and idle states on **Windows**. The
 frequency scales from 800 MHz to 3.2 GHz in 8 steps. The fix is **persistent**, so it stays across restarts. You
-don't flash the BIOS for it.
+don't have to flash the BIOS.
 
-The BIOS's own CPU power tables are broken. With them, Windows finds no frequency steps and one idle state. The
-app installs `bc250acpi.efi`, a small program the firmware starts before Windows. It builds corrected tables from
-the CPU's own registers, in memory, and then starts Windows.
+The BIOS has **ACPI tables**, which tell Windows how to manage the CPU's power. On this board they are wrong. With
+them, Windows finds no frequency steps and one idle state. The app installs `bc250acpi.efi`, a small program the
+firmware starts before Windows. It reads the CPU's own registers and builds corrected tables from them, in memory. Then
+it starts Windows.
 
 | | BIOS tables | With the fix |
 |---|---|---|
 | Frequency steps | none | 8, from 800 MHz to 3.2 GHz |
 | Idle states | 1 | 2 |
 
-The fix gives Windows correct CPU power tables and working frequency scaling. On the board it was measured on, it
-did not lower the idle power at the wall.
+The fix gives Windows correct CPU power tables and working frequency scaling. On the board used for the
+measurement, it did not lower the idle power at the wall.
 
 ## Before you start
 
@@ -51,9 +52,9 @@ To start it from a checkout of the repository, run this in PowerShell:
 powershell -ExecutionPolicy Bypass -File apps\bootloader\run.ps1
 ```
 
-EFI Bootloader takes the place of Win Persistent ACPI. When that app is installed, the installer uninstalls it.
-The program, the Start-menu entry and the Desktop shortcut go. Close it first. What it put on the board stays, and EFI
-Bootloader works with it. You don't have to test or keep the fix again.
+EFI Bootloader takes the place of Win Persistent ACPI. If you have that app, close it before you install this one.
+The installer removes that app's program, Start-menu entry and Desktop shortcut. What that app put on the board stays,
+and EFI Bootloader works with it. You don't have to test or keep the fix again.
 
 A release of the app is `win-bootloader-v<version>.zip`. Unpack it and run its `install.ps1` as your own user, not as
 administrator.
@@ -65,7 +66,10 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall              # 
 powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # also remove its settings
 ```
 
-It installs:
+Removing the app keeps its log too. `--purge` removes the log as well. It also removes the settings and the log of Win
+Persistent ACPI.
+
+The installer adds:
 
 - `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader\app`: the program, `EFI-Bootloader.exe`.
 - A Start-menu entry named EFI Bootloader, in the BC250 Windows Suite folder, and a Desktop shortcut.
@@ -99,8 +103,8 @@ three more things, and changes nothing when one fails:
 ### The window
 
 The window fills the screen and works with a mouse, the keyboard and a controller. **LB** and **RB** go from page to
-page. The line at the bottom names the next step, and what the last action did. The refresh symbol reads again whether
-the fix is active. The **i** shows the version and what the app does.
+page. The line at the bottom names the next step. After an action, it says what the action did. The refresh symbol
+checks again whether the fix is active. The **i** shows the version and what the app does.
 
 The page **ACPI fix**:
 
@@ -122,7 +126,7 @@ A button in the accent color changes the board or asks for an administrator. The
 the buttons shows what the last action printed.
 
 The page **Start log** shows the last 16 starts that went through the fix, the newest first, after **Status** read
-them. The time is the BIOS clock's.
+them. The time comes from the BIOS clock.
 
 | Box or column | What it shows |
 |---|---|
@@ -138,8 +142,13 @@ them. The time is the BIOS clock's.
 It also deletes the start log in the firmware's variables.
 After the next restart the board uses the BIOS's own tables again.
 
-Those files include `cores.on`, the switch of [Win Core Unlock](cores.md). The GPU driver's installer keeps files in the same
-folder. **Remove** leaves those alone, and deletes the folder only when it is empty.
+Those files include `cores.on`, the switch of [Win Core Unlock](cores.md). They also include the two files of
+[Win Memory Manager](vram.md):
+
+- `vram.mb` asks for a new VRAM split at the next start. Without it, that start keeps the split the board has.
+- `vram.txt` says how the last request ended.
+
+The GPU driver's installer keeps files in the same folder. **Remove** leaves those alone, and deletes the folder only when it is empty.
 
 When **Keep** turned on the boot option `highestmode`, **Remove** turns it off again. The file `highestmode.set`
 in that folder records it. A `highestmode` that was on before **Keep** stays on.
@@ -159,12 +168,13 @@ The saved boot configurations in `C:\bc250\backup` and the logs in `C:\bc250\log
 | Windows' boot configuration | the boot option `highestmode`, after **Keep** |
 | `C:\bc250\backup` | the boot configuration, saved before every change |
 | `C:\bc250\logs` | a log of every action, with its errors, readable after the restart |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader` | the output of a running action, removed when it ends, and the app's log `win-efi-bootloader.log`: each action, what came of it, and why it failed |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader` | the output of a running action, removed when it ends |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-efi-bootloader\win-efi-bootloader.log` | the app's log. It has each action, its result, and why it failed. |
 
 ## From a terminal
 
 The window runs the `install.ps1` it carries. In a checkout that is `apps\bootloader\efi_bootloader\board\install.ps1`,
-a copy of the script of `bc250-acpi-efi`. The same steps by hand, in an administrator PowerShell in that folder:
+a copy of the script of `bc250-acpi-efi`. To do the same steps by hand, open PowerShell as administrator in that folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1 status    # changes nothing

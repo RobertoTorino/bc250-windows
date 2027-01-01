@@ -36,7 +36,7 @@ def play_game(args: list[str], run=play.run) -> int:
     from . import emulator
     game = game_of(args)
     if game is not None and play.missing(game):     # renamed or moved after it was put in Steam
-        log.error(f"Play: {private(game)} is no longer there; shadPS4 was not started.")
+        log.error(f"Play: {private(game)} is no longer there. shadPS4 was not started.")
         return gone.show_dialog(INFO, APP_NAME, game)
     try:
         command = emulator.command(emulator.emulator_home(), *args)

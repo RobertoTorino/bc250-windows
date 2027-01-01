@@ -48,7 +48,7 @@ def as_administrator(words: list[str], launch: Callable[[list[str]], object] = e
     try:
         process = launch(elevated.command(__package__, ROOT, "--set", *words))
     except elevated.Declined:
-        applog.result("Keep off: no administrator, so nothing more was changed.", logging.WARNING)
+        applog.result("Keep off: no administrator. Nothing more changed.", logging.WARNING)
         return False
     except OSError as error:
         applog.result(f"Keep off: Windows did not start the administrator's copy: {error}", logging.ERROR)

@@ -22,7 +22,7 @@ from .hii import Form, FormSet, Statement
 BAR, SCREEN, PROMPT, VALUE, SUBTITLE = "#1f3e9c", "#c6c6c6", "#0b2a8a", "#0b2a8a", "#10205a"
 HIDDEN, LOCKED, SELECTED, WHITE = "#6e6e6e", "#7d7d8c", "#1f3e9c", "#ffffff"
 LEGEND = ("→←: Select Screen    ↑↓: Select Item    Enter: Open    Esc: Back    H: Show hidden items    "
-          "Read-only: nothing is changed")
+          "Read-only: nothing changes")
 UNLINKED, UNLINKED_FORM = "Not linked", 0x10000      # the extra tab; the id is outside the 16-bit form ids
 # Text items the BIOS fills in while it runs; the app shows the BIOS's own version data there.
 DMI_TEXTS = {"BIOS Vendor": "vendor", "Project Version": "version", "Build Date and Time": "date"}
@@ -32,7 +32,7 @@ ABOUT, BIOS, BOARD, OPEN, READ, HIDDEN_ITEMS = range(6)
 MENU = ("About", "BIOS", "This board", "Open dump", "Read values", "Show hidden items")
 MENU_TIPS = ("The app and its version", "The BIOS that is shown, and whether it is stock or modded",
              "Show the settings of the running board", "Open a BIOS image file made earlier",
-             "Read the settings' values from this board (an administrator's approval, read-only)",
+             "Read the settings' values from this board, read-only. Windows asks for an administrator's approval",
              "Also list the menus and settings the BIOS does not show (H)")
 PLAIN = f"QTabBar::tab:selected {{ background: {BAR}; color: {WHITE}; }}"       # a row with no tab open
 Line = tuple[str, str | None]   # a line of an app page: a name and its value, or a text over both columns (None)
@@ -560,5 +560,6 @@ class BiosScreen(QFrame):
 
     def _missing(self, fs: FormSet, st: Statement) -> str:
         store = fs.varstores.get(st.varstore)
-        name = store.name if store else "its variable"
-        return f"not readable ({name} is not available{' while the system runs' if self._bios and self._bios.source == 'running' else ''})"
+        name = store.name if store else "unknown variable"
+        running = self._bios is not None and self._bios.source == "running"
+        return f"{'not read from the board' if running else 'not in the dump'} ({name})"

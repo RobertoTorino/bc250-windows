@@ -11,7 +11,8 @@ from bc250_core.full import popups
 from bc250_core.platform import start_program
 
 CANCEL, NO, YES = QDialog.DialogCode.Rejected.value, 2, 3       # Escape and B give Cancel
-FACTS = "Yes restarts now, and open programs close. No closes this app, and you restart later. Cancel goes back."
+FACTS = ("Yes restarts Windows now, and open programs close.\nNo closes this app, so you can restart later.\n"
+         "Cancel goes back to the app.")
 
 
 class Question(QDialog):

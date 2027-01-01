@@ -43,14 +43,14 @@ def arm(folder: Path | None = None, make_shortcut=platform.make_shortcut) -> Non
     was = armed(folder)
     make_shortcut(entry_path(folder), program, arguments, description=f"{APP_NAME}, going on with the core test")
     if not was:
-        applog.change("The window opens after a sign-in: on")
+        applog.change("The window now opens after a sign-in.")
 
 
 def disarm(folder: Path | None = None) -> None:
     was = armed(folder)
     entry_path(folder).unlink(missing_ok=True)
     if was:
-        applog.change("The window opens after a sign-in: off")
+        applog.change("The window no longer opens after a sign-in.")
 
 
 def restart() -> bool:

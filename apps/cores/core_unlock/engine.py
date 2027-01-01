@@ -190,18 +190,18 @@ class EngineRunner(QObject):
 
 # bc250acpi.efi's word for this start's unlock (the status line's cores=, bc250_cores.h), as the window says it
 VERDICTS = {
-    "off": ("Switch off", "There was no cores.on at this start, so the program sent nothing."),
+    "off": ("Switch off", "The file cores.on was not there at this start, so the program sent nothing."),
     "already": ("Unlocked", "All 8 cores were up at this start. The program had nothing to do."),
-    "applied": ("Restarting", "The program sent the unlock and restarts the board once."),
+    "applied": ("Restarting", "The program sent the core unlock and restarts the board once."),
     "restart": ("Restarting", "The cores were unlocked but not up yet. The program restarts the board once."),
-    "guard": ("Stopped", "The start before restarted for the unlock, and the cores were still not up. The program "
-                         "sent nothing and the board runs 6 cores."),
+    "guard": ("Stopped", "The start before restarted for the core unlock, and the cores were still not up. The "
+                         "program sent nothing, and the board runs 6 cores."),
     "refused": ("Refused", "The core mask was neither 6 nor 8 cores. Such cores were very likely switched off for a "
                            "defect, so the program never unlocks them."),
     "readfail": ("Not read", "The program could not read the core mask."),
-    "timeout": ("No answer", "The SMU did not answer the unlock within 5 seconds."),
-    "smuerr": ("Refused", "The SMU answered the unlock with an error."),
-    "notset": ("Not taken", "The SMU accepted the unlock, but the core mask did not change."),
+    "timeout": ("No answer", "The CPU did not answer the core unlock within 5 seconds."),
+    "smuerr": ("Refused", "The CPU answered the core unlock with an error."),
+    "notset": ("Not taken", "The CPU accepted the core unlock, but the core mask did not change."),
 }
 
 

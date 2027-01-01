@@ -77,7 +77,7 @@ def latest(get: Get = _get) -> dict[int, int]:
     try:
         data = json.loads(get(INFO_URL))
     except (OSError, ValueError) as exc:
-        raise FirmwareError(f"The list of firmware versions could not be read: {exc}") from exc
+        raise FirmwareError(f"The list of firmware versions could not be read: {exc}.") from exc
     versions = {}
     for key, value in (data.items() if isinstance(data, dict) else ()):
         if key.startswith("FwUpdate") and key.endswith("LatestVersion"):
@@ -92,7 +92,7 @@ def latest(get: Get = _get) -> dict[int, int]:
 
 def header(data: bytes) -> Header:
     if len(data) < HEADER or not data.startswith(b"Copyright"):
-        raise FirmwareError("This is not a controller firmware image. It has no firmware header.")
+        raise FirmwareError("This is not a firmware file for a controller. It has no firmware header.")
     word = lambda offset, size: int.from_bytes(data[offset:offset + size], "little")  # noqa: E731
     text = lambda offset: data[offset:offset + 16].split(b"\0", 1)[0].decode("ascii", "replace")  # noqa: E731
     return Header(text(0x40), text(0x50), word(0x62, 2), word(0x70, 4), word(0x74, 2), word(0x78, 2))
@@ -113,14 +113,14 @@ def problem(data: bytes, controller: Controller, info: FirmwareInfo) -> str:
     except FirmwareError as exc:
         return str(exc)
     if head.product != controller.product or head.target != info.target:
-        name = TARGET_NAMES.get(head.target, "another controller")
-        return (f"This image is for the {name} with target {head.target:04X}. This {controller.name} has target "
+        name = TARGET_NAMES.get(head.target, "controller")
+        return (f"This firmware is for the {name} with target {head.target:04X}. This {controller.name} has target "
                 f"{info.target:04X}.")
     if head.update <= info.update:
-        return (f"This image is version {version_text(head.update)}. The controller already runs "
+        return (f"This firmware is version {version_text(head.update)}. The controller already runs "
                 f"{version_text(info.update)}. The controller takes no older or equal version.")
     if len(data) > MAX_SIZE:
-        return "This image is larger than any controller firmware."
+        return "This file is larger than any controller firmware."
     return ""
 
 
@@ -159,7 +159,7 @@ def download(target: int, version: int, home: Path | None = None, get: Get = _ge
     try:
         data = get(url)
     except OSError as exc:
-        raise FirmwareError(f"The firmware could not be downloaded from {SOURCE}: {exc}") from exc
+        raise FirmwareError(f"The firmware could not be downloaded from {SOURCE}: {exc}.") from exc
     head = header(data)
     if (head.target, head.update) != (target, version):
         raise FirmwareError(f"The update server sent version {version_text(head.update)} for target {head.target:04X}, "

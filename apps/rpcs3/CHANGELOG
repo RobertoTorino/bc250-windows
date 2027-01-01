@@ -1,3 +1,20 @@
+Changelog: 01-01-2027 18:33:07
+
+Fixed. The text of the app's window, its RPCN window, its log, its installer's messages and its wiki chapter is
+rewritten in short, plain sentences. No label is renamed. Corrected: the tooltip of the controller symbol said that this
+RPCS3 build does not pick up a controller that comes back during a game, but the build the app installs looks for it
+again. The tooltip of Clear logs said that it empties the app's log, but it empties the log that View logs shows, which
+can be the emulator's. The tooltip of Uninstall and the wiki now say that every installed build goes. The window and the
+wiki said that Steam starts again in the background after Clean up, but it starts as usual. The question before
+Uninstall said that the games in Steam no longer start, but only the old shortcuts of this app are meant. The installer
+named one log and no covers among what an uninstall keeps, and one log among what --purge removes, but there are more
+logs, and the covers stay too. The wiki called the first symbol of the title row Installed, but its name is RPCS3. It
+said that Games Uninstall shows a size in every row, but the Steam shortcut has none. It said that the app makes all its
+game folders, but it makes only the ones in the user folder. It left out START and END as kinds of log line, and a
+renamed game as one that is gone. It said that the app reads only Steam's folder in the registry, but the emulator log
+also takes the board, its BIOS, the processor and the monitors from it. Nothing the app does has changed. Changed tests:
+test_main_window.py and test_rpcn.py, where they name the old wording.
+
 Changelog: 01-01-2027 14:03:04
 
 Added. Alt+F7 saves ten screenshots of the game in a row, three a second. The window names the key beside Alt+F11.

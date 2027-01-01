@@ -1,3 +1,21 @@
+Changelog: 01-01-2027 18:17:03
+
+Fixed. The wiki's table of settings that Play looks at has the GPU time limit (TdrDelay). The app compared it with the
+last series already. The errors of the driver test's own program, `bc250bench.exe`, are plain sentences. Nothing the app
+does has changed. One test changed with its text, in `test_driver.py`.
+
+Changelog: 01-01-2027 18:05:38
+
+Fixed. The app's wiki chapter and the text in its window, log lines and command-line help were rewritten to the suite's
+writing standard. The sentences are shorter and each has one fact. No label was renamed. Five facts were wrong and are
+corrected. The temperatures of the CPU and the SSD are read every 10 seconds, not once a second, in the wiki and behind
+the info symbol of Benchmark. Both now also name the GPU values that are read every 5 seconds, because the GPU's memory
+is read once a second. `steps.log` says that the app asks the GPU driver every 5 seconds, not the driver's tool,
+which the app no longer uses. 3DMark's service keeps the driver test from starting only when the parts of the driver are
+tested. The app's own data folder does not stay after `--uninstall --purge`, which removes it with the log in it.
+Nothing the app does has changed. One test changed with its text, the line for a window without runs in
+`test_main_window.py`. The text check now knows the names Geekbench, Projekt and Forza.
+
 Changelog: 01-01-2027 15:53:01
 
 Added. The check before a series reads the GPU driver's changed settings through core's `kmd_settings`, without the driver's tool `bc250kmd_cli.exe`. The app starts that tool for nothing anymore.

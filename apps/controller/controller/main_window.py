@@ -239,13 +239,12 @@ class MainWindow(PagedWindow):
             "Test vibration", "Left, then right", self.test_vibration, "Runs the left motor, then the right one, "
             "almost a second each. You should feel each on its own side.")
         self.off_button = self._button(
-            "Turn off", "Ends Bluetooth", self.turn_off, "Switches the controller off by ending its Bluetooth "
-            "connection. The PS button switches it on again. On the USB cable it stays on, because the cable powers "
-            "it.")
+            "Turn off", "Ends Bluetooth", self.turn_off, "Ends the Bluetooth connection, which switches the controller "
+            "off. The PS button switches it on again. On the USB cable it stays on, because the cable powers it.")
         self.idle_button = self._button(
-            "", "Off when unused", self.open_idle, "Switches a controller on Bluetooth off when no button, stick or "
-            "trigger was used this long, as a PS5 does. It stays on while Steam runs a game. A small program that "
-            "starts at sign-in does it, also with the window closed.")
+            "", "Off when unused", self.open_idle, "Switches off a controller on Bluetooth when you use no button, "
+            "stick or trigger for this long, as a PS5 does. While Steam runs a game, it stays on. A small program "
+            "that starts at sign-in does this, also while the window is closed.")
         self.info_button = self._button(
             "Specifications", "Of this controller", self.show_info, "What the controller reports now, the model's "
             "facts with their sources, and the parts the drawing leaves out")
@@ -574,19 +573,20 @@ class MainWindow(PagedWindow):
 
     def _off_in(self, found: Controller | None, now: float) -> tuple[str, str]:
         if found is None:
-            return NONE, "How long until an unused controller on Bluetooth is switched off."
+            return NONE, "How long until an unused controller on Bluetooth switches off."
         if found.bus != "bluetooth":
             return "Cable", "On the USB cable it stays on, because the cable powers it."
         minutes = self.choices.get("idle_minutes")
         if not minutes:
-            return "Never", "Off when unused is set to Never."
+            return "Never", "You set Off when unused to Never."
         last = idle.read_state(self.idle_state).get(idle.key(found.node)) if self.idle_running() else None
         if last is None:
-            return NONE, ("The program that switches unused controllers off is not running. The installer, "
-                          "install.ps1, starts it at sign-in.")
+            return NONE, ("The program that switches off unused controllers is not running. It starts at "
+                          "sign-in, from a shortcut that install.ps1 adds.")
         left = max(0, math.ceil(last + minutes * 60 - now))
         return (f"{left // 60}:{left % 60:02d}",
-                f"Switched off after {minutes} minutes unused. Any button, stick or trigger starts it over.")
+                f"The controller switches off after {minutes} minutes unused. Any button, stick or trigger "
+                "starts it over.")
 
     def turn_off(self) -> None:
         """A controller over Bluetooth switches itself off when the connection ends, as Steam's Turn off does."""
@@ -675,7 +675,7 @@ class MainWindow(PagedWindow):
             if not quiet:
                 self.say(f"The light bar could not be set: {_error(exc)}.", logging.ERROR)
             else:
-                applog.once(f"The light bar could not be set at a connect: {_error(exc)}.")
+                applog.once(f"The light bar could not be set when the controller connected: {_error(exc)}.")
             return
         if not quiet:
             self.say("The light bar keeps this color until the controller disconnects, or Steam or a game sets "
@@ -733,12 +733,12 @@ class MainWindow(PagedWindow):
         elif info is None:
             tip = "No controller."
         elif latest is None:
-            tip = "The latest version is not known yet. Check now asks the update server."
+            tip = "The app does not know the latest version yet. Check now asks the update server."
         elif newer and found.bus != "usb":
             caption, tip = "Needs the USB cable", "Connect the controller with a USB cable."
         elif newer:
             caption = f"Sends {firmware.version_text(latest)} over USB"
-            tip = "It asks first. The update takes about half a minute."
+            tip = "The app asks first. The update takes about half a minute."
         _label(self.update_button, word, caption)
         self.update_button.setToolTip(tip)
         self.update_button.setEnabled(self._can_update(found, latest))
@@ -765,8 +765,9 @@ class MainWindow(PagedWindow):
                          f"{firmware.version_text(info.update)}.")
             if found.bus == "usb":
                 stored = firmware.path(info.target, latest, self.firmware_home).is_file()
-                lines += ["It is downloaded already." if stored else "Update downloads it (about 1 MB) and sends it.",
-                          "Before you start: keep the USB cable in, and quit Steam.",
+                lines += ["The app has downloaded it already." if stored else
+                          "Update downloads it (about 1 MB) and sends it.",
+                          "Keep the USB cable in, and quit Steam before you start.",
                           ("The app saves the profiles first. " if found.edge else "")
                           + "The update takes about half a minute."]
             else:                           # only then: on the latest firmware it would only confuse (owner)
@@ -789,14 +790,14 @@ class MainWindow(PagedWindow):
             self.file_checks[where] = (stamp, firmware.sha256(data), firmware.known(data) is not None)
         _stamp, digest, known = self.file_checks[where]
         return ["", f"{where.name}: "
-                + (f"SHA-256 checked, it is the known file {firmware.version_text(version)}." if known else
+                + (f"SHA-256 checked. This is the known file {firmware.version_text(version)}." if known else
                    "not a file the app knows. The controller still checks its signature."), f"SHA-256 {digest}"]
 
     def _checked(self) -> tuple[str, str]:
         """When the app last asked the update server."""
         when = self._checked_at()
         if when is None:
-            return "Not yet", "The app has not asked the update server yet"
+            return "Not yet", "The app has no answer from the update server yet"
         today = time.localtime(self.clock())[:3] == when[:3]
         return "Today" if today else time.strftime("%d-%m-%Y", when), time.strftime("%d-%m-%Y %H:%M", when)
 
@@ -874,7 +875,7 @@ class MainWindow(PagedWindow):
         if self.in_use(found.info.path) and not self.confirm(
                 self, "Another program has the controller open. Update anyway?",
                 "Quit Steam and games first (Steam › Exit).\n"
-                "A program that talks to the controller during the update can stop it.", "Update anyway"):
+                "A program that talks to the controller during the update can interrupt it.", "Update anyway"):
             return
         if data is None:
             check = f"The app first downloads it from {firmware.SOURCE} (about 1 MB)."
@@ -1030,7 +1031,7 @@ class MainWindow(PagedWindow):
         try:
             parts = profiles.build(dialog.settings(), base.reports, profiles.new_id() if creating else None)
         except profiles.ProfileError as exc:
-            self.tell(title, f"The profile cannot be saved: {exc}.")
+            self.tell(title, f"The profile cannot be saved. {exc}.")
             return
         self.chosen_slot = profile.slot                 # the drawing lights what it sets
         self._change(title, lambda device: profiles.write(device, profile.slot, parts))

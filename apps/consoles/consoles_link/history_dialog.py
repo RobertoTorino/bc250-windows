@@ -28,8 +28,8 @@ class HistoryDialog(QDialog):
         self.table.set_scale(popups.px(1000) / 1000)
         self.table.setMinimumSize(popups.px(1200), popups.px(360))
         self.total = QLabel()
-        note = QLabel("Counted while a console streams to this board, the Steam entry included. Play on the "
-                      "console itself is not seen. Kept only on this board, in "
+        note = QLabel("Time counts while a console streams to this board, also from its Steam entry. Play on the "
+                      "console itself does not count. The history stays on this board, in "
                       "history.json in the app's own folder.")
         note.setWordWrap(True)
         self.clear_button = QPushButton("Clear history")

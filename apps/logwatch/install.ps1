@@ -156,7 +156,7 @@ function Update-Service {
     $file = Join-Path $env:ProgramData "$Suite\logwatch\service.json"
     try { $has = [string](Get-Content -Raw -LiteralPath $file -ErrorAction Stop | ConvertFrom-Json).version } catch { $has = '' }
     if ($has -and (Split-Path -Leaf $Src) -eq "$AppId-v$has") { return }
-    Info 'Updating Logwatch Service: Windows asks for an administrator'
+    Info 'Updating Logwatch Service. Windows asks for an administrator''s approval.'
     if ((Set-ServiceByApp 'on') -eq 0) { Info 'Logwatch Service has the new version too' }
     else { Info "Logwatch Service was not updated: choose Turn on on the Service page of $AppName" }
 }
@@ -168,11 +168,11 @@ function Remove-Service {
     if (-not ($service -or $lines)) { return }
     $program = Join-Path $AppDir $Exe
     if (-not (Test-Path -LiteralPath $program)) {
-        Die "Logwatch Service is still there, and only the app can remove it: install $AppName again, then uninstall it."
+        Die "Logwatch Service or its logs are still there, and only the app can remove them. Install $AppName again, then remove it."
     }
     if ($Purge) { $action = 'remove' } else { $action = 'uninstall' }
-    Info 'Removing Logwatch Service: Windows asks for an administrator'
-    if ((Set-ServiceByApp $action) -ne 0) { Die "Logwatch Service was not removed, so nothing was: allow it when Windows asks, or see the log in $AppHome." }
+    Info 'Removing Logwatch Service. Windows asks for an administrator''s approval.'
+    if ((Set-ServiceByApp $action) -ne 0) { Die "Logwatch Service was not removed, so the app stays too. Allow it when Windows asks, or see the log in $AppHome." }
 }
 
 $DesktopShortcut = $true
@@ -205,13 +205,13 @@ if ($Uninstall) {
     Remove-IfEmpty $MenuDir
     try { Remove-IfThere $AppDir } catch { Die "$AppDir could not be removed: close $AppName first. ($_)" }
     if ($Purge) {
-        Info 'Removing the settings and the log'
+        Info 'Removing the settings, the ignored lines and the log'
         Remove-IfThere $Settings
         Remove-IfThere $Ignored
         Remove-IfThere $AppHome
         Remove-IfEmpty (Split-Path -Parent $Settings)
     } else {
-        Info "Keeping your settings in $Settings and the log in $AppHome"
+        Info "Keeping your settings in $Settings, any ignored lines in $Ignored, the app's log in $AppHome and any recorded logs in $env:ProgramData\$Suite\logwatch"
         Remove-IfEmpty $AppHome
     }
     Remove-IfEmpty (Split-Path -Parent $AppHome)

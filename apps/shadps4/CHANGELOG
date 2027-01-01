@@ -1,3 +1,30 @@
+Changelog: 01-01-2027 18:45:32
+
+Fixed. A package of which the app could not write every file still waits, so you can unpack it again. Before this, it
+showed as Unpacked. When every file comes out, the new folder replaces the one that misses files. Otherwise the old
+folder stays, also when a file in it is in use. Tested in `test_extract.py`.
+
+Changelog: 01-01-2027 18:34:50
+
+Fixed. The text of the app's window, its Extract PKG and shadNet windows, its log, its command-line help, its
+installer's messages, its README and its wiki chapter is rewritten in short, plain sentences. No label is renamed.
+Corrected: the window and the wiki said that Steam starts again in the background after Clean up Steam, but it starts as
+usual. The installer named one log and no covers among what an uninstall keeps, and one log among what --purge removes,
+but there are more logs, and the covers stay too. The window said that Extract PKG repairs a package, but it salvages
+one. The wiki said that a package with files that could not be written still waits, but the page shows it as Unpacked
+once the app finds its game. It said that only a newer update replaces the one there, but any other version does. It
+said that every row of Delete has a size, but the Steam shortcut has none, and it left out that a game loose in
+Games\PS4 is not deleted. It said that Extract PKG opens the output folder when it is done, but only when every file
+came out. It said that the window lists what is in a folder that is not empty, but it names one thing. It said that a
+picture is saved as a PNG, but you can choose JPEG. It gave exit code 1 only for a package that cannot be opened, but a
+bad entry without --salvage gives it too. It left out START and END as kinds of log line, and a renamed game as one that
+is gone. It said that the app reads only Steam's folder in the registry, but the emulator log also takes the board, its
+BIOS, the processor and the monitors from it. It said that holding the pointer over a package shows where it goes, but
+only a package that waits shows that. It said that the table leaves out an update found beside its game, but the game
+can be anywhere in the game folders. It said that all buttons of Extract PKG are grayed out during an extraction, but
+the Browse buttons stay on. Nothing the app does has changed. Changed tests: test_library.py, test_main_window.py and
+test_extract_dialog.py, where they name the old wording.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

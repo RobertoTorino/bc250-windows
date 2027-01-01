@@ -4,14 +4,16 @@
 
 # Win Quickfix
 
-Win Quickfix gives you quickfixes, for one job each. They come with the suite. The portal installs them
-together with itself and Board Test, and keeps them. In the portal's **System** tab, each quickfix is a tile of its
-own. The app is one window with a page for each quickfix. A tile opens it on its own page. The app's Start-menu entry,
-**Win Quickfix**, opens the first page.
+Win Quickfix gives you small quickfixes, for one job each. They come with the suite. The portal installs them
+together with itself and Board Test, and keeps them.
+
+The app is one window with a page for each quickfix. In the portal's **System** tab, each quickfix has a tile of its
+own. A tile opens the window on the page of its quickfix. The app's Start-menu entry, **Win Quickfix**, opens the first
+page.
 
 | Quickfix | What it does | Changes the board |
 |--------|--------------|-------------------|
-| [Quickfix](#quickfix) | Shows which optional tools Board Test's tests use, which are there, and installs them. | No |
+| [Quickfix](#quickfix) | Shows which optional tools Board Test's tests use and which are there. Installs the missing ones. | No |
 | [Logging](#logging) | Adds you to Windows' Performance Log Users group, so PresentMon can record a game's frame rate. | Yes |
 | [Rescue](#rescue) | Ends a frozen game or restarts the board when you hold PS and Create on the controller. | Yes |
 | [Virtual Controller](#virtual-controller) | Lets games that don't know the DualSense use it, with its rumble. | Yes |
@@ -34,15 +36,15 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | Option | What it does |
 |---|---|
 | `--no-desktop-shortcut` | Adds the Start-menu entry only |
-| `--uninstall` | Removes the app and keeps the settings and the log |
-| `--uninstall --purge` | Also removes the settings and the log |
+| `--uninstall` | Removes the app. Its settings, its logs and its other files stay |
+| `--uninstall --purge` | Also removes the settings, the logs and the app's other files |
 
 ## Files
 
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\app\` | The program, `Win-Quickfix.exe` |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The app's log: the missing tools, what is installed, turned on or off, and why that failed |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\win-quickfix.log` | The app's log. It names the missing tools, what you install, turn on or turn off, and why that failed |
 | `%APPDATA%\bc250-windows-suite\win-quickfix.ini` | The settings |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\perflog-added.txt` | The account Logging added, for its Turn off |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix\rescue.log` | What Rescue and the Virtual Controller did |
@@ -65,13 +67,13 @@ The buttons at the right open a page. **LB** and **RB** on the controller do too
 The page also reads again when you come back to the window. The **i** says what the page does.
 
 The large boxes show what the app reads. A green frame is good, and an orange one needs your attention. The buttons under
-them do the work. A chip symbol marks a button that changes the board. The line above the keys says when something
-did not work.
+them do the work. **Turn on** and **Turn off** change the board. They have the accent color while you can use them. The
+line above the keys says when something did not work.
 
 ## Quickfix
 
 **Quickfix** shows you which optional tools Win Board Test's tests use, and installs the missing ones. Board Test runs
-without them. A test whose tool is missing says so. It also installs the two load tools of
+without them. A test whose tool is missing says so. **Quickfix** also installs the two load tools of
 [Win Core Unlock](cores.md#before-you-start).
 
 The page has a box for each tool, which says **Installed** or **Missing**. Point at a box to see which tests use the tool
@@ -81,15 +83,15 @@ and where it is. The page looks where the tests look:
 - anywhere under `%LOCALAPPDATA%\bc250-windows-suite\tools`
 
 Each group has a button. **Install** runs `install-tools.ps1` for that group in a terminal. The
-script comes with Win Quickfix. It puts each tool in a folder of its own there, and skips what is there already. It
-needs no administrator. When everything in the group is there, the button reads **Installed** and is off. **Install
-all** installs every group.
+script comes with Win Quickfix. It puts each tool in a folder of its own under that `tools` folder, and skips what is
+there already. It needs no administrator. When everything in the group is there, the button reads
+**Installed** and is off. **Install all** installs every group.
 
 | Group | Tools | Where they come from |
 |---|---|---|
 | Binaries | `memtest_vulkan.exe`, `vkpeak.exe`, `PresentMon.exe` | Their latest GitHub release, checked against the SHA-256 GitHub lists |
 | Speed test | `speedtest.exe` of Ookla | Ookla's CLI. Running it accepts Ookla's license and privacy terms |
-| stress-ng | `stress-ng.exe` | Cygwin's build, only its 12 files, checked against the SHA-512 Cygwin lists |
+| stress-ng | `stress-ng.exe` | Cygwin's build, only its 12 files. The downloads are checked against the SHA-512 Cygwin lists |
 | Prime95 | `prime95.exe` | The latest release from mersenne.org, checked against the SHA-256 listed there |
 | vulkaninfo | `vulkaninfo.exe` | LunarG's Vulkan Runtime files, checked against the SHA-256 LunarG lists. The program comes with the Vulkan loader it was built with |
 | Vulkan SDK | `vkcube.exe` | LunarG's Vulkan SDK. **Open page** opens LunarG's download page |
@@ -103,11 +105,11 @@ as its load. Prime95's torture test is its [longer burn-in](cores.md#longer-burn
 `stress-ng` is Cygwin's build. The button reads Cygwin's package list, `setup.ini`, from the mirror
 `mirrors.kernel.org`. It downloads the packages of `stress-ng` and of the 11 libraries it loads. It compares each
 download with the SHA-512 listed there. It takes one file from each package, 12 files in all, into
-`%LOCALAPPDATA%\bc250-windows-suite\tools\stress-ng`. `stress-ng` must then start from that folder, or the folder is
-removed again.
+`%LOCALAPPDATA%\bc250-windows-suite\tools\stress-ng`. `stress-ng` must then start from that folder. If it does not,
+the script removes the folder again.
 
 The Prime95 button installs the release that mersenne.org's download page lists at that moment. It compares the
-download with the SHA-256 listed there. When the page can't be read, it uses the release the script knows. It unpacks
+download with the SHA-256 listed there. When it can't read the page, it uses the release the script knows. It unpacks
 Prime95 into `%LOCALAPPDATA%\bc250-windows-suite\tools\prime95`.
 
 A file `.release` in each of the two folders names the downloads unpacked there. To get a newer release later, run
@@ -134,8 +136,9 @@ The boxes show three things:
 - **This sign-in** shows whether the group counts now. Windows reads your groups when you sign in.
 - **Added by** shows whether this app added you.
 
-**Turn on** is offered only when you are not in the group. It asks first. Windows then asks for an administrator's
-approval once. Sign out and in again afterward. **Turn off** is offered only when this quickfix added you.
+You can use **Turn on** only when you are not in the group. The app asks first. Windows then asks for an
+administrator's approval once. Sign out and in again afterward. You can use **Turn off** only when this quickfix
+added you.
 
 The quickfix finds the group by its fixed ID, `S-1-5-32-559`, so it works in every language of Windows. It adds your
 account by its ID too, also when another account approves the prompt. It keeps the file `perflog-added.txt` in
@@ -153,18 +156,18 @@ account by its ID too, also when another account approves the prompt. It keeps t
 **Rescue** gets the board back when a game or the screen freezes, so you don't need the power button.
 
 - Hold **PS** and **Create** on the controller for 5 seconds to end the running game. The controller rumbles once.
-- Hold them for 15 seconds to restart the board. The controller rumbles twice. First, Windows' last events go to a file
-  in `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix`. Your name and the PC's name are left out of it.
+- Hold them for 15 seconds to restart the board. The controller rumbles twice. Before the restart, Windows' last events
+  go to a file in `%LOCALAPPDATA%\bc250-windows-suite\win-quickfix`. The file leaves out your name and the PC's name.
 
 It works with a DualSense and a DualSense Edge, on USB or Bluetooth. A controller you connect later works too. Letting
 go of a button for less than a second does not start the count over.
 
 **Create** is the small button to the left of the touchpad. **Options** is the one to the right.
-[Win Game Loader](loader.md) uses **PS** and **Options** for something else: it pauses the game.
+[Win Game Loader](loader.md) uses **PS** and **Options** for something else. There they pause the game.
 
 Rescue ends every program that runs from a game's folder. It knows the folders of GOG, Epic and Steam games. When no
 such game runs, it ends the program in front that fills the screen. That covers an emulator or a game from elsewhere.
-It leaves these alone:
+When the program in front is one of these, Rescue leaves it alone:
 
 - Windows' own programs
 - the suite's own apps
@@ -233,8 +236,8 @@ either. The back buttons of the DualSense Edge do what the controller's own prof
 
 - Your own controller stays visible to Windows. A game that knows the DualSense can see both controllers. Turn the
   Virtual Controller off for such a game.
-- The program reads every report of the controller while the Virtual Controller is on. That takes more of the CPU than
-  Rescue alone.
+- While the Virtual Controller is on, the program reads every report the controller sends. That takes more of
+  the CPU than Rescue alone.
 - `rescue.log` says when the Virtual Controller is plugged in and when a program asks for a rumble.
 
 ### ViGEmBus

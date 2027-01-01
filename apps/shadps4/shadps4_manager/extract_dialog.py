@@ -239,7 +239,7 @@ class FullScreenImageViewer(QWidget):
 def save_as_wallpaper(parent: QWidget, pixmap: QPixmap, content_id: str) -> None:
     """Saves pic0/pic1 where the user chooses: the Pictures folder, named after the content id, by default."""
     if pixmap.isNull():
-        MessageBox.information(parent, "Nothing to save", "No image is currently available.")
+        MessageBox.information(parent, "Nothing to save", "There is no picture to save.")
         return
     base_dir = QStandardPaths.writableLocation(
         QStandardPaths.StandardLocation.PicturesLocation) or str(Path.home())
@@ -250,7 +250,7 @@ def save_as_wallpaper(parent: QWidget, pixmap: QPixmap, content_id: str) -> None
     if not selected:
         return
     if not pixmap.toImage().save(selected):
-        MessageBox.warning(parent, "Save failed", "Could not save wallpaper image.")
+        MessageBox.warning(parent, "Save failed", "The app could not save the picture.")
         return
     MessageBox.information(parent, "Wallpaper saved", f"Saved to:\n{selected}")
 
@@ -296,7 +296,7 @@ class ClickableIconLabel(QLabel):
 
     def show_full_screen(self) -> None:
         if not self.pkg_loaded and not self.output_path and not self.pkg_path:
-            MessageBox.information(self, "No package loaded", "Select a PKG file first.")
+            MessageBox.information(self, "No package loaded", "Choose a PKG file first.")
             return
 
         if self._viewer is not None:
@@ -353,11 +353,11 @@ class ClickableIconLabel(QLabel):
                                     image = candidate
                                     break
             except Exception as error:
-                applog.once(f"The picture of a package could not be read: {type(error).__name__}: {error}")
+                applog.once(f"The app could not read the picture of a package ({type(error).__name__}). {error}")
 
         if image.isNull():
             MessageBox.information(
-                self, "Image not found", "pic0.png or pic1.png is not available in this package.")
+                self, "Image not found", "This package has no pic0.png or pic1.png.")
             return None
         return image, content_id
 
@@ -507,7 +507,7 @@ class ExtractionWorker(QObject):
             files_count = pkg.num_files
             self.log(f"Preview: {files_count} files in PKG")
             if files_count == 0:
-                self.log("Preview: no extractable outer PFS entries detected; package appears metadata-only.")
+                self.log("Preview: no extractable outer PFS entries detected. The package seems to hold only metadata.")
             self._export_file_list(pkg, output_folder)
             self.set_max_progress.emit(1)
             self.update_progress.emit(1)
@@ -528,7 +528,7 @@ class ExtractionWorker(QObject):
         files_count = pkg.num_files
         self.log(f"Total files to extract: {files_count}")
         if files_count == 0:
-            self.log("No extractable outer PFS entries detected; extracted metadata/sce_sys only.")
+            self.log("No extractable outer PFS entries detected. Extracted only the metadata in sce_sys.")
 
         self._export_file_list(pkg, output_folder)
         self.log(f"Extraction target: {output_folder}")
@@ -563,7 +563,7 @@ class ExtractionWorker(QObject):
                     self.update_progress.emit(index + 1)
                     continue
                 self.log("Aborting extraction in normal mode due to invalid metadata. "
-                         "Enable Salvage Mode to skip bad entries.")
+                         "Turn on Salvage Mode to skip bad entries.")
                 self.update_progress.emit(index + 1)
                 aborted_early = True
                 break
@@ -775,9 +775,9 @@ class ExtractDialog(QDialog):
         if not text:
             self.output_note.setText("")
         elif any(same_path(Path(text), folder) for folder in self.game_folders):
-            self.output_note.setText("A game folder of shadPS4. An extracted game shows up in the list.")
+            self.output_note.setText("This is a game folder of shadPS4. A game you extract here shows up in the list.")
         elif self.game_folders:
-            self.output_note.setText("Not one of shadPS4's game folders. To see the game in the list, extract into "
+            self.output_note.setText("Not one of shadPS4's game folders. To see the game in the list, extract it into "
                                      + ", ".join(private(f) for f in self.game_folders) + ".")
         else:
             self.output_note.setText("shadPS4 has no game folder yet, so the game does not show up in the list.")
@@ -845,7 +845,7 @@ class ExtractDialog(QDialog):
         pkg_row = QHBoxLayout()
         pkg_row.addWidget(QLabel("PKG File:"))
         self.pkg_input = QLineEdit()
-        self.pkg_input.setPlaceholderText("Select or drag & drop a PKG file...")
+        self.pkg_input.setPlaceholderText("Choose a PKG file, or drop one here...")
         pkg_row.addWidget(self.pkg_input)
         browse_pkg = QPushButton("Browse")
         browse_pkg.clicked.connect(self.on_browse_pkg)
@@ -864,7 +864,7 @@ class ExtractDialog(QDialog):
         out_row = QHBoxLayout()
         out_row.addWidget(QLabel("Output:"))
         self.output_input = QLineEdit()
-        self.output_input.setPlaceholderText("Select destination folder (required)")
+        self.output_input.setPlaceholderText("Choose the output folder (required)")
         out_row.addWidget(self.output_input)
         browse_out = QPushButton("Browse")
         browse_out.clicked.connect(self.on_browse_output)
@@ -883,7 +883,7 @@ class ExtractDialog(QDialog):
         sfo_col.addWidget(QLabel("SFO Preview:"))
         self.sfo_preview = SfoPreview()
         self.sfo_preview.setReadOnly(True)
-        self.sfo_preview.setPlaceholderText("Select a PKG file to preview param.sfo metadata...")
+        self.sfo_preview.setPlaceholderText("Choose a PKG file to see the details in its param.sfo...")
         self.sfo_preview.setMaximumHeight(220)
         self.sfo_preview.setStyleSheet("QTextEdit { border: none; }")
         self.sfo_preview.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -944,8 +944,8 @@ class ExtractDialog(QDialog):
             details = self._progress_path.read_text(encoding="utf-8")
         except OSError:
             pass
-        message = (f"{TITLE} appears to have crashed during the previous run.\n"
-                   f"Check {self._log_path} for the last recorded step.")
+        message = (f"{TITLE} appears to have crashed the last time it ran.\n"
+                   f"{self._log_path} has the last step it recorded.")
         if details:
             message += "\n\nLast progress checkpoint:\n" + details
         MessageBox.warning(self, "Previous crash detected", message)
@@ -1077,10 +1077,10 @@ class ExtractDialog(QDialog):
         if self._thread is not None:
             return
         if not self.pkg_input.text().strip():
-            MessageBox.warning(self, "Error", "Please select a PKG file first.")
+            MessageBox.warning(self, "Error", "Choose a PKG file first.")
             return
         if not self.output_input.text().strip():
-            MessageBox.warning(self, "Error", "Please select a destination folder.")
+            MessageBox.warning(self, "Error", "Choose an output folder first.")
             return
 
         pkg_path, output_root = Path(self.pkg_input.text().strip()), Path(self.output_input.text().strip())
@@ -1120,8 +1120,8 @@ class ExtractDialog(QDialog):
             return False
         answer = MessageBox.question(
             self, "Replace the update",
-            f"{target} holds an update for this game already.\n\nReplace it with this one? The new update is "
-            "extracted first; the old one is removed only when that worked.")
+            f"Replace the update in {target}?\n\nThe folder already holds an update for this game. The app extracts the new "
+            "one first. It removes the old one only when that worked.")
         return True if answer == MessageBox.Button.Yes else None
 
     @pyqtSlot(str)
@@ -1148,7 +1148,8 @@ class ExtractDialog(QDialog):
             return
         choice = MessageBox.question(
             self, "Deep Comparison",
-            "Enable SHA-256 hash comparison?\n\nYes = slower but more accurate\nNo = fast path/size comparison")
+            "Compare the contents of the files too, by their SHA-256?\n\nYes is slower but more accurate.\nNo compares only "
+            "paths and sizes, which is fast.")
         use_hash = choice == MessageBox.Button.Yes
 
         report_path = Path(left) / f"compare_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -1179,7 +1180,7 @@ class ExtractDialog(QDialog):
         try:
             text = summarize_delta(load_report(Path(before)), load_report(Path(after)))
         except (OSError, ValueError) as exc:
-            MessageBox.warning(self, "Compare Report Delta", f"Could not read the reports: {exc}")
+            MessageBox.warning(self, "Compare Report Delta", f"The app could not read the reports: {exc}")
             return
 
         self.on_log(f"Before: {before}")
@@ -1197,37 +1198,37 @@ class ExtractDialog(QDialog):
     def _on_compare_finished(self, ok: bool, report_path: str) -> None:
         if not ok:
             MessageBox.warning(self, "Compare Extractions",
-                                          "Comparison failed. See the log panel for details.")
+                                          "The comparison failed. The log in this window says why.")
             return
         self.on_log(f"Comparison JSON report: {report_path}")
         MessageBox.information(self, "Compare Extractions",
-                                          f"Comparison completed successfully.\n\nReport:\n{private(report_path)}")
+                                          f"The comparison is done.\n\nReport:\n{private(report_path)}")
 
     # -- rename -------------------------------------------------------------------
 
     def on_rename_pkg_to_content_id(self) -> None:
         current = self.pkg_input.text().strip()
         if not current:
-            MessageBox.warning(self, "Rename PKG", "Please select a PKG file first.")
+            MessageBox.warning(self, "Rename PKG", "Choose a PKG file first.")
             return
         pkg_path = Path(current)
         if not pkg_path.exists():
-            MessageBox.warning(self, "Rename PKG", "Selected PKG file does not exist.")
+            MessageBox.warning(self, "Rename PKG", "The chosen PKG file does not exist.")
             return
         if not is_pkg_file(pkg_path):
-            MessageBox.warning(self, "Rename PKG", "Selected file is not a valid PKG.")
+            MessageBox.warning(self, "Rename PKG", "The chosen file is not a valid PKG.")
             return
 
         target_scheme = "CONTENT_ID"
         with PKG() as pkg:
             ok, reason = open_pkg_with_retry(pkg, pkg_path, 2, 60)
             if not ok:
-                MessageBox.warning(self, "Rename PKG", f"Failed to open PKG: {reason}")
+                MessageBox.warning(self, "Rename PKG", f"The app could not open the PKG: {reason}")
                 return
             content_id = pkg.content_id.replace("\x00", "").strip()
             if not content_id:
                 MessageBox.warning(self, "Rename PKG",
-                                              "CONTENT_ID is empty or not found in PKG header.")
+                                              "The PKG header has no CONTENT_ID.")
                 return
             target_base = content_id
 
@@ -1252,19 +1253,19 @@ class ExtractDialog(QDialog):
 
         if same_path(pkg_path, target_path):
             MessageBox.information(self, "Rename PKG",
-                                              f"PKG is already named after {target_scheme}.")
+                                              f"The PKG is already named after its {target_scheme}.")
             return
         if target_path.exists():
             MessageBox.warning(
-                self, "Rename PKG", f"A file with that {target_scheme} name already exists in this folder.")
+                self, "Rename PKG", f"This folder already has a file with that {target_scheme} name.")
             return
         try:
             pkg_path.rename(target_path)
         except OSError as exc:
             MessageBox.warning(
                 self, "Rename PKG",
-                f"Failed to rename file: {exc.strerror or exc}. "
-                "Ensure it is not in use and you have write permission.")
+                f"The app could not rename the file: {exc.strerror or exc}. "
+                "Check that no program uses it and that you may write in its folder.")
             return
 
         self.pkg_input.setText(str(target_path))

@@ -600,7 +600,7 @@ def _number(text: str) -> bool:
 def look(new: Result, old: Result | None, found: dict[str, tuple[float, bool] | None]) -> list[str]:
     """The text of Where to look."""
     if old is None:
-        return ["There is nothing to compare with yet. After a new driver, press Play again. This page then shows what became "
+        return ["Nothing to compare with yet. After a new driver, press Play again. This page then shows what became "
                 "faster or slower."]
     lines = [f"The board was not the same: {'; '.join(changed)}. So a difference need not come from the driver."
              for changed in [moved(new, old)] if changed]

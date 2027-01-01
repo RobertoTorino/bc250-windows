@@ -279,7 +279,7 @@ def test_a_scan_shows_the_board_and_offers_the_test(qapp, online):
 
 
 @pytest.mark.parametrize("key, value, says", [
-    ("mask", "0xff", "an unlock is active"),
+    ("mask", "0xff", "a core unlock is active"),
     ("mask", "0x33", "very likely defective"),
     ("stress-ng", "-", "stress-ng was not found. Win Quickfix installs it."),
 ])
@@ -627,7 +627,7 @@ def test_accepted_warnings_are_asked_once(qapp, results, monkeypatch, asked):
     monkeypatch.setattr(w.session, "send", sent.append)
     for _ in range(2):
         w._on_line("=== Before you start ===")
-        w._on_line("- The system is busy (4 threads at full load).")
+        w._on_line("- The system is busy, with 4 threads at full load.")
         w._on_notice(["ask", "warnings"])
     assert sent == ["y", "y"] and len(asked) == 1 and "The system is busy" in asked[0][1]
 

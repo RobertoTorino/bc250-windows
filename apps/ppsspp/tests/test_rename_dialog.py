@@ -77,9 +77,9 @@ def test_a_name_that_is_taken(qapp, settings, tmp_path):
     (tmp_path / "ULJM05437 - Ever17.iso").write_bytes(b"in the way")
     dialog = RenameDialog(games, settings)
     dialog.rename_all()
-    assert "1 not renamed: another file already has that name." in dialog.status.text()
+    assert "1 not renamed. Another file has that name, or Windows refused the rename." in dialog.status.text()
     assert (tmp_path / "download (1).iso").is_file()                            # left as it was
-    assert "another file" in dialog.table.item(0, 3).toolTip()
+    assert "Another file" in dialog.table.item(0, 3).toolTip()
     assert (tmp_path / "ULUS10002 - Lumines.cso").is_file()                     # the other one renamed
     dialog.close()
 

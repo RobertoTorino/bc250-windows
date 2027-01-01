@@ -400,8 +400,8 @@ def copy_saves(source: Path, names: Iterable[str], target: Path) -> str:
 def _summary(card: str, written: list[str], skipped: list[str]) -> str:
     text = f"{len(written)} save(s) written to {card}."
     if skipped:
-        text += (f" Already on the card, left as they are: {', '.join(skipped)} (delete one first to replace "
-                 "it).")
+        text += (f" Already on the card, left as they are: {', '.join(skipped)}. To replace one, delete it "
+                 "first.")
     return text
 
 
@@ -428,7 +428,7 @@ def export_save(card: Path, name: str, target: Path) -> Path:
     dialog asked)."""
     writer = {".psu": format_ems, ".max": format_max_drive}.get(target.suffix.lower())
     if writer is None:
-        raise CardError(f"{target.name}: export as .psu or .max.")
+        raise CardError(f"{target.name} was not exported. You can export as .psu or .max.")
     with open_card(card) as mc:
         try:
             save = mc.export_save_file("/" + name)
@@ -502,7 +502,7 @@ def format_card(card: Path) -> str:
     except OSError as error:
         saved.unlink(missing_ok=True)
         raise CardError(f"{card.name} could not be formatted: {error.strerror or error}") from error
-    return f"{card.name} was formatted ({size_mb} MB); the saves it had are in {saved.name}."
+    return f"{card.name} was formatted ({size_mb} MB). The saves it had are in {saved.name}."
 
 
 def check_card(card: Path) -> tuple[bool, str]:

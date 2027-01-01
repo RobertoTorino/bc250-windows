@@ -7,12 +7,12 @@
 Win PCSX2 Manager plays **PS2 games** on the **AMD BC-250** under Windows with [PCSX2](https://pcsx2.net), an
 open-source PS2 emulator. The app does these things for you:
 
-- It installs the PCSX2 nightly build it was made with, and sets it up.
+- It installs the PCSX2 nightly build chosen for this version of the app, and sets it up.
 - It takes your PS2 BIOS.
 - It finds your games.
 
-[**Start game**](#start-game) starts the chosen game. [Win Game Loader](loader.md) lists and starts them too. The app puts
-no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
+[**Start game**](#start-game) starts the game you choose. [Win Game Loader](loader.md) lists and starts your games too.
+The app puts no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
 
 You do these things in the app:
 
@@ -33,8 +33,8 @@ found.
   your user folder. PCSX2 needs the BIOS to start any game.
 - **Windows 11**. PCSX2 comes as a `.7z` archive, which Windows 11's own `tar` unpacks. The `tar` of Windows 10
   cannot, and **Install** then says so.
-- **Microsoft's Visual C++ runtime**. The app says when its files are missing, with the address of Microsoft's
-  installer.
+- **Microsoft's Visual C++ runtime**. The app tells you when its files are missing. It then gives the address of
+  Microsoft's installer.
 - **ffmpeg**, to [record a game](#record-a-game) or [take a screenshot](#take-a-screenshot). Install it with
   `winget install --id Gyan.FFmpeg`. The app uses the `ffmpeg` it finds on the PATH.
 
@@ -50,33 +50,35 @@ The header has four pills:
 At the right end of the title row are round symbols. Each one shows a state. A symbol is green when all is
 well, and orange when not. Hold the pointer over a symbol to read its state in full.
 
-- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed** or **No BIOS**
-- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Info**, an *i*, shows the app's version and the links to PCSX2's release notes and to this wiki on a click
+- **PCSX2**, an arrow into a tray, shows **Ready**, **No games**, **No BIOS** or **Not installed**.
+- **Controller**, a gamepad, shows **Controller connected** or **No controller**. The app looks again every few
+  seconds.
+- **Info**, an *i*, opens on a click. It shows the app's version, with links to PCSX2's release notes and to this
+  wiki.
 
 When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
 on or wake it. A click on it brings the window to the front.
 
 The window is black with silver text, whatever theme you choose in the portal.
 
-A game reads the controller that is connected when it starts. So switch your controller on first.
+A game reads the controller that is connected when the game starts. So switch your controller on first.
 
-Under the header is a second row of pills.
-Each pill shows what it is for on top and what it does under it:
+Under the header is a second row of pills. Each pill shows what it is for on top and what it does under it:
 
 - **Games Uninstall**
 - **BIOS Uninstall**
 - **Play time**, the time spent in all your games together, as PCSX2 counts it. The tooltip shows each game's time.
-- **Steam Clean up**, only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
+- **Steam Clean up**, which shows only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
 
 Your games and your BIOS dump go into the app's own folder. See [Where your games go](#where-your-games-go). You
 never choose or browse to a folder.
 
-Below the pills are two columns. The first column has three lines: **PCSX2:**, **BIOS:** and **Game folder:**. Each
-line says in short where that part stands, with more in its tooltip. The second column shows the **Installed
-version:** of PCSX2. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and
-[Take a screenshot](#take-a-screenshot). A long game folder never makes the window wider. It is cut at the column's
-edge, and its tooltip names every folder.
+Below the pills are two columns. The first column has three short lines, **PCSX2:**, **BIOS:** and **Game folder:**.
+Their tooltips say more. The second column shows the **Installed version:** of PCSX2. Under it, **Recording** and
+**Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot).
+
+A long game folder never makes the window wider. The column cuts it off at its edge, and its tooltip names every
+folder.
 
 Then comes a row of five tabs:
 
@@ -92,18 +94,19 @@ The three state lines say this:
 
 - **PCSX2** says **Not installed. Install it with the Install button.** or **Installed. Uninstall with the Uninstall
   button.**
-    - The tooltip says which build is installed, or what Install takes. It also says when a newer build is out.
+    - The tooltip says which build you have, or which build **Install** downloads. It also says when a newer build is
+      out.
     - When another build is in use, the tooltip and the log say so. **PCSX2 Install** then puts the app's own build
       back in use.
-    - **PCSX2 Install** downloads PCSX2 from its GitHub release, about 30 MB. It is the nightly this version of the
-      app was made with. The app checks it against its checksum before it installs it.
+    - **PCSX2 Install** downloads PCSX2 from its GitHub release, about 30 MB. This is the nightly chosen
+      for this version of the app. The app checks the file against its checksum before it installs it.
     - The app then sets PCSX2 up. See [PCSX2's settings](#pcsx2s-settings).
-    - **PCSX2 Uninstall** removes PCSX2 again. PCSX2's own folder stays, with the BIOS, your memory cards, saves and
-      settings. While PCSX2 runs, the app asks you to close it first.
+    - **PCSX2 Uninstall** removes every installed build of PCSX2. PCSX2's own folder stays, with the BIOS, your
+      memory cards, saves and settings. While PCSX2 runs, the app asks you to close it first.
 - **BIOS** shows the name of the BIOS dump PCSX2 uses, and nothing else. Without a dump, it says **Not installed.**
     - The **i** beside it says what PCSX2 needs the BIOS for, and where it goes.
     - Put your dump in `Games\PS2\BIOS` in your user folder. Put the files with the same name beside it, such as
-      `.NVM` and `.MEC`. Only the `.bin` is needed.
+      `.NVM` and `.MEC`. PCSX2 needs only the `.bin`.
     - The app copies the dump into PCSX2's `bios` folder by itself, when the window opens and on **Refresh**. PCSX2
       then uses it.
     - **BIOS Uninstall** takes a dump out of PCSX2's folder and out of `Games\PS2\BIOS` again, with those files.
@@ -111,13 +114,13 @@ The three state lines say this:
     - PCSX2's folder is in the tooltip.
 - **Game folder** shows where the app looks for games. These are `Games\PS2` in your user folder and a removable
   drive's `Games\PS2`.
-    - The **i** beside them says what goes there.
+    - The **i** beside the folders says what goes there.
     - The app also finds games in subfolders, up to five folders deep. So a folder per game is fine.
 
 ### Versions
 
 The version box in the header is a pill. A click opens the list of the PCSX2 builds you installed. A check mark shows
-the one in use. Pick another build to put it in use. A game starts in whichever build is in use. Every build
+the one in use. Pick another build to put it in use. A game always starts in the build in use. Every build
 shares PCSX2's own folder, with the BIOS, memory cards, saves and settings.
 
 **Manage versions…** under the list opens the version manager. It has two parts:
@@ -126,9 +129,9 @@ shares PCSX2's own folder, with the BIOS, memory cards, saves and settings.
     - A check mark shows the one in use.
     - The one this version of the app installs is marked **Tested**.
     - **Use** puts the chosen build in use.
-    - **Delete** removes it. You cannot delete the one in use.
-    - **Add** (**Custom build**) takes a PCSX2 archive of your own, a `.7z` as PCSX2's releases come. The app does
-      not check it.
+    - **Delete** removes it, but never the one in use.
+    - **Add** (**Custom build**) takes a PCSX2 archive of your own. It is a `.7z`, like PCSX2's own releases. The
+      app does not check it.
 - **Download** gets other builds from GitHub.
     - **Refresh** asks GitHub which builds there are. These are the newest nightlies and the newest stable release.
     - **Download** fetches the chosen build. It checks it against the SHA-256 GitHub publishes for it, and puts it
@@ -145,8 +148,8 @@ Each build has a folder of its own, with PCSX2's catalog of games in its `resour
 
 The app has folders of its own, which it makes when it opens. You never choose or browse to a folder.
 
-- `Games\PS2` in your user folder holds your disc images, also in folders in it. They then show on **Your
-  games**.
+- `Games\PS2` in your user folder holds your disc images. You can use folders in it too. The games
+  then show on **Your games**.
 - On a USB drive or an SD card, make a folder `Games\PS2`. The app looks there too while the drive is in. It takes
   every drive that Windows names removable.
 - `Games\PS2\BIOS` in your user folder holds your console's BIOS dump. The app copies it into PCSX2.
@@ -168,36 +171,35 @@ The table lists every game the app found:
   into those formats, so the row has no ID. PCSX2 plays them the same.
 - **File name** is the image's name. Its folder is in the tooltip.
 
-A PS2 disc carries no title of its own. The app takes the title from PCSX2's own catalog of PS2 games, by the serial.
-A game PCSX2 does not know gets its file's name, without a serial in it. So `SLUS_215.53.Lumines Plus.iso` is
-**Lumines Plus**.
+A PS2 disc carries no title of its own. The app looks up the ID in PCSX2's own catalog of PS2 games, and takes the
+title from there. A game PCSX2 does not know gets its file's name, without the ID in it. So
+`SLUS_215.53.Lumines Plus.iso` is **Lumines Plus**.
 
 **PCSX2 settings**, under the games, opens PCSX2's own window. Use it for PCSX2's settings, the controllers and its
 game list. PCSX2 writes its settings into its own settings file when it closes.
 
 **Exit PCSX2**, the first button under the games, closes PCSX2 from the app. Use it when the line under the tabs asks
-you to close PCSX2 first. The button is on only while PCSX2 runs. A click ends PCSX2 at once, with no question. A game
+you to close PCSX2 first. You can click it only while PCSX2 runs. A click ends PCSX2 at once, with no question. A game
 that is running ends without saving.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk.
 
-1. A window first lists what would go, a row each with its size. These are the disc image, and its old
-   shortcut in Steam, when there is one.
-2. Every row is checked. Uncheck what you want to keep.
+1. A window first lists what it will delete. The disc image has a row with its size. The game's old shortcut in
+   Steam has a row too, when there is one.
+2. Every row starts checked. Uncheck what you want to keep.
 3. Press **Delete marked**. **Cancel** deletes nothing.
 
-The memory cards stay. The app will not delete some games, such as one at the top of a drive, or one in a folder that
-holds another game. The line under the tabs then says so. Delete such a game by hand.
+The memory cards stay. So do the game's folder and the other files in it.
 
 #### Screen
 
 A PS2 game shows a 4:3 picture, with borders on a wide screen. **Screen setting** sets how a game fills the screen.
 You set it per game:
 
-- **Original**: the PS2's picture as it is.
-- **Widescreen**: PCSX2's widescreen patch for the game, which draws a wider view without stretching. The app offers
-  it only for a game PCSX2 has a patch for.
-- **Fill screen**: the picture stretched to fill the screen. Round things look wider.
+- **Original** shows the PS2's picture as it is.
+- **Widescreen** uses PCSX2's widescreen patch for the game. The patch draws a wider view without stretching. The app
+  offers it only for a game PCSX2 has a patch for.
+- **Fill screen** stretches the picture to fill the screen. Round things look wider.
 
 PCSX2 keeps the choice in the game's own settings. A compressed image has no choice here. The app does not look into
 it, so it does not know the game's settings file.
@@ -209,14 +211,15 @@ The **i** under the list says in short what **Start game** and **Screen setting*
 Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
 to Steam anymore. The shortcuts it made before keep working until you take them out.
 
-While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** is there. It asks
+While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** shows. It asks
 first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts
-in Steam. Steam keeps these files in memory. So Steam closes for the change, and starts again in the background when it
-was running.
+in Steam.
+
+Steam keeps these files in memory. So a running Steam closes for the change and then starts again.
 
 #### Start game
 
-The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
+The **Start game** tab, beside **Your games**, is a button. Choose a game in the table and click it. The game starts
 directly in PCSX2. It starts full screen in the [play mode](#the-play-mode), with the mouse pointer hidden, as
 [Win Game Loader](loader.md) starts it. PCSX2 exits when the game does. **Select + Start** on the controller ends the
 game too. See [PCSX2's settings](#pcsx2s-settings).
@@ -234,20 +237,21 @@ managers have the same keys. F7 to F11 without Alt stay PCSX2's own keys.
 - The video goes to your **Videos** folder, where Windows keeps it.
 - Its name is the game's title with the date and the time, such as `Lumines Plus 07-12-2026 21.14.05.mkv`.
 - The sound is what your default sound output plays. Other programs' sound is in the video too.
-- The recording stops by itself when the game ends, and the video is saved.
+- The recording stops by itself when the game ends, and the app saves the video.
 
 A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
 lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
-Start the game from Win Game Loader or with **Start game**. A game that PCSX2 opened from its own window cannot be recorded.
+Start the game from Win Game Loader or with **Start game**. The app cannot record a game that
+you opened in PCSX2's own window.
 
 #### Take a screenshot
 
-**Alt+F11** saves a picture of the game that runs in your **Pictures** folder, named as a video is. It works with or
-without a recording.
+**Alt+F11** saves a picture of the game in your **Pictures** folder. It gets the same kind of name as a video. The key
+works with or without a recording.
 
-**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice says so when the last
-one is saved.
+**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice tells you when the app has
+saved the last one.
 
 ### Memory cards
 
@@ -259,10 +263,11 @@ folder, or the folder set in PCSX2. The tab also shows the saves on the card you
 - its size
 - when it was saved
 
-The card in each of PCSX2's slots is marked **(slot 1)** or **(slot 2)**. **Slot** puts the chosen card in a slot, or
-takes it out of one. A game saves to the card in slot 1, and some games use slot 2 too. A card is in one slot at most.
-So a card you put in a slot takes the place of the card there. Select a save to see its 3D icon as a still picture,
-as the PS2's browser shows it.
+The list marks the card in each of PCSX2's slots with **(slot 1)** or **(slot 2)**. **Slot** puts the chosen card in
+a slot, or takes it out of one. A game saves to the card in slot 1, and some games use slot 2 too. A card is in one
+slot at most. A card you put in a slot takes the place of the card there.
+
+Select a save to see its 3D icon as a still picture, as the PS2's browser shows it.
 
 - **Import…** puts save files on the card. It takes these kinds:
     - MAX Drive (`.max`)
@@ -275,27 +280,29 @@ as the PS2's browser shows it.
     A save that is already on the card stays as it is. Delete it first to replace it. When the card has too little
     space for all of them, the app puts none on it.
 - **Export…** saves the selected saves as `.psu` or `.max` files, to keep or to share. For one save, it asks for a
-  file name. Several saves go into a folder you choose. Each file is named after the save's folder, its title and a
+  file name. With more saves, you choose a folder for them. Each file is named after the save's folder, its title and a
   checksum.
 - **Copy to…** copies the selected saves onto another card.
 - **Delete…** deletes the selected saves.
 - **New card…** makes a new, empty card.
     - A name ending in `.ps2` is PCSX2's own kind.
-    - A `.mc2` card has no error-correcting code (ECC), as a MemCard PRO2 reads.
+    - A `.mc2` card has no error-correcting code (ECC). A MemCard PRO2 reads this kind.
     - The PS2's own card is 8 MB. PCSX2 also takes 16, 32 and 64 MB, which not every game works with.
     - **Slot** then puts the new card in a slot.
 - **Format…** empties the card. Every save on it goes.
-- **Check** checks the card's file system, and every page against its ECC. It says what it found.
+- **Check** checks the card's file system. It also checks every page against its ECC, when the card has one. It says
+  what it found.
 
 Before every change, the app copies the card beside it as `<card>.<date and time>.bak`, for example
 `Mcd001.ps2.20261016-093000.bak`. It keeps the newest 10 per card. PCSX2 does not list these as cards. To go back to
 one, close PCSX2. Then rename the card and give the backup the card's name.
 
-The app makes a change on a copy of the card. The copy takes the card's place when the change is finished. So a
+The app makes a change on a copy of the card. The copy takes the card's place when the change is complete. So a
 change that fails leaves the card as it was.
 
-Nothing is written while PCSX2 runs. PCSX2 keeps the card in memory and would write its own copy over the change. The
-tab says so. Import, copy, delete, format and the slot wait until PCSX2 is closed. Export and check only read the card.
+You cannot change a card while PCSX2 runs. PCSX2 keeps the card in memory and would write its own copy over the change.
+The tab says so. Import, copy, delete, format and the slot wait until you close PCSX2. Export and check work, because
+they only read the card. You can also make a new card.
 
 The tab reads PS2 cards. PCSX2 can also keep a card as a folder. It can also play PS1 games with PS1 cards (`.mcd`,
 `.mcr`). The tab lists those cards and says it cannot read them. A PS2 can copy a PS1 save onto a PS2 card. The tab
@@ -303,7 +310,7 @@ lists such a save with its title.
 
 ### View logs
 
-This tab shows everything the app said and did, with the time. The log holds these things:
+This tab shows everything the app said and did, with the time. The log holds, among other things:
 
 - PCSX2 installed or removed
 - what the app wrote in PCSX2's settings
@@ -312,17 +319,37 @@ This tab shows everything the app said and did, with the time. The log holds the
 - every change to Steam
 - every error
 
-A game that starts in the [play mode](#the-play-mode) is logged by its file's name.
-The next time the window looks, the app sums up PCSX2's own log of its last run in one line. That line says which
-game, how long it was played, until when, and with which controller. PCSX2 writes its log over at every start. So
-when you play two games before the window looks, the app sums up only the last run.
+A game that starts in the [play mode](#the-play-mode) is in the log by its file's name.
 
-Every line has the same form: the time, `Logwatch`, the level, the app, the kind of line and the text. The kind is ACTION
-(what you pressed), CHANGE (a setting) or RESULT (what came of it).
+PCSX2 keeps a log of its own last run. When the window opens, and on **Refresh**, the app sums that run up in one line:
+
+- the game
+- how long you played it, and until when
+- the controller
+
+PCSX2 writes its log over at every start. So when you play two games before the app looks, it sums up only the last
+run.
+
+Every line has the same parts, in this order:
+
+- the time
+- `Logwatch`
+- the level
+- the app
+- the kind of line
+- the text
+
+These are the kinds:
+
+- START, when the app starts
+- ACTION, what you pressed
+- CHANGE, a setting
+- RESULT, what came of it
+- END, when the app closes
 
 The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-pcsx2\win-pcsx2.log`. The file turns over at 1 MB.
 The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
-tab. It also removes the three older files. The log holds what the app did. It holds nothing
+tab. It also removes the three older files. The log holds what the app did, and nothing
 personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
 
 Two buttons sit above the log. **Win PCSX2 Manager** shows the app's own log. **PCSX2** shows what PCSX2 wrote
@@ -339,8 +366,8 @@ Each game's part opens with these lines, written before the game starts:
 - the computer's name, its board and its BIOS
 - the processor, its threads and the version of Windows
 - the game and where it is
-- each controller, or a warning that none is connected
-- whether Steam started the game, with what it passed on about controllers
+- each controller, or a warning that there is none
+- whether Steam started the game, and what Steam passed on about controllers
 - each monitor with its graphics card and its mode, such as 1920x1080 at 60 Hz
 - the memory and page file left
 
@@ -353,8 +380,10 @@ It ends with these lines:
   PCSX2 while the game ran
 
 A line PCSX2 writes is an ERROR when it starts with error or tells of a crash. A line is a WARNING when it starts
-with warning or tells of something that failed. A game can be ended together with the play mode that logs it. The
-next start then says so first, with what the event logs have from that start on.
+with warning or tells of something that failed.
+
+Sometimes a game and the play mode that logs it end together, so the log has no end for that game. The next start then
+says so first, with what the event logs have from that earlier start on.
 
 ## The play mode
 
@@ -377,11 +406,11 @@ window of the app.
 PCSX2 publishes a nightly build for almost every change. Now and then, it publishes a stable release. PCSX2 keeps
 its nightlies on GitHub. Each version of the app holds one nightly, the one **PCSX2 Install** puts in.
 
-When the window opens, the app asks GitHub for PCSX2's newest build, a nightly or a stable release. When that one is
-newer, the PCSX2 line's tooltip and the log say so, with a link to what is new. The app does not install it by
-itself, but the [version manager](#versions) can.
+When the window opens, the app asks GitHub for PCSX2's newest build, a nightly or a stable release. That build may be
+newer than the app's own. The tooltip of the **PCSX2** line and the log then say so. They give the address of what is
+new. The app does not install it by itself, but the [version manager](#versions) can.
 
-The app turns PCSX2's own update check off. PCSX2 may still be updated in its own window. The PCSX2 line's tooltip
+The app turns PCSX2's own update check off. You can still update PCSX2 in its own window. The PCSX2 line's tooltip
 then says that PCSX2 updated itself. **PCSX2 Install** puts the app's own build back.
 
 ## How it works
@@ -397,19 +426,19 @@ PCSX2's own option for that folder. Every build then shares
 PCSX2 itself maps the keyboard to player 1, and no controller. The app maps player 1 to the first controller
 connected, whatever its kind. It maps the buttons by their places. The bottom face button is Cross, the right one is
 Circle, and so on. This works over USB and Bluetooth alike. With two controllers connected, the first is the one SDL
-counts first. Player 2 is set in PCSX2's own controller settings. The app leaves it as PCSX2 holds it. A mapping you
+counts first. You set player 2 in PCSX2's own controller settings, and the app leaves it alone. A mapping you
 make in PCSX2's own window stays. The app leaves player 1 alone once a controller is mapped to it.
 
 ### PCSX2's settings
 
-The app sets PCSX2 up so that a game goes straight into the game. While PCSX2 is installed and
-not running, the app keeps these settings in PCSX2's own settings file, `inis\PCSX2.ini` in PCSX2's folder:
+The app sets PCSX2 up so that it goes straight into the game. While PCSX2 is installed and not running, the app keeps
+these settings in PCSX2's own settings file, `inis\PCSX2.ini` in PCSX2's folder:
 
-- PCSX2's setup wizard is marked done, so it does not open at the first start.
+- PCSX2's setup wizard counts as done, so it does not open at the first start.
 - PCSX2 does not look for updates itself. An update would replace the build the app installed.
-- The mouse pointer is hidden over a full-screen game.
-- PCSX2 uses the BIOS chosen in the app.
-- Player 1 is mapped to the first controller. See [Controllers](#controllers).
+- PCSX2 hides the mouse pointer over a full-screen game.
+- PCSX2 uses a BIOS dump from its `bios` folder. When its settings name none that is there, the app picks the first.
+- Player 1 uses the first controller. See [Controllers](#controllers).
 - Select + Start together on that controller end the game and close PCSX2 without a question, as Steam's **Exit
   game** does. Other controllers call Select Share, Create or View, and Start Options or Menu.
 
@@ -418,24 +447,26 @@ to it in PCSX2's own hotkey settings stays. Everything else in the file stays as
 into the same file. When PCSX2 has no settings file yet, the app starts from PCSX2's own defaults for Windows. These
 are what PCSX2 writes at its first start, with its keyboard keys and hotkeys. PCSX2 reads controllers through SDL,
 with its XInput and DirectInput sources off. **Esc** opens PCSX2's pause menu. **F6** changes the picture's shape.
-While PCSX2 runs, nothing is written, since PCSX2 writes its settings back when it closes.
+While PCSX2 runs, the app writes nothing here, because PCSX2 writes its settings back when it closes.
 
 ### Recording
 
-The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
+The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`. That needs no administrator. A key that another
 program holds stays with that program. The app's log then says which key does nothing. The app finds PCSX2's window
 by PCSX2's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264` encodes
-it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of the
-default sound output. What ffmpeg says goes to `recording.log` beside the app's log.
+it there. So a recording takes no memory of the graphics card.
+
+The sound comes from Windows' own loopback of the default sound output. What ffmpeg says goes to `recording.log`
+beside the app's log.
 
 [Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
 manager.
 
 ### A game that is gone
 
-A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam
-then does not start PCSX2. A window says which file is missing and what to do. The window closes by itself, so Steam sees the
-game end.
+A game may no longer be there. It was deleted, renamed or moved, or its drive is not in. An old shortcut in Steam then
+does not start PCSX2. A window says which file is missing and what to do. The window closes by itself after a minute, so
+Steam sees the game end.
 
 ## What goes where
 
@@ -457,7 +488,10 @@ game end.
 | The old shortcuts in Steam | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The covers an earlier version kept | `%LOCALAPPDATA%\bc250-windows-suite\win-pcsx2\covers` |
 
-Nothing goes in the registry. The app only reads Steam's folder there.
+Nothing goes in the registry. The app only reads these things there:
+
+- Steam's folder
+- for the emulator log, the board, its BIOS, the processor and the monitors
 
 ## Install and remove
 
@@ -480,8 +514,11 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the PCSX2 it installed. PCSX2's own folder always stays, with the BIOS, your memory
-cards, saves and settings. Your games stay too. Win Game Loader then no longer starts your PS2
-games. Old shortcuts in Steam no longer start either. So press **Steam Clean up** first when it is there.
+cards, saves and settings. Your games stay too. Without `--purge`, the app's settings, the covers and all the logs stay.
+`--purge` removes them too.
+
+Without the app, Win Game Loader no longer starts your PS2 games. Old shortcuts in Steam no longer start them either. So
+press **Steam Clean up** first when it is there.
 
 ## Disclaimer
 

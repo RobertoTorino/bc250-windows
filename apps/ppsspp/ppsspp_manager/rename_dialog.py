@@ -184,7 +184,8 @@ class RenameDialog(QDialog):
             new = rename_file(game.file, self.new_name(game))
             if new is None:
                 failed += 1
-                self.table.item(row, 3).setToolTip("Not renamed: another file already has that name.")
+                self.table.item(row, 3).setToolTip("Not renamed. Another file has that name, or Windows "
+                                                    "refused the rename.")
                 continue
             if new != game.file:
                 done += 1
@@ -195,7 +196,7 @@ class RenameDialog(QDialog):
                 self.table.item(row, 3).setToolTip("")
         text = f"{done} file(s) renamed."
         if failed:
-            text += f" {failed} not renamed: another file already has that name."
+            text += f" {failed} not renamed. Another file has that name, or Windows refused the rename."
         self.status.setStyleSheet(f"font-weight:600;color:{style.BAD};" if failed else "font-weight:600;")
         self.status.setText(text)
         self._show_new_names()

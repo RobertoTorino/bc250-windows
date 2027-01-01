@@ -90,7 +90,7 @@ def _call(request: urllib.request.Request, what: str) -> dict:
             raise PsnError("PSN did not accept the code. It works only once and only for a few minutes. Sign in "
                            "again and paste the new address.") from error
         detail = body.get("error_description") or body.get("error") or error.reason
-        raise PsnError(f"PSN refused the {what} (HTTP {error.code}: {detail}).") from error
+        raise PsnError(f"PSN refused the {what}. HTTP {error.code}: {detail}.") from error
     except (urllib.error.URLError, OSError) as error:
         raise PsnError(f"The PSN sign-in service could not be reached: {getattr(error, 'reason', error)}.") from error
     except ValueError as error:

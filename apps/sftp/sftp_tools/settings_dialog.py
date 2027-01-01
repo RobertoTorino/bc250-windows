@@ -71,7 +71,7 @@ class SettingsDialog(QDialog):
         self.logging_max_mb.setSuffix(" MB")
         self.logging_max_mb.setValue(settings.logging_max_mb)
         self.logging_max_mb.setToolTip(
-            "Maximum log file size before rotation. Log is kept in 3 rolling backup files."
+            "When the log reaches this size, the app starts a new one. It keeps 3 old logs."
         )
 
         self.overwrite = QComboBox()
@@ -93,13 +93,14 @@ class SettingsDialog(QDialog):
         self.reconnect_count = QSpinBox()
         self.reconnect_count.setRange(0, 10)
         self.reconnect_count.setValue(settings.reconnect_count)
-        self.reconnect_count.setToolTip("Number of times to retry a failed connection (0 = no retries)")
+        self.reconnect_count.setToolTip("How many times the app tries again after a failed connection. "
+                                        "With 0, it does not try again.")
 
         self.reconnect_delay = QSpinBox()
         self.reconnect_delay.setRange(1, 60)
         self.reconnect_delay.setSuffix(" s")
         self.reconnect_delay.setValue(settings.reconnect_delay)
-        self.reconnect_delay.setToolTip("Delay between reconnection attempts")
+        self.reconnect_delay.setToolTip("How long the app waits before it tries again")
 
         self.hidden_files = QCheckBox("Show hidden files")
         self.hidden_files.setChecked(settings.view_hidden_files)
@@ -122,40 +123,40 @@ class SettingsDialog(QDialog):
         self.filter_invalid_chars = QCheckBox("Replace characters that Windows refuses")
         self.filter_invalid_chars.setChecked(settings.filter_invalid_chars)
         self.filter_invalid_chars.setToolTip(
-            "Replaces invalid characters (: ? < > | * \") with a safe character when downloading files"
+            "When you download a folder, this replaces : ? < > | * \" in the names inside it."
         )
         self.char_replacement = QLineEdit(settings.invalid_char_replacement)
         self.char_replacement.setMaxLength(1)
         self.char_replacement.setMaximumWidth(popups.px(70))
-        self.char_replacement.setToolTip("Single character to replace invalid characters with")
+        self.char_replacement.setToolTip("The one character that replaces them")
 
         self.sftp_compression = QCheckBox("Compress what is sent")
         self.sftp_compression.setChecked(settings.sftp_compression)
         self.sftp_compression.setToolTip(
-            "Enables zlib compression on SFTP connections to improve throughput, especially on slow networks"
+            "Uses zlib compression on the connection. This can make transfers faster, especially on a slow network."
         )
 
         self.queue_autoclear = QCheckBox("Take done transfers off the list")
         self.queue_autoclear.setChecked(settings.queue_autoclear)
         self.queue_autoclear.setToolTip(
-            "Automatically removes completed transfers from the queue list"
+            "Removes each transfer from the list when it is done"
         )
 
         self.preserve_timestamps = QCheckBox("Keep the time a file was changed")
         self.preserve_timestamps.setChecked(settings.preserve_timestamps)
         self.preserve_timestamps.setToolTip(
-            "Sets downloaded files' modification time to match remote files"
+            "Gives a downloaded file the modification time it has on the server"
         )
 
         self.date_format = QComboBox()
         self.date_format.addItems(("YYYY-MM-DD", "MM/DD/YYYY", "DD/MM/YYYY"))
         self.date_format.setCurrentText(settings.date_format)
-        self.date_format.setToolTip("Date format for file modification times")
+        self.date_format.setToolTip("How the lists show the date a file was changed")
 
         self.time_format = QComboBox()
         self.time_format.addItems(("HH:MM:SS", "HH:MM"))
         self.time_format.setCurrentText(settings.time_format)
-        self.time_format.setToolTip("Time format for file modification times")
+        self.time_format.setToolTip("How the lists show the time a file was changed")
 
         folder_row = QHBoxLayout()
         folder_row.addWidget(self.local_folder, 1)
@@ -199,7 +200,7 @@ class SettingsDialog(QDialog):
 
     def _browse(self) -> None:
         folder = QFileDialog.getExistingDirectory(
-            self, "Default local folder", self.local_folder.text()
+            self, "Folder at the start", self.local_folder.text()
         )
         if folder:
             self.local_folder.setText(folder)

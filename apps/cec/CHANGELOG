@@ -1,3 +1,10 @@
+Changelog: 01-01-2027 18:10:20
+
+Fixed. The text of the app's window, its log and messages, its command help and its wiki chapter is rewritten in short,
+plain sentences. No label is renamed. Corrected: the wiki said that the copy with administrator rights sends only the
+messages for the buttons and the boxes, but it also answers what the TV asks the board, such as its name. Of the boxes,
+only TV power needs a message. Nothing the app does has changed. Changed test: test_each_button_says_its_word.
+
 Changelog: 01-01-2027 14:41:38
 
 Added. A house symbol in the title row, left of Settings, brings the portal to the front or starts it. The app stays open.

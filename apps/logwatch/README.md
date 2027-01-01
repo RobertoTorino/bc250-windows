@@ -7,7 +7,8 @@
 
 # Logwatch Manager
 
-Keeps the logs of the driver, Windows, the apps and the games on the disk, and searches them at once.
+Logwatch Manager keeps the logs of the GPU driver, Windows, the suite's apps and the games on the disk. It searches them
+all at once.
 
 How to install and use it: [Logwatch Manager in the wiki](https://robertotorino.github.io/bc250-windows/apps/logwatch/).
 

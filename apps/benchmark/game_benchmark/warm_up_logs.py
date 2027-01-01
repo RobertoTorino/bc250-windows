@@ -68,7 +68,7 @@ class WarmUpLogs:
             self.ready = True
         except (elevated.Declined, OSError):
             self.end()
-            applog.result("The driver test has no logs of the driver for each program: no administrator.")
+            applog.result("The driver test goes on without the driver's logs for each program. It has no administrator rights.")
         return self.ready
 
     def turn(self, on: bool) -> bool:

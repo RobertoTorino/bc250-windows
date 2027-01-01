@@ -38,7 +38,7 @@ class MockRecovery:
     def _step(self, action: str, choice: str) -> tuple[str, ...]:
         if action == POINT:
             if self.limit and self.points:
-                return ("== Restore point", "  not made: Windows makes one in 24 hours at most",
+                return ("== Restore point", "  not made, because Windows makes one in 24 hours at most",
                         "  Turn the 24 h limit off to make more.")
             self.points.append(f"Restore point {len(self.points) + 1}")
             return ("== Restore point", f"  made: {self.points[-1]}",
@@ -67,9 +67,9 @@ class MockRecovery:
                     f"  {'ok  ' if self.points else 'look'}  restore points: {len(self.points)}",
                     f"  {'ok  ' if self.backups else 'look'}  backups: {len(self.backups)}")
         where, command = {
-            REBOOT: ("== Reboot", "shutdown /r /t 5"),
-            BIOS: ("== Reboot into the BIOS", "shutdown /r /fw /t 5"),
-            SAFE_MODE: ("== Reboot into Safe Mode, for one start", "bcdedit /bootsequence <a Safe Mode entry>"),
+            REBOOT: ("== Restart the board", "shutdown /r /t 5"),
+            BIOS: ("== Restart into the BIOS", "shutdown /r /fw /t 5"),
+            SAFE_MODE: ("== Restart into Safe Mode, for one start", "bcdedit /bootsequence <a Safe Mode entry>"),
         }[action]
         return (where, "  The board would restart now.", _later(command))
 

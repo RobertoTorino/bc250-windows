@@ -89,7 +89,7 @@ def test_no_user_name_on_the_screen(qapp, folders, tmp_path):
     window = _window(folders)
     games, stick = private(tmp_path / "Games" / "PSP"), private(tmp_path / "ppsspp" / "PSP" / "GAME")
     assert window.folders_state.text() == f"<b>{games}</b>"
-    assert window.folders_state.toolTip() == f"{games}\n1 game(s) on PPSSPP's memory stick, {stick}."
+    assert window.folders_state.toolTip() == f"{games}\nGames on PPSSPP's memory stick: 1, in {stick}."
     assert str(tmp_path) not in window.folders_info.text_
     window._job_done((False, f"PPSSPP could not be installed: {tmp_path / 'emulator'} is read-only"))
     assert window.running.text() == f"PPSSPP could not be installed: {private(tmp_path / 'emulator')} is read-only"
@@ -137,9 +137,9 @@ def test_the_apps_own_game_folders(qapp, folders, tmp_path):
     text = window.folders_state.text()
     games, sd = private(tmp_path / "Games" / "PSP"), private(tmp_path / "sd" / "Games" / "PSP")
     assert text == f"<b>{games}</b>, <b>{sd}</b>"                               # what goes there: the info symbol
-    assert window.folders_info.text_ == (f"Drop your games in {games}, .ISO, .CSO or .CHD, folders with an "
-                                         "EBOOT.PBP. A USB drive or an SD card with a Games\\PSP folder is also "
-                                         "checked for content.")
+    assert window.folders_info.text_ == (f"Put your games in {games}. These are .ISO, .CSO or .CHD files, or folders "
+                                         "with an EBOOT.PBP. The app also looks in the Games\\PSP folder of a USB "
+                                         "drive or an SD card.")
     assert str(tmp_path) not in text and "folders" not in window.settings.DEFAULTS
     window.close()
 
@@ -159,7 +159,7 @@ def test_a_chd_is_marked(qapp, folders, tmp_path):
     (tmp_path / "Games" / "PSP" / "Lumines.chd").write_bytes(b"MComprHD")
     window = _window(folders)
     row = [window.table.item(r, 0).text() for r in range(window.table.rowCount())].index("Lumines")
-    assert window.table.item(row, 2).text() == "CHD" and "not looked into" in window.table.item(row, 2).toolTip()
+    assert window.table.item(row, 2).text() == "CHD" and "does not look into" in window.table.item(row, 2).toolTip()
     window.close()
 
 
@@ -450,10 +450,10 @@ def test_start_game_starts_the_chosen_game_directly(qapp, folders):
     assert tabs.tabText(window.start_tab.index) == "Start game" and "without Steam" in tabs.tabToolTip(1)
     window.table.clearSelection()
     window.on_start_game()
-    assert window.running.text() == "Choose a game under Your games first: Start game starts the chosen one."
+    assert window.running.text() == "Choose a game under Your games first. Start game starts the chosen one."
     window.table.selectRow(0)
     window.on_start_game()
-    assert window.running.text() == "Install PPSSPP first: Start game starts the game in it."
+    assert window.running.text() == "Install PPSSPP first. Start game starts the game in it."
     _install(folders["home"])
     window.refresh()
     window.table.selectRow(0)
@@ -614,7 +614,8 @@ def test_clean_up_takes_every_shortcut_of_the_app_out_of_steam(qapp, folders, mo
     assert window.running.text() == "something else"                            # said once
     window.clean_pill.clicked.emit()
     assert closed == [] and window.shortcuts == 3                               # asked first, and the answer was no
-    assert asked[0].startswith("The app takes 3 shortcuts out of Steam.") and "Steam closes for it" in asked[0]
+    assert asked[0].startswith("Take 3 shortcuts of this app out of Steam?")
+    assert "Steam closes for the change" in asked[0]
     answer[0] = MessageBox.Button.Yes
     window.clean_pill.clicked.emit()
     _wait(window, qapp)

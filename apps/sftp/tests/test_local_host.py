@@ -19,11 +19,11 @@ def script(argv: list[str]) -> str:
 def test_status_reads_the_service_and_the_firewall_rule() -> None:
     state = local_host.parse_status("status=1\nstart=3\nrule=True\n")       # as read on the owner's PC, 08-12-2026
     assert state == LocalSshd(installed=True, active=False, enabled=False, firewall_open=True)
-    assert local_host.describe(state) == "sshd is stopped, does not start with Windows."
+    assert local_host.describe(state) == "sshd is stopped. It does not start with Windows."
 
     state = local_host.parse_status("status=4\r\nstart=2\r\nrule=False\r\n")
     assert state == LocalSshd(installed=True, active=True, enabled=True, firewall_open=False)
-    assert local_host.describe(state) == "sshd is running, starts with Windows; the firewall is closed for ssh."
+    assert local_host.describe(state) == "sshd is running. It starts with Windows. The firewall is closed for ssh."
 
     assert local_host.parse_status("status=4\nstart=2\nrule=missing\n").firewall_open is False
     assert local_host.parse_status("status=4\nstart=2\n").firewall_open is None     # the rules were not read
@@ -100,7 +100,7 @@ def test_the_tab_shows_the_local_state_and_its_button(qapp, monkeypatch) -> None
 
     tab._show_local(LocalSshd(installed=True, active=True, enabled=True, firewall_open=True))
     assert tab.local_button.text() == "Stop here" and tab.local_button.isEnabled() and tab.local_button.colored
-    assert tab.local_box.value == "Runs" and tab.local_box.toolTip() == "sshd is running, starts with Windows."
+    assert tab.local_box.value == "Runs" and tab.local_box.toolTip() == "sshd is running. It starts with Windows."
 
     tab._show_local(LocalSshd(installed=False, active=False, enabled=False, firewall_open=None))
     assert not tab.local_button.isEnabled()

@@ -1,3 +1,12 @@
+Changelog: 01-01-2027 18:24:27
+
+Fixed. Some text of the app's wiki chapter, its README, its hover texts and its installer is rewritten in short, plain
+sentences. No label is renamed. Corrected: the installer and the wiki did not say that --purge also removes the app's
+log, and that an uninstall without --purge keeps it. The wiki said that a row shows a dash when Windows does not offer
+its value, but a driver can give the value too. It also named only AMD's graphics driver as the cause when Chip power
+and CPU temp show a dash. The board's GPU driver can report both as well. Nothing the app does has changed. One test
+changed with its text, test_without_amds_driver_the_rows_say_why: it reads the new hover text of NVMe temp.
+
 Changelog: 01-01-2027 15:24:15
 
 Added. The overlay reads the board's GPU driver itself, without the driver's tool `bc250kmd_cli.exe`. The hover text of a row without a reading no longer names that tool.

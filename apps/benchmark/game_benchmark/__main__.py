@@ -20,7 +20,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="game_benchmark", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     parser.add_argument("--driver-logs", nargs=2, metavar=("APP", "FILE"), help="turn the driver's logs on and off as FILE "
-                        "says, while the app with the process id APP runs; the driver test starts this as administrator")
+                        "says, while the app with the process ID APP runs. The driver test starts this as administrator")
     args, qt_args = parser.parse_known_args()
     if args.driver_logs is not None:
         applog.setup(APP_ID, private=True)

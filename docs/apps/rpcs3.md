@@ -7,12 +7,12 @@
 Win RPCS3 Manager plays **PS3 games** on the **AMD BC-250** under Windows with [RPCS3](https://rpcs3.net), an
 open-source PS3 emulator. The app does these things for you:
 
-- It installs the RPCS3 build it was made with.
-- It takes the PS3's firmware.
+- It installs a pinned build of RPCS3, the one chosen for this version of the app.
+- It gives RPCS3 the PS3's firmware.
 - It finds your games.
 
-[**Start game**](#start-game) starts the chosen game. [Win Game Loader](loader.md) lists and starts them too. The app puts
-no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
+[**Start game**](#start-game) starts the game you choose. [Win Game Loader](loader.md) lists and starts your games
+too. The app puts no games in Steam. See [Old shortcuts in Steam](#old-shortcuts-in-steam).
 
 The app sets RPCS3 up for that:
 
@@ -23,7 +23,7 @@ The app sets RPCS3 up for that:
 RPCS3 installs the firmware and the packages itself, without opening its window. RPCS3's own window opens only for
 [RPCS3's settings](#rpcs3s-settings).
 
-RPCS3 decides whether a game runs, and how well. Its [compatibility list](https://rpcs3.net/compatibility) shows
+Whether a game runs, and how well, is up to RPCS3. Its [compatibility list](https://rpcs3.net/compatibility) shows
 what others found.
 
 ## What you need
@@ -36,8 +36,8 @@ what others found.
 - About 145 MB for each RPCS3 build.
 - **Windows 11**. RPCS3 comes as a `.7z` archive, which Windows 11's own `tar` unpacks. The `tar` of Windows 10
   cannot, and **Install** then says so.
-- **Microsoft's Visual C++ runtime**. The app says when its files are missing, with the address of Microsoft's
-  installer.
+- **Microsoft's Visual C++ runtime**. The app tells you when its files are missing. It then gives the address of
+  Microsoft's installer.
 - **ffmpeg**, to [record a game](#record-a-game) or [take a screenshot](#take-a-screenshot). Install it with
   `winget install --id Gyan.FFmpeg`. The app uses the `ffmpeg` it finds on the PATH.
 
@@ -53,34 +53,43 @@ The header has four pills:
 At the right end of the title row are round symbols. Each one shows a state. A symbol is green when all is
 well, and orange when not. Hold the pointer over a symbol to read its state in full.
 
-- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
-- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **RPCN**, a globe, shows the state of RPCS3's online service, see [RPCN](#rpcn)
-- **Info**, an *i*, shows the app's version and the links to RPCS3's release notes and to this wiki on a click
+- **RPCS3**, an arrow into a tray, shows **Ready**, **No games**, **No firmware** or **Not installed**.
+- **Controller**, a gamepad, shows **Controller connected** or **No controller**. The app looks again every few
+  seconds.
+- **RPCN**, a globe, shows the state of RPCS3's online service. See [RPCN](#rpcn).
+- **Info**, an *i*, opens on a click. It shows the app's version, with links to RPCS3's release notes and to this
+  wiki.
 
 The window is black with silver text, whatever theme you choose in the portal.
 
-A game reads the controller that is connected when it starts. So switch your controller on first.
+A game reads the controller that is connected when the game starts. So switch your controller on first.
 
 When the window opens without a controller, a Windows notification says so too. It asks you to switch the controller
 on or wake it. A click on it brings the window to the front.
 
-Under the header is a second row of pills.
-Each pill shows what it is for on top and what it does under it:
+Under the header is a second row of pills. Each pill shows what it is for on top and what it does under it:
 
 - **Games Install**
 - **Games Uninstall**
 - **RPCN Account**. See [RPCN](#rpcn).
 - **Play time**, the time spent in all your games together, as RPCS3 counts it. The tooltip shows each game's time.
-- **Steam Clean up**, only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
+- **Steam Clean up**, which shows only while Steam has [old shortcuts](#old-shortcuts-in-steam) of this app
 
 Your disc games and the firmware go into the app's own folder. See [Where your games go](#where-your-games-go). You
 never choose or browse to a folder for them.
 
-Below the pills are two columns. The first column has five lines: **RPCS3:**, **Firmware:**, **Disc games:**,
-**PKG games:** and **RPCN:**. Each line says in short where that part stands, with more in its tooltip. The second
-column shows the **Installed version:** of RPCS3. Under it, **Recording** and **Screenshot** name the keys of
-[Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot).
+Below the pills are two columns. The first column has five lines:
+
+- **RPCS3:**
+- **Firmware:**
+- **Disc games:**
+- **PKG games:**
+- **RPCN:**
+
+Each line says in short where that part stands. Its tooltip says more.
+
+The second column shows the **Installed version:** of RPCS3. Under it, **Recording** and **Screenshot** name the keys
+of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot).
 
 Then comes a row of five tabs:
 
@@ -97,22 +106,23 @@ The state lines say this:
 - **RPCS3** says **Not installed. Install it with the Install button.** or **Installed. Uninstall with the
   Uninstall button.**
     - The version box in the header shows the version installed.
-    - The tooltip says which build is installed, or what Install takes. It also says when a newer RPCS3 is out.
+    - The tooltip says which build you have, or which build **Install** downloads. It also says when a newer RPCS3 is
+      out.
     - When another build is in use, the tooltip and the log say so. **RPCS3 Install** then puts the app's own build
       back in use.
     - **RPCS3 Install** downloads RPCS3 from GitHub, about 36 MB. The app checks it against its checksum before it
       installs it.
-    - **RPCS3 Uninstall** removes RPCS3 again. RPCS3's own folder stays, with the firmware, your saves, settings and
-      installed games. While RPCS3 runs, the app asks you to close it first.
+    - **RPCS3 Uninstall** removes every installed build of RPCS3. RPCS3's own folder stays, with the firmware, your
+      saves, settings and installed games. While RPCS3 runs, the app asks you to close it first.
 - **Firmware** says **Uninstalled.**, or shows the version RPCS3 has and nothing else, such as **4.93**.
     - The folder's path is in the tooltip.
     - The **i** beside it says where the firmware comes from.
     - Put the `PS3UPDAT.PUP` you downloaded in `Games\PS3\Firmware` in your user folder. Once RPCS3 is installed,
       the app gives it to RPCS3 by itself, when the window opens and on **Refresh**.
-    - RPCS3 installs it without opening its window. The line under the tabs says when it is done. The Firmware line
-      then shows the new version.
-    - The app leaves a file alone when RPCS3 has its version already. It also leaves a file alone that RPCS3
-      refused, until the file changes.
+    - RPCS3 installs it without opening its window. The line under the tabs says when RPCS3 has finished. The Firmware
+      line then shows the new version.
+    - The app leaves a file alone when RPCS3 has its version already. It also leaves alone a file that RPCS3 refused,
+      until that file changes.
     - The app does not give RPCS3 a firmware older than the one installed.
     - The file stays in the folder.
 - The **Disc games** line shows where the app looks for disc games. These are `Games\PS3` in your user folder and a
@@ -120,12 +130,12 @@ The state lines say this:
     - The count is in the tooltip.
     - The **i** beside it says what goes there.
     - Each game goes in a folder of its own. The app also finds games in subfolders, up to five folders deep.
-- The **PKG games** line shows RPCS3's games folder, `dev_hdd0/game/` within RPCS3's own folder, while a game is
-  installed in it. While none is, it shows **—**.
+- The **PKG games** line shows RPCS3's games folder, `dev_hdd0/game/` within RPCS3's own folder, while it holds an
+  installed game. Without one, the line shows **—**.
     - The whole path and the count are in the tooltip.
     - **Games Install** asks for the folder with your `.pkg` files. RPCS3 then installs them without opening its
       window.
-    - First RPCS3 copies the license of a PSN game into RPCS3's own folder. That is a `.rap` or `.edat` file beside
+    - First RPCS3 copies the license of a PSN game into its own folder. The license is a `.rap` or `.edat` file beside
       the packages.
     - Then RPCS3 installs each package, a game's update last. An update needs its game installed first.
     - RPCS3 starts once per file, and a large package takes minutes.
@@ -136,23 +146,23 @@ The state lines say this:
 ### Versions
 
 The version box in the header is a pill. A click opens the list of the RPCS3 builds you installed. A check mark shows
-the one in use. Pick another build to put it in use. A game starts in whichever build is in use. Every build
-shares RPCS3's own folder, with the firmware, saves, settings and installed games.
+the one in use. Pick another build to put it in use. A game always starts in the build in use. Every build shares
+RPCS3's own folder, with the firmware, saves, settings and installed games.
 
 **Manage versions…** under the list opens the version manager. It has two parts:
 
 - **Installed** lists every build in the app's folder.
     - A check mark shows the one in use.
-    - The one this version of the app installs is marked **Tested**.
+    - The list marks the build that this version of the app installs as **Tested**.
     - **Use** puts the chosen build in use.
     - **Delete** removes it. You cannot delete the one in use.
-    - **Add** (**Custom build**) takes an RPCS3 archive of your own, a `.7z` as RPCS3's Windows builds come. The app
-      does not check it.
+    - **Add** (**Custom build**) takes an RPCS3 archive of your own. It is a `.7z`, like RPCS3's own Windows builds.
+      The app does not check it.
 - **Download** gets another build from GitHub.
     - **Refresh** asks GitHub which builds there are. It lists RPCS3's newest Windows build only. GitHub lists
       RPCS3's thousands of builds by name, not by date.
-    - **Download** fetches the chosen build. It checks it against the SHA-256 GitHub publishes for it, and puts it
-      beside the others.
+    - **Download** fetches the chosen build and checks it against the SHA-256 that GitHub publishes for it. The build
+      then sits beside the others.
     - **Use** then puts it in use.
 
 To go back to the app's own build, pick it in the version pill's list. You can also press **RPCS3 Install**. When the
@@ -163,7 +173,8 @@ beside the folders names the build in use.
 
 ### Where your games go
 
-The app has folders of its own, which it makes when it opens. You never choose or browse to a folder for them.
+The app has folders of its own. It makes the ones in your user folder when it opens. You never choose or browse to a
+folder for them.
 
 - `Games\PS3` in your user folder holds your disc games, each in a folder of its own. They then show on **Your
   games**.
@@ -196,19 +207,19 @@ The table has three kinds of games:
 - **Disc games** in the game folders, each in a folder of its own, as copied from the disc. That is `PS3_DISC.SFB`
   and the `PS3_GAME` folder. RPCS3 does not start a disc game without its `PS3_DISC.SFB`. The table then shows its
   folder in orange.
-- **Disc games RPCS3 knows**: those it started before, wherever they are.
-- **Installed games**: games installed from a package, in RPCS3's `dev_hdd0\game`.
+- **Disc games RPCS3 knows**. RPCS3 started these before, wherever they are.
+- **Installed games**. These come from a package, and are in RPCS3's `dev_hdd0\game`.
 
-**Exit RPCS3**, the first button under the games, closes RPCS3 from the app. Use it when the line under the tabs
-asks you to close RPCS3 first. The button is on only while RPCS3 runs. A click ends RPCS3 at once, with no question.
-A game that is running ends without saving.
+**Exit RPCS3**, the first button under the games, closes RPCS3 from the app. Use it when the line under the tabs asks
+you to close RPCS3 first. You can click it only while RPCS3 runs. A click ends RPCS3 at once, with no question. A game
+that is running ends without saving.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk.
 
-1. A window first lists what would go, a row each with its size. For a disc game, that is its folder and its update
-   in RPCS3's games folder. For a package game, it is the game's folder there. The game's old shortcut in Steam
-   is in the list too, when there is one.
-2. Every row is checked. Uncheck what you want to keep.
+1. A window first lists what it will delete. Each part has a row, and a folder's row shows its size. For a disc game,
+   the list has its folder and its update in RPCS3's games folder. For a package game, it has the game's folder there.
+   The game's old shortcut in Steam is in the list too, when there is one.
+2. Every row starts checked. Uncheck what you want to keep.
 3. Press **Delete marked**. **Cancel** deletes nothing.
 
 The saves and the licenses stay. The app will not delete a game at the top of a drive, or one in a folder that
@@ -221,10 +232,11 @@ The **i** under the list says in short what **Start game** and **Screen setting*
 Earlier versions of the app put games in Steam. [Win Game Loader](loader.md) does that work now, so the app adds nothing
 to Steam anymore. The shortcuts it made before keep working until you take them out.
 
-While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** is there. It asks
-first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other shortcuts
-in Steam. Steam keeps these files in memory. So Steam closes for the change, and starts again in the background when it
-was running.
+While Steam has such shortcuts, the line under the tabs says how many, and the pill **Steam Clean up** shows. It asks
+first. Then it takes out every shortcut this app made, with its pictures. Your games stay, and so do all other
+shortcuts in Steam.
+
+Steam keeps these files in memory. So a running Steam closes for the change and then starts again.
 
 #### Screen setting
 
@@ -237,14 +249,14 @@ was running.
 RPCS3 keeps the choice in the game's own settings. That is the file RPCS3's own window writes for a game's custom
 configuration. The app changes its two lines and leaves the rest.
 
-The app writes the choice the moment you change it, while RPCS3 does not run. RPCS3 writes its own settings when it
-closes, over any change made meanwhile.
+The app writes the choice the moment you change it, but only while RPCS3 is closed. A running RPCS3 writes its own
+settings when it closes. That would undo any change made meanwhile.
 
 #### Start game
 
-The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
-directly in RPCS3. It starts full screen in the [play mode](#the-play-mode), as [Win Game Loader](loader.md) starts it.
-On the controller, **Share + Options** together open RPCS3's own menu with **Exit Game**. See
+The **Start game** tab, beside **Your games**, is a button. Choose a game in the table and click it. The game starts
+directly in RPCS3. It starts full screen in the [play mode](#the-play-mode), as [Win Game Loader](loader.md) starts
+it. On the controller, **Share + Options** together open RPCS3's own menu with **Exit Game**. See
 [Controllers](#controllers).
 
 The line under the tabs says **Starting…** until RPCS3 runs. When RPCS3 does not run within 30 seconds, the line
@@ -260,21 +272,21 @@ managers have the same keys.
 - The video goes to your **Videos** folder, where Windows keeps it.
 - Its name is the game's title with the date and the time, such as `Demon's Souls 07-12-2026 21.14.05.mkv`.
 - The sound is what your default sound output plays. Other programs' sound is in the video too.
-- The recording stops by itself when the game ends, and the video is saved.
+- The recording stops by itself when the game ends, and the app saves the video.
 
 A notice over the game says when a recording starts or is saved, and what went wrong. The app's log has the same
 lines. A recording needs [ffmpeg](#what-you-need). Without it, Alt+F8 says so.
 
-Start the game from Win Game Loader or with **Start game**. A game that RPCS3 opened from its own window cannot be
-recorded.
+Start the game from Win Game Loader or with **Start game**. The keys cannot record a game that you start from RPCS3's
+own window.
 
 #### Take a screenshot
 
-**Alt+F11** saves a picture of the game that runs in your **Pictures** folder, named as a video is. It works with or
-without a recording.
+**Alt+F11** saves a picture of the game in your **Pictures** folder. It gets the same kind of name as a video. The key
+works with or without a recording.
 
-**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice says so when the last
-one is saved.
+**Alt+F7** saves ten pictures in a row, three a second. Their names end in 01 to 10. A notice tells you when the app
+has saved the last one.
 
 ### RPCS3's settings
 
@@ -292,7 +304,7 @@ The app sets these by itself, before RPCS3's window first opens:
 - RPCS3's dark style when the suite's theme is dark. The welcome dialog would have offered it.
 - Player 1 on your controller. See [Controllers](#controllers).
 
-What the app set up goes to the log.
+The log says what the app set up.
 
 RPCS3's Settings may open with a `config.yml` that another build of RPCS3 wrote. RPCS3 then asks **Remove obsolete
 settings?**, because the two builds know different settings. Answer **Yes** to let RPCS3 tidy its file for the
@@ -312,7 +324,8 @@ the tab shows:
 
 Select a save to see its picture and what the game says is in it.
 
-- **Export…** writes the selected saves to one `.zip`, each as its folder. You can keep the file or share it.
+- **Export…** writes the selected saves to one `.zip`. Each save keeps its own folder in it. You can keep the file or
+  share it.
 - **Import…** puts the saves from a `.zip` there. A `.zip` exported here goes back as it is. A `.zip` with a save's
   files at the top goes in under the `.zip`'s own name. The app asks before it replaces a save that is there already.
 - **Delete…** deletes the selected saves after the app asks. A deleted save is gone. Export it first to keep a copy.
@@ -321,23 +334,37 @@ The app imports and deletes nothing while RPCS3 runs. Close RPCS3 first.
 
 ### View logs
 
-This tab shows everything the app said and did, with the time. The log holds these things:
+This tab shows everything the app said and did, with the time. The log holds, among other things:
 
 - RPCS3 installed or removed
 - what the app set up in RPCS3
 - each game the play mode starts
 - the firmware
-- the packages, with what each package came to. RPCS3's own log says that.
+- the packages, with the result of each one from RPCS3's own log
 - every change to Steam
 - every error
 
-Every line has the same form: the time, `Logwatch`, the level, the app, the kind of line and the text. The kind is ACTION
-(what you pressed), CHANGE (a setting) or RESULT (what came of it).
+Every line has the same parts, in this order:
 
-The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\win-rpcs3.log`. The file turns over at 1 MB.
-The app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs
-tab. It also removes the three older files. The log holds what the app did. It holds nothing
-personal. Every line writes your user folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
+- the time
+- `Logwatch`
+- the level
+- the app
+- the kind of line
+- the text
+
+These are the kinds:
+
+- START, when the app starts
+- ACTION, what you pressed
+- CHANGE, a setting
+- RESULT, what came of it
+- END, when the app closes
+
+The same lines are in `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\win-rpcs3.log`. The file turns over at 1 MB. The
+app keeps the three older files. **Clear logs**, the tab beside View logs, empties the file and the View logs tab. It
+also removes the three older files. The log holds what the app did, and nothing personal. Every line writes your user
+folders as `%USERPROFILE%`, `%APPDATA%` and `%LOCALAPPDATA%`.
 
 Two buttons sit above the log. **Win RPCS3 Manager** shows the app's own log. **RPCS3** shows what RPCS3 wrote
 while the last games ran. The [play mode](#the-play-mode) writes it to
@@ -353,8 +380,8 @@ Each game's part opens with these lines, written before the game starts:
 - the computer's name, its board and its BIOS
 - the processor, its threads and the version of Windows
 - the game and where it is
-- each controller, or a warning that none is connected
-- whether Steam started the game, with what it passed on about controllers
+- each controller, or a warning that there is none
+- whether Steam started the game, and what Steam passed on about controllers
 - each monitor with its graphics card and its mode, such as 1920x1080 at 60 Hz
 - the memory and page file left
 
@@ -366,16 +393,18 @@ It ends with these lines:
 - from Windows' event logs, a display driver that stopped and recovered, memory that ran low, or a crash of
   RPCS3 while the game ran
 
-A line RPCS3 writes is an ERROR when it starts with error or tells of a crash. A line is a WARNING when it starts
-with warning or tells of something that failed. A game can be ended together with the play mode that logs it. The
-next start then says so first, with what the event logs have from that start on.
+A line RPCS3 writes is an ERROR when it starts with error or tells of a crash. A line is a WARNING when it starts with
+warning or tells of something that failed.
+
+A game can be ended together with the play mode that logs it. The next start then says so first, with what the event
+logs have from the time that game started.
 
 ## RPCN
 
-RPCN is RPCS3's online service. It offers online play, friends and scores, in the games RPCS3 supports online. RPCS3
-signs in by itself when a game starts, once it knows your account. **RPCN Account** opens a window for it:
+RPCN is RPCS3's online service. It offers online play, friends and scores in the games it supports. RPCS3 signs in by
+itself when a game starts, once it knows your account. **RPCN Account** opens a window for it:
 
-- **Server**: the RPCN server. That is `np.rpcs3.net`, RPCS3's own, unless you use another one.
+- **Server**: the RPCN server. It is `np.rpcs3.net`, RPCS3's own, unless you fill in another one.
 - **RPCN name** and **Password**: your account.
     - The name has 3 to 16 letters, digits, `-` or `_`.
     - The name is case-sensitive when you sign in.
@@ -401,7 +430,7 @@ shows RPCN's state. Its tooltip says the state in full:
 
 While RPCS3 runs, it shows whether RPCS3 signed in, as its log says. Otherwise, it shows whether the server answers.
 
-The app keeps and sends the password as RPCS3 does, scrambled and never as you typed it. The app sends the email
+The app keeps and sends your password scrambled, as RPCS3 does, and never as you typed it. The app sends the email
 address to the server once, and does not keep it.
 
 ## The play mode
@@ -425,8 +454,8 @@ shows no window of the app.
 RPCS3 has no stable releases. It publishes a new build for almost every change. Now and then it marks one with a
 version number. Each version of the app holds one build, the one **RPCS3 Install** puts in.
 
-When the window opens, the app asks GitHub for RPCS3's newest version number. When that one is newer, the RPCS3
-line's tooltip and the log say so, with a link to what is new. The app does not install it by itself, but the
+When the window opens, the app asks GitHub for RPCS3's newest version number. When that one is newer, the RPCS3 line's
+tooltip and the log say so. They give the address of what is new. The app does not install it by itself, but the
 [version manager](#versions) can.
 
 A newer RPCS3 comes with a newer version of the app. After you update the app, the tooltip and the log say so, and
@@ -440,9 +469,10 @@ there, the RPCS3 line's tooltip says that RPCS3 updated itself. **RPCS3 Install*
 
 ### RPCS3's own folder
 
-RPCS3 on Windows keeps its settings, firmware and saves beside its program. The variable `RPCS3_CONFIG_DIR` can name
-another folder. So the app gives RPCS3 that variable each time it starts RPCS3. Every build then shares
-`%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\RPCS3`, with the firmware, saves, settings and installed games.
+RPCS3 on Windows keeps its settings, firmware and saves beside its program. The environment variable
+`RPCS3_CONFIG_DIR` can name another folder. So the app sets that variable for RPCS3 each time it starts RPCS3. Every
+build then shares `%LOCALAPPDATA%\bc250-windows-suite\win-rpcs3\RPCS3`, with the firmware, saves, settings and
+installed games.
 
 Only RPCS3 gets the variable. Steam never sees it.
 
@@ -454,18 +484,18 @@ there. Its own log is `log\RPCS3.log` there, and its shader cache is in `cache`.
 RPCS3 only reads a controller that its pad settings name. Until they name one, it plays with the keyboard. So the app
 writes them:
 
-- Player 1 is on the controller connected. A second one is player 2.
+- Player 1 is on the first controller. A second controller is player 2.
 - They go through RPCS3's SDL controller setting, with RPCS3's own button layout for it. So Cross is the bottom face
   button.
 - **Share + Options** together, or the Guide button, open RPCS3's own menu in the game, with **Exit Game** in it.
 
-RPCS3 has no button chord that quits a game outright. That menu is its way out on the controller, beside the play
-mode's **View**, **LB** and **RB**.
+RPCS3 has no button combination that quits a game outright. That menu is its way out on the controller, beside the
+play mode's **View**, **LB** and **RB**.
 
-RPCS3 knows a controller by the name SDL gives it. So the app asks SDL for the names whenever the controllers
-connected change. The app reads them through pygame-ce, with SDL2. RPCS3 has SDL3 built in. Both name the
-PlayStation, XBOX and Switch Pro controllers the same. SDL3 names a few newer models otherwise. For those, set the
-controller in RPCS3's own **Pads** settings.
+RPCS3 knows a controller by the name SDL gives it. So the app asks SDL for the names whenever a controller comes or
+goes. The app reads them through pygame-ce, with SDL2. RPCS3 has SDL3 built in. Both name the PlayStation, XBOX and
+Switch Pro controllers the same. SDL3 has other names for a few newer models. For those, set the controller in RPCS3's
+own **Pads** settings.
 
 The log says which player went on which name. Once you save RPCS3's own **Pads** settings in its window, that file is
 RPCS3's. The app then leaves it alone.
@@ -475,20 +505,22 @@ This RPCS3 build looks for a controller that comes back by its name and its seri
 
 ### Recording
 
-The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`, which needs no administrator. A key that another
-program holds stays with that program. The app's log then says which key does nothing. The app finds RPCS3's window
-by RPCS3's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264` encodes
-it there. So a recording takes no memory of the graphics card. The sound comes from Windows' own loopback of the
-default sound output. What ffmpeg says goes to `recording.log` beside the app's log.
+The play mode holds Alt+F7 to Alt+F11 with Windows' `RegisterHotKey`. That needs no administrator. A key that another
+program holds stays with that program. The app's log then says which key does nothing. The app finds RPCS3's window by
+RPCS3's process, on any monitor. ffmpeg's `gdigrab` copies its picture with the processor, and `libx264` encodes it
+there. So a recording takes no memory of the graphics card.
+
+The sound comes from Windows' own loopback of the default sound output. What ffmpeg says goes to `recording.log`
+beside the app's log.
 
 [Recording and screenshots](recording.md) has the keys, what the video holds and how it works, for every game
 manager.
 
 ### A game that is gone
 
-A game may be no longer there, because it was deleted, moved or is on a drive that is not in. An old shortcut in Steam
-then does not start RPCS3. A window says which file is missing and what to do. The window closes by itself, so Steam sees
-the game end.
+A game may no longer be there. It was deleted, renamed or moved, or its drive is not in. An old shortcut in Steam then
+does not start RPCS3. A window says which file is missing and what to do. The window closes by itself after a minute,
+so Steam sees the game end.
 
 ## What goes where
 
@@ -515,7 +547,10 @@ the game end.
 
 RPCS3 can keep its drives elsewhere, in its **Configuration > Virtual File System**. The app reads where they are.
 
-Nothing goes in the registry. The app only reads Steam's folder there.
+Nothing goes in the registry. The app only reads these things there:
+
+- Steam's folder
+- for the emulator log, the board, its BIOS, the processor and the monitors
 
 ## Install and remove
 
@@ -538,8 +573,11 @@ powershell -ExecutionPolicy Bypass -File install.ps1 --uninstall --purge      # 
 ```
 
 Removing the app also removes the RPCS3 it installed. RPCS3's own folder always stays, with the firmware, your saves,
-settings and installed games. Your games stay too. Win Game Loader then no longer starts your PS3
-games. Old shortcuts in Steam no longer start either. So press **Steam Clean up** first when it is there.
+settings and installed games. Your games stay too. Without `--purge`, the app's settings, the covers and all the logs
+stay. `--purge` removes them too.
+
+Without the app, Win Game Loader no longer starts your PS3 games. Old shortcuts in Steam no longer start them either.
+So press **Steam Clean up** first when it is there.
 
 ## Disclaimer
 
@@ -560,4 +598,5 @@ compatible. All other product names, trademarks and company names remain the pro
 
 ## License
 
-GPL-3.0-or-later. RPCS3 is a separate program under its own license (GPL-2.0), downloaded from its own release.
+GPL-3.0-or-later. RPCS3 is a separate program under its own license (GPL-2.0). The app downloads it from RPCS3's own
+releases.

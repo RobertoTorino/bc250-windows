@@ -71,8 +71,8 @@ def test_five_seconds_end_the_game_and_fifteen_restart_the_board(tmp_path):
     assert board.acts == ["rumble 1", "end"]                    # once, however long it is held
     board.run(2)
     assert board.acts == ["rumble 1", "end", "rumble 2", "keep", "restart"]
-    assert [line for line in board.said if "rumble" in line] == ["Held for 5.0 s: one rumble.",
-                                                                 "Held for 15.0 s: two rumbles."]
+    assert [line for line in board.said if "rumble" in line] == ["Held for 5.0 s. One rumble.",
+                                                                 "Held for 15.0 s. Two rumbles."]
     board.run(20)
     assert board.acts.count("restart") == 1
 

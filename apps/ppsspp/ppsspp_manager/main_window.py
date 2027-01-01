@@ -51,11 +51,11 @@ from .saves_page import SavesPage
 from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/ppsspp/"
-CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. When Steam runs, it closes for it and "
-             "starts again")
-START_TIP = "Start the game chosen under Your games directly, without Steam"
+CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. If Steam runs, it closes for the "
+             "change and starts again")
+START_TIP = "Start the game you chose under Your games. It starts directly, without Steam"
 EXIT_TIP = "End PPSSPP at once, with no question. A game that is running ends without saving"
-CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
+CLEAR_TIP = "Empty the log that View logs shows, and remove the older files beside it"
 KINDS = {"iso": "ISO", "cso": "CSO", "chd": "CHD", "pbp": "Memory Stick"}
 GAME, SERIAL, KIND, FILE, SCREEN = range(5)          # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
@@ -185,8 +185,8 @@ class MainWindow(QMainWindow):
         self.install_pill = style.action_pill("PPSSPP", "Install", f"Download PPSSPP {emulator.VERSION} from GitHub "
                                                                    f"(about {emulator.SIZE_MB} MB) and check it")
         self.install_pill.clicked.connect(self.on_install)
-        self.remove_pill = style.action_pill("PPSSPP", "Uninstall", "Remove the installed PPSSPP. Its own folder "
-                                                                    "with your saves and settings stays")
+        self.remove_pill = style.action_pill("PPSSPP", "Uninstall", "Remove every installed build of PPSSPP. Its "
+                                                                    "own folder with your saves and settings stays")
         self.remove_pill.clicked.connect(self.on_remove)
         self.rename_pill = style.action_pill("Games", "Rename", "Rename the ISO and CSO images after their "
                                                                 "PARAM.SFO. You choose a naming template with "
@@ -272,8 +272,8 @@ class MainWindow(QMainWindow):
         self.exit_button.clicked.connect(self.on_exit_ppsspp)
         self.show_exit()
         self.ppsspp_button = QPushButton("PPSSPP settings")
-        self.ppsspp_button.setToolTip("Open PPSSPP's own window with its settings, the controllers and its game "
-                                      "list")
+        self.ppsspp_button.setToolTip("Open PPSSPP's own window. It has the settings, the controllers and its "
+                                      "game list")
         self.ppsspp_button.clicked.connect(self.on_open_ppsspp)
         buttons = QHBoxLayout()
         # What Start game and Screen setting do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
@@ -408,8 +408,8 @@ class MainWindow(QMainWindow):
                                        "it when it starts.")
         else:
             self.controller.set_status("No controller", "warn",
-                                       "No controller is connected. Switch it on, or wake it, before you start a "
-                                       "game.")
+                                       "No controller is connected. Switch your controller on, or wake it, before you "
+                                       "start a game.")
             if first:           # said on the desktop too (owner, 28-11-2026)
                 self.notify_desktop(APP_NAME, "No controller connected",
                                     "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
@@ -458,8 +458,8 @@ class MainWindow(QMainWindow):
         if not self.version:
             self.emulator_state.setText(NOT_INSTALLED)
             self.emulator_box.set_value("—")
-            tip = (f"Install downloads PPSSPP {pinned}, the release this version of the app installs, and checks it "
-                   "before installing it.")
+            tip = (f"Install downloads PPSSPP {pinned}, the release this version of the app installs. The app checks "
+                   "the file before it installs it.")
         else:
             self.emulator_state.setText(INSTALLED)
             self.emulator_box.set_value(self.version)
@@ -481,11 +481,11 @@ class MainWindow(QMainWindow):
         # The app's own folders (owner, 03-11-2026): the home folder's, and a removable drive's when it has one.
         where = ", ".join(f"<b>{escape(private(f))}</b>" for f in self.folders)
         self.folders_state.setText(where)
-        self.folders_info.set_text(f"Drop your games in {escape(private(self.user_home / library.GAMES_HOME))}, .ISO, "
-                                   ".CSO or .CHD, folders with an EBOOT.PBP. A USB drive or an SD card with a "
-                                   "Games\\PSP folder is also checked for content.")
+        self.folders_info.set_text(f"Put your games in {escape(private(self.user_home / library.GAMES_HOME))}. These are "
+                                   ".ISO, .CSO or .CHD files, or folders with an EBOOT.PBP. The app also looks in the "
+                                   "Games\\PSP folder of a USB drive or an SD card.")
         self.folders_state.setToolTip("\n".join(private(f) for f in self.folders)
-                                      + f"\n{len(installed(self.game_dir))} game(s) on PPSSPP's memory stick, "
+                                      + f"\nGames on PPSSPP's memory stick: {len(installed(self.game_dir))}, in "
                                       f"{private(self.game_dir)}.")
         self.clean_pill.setVisible(self.shortcuts > 0)
         self._show_play_time()
@@ -518,7 +518,7 @@ class MainWindow(QMainWindow):
                 self.table.setItem(row, column, QTableWidgetItem(text))
             self.table.setCellWidget(row, SCREEN, self._screen_box(game))
             if game.kind == "chd":
-                self.table.item(row, KIND).setToolTip("A CHD is not looked into. The name is the file's.")
+                self.table.item(row, KIND).setToolTip("The app does not look into a CHD. The name is the file's.")
         self.table.blockSignals(False)
         self._update_buttons()
 
@@ -637,10 +637,10 @@ class MainWindow(QMainWindow):
         if self.ppsspp_running():                     # Windows keeps the files of a program that runs
             self.say("PPSSPP is running. Close it first, then remove it.", ok=False)
             return
-        text = ("Remove the installed PPSSPP, every build of it?\n\nIts own folder, with your saves, settings and "
-                "memory stick games, stays.")
+        text = ("Remove every installed build of PPSSPP?\n\nIts own folder stays, with your saves, settings and "
+                "memory stick games.")
         if self.in_steam:
-            text += "\nThe games in Steam no longer start until it is installed again."
+            text += "\nThe old shortcuts in Steam do not start a game until you install PPSSPP again."
         if self._ask("Remove", text):
             emulator.remove(self.home)
             self.refresh()
@@ -734,13 +734,13 @@ class MainWindow(QMainWindow):
         once PPSSPP does."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            self.say("Choose a game under Your games first. Start game starts the chosen one.", ok=False)
             return
         if self.worker.running:
-            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            self.say("The app is still busy. Wait until it finishes, then start the game.", ok=False)
             return
         if not self.version:
-            self.say("Install PPSSPP first: Start game starts the game in it.", ok=False)
+            self.say("Install PPSSPP first. Start game starts the game in it.", ok=False)
             return
         if self.ppsspp_running():
             self.say(RUNNING_START, ok=False)
@@ -767,9 +767,9 @@ class MainWindow(QMainWindow):
         if self.steam_dir is None or not self.shortcuts or self.worker.running:
             return
         count = _several(self.shortcuts)
-        text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
+        text = f"Take {count} of this app out of Steam?\n\nYour games stay, and Win Game Loader starts them."
         if self.steam_running():
-            text += "\n\nSteam closes for it and starts again in the background."
+            text += "\nSteam closes for the change and starts again."
         if not self._ask("Clean up Steam", text):
             return
         folder, closed = self.steam_dir, self.steam_closed
@@ -779,7 +779,7 @@ class MainWindow(QMainWindow):
                 restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
                 return False, f"Steam was not changed: {error}"
-            again = " Steam was closed for it and starts again in the background." if restarted else ""
+            again = " Steam closed for the change and starts again." if restarted else ""
             return True, f"{count} taken out of Steam.{again}"
         self._start("Taking the shortcuts out of Steam…", job)
 

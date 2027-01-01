@@ -149,7 +149,7 @@ def test_news_that_cannot_be_loaded(window, qapp, tmp_path):
     window.open_page(NEWS)
     wait(qapp, window.news_worker)
     said = window.message.text()
-    assert said.startswith("Could not load announcements.") and said.endswith("Refresh tries again.")
+    assert said.startswith("Could not load announcements.") and said.endswith("arrows tries again.")
     assert window.refresh_symbol.isEnabled() and window.news_table.rowCount() == 0
     window.feed_url = (FIXTURES / "feed.xml").resolve().as_uri()
     window.refresh_symbol.click()

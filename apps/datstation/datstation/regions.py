@@ -28,15 +28,18 @@ PS5_INTRO = """\
 • PPSA: Title ID used for Western releases and digital content
 • ELJM: Japan physical retail
 • ECAS / ELAS: Asia physical retail
-The full code matters more than just the prefix because one PPSA family can still map to different regional builds.
+The full code matters more than just the prefix. One PPSA family can still map to different regional builds.
 
-PPSA is broader than a simple single-region label. PPSA is the common PS5 title family for North/South American or \
-European disc games and digital media, while Japanese physical games use ELJM and Asian physical games use ECAS or \
-ELAS.
+PPSA is broader than a simple label for one region. It is the common PS5 title family for disc games from North \
+America, South America and Europe, and for digital media. Japanese physical games use ELJM. Asian physical games use \
+ECAS or ELAS.
 
-A good example is the PS5 region guide for Cyberpunk 2077: it shows multiple different regional box codes all still \
-beginning with PPSA, such as PPSA-03974 for the Americas, PPSA-04027 for Europe/Africa/Middle East, PPSA-04028 for \
-Asia, PPSA-04029 for Europe/Oceania and Korea, and PPSA-04026 for Japan."""
+A good example is the PS5 region guide for Cyberpunk 2077. It shows several regional box codes that all begin with PPSA:
+• PPSA-03974: the Americas
+• PPSA-04027: Europe/Africa/Middle East
+• PPSA-04028: Asia
+• PPSA-04029: Europe/Oceania and Korea
+• PPSA-04026: Japan"""
 
 PS4_FOOTER = "A: Avatar | T: Theme | S: Social"
 
@@ -48,7 +51,7 @@ PS3_INTRO = """\
 • NPIA: Internal ID (PlayStation Home)"""
 
 PS2_INTRO = """\
-PS2 keeps the same serial-style family as PS1
+PS2 keeps the same serial-style family as PS1.
 • S: Sony
 • C: Sony / first-party | L: Licensed / third-party
 • P: Japan | U: America | E: Europe | K: Korea
@@ -61,15 +64,15 @@ PS1_INTRO = """\
 • SCxx: first-party, SLxx: third-party"""
 
 PS1_FOOTER = """\
-The PS1/PS2 mapping above follows Sony’s long–running product–code pattern.
-Hardware region codes are recognized by the last digit of the PlayStation model number:
-0: Japan (Japanese boot ROM, NTSC:J region, NTSC Video, 100 V PSU).
-1: USA/Canada (English boot ROM, NTSC:U/C region, NTSC Video, 120 V PSU).
-2: Europe/Australia/PAL region (English boot ROM, PAL region, PAL Video, 220-240 V PSU).
-2A: Australia (bundled specifically with an Australian mains cord and composite RCA cable).
-2B: United Kingdom and Ireland (bundled with a BS 1363 mains cord and RF modulator hook-ups).
+The PS1 and PS2 codes above follow Sony’s long-running product code pattern.
+The last digit of the PlayStation model number shows the hardware region:
+0: Japan. Japanese boot ROM, NTSC:J region, NTSC Video, 100 V PSU.
+1: USA/Canada. English boot ROM, NTSC:U/C region, NTSC Video, 120 V PSU.
+2: Europe/Australia/PAL region. English boot ROM, PAL region, PAL Video, 220-240 V PSU.
+2A: Australia. Bundled specifically with an Australian mains cord and composite RCA cable.
+2B: United Kingdom and Ireland. Bundled with a BS 1363 mains cord and RF modulator hook-ups.
 2C: All other standard PAL European nations.
-3: Asia (English boot ROM, NTSC:J region, NTSC video, Wide range 110-240 V PSU)."""
+3: Asia. English boot ROM, NTSC:J region, NTSC video, wide range 110-240 V PSU."""
 
 PS1_PS2_ROWS = (("SCPS", "Japan", "First-Party"), ("SLPS", "Japan", "Third-Party"),
                 ("SCUS", "USA", "First-Party"), ("SLUS", "USA", "Third-Party"),

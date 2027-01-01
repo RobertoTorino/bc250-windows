@@ -116,7 +116,7 @@ function Cygwin-Package { param([string]$Ini, [string]$Name)
     File = $StressNgFiles[$Name] } }
 
 function Install-StressNg {
-  $w = On-Path 'stress-ng'; if ($w) { Say "stress-ng is on PATH already, not installed by this script: $w"; return }
+  $w = On-Path 'stress-ng'; if ($w) { Say "stress-ng is on PATH already: $w. This script did not install that one and leaves it alone."; return }
   if (-not (Test-Path $Tar)) { throw "Windows' tar.exe is not in $(Split-Path $Tar), so Cygwin's packages can't be unpacked." }
   $t = New-Temp
   try { $ini = Join-Path $t 'setup.ini'
@@ -151,7 +151,7 @@ function Prime95-Latest {
   [pscustomobject]@{ Url = $url; Name = $url.Substring($url.LastIndexOf('/') + 1); Sha = $sha.Groups[2].Value } }
 
 function Install-Prime95 {
-  $w = On-Path 'prime95'; if ($w) { Say "Prime95 is on PATH already, not installed by this script: $w"; return }
+  $w = On-Path 'prime95'; if ($w) { Say "Prime95 is on PATH already: $w. This script did not install that one and leaves it alone."; return }
   $a = Prime95-Latest
   if ($a) { Say "The release on mersenne.org's download page: $($a.Name)" }
   else { $a = $P95Known; Warn "Could not read $P95Page. Using the release this script knows: $($a.Name)" }
@@ -189,7 +189,7 @@ function Install-Vulkaninfo {
 
 if ($All) { $Bins = $true; $SpeedTest = $true; $StressNg = $true; $Prime95 = $true; $Vulkaninfo = $true }
 if (-not ($Bins -or $SpeedTest -or $StressNg -or $Prime95 -or $Vulkaninfo)) {
-  Say "Binaries: memtest_vulkan, vkpeak and PresentMon, the latest GitHub releases, into $ToolsDir"
+  Say "Binaries: the latest GitHub releases of memtest_vulkan, vkpeak and PresentMon, into $ToolsDir"
   Write-Host '    memtest_vulkan: GPU load and a VRAM error check in test 41'
   Write-Host '    vkpeak: GPU score in test 42, GPU load in test 41 when memtest_vulkan is missing'
   Write-Host '    PresentMon: the frame rate of a game, on Board Test''s Games page'

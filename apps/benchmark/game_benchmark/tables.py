@@ -131,7 +131,7 @@ class PreviousPage(QWidget):
         self.heading = heading("Previous series", InfoButton(
             "Every series of the chosen game. Choose one to see its runs and its board below. A click on a column sorts on "
             "it.<br>The average and the 1% low are the averages of the runs that count.<br>A dash means that the app did not "
-            "save the value. A series from before the app saved them is put together from the times of its runs.",
+            "save the value. The app puts an older series together from the times of its runs.",
             "What the table shows"))[0]
         self.table = Table(SERIES)
         self.table.itemSelectionChanged.connect(self.show_series)

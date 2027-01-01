@@ -4,8 +4,9 @@
 
 # Win Garbage Remover
 
-Win Garbage Remover shows the garbage on this machine and deletes what you check. Garbage is files nobody needs again,
-which fill up a disk over time. They are crash dumps, old temporary files, caches and the Recycle Bin.
+Win Garbage Remover frees space on your disk. It shows the garbage on this machine and deletes what you check. Garbage
+is files nobody needs again, which fill up a disk over time. The app finds crash dumps, old temporary files, caches and
+the Recycle Bin.
 
 ## Install
 
@@ -24,7 +25,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 | Option | What it does |
 |---|---|
-| `--no-desktop-shortcut` | Adds the Start-menu entry only |
+| `--no-desktop-shortcut` | Adds no Desktop shortcut. You still get the Start-menu entry and the hourly check |
 | `--uninstall` | Removes the app and its hourly check, and keeps the settings and the log |
 | `--uninstall --purge` | Also removes the settings and the log |
 
@@ -33,7 +34,7 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 | Where | What |
 |---|---|
 | `%LOCALAPPDATA%\bc250-windows-suite\win-garbage\app\` | The program, `Win-Garbage-Remover.exe` |
-| `%LOCALAPPDATA%\bc250-windows-suite\win-garbage\win-garbage.log` | The log. It names each place that was deleted, with its size |
+| `%LOCALAPPDATA%\bc250-windows-suite\win-garbage\win-garbage.log` | The log. It names each place you chose to delete, with its size |
 | `%LOCALAPPDATA%\bc250-windows-suite\win-garbage\notified.json` | When the hourly check last told you, and how much there was |
 | `%APPDATA%\bc250-windows-suite\win-garbage.ini` | The settings |
 | `Win Garbage Remover hourly check.lnk` in your Startup folder | Starts the hourly check when you sign in |
@@ -42,34 +43,34 @@ Run it as your own user, not as administrator. Afterward the installer asks whet
 
 Three boxes stand at the top:
 
-- **Can be removed** is the size of everything that was found. Its frame is orange from 1 GB on, and green when there is
-  nothing.
-- **Checked** is the size of the rows that are checked.
+- **Can be removed** is the size of everything the app found. Its frame is orange from 1 GB on. It is green when there
+  is nothing.
+- **Checked** is the size of the checked rows.
 - **Places** counts the checked rows and all rows.
 
-Below them is a row for each place that holds 1 MB of garbage or more, the largest first. The Recycle Bin shows whenever
-it holds a file, however small. A row has the place's name, its folder, the number of files and the size. Hold the pointer
-over a row to read what the files are.
+Below the boxes is a row for each place that holds 1 MB of garbage or more. The largest place comes first. The Recycle
+Bin has a row as soon as it holds a file of any size. A row shows the place's name, its folder, the number of files and
+the size. Hold the pointer over a row to read what the files are.
 
 The symbols under the title do this:
 
-- the bin deletes the checked places, after a question
+- the bin empties the checked places, after a question
 - the round arrows look for garbage again
-- the info symbol tells about the app
+- the info symbol tells you about the app
 
 With a controller, the d-pad goes from row to row and **A** checks or unchecks one.
 
 ## Delete garbage
 
-1. Uncheck the places you want to keep. Every row is checked at first.
+1. Uncheck the places you want to keep. Every row is checked each time the app looks for garbage.
 2. Choose **Delete**, the bin. It lists the checked places with their sizes.
 3. Choose **Delete** again to empty them, or **Cancel** to delete nothing.
 
-The folders themselves stay, and only their content goes. The Recycle Bin is emptied through Windows itself, on every
-drive. What you delete here does not go to the Recycle Bin, so you cannot get it back.
+What you delete here does not go to the Recycle Bin, so you cannot get it back. Only the content of a folder goes, and
+the folder itself stays. Windows itself empties the Recycle Bin, on every drive.
 
 Every place belongs to you, so nothing needs an administrator. A file that a program still uses stays. The line at the
-bottom of the window names what was not deleted.
+bottom of the window then tells you. For each place it names the first file or folder that stayed and counts the others.
 
 ## What it finds
 
@@ -85,32 +86,37 @@ bottom of the window names what was not deleted.
 | **The local CI's cache** | Each `%LOCALAPPDATA%\*-ci-local` folder | What is in it |
 | **Recycle Bin** | Every drive | What you deleted in Explorer |
 
-A place shows only when it is on this machine. The app finds Steam's folder in Steam's own registry key. It only reads the
-key. uv's cache is the folder `UV_CACHE_DIR` names when that variable is set, and pip's the one of `PIP_CACHE_DIR`.
+A place shows only when it is on this machine. The app finds Steam's folder in Steam's own registry key. It only reads
+the key.
 
-The crash reports of a problem you still want to solve are garbage to this app too. Uncheck them until it is solved.
+An environment variable can name another folder for a cache, and the app then looks in that folder. The variable is
+`PIP_CACHE_DIR` for pip and `UV_CACHE_DIR` for uv.
+
+Crash dumps and error reports can help you solve a problem, but they are garbage to this app too. Uncheck them every
+time you delete, until you have solved the problem.
 
 ### For work on the suite
 
-Two folders in `%TEMP%` are left out. `tools/clean_caches.py` looks after them before every local CI run:
+The app leaves out two folders in `%TEMP%`. `tools/clean_caches.py` looks after them before every local CI run:
 
 - `pytest-of-<your user name>`, the test runs of pytest
 - `claude`, the scratch folders of an assistant
 
-The local CI's cache holds the venvs and the downloads the local CI keeps between runs, in `bc250-windows-ci-local`.
-`tools/clean_caches.py` only removes a venv that no run used for a week. This row removes all of it, and the next run
-builds it again. Keep the row while a run is going.
+The local CI keeps its venvs and downloads between runs, in `bc250-windows-ci-local`. `tools/clean_caches.py` only
+removes a venv there that no run used for a week. **The local CI's cache** removes the whole content, and the next run
+builds it again. Uncheck the row while a run is going.
 
-Claude Code's conversations are not garbage, so the app never lists them. Without them an old conversation cannot be
-continued. Claude Code deletes old ones itself, after the days in its `cleanupPeriodDays` setting.
+Claude Code's conversations are not garbage, so the app never lists them. Claude Code needs them to continue an old
+conversation. It deletes old ones itself, after the number of days in its `cleanupPeriodDays` setting.
 
 ## The hourly check
 
-The app looks once an hour while you are signed in, even with its window closed. The first look comes 2 minutes after you
-sign in. When there is 1 GB of garbage or more, Windows shows a notification. It names the total and the three largest
-places. A click opens the window.
+The hourly check tells you when garbage piles up. It looks once an hour while you are signed in, even with the window
+closed. The first look comes 2 minutes after you sign in. When there is 1 GB of garbage or more, Windows shows a
+notification. It names the total and the three largest places. Click it to open the window.
 
-It tells you once a day, or sooner when the garbage grew by another GB. It deletes nothing.
+The check tells you once a day, or sooner when the garbage grew by another GB. It deletes nothing.
 
-The installer puts its shortcut in your Startup folder. To stop only the check, turn off **Win Garbage Remover hourly
-check** in Windows' Settings, under **Apps** and then **Startup**. Removing the app removes the check too.
+The installer puts the check's shortcut in your Startup folder. To stop only the check, turn off **Win Garbage Remover
+hourly check** in Windows' Settings, under **Apps** and then **Startup**. A check that runs already goes on until you
+sign out. Removing the app removes the check too.

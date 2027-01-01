@@ -32,8 +32,7 @@ from bc250_core.settings import SettingsStore
 from bc250_core.updates import UpdateChecker, failure_text
 from bc250_core.widgets import about
 
-from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, jobs, privacy, steam_settings, steam_shortcuts,
-               stream_stats)
+from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, jobs, privacy, steam_settings, steam_shortcuts)
 from .consoles import ConsoleStore, RegisteredConsole, parse_account_id, parse_login_pin, parse_pin
 from .controller_test import ControllerTest
 from .dialogs import AccountDialog, LineDialog
@@ -459,7 +458,7 @@ class MainWindow(PagedWindow):
         version = software_version(found.system_version, console.ps5) if found else ""
         lines = [f"{console.nickname or 'Console'}: {model}"]
         if found is None:
-            lines.append("System software, state and what runs: Search to see them.")
+            lines.append("Press Search to see the system software, the state and what runs.")
         else:
             if version:
                 lines.append(f"System software: {version}")
@@ -657,7 +656,6 @@ class MainWindow(PagedWindow):
 
         self.start(f"Streaming from {name}…",
                    lambda: self.ops.watch_stream(console, window.deliver, window.wanted, stop, window.play,
-                                                 figures=window.figures, stats_dir=stream_stats.folder(),
                                                  played=self.history), done)
 
     def _stream_window_gone(self) -> None:
@@ -716,8 +714,8 @@ class MainWindow(PagedWindow):
         if console is None:
             return
         name = console.nickname or console.address
-        if not self.confirm(self, f"Remove {self.shown(name)}?", "The board forgets its keys. It has to be registered "
-                            "again to use it.", "Remove"):
+        if not self.confirm(self, f"Remove {self.shown(name)}?", "The board forgets its keys. To use the console "
+                            "again, you have to register it again.", "Remove"):
             return
         self.registered = self.store.remove(console.key)
         self._show_registered()

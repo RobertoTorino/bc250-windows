@@ -75,3 +75,13 @@ def test_sound_on_transfer_complete(tmp_path):
     store.save(AppSettings(sound_on_transfer_complete=False))
     assert store.load().sound_on_transfer_complete is False
 
+
+def test_a_start_folder_that_is_gone_keeps_every_setting(tmp_path):
+    """The folder can be on a drive that is not in. The setting stays for when it is back."""
+    folder = tmp_path / "drive"
+    folder.mkdir()
+    store = SettingsStore(tmp_path / "s.json")
+    kept = AppSettings(str(folder), 30, "DEBUG", speed_limit_kbps=500)
+    store.save(kept)
+    folder.rmdir()
+    assert store.load() == kept

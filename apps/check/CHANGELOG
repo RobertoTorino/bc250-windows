@@ -1,3 +1,15 @@
+Changelog: 01-01-2027 18:12:31
+
+Fixed. The text of the app's window, the lines its test script prints and its wiki chapter are rewritten where facts
+were chained with a colon or a semicolon, or where a sentence read badly. No label is renamed. Corrected: the list of
+tests said that test 10 needs an administrator's rights for a drive's wear and temperature, but it needs them only for a
+drive that gives no health log. The wiki named a drive that is not NVMe there, but test 10 reads NVMe drives only. Test
+43 reads the drive that holds the temporary folder, not always the system drive. Test 24 does not pass while Windows
+still reports an active CPU mitigation. Without an administrator's rights, test 46 also cannot read the clock of each
+core. Test 44 has no options in its question. The copies of the reports on the Desktop are not masked, which the wiki
+left out. The app and its test script called a category of tests a page. Nothing the app does has changed. No test
+changed.
+
 Changelog: 01-01-2027 16:32:15
 
 Added. Tests 20 and 47 look for `vulkaninfo.exe` on the PATH and under the suite's tools folder only, no longer in the GPU driver's folder. A missing one is installed by Win Quickfix.

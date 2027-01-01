@@ -22,7 +22,7 @@ def test_removal_rows(tmp_path):
     items, why = library.removal_items(pbp, [games], [pbp], in_steam=False)
     assert [i.paths for i in items] == [(games / "Homebrew",)]
     top = Game(games / "EBOOT.PBP", "Top", kind="pbp")                          # in the game folder itself
-    assert library.removal_items(top, [games], [top], False) == ([], "Top is in PSP, one of the app's game folders itself: delete its files by hand.")
+    assert library.removal_items(top, [games], [top], False) == ([], "Top sits directly in PSP, one of the app's game folders. Delete its files by hand.")
     other = Game(games / "Homebrew" / "more" / "EBOOT.PBP", "More", kind="pbp")
     items, why = library.removal_items(pbp, [games], [pbp, other], False)
-    assert items == [] and why == "Homebrew holds another game too (More): delete Brew's files by hand."
+    assert items == [] and why == "Homebrew also holds another game, More. Delete Brew's files by hand."

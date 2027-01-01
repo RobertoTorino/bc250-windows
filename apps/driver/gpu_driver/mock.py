@@ -44,13 +44,13 @@ class MockBoard:
             lines = ("== The mock board restarted",)
         elif action == REPAIR and self.phase == INSTALLED:
             self.phase, self.repairing = REMOVED, True
-            lines = ("Repair, part 1 of 3: remove", *_REMOVE)
+            lines = ("Repair, part 1 of 3. This part removes the driver.", *_REMOVE)
         elif action == REPAIR and self.phase == ABSENT:
             self.phase = STAGED
-            lines = ("Repair, part 2 of 3: install", *_INSTALL)
+            lines = ("Repair, part 2 of 3. This part installs the driver.", *_INSTALL)
         elif action == REPAIR:
             self.phase, self.repairing = INSTALLED, False
-            lines = ("Repair, part 3 of 3: finish", *_FINISH)
+            lines = ("Repair, part 3 of 3. This part takes the last step.", *_FINISH)
         elif action == INSTALL:
             self.phase, lines = STAGED, _INSTALL
         elif action == FINISH:

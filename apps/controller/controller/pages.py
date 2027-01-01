@@ -21,7 +21,8 @@ from .drawing import ControllerView
 SYMBOLS = {"Triangle": "△", "Square": "□", "Cross": "✕", "Circle": "○"}
 CONNECT = ("Connect your controller.\n\n"
            "Plug a DualSense or DualSense Edge into a USB port, with a USB-C cable. The app finds it by itself.\n\n"
-           "A controller paired over Bluetooth shows up too. Only the firmware update needs the cable.")
+           "A controller paired over Bluetooth shows up too. You need the cable only to update the "
+           "firmware and to change the profiles.")
 
 
 # ---------------------------------------------------------------- a profile in words
@@ -51,8 +52,8 @@ def profile_caption(profile: profiles.Profile, active: bool) -> str:
 def profile_text(profile: profiles.Profile) -> str:
     """All the profile sets, a line each."""
     if profile.empty:
-        return (f"There is no profile in Fn + {profile.slot}.\n\n"
-                "Create makes one. It starts from the default profile.")
+        return (f"The slot Fn + {profile.slot} is empty.\n\n"
+                "Create makes a profile in it. It starts from the default profile.")
     settings = profiles.settings_of(profile)
 
     def stick(curve: str, level: int | None) -> str:
@@ -106,24 +107,24 @@ def intro_steps(edge: bool) -> list[IntroStep]:
                   "shows its battery and its firmware, and keeps the firmware up to date. On a DualSense Edge, it "
                   "also shows its profiles.", ("ps", "touchpad", "lightbar")),
         IntroStep("Up-to-date firmware",
-                  "Controllers get better with firmware updates, offered officially only on a PS5 and in an app for "
-                  "Windows. This app gets the same firmware from the official update server. It puts it on the "
-                  "controller over the USB cable, in about half a minute. Leave the cable in until it is done.",
+                  "Firmware updates make controllers better. Officially, you get them only on a PS5 and in an app for "
+                  "Windows. This app gets the same firmware from the official update server. It sends it to the "
+                  "controller over the USB cable, in about half a minute. Leave the cable in until the update ends.",
                   ("usb",)),
     ]
     if edge:
         steps.append(IntroStep(
             "Four profiles",
             "The DualSense Edge keeps four profiles. Hold Fn, below a stick, and press Triangle, Square, Cross or "
-            "Circle to switch. A profile sets how the sticks respond, how far the triggers travel and what each "
-            "button does, the back buttons too. The app shows each profile, keeps a backup of them, and creates and "
-            "edits the three besides the default.",
+            "Circle to switch. A profile sets how the sticks respond, each trigger's range and what each "
+            "button sends, the back buttons too. The app shows each profile and keeps a backup of them. It can create "
+            "and edit the other three, but not the default one, Triangle.",
             ("fn", "back", "sticks", "triggers")))
     else:
         steps.append(IntroStep(
             "The battery",
-            "The header shows how full the battery is, in steps of 10 %. The controller charges while the USB cable "
-            "is in, also from the PC.", ("lightbar",)))
+            "The Battery box shows how full the battery is, in steps of 10 %. The controller charges while the USB "
+            "cable is in, also from the PC.", ("lightbar",)))
     return steps
 
 
@@ -159,7 +160,7 @@ class IntroDialog(QDialog):
         buttons = QHBoxLayout()
         self.skip_button, self.back_button = QPushButton("Skip"), QPushButton("Back")
         self.next_button = QPushButton("Next")
-        self.skip_button.setToolTip("Goes straight to your controller. Introduction brings the steps back.")
+        self.skip_button.setToolTip("Goes straight to your controller. The Introduction button brings the steps back.")
         self.back_button.setToolTip("The step before")
         self.next_button.setToolTip("The next step. On the last one, Start opens your controller.")
         self.skip_button.clicked.connect(lambda: self.accept())
@@ -246,8 +247,8 @@ def info_html(live: list[tuple[str, str]], product: int) -> str:
                                        f"({html.escape(part.where)})</span>") for part in specs.parts(product)]
     text = head("This controller") + table([(html.escape(n), html.escape(v)) for n, v in live])
     text += head("Specifications")
-    text += table(rows) if rows else (f"<p style='color:{dim}'>The app has no specifications of this model yet: "
-                                      "only facts from an official source go in.</p>")
+    text += table(rows) if rows else (f"<p style='color:{dim}'>The app has no specifications of this model yet. "
+                                      "Only facts from an official source go in.</p>")
     text += head("Not in the drawing") + f"<p style='color:{dim}'>The controller does not report these.</p>"
     text += table(parts)
     if sources:

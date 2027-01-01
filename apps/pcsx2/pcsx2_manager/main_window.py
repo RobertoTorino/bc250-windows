@@ -54,12 +54,12 @@ from .memcard_page import MemcardPage
 from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/pcsx2/"
-CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. When Steam runs, it closes for it and "
-             "starts again")
-START_TIP = "Start the game chosen under Your games directly, without Steam"
+CLEAN_TIP = ("Take the shortcuts that this app made out of Steam. Your games stay. If Steam runs, it closes for the "
+             "change and starts again")
+START_TIP = "Start the game you chose under Your games. It starts directly, without Steam"
 START_WAIT = 30                         # seconds Start game waits for PCSX2 to run
 EXIT_TIP = "End PCSX2 at once, with no question. A game that is running ends without saving"
-CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
+CLEAR_TIP = "Empty the log that View logs shows, and remove the older files beside it"
 KINDS = {"iso": "ISO", "chd": "CHD", "cso": "CSO", "zso": "ZSO", "gz": "GZ"}
 RUNNING = "PCSX2 is running. Close it first, because it would write its own settings over the change."
 GAME, SERIAL, KIND, FILE, SCREEN = range(5)          # the table's columns (the screen last; owner)
@@ -75,7 +75,7 @@ VERSIONS_TIP = "Put another installed PCSX2 build in use, or download one in the
 RUNNING_REMOVE = "PCSX2 is running. Close it first, then remove the game."
 RUNNING_START = "PCSX2 is running. Close it first, then start the game."
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk. A window first lists what would go. "
-                      "Uncheck what you want to keep. Nothing is deleted before you confirm")
+                      "Uncheck what you want to keep. The app deletes nothing before you confirm")
 
 
 def _several(count: int) -> str:
@@ -204,8 +204,9 @@ class MainWindow(QMainWindow):
         self.install_pill = style.action_pill("PCSX2", "Install", f"Download PCSX2 {emulator.VERSION} from GitHub "
                                                                   f"(about {emulator.SIZE_MB} MB) and check it")
         self.install_pill.clicked.connect(self.on_install)
-        self.remove_pill = style.action_pill("PCSX2", "Uninstall", "Remove the installed PCSX2. Its own folder "
-                                                                   "with the BIOS, memory cards and settings stays")
+        self.remove_pill = style.action_pill("PCSX2", "Uninstall", "Remove every installed build of PCSX2. Its own "
+                                                                   "folder with the BIOS, memory cards and settings "
+                                                                   "stays")
         self.remove_pill.clicked.connect(self.on_remove)
         self.bios_remove_pill = style.action_pill("BIOS", "Uninstall", "Take a BIOS dump out of PCSX2's BIOS "
                                                                        "folder and out of Games/PS2/BIOS, with the files "
@@ -431,12 +432,12 @@ class MainWindow(QMainWindow):
         elif found:
             self.controller.set_status("Controller connected" if len(found) == 1 else f"{len(found)} controllers",
                                        "ok", "Connected: " + ", ".join(found) + ". A game reads "
-                                       "it when it starts; Select + Start together quit the game.")
+                                       "the controller when it starts. Select + Start together quit the game.")
         else:
             self.controller.set_status("No controller", "warn",
-                                       "No controller is connected. Switch it on, or wake it, before you start a "
-                                       "game. Without one, PCSX2 plays with the "
-                                       "keyboard only, and Select + Start cannot quit the game.")
+                                       "No controller is connected. Switch your controller on, or wake it, before you "
+                                       "start a game. Without one, PCSX2 plays with the keyboard only, and "
+                                       "Select + Start cannot quit the game.")
             if first:           # said on the desktop too (owner, 28-11-2026)
                 self.notify_desktop(APP_NAME, "No controller connected",
                                     "Switch your controller on, or wake it, before you start a game.", LOGO_PATH, self)
@@ -544,8 +545,8 @@ class MainWindow(QMainWindow):
         self.emulator_state.setText(INSTALLED if self.version else NOT_INSTALLED)
         if not self.version:
             self.emulator_box.set_value("—")
-            tip = (f"Install downloads PCSX2 {pinned}, the nightly this version of the app was made with, "
-                   "checks it and sets it up. The app says when a newer build is out.")
+            tip = (f"Install downloads PCSX2 {pinned}, the nightly this version of the app was made with. "
+                   "The app checks the file and sets PCSX2 up. It also says when a newer build is out.")
         elif self.version != pinned:
             self.emulator_box.set_value(self.version)
             tip = (f"PCSX2 {self.version} is in use. This version of the app installs {pinned}. Install puts that "
@@ -614,7 +615,7 @@ class MainWindow(QMainWindow):
         times = userdata.play_times(self.pcsx2_home)
         total = sum(seconds for seconds, _ in times.values())
         if not total:
-            self.time_box.set_value("—", "PCSX2 counts the time spent in each game. There is none yet.")
+            self.time_box.set_value("—", "PCSX2 counts the time spent in each game. It has none yet.")
             return
         titles = {g.serial: g.title for g in self.games if g.serial}
         lines = [f"{titles.get(serial, serial)}: {userdata.played(seconds)}, last played "
@@ -649,8 +650,8 @@ class MainWindow(QMainWindow):
                 self.table.setItem(row, column, QTableWidgetItem(text))
             self.table.item(row, FILE).setToolTip(private(game.file))      # no user name on the screen
             if game.kind != "iso":
-                self.table.item(row, KIND).setToolTip("A compressed image is not looked into. The name is the "
-                                                      "file's, and there is no ID. PCSX2 plays it the same.")
+                self.table.item(row, KIND).setToolTip("The app does not look into a compressed image. It "
+                                                      "shows the file's name and no ID. PCSX2 plays it the same.")
             self.table.setCellWidget(row, SCREEN, self._screen_box(game))
         self.table.blockSignals(False)
         self._update_buttons()
@@ -662,7 +663,8 @@ class MainWindow(QMainWindow):
         if not game.crc:
             box.addItem(pcsx2_settings.SCREENS[pcsx2_settings.ORIGINAL], pcsx2_settings.ORIGINAL)
             box.setEnabled(False)
-            box.setToolTip("A compressed image is not looked into, so its own settings in PCSX2 are not known")
+            box.setToolTip("The app does not look into a compressed image, so it does not know the game's settings "
+                           "in PCSX2")
             return box
         current = pcsx2_settings.read_screen(pcsx2_settings.game_settings(self.pcsx2_home, game.serial, game.crc))
         widescreen = catalogue.has_widescreen(self.catalogue_dir, game.serial, game.crc)
@@ -715,8 +717,9 @@ class MainWindow(QMainWindow):
             self.say(f"PCSX2 was not installed. {why}", ok=False)
             return
         if not emulator.unchanged(self.home) and not self._ask(
-                "Install", f"Download PCSX2 {emulator.VERSION} from GitHub (about {emulator.SIZE_MB} MB)?\n\nIt is "
-                f"checked against the SHA-256 this app holds for it before it is installed in {private(self.home)}."):
+                "Install", f"Download PCSX2 {emulator.VERSION} from GitHub (about {emulator.SIZE_MB} MB)?\n\nThe app "
+                f"checks the file against the SHA-256 it holds for this build.\n"
+                f"Then it installs PCSX2 in {private(self.home)}."):
             return
         home, fetch, unpack = self.home, self.fetch, self.unpack
 
@@ -761,10 +764,10 @@ class MainWindow(QMainWindow):
         if self.pcsx2_running():                     # Windows keeps the files of a program that runs
             self.say("PCSX2 is running. Close it first, then remove it.", ok=False)
             return
-        text = ("Remove the installed PCSX2, every build of it?\n\nIts own folder, with the BIOS, your memory cards, "
+        text = ("Remove every installed build of PCSX2?\n\nIts own folder, with the BIOS, your memory cards, "
                 "saves and settings, stays.")
         if self.in_steam:
-            text += "\nThe games in Steam no longer start until it is installed again."
+            text += "\nThe old shortcuts in Steam do not start a game until you install PCSX2 again."
         if self._ask("Remove", text):
             emulator.remove(self.home)
             self.refresh()
@@ -864,7 +867,7 @@ class MainWindow(QMainWindow):
             self.say("Choose a game under Your games first. Start game starts the chosen one.", ok=False)
             return
         if self.worker.running:
-            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            self.say("The app is still busy. Wait until it finishes, then start the game.", ok=False)
             return
         if not self.version:
             self.say("Install PCSX2 first. Start game starts the game in it.", ok=False)
@@ -894,9 +897,9 @@ class MainWindow(QMainWindow):
         if self.steam_dir is None or not self.shortcuts or self.worker.running:
             return
         count = _several(self.shortcuts)
-        text = f"The app takes {count} out of Steam. Your games stay, and Win Game Loader starts them."
+        text = f"Take {count} of this app out of Steam?\n\nYour games stay, and Win Game Loader starts them."
         if self.steam_running():
-            text += "\n\nSteam closes for it and starts again in the background."
+            text += "\nSteam closes for the change and starts again."
         if not self._ask("Clean up Steam", text):
             return
         folder, closed = self.steam_dir, self.steam_closed
@@ -906,7 +909,7 @@ class MainWindow(QMainWindow):
                 restarted = closed(lambda: steam.write_shortcuts(folder, [shortcuts.removal(shortcuts.ours)]))
             except (steam.SteamError, steam.ShortcutError, OSError) as error:
                 return False, f"Steam was not changed: {error}"
-            again = " Steam was closed for it and starts again in the background." if restarted else ""
+            again = " Steam closed for the change and starts again." if restarted else ""
             return True, f"{count} taken out of Steam.{again}"
         self._start("Taking the shortcuts out of Steam…", job)
 
