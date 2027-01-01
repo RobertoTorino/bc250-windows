@@ -419,6 +419,9 @@ The tour runs the real portal with examples of its own, so nothing of the record
   `TOWN` and `PLACES` name.
 - The forecast is a picture of the page at yr.no, `tools/tour/forecast.webp`. When you change the clock's date or the
   place, replace it with the page of that day and place.
+- The website is the one this checkout builds from `dev/website`. The tour takes its picture as the recording starts, so
+  there is nothing to update by hand. This needs Brave, Edge or Chrome. The browser shows no window, uses a temporary
+  profile and does not use the network.
 
 The waves and the particles move one step per video frame. The themes at the end are the portal's own switch of
 theme. The tour stops with an error when a caption names a tile that the video does not show.

@@ -12,6 +12,7 @@ portal in the video starts in the Gunmetal theme, with particles and without a w
 - the battery indicator, which also shows the battery level of your controllers
 - every setting on the Settings page, with the particles turned off and on again, and Particles II
 - the weather: its place, its line at the top and its tip
+- the suite's website, which the globe in the header opens
 - the forecast at Yr, which opens when you click the weather
 - the orange dot on an app with an update, and the notice of updates
 - the tiles with their icons

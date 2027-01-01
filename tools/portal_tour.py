@@ -33,6 +33,10 @@ The portal in the video starts in Gunmetal with the Particles pill on (owner, 15
 values, never those of the computer it is recorded on, and nothing is asked over the network: the weather is a sample
 answer of Open-Meteo, and the forecast the weather opens is a picture of yr.no's page (FORECAST).
 
+The website the globe opens is the one this checkout builds (dev/website), so it is up to date in every recording. The
+tour takes its picture as it starts, in a browser without a window: Brave, Edge or Chrome, with a profile of its own
+that goes with the temporary folder, and without the network.
+
 The wiki's video must keep up with the portal (owner, 14-11-2026). --wiki also writes tools/portal-tour.stamp: a
 fingerprint of what the video shows (the portal's code and pictures, core's colors and this script). --check says
 whether the portal changed since (exit 1 when it did), and tools/tests runs it, so CI fails until the tour is recorded
@@ -48,6 +52,7 @@ The frames are drawn by tools/tour_frames.py, which tools/app_tour.py uses too."
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -85,6 +90,10 @@ PLACES = {"results": [                              # Open-Meteo's sample answer
 NOW = {"current": {"temperature_2m": -3, "weather_code": 2, "wind_speed_10m": 11, "relative_humidity_2m": 97,
                    "is_day": 1}}
 FORECAST = SUITE / "tools" / "tour" / "forecast.webp"    # yr.no's page about TOWN on CLOCK's day
+WEBSITE_SCREENS = 6                                 # the globe's page is shown this many screens long at most
+# The browsers that can take its picture: under Windows' program folders and in the user's own
+BROWSERS = (r"BraveSoftware\Brave-Browser\Application\brave.exe", r"Microsoft\Edge\Application\msedge.exe",
+            r"Google\Chrome\Application\chrome.exe")
 MUSIC = tour_frames.MUSIC_DIR / "the_quiet_engine_remix.ogg"
 FADE = 2.0                                          # the music fades out over the video's last seconds
 VOICE_MUSIC = 0.12                                  # the music under the voice (owner, 24-11-2026: 35 % too loud)
@@ -127,6 +136,89 @@ def sample_weather(url: str, _params: dict) -> dict:
     return PLACES if "geocoding" in url else NOW
 
 
+def browser() -> Path | None:
+    """A browser of this computer that can take the website's picture."""
+    roots = [Path(os.environ[name]) for name in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")
+             if os.environ.get(name)]
+    return next((root / name for name in BROWSERS for root in roots if (root / name).is_file()), None)
+
+
+def website_picture(program: Path, folder: Path, size: tuple[int, int]) -> Path:
+    """The website's front page as this checkout builds it, as wide as the video (*size*) and WEBSITE_SCREENS high at
+    most, as a picture in *folder*. The browser *program* draws it without a window. It is asked over the DevTools
+    protocol, because Brave takes no picture from its command line."""
+    from PyQt6.QtCore import QCoreApplication, QUrl         # the tour's own application is there already
+    from PyQt6.QtWebSockets import QWebSocket
+    site, profile, out = folder / "site", folder / "browser", folder / "website.png"
+    write = ("import sys; from pathlib import Path; sys.path[:0] = sys.argv[1:3]; from nexus_website import article; "
+             "print(article.write(article.build(), Path(sys.argv[3])))")
+    subprocess.run([sys.executable, "-B", "-c", write, str(SUITE / "dev" / "website"), str(SUITE / "core"), str(site)],
+                   check=True, stdout=subprocess.DEVNULL)
+    app = QCoreApplication.instance()
+    running = subprocess.Popen(
+        [str(program), "--headless=new", "--remote-debugging-port=0", "--remote-allow-origins=*", "--no-first-run",
+         "--hide-scrollbars", "--disable-gpu", "--disable-extensions", "--disable-component-update",
+         "--disable-background-networking", "--host-resolver-rules=MAP * ~NOTFOUND", f"--user-data-dir={profile}",
+         "about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    socket, answers, end = QWebSocket(), {}, time.monotonic() + 60
+    socket.textMessageReceived.connect(lambda text: answers.update({json.loads(text).get("id"): json.loads(text)}))
+
+    def until(ready):
+        while not (found := ready()):
+            if time.monotonic() > end or running.poll() is not None:
+                raise RuntimeError(f"{program.name} gave no picture of the website")
+            app.processEvents()
+            time.sleep(0.01)
+        return found
+
+    def ask(method: str, session: str = "", **params) -> dict:
+        number = ask.number = getattr(ask, "number", 0) + 1
+        socket.sendTextMessage(json.dumps({"id": number, "method": method, "params": params}
+                                          | ({"sessionId": session} if session else {})))
+        answer = until(lambda: answers.pop(number, None))
+        if "error" in answer:
+            raise RuntimeError(f"{program.name}: {method}: {answer['error'].get('message')}")
+        return answer["result"]
+
+    def address() -> list[str] | None:                  # the browser writes its port and address there
+        try:
+            lines = (profile / "DevToolsActivePort").read_text(encoding="utf-8").split()
+        except OSError:
+            return None
+        return lines if len(lines) == 2 else None
+
+    try:
+        port, path = until(address)
+        socket.open(QUrl(f"ws://127.0.0.1:{port}{path}"))
+        until(socket.isValid)
+        width, height = 1920, 1080                      # the page as on a Full HD screen, in the video's own pixels
+        target = ask("Target.createTarget", url="about:blank")["targetId"]
+        page = ask("Target.attachToTarget", targetId=target, flatten=True)["sessionId"]
+        ask("Emulation.setDeviceMetricsOverride", page, width=width, height=height, mobile=False,
+            deviceScaleFactor=size[0] / width)
+        ask("Page.navigate", page, url=(site / "index.html").as_uri())
+
+        def value(script: str):
+            return ask("Runtime.evaluate", page, expression=script)["result"].get("value")
+        until(lambda: value("document.readyState === 'complete' && location.protocol === 'file:'"))
+        value("document.getAnimations().forEach(a => a.finish()); document.images.length && "
+              "[...document.images].forEach(i => i.loading = 'eager')")
+        until(lambda: value("document.fonts.status === 'loaded' && [...document.images].every(i => i.complete)"))
+        tall = min(value("document.documentElement.scrollHeight"), WEBSITE_SCREENS * height)
+        shot = ask("Page.captureScreenshot", page, captureBeyondViewport=True,
+                   clip={"x": 0, "y": 0, "width": width, "height": tall, "scale": 1})
+        out.write_bytes(base64.b64decode(shot["data"]))
+        ask("Browser.close")
+    finally:
+        socket.abort()
+        try:
+            running.wait(10)
+        except subprocess.TimeoutExpired:
+            running.kill()
+            running.wait()
+    return out
+
+
 class Tour(Recorder):
     def finish(self) -> int:
         close_log()
@@ -146,6 +238,7 @@ class Tour(Recorder):
 
         self.home = home
         self.speaker = speaker
+        self.website: Path | None = None                    # the picture of the website's page, for a recording
         self.cues: list[tuple[float, Path, float]] = []     # the sounds under the video: second, file, volume
         self.music_at = 0.0                                 # the music starts when the welcome has ended
         self.until = 0                                      # the frame the caption is spoken or read by
@@ -236,7 +329,10 @@ class Tour(Recorder):
         self.fade(wiki, shown, 0.6)
         self.say("The globe opens the suite's website.")
         self.move(self.at(w.big.website_button))
-        self.hold(2)
+        self.hold(0.6)
+        self.click()                                # only the ring: the tour opens no browser
+        self.hold(0.3)
+        self.show_page(self.website, "It presents the portal and every app in it, with pictures.", scroll=8, stay=1)
         self.say("The orange clock shows the changelog.")
         self.move(self.at(w.big.changelog_button))
         self.hold(2.5)
@@ -392,8 +488,6 @@ class Tour(Recorder):
 
     def weather(self) -> None:
         """The weather in the header, its tip, and the forecast a click on it opens."""
-        from PyQt6.QtCore import Qt
-        from PyQt6.QtGui import QColor, QImage, QPainter
 
         w = self.window
         weather = w.big.status.weather
@@ -408,12 +502,20 @@ class Tour(Recorder):
         self.hold(0.6)
         self.click()                                # only the ring: the tour opens no browser
         self.hold(0.5)
+        self.show_page(FORECAST,
+                       "It shows the weather now, and under it a table of the days to come.", scroll=2, stay=5)
+
+    def show_page(self, source: Path | None, text: str, scroll: float, stay: float) -> None:
+        """The web page a click opens, as a picture over the whole screen: *text* is its caption, and it scrolls down
+        to its end in *scroll* seconds and stays there for *stay*."""
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtGui import QColor, QImage, QPainter
         shown = self.frame()
         page = None
-        if shown is not None:
-            picture = QImage(str(FORECAST))
+        if shown is not None:                       # a timeline draws no frames
+            picture = QImage(str(source))
             if picture.isNull():
-                raise FileNotFoundError(FORECAST)
+                raise FileNotFoundError(source)
             page = QImage(shown.size(), shown.format())
             page.fill(QColor("black"))
             painter = QPainter(page)
@@ -423,10 +525,10 @@ class Tour(Recorder):
         self.fade(shown, page, 0.6)
         self.overlay = page
         self.hold(1)
-        self.say("It shows the weather now, and under it a table of the days to come.")
+        self.say(text)
         self.hold(1)
-        frames = round(2 * self.fps)
-        for i in range(1, frames + 1):              # the page scrolls down to its table
+        frames = round(scroll * self.fps)
+        for i in range(1, frames + 1):
             if page is not None:
                 part = i / frames
                 page = page.copy()
@@ -435,7 +537,7 @@ class Tour(Recorder):
                 painter.end()
                 self.overlay = page
             self.emit(self.frame())
-        self.hold(5)
+        self.hold(stay)
         self.wait()
         self.overlay = None
         self.say("")
@@ -937,6 +1039,10 @@ def main() -> int:
     if not args.no_voice and engine is None:
         print(NO_ENGINE, file=sys.stderr)
         return 1
+    program = browser()
+    if program is None:
+        print("Brave, Edge or Chrome is needed, for the picture of the website", file=sys.stderr)
+        return 1
     with tempfile.TemporaryDirectory(prefix="portal-tour-") as folder:
         home = Path(folder)
         out = home / "portal-tour.mp4" if args.wiki_only else Path(args.out).resolve()
@@ -946,6 +1052,7 @@ def main() -> int:
         silent = home / "silent.mp4"
         tour = Tour(silent, args.fps, home, speaker)
         try:
+            tour.website = website_picture(program, home, tour_frames.size())
             tour.run()
         finally:
             code = tour.finish()

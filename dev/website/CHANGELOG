@@ -1,3 +1,7 @@
+Changelog: 01-01-2027 20:44:02
+
+Fixed. The line of Board Test no longer says that its checks are read-only, as four of its tests do more than read.
+
 Changelog: 01-01-2027 19:39:30
 
 Fixed. The README says that the installer does not copy the app. It said that the installer copies nothing, but it writes

@@ -106,3 +106,15 @@ def test_the_portal_tours_header_shows_the_sample_values(tmp_path):
     result = subprocess.run([sys.executable, "-c", code, str(TOOLS), str(tmp_path)], capture_output=True, text=True,
                             encoding="utf-8", timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_the_browser_for_the_websites_picture_is_found_where_windows_has_it(tmp_path, monkeypatch):
+    import portal_tour
+    for name in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        monkeypatch.setenv(name, str(tmp_path / name))
+    assert portal_tour.browser() is None
+    for folder, program in (("ProgramFiles(x86)", portal_tour.BROWSERS[1]), ("LOCALAPPDATA", portal_tour.BROWSERS[0])):
+        found = tmp_path / folder / program
+        found.parent.mkdir(parents=True)
+        found.touch()
+        assert portal_tour.browser() == found                   # Brave before Edge, as the tour's captions say

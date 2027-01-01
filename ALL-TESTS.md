@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-4784 test functions (4784 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
+4785 test functions (4785 cases counting the parametrized ones) in 46 test folders, and 46 installer tests.
 
 ## Summary
 
@@ -55,8 +55,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 21 |  |
 | [dev/website](#devwebsite) | 2 | 51 |  |
 | [portal](#portal) | 23 | 295 |  |
-| [tools](#tools) | 60 | 380 |  |
-| **All** | | **4784** | **0 s** |
+| [tools](#tools) | 60 | 381 |  |
+| **All** | | **4785** | **0 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a venv on Python 3.12 with the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the repository's rules and the portal's zip. A push runs the jobs of what it changed, not all of them.
 
@@ -4834,7 +4834,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-380 tests in 60 files.
+381 tests in 60 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -5205,6 +5205,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tour_sync.py` | `test_the_pace_takes_its_time_by_the_word` |  |  | The pace takes its time by the word. |
 | `test_tour_sync.py` | `test_the_portal_tour_is_in_sync_at_a_fast_and_a_slow_voice` |  |  | The real tour, run without recording. |
 | `test_tour_sync.py` | `test_the_portal_tours_header_shows_the_sample_values` |  |  | The recording computer's load, time and batteries are not in the video (owner, 15-12-2026), also after a second, when the portal would read them again. |
+| `test_tour_sync.py` | `test_the_browser_for_the_websites_picture_is_found_where_windows_has_it` |  |  | The browser for the websites picture is found where windows has it. |
 | `test_wiki_apps.py` | `test_every_app_has_a_chapter_and_no_chapter_is_left_over` |  |  | Every app has a chapter and no chapter is left over. |
 | `test_wiki_apps.py` | `test_the_overviews_list_exactly_the_apps` |  |  | The app overviews by each app's name; the home page links every app, by a name of its own. |
 | `test_wiki_apps.py` | `test_the_navigation_and_the_readme_name_every_app` |  |  | The navigation and the readme name every app. |

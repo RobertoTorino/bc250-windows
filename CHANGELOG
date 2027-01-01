@@ -1,3 +1,9 @@
+Changelog: 01-01-2027 20:44:02
+
+Added. The Portal Tour shows the suite's website: a click on the globe opens its front page, which scrolls down. The tour
+takes the picture itself as the recording starts, from the website this checkout builds, so there is no picture to keep
+up to date. The recording needs Brave, Edge or Chrome for it. Tested in `test_tour_sync.py`.
+
 Changelog: 01-01-2027 20:12:58
 
 Fixed. The Home page no longer calls Win Board Test a read-only check, as tests 41 to 44 do more than read.

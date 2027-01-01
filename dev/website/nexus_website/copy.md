@@ -100,7 +100,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 
 | App | Line |
 |---|---|
-| check | Read-only checks of the whole board, always installed. |
+| check | Checks the whole board. Always installed. |
 | bootloader | Frequency steps and idle states for the CPU, and a log of the last 16 starts. |
 | cores | Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick. |
 | compute | See which Compute Units of your GPU are on, and which ones are bad. |
