@@ -105,7 +105,7 @@ def test_the_suites_own_issues():
     numbers = [issue.id for app in store.apps for issue in app.issues]
     assert len(set(names)) == len(names)
     assert len(set(numbers)) == len(numbers)
-    assert max(numbers) < store.next
+    assert max(numbers, default=0) < store.next
     assert all(issue.text.strip() for app in store.apps for issue in app.issues)
 
 
